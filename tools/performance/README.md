@@ -30,8 +30,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\performance\Measure-Pr
 ## Ölçülenler ve sınırlar
 
 - **Süreç seçimi:** PraxByte süreci ve ona bağlı alt süreçler süreç ağacından bulunur. Başka uygulamaların WebView2 süreçleri sayılmaz. Örnek sırasında açılan/kapanan süreçler her örnekte yeniden bulunur.
-- **Birimler:** Bellek MiB (1.048.576 bayt). `ozet.json` içinde 300 MB hedefiyle karşılaştırma için MB (1.000.000 bayt) da verilir.
+- **Birimler:** Bellek MiB (1.048.576 bayt). Toplam çalışma kümesi ve orantılı bellek için MB (1.000.000 bayt) karşılığı da verilir.
 - **Bellek türleri:** Çalışma kümesi (working set) paylaşılan DLL sayfalarını her süreçte ayrıca sayar; toplamı gerçek kullanımdan büyük gösterebilir. Özel çalışma kümesi (private working set) ve Private Bytes (ayrılmış özel bellek) ayrıca raporlanır.
+- **Bellek hedefi (KARARLAR K24):** Boşta hedef `orantili_bellek.orantili_toplam_mib` ≤ 160 MiB. Orantılı bellek her fazın sonunda bir kez okunur; ortak sayfa, paylaşan süreç sayısına bölünür. Windows paylaşım sayısını en çok 7 bildirdiği için değer bir üst sınırdır.
 - **CPU:** Toplam yüzde mantıksal işlemci sayısına bölünür. Windows süreç CPU süresini yaklaşık 15,6 ms adımlarla saydığı için tek örnekler kaba, uzun ortalamalar güvenilirdir.
 - **GPU:** Windows GPU sayaçlarından Intel ve NVIDIA ayrı okunur. `nvidia-smi` çağrılmaz, çünkü ayrık kartı uyandırabilir. Ayrık kartın güç durumu (D0 etkin, D3 uyku) PnP önbelleğinden okunur.
 - **Enerji ve sıcaklık:** İşlemci paket gücü Windows Energy Meter (RAPL) sayaçlarından, sıcaklık ACPI termal bölgesinden okunur. Bunlar CPU çekirdek sıcaklığı değildir. Fan devri okunmaz.
