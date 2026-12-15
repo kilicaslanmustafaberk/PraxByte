@@ -105,3 +105,6 @@ Desktop.ini
 
 !Cargo.lock
 !package-lock.json
+
+# Ölçüm sonuçları (yerel, Git dışı)
+tools/performance/results/
