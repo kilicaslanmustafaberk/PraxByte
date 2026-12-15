@@ -8,7 +8,7 @@ fn system_check() -> &'static str {
 fn main() {
     // Tauri'nin varsayılan eşzamansız havuzu mantıksal işlemci sayısı kadar iş parçacığı açar
     // (bu bilgisayarda 24). Uygulamanın eşzamansız işi çok az olduğu için iki iş parçacığı yeterli.
-    // Ölçüm: Raporlar/0005-ClaudeCode.md (iş parçacığı sayısı yaklaşık 23 azaldı).
+    // Ölçüm: Raporlar/0005-ClaudeCode.md (uygulama sürecinde iş parçacığı 33 -> 13).
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
