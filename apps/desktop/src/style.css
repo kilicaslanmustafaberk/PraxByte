@@ -14,7 +14,7 @@ h1,
 p {
   margin: 0;
 }
-main {
+.start {
   min-height: 100vh;
   display: grid;
   grid-template-rows: 1fr auto;
@@ -23,7 +23,7 @@ main {
   position: relative;
   background: radial-gradient(ellipse at 50% 28%, #a6ee910b, transparent 57%);
 }
-main::before {
+.start::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -32,7 +32,7 @@ main::before {
   background-size: 22px 22px;
   mask-image: radial-gradient(ellipse 55% 56% at 50% 17%, #000, transparent);
 }
-section {
+.start section {
   align-self: center;
   padding: clamp(1.5rem, 9vh, 4rem) 1.25rem 0;
 }
@@ -55,11 +55,11 @@ section {
 .mark::after {
   transform: scaleX(-1);
 }
-img {
+.start img {
   width: clamp(4.25rem, 16vh, 6rem);
   height: auto;
 }
-h1 {
+.start h1 {
   margin: 0.75rem 0 0.65rem;
   font-size: clamp(2.5rem, 7vw, 3.5rem);
   letter-spacing: -0.045em;
@@ -72,7 +72,7 @@ h1 {
   color: #bbc5bd;
   text-wrap: balance;
 }
-button {
+.start-action {
   margin-top: clamp(1.5rem, 6vh, 2.5rem);
   display: inline-flex;
   justify-content: center;
@@ -87,39 +87,39 @@ button {
   font-weight: 650;
   cursor: pointer;
 }
-button:hover {
+.start-action:hover {
   background: #bbf6aa;
 }
-button:active {
+.start-action:active {
   background: #92d97f;
 }
-button:disabled {
+.start-action:disabled {
   cursor: wait;
 }
-button:focus-visible {
+.start button:focus-visible {
   outline: 3px solid #e6eae7;
   outline-offset: 5px;
 }
-output {
+.start output {
   display: block;
   min-height: 3.8rem;
   padding-top: 1.1rem;
   font-size: 0.95rem;
   color: var(--secondary);
 }
-output[data-state="connected"] {
+.start output[data-state="connected"] {
   color: var(--accent);
 }
-output[data-state="failed"],
-output[data-state="unexpected"] {
+.start output[data-state="failed"],
+.start output[data-state="unexpected"] {
   color: #f28b82;
 }
-footer {
+.start footer {
   color: var(--secondary);
   padding: 1rem 1rem clamp(1rem, 5vh, 2rem);
   font-size: 0.875rem;
 }
-footer span {
+.start footer span {
   display: inline-block;
   margin-left: 0.45rem;
   border: 1px solid #394239;
@@ -130,4 +130,48 @@ footer span {
   font:
     0.85rem Consolas,
     monospace;
+}
+
+/* Geliştirme geçişi: editör karşılaştırma prototipi (ileride kaldırılabilir) */
+.dev-entry {
+  margin: 1.25rem auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 0.65rem;
+  max-width: 34rem;
+  padding: 0.75rem 1rem;
+  border: 1px dashed #303632;
+  border-radius: 0.65rem;
+  color: var(--secondary);
+  font-size: 0.875rem;
+}
+.dev-entry legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+.start .dev-entry button {
+  background: #1b1e1c;
+  color: #e6eae7;
+  border: 1px solid #303632;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  cursor: pointer;
+}
+.start .dev-entry button:hover {
+  border-color: #5e7f62;
+}
+.start .dev-entry button:focus-visible {
+  outline: 3px solid #e6eae7;
+  outline-offset: 3px;
+}
+.loading-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: var(--secondary);
 }

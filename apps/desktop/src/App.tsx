@@ -1,75 +1,41 @@
-import { getVersion } from "@tauri-apps/api/app";
-import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
-import logo from "../../../Marka/PraxByte.svg";
+import { lazy, Suspense, useState } from "react";
+import { EDITOR_PROTOTYPE_ENABLED } from "./devFeatures";
+import type { EditorKind } from "./editor/types";
+import { markOpenStarted, readView, type View, writeView } from "./session";
+import { StartScreen } from "./start/StartScreen";
 
-const messages = {
-  idle: "",
-  checking: "Bağlantı kontrol ediliyor…",
-  connected: "Rust çekirdeği yanıt verdi. Bağlantı doğrulandı.",
-  unexpected: "Beklenmeyen bir yanıt alındı. Bağlantı doğrulanamadı.",
-  failed: "Rust çekirdeğine ulaşılamadı. Lütfen yeniden deneyin.",
-};
+// Prototip ve editörler ayrı paketlerdedir; başlangıç ekranı bunları yüklemez.
+const EditorPrototype = lazy(() => import("./prototype/EditorPrototype"));
 
 export function App() {
-  const [version, setVersion] = useState("Sürüm okunuyor…");
-  const [status, setStatus] = useState<keyof typeof messages>("idle");
+  const [view, setView] = useState<View>(() =>
+    EDITOR_PROTOTYPE_ENABLED ? readView() : { screen: "start" },
+  );
 
-  useEffect(() => {
-    getVersion().then(
-      (value) => setVersion(`v${value}`),
-      () => setVersion("Sürüm okunamadı"),
+  if (view.screen === "editor") {
+    return (
+      <Suspense
+        fallback={
+          <div className="loading-screen" role="status">
+            Editör prototipi yükleniyor…
+          </div>
+        }
+      >
+        <EditorPrototype editor={view.editor} />
+      </Suspense>
     );
-  }, []);
-
-  async function checkSystem() {
-    setStatus("checking");
-    try {
-      const reply = await invoke<unknown>("system_check");
-      setStatus(reply === "praxbyte:ok" ? "connected" : "unexpected");
-    } catch {
-      setStatus("failed");
-    }
   }
 
+  const openEditor = (editor: EditorKind) => {
+    markOpenStarted();
+    const next: View = { screen: "editor", editor };
+    writeView(next);
+    setView(next);
+  };
+
   return (
-    <main>
-      <section aria-labelledby="name">
-        <div className="mark">
-          <img src={logo} width="92" height="92" alt="" />
-        </div>
-        <h1 id="name">PraxByte</h1>
-        <p className="welcome">
-          Kişisel yazılım laboratuvarınıza hoş geldiniz.
-        </p>
-        <button
-          type="button"
-          disabled={status === "checking"}
-          onClick={checkSystem}
-          aria-describedby="result"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="21"
-            height="21"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M2 12h5l3-8 4 16 3-8h5" />
-          </svg>
-          Sistemi kontrol et
-        </button>
-        <output id="result" data-state={status} aria-live="polite">
-          {messages[status]}
-        </output>
-      </section>
-      <footer>
-        Geliştirme sürümü <span>{version}</span>
-      </footer>
-    </main>
+    <StartScreen
+      onOpenEditor={EDITOR_PROTOTYPE_ENABLED ? openEditor : undefined}
+    />
   );
 }
