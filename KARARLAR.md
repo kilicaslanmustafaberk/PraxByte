@@ -1,0 +1,29 @@
+# PraxByte | Kararlar
+
+Önce DEVIR.md üzerinden aktif işi bul. Yeni kullanıcı talimatı önceliklidir. İlgili karar kimliğini ve teknik belgeyi birlikte kullan. Eski tasarım tablosu veya raporla fark varsa güncel onay bu kayıttadır. Prototip seçimleri ölçümle değişebilir. Doğrulama sütunu beklenen kanıttır, test sonucu değildir. Belge adları kökteki .md dosyalarıdır.
+
+| Karar kimliği | Konu | Karar | Durum | Gerekçe | Tarih | İlgili belge | Doğrulama koşulu |
+|---|---|---|---|---|---|---|---|
+| K01 | Windows kapsamı | Windows 10 ve 11 Home ve Pro hedeflenir. İlk uyumluluk hedefi Windows 10 22H2 x64. Windows Sandbox zorunlu olmayacak. | Kullanıcı onaylı | Home kullanıcıları da erişebilsin. | 15.12.2026 | ARCHITECTURE, TESTING | Dört sürümde Sandbox olmadan çevrimdışı açılış ve yalıtım sınanır. |
+| K02 | Editör yöntemi | Monaco Editor ve CodeMirror 6 eşit koşullarda karşılaştırılır. Sonuçlardan önce seçim yok. | Kullanıcı onaylı | Sessizlik ve ders işlevleri birlikte önemli. | 15.12.2026 | PERFORMANCE | Aynı içerik, dil desteği ve güç modunda karşılıklı ölçüm kaydı. |
+| K03 | Sürüm kontrolü | PraxByte kökünde yerel main dalı. 0.5 için depo ve yerel commit izni verildi. | Kullanıcı onaylı | Yerel devir ve geçmiş. | 15.12.2026 | AGENTS, REHBER | Uzak bağlantısız kayıt ve devir sınanır. |
+| K04 | GitHub | Entegrasyon sonraki aşamada ele alınacak. | İleri aşamaya bırakıldı | Temel kullanım bağlantısız kalır. | 15.12.2026 | PRD, ROADMAP | Ayrı izin ve açık hedef gerekir. |
+| K05 | Kimlik | Takma adla birden fazla yerel profil. Harici hesap, Windows veya Microsoft hesabına bağlama yok. | Kullanıcı onaylı | Çevrimdışı erişim. | 15.12.2026 | PRD, SECURITY | Hesap bağlamadan iki profil arasında geçiş. |
+| K06 | Parola ve kurtarma | Parola isteğe bağlı. Kurtarma sorusu yalnız parolalı profilde ve ayrıca isteğe bağlı. | Kullanıcı onaylı | Seçim kullanıcıda kalır. | 15.12.2026 | SECURITY, TESTING | Parolasız, parolalı sorusuz ve parolalı sorulu akışlar sınanır. |
+| K07 | Kurulum | Önerilen başlangıç, özelleştirilmiş kurulum ve tüm paketleri indirme seçenekleri. Yerel yapay zekâ her seçenekte ayrıca seçilir. | Kullanıcı onaylı | Boyut ve donanım tercihi. | 15.12.2026 | PRD | Üç yol da model seçilmeden tamamlanır. |
+| K08 | Çevrimdışı eğitim | Kurulu eğitim paketleri, editör ve temel uygulama içi kod çalıştırma ücretsiz, kotasız ve çevrimdışı çalışır. | Kullanıcı onaylı | Bağlantıya bağımlılığı kaldırmak. | 15.12.2026 | PRD, TESTING | Ağsız yeniden açılışta ders, çalışma ve kayıt. |
+| K09 | Yedek | Son üç geçerli yönetilen yedek korunur. Yeni kopya doğrulanmadan eskisi silinmez. | Kullanıcı onaylı | Kesintide veri kaybını önlemek. | 15.12.2026 | ARCHITECTURE, SECURITY | Bozuk dördüncü kopyada üç sağlam kopya ve ilgisiz dosyalar korunur. |
+| K10 | Eğitim kalitesi | Otomatik eğitim kalite kontrol sistemi bulunur. İçerik doğrulaması öğrenciye bırakılmaz. | Kullanıcı onaylı | Yanlış örneği dağıtımdan önce bulmak. | 15.12.2026 | TESTING, CONTENT_RULES | Hatalı örnek yakalanır ve alternatif doğru çözüm geçer. |
+| K11 | Kabuk ve çekirdek | Tauri 2 ve Rust. | Prototip için seçildi | Windows masaüstü ve ayrıcalıklı işlemler için ilk deneme. | 15.12.2026 | ARCHITECTURE, BAGIMLILIKLAR | Paketli pencere, izin ve kaynak testleri. |
+| K12 | Arayüz | React ve TypeScript. | Prototip için seçildi | Yeniden kullanılabilir paneller ve tür denetimi. | 15.12.2026 | ARCHITECTURE | İki ekran ve klavye sınaması. |
+| K13 | Yerel veri | SQLite. Ortak SQL laboratuvarı motoru bu seçimle kesinleşmez. | Prototip için seçildi | Yerel profil saklama denemesi. | 15.12.2026 | ARCHITECTURE, SECURITY | İki profil, tutarlı kayıt ve yeniden açma. |
+| K14 | Paket yöneticisi | npm. Uygulama bağımlılıkları proje kapsamında kurulur. | Prototip için seçildi | Mevcut araçla tekrarlanabilir kurulum. | 15.12.2026 | BAGIMLILIKLAR | Kilit dosyasından temiz kurulum. |
+| K15 | Editör sonucu | Monaco Editor veya CodeMirror 6. | Ölçüm bekliyor | Ölçüm yapılmadı. | 15.12.2026 | PERFORMANCE | K02 sonuçları ve eğitim işlevleri incelenir. |
+| K16 | Şifreleme | SQLCipher aday. | Araştırılacak | SQLite tek başına şifreleme sağlamaz. | 15.12.2026 | SECURITY | Yedek, geçici dosya ve kurtarma incelenir. |
+| K17 | Çalıştırma | Wasmtime ve WASI ile AppContainer ve Job Objects farklı çalışma yolları için aday. | Araştırılacak | Erişim ve kaynak kısıtları gerekli. | 15.12.2026 | SECURITY | Dosya, ağ, süre, bellek, alt süreç ve durdurma kanıtı. |
+| K18 | Öğrenci C/C++ araçları | LLVM/Clang ve llvm-mingw aday. Geliştirici MSVC kurulumu öğrenci seçimini belirlemez. | Araştırılacak | Ücretsiz çevrimdışı dağıtım. | 15.12.2026 | BAGIMLILIKLAR | Başlıklar, bağlama, lisans ve adımlama sınanır. |
+| K19 | Veritabanı laboratuvarı | LocalDB ve MySQL aday. | Araştırılacak | Gerçek lehçeler ve erişim ayrımı. | 15.12.2026 | ARCHITECTURE | Profil yetkilerinden bağımsız deneme ve güvenli sıfırlama. |
+| K20 | 8086 | Emülatörün teknik uygulaması açık. | Araştırılacak | Gerçek 8086 davranışı korunmalı. | 15.12.2026 | TESTING | Yazmaçlar ve tanımlı bayraklar kaynaklarla eşleşir. |
+| K21 | Yerel öğretmen | Model ve çalıştırıcı belirlenmedi. | Araştırılacak | Lisans ve kaynak sınırları açık. | 15.12.2026 | PRD, PERFORMANCE | Model yokken tam ders akışı ve seçili metin sınırı. |
+| K22 | Çalışma düzeni | Codex aktif. Hak takibi ve araç değişimi kullanıcıda. Tek yazıcı, güncel devir, görev sonu raporu. | Kullanıcı onaylı | Kesintide aynı işi yinelememek. | 15.12.2026 | AGENTS, RAPORLAMA | Son rapor ve DEVIR eşleşir. |
+| K23 | Masaüstü projesi | apps/desktop altında Vite, npm ve Cargo kilitleri. Yerel arayüz yalnız sınırlı Tauri çağrıları kullanır. | Prototip için seçildi | Tek depo, dar izinler ve tekrarlanabilir derleme. | 15.12.2026 | README, BAGIMLILIKLAR | Geliştirme ve üretim penceresinde gerçek yanıt alınır. |
