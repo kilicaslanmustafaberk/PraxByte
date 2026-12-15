@@ -18,7 +18,7 @@ Geliştiricinin derleme araçları ile öğrencinin çalıştırma bileşenlerin
 
 ## Geliştirme ortamı kaydı · 15 Aralık 2026
 
-İlk prototip için Tauri 2, Rust, React, TypeScript, SQLite ve npm seçildi. Tauri, React, TypeScript, SQLite bağlantısı ve editör paketlerini iskelet aşamasında proje kapsamında değerlendir. Global kurulum yapma. Aşağıdaki sürümler bu makinede görülen sürümlerdir. Proje sürüm kilidi oluşturulmadı. Öğrenci derleyicileri ve SQL laboratuvarı ayrıca seçilecek.
+İlk prototip için Tauri 2, Rust, React, TypeScript, SQLite ve npm seçildi. Tauri, React ve TypeScript apps/desktop içinde kullanılıyor. SQLite ve editör paketleri 0.5 kapsamı dışında. Global kurulum yapma. Aşağıdaki sürümler bu makinede görülen sürümlerdir. Uygulama sürüm kilitleri aşağıdaki 0004 kaydındadır. Öğrenci derleyicileri ve SQL laboratuvarı ayrıca seçilecek.
 
 | Bileşen | Amaç | Tam sürüm | Mimari | Resmî kaynak | Lisans | Kurulum | Doğrulama | Gereksinim |
 |---|---|---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ Geliştiricinin derleme araçları ile öğrencinin çalıştırma bileşenlerin
 | Git Bash | İsteğe bağlı kabuk | 5.3.15(2)-release | x64 | [Git for Windows](https://gitforwindows.org/) | Bash GPL-3.0 veya sonrası | Mevcut | Profilsiz sürüm sorgusu geçti | Geliştirici |
 | Node.js | Arayüz araçları | 26.14.0 | x64 | [Node.js](https://nodejs.org/en/about/previous-releases) | MIT ve bileşen bildirimleri | Mevcut | Sürüm ve mimari okundu | Geliştirici |
 | npm | Proje paketleri | 11.21.3 | Node x64 altında JS | [npm](https://docs.npmjs.com/policies/npm-license/) | Artistic-2.0 | Mevcut | Sürüm ve yerel paket bilgisi okundu | Geliştirici |
-| WebView2 Runtime | Windows görüntüleme | 158.0.4370.61 | x64 | [Microsoft](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) | Microsoft WebView2 koşulları | Mevcut | Kayıt ve yürütülebilir dosya başlığı, pencere denenmedi | Geliştirici ve öğrenci |
+| WebView2 Runtime | Windows görüntüleme | 158.0.4370.61 | x64 | [Microsoft](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) | Microsoft WebView2 koşulları | Mevcut | Kayıt, yürütülebilir dosya ve 0.5 geliştirme penceresi doğrulandı | Geliştirici ve öğrenci |
 | Python | İleride dil araçları | 3.13.17 | x64 | [Python](https://www.python.org/psf/license/) | PSF ve ek bildirimler | Mevcut | Yalıtılmış sürüm sorgusu geçti | Geliştiricide mevcut, öğrenci paketi ayrı |
 | Visual Studio Build Tools 2022 | Derleme ortamı | 17.14.47 (17.14.38010.16) | Windows x64 | [Microsoft](https://learn.microsoft.com/en-us/visualstudio/releases/2022/release-history) | [Microsoft Build Tools koşulları](https://visualstudio.microsoft.com/license-terms/vs2022-ga-diagnosticbuildtools/) | Yeni, IDE yok | Kurucu 0, vswhere tam, yeniden başlatma yok | Geliştirici |
 | MSVC v143 | C++ derleme | cl 19.44.35230, araç dizini 14.44.35207 | x64 ve x86 | [Microsoft](https://learn.microsoft.com/en-us/visualstudio/install/workload-component-id-vs-build-tools?view=vs-2022) | Microsoft Build Tools koşulları | Yeni | İki hedef derlendi ve çalıştı | Geliştirici |
@@ -46,6 +46,26 @@ Geliştiricinin derleme araçları ile öğrencinin çalıştırma bileşenlerin
 - [Rust yayın anahtarı](https://static.rust-lang.org/rust-key.gpg.ascii) ile 27 Kasım 2026 tarihli stable bileşen listesinin GPG imzası ve SHA-256 değeri doğrulandı. Bu imza araç zinciri listesine aittir. Etkin zincir stable-x86_64-pc-windows-msvc. [Rust lisansları](https://rust-lang.org/policies/licenses/).
 - Mevcut kabuk yeni PATH değerini almamışsa yeni terminal aç. MSVC kontrolünde Visual Studio geliştirici komut ortamını kullan. Araç kurulumunun başarılı olması ürünün dağıtım veya uyumluluk kanıtı değildir.
 
+
+## Masaüstü proje bağımlılıkları · 0004 · 15 Aralık 2026
+
+`apps/desktop/package-lock.json` npm paketlerini ve `apps/desktop/src-tauri/Cargo.lock` Rust paketlerini sabitler. İki kilit de Git ile izlenir. Aşağıdaki doğrudan bağımlılıklar yalnız proje kapsamında kuruldu. Hedef Windows x64. Arayüz kitaplıkları WebView2 içinde çalışır, geliştirme araçları öğrenci kurulumu gerektirmez.
+
+| Bileşen ve resmî kayıt | Tam sürüm | Lisans | Amaç ve sınama |
+|---|---|---|---|
+| [tauri](https://crates.io/crates/tauri/2.13.1) | 2.13.1 | Apache-2.0 veya MIT | Rust masaüstü çekirdeği, pencere ve komut çağrısı |
+| [tauri-build](https://crates.io/crates/tauri-build/2.8.1) | 2.8.1 | Apache-2.0 veya MIT | Derleme sırasında uygulama komut izni üretimi |
+| [@tauri-apps/cli](https://registry.npmjs.org/@tauri-apps/cli/2.13.1) | 2.13.1 | Apache-2.0 veya MIT | Yerel komut aracı, simgeler, geliştirme ve derleme |
+| [@tauri-apps/api](https://registry.npmjs.org/@tauri-apps/api/2.13.0) | 2.13.0 | Apache-2.0 veya MIT | Uygulama sürümü ve sınırlı Rust çağrısı |
+| [React](https://registry.npmjs.org/react/19.3.1) ve [React DOM](https://registry.npmjs.org/react-dom/19.3.1) | 19.3.1 | MIT | Ekran durumu ve yerel pencereye çizim |
+| [@types/react](https://registry.npmjs.org/@types/react/19.3.4) ve [@types/react-dom](https://registry.npmjs.org/@types/react-dom/19.3.0) | 19.3.4 ve 19.3.0 | MIT | Geliştirmede tür tanımları |
+| [TypeScript](https://registry.npmjs.org/typescript/7.0.2) | 7.0.2 | Apache-2.0 | Katı tür denetimi |
+| [Vite](https://registry.npmjs.org/vite/8.4.4) | 8.4.4 | MIT | Yerel geliştirme sunucusu ve arayüz derlemesi |
+| [Biome](https://registry.npmjs.org/@biomejs/biome/2.6.11) | 2.6.11 | MIT veya Apache-2.0 | Biçim ve statik arayüz denetimleri |
+
+- [Tauri yayınları](https://v2.tauri.app/release/) ile çekirdek, komut aracı ve JS API aynı 2.13 serisinde. Vite için Node.js ^20.19.0 veya ≥22.12.0, Tauri CLI için ≥10 gerekiyor. Node 26.14.0 ve npm 11.21.3 ile proje yerel kuruldu, arayüz derlendi ve geliştirme penceresinde çağrı doğrulandı.
+- Tauri ve tauri-build en az Rust 1.92 istiyor. Cargo.toml bu alt sınırı bildirir. Kurulu stable MSVC 1.100.1 ile sınandı. Aynı sürümü ikinci araç zinciri olarak indirmemek için rust-toolchain.toml ile tam sürüm sabitlenmedi. Başka makinede farklı stable çıkabileceğinden yeniden doğrula.
+- Kurulum betikleri kapalı. npm audit, npm audit signatures ve [OSV](https://osv.dev/) crates.io kayıtlarıyla 15 Aralık 2026 kontrolü 0004 raporunda. Güvenlik verisi değişebilir. Yayımdan önce kilitleri, geçişli lisansları ve güvenlik duyurularını tekrar incele.
 
 ## Kurulum anında yeniden kontrol edilecek belgeler
 
