@@ -1,0 +1,309 @@
+/**
+ * Ortak CodeEditor sözleşmesinin iki editörde de aynı davrandığını gerçek tarayıcıda sınar.
+ * Her çalıştırma yalnız bir editör yükler: contract.html?suite=monaco | codemirror | samples
+ */
+import { loadEditorModule } from "../../src/editor/loadEditor";
+import type {
+  CodeEditor,
+  EditorKind,
+  LanguageId,
+} from "../../src/editor/types";
+import { SAMPLES } from "../../src/prototype/samples";
+import { matchesStepSource } from "../../src/prototype/step8086";
+
+interface Check {
+  name: string;
+  ok: boolean;
+  detail?: string;
+}
+
+const checks: Check[] = [];
+const check = (name: string, ok: boolean, detail?: unknown) =>
+  checks.push({ name, ok, ...(ok ? {} : { detail: JSON.stringify(detail) }) });
+
+const frames = (n = 2) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) =>
+      left === 0 ? resolve() : requestAnimationFrame(() => step(left - 1));
+    step(n);
+  });
+
+/**
+ * Gerçek klavye girişi: sayfa metni ister, çalıştırıcı CDP Input.insertText ile odaktaki
+ * öğeye gönderir. Monaco 0.58 girişi EditContext ile aldığından execCommand yeterli değildir.
+ */
+async function typeText(text: string) {
+  const out = document.getElementById("result") as HTMLElement;
+  const flag = window as unknown as { __pbInputDone?: boolean };
+  flag.__pbInputDone = false;
+  out.dataset.input = text;
+  while (!flag.__pbInputDone) await new Promise((r) => setTimeout(r, 20));
+  delete out.dataset.input;
+  await frames();
+}
+
+/** Monaco boşlukları bölünmez boşlukla çizer; metin karşılaştırmasında eşitlenir. */
+const visibleText = (el: HTMLElement) =>
+  (el.textContent ?? "").replace(/\u00a0/g, " ");
+
+const STEP_CLASS: Record<EditorKind, string> = {
+  monaco: ".pb-step-line",
+  codemirror: ".cm-pb-step",
+};
+const ERROR_CLASS: Record<EditorKind, string> = {
+  monaco: ".squiggly-error",
+  codemirror: ".cm-lintRange-error",
+};
+
+async function editorSuite(kind: EditorKind) {
+  const host = document.getElementById("host") as HTMLElement;
+  const module = await loadEditorModule(kind);
+  let changes = 0;
+  let lastCursor = { line: 0, column: 0 };
+  const initial = "satır bir\nçğıöşü İĞÜŞÖÇ\n    girintili satır {\n    }\nson";
+  const editor: CodeEditor = await module.createEditor(
+    host,
+    {
+      value: initial,
+      language: "cpp",
+      theme: "praxbyte-dark",
+      fontSize: 14,
+      readOnly: false,
+      ariaLabel: "Test editörü",
+    },
+    {
+      onChange: () => {
+        changes++;
+      },
+      onCursorChange: (p) => {
+        lastCursor = p;
+      },
+    },
+  );
+  await frames();
+
+  check("tür bilgisi", editor.kind === kind, editor.kind);
+  check(
+    "ilk içerik ve Türkçe karakterler",
+    editor.getValue() === initial,
+    editor.getValue(),
+  );
+
+  for (const language of [
+    "javascript",
+    "python",
+    "sql",
+    "asm8086",
+    "cpp",
+  ] as LanguageId[]) {
+    await editor.setLanguage(language);
+    check(
+      `dil değişimi ${language}`,
+      editor.getLanguage() === language && editor.getValue() === initial,
+      editor.getLanguage(),
+    );
+  }
+
+  editor.setCursor({ line: 3, column: 5 });
+  await frames();
+  const cursor = editor.getCursor();
+  check("imleç konumu", cursor.line === 3 && cursor.column === 5, cursor);
+  check("imleç olayı", lastCursor.line === 3, lastCursor);
+  check(
+    "seçim yokken seçili metin boş",
+    editor.getSelectedText() === "",
+    editor.getSelectedText(),
+  );
+
+  editor.highlightLine(2);
+  await frames();
+  check("satır vurgusu", host.querySelectorAll(STEP_CLASS[kind]).length === 1);
+  editor.highlightLine(null);
+  await frames();
+  check("vurgu kaldırma", host.querySelectorAll(STEP_CLASS[kind]).length === 0);
+
+  editor.setLineNotes([{ line: 1, text: "← test notu" }]);
+  await frames();
+  check("satır notu", visibleText(host).includes("← test notu"));
+  editor.setLineNotes([]);
+  await frames();
+  check("satır notu kaldırma", !visibleText(host).includes("← test notu"));
+
+  editor.setDiagnostics([
+    { line: 2, severity: "error", message: "Örnek hata" },
+  ]);
+  await frames(4);
+  check("hata işareti", host.querySelectorAll(ERROR_CLASS[kind]).length > 0);
+  editor.setDiagnostics([]);
+  await frames(4);
+  check(
+    "hata işareti kaldırma",
+    host.querySelectorAll(ERROR_CLASS[kind]).length === 0,
+  );
+
+  editor.focus();
+  await frames();
+  check("odak", editor.hasFocus());
+
+  editor.setCursor({ line: 5, column: 4 });
+  const before = editor.getValue();
+  changes = 0;
+  await typeText(" eklendi ğş");
+  const edited = editor.getValue();
+  check("klavye girişi", edited === `${before} eklendi ğş`, edited);
+  check("değişiklik olayı", changes > 0, changes);
+  // Editörler yazılan metni farklı gruplar: adım sayısı bilgi olarak raporlanır.
+  let undoSteps = 0;
+  while (editor.getValue() !== before && undoSteps < 10) {
+    editor.undo();
+    undoSteps++;
+    await frames();
+  }
+  check("geri alma", editor.getValue() === before, editor.getValue());
+  for (let i = 0; i < undoSteps; i++) editor.redo();
+  await frames();
+  check("yineleme", editor.getValue() === edited, editor.getValue());
+
+  editor.setValue(initial);
+  editor.undo();
+  check(
+    "setValue geçmişi sıfırlar",
+    editor.getValue() === initial,
+    editor.getValue(),
+  );
+
+  editor.setReadOnly(true);
+  check("salt okunur açık", editor.isReadOnly());
+  editor.focus();
+  editor.setCursor({ line: 1, column: 1 });
+  await typeText("x");
+  check(
+    "salt okunurda giriş engellenir",
+    editor.getValue() === initial,
+    editor.getValue(),
+  );
+  editor.setReadOnly(false);
+  check("salt okunur kapalı", !editor.isReadOnly());
+
+  const lineHeightBefore =
+    host.querySelector(".view-line, .cm-line")?.getBoundingClientRect()
+      .height ?? 0;
+  editor.setFontSize(20);
+  await frames(3);
+  const lineHeightAfter =
+    host.querySelector(".view-line, .cm-line")?.getBoundingClientRect()
+      .height ?? 0;
+  check("yazı boyutu", lineHeightAfter > lineHeightBefore, [
+    lineHeightBefore,
+    lineHeightAfter,
+  ]);
+  editor.setFontSize(14);
+  editor.setTheme("praxbyte-contrast");
+  editor.setTheme("praxbyte-dark");
+
+  editor.setValue(
+    Array.from({ length: 600 }, (_, i) => `// satır ${i + 1}`).join("\n"),
+  );
+  await frames();
+  editor.setScrollTop(2000);
+  await frames(3);
+  check(
+    "kaydırma",
+    Math.abs(editor.getScrollTop() - 2000) < 2,
+    editor.getScrollTop(),
+  );
+  editor.revealLine(10);
+  await frames(3);
+  check("satırı göster", editor.getScrollTop() < 2000, editor.getScrollTop());
+
+  editor.dispose();
+  await frames();
+  check(
+    "kapatınca DOM bırakılır",
+    host.childElementCount === 0,
+    host.innerHTML.slice(0, 120),
+  );
+
+  // 30 açma/kapama sonrasında artık DOM kalmamalı.
+  for (let i = 0; i < 30; i++) {
+    const e = await module.createEditor(
+      host,
+      {
+        value: "a",
+        language: "cpp",
+        theme: "praxbyte-dark",
+        fontSize: 14,
+        readOnly: false,
+        ariaLabel: "t",
+      },
+      {},
+    );
+    e.dispose();
+  }
+  await frames();
+  check(
+    "30 açma/kapama sonrası temiz",
+    host.childElementCount === 0,
+    host.childElementCount,
+  );
+
+  return {
+    workers: {
+      created: module.createdWorkerCount(),
+      active: module.activeWorkerCount(),
+    },
+    undoSteps,
+  };
+}
+
+function samplesSuite() {
+  for (const s of SAMPLES) {
+    const lines = s.source.split("\n").length;
+    const refs = [
+      ...Object.keys(s.lineNotes).map(Number),
+      ...s.diagnostics.map((d) => d.line),
+    ];
+    check(
+      `${s.fileName} satır başvuruları`,
+      refs.every((l) => l >= 1 && l <= lines),
+      refs,
+    );
+    check(`${s.fileName} CRLF yok`, !s.source.includes("\r"));
+    for (const d of s.diagnostics) {
+      check(
+        `${s.fileName} örnek mesaj etiketi`,
+        d.message.startsWith("Örnek "),
+        d.message,
+      );
+    }
+  }
+  const step = SAMPLES.find((s) => s.stepDemo);
+  check(
+    "adım örneği eşleşir",
+    step !== undefined && matchesStepSource(step.source),
+  );
+  const perf = SAMPLES.find((s) => s.id === "performans-cpp");
+  const perfLines = perf?.source.split("\n").length ?? 0;
+  check(
+    "performans dosyası yaklaşık 500 satır",
+    perfLines >= 480 && perfLines <= 560,
+    perfLines,
+  );
+  return {};
+}
+
+const suite = new URLSearchParams(location.search).get("suite") ?? "samples";
+const output = document.getElementById("result") as HTMLElement;
+(async () => {
+  let extra: Record<string, unknown> = {};
+  try {
+    extra =
+      suite === "monaco" || suite === "codemirror"
+        ? await editorSuite(suite)
+        : samplesSuite();
+  } catch (error) {
+    check("beklenmeyen hata", false, String(error));
+  }
+  output.textContent = JSON.stringify({ suite, checks, ...extra });
+  output.dataset.done = "1";
+})();

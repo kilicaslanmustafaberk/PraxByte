@@ -56,6 +56,17 @@ import { indentGuides } from "./indentGuides";
 import { TURKISH_PHRASES } from "./phrases";
 import { editorTheme } from "./theme";
 
+/**
+ * Katı CSP için stil nonce'u. Tauri, HTML içindeki __TAURI_STYLE_NONCE__ simgesini her
+ * yüklemede rastgele bir değerle değiştirir. Meta etiketi yoksa veya simge değişmemişse boş döner.
+ */
+function styleNonce(): string {
+  const value =
+    document.querySelector<HTMLMetaElement>('meta[name="pb-style-nonce"]')
+      ?.content ?? "";
+  return value.startsWith("__TAURI") ? "" : value;
+}
+
 /** Dil paketleri yalnız seçildiklerinde yüklenir. */
 async function loadLanguage(
   language: LanguageId,
@@ -117,6 +128,7 @@ const createEditor: CreateEditor = async (container, options, events) => {
         indentUnit.of("    "),
         EditorState.languageData.of(() => [{ autocomplete: completeAnyWord }]),
         EditorState.phrases.of(TURKISH_PHRASES),
+        EditorView.cspNonce.of(styleNonce()),
         EditorView.contentAttributes.of({ "aria-label": options.ariaLabel }),
         keymap.of([
           ...closeBracketsKeymap,
