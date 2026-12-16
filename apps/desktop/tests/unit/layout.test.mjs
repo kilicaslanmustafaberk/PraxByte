@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  BOTTOM_MAX_SHARE,
   DEFAULT_LAYOUT,
   fitLayout,
   MIN_EDITOR,
@@ -73,7 +74,25 @@ test("yeniden boyutlandırma sınırların dışına çıkmaz", () => {
   const f = fitLayout(big, 1600, 900);
   assert.ok(editorWidth(f, 1600) >= MIN_EDITOR.width);
   const tall = resizePanel(DEFAULT_LAYOUT, "bottom", 5000, 1600, 900);
-  assert.equal(tall.bottom, 900 - SPLITTER - MIN_EDITOR.height);
+  // Alt panel yüksekliğin en çok %40'ını alır; editör çoğunlukta kalır.
+  assert.equal(tall.bottom, Math.round(900 * BOTTOM_MAX_SHARE));
+});
+
+test("dar ve alçak pencerede alt panel editörü kaplamaz", () => {
+  const big = { ...DEFAULT_LAYOUT, bottom: 600 };
+  for (const height of [480, 600, 760]) {
+    const f = fitLayout(big, 640, height);
+    if (f.showBottom) {
+      assert.ok(
+        f.bottom <= Math.round(height * BOTTOM_MAX_SHARE),
+        String(height),
+      );
+      assert.ok(
+        height - f.bottom - SPLITTER >= MIN_EDITOR.height,
+        String(height),
+      );
+    }
+  }
 });
 
 test("bozuk oturum verisi varsayılan düzene döner", () => {

@@ -1,15 +1,19 @@
 import {
   autocompletion,
+  type CompletionSource as CmCompletionSource,
+  type Completion,
   closeBrackets,
   closeBracketsKeymap,
   completeAnyWord,
-  completionKeymap,
+  completeFromList,
+  snippetCompletion,
 } from "@codemirror/autocomplete";
 import {
   defaultKeymap,
   history,
   historyKeymap,
   indentWithTab,
+  insertNewlineKeepIndent,
   redo,
   undo,
 } from "@codemirror/commands";
@@ -24,6 +28,7 @@ import {
 } from "@codemirror/language";
 import {
   type Diagnostic as CmDiagnostic,
+  lintGutter,
   lintKeymap,
   setDiagnostics,
 } from "@codemirror/lint";
@@ -32,25 +37,37 @@ import {
   search,
   searchKeymap,
 } from "@codemirror/search";
-import { Compartment, EditorState, type Extension } from "@codemirror/state";
+import {
+  Compartment,
+  EditorSelection,
+  EditorState,
+  type Extension,
+  Prec,
+} from "@codemirror/state";
 import {
   drawSelection,
   EditorView,
   highlightActiveLine,
   highlightActiveLineGutter,
+  hoverTooltip,
   keymap,
   lineNumbers,
 } from "@codemirror/view";
+import { type CompletionEntry, completionEntries } from "../completion";
 import type {
   CodeEditor,
   CreateEditor,
+  CursorPosition,
   Diagnostic,
   EditorModule,
+  EditorViewOptions,
+  HoverExplainer,
   LanguageId,
   LineNote,
   ThemeId,
 } from "../types";
 import { asm8086Parser, indentFolding } from "./asm8086";
+import { bracketColors } from "./brackets";
 import { educationDecorations, setNotes, setStepLine } from "./decorations";
 import { indentGuides } from "./indentGuides";
 import { TURKISH_PHRASES } from "./phrases";
@@ -85,16 +102,99 @@ async function loadLanguage(
   }
 }
 
+const KIND_TYPE: Record<CompletionEntry["kind"], string> = {
+  keyword: "keyword",
+  function: "function",
+  type: "type",
+  snippet: "text",
+  register: "variable",
+  instruction: "keyword",
+  directive: "constant",
+};
+
+function toCompletion(entry: CompletionEntry): Completion {
+  const base: Completion = {
+    label: entry.label,
+    type: KIND_TYPE[entry.kind],
+    detail: entry.detail,
+    info: entry.info,
+  };
+  return entry.template && entry.template !== entry.label
+    ? snippetCompletion(entry.template, base)
+    : base;
+}
+
+function listSource(
+  language: LanguageId,
+  source: "egitim" | "serbest",
+): CmCompletionSource {
+  return completeFromList(
+    completionEntries(language, source).map(toCompletion),
+  );
+}
+
+/** Dil paketinin kendi önerisi olmayan dillerde serbest modda anahtar sözcük listesi eklenir. */
+const NATIVE_COMPLETION: Record<LanguageId, boolean> = {
+  cpp: false,
+  asm8086: false,
+  javascript: true,
+  python: true,
+  sql: true,
+};
+
+/** Ayar değiştikçe yeniden kurulan özellikler. Belge ve geri alma geçmişi etkilenmez. */
+function features(view: EditorViewOptions, language: LanguageId): Extension {
+  const ext: Extension[] = [];
+  if (view.lineNumbers) ext.push(lineNumbers());
+  if (view.activeLine) {
+    ext.push(highlightActiveLine());
+    if (view.lineNumbers) ext.push(highlightActiveLineGutter());
+  }
+  if (view.folding) ext.push(foldGutter(), keymap.of(foldKeymap));
+  if (view.matchBrackets) ext.push(bracketMatching());
+  if (view.autoCloseBrackets)
+    ext.push(closeBrackets(), Prec.high(keymap.of(closeBracketsKeymap)));
+  if (view.autoIndent) ext.push(indentOnInput());
+  else
+    ext.push(
+      Prec.high(keymap.of([{ key: "Enter", run: insertNewlineKeepIndent }])),
+    );
+  if (view.wordWrap) ext.push(EditorView.lineWrapping);
+  if (view.indentGuides) ext.push(indentGuides);
+  if (view.bracketColors) ext.push(bracketColors);
+  if (view.completion === "egitim") {
+    ext.push(
+      autocompletion({
+        override: [listSource(language, "egitim"), completeAnyWord],
+        activateOnTyping: view.completionAutoPopup,
+      }),
+    );
+  } else if (view.completion === "serbest") {
+    ext.push(
+      autocompletion({ activateOnTyping: view.completionAutoPopup }),
+      EditorState.languageData.of(() => [
+        { autocomplete: completeAnyWord },
+        ...(NATIVE_COMPLETION[language]
+          ? []
+          : [{ autocomplete: listSource(language, "serbest") }]),
+      ]),
+    );
+  }
+  return ext;
+}
+
 const createEditor: CreateEditor = async (container, options, events) => {
   let language = options.language;
   let theme: ThemeId = options.theme;
-  let fontSize = options.fontSize;
+  let viewOptions = options.view;
   let readOnly = options.readOnly;
   let languageExtension = await loadLanguage(language);
+  let explainer: HoverExplainer | null = null;
 
   const languageSlot = new Compartment();
   const themeSlot = new Compartment();
   const readOnlySlot = new Compartment();
+  const featureSlot = new Compartment();
 
   let step: number | null = null;
   let notes: readonly LineNote[] = [];
@@ -107,41 +207,55 @@ const createEditor: CreateEditor = async (container, options, events) => {
     if (update.focusChanged) events.onFocusChange?.(update.view.hasFocus);
   });
 
+  // Satır açıklaması: satırın içeriğine göre kısa metin. Satır numarasına körü körüne bağlanmaz.
+  const explainHover = hoverTooltip(
+    (v, pos) => {
+      if (!explainer) return null;
+      const line = v.state.doc.lineAt(pos);
+      const text = explainer(line.text, line.number);
+      if (!text) return null;
+      return {
+        pos: line.from,
+        end: line.to,
+        above: true,
+        create() {
+          const dom = document.createElement("div");
+          dom.className = "cm-pb-explain";
+          dom.textContent = text;
+          return { dom };
+        },
+      };
+    },
+    { hideOnChange: true, hoverTime: 350 },
+  );
+
+  const themeFor = () => editorTheme(theme, viewOptions, language);
+
   const buildState = (doc: string) =>
     EditorState.create({
       doc,
       extensions: [
-        lineNumbers(),
-        highlightActiveLineGutter(),
-        foldGutter(),
+        lintGutter(),
         drawSelection({ cursorBlinkRate: 0 }),
-        indentOnInput(),
-        bracketMatching(),
-        closeBrackets(),
-        autocompletion(),
-        highlightActiveLine(),
         highlightSelectionMatches(),
         history(),
         search({ top: true }),
-        indentGuides,
         educationDecorations,
+        explainHover,
         indentUnit.of("    "),
-        EditorState.languageData.of(() => [{ autocomplete: completeAnyWord }]),
         EditorState.phrases.of(TURKISH_PHRASES),
         EditorView.cspNonce.of(styleNonce()),
         EditorView.contentAttributes.of({ "aria-label": options.ariaLabel }),
         keymap.of([
-          ...closeBracketsKeymap,
           ...defaultKeymap,
           ...searchKeymap,
           ...historyKeymap,
-          ...foldKeymap,
-          ...completionKeymap,
           ...lintKeymap,
           indentWithTab,
         ]),
+        featureSlot.of(features(viewOptions, language)),
         languageSlot.of(languageExtension),
-        themeSlot.of(editorTheme(theme, fontSize)),
+        themeSlot.of(themeFor()),
         readOnlySlot.of(EditorState.readOnly.of(readOnly)),
         listener,
       ],
@@ -154,6 +268,15 @@ const createEditor: CreateEditor = async (container, options, events) => {
   let disposed = false;
 
   const lineCount = () => view.state.doc.lines;
+  const toPos = (p: CursorPosition) => {
+    const doc = view.state.doc;
+    const line = doc.line(Math.min(Math.max(p.line, 1), doc.lines));
+    return Math.min(line.from + Math.max(p.column, 1) - 1, line.to);
+  };
+  const toPosition = (pos: number): CursorPosition => {
+    const line = view.state.doc.lineAt(pos);
+    return { line: line.number, column: pos - line.from + 1 };
+  };
   const pushDecorations = () => {
     const doc = view.state.doc;
     const cmDiagnostics: CmDiagnostic[] = diagnostics
@@ -194,32 +317,34 @@ const createEditor: CreateEditor = async (container, options, events) => {
       if (disposed) return;
       language = next;
       languageExtension = extension;
-      view.dispatch({ effects: languageSlot.reconfigure(extension) });
+      view.dispatch({
+        effects: [
+          languageSlot.reconfigure(extension),
+          featureSlot.reconfigure(features(viewOptions, language)),
+          themeSlot.reconfigure(themeFor()),
+        ],
+      });
     },
     setTheme(next) {
       theme = next;
+      view.dispatch({ effects: themeSlot.reconfigure(themeFor()) });
+    },
+    configure(next) {
+      viewOptions = next;
       view.dispatch({
-        effects: themeSlot.reconfigure(editorTheme(theme, fontSize)),
+        effects: [
+          featureSlot.reconfigure(features(viewOptions, language)),
+          themeSlot.reconfigure(themeFor()),
+        ],
       });
     },
-    setFontSize(px) {
-      fontSize = px;
-      view.dispatch({
-        effects: themeSlot.reconfigure(editorTheme(theme, fontSize)),
-      });
+    setHoverExplainer(next) {
+      explainer = next;
     },
-    getCursor() {
-      const head = view.state.selection.main.head;
-      const line = view.state.doc.lineAt(head);
-      return { line: line.number, column: head - line.from + 1 };
-    },
+    pendingReload: () => null,
+    getCursor: () => toPosition(view.state.selection.main.head),
     setCursor(position) {
-      const doc = view.state.doc;
-      const line = doc.line(Math.min(Math.max(position.line, 1), doc.lines));
-      const pos = Math.min(
-        line.from + Math.max(position.column, 1) - 1,
-        line.to,
-      );
+      const pos = toPos(position);
       view.dispatch({
         selection: { anchor: pos },
         effects: EditorView.scrollIntoView(pos, { y: "nearest" }),
@@ -228,6 +353,33 @@ const createEditor: CreateEditor = async (container, options, events) => {
     getSelectedText() {
       const { from, to } = view.state.selection.main;
       return view.state.sliceDoc(from, to);
+    },
+    getLineText(line) {
+      const doc = view.state.doc;
+      return line >= 1 && line <= doc.lines ? doc.line(line).text : "";
+    },
+    getViewState() {
+      const { anchor, head } = view.state.selection.main;
+      return {
+        anchor: toPosition(anchor),
+        head: toPosition(head),
+        scrollTop: view.scrollDOM.scrollTop,
+      };
+    },
+    setViewState(state) {
+      view.dispatch({
+        selection: EditorSelection.single(
+          toPos(state.anchor),
+          toPos(state.head),
+        ),
+      });
+      // Kaydırma, düzen ölçüldükten sonra uygulanır.
+      view.requestMeasure({
+        read: () => null,
+        write: () => {
+          view.scrollDOM.scrollTop = state.scrollTop;
+        },
+      });
     },
     highlightLine(line) {
       step = line;
@@ -278,6 +430,7 @@ const createEditor: CreateEditor = async (container, options, events) => {
     dispose() {
       if (disposed) return;
       disposed = true;
+      explainer = null;
       view.destroy();
     },
   };

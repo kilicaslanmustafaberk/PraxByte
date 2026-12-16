@@ -17,9 +17,9 @@ export interface Layout {
 }
 
 export const DEFAULT_LAYOUT: Layout = {
-  left: 250,
-  right: 290,
-  bottom: 180,
+  left: 240,
+  right: 320,
+  bottom: 150,
   showLeft: true,
   showRight: true,
   showBottom: true,
@@ -29,10 +29,11 @@ export const DEFAULT_LAYOUT: Layout = {
 export const MIN_SIZE: Record<PanelId, number> = {
   left: 180,
   right: 200,
-  bottom: 96,
+  bottom: 72,
 };
 export const MIN_EDITOR = { width: 300, height: 140 };
 export const SPLITTER = 6;
+export const BOTTOM_MAX_SHARE = 0.4;
 
 export interface FittedLayout {
   left: number;
@@ -86,6 +87,12 @@ export function fitLayout(
     autoHidden.push("left");
   }
 
+  // Alt panel editörün büyük kısmını kaplamaz: yüksekliğin en çok %40'ı.
+  if (showBottom)
+    bottom = Math.min(
+      bottom,
+      Math.max(MIN_SIZE.bottom, Math.round(height * BOTTOM_MAX_SHARE)),
+    );
   if (showBottom && height - bottom - SPLITTER < MIN_EDITOR.height) {
     bottom = Math.max(MIN_SIZE.bottom, height - SPLITTER - MIN_EDITOR.height);
   }
@@ -114,7 +121,13 @@ export function maxPanelSize(
 ): number {
   const fitted = fitLayout(layout, width, height);
   if (panel === "bottom") {
-    return Math.max(MIN_SIZE.bottom, height - SPLITTER - MIN_EDITOR.height);
+    return Math.max(
+      MIN_SIZE.bottom,
+      Math.min(
+        height - SPLITTER - MIN_EDITOR.height,
+        Math.round(height * BOTTOM_MAX_SHARE),
+      ),
+    );
   }
   const other = panel === "left" ? fitted.right : fitted.left;
   const otherShown = panel === "left" ? fitted.showRight : fitted.showLeft;

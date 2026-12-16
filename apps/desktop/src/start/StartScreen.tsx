@@ -2,7 +2,11 @@ import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import logo from "../../../../Marka/PraxByte.svg";
-import type { EditorKind } from "../editor/types";
+import { Shell } from "../app/Shell";
+import { useSettings } from "../app/settingsStore";
+import { EDITOR_LABELS, THEME_LABELS } from "../editor/types";
+import { readUnsaved } from "../session";
+import { Icon } from "../ui/icons";
 
 const messages = {
   idle: "",
@@ -13,13 +17,16 @@ const messages = {
 };
 
 interface StartScreenProps {
-  /** Verilirse geliştirme amaçlı editör prototipi geçişi gösterilir. */
-  onOpenEditor?: (kind: EditorKind) => void;
+  /** Kod editörünü ayarlardaki editörle açar. */
+  onOpenEditor: () => void;
 }
 
+/** Ana sayfa. Editör kodu yüklenmez; bellek bütçesi başlangıç ekranı için ölçülür. */
 export function StartScreen({ onOpenEditor }: StartScreenProps) {
   const [version, setVersion] = useState("Sürüm okunuyor…");
   const [status, setStatus] = useState<keyof typeof messages>("idle");
+  const { settings } = useSettings();
+  const unsaved = readUnsaved();
 
   useEffect(() => {
     getVersion().then(
@@ -39,55 +46,75 @@ export function StartScreen({ onOpenEditor }: StartScreenProps) {
   }
 
   return (
-    <main className="start">
-      <section aria-labelledby="name">
-        <div className="mark">
-          <img src={logo} width="92" height="92" alt="" />
+    <Shell
+      screen="home"
+      trail={["Ana sayfa"]}
+      unsavedFiles={readUnsaved}
+      onNavigate={(screen) => screen === "editor" && onOpenEditor()}
+      status={
+        <>
+          <span>PraxByte {version}</span>
+          <span className="pb-status-push" />
+          <span>F11 tam ekran · Esc çıkış paneli</span>
+        </>
+      }
+    >
+      <div className="pb-home">
+        <section className="pb-hero" aria-labelledby="pb-home-title">
+          <img src={logo} width="64" height="64" alt="" />
+          <div>
+            <h1 id="pb-home-title">PraxByte</h1>
+            <p>Kişisel yazılım laboratuvarınıza hoş geldiniz.</p>
+          </div>
+        </section>
+        <div className="pb-home-grid">
+          <section className="pb-card" aria-labelledby="pb-lab-title">
+            <div className="pb-card-icon" aria-hidden="true">
+              <Icon name="code" size={22} />
+            </div>
+            <h2 id="pb-lab-title">Kod laboratuvarı</h2>
+            <p>
+              C++, 8086 Assembly, Python, JavaScript ve SQL örnek dosyaları.
+              Satır açıklamaları ve 8086 adım gösterimiyle.
+            </p>
+            <p className="pb-card-meta">
+              {EDITOR_LABELS[settings.editor.kind]} ·{" "}
+              {THEME_LABELS[settings.editor.theme]}
+            </p>
+            {unsaved.length > 0 && (
+              <p className="pb-card-meta" data-state="warn">
+                Bu oturumda değişen dosyalar: {unsaved.join(", ")}
+              </p>
+            )}
+            <button
+              type="button"
+              className="pb-button pb-button-primary pb-card-action"
+              onClick={onOpenEditor}
+            >
+              Kod editörünü aç <Icon name="next" size={16} />
+            </button>
+          </section>
+          <section className="pb-card" aria-labelledby="pb-system-title">
+            <div className="pb-card-icon" aria-hidden="true">
+              <Icon name="check" size={22} />
+            </div>
+            <h2 id="pb-system-title">Sistem durumu</h2>
+            <p>Arayüzün Rust çekirdeğiyle konuşabildiğini denetler.</p>
+            <button
+              type="button"
+              className="pb-button pb-card-action"
+              disabled={status === "checking"}
+              onClick={checkSystem}
+              aria-describedby="result"
+            >
+              Sistemi kontrol et
+            </button>
+            <output id="result" data-state={status} aria-live="polite">
+              {messages[status]}
+            </output>
+          </section>
         </div>
-        <h1 id="name">PraxByte</h1>
-        <p className="welcome">
-          Kişisel yazılım laboratuvarınıza hoş geldiniz.
-        </p>
-        <button
-          type="button"
-          className="start-action"
-          disabled={status === "checking"}
-          onClick={checkSystem}
-          aria-describedby="result"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="21"
-            height="21"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M2 12h5l3-8 4 16 3-8h5" />
-          </svg>
-          Sistemi kontrol et
-        </button>
-        <output id="result" data-state={status} aria-live="polite">
-          {messages[status]}
-        </output>
-        {onOpenEditor && (
-          <fieldset className="dev-entry">
-            <legend>Geliştirme: editör karşılaştırma prototipi</legend>
-            <button type="button" onClick={() => onOpenEditor("monaco")}>
-              Monaco ile aç
-            </button>
-            <button type="button" onClick={() => onOpenEditor("codemirror")}>
-              CodeMirror ile aç
-            </button>
-          </fieldset>
-        )}
-      </section>
-      <footer>
-        Geliştirme sürümü <span>{version}</span>
-      </footer>
-    </main>
+      </div>
+    </Shell>
   );
 }

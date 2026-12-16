@@ -1,0 +1,224 @@
+import {
+  type CompletionSource,
+  DEFAULT_VIEW_OPTIONS,
+  type EditorKind,
+  type EditorViewOptions,
+  FONT_SIZES,
+  type FontFamilyId,
+  LINE_HEIGHTS,
+  type ThemeId,
+} from "../editor/types.ts";
+
+/**
+ * Arayüz tercihleri (K28). Yalnız hassas olmayan tercihler tutulur: öğrenci kodu, not,
+ * parola veya gizli bilgi bu yapıya girmez. Rust tarafı da üst düzey alanları ve boyutu
+ * denetler (src-tauri/src/settings.rs). 0.6C'de profil veritabanına taşınacak.
+ */
+
+export const SETTINGS_VERSION = 1;
+
+export type WindowMode = "fullscreen" | "maximized" | "normal";
+export type CompletionMode = "egitim" | "serbest" | "sinav";
+export type ExplanationMode = "hover" | "click" | "both" | "off";
+
+export interface PanelLayout {
+  left: number;
+  right: number;
+  bottom: number;
+  showLeft: boolean;
+  showRight: boolean;
+  showBottom: boolean;
+}
+
+export interface Settings {
+  window: {
+    startMode: WindowMode;
+    /** "primary", "active" veya ekran aygıt adı. */
+    monitor: string;
+  };
+  editor: Omit<EditorViewOptions, "completion" | "completionAutoPopup"> & {
+    kind: EditorKind;
+    theme: ThemeId;
+    /** Editör odak modu: yan ve alt paneller gizlenir. */
+    focusMode: boolean;
+  };
+  completion: {
+    mode: CompletionMode;
+    enabled: boolean;
+    autoPopup: boolean;
+    /** Sınav modunda kapatılan yardımlar. */
+    exam: { completion: boolean; hints: boolean; explanations: boolean };
+  };
+  explanations: { mode: ExplanationMode };
+  layout: PanelLayout;
+}
+
+export const DEFAULT_LAYOUT: PanelLayout = {
+  left: 240,
+  right: 320,
+  bottom: 150,
+  showLeft: true,
+  showRight: true,
+  showBottom: true,
+};
+
+const {
+  completion: _c,
+  completionAutoPopup: _a,
+  ...VIEW
+} = DEFAULT_VIEW_OPTIONS;
+
+export const DEFAULT_SETTINGS: Settings = {
+  window: { startMode: "fullscreen", monitor: "primary" },
+  editor: {
+    ...VIEW,
+    kind: "codemirror",
+    theme: "praxbyte-dark",
+    focusMode: false,
+  },
+  completion: {
+    mode: "egitim",
+    enabled: true,
+    autoPopup: true,
+    exam: { completion: true, hints: true, explanations: true },
+  },
+  explanations: { mode: "both" },
+  layout: { ...DEFAULT_LAYOUT },
+};
+
+const THEMES: readonly ThemeId[] = [
+  "praxbyte-dark",
+  "praxbyte-midnight",
+  "praxbyte-graphite",
+  "praxbyte-contrast",
+  "praxbyte-light",
+];
+const FONTS: readonly FontFamilyId[] = ["consolas", "cascadia", "courier"];
+
+type Raw = Record<string, unknown>;
+const obj = (v: unknown): Raw =>
+  v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Raw) : {};
+const oneOf = <T>(v: unknown, list: readonly T[], fallback: T): T =>
+  list.includes(v as T) ? (v as T) : fallback;
+const bool = (v: unknown, fallback: boolean) =>
+  typeof v === "boolean" ? v : fallback;
+const num = (v: unknown, min: number, max: number, fallback: number) =>
+  typeof v === "number" && Number.isFinite(v)
+    ? Math.min(Math.max(Math.round(v), min), max)
+    : fallback;
+
+/** Okunan belgeyi doğrular; eksik veya bozuk her alan varsayılanla tamamlanır. */
+export function normalizeSettings(input: unknown): Settings {
+  const d = DEFAULT_SETTINGS;
+  const root = obj(input);
+  if (root.version !== SETTINGS_VERSION) return structuredClone(d);
+  const w = obj(root.window);
+  const e = obj(root.editor);
+  const c = obj(root.completion);
+  const exam = obj(c.exam);
+  const x = obj(root.explanations);
+  const l = obj(root.layout);
+  const monitor =
+    typeof w.monitor === "string" && w.monitor && w.monitor.length <= 128
+      ? w.monitor
+      : d.window.monitor;
+  return {
+    window: {
+      startMode: oneOf(
+        w.startMode,
+        ["fullscreen", "maximized", "normal"] as const,
+        d.window.startMode,
+      ),
+      monitor,
+    },
+    editor: {
+      kind: oneOf(e.kind, ["codemirror", "monaco"] as const, d.editor.kind),
+      theme: oneOf(e.theme, THEMES, d.editor.theme),
+      fontSize: oneOf(e.fontSize, FONT_SIZES, d.editor.fontSize as never),
+      fontFamily: oneOf(e.fontFamily, FONTS, d.editor.fontFamily),
+      lineHeight: oneOf(
+        e.lineHeight,
+        LINE_HEIGHTS,
+        d.editor.lineHeight as never,
+      ),
+      lineNumbers: bool(e.lineNumbers, d.editor.lineNumbers),
+      wordWrap: bool(e.wordWrap, d.editor.wordWrap),
+      indentGuides: bool(e.indentGuides, d.editor.indentGuides),
+      bracketColors: bool(e.bracketColors, d.editor.bracketColors),
+      matchBrackets: bool(e.matchBrackets, d.editor.matchBrackets),
+      activeLine: bool(e.activeLine, d.editor.activeLine),
+      folding: bool(e.folding, d.editor.folding),
+      autoIndent: bool(e.autoIndent, d.editor.autoIndent),
+      autoCloseBrackets: bool(e.autoCloseBrackets, d.editor.autoCloseBrackets),
+      focusMode: bool(e.focusMode, d.editor.focusMode),
+    },
+    completion: {
+      mode: oneOf(
+        c.mode,
+        ["egitim", "serbest", "sinav"] as const,
+        d.completion.mode,
+      ),
+      enabled: bool(c.enabled, d.completion.enabled),
+      autoPopup: bool(c.autoPopup, d.completion.autoPopup),
+      exam: {
+        completion: bool(exam.completion, d.completion.exam.completion),
+        hints: bool(exam.hints, d.completion.exam.hints),
+        explanations: bool(exam.explanations, d.completion.exam.explanations),
+      },
+    },
+    explanations: {
+      mode: oneOf(
+        x.mode,
+        ["hover", "click", "both", "off"] as const,
+        d.explanations.mode,
+      ),
+    },
+    layout: {
+      left: num(l.left, 160, 640, d.layout.left),
+      right: num(l.right, 200, 720, d.layout.right),
+      bottom: num(l.bottom, 72, 600, d.layout.bottom),
+      showLeft: bool(l.showLeft, d.layout.showLeft),
+      showRight: bool(l.showRight, d.layout.showRight),
+      showBottom: bool(l.showBottom, d.layout.showBottom),
+    },
+  };
+}
+
+/** Kaydedilecek belge. Alan adları Rust tarafındaki izin listesiyle aynıdır. */
+export function toDocument(s: Settings) {
+  return { version: SETTINGS_VERSION, ...s };
+}
+
+/** Sınav modu ve aç/kapa seçenekleri hesaba katılmış, editöre uygulanacak durum. */
+export interface EffectiveAssist {
+  completion: CompletionSource;
+  autoPopup: boolean;
+  /** Hazır ipuçları: örnek tanı mesajları ve hazırlanmış satır notları. */
+  hints: boolean;
+  explanations: ExplanationMode;
+}
+
+export function effectiveAssist(s: Settings): EffectiveAssist {
+  const exam = s.completion.mode === "sinav";
+  const completionBlocked = exam && s.completion.exam.completion;
+  let completion: CompletionSource = "off";
+  if (s.completion.enabled && !completionBlocked)
+    completion = s.completion.mode === "egitim" ? "egitim" : "serbest";
+  return {
+    completion,
+    autoPopup: s.completion.autoPopup,
+    hints: !(exam && s.completion.exam.hints),
+    explanations:
+      exam && s.completion.exam.explanations ? "off" : s.explanations.mode,
+  };
+}
+
+export function editorViewOptions(s: Settings): EditorViewOptions {
+  const { kind: _k, theme: _t, focusMode: _f, ...view } = s.editor;
+  const assist = effectiveAssist(s);
+  return {
+    ...view,
+    completion: assist.completion,
+    completionAutoPopup: assist.autoPopup,
+  };
+}

@@ -12,6 +12,23 @@ const paths = {
   next: "M9 6l6 6-6 6",
   restart: "M5 5v14M19 6l-9 6 9 6z",
   file: "M6 3h8l4 4v14H6zM14 3v4h4",
+  code: "M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16",
+  settings:
+    "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7 7 0 0 1-2.1 1.2l-.3 2h-4l-.3-2a7 7 0 0 1-2.1-1.2l-1.9.7-2-3.4 1.6-1.2a7 7 0 0 1 0-3l-1.6-1.2 2-3.4 1.9.7a7 7 0 0 1 2.1-1.2l.3-2h4l.3 2a7 7 0 0 1 2.1 1.2l1.9-.7 2 3.4-1.6 1.2a7 7 0 0 1 0 3z",
+  help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01",
+  fullscreen: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  exitFullscreen: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
+  chevronDown: "M6 9l6 6 6-6",
+  back: "M15 5l-7 7 7 7",
+  close: "M6 6l12 12M18 6 6 18",
+  layout: "M4 5h16v14H4zM10 5v14M10 12h10",
+  desktop: "M3 5h18v11H3zM8 20h8M12 16v4",
+  exit: "M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  warning: "M12 4 2.5 20h19zM12 10v4.5M12 17.5h.01",
+  play: "M8 5v14l11-7z",
+  lightbulb:
+    "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z",
 } as const;
 
 export type IconName = keyof typeof paths;

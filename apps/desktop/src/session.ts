@@ -2,7 +2,8 @@ import type { EditorKind } from "./editor/types";
 
 /**
  * Oturum içi durum (sessionStorage). Uygulama kapanınca silinir; kalıcı profil 0.6C'de.
- * Ekran değişimleri sayfayı yeniden yükler: yüklenen editör kodu ancak böyle bellekten çıkar.
+ * Ekran ve editör değişimleri sayfayı yeniden yükler (bkz. app/navigation.ts): yüklenen editör
+ * kodu ancak böyle bellekten çıkar.
  */
 
 export type View =
@@ -48,10 +49,16 @@ export function writeView(view: View) {
   writeSession(VIEW_KEY, view);
 }
 
-/** Görünümü kaydedip sayfayı yeniden yükler; önceki editörün bütün nesneleri serbest kalır. */
-export function reloadTo(view: View) {
-  writeView(view);
-  location.reload();
+const UNSAVED_KEY = "praxbyte.kaydedilmemis";
+
+/** Değiştirilmiş ama kalıcı olarak kaydedilmemiş dosya adları (çıkış uyarısı için). */
+export function writeUnsaved(fileNames: string[]) {
+  writeSession(UNSAVED_KEY, fileNames);
+}
+
+export function readUnsaved(): string[] {
+  const v = read<unknown>(UNSAVED_KEY);
+  return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
 }
 
 export interface OpenRecord {
@@ -62,22 +69,32 @@ export interface OpenRecord {
   first: boolean;
 }
 
-let openStartedAt: number | null = null;
+const OPEN_START_KEY = "praxbyte.acilis-baslangic";
+/** Belgeler arası da geçerli mutlak zaman (ms). */
+const now = () => performance.timeOrigin + performance.now();
 
 export function markOpenStarted() {
-  openStartedAt = performance.now();
+  writeSession(OPEN_START_KEY, now());
 }
 
-/** Açılış süresini kaydeder. Sayfa yeniden yüklenip doğrudan editöre gelindiyse süre yoktur. */
+/**
+ * Açılış süresini kaydeder: tıklamadan editörün ilk karesine kadar. Monaco ayrı belgede
+ * açıldığı için süreye sayfa geçişi de dahildir. Başlangıç işareti yoksa süre yoktur.
+ */
 export function recordOpen(editor: EditorKind): OpenRecord | null {
-  if (openStartedAt === null) return null;
+  const start = read<number>(OPEN_START_KEY);
+  if (typeof start !== "number") return null;
+  try {
+    sessionStorage.removeItem(OPEN_START_KEY);
+  } catch {
+    // Oturum deposu yoksa işaret zaten tutulmamıştır.
+  }
   const opens = read<OpenRecord[]>(OPENS_KEY) ?? [];
   const record: OpenRecord = {
     editor,
-    ms: Math.round(performance.now() - openStartedAt),
+    ms: Math.round(now() - start),
     first: !opens.some((o) => o.editor === editor),
   };
-  openStartedAt = null;
   writeSession(OPENS_KEY, [...opens, record]);
   return record;
 }

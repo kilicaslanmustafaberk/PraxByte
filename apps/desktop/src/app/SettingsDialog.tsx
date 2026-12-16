@@ -1,0 +1,657 @@
+import { type ReactNode, useEffect, useId, useState } from "react";
+import {
+  EDITOR_LABELS,
+  type EditorKind,
+  FONT_FAMILIES,
+  FONT_SIZES,
+  type FontFamilyId,
+  LINE_HEIGHTS,
+  THEME_LABELS,
+  type ThemeId,
+} from "../editor/types";
+import { Dialog } from "../ui/Dialog";
+import { Icon } from "../ui/icons";
+import {
+  IN_TAURI,
+  type MonitorInfo,
+  moveToMonitor,
+  setWindowMode,
+  windowInfo,
+} from "./platform";
+import type {
+  CompletionMode,
+  ExplanationMode,
+  Settings,
+  WindowMode,
+} from "./settings";
+import { type SaveState, updateSettings, useSettings } from "./settingsStore";
+
+type Section = "editor" | "behavior" | "assist" | "window";
+
+const SECTIONS: Record<Section, string> = {
+  editor: "Editör ve tema",
+  behavior: "Editör davranışı",
+  assist: "Tamamlama ve açıklama",
+  window: "Pencere",
+};
+
+const SAVE_TEXT: Record<SaveState, string> = {
+  idle: "",
+  pending: "Kaydediliyor…",
+  saved: "Ayarlar kaydedildi.",
+  session: "Tarayıcı önizlemesi: ayarlar yalnız bu oturumda tutulur.",
+  failed: "Ayarlar kaydedilemedi. Değişiklikler bu oturumda geçerli.",
+};
+
+interface SettingsDialogProps {
+  onClose: () => void;
+  onEditorSwitch?: () => void;
+  editorNote: string | null;
+  onReopenEditor?: () => void;
+}
+
+const set = (change: (s: Settings) => void) =>
+  updateSettings((draft) => {
+    change(draft);
+    return draft;
+  });
+
+function Toggle(props: {
+  label: string;
+  checked: boolean;
+  note?: string;
+  disabled?: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="pb-toggle-row">
+      <label htmlFor={id}>
+        <span>{props.label}</span>
+        {props.note && <small>{props.note}</small>}
+      </label>
+      <input
+        id={id}
+        type="checkbox"
+        role="switch"
+        className="pb-switch"
+        aria-checked={props.checked}
+        checked={props.checked}
+        disabled={props.disabled}
+        onChange={(e) => props.onChange(e.target.checked)}
+      />
+    </div>
+  );
+}
+
+function Choice<T extends string>(props: {
+  legend: string;
+  value: T;
+  options: Array<{ value: T; label: string; note?: string }>;
+  onChange: (value: T) => void;
+}) {
+  const name = useId();
+  return (
+    <fieldset className="pb-choice">
+      <legend>{props.legend}</legend>
+      {props.options.map((o) => (
+        <label key={o.value} className="pb-choice-item">
+          <input
+            type="radio"
+            name={name}
+            value={o.value}
+            checked={props.value === o.value}
+            onChange={() => props.onChange(o.value)}
+          />
+          <span>
+            <span className="pb-choice-label">{o.label}</span>
+            {o.note && <small>{o.note}</small>}
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+function Field(props: { label: string; children: ReactNode }) {
+  return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: denetim (select) children olarak etiketin içindedir
+    <label className="pb-field-row">
+      <span>{props.label}</span>
+      {props.children}
+    </label>
+  );
+}
+
+export function SettingsDialog(props: SettingsDialogProps) {
+  const { settings: s, saveState, recovered } = useSettings();
+  const [section, setSection] = useState<Section>("editor");
+  const [monitors, setMonitors] = useState<MonitorInfo[]>([]);
+  const [windowError, setWindowError] = useState<string | null>(null);
+
+  useEffect(() => {
+    windowInfo().then(
+      (info) => setMonitors(info?.monitors ?? []),
+      () => setMonitors([]),
+    );
+  }, []);
+
+  const sections = Object.keys(SECTIONS) as Section[];
+  const onTabKey = (e: React.KeyboardEvent) => {
+    const i = sections.indexOf(section);
+    let next: Section | undefined;
+    if (e.key === "ArrowDown") next = sections[(i + 1) % sections.length];
+    if (e.key === "ArrowUp")
+      next = sections[(i + sections.length - 1) % sections.length];
+    if (next) {
+      e.preventDefault();
+      setSection(next);
+      document.getElementById(`pb-set-tab-${next}`)?.focus();
+    }
+  };
+
+  const changeEditor = (kind: EditorKind) => {
+    if (kind === s.editor.kind) return;
+    set((d) => {
+      d.editor.kind = kind;
+    });
+    props.onEditorSwitch?.();
+  };
+
+  const applyWindow = async (mode: WindowMode) => {
+    try {
+      setWindowError(null);
+      await setWindowMode(mode);
+    } catch (e) {
+      setWindowError(String(e));
+    }
+  };
+
+  const monitorLabel = (m: MonitorInfo, i: number) =>
+    `Ekran ${i + 1} · ${m.width}×${m.height} · %${Math.round(m.scale * 100)}${m.primary ? " · ana ekran" : ""}${m.current ? " · şu an burada" : ""}`;
+  const knownMonitor =
+    s.window.monitor === "primary" ||
+    s.window.monitor === "active" ||
+    monitors.some((m) => m.id === s.window.monitor);
+  const exam = s.completion.mode === "sinav";
+
+  return (
+    <Dialog
+      titleId="pb-settings-title"
+      className="pb-settings"
+      onClose={props.onClose}
+    >
+      <div className="pb-dialog-head">
+        <h2 id="pb-settings-title">Ayarlar</h2>
+        <button
+          type="button"
+          className="pb-icon-button"
+          aria-label="Ayarları kapat"
+          onClick={props.onClose}
+        >
+          <Icon name="close" size={18} />
+        </button>
+      </div>
+      <div className="pb-settings-body">
+        <div
+          role="tablist"
+          aria-orientation="vertical"
+          aria-label="Ayar bölümleri"
+          className="pb-settings-tabs"
+          onKeyDown={onTabKey}
+        >
+          {sections.map((key) => (
+            <button
+              key={key}
+              id={`pb-set-tab-${key}`}
+              type="button"
+              role="tab"
+              aria-selected={section === key}
+              aria-controls={`pb-set-panel-${key}`}
+              tabIndex={section === key ? 0 : -1}
+              data-autofocus={section === key ? true : undefined}
+              onClick={() => setSection(key)}
+            >
+              {SECTIONS[key]}
+            </button>
+          ))}
+        </div>
+        <div
+          id={`pb-set-panel-${section}`}
+          role="tabpanel"
+          aria-labelledby={`pb-set-tab-${section}`}
+          className="pb-settings-panel"
+        >
+          {section === "editor" && (
+            <>
+              <Choice<EditorKind>
+                legend="Kod editörü"
+                value={s.editor.kind}
+                options={[
+                  {
+                    value: "codemirror",
+                    label: EDITOR_LABELS.codemirror,
+                    note: "Varsayılan. Daha az bellek kullanır.",
+                  },
+                  {
+                    value: "monaco",
+                    label: EDITOR_LABELS.monaco,
+                    note: "VS Code'un editörü. JavaScript'te dilin kendi önerileri vardır.",
+                  },
+                ]}
+                onChange={changeEditor}
+              />
+              <p className="pb-field-note">
+                Editör değişince kod, imleç, seçim ve kaydırma konumu korunur.
+                Geri alma (undo) geçmişi editörler arasında taşınamaz.
+              </p>
+              <Field label="Editör teması">
+                <select
+                  value={s.editor.theme}
+                  onChange={(e) =>
+                    set((d) => {
+                      d.editor.theme = e.target.value as ThemeId;
+                    })
+                  }
+                >
+                  {(Object.keys(THEME_LABELS) as ThemeId[]).map((t) => (
+                    <option key={t} value={t}>
+                      {THEME_LABELS[t]}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <p className="pb-field-note">
+                Editör teması uygulama temasından bağımsızdır. Renkler sözdizimi
+                kalıplarına göre verilir; anlamsal çözümleme değildir.
+              </p>
+              <Field label="Yazı tipi">
+                <select
+                  value={s.editor.fontFamily}
+                  onChange={(e) =>
+                    set((d) => {
+                      d.editor.fontFamily = e.target.value as FontFamilyId;
+                    })
+                  }
+                >
+                  {(Object.keys(FONT_FAMILIES) as FontFamilyId[]).map((f) => (
+                    <option key={f} value={f}>
+                      {FONT_FAMILIES[f].label}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Yazı boyutu">
+                <select
+                  value={s.editor.fontSize}
+                  onChange={(e) =>
+                    set((d) => {
+                      d.editor.fontSize = Number(e.target.value);
+                    })
+                  }
+                >
+                  {FONT_SIZES.map((px) => (
+                    <option key={px} value={px}>
+                      {px} px
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Satır yüksekliği">
+                <select
+                  value={s.editor.lineHeight}
+                  onChange={(e) =>
+                    set((d) => {
+                      d.editor.lineHeight = Number(e.target.value);
+                    })
+                  }
+                >
+                  {LINE_HEIGHTS.map((h) => (
+                    <option key={h} value={h}>
+                      {h.toLocaleString("tr-TR")}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </>
+          )}
+          {section === "behavior" && (
+            <div className="pb-toggle-list">
+              <Toggle
+                label="Satır numaraları"
+                checked={s.editor.lineNumbers}
+                onChange={(v) =>
+                  set((d) => {
+                    d.editor.lineNumbers = v;
+                  })
+                }
+              />
+              <Toggle
+                label="Satır kaydırma"
+                note="Uzun satırlar pencereye sığacak şekilde alta geçer."
+                checked={s.editor.wordWrap}
+                onChange={(v) =>
+                  set((d) => {
+                    d.editor.wordWrap = v;
+                  })
+                }
+              />
+              <Toggle
+                label="Girinti kılavuzları"
+                checked={s.editor.indentGuides}
+                onChange={(v) =>
+                  set((d) => {
+                    d.editor.indentGuides = v;
+                  })
+                }
+              />
+              <Toggle
+                label="Renkli parantezler"
+                note="İç içe parantezler düzeyine göre renk alır."
+                checked={s.editor.bracketColors}
+                onChange={(v) =>
+                  set((d) => {
+                    d.editor.bracketColors = v;
+                  })
+                }
+              />
+              <Toggle
+                label="Eşleşen parantezi vurgula"
+                checked={s.editor.matchBrackets}
+                onChange={(v) =>
+                  set((d) => {
+                    d.editor.matchBrackets = v;
+                  })
+                }
+              />
+              <Toggle
+                label="Etkin satırı vurgula"
+                checked={s.editor.activeLine}
+                onChange={(v) =>
+                  set((d) => {
+                    d.editor.activeLine = v;
+                  })
+                }
+              />
+              <Toggle
+                label="Kod katlama"
+                checked={s.editor.folding}
+                onChange={(v) =>
+                  set((d) => {
+                    d.editor.folding = v;
+                  })
+                }
+              />
+              <Toggle
+                label="Otomatik girinti"
+                note="Kapalıyken yeni satır yalnız önceki satırın girintisini korur."
+                checked={s.editor.autoIndent}
+                onChange={(v) =>
+                  set((d) => {
+                    d.editor.autoIndent = v;
+                  })
+                }
+              />
+              <Toggle
+                label="Parantez ve tırnakları otomatik kapat"
+                checked={s.editor.autoCloseBrackets}
+                onChange={(v) =>
+                  set((d) => {
+                    d.editor.autoCloseBrackets = v;
+                  })
+                }
+              />
+              <Toggle
+                label="Editör odak modu"
+                note="Yan ve alt paneller gizlenir; yalnız kod kalır."
+                checked={s.editor.focusMode}
+                onChange={(v) =>
+                  set((d) => {
+                    d.editor.focusMode = v;
+                  })
+                }
+              />
+            </div>
+          )}
+          {section === "assist" && (
+            <>
+              <Choice<CompletionMode>
+                legend="Çalışma modu"
+                value={s.completion.mode}
+                options={[
+                  {
+                    value: "egitim",
+                    label: "Eğitim",
+                    note: "Kısa Türkçe açıklamalı öneriler. Yalnız söz dizimi iskeleti verir, çözüm yazmaz.",
+                  },
+                  {
+                    value: "serbest",
+                    label: "Serbest",
+                    note: "Dilin anahtar sözcük ve fonksiyon önerileri.",
+                  },
+                  {
+                    value: "sinav",
+                    label: "Sınav",
+                    note: "Seçilen yardımlar kapanır. Yalnız altyapıdır; sınav sistemi değildir.",
+                  },
+                ]}
+                onChange={(mode) =>
+                  set((d) => {
+                    d.completion.mode = mode;
+                  })
+                }
+              />
+              <div className="pb-toggle-list">
+                <Toggle
+                  label="Otomatik tamamlama"
+                  checked={s.completion.enabled}
+                  onChange={(v) =>
+                    set((d) => {
+                      d.completion.enabled = v;
+                    })
+                  }
+                />
+                <Toggle
+                  label="Yazarken önerileri göster"
+                  note="Kapalıyken öneriler yalnız Ctrl+Boşluk ile açılır."
+                  checked={s.completion.autoPopup}
+                  disabled={!s.completion.enabled}
+                  onChange={(v) =>
+                    set((d) => {
+                      d.completion.autoPopup = v;
+                    })
+                  }
+                />
+              </div>
+              <fieldset className="pb-choice" disabled={!exam}>
+                <legend>Sınav modunda kapat</legend>
+                <div className="pb-toggle-list">
+                  <Toggle
+                    label="Otomatik tamamlama"
+                    checked={s.completion.exam.completion}
+                    disabled={!exam}
+                    onChange={(v) =>
+                      set((d) => {
+                        d.completion.exam.completion = v;
+                      })
+                    }
+                  />
+                  <Toggle
+                    label="Hazır ipuçları"
+                    note="Örnek hata mesajları ve hazırlanmış satır notları."
+                    checked={s.completion.exam.hints}
+                    disabled={!exam}
+                    onChange={(v) =>
+                      set((d) => {
+                        d.completion.exam.hints = v;
+                      })
+                    }
+                  />
+                  <Toggle
+                    label="Öğretici açıklamalar"
+                    note="Satır açıklamaları."
+                    checked={s.completion.exam.explanations}
+                    disabled={!exam}
+                    onChange={(v) =>
+                      set((d) => {
+                        d.completion.exam.explanations = v;
+                      })
+                    }
+                  />
+                </div>
+              </fieldset>
+              <Choice<ExplanationMode>
+                legend="Satır açıklamaları"
+                value={s.explanations.mode}
+                options={[
+                  {
+                    value: "both",
+                    label: "Üzerine gelince kısa, tıklayınca ayrıntılı",
+                  },
+                  { value: "hover", label: "Yalnız üzerine gelince kısa" },
+                  {
+                    value: "click",
+                    label: "Yalnız tıklayınca ayrıntılı (sağ panel)",
+                  },
+                  { value: "off", label: "Kapalı" },
+                ]}
+                onChange={(mode) =>
+                  set((d) => {
+                    d.explanations.mode = mode;
+                  })
+                }
+              />
+              <p className="pb-field-note">
+                İlk açıklamalar 8086 Assembly ve C++ içindir. Tamamlama bir dil
+                sunucusu veya yapay zekâ değildir.
+              </p>
+            </>
+          )}
+          {section === "window" && (
+            <>
+              <Choice<WindowMode>
+                legend="Açılışta"
+                value={s.window.startMode}
+                options={[
+                  {
+                    value: "fullscreen",
+                    label: "Tam ekran",
+                    note: "Başlık ve görev çubuğu görünmez. F11 ile pencereye geçilir.",
+                  },
+                  { value: "maximized", label: "Büyütülmüş pencere" },
+                  { value: "normal", label: "Normal pencere" },
+                ]}
+                onChange={(mode) =>
+                  set((d) => {
+                    d.window.startMode = mode;
+                  })
+                }
+              />
+              <Field label="Açılış ekranı">
+                <select
+                  value={knownMonitor ? s.window.monitor : "primary"}
+                  onChange={(e) =>
+                    set((d) => {
+                      d.window.monitor = e.target.value;
+                    })
+                  }
+                >
+                  <option value="primary">Ana ekran</option>
+                  <option value="active">Fare imlecinin bulunduğu ekran</option>
+                  {monitors.map((m, i) => (
+                    <option key={m.id} value={m.id}>
+                      {monitorLabel(m, i)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <p className="pb-field-note">
+                Seçilen ekran bulunamazsa etkin ekran, o da yoksa ana ekran
+                kullanılır. Sistem ekran ayarları değiştirilmez.
+              </p>
+              {IN_TAURI && (
+                <div className="pb-inline-actions">
+                  <span>Şimdi:</span>
+                  <button
+                    type="button"
+                    className="pb-button"
+                    onClick={() => void applyWindow("fullscreen")}
+                  >
+                    Tam ekran
+                  </button>
+                  <button
+                    type="button"
+                    className="pb-button"
+                    onClick={() => void applyWindow("maximized")}
+                  >
+                    Büyütülmüş
+                  </button>
+                  <button
+                    type="button"
+                    className="pb-button"
+                    onClick={() => void applyWindow("normal")}
+                  >
+                    Normal pencere
+                  </button>
+                </div>
+              )}
+              {IN_TAURI && monitors.length > 1 && (
+                <div className="pb-inline-actions">
+                  <span>Taşı:</span>
+                  {monitors.map((m, i) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className="pb-button"
+                      disabled={m.current}
+                      onClick={() =>
+                        void moveToMonitor(m.id).catch((e) =>
+                          setWindowError(String(e)),
+                        )
+                      }
+                    >
+                      Ekran {i + 1}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {windowError && (
+                <p className="pb-field-error" role="alert">
+                  {windowError}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+      <div className="pb-dialog-foot">
+        <p role="status" className="pb-save-state" data-state={saveState}>
+          {recovered && saveState === "idle"
+            ? "Ayar dosyası okunamadı; varsayılanlar kullanılıyor."
+            : SAVE_TEXT[saveState]}
+        </p>
+        {props.editorNote && (
+          <p className="pb-field-note">
+            {props.editorNote}{" "}
+            {props.onReopenEditor && (
+              <button
+                type="button"
+                className="pb-link"
+                onClick={props.onReopenEditor}
+              >
+                Editörü yeniden aç
+              </button>
+            )}
+          </p>
+        )}
+        <button
+          type="button"
+          className="pb-button pb-button-primary"
+          onClick={props.onClose}
+        >
+          Kapat
+        </button>
+      </div>
+    </Dialog>
+  );
+}

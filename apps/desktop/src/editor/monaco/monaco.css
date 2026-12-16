@@ -1,14 +1,14 @@
-/* Monaco süslemeleri (decoration). Renkler editor/theme.ts ile aynıdır. */
+/* Monaco süslemeleri (decoration). Renkler etkin editör temasından CSS değişkeniyle gelir. */
 .monaco-editor .pb-step-line {
-  background: #15332e;
+  background: var(--pb-step-line, #15332e);
 }
 .monaco-editor .pb-step-mark {
-  background: #4fd8d0;
+  background: var(--pb-step-border, #4fd8d0);
   /* biome-ignore lint/complexity/noImportantStyles: Monaco genişliği satır içi stil ile verir */
   width: 3px !important;
   margin-left: 2px;
 }
 .monaco-editor .pb-line-note {
-  color: #8fa095;
+  color: var(--pb-note, #9aa79e);
   font-style: italic;
 }

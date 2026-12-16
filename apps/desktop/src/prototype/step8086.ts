@@ -82,23 +82,32 @@ export const STEPS: StepInfo[] = [
   },
 ];
 
+const normalizeLine = (l: string) =>
+  l
+    .trim()
+    .replace(/\s*,\s*/g, ", ")
+    .replace(/\s+/g, " ")
+    .toUpperCase();
+
+/**
+ * Hazırlanmış adımların editördeki gerçek satır numaraları. Metin örnekle aynı değilse null.
+ * Boş satır eklenmesi eşleşmeyi bozmaz; adımlar satır numarasına değil içeriğe bağlanır.
+ */
+export function stepLines(text: string): number[] | null {
+  const found: number[] = [];
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const l = normalizeLine(lines[i] as string);
+    if (!l) continue;
+    if (l !== STEP_SOURCE_LINES[found.length]) return null;
+    found.push(i + 1);
+  }
+  return found.length === STEP_SOURCE_LINES.length ? found : null;
+}
+
 /** Editördeki metin hazırlanmış örnekle aynı mı? Boşluk ve satır sonu farkları yok sayılır. */
 export function matchesStepSource(text: string): boolean {
-  const lines = text
-    .replace(/\r\n?/g, "\n")
-    .split("\n")
-    .map((l) =>
-      l
-        .trim()
-        .replace(/\s*,\s*/g, ", ")
-        .replace(/\s+/g, " ")
-        .toUpperCase(),
-    )
-    .filter((l) => l.length > 0);
-  return (
-    lines.length === STEP_SOURCE_LINES.length &&
-    lines.every((l, i) => l === STEP_SOURCE_LINES[i])
-  );
+  return stepLines(text) !== null;
 }
 
 export const formatRegister = (value: number | null) =>

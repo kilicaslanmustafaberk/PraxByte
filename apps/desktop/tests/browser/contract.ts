@@ -3,10 +3,13 @@
  * Her çalıştırma yalnız bir editör yükler: contract.html?suite=monaco | codemirror | samples
  */
 import { loadEditorModule } from "../../src/editor/loadEditor";
-import type {
-  CodeEditor,
-  EditorKind,
-  LanguageId,
+import {
+  type CodeEditor,
+  DEFAULT_VIEW_OPTIONS,
+  type EditorKind,
+  type LanguageId,
+  THEME_LABELS,
+  type ThemeId,
 } from "../../src/editor/types";
 import { SAMPLES } from "../../src/prototype/samples";
 import { matchesStepSource } from "../../src/prototype/step8086";
@@ -67,7 +70,7 @@ async function editorSuite(kind: EditorKind) {
       value: initial,
       language: "cpp",
       theme: "praxbyte-dark",
-      fontSize: 14,
+      view: { ...DEFAULT_VIEW_OPTIONS },
       readOnly: false,
       ariaLabel: "Test editörü",
     },
@@ -188,7 +191,7 @@ async function editorSuite(kind: EditorKind) {
   const lineHeightBefore =
     host.querySelector(".view-line, .cm-line")?.getBoundingClientRect()
       .height ?? 0;
-  editor.setFontSize(20);
+  editor.configure({ ...DEFAULT_VIEW_OPTIONS, fontSize: 20 });
   await frames(3);
   const lineHeightAfter =
     host.querySelector(".view-line, .cm-line")?.getBoundingClientRect()
@@ -197,9 +200,58 @@ async function editorSuite(kind: EditorKind) {
     lineHeightBefore,
     lineHeightAfter,
   ]);
-  editor.setFontSize(14);
-  editor.setTheme("praxbyte-contrast");
+  check("ayar değişimi belgeyi korur", editor.getValue() === initial);
+  editor.configure({ ...DEFAULT_VIEW_OPTIONS, lineHeight: 2 });
+  await frames(3);
+  const tall =
+    host.querySelector(".view-line, .cm-line")?.getBoundingClientRect()
+      .height ?? 0;
+  check("satır yüksekliği", Math.abs(tall - 28) <= 1, tall);
+
+  // Satır numaraları ve parantez renkleri ayarla açılıp kapanır.
+  const numbers = () =>
+    host.querySelectorAll(".line-numbers, .cm-lineNumbers .cm-gutterElement")
+      .length;
+  editor.configure({ ...DEFAULT_VIEW_OPTIONS, lineNumbers: false });
+  await frames(3);
+  check("satır numaraları kapanır", numbers() === 0, numbers());
+  editor.configure({ ...DEFAULT_VIEW_OPTIONS });
+  await frames(3);
+  check("satır numaraları açılır", numbers() > 0, numbers());
+  const brackets = () =>
+    host.querySelectorAll(
+      "[class*='bracket-highlighting-'], .cm-pb-bracket-1, .cm-pb-bracket-2",
+    ).length;
+  check("renkli parantez", brackets() > 0, brackets());
+  editor.configure({ ...DEFAULT_VIEW_OPTIONS, bracketColors: false });
+  await frames(3);
+  check("renkli parantez kapanır", brackets() === 0, brackets());
+  editor.configure({ ...DEFAULT_VIEW_OPTIONS });
+
+  for (const theme of Object.keys(THEME_LABELS) as ThemeId[]) {
+    editor.setTheme(theme);
+    await frames();
+  }
+  check("beş tema uygulanır", editor.getValue() === initial);
   editor.setTheme("praxbyte-dark");
+
+  // Editör değişiminde taşınan konum: imleç, seçim ve kaydırma.
+  editor.setViewState({
+    anchor: { line: 2, column: 1 },
+    head: { line: 2, column: 7 },
+    scrollTop: 0,
+  });
+  await frames();
+  const vs = editor.getViewState();
+  check(
+    "seçim konumu taşınır",
+    vs.anchor.line === 2 &&
+      vs.anchor.column === 1 &&
+      vs.head.column === 7 &&
+      editor.getSelectedText() === "çğıöşü",
+    [vs, editor.getSelectedText()],
+  );
+  check("satır metni", editor.getLineText(2) === "çğıöşü İĞÜŞÖÇ");
 
   editor.setValue(
     Array.from({ length: 600 }, (_, i) => `// satır ${i + 1}`).join("\n"),
@@ -215,6 +267,17 @@ async function editorSuite(kind: EditorKind) {
   editor.revealLine(10);
   await frames(3);
   check("satırı göster", editor.getScrollTop() < 2000, editor.getScrollTop());
+  editor.setViewState({
+    anchor: { line: 300, column: 1 },
+    head: { line: 300, column: 1 },
+    scrollTop: 1500,
+  });
+  await frames(4);
+  check(
+    "kaydırma konumu taşınır",
+    Math.abs(editor.getScrollTop() - 1500) < 2,
+    editor.getScrollTop(),
+  );
 
   editor.dispose();
   await frames();
@@ -232,7 +295,7 @@ async function editorSuite(kind: EditorKind) {
         value: "a",
         language: "cpp",
         theme: "praxbyte-dark",
-        fontSize: 14,
+        view: { ...DEFAULT_VIEW_OPTIONS },
         readOnly: false,
         ariaLabel: "t",
       },

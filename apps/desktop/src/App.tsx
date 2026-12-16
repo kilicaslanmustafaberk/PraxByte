@@ -1,23 +1,21 @@
 import { lazy, Suspense, useState } from "react";
-import { EDITOR_PROTOTYPE_ENABLED } from "./devFeatures";
-import type { EditorKind } from "./editor/types";
-import { markOpenStarted, readView, type View, writeView } from "./session";
+import { navigate } from "./app/navigation";
+import { getSettings } from "./app/settingsStore";
+import { markOpenStarted, type View, writeView } from "./session";
 import { StartScreen } from "./start/StartScreen";
 
-// Prototip ve editörler ayrı paketlerdedir; başlangıç ekranı bunları yüklemez.
+// Editör ekranı ve editörler ayrı paketlerdedir; başlangıç ekranı bunları yüklemez.
 const EditorPrototype = lazy(() => import("./prototype/EditorPrototype"));
 
-export function App() {
-  const [view, setView] = useState<View>(() =>
-    EDITOR_PROTOTYPE_ENABLED ? readView() : { screen: "start" },
-  );
+export function App({ initialView }: { initialView: View }) {
+  const [view, setView] = useState<View>(initialView);
 
   if (view.screen === "editor") {
     return (
       <Suspense
         fallback={
           <div className="loading-screen" role="status">
-            Editör prototipi yükleniyor…
+            Kod editörü yükleniyor…
           </div>
         }
       >
@@ -26,16 +24,15 @@ export function App() {
     );
   }
 
-  const openEditor = (editor: EditorKind) => {
+  const openEditor = () => {
     markOpenStarted();
-    const next: View = { screen: "editor", editor };
-    writeView(next);
-    setView(next);
+    const next: View = { screen: "editor", editor: getSettings().editor.kind };
+    // CodeMirror bu belgede açılır; Monaco kendi belgesine (monaco.html) geçer.
+    if (next.editor === "codemirror") {
+      writeView(next);
+      setView(next);
+    } else void navigate(next);
   };
 
-  return (
-    <StartScreen
-      onOpenEditor={EDITOR_PROTOTYPE_ENABLED ? openEditor : undefined}
-    />
-  );
+  return <StartScreen onOpenEditor={openEditor} />;
 }

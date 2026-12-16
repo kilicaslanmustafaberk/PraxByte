@@ -1,5 +1,5 @@
 import { LANGUAGE_LABELS } from "../editor/types";
-import { Icon } from "./icons";
+import { FileIcon, FileName } from "../ui/FileIcon";
 import { SAMPLES, type Sample } from "./samples";
 
 interface LeftPanelProps {
@@ -17,7 +17,7 @@ export function LeftPanel({
 }: LeftPanelProps) {
   return (
     <div className="pb-panel-body">
-      <section aria-labelledby="pb-files-title">
+      <section aria-labelledby="pb-files-title" className="pb-card-section">
         <h2 id="pb-files-title">Örnek dosyalar</h2>
         <ul className="pb-files">
           {SAMPLES.map((s) => (
@@ -27,10 +27,11 @@ export function LeftPanel({
                 className="pb-file-btn"
                 aria-current={s.id === sample.id ? "true" : undefined}
                 disabled={disabled}
+                title={`${s.fileName} · ${LANGUAGE_LABELS[s.language]}`}
                 onClick={() => s.id !== sample.id && onSelect(s.id)}
               >
-                <Icon name="file" size={16} />
-                <span className="pb-file-name">{s.fileName}</span>
+                <FileIcon language={s.language} />
+                <FileName name={s.fileName} />
                 <span className="pb-file-lang">
                   {LANGUAGE_LABELS[s.language]}
                 </span>
@@ -49,12 +50,12 @@ export function LeftPanel({
           ))}
         </ul>
       </section>
-      <section aria-labelledby="pb-topic-title">
+      <section aria-labelledby="pb-topic-title" className="pb-card-section">
         <h2 id="pb-topic-title">Konu</h2>
         <p className="pb-topic-title">{sample.title}</p>
         <p>{sample.summary}</p>
       </section>
-      <section aria-labelledby="pb-terms-title">
+      <section aria-labelledby="pb-terms-title" className="pb-card-section">
         <h2 id="pb-terms-title">Teknik terimler</h2>
         <dl className="pb-terms">
           {sample.terms.map((t) => (

@@ -1,23 +1,36 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { appFlagsSnapshot } from "../app/flags";
+import { navigate } from "../app/navigation";
+import { Shell } from "../app/Shell";
+import {
+  editorViewOptions,
+  effectiveAssist,
+  type Settings,
+} from "../app/settings";
+import { getSettings, updateSettings, useSettings } from "../app/settingsStore";
 import { loadEditorModule } from "../editor/loadEditor";
 import {
   type CodeEditor,
   type CursorPosition,
-  DEFAULT_FONT_SIZE,
   EDITOR_LABELS,
   type EditorKind,
   type EditorModule,
   type EditorOptions,
+  type EditorViewState,
+  LANGUAGE_LABELS,
   type LanguageId,
 } from "../editor/types";
+import { explainLine } from "../explain";
 import {
   type OpenRecord,
   readOpens,
   readSession,
   recordOpen,
-  reloadTo,
   writeSession,
+  writeUnsaved,
 } from "../session";
+import { FileIcon, FileName } from "../ui/FileIcon";
+import { MenuButton } from "../ui/Menu";
 import { BottomPanel } from "./BottomPanel";
 import {
   afterNextFrame,
@@ -30,33 +43,29 @@ import {
 import { EditorHost } from "./EditorHost";
 import { LeftPanel } from "./LeftPanel";
 import {
-  DEFAULT_LAYOUT,
   fitLayout,
   type Layout,
   MIN_SIZE,
   maxPanelSize,
   type PanelId,
   resizePanel,
-  sanitizeLayout,
   togglePanel,
 } from "./layout";
 import { RightPanel } from "./RightPanel";
 import { Splitter } from "./Splitter";
 import { findSample, PERFORMANCE_SAMPLE_ID } from "./samples";
-import { matchesStepSource, STEPS } from "./step8086";
-import { Toolbar } from "./Toolbar";
+import { STEPS, stepLines } from "./step8086";
 import "./prototype.css";
 
 const SESSION_KEY = "praxbyte.prototip";
 const TYPING_TEXT = typingText();
 
+/** Oturumda tutulan çalışma durumu. Öğrenci kodu ayar dosyasına değil buraya yazılır. */
 interface SavedState {
   fileId: string;
   language: LanguageId;
-  fontSize: number;
-  layout: Layout;
   edits: Record<string, string>;
-  cursors: Record<string, CursorPosition>;
+  views: Record<string, EditorViewState>;
 }
 
 const PANEL_NAMES: Record<PanelId, string> = {
@@ -65,6 +74,26 @@ const PANEL_NAMES: Record<PanelId, string> = {
   bottom: "alt",
 };
 
+const MODE_LABELS = {
+  egitim: "Eğitim modu",
+  serbest: "Serbest mod",
+  sinav: "Sınav modu",
+} as const;
+
+const layoutOf = (s: Settings): Layout => ({
+  ...s.layout,
+  editorExpanded: s.editor.focusMode,
+});
+
+function saveLayout(next: Layout) {
+  updateSettings((d) => {
+    const { editorExpanded, ...panels } = next;
+    d.layout = panels;
+    d.editor.focusMode = editorExpanded;
+    return d;
+  });
+}
+
 export default function EditorPrototype({
   editor: kind,
 }: {
@@ -72,6 +101,11 @@ export default function EditorPrototype({
 }) {
   const saved = useMemo(() => readSession<SavedState>(SESSION_KEY), []);
   const initialFile = findSample(saved?.fileId ?? "ornek-cpp");
+  const { settings } = useSettings();
+  const measurement = appFlagsSnapshot().measurement;
+  const assist = effectiveAssist(settings);
+  const viewOptions = useMemo(() => editorViewOptions(settings), [settings]);
+  const layout = layoutOf(settings);
 
   const [module, setModule] = useState<EditorModule | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -81,35 +115,27 @@ export default function EditorPrototype({
   const [language, setLanguageState] = useState<LanguageId>(
     saved?.language ?? initialFile.language,
   );
-  const [fontSize, setFontSizeState] = useState(
-    saved?.fontSize ?? DEFAULT_FONT_SIZE,
-  );
-  const [layout, setLayout] = useState<Layout>(() =>
-    sanitizeLayout(saved?.layout),
-  );
   const [cursor, setCursor] = useState<CursorPosition>({ line: 1, column: 1 });
+  const [lineText, setLineText] = useState("");
   const [selectionLength, setSelectionLength] = useState(0);
-  const [focused, setFocused] = useState(false);
   const [readOnly, setReadOnlyState] = useState(false);
   const [showSampleDiagnostics, setShowSampleDiagnostics] = useState(false);
   const [modifiedIds, setModifiedIds] = useState<Set<string>>(
     () => new Set(Object.keys(saved?.edits ?? {})),
   );
-  const [stepValid, setStepValid] = useState(true);
+  const [stepLineNumbers, setStepLineNumbers] = useState<number[] | null>(null);
   const [step, setStep] = useState(0);
   const [opens, setOpens] = useState<OpenRecord[]>(() => readOpens());
-  const [measurement, setMeasurement] = useState<{
+  const [editorNote, setEditorNote] = useState<string | null>(null);
+  const [measurementState, setMeasurement] = useState<{
     status: string;
     data: Record<string, unknown>;
-  }>({
-    status: "Hazır",
-    data: {},
-  });
+  }>({ status: "Hazır", data: {} });
   const [area, setArea] = useState({ width: 1000, height: 600 });
 
   const editorRef = useRef<CodeEditor | null>(null);
   const edits = useRef<Record<string, string>>(saved?.edits ?? {});
-  const cursors = useRef<Record<string, CursorPosition>>(saved?.cursors ?? {});
+  const views = useRef<Record<string, EditorViewState>>(saved?.views ?? {});
   const workspace = useRef<HTMLDivElement>(null);
   const reopenWaiter = useRef<((editor: CodeEditor) => void) | null>(null);
   const changeTimer = useRef<number | undefined>(undefined);
@@ -117,21 +143,14 @@ export default function EditorPrototype({
   const state = useRef({
     fileId,
     language,
-    fontSize,
     readOnly,
-    layout,
     showSampleDiagnostics,
+    assist,
   });
-  state.current = {
-    fileId,
-    language,
-    fontSize,
-    readOnly,
-    layout,
-    showSampleDiagnostics,
-  };
+  state.current = { fileId, language, readOnly, showSampleDiagnostics, assist };
 
   const sample = findSample(fileId);
+  const stepValid = !sample.stepDemo || stepLineNumbers !== null;
   const fitted = fitLayout(layout, area.width, area.height);
 
   // Editör modülü yalnız bu ekranda ve yalnız seçilen editör için yüklenir.
@@ -162,23 +181,32 @@ export default function EditorPrototype({
 
   const persist = useCallback(() => {
     const ed = editorRef.current;
-    if (ed) cursors.current[state.current.fileId] = ed.getCursor();
+    if (ed) views.current[state.current.fileId] = ed.getViewState();
     writeSession(SESSION_KEY, {
       fileId: state.current.fileId,
       language: state.current.language,
-      fontSize: state.current.fontSize,
-      layout: state.current.layout,
       edits: edits.current,
-      cursors: cursors.current,
+      views: views.current,
     } satisfies SavedState);
+    writeUnsaved(
+      Object.keys(edits.current).map((id) => findSample(id).fileName),
+    );
   }, []);
 
-  // Bağımlılıklar kaydetmeyi tetikler; değerler state.current üzerinden okunur.
   // biome-ignore lint/correctness/useExhaustiveDependencies: tetikleyici bağımlılıklar
   useEffect(() => {
     const id = window.setTimeout(persist, 250);
     return () => window.clearTimeout(id);
-  }, [persist, fileId, language, fontSize, layout]);
+  }, [persist, fileId, language]);
+
+  const refreshLine = useCallback(() => {
+    const ed = editorRef.current;
+    if (!ed) return;
+    const pos = ed.getCursor();
+    setCursor(pos);
+    setLineText(ed.getLineText(pos.line));
+    setSelectionLength(ed.getSelectedText().length);
+  }, []);
 
   /** Metni örnekle karşılaştırır; değişiklikleri oturumda saklar. */
   const syncModified = useCallback(() => {
@@ -197,13 +225,17 @@ export default function EditorPrototype({
       else next.delete(id);
       return next;
     });
-    if (s.stepDemo) setStepValid(matchesStepSource(text));
+    if (s.stepDemo) setStepLineNumbers(stepLines(text));
+    refreshLine();
     persist();
-  }, [persist]);
+  }, [persist, refreshLine]);
 
   const applyFileDecorations = useCallback((ed: CodeEditor, id: string) => {
     const s = findSample(id);
-    ed.setDiagnostics(state.current.showSampleDiagnostics ? s.diagnostics : []);
+    const hints = state.current.assist.hints;
+    ed.setDiagnostics(
+      hints && state.current.showSampleDiagnostics ? s.diagnostics : [],
+    );
     ed.highlightLine(null);
     ed.setLineNotes([]);
   }, []);
@@ -214,8 +246,8 @@ export default function EditorPrototype({
         edits.current[state.current.fileId] ??
         findSample(state.current.fileId).source,
       language: state.current.language,
-      theme: "praxbyte-dark",
-      fontSize: state.current.fontSize,
+      theme: getSettings().editor.theme,
+      view: editorViewOptions(getSettings()),
       readOnly: state.current.readOnly,
       ariaLabel: `${EDITOR_LABELS[kind]} kod editörü`,
     }),
@@ -227,11 +259,12 @@ export default function EditorPrototype({
       editorRef.current = ed;
       const id = state.current.fileId;
       applyFileDecorations(ed, id);
-      const savedCursor = cursors.current[id];
-      if (savedCursor) ed.setCursor(savedCursor);
-      setCursor(ed.getCursor());
+      const view = views.current[id];
+      if (view) ed.setViewState(view);
       const s = findSample(id);
-      if (s.stepDemo) setStepValid(matchesStepSource(ed.getValue()));
+      if (s.stepDemo) setStepLineNumbers(stepLines(ed.getValue()));
+      refreshLine();
+      setEditorNote(ed.pendingReload());
       setReady(true);
       const waiter = reopenWaiter.current;
       if (waiter) {
@@ -244,8 +277,43 @@ export default function EditorPrototype({
         if (record) setOpens(readOpens());
       });
     },
-    [applyFileDecorations, kind],
+    [applyFileDecorations, kind, refreshLine],
   );
+
+  // Ayar değişince belge ve geri alma geçmişi korunarak editöre uygulanır.
+  useEffect(() => {
+    const ed = editorRef.current;
+    if (!ed || !ready) return;
+    ed.configure(viewOptions);
+    setEditorNote(ed.pendingReload());
+  }, [viewOptions, ready]);
+
+  useEffect(() => {
+    if (ready) editorRef.current?.setTheme(settings.editor.theme);
+  }, [settings.editor.theme, ready]);
+
+  // Satır açıklaması: üzerine gelince kısa metin, satırın içeriğine göre.
+  useEffect(() => {
+    const ed = editorRef.current;
+    if (!ed || !ready) return;
+    const hover =
+      assist.explanations === "hover" || assist.explanations === "both";
+    ed.setHoverExplainer(
+      hover
+        ? (text) => explainLine(state.current.language, text)?.short ?? null
+        : null,
+    );
+  }, [assist.explanations, ready]);
+
+  // Sınav modunda hazır ipuçları kapanınca örnek tanılar da kalkar.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ipucu durumu tetikleyicidir
+  useEffect(() => {
+    const ed = editorRef.current;
+    if (!ed || !ready) return;
+    ed.setDiagnostics(
+      assist.hints && showSampleDiagnostics ? sample.diagnostics : [],
+    );
+  }, [assist.hints, ready]);
 
   const events = useMemo(
     () => ({
@@ -253,13 +321,9 @@ export default function EditorPrototype({
         window.clearTimeout(changeTimer.current);
         changeTimer.current = window.setTimeout(syncModified, 200);
       },
-      onCursorChange: (pos: CursorPosition) => {
-        setCursor(pos);
-        setSelectionLength(editorRef.current?.getSelectedText().length ?? 0);
-      },
-      onFocusChange: setFocused,
+      onCursorChange: () => refreshLine(),
     }),
-    [syncModified],
+    [syncModified, refreshLine],
   );
 
   const selectFile = useCallback(
@@ -268,42 +332,60 @@ export default function EditorPrototype({
       if (!ed) return;
       window.clearTimeout(changeTimer.current);
       syncModified();
-      cursors.current[state.current.fileId] = ed.getCursor();
+      views.current[state.current.fileId] = ed.getViewState();
       const next = findSample(id);
       state.current.fileId = id;
       state.current.language = next.language;
       setFileId(id);
       setLanguageState(next.language);
       setStep(0);
-      setStepValid(true);
       ed.setValue(edits.current[id] ?? next.source);
       await ed.setLanguage(next.language);
       applyFileDecorations(ed, id);
-      const pos = cursors.current[id];
-      ed.setCursor(pos ?? { line: 1, column: 1 });
-      if (next.stepDemo) setStepValid(matchesStepSource(ed.getValue()));
+      const view = views.current[id];
+      if (view) ed.setViewState(view);
+      else ed.setCursor({ line: 1, column: 1 });
+      setStepLineNumbers(next.stepDemo ? stepLines(ed.getValue()) : null);
+      refreshLine();
+      setEditorNote(ed.pendingReload());
     },
-    [applyFileDecorations, syncModified],
+    [applyFileDecorations, syncModified, refreshLine],
   );
 
   const changeLanguage = useCallback(async (next: LanguageId) => {
     state.current.language = next;
     setLanguageState(next);
     await editorRef.current?.setLanguage(next);
+    setEditorNote(editorRef.current?.pendingReload() ?? null);
   }, []);
 
-  const goHome = useCallback(() => {
+  const saveWork = useCallback(() => {
     window.clearTimeout(changeTimer.current);
     syncModified();
     persist();
-    reloadTo({ screen: "start" });
   }, [persist, syncModified]);
 
+  const goHome = useCallback(() => {
+    saveWork();
+    void navigate({ screen: "start" });
+  }, [saveWork]);
+
+  /** Editör değişimi: kod, imleç, seçim ve kaydırma oturumda taşınır. */
+  const openWith = useCallback(
+    (next: EditorKind) => {
+      saveWork();
+      void navigate({ screen: "editor", editor: next });
+    },
+    [saveWork],
+  );
+
   const switchEditor = (next: EditorKind) => {
-    window.clearTimeout(changeTimer.current);
-    syncModified();
-    persist();
-    reloadTo({ screen: "editor", editor: next });
+    if (next === kind) return;
+    updateSettings((d) => {
+      d.editor.kind = next;
+      return d;
+    });
+    openWith(next);
   };
 
   useEffect(() => {
@@ -322,11 +404,15 @@ export default function EditorPrototype({
   useEffect(() => {
     const ed = editorRef.current;
     if (!ed || !ready || !sample.stepDemo) return;
-    const info = stepValid && step > 0 ? STEPS[step - 1] : undefined;
-    ed.highlightLine(info ? info.line : null);
-    ed.setLineNotes(info ? [{ line: info.line, text: `← ${info.note}` }] : []);
-    if (info) ed.revealLine(info.line);
-  }, [ready, sample.stepDemo, step, stepValid]);
+    const info = stepLineNumbers && step > 0 ? STEPS[step - 1] : undefined;
+    const line =
+      info && stepLineNumbers ? stepLineNumbers[step - 1] : undefined;
+    ed.highlightLine(line ?? null);
+    ed.setLineNotes(
+      info && line && assist.hints ? [{ line, text: `← ${info.note}` }] : [],
+    );
+    if (line) ed.revealLine(line);
+  }, [ready, sample.stepDemo, step, stepLineNumbers, assist.hints]);
 
   useEffect(() => {
     if (!stepValid) setStep(0);
@@ -342,7 +428,18 @@ export default function EditorPrototype({
   };
 
   const setPanelSize = (panel: PanelId, size: number) =>
-    setLayout((l) => resizePanel(l, panel, size, area.width, area.height));
+    saveLayout(resizePanel(layout, panel, size, area.width, area.height));
+
+  // --- Satır açıklaması (sağ panel) -------------------------------------------
+  const explanation = explainLine(language, lineText);
+  const sampleLine = sample.source.split("\n")[cursor.line - 1];
+  // Hazırlanmış not yalnız satırın içeriği örnekle aynıysa gösterilir.
+  const preparedNote =
+    assist.hints && sampleLine !== undefined && sampleLine === lineText
+      ? (sample.lineNotes[cursor.line] ?? null)
+      : null;
+  const stepIndex = stepLineNumbers?.indexOf(cursor.line) ?? -1;
+  const verifiedStep = stepIndex >= 0 ? (STEPS[stepIndex] ?? null) : null;
 
   // --- Geliştirme ölçümleri ---------------------------------------------------
   const report = (status: string, patch: Record<string, unknown> = {}) =>
@@ -403,12 +500,12 @@ export default function EditorPrototype({
         selectFile,
         setLanguage: changeLanguage,
         setLeftWidth: (px) =>
-          setLayout((l) => ({
-            ...l,
+          saveLayout({
+            ...layoutOf(getSettings()),
             left: px,
             showLeft: true,
             editorExpanded: false,
-          })),
+          }),
         reopen: async () => {
           const start = performance.now();
           const created = new Promise<CodeEditor>((resolve) => {
@@ -441,9 +538,10 @@ export default function EditorPrototype({
         genislik: window.innerWidth,
         yukseklik: window.innerHeight,
         olcek: window.devicePixelRatio,
-        yazi_px: fontSize,
+        yazi_px: settings.editor.fontSize,
       },
-      ...measurement.data,
+      csp: appFlagsSnapshot().csp,
+      ...measurementState.data,
     });
 
   const autoHiddenText =
@@ -462,41 +560,164 @@ export default function EditorPrototype({
     ? `minmax(0, 1fr) 6px ${fitted.bottom}px`
     : "minmax(0, 1fr)";
 
+  const panelShown = (p: PanelId) =>
+    p === "left"
+      ? fitted.showLeft
+      : p === "right"
+        ? fitted.showRight
+        : fitted.showBottom;
+  const togglePanelFromMenu = (p: PanelId) => {
+    // Dar pencerede gizlenen yan panel istenirse diğer yan panel yer açmak için kapanır.
+    if (!fitted.autoHidden.includes(p))
+      return saveLayout(togglePanel(layout, p));
+    saveLayout({
+      ...layout,
+      editorExpanded: false,
+      showLeft: p === "right" ? false : layout.showLeft,
+      showRight: p === "left" ? false : layout.showRight,
+    });
+  };
+
+  const modified = modifiedIds.has(sample.id);
+  const actions = (
+    <>
+      <MenuButton
+        label="Editör"
+        items={[
+          { kind: "label", label: "Kod editörü" },
+          ...(["codemirror", "monaco"] as const).map((k) => ({
+            kind: "radio" as const,
+            label: EDITOR_LABELS[k],
+            checked: kind === k,
+            onSelect: () => switchEditor(k),
+          })),
+          { kind: "separator" },
+          {
+            kind: "action",
+            label: "Geri al",
+            hint: "Ctrl+Z",
+            disabled: !ready,
+            onSelect: () => editorRef.current?.undo(),
+          },
+          {
+            kind: "action",
+            label: "Yinele",
+            hint: "Ctrl+Y",
+            disabled: !ready,
+            onSelect: () => editorRef.current?.redo(),
+          },
+          {
+            kind: "check",
+            label: "Salt okunur",
+            checked: readOnly,
+            disabled: !ready,
+            onSelect: () => {
+              setReadOnlyState(!readOnly);
+              editorRef.current?.setReadOnly(!readOnly);
+            },
+          },
+        ]}
+      >
+        <span className="pb-menu-value">{EDITOR_LABELS[kind]}</span>
+      </MenuButton>
+      <MenuButton
+        label="Düzen"
+        items={[
+          ...(["left", "right", "bottom"] as const).map((p) => ({
+            kind: "check" as const,
+            label: {
+              left: "Sol panel",
+              right: "Sağ panel",
+              bottom: "Alt panel",
+            }[p],
+            checked: panelShown(p),
+            onSelect: () => togglePanelFromMenu(p),
+          })),
+          { kind: "separator" },
+          {
+            kind: "check",
+            label: "Editör odak modu",
+            checked: layout.editorExpanded,
+            onSelect: () =>
+              saveLayout({ ...layout, editorExpanded: !layout.editorExpanded }),
+          },
+          {
+            kind: "action",
+            label: "Düzeni sıfırla",
+            onSelect: () =>
+              updateSettings((d) => {
+                d.layout = {
+                  left: 240,
+                  right: 320,
+                  bottom: 150,
+                  showLeft: true,
+                  showRight: true,
+                  showBottom: true,
+                };
+                d.editor.focusMode = false;
+                return d;
+              }),
+          },
+        ]}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+        >
+          <path d="M4 5h16v14H4zM10 5v14M10 12h10" />
+        </svg>
+      </MenuButton>
+    </>
+  );
+
+  const status = (
+    <>
+      <span>{EDITOR_LABELS[kind]}</span>
+      <span>{LANGUAGE_LABELS[language]}</span>
+      <span>
+        Satır {cursor.line}, Sütun {cursor.column}
+        {selectionLength > 0 ? ` · ${selectionLength} seçili` : ""}
+      </span>
+      <span>{MODE_LABELS[settings.completion.mode]}</span>
+      {readOnly && <span>Salt okunur</span>}
+      <span className="pb-status-push" />
+      <span data-state={modifiedIds.size > 0 ? "warn" : undefined}>
+        {modifiedIds.size > 0
+          ? "Kod değişti · kalıcı kayıt yok"
+          : ready
+            ? "Örnek dosyalar değişmedi"
+            : error
+              ? "Editör açılamadı"
+              : "Editör yükleniyor"}
+      </span>
+    </>
+  );
+
   return (
-    <div className="pb-proto">
-      <Toolbar
-        editor={kind}
-        language={language}
-        fontSize={fontSize}
-        layout={layout}
-        autoHidden={fitted.autoHidden}
-        ready={ready}
-        onHome={goHome}
-        onEditorChange={switchEditor}
-        onLanguageChange={(l) => void changeLanguage(l)}
-        onFontSizeChange={(px) => {
-          setFontSizeState(px);
-          editorRef.current?.setFontSize(px);
-        }}
-        onUndo={() => editorRef.current?.undo()}
-        onRedo={() => editorRef.current?.redo()}
-        onTogglePanel={(p) =>
-          setLayout((l) => {
-            // Dar pencerede gizlenen yan panel istenirse diğer yan panel yer açmak için kapanır.
-            if (!fitted.autoHidden.includes(p)) return togglePanel(l, p);
-            return {
-              ...l,
-              editorExpanded: false,
-              showLeft: p === "right" ? false : l.showLeft,
-              showRight: p === "left" ? false : l.showRight,
-            };
-          })
-        }
-        onToggleExpand={() =>
-          setLayout((l) => ({ ...l, editorExpanded: !l.editorExpanded }))
-        }
-        onResetLayout={() => setLayout({ ...DEFAULT_LAYOUT })}
-      />
+    <Shell
+      screen="editor"
+      trail={[
+        "Kod laboratuvarı",
+        LANGUAGE_LABELS[sample.language],
+        sample.fileName,
+      ]}
+      actions={actions}
+      status={status}
+      unsavedFiles={() => {
+        saveWork();
+        return Object.keys(edits.current).map((id) => findSample(id).fileName);
+      }}
+      onBack={goHome}
+      onNavigate={(screen) => screen === "home" && goHome()}
+      onEditorSwitch={() => openWith(getSettings().editor.kind)}
+      editorNote={editorNote}
+      onReopenEditor={() => openWith(kind)}
+    >
       <div
         ref={workspace}
         className="pb-workspace"
@@ -533,14 +754,33 @@ export default function EditorPrototype({
             className="pb-editor"
             aria-label={`${sample.fileName} · ${EDITOR_LABELS[kind]}`}
           >
-            <div className="pb-editor-tab">
-              <span>{sample.fileName}</span>
-              {modifiedIds.has(sample.id) && (
-                <>
-                  <span className="pb-dot" aria-hidden="true" />
-                  <span className="pb-sr">değiştirildi</span>
-                </>
-              )}
+            <div className="pb-editor-tabs">
+              <div className="pb-editor-tab" title={sample.fileName}>
+                <FileIcon language={sample.language} size={16} />
+                <FileName name={sample.fileName} />
+                {modified && (
+                  <>
+                    <span className="pb-dot" aria-hidden="true" />
+                    <span className="pb-sr">değiştirildi</span>
+                  </>
+                )}
+              </div>
+              <label className="pb-language">
+                <span className="pb-sr">Dil</span>
+                <select
+                  value={language}
+                  disabled={!ready}
+                  onChange={(e) =>
+                    void changeLanguage(e.target.value as LanguageId)
+                  }
+                >
+                  {Object.entries(LANGUAGE_LABELS).map(([id, label]) => (
+                    <option key={id} value={id}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
             {module ? (
               <EditorHost
@@ -572,34 +812,22 @@ export default function EditorPrototype({
                 panelSide="after"
                 onChange={(v) => setPanelSize("bottom", v)}
               />
-              <aside
-                id="pb-bottom"
-                className="pb-panel"
-                aria-label="Durum ve tanılama"
-              >
+              <aside id="pb-bottom" className="pb-panel" aria-label="Sorunlar">
                 <BottomPanel
                   editor={kind}
                   sample={sample}
-                  language={language}
-                  cursor={cursor}
-                  selectionLength={selectionLength}
-                  readOnly={readOnly}
-                  modified={modifiedIds.has(sample.id)}
-                  focused={focused}
                   ready={ready}
                   error={error}
                   autoHiddenText={autoHiddenText}
+                  hints={assist.hints}
+                  measurement={measurement}
                   showSampleDiagnostics={showSampleDiagnostics}
                   opens={opens}
                   readWorkers={readWorkers}
                   readHeapMiB={jsHeapMiB}
-                  measurementStatus={measurement.status}
+                  measurementStatus={measurementState.status}
                   readMeasurementJson={measurementJson}
                   typingSample={TYPING_TEXT}
-                  onReadOnlyChange={(v) => {
-                    setReadOnlyState(v);
-                    editorRef.current?.setReadOnly(v);
-                  }}
                   onShowSampleDiagnostics={(v) => {
                     setShowSampleDiagnostics(v);
                     editorRef.current?.setDiagnostics(
@@ -633,14 +861,19 @@ export default function EditorPrototype({
             <aside
               id="pb-right"
               className="pb-panel"
-              aria-label="Satır açıklaması ve örnek değerler"
+              aria-label="Satır açıklaması"
             >
               <RightPanel
                 sample={sample}
                 cursorLine={cursor.line}
+                explanation={explanation}
+                explainMode={assist.explanations}
+                preparedNote={preparedNote}
+                verifiedStep={verifiedStep}
                 step={step}
                 stepValid={stepValid}
-                modified={modifiedIds.has(sample.id)}
+                modified={modified}
+                hints={assist.hints}
                 onStep={(s) => setStep(Math.min(Math.max(s, 0), STEPS.length))}
                 onRestore={restoreSample}
               />
@@ -648,6 +881,6 @@ export default function EditorPrototype({
           </>
         )}
       </div>
-    </div>
+    </Shell>
   );
 }

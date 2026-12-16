@@ -1,14 +1,23 @@
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "./icons";
+import type { ExplanationMode } from "../app/settings";
+import type { LineExplanation } from "../explain";
+import { Icon } from "../ui/icons";
 import type { Sample } from "./samples";
-import { formatRegister, STEPS } from "./step8086";
+import { formatRegister, STEPS, type StepInfo } from "./step8086";
 
 interface RightPanelProps {
   sample: Sample;
   cursorLine: number;
+  explanation: LineExplanation | null;
+  explainMode: ExplanationMode;
+  /** Hazırlanmış satır notu; yalnız satır içeriği örnekle aynıysa verilir. */
+  preparedNote: string | null;
+  /** İmleçteki satır doğrulanmış bir adıma karşılık geliyorsa o adım. */
+  verifiedStep: StepInfo | null;
   step: number;
   stepValid: boolean;
   modified: boolean;
+  hints: boolean;
   onStep: (step: number) => void;
   onRestore: () => void;
 }
@@ -24,7 +33,7 @@ function RestoreButton({ onRestore }: { onRestore: () => void }) {
     return (
       <button
         type="button"
-        className="pb-secondary"
+        className="pb-button"
         onClick={() => setAsking(true)}
       >
         Örneği geri yükle
@@ -43,7 +52,7 @@ function RestoreButton({ onRestore }: { onRestore: () => void }) {
       <div>
         <button
           type="button"
-          className="pb-danger"
+          className="pb-button pb-button-danger"
           onClick={() => {
             setAsking(false);
             onRestore();
@@ -53,7 +62,7 @@ function RestoreButton({ onRestore }: { onRestore: () => void }) {
         </button>
         <button
           type="button"
-          className="pb-secondary"
+          className="pb-button"
           ref={cancel}
           onClick={() => setAsking(false)}
         >
@@ -64,46 +73,163 @@ function RestoreButton({ onRestore }: { onRestore: () => void }) {
   );
 }
 
+function Explanation(props: RightPanelProps) {
+  const { explanation: e, explainMode, verifiedStep } = props;
+  if (explainMode === "off")
+    return (
+      <p className="pb-muted">
+        Satır açıklamaları kapalı. Ayarlar › Tamamlama ve açıklama bölümünden
+        açılabilir.
+      </p>
+    );
+  if (explainMode === "hover")
+    return (
+      <p className="pb-muted">
+        Kısa açıklama için satırın üzerine gelin. Ayrıntılı açıklama ayarlardan
+        açılabilir.
+      </p>
+    );
+  if (!e)
+    return (
+      <p className="pb-muted">
+        {props.preparedNote ?? "Bu satır için açıklama yok."}
+      </p>
+    );
+  return (
+    <div className="pb-explain">
+      <p className="pb-explain-short">{e.short}</p>
+      <code className="pb-explain-code">{e.title}</code>
+      <dl className="pb-facts">
+        <div>
+          <dt>Ad</dt>
+          <dd>{e.name}</dd>
+        </div>
+        <div>
+          <dt>İngilizce</dt>
+          <dd lang="en">{e.english}</dd>
+        </div>
+        <div>
+          <dt>Türkçe</dt>
+          <dd>{e.meaning}</dd>
+        </div>
+        {e.changes.length > 0 && (
+          <div>
+            <dt>Değişen</dt>
+            <dd>{e.changes.join(", ")}</dd>
+          </div>
+        )}
+        {e.preserves.length > 0 && (
+          <div>
+            <dt>Korunan</dt>
+            <dd>{e.preserves.join(", ")}</dd>
+          </div>
+        )}
+      </dl>
+      <p>{e.purpose}</p>
+      {verifiedStep ? (
+        <table className="pb-table">
+          <caption>Değerler (onluk, doğrulanmış örnek)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Yazmaç</th>
+              <th scope="col">Önce</th>
+              <th scope="col">Sonra</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(["AX", "CX"] as const).map((reg) => {
+              const before = verifiedStep.before[reg];
+              const after = verifiedStep.after[reg];
+              const changed = before !== after;
+              return (
+                <tr key={reg}>
+                  <th scope="row">{reg}</th>
+                  <td>{formatRegister(before)}</td>
+                  <td className={changed ? "pb-changed" : undefined}>
+                    {formatRegister(after)}
+                    {changed && <span className="pb-sr"> (değişti)</span>}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      ) : (
+        <p className="pb-muted pb-small">
+          Önce ve sonra değerleri yalnız doğrulanmış örneklerde gösterilir. Kod
+          çalıştırılmaz.
+        </p>
+      )}
+      {e.mistake && (
+        <div className="pb-notice pb-notice-warn">
+          <Icon name="warning" size={16} />
+          <p>
+            <strong>Sık yapılan hata: </strong>
+            {e.mistake}
+          </p>
+        </div>
+      )}
+      {(e.more || e.terms.length > 0) && (
+        <details className="pb-more">
+          <summary>Daha fazla bilgi</summary>
+          {e.more && <p>{e.more}</p>}
+          {e.terms.length > 0 && (
+            <dl className="pb-terms">
+              {e.terms.map((t) => (
+                <div key={t.term}>
+                  <dt>
+                    {t.term} <span lang="en">({t.english})</span>
+                  </dt>
+                  <dd>{t.meaning}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </details>
+      )}
+    </div>
+  );
+}
+
 function StepDemo(props: RightPanelProps) {
   const { step, stepValid } = props;
   const current = step > 0 ? STEPS[step - 1] : undefined;
   return (
-    <section aria-labelledby="pb-step-title" className="pb-step">
-      <h2 id="pb-step-title">Örnek adım gösterimi</h2>
-      <p className="pb-label-note">
-        Önceden doğrulanmış örnek durumlar gösterilir. Kod çalıştırılmaz; bu bir
-        emülatör değildir.
-      </p>
+    <section aria-labelledby="pb-step-title" className="pb-card-section">
+      <h2 id="pb-step-title">Adım gösterimi</h2>
       {!stepValid ? (
-        <div className="pb-warning" role="status">
-          <p>
-            Kod değiştirildi. Hazırlanmış adım gösterimi bu kod için geçerli
-            değil.
-          </p>
-          <RestoreButton onRestore={props.onRestore} />
+        <div className="pb-notice pb-notice-warn" role="status">
+          <Icon name="warning" size={16} />
+          <div>
+            <p>
+              Kod değiştirildi. Hazırlanmış adım gösterimi bu kod için geçerli
+              değil.
+            </p>
+            <RestoreButton onRestore={props.onRestore} />
+          </div>
         </div>
       ) : (
         <>
           <div className="pb-step-controls">
             <button
               type="button"
-              className="pb-secondary"
+              className="pb-button"
               disabled={step === 0}
               onClick={() => props.onStep(step - 1)}
             >
-              <Icon name="previous" size={16} /> Önceki adım
+              <Icon name="previous" size={16} /> Geri
             </button>
             <button
               type="button"
-              className="pb-primary"
+              className="pb-button pb-button-primary"
               disabled={step === STEPS.length}
               onClick={() => props.onStep(step + 1)}
             >
-              Sonraki adım <Icon name="next" size={16} />
+              Adım at <Icon name="next" size={16} />
             </button>
             <button
               type="button"
-              className="pb-icon"
+              className="pb-icon-button"
               disabled={step === 0}
               onClick={() => props.onStep(0)}
               aria-label="Başa dön"
@@ -117,7 +243,7 @@ function StepDemo(props: RightPanelProps) {
               ? `Adım ${step} / ${STEPS.length}: ${current.code}`
               : `Başlamadı · ${STEPS.length} adım`}
           </p>
-          <table className="pb-registers">
+          <table className="pb-table">
             <caption>Yazmaçlar (onluk)</caption>
             <thead>
               <tr>
@@ -144,10 +270,14 @@ function StepDemo(props: RightPanelProps) {
               })}
             </tbody>
           </table>
-          <p className="pb-explain">
+          <p className="pb-callout">
             {current
               ? current.explanation
-              : "Başlangıçta AX ve CX'e henüz değer atanmadı. Sonraki adım ile ilk komutu inceleyin."}
+              : "Başlangıçta AX ve CX'e henüz değer atanmadı. Adım at ile ilk komutu inceleyin."}
+          </p>
+          <p className="pb-muted pb-small">
+            Önceden doğrulanmış örnek durumlar gösterilir. Kod çalıştırılmaz; bu
+            bir emülatör değildir.
           </p>
         </>
       )}
@@ -158,26 +288,23 @@ function StepDemo(props: RightPanelProps) {
 export function RightPanel(props: RightPanelProps) {
   const { sample, cursorLine } = props;
   const stepLine = props.step > 0 ? STEPS[props.step - 1] : undefined;
-  const note = sample.stepDemo
-    ? STEPS.find((s) => s.line === cursorLine)?.explanation
-    : sample.lineNotes[cursorLine];
   return (
     <div className="pb-panel-body">
-      <section aria-labelledby="pb-line-title">
-        <h2 id="pb-line-title">Seçili satır · {cursorLine}</h2>
-        <p>{note ?? "Bu satır için hazırlanmış açıklama yok."}</p>
+      <section aria-labelledby="pb-line-title" className="pb-card-section">
+        <h2 id="pb-line-title">Satır {cursorLine} açıklaması</h2>
+        <Explanation {...props} />
       </section>
       {sample.stepDemo ? (
         <StepDemo {...props} />
       ) : (
         <>
-          <section aria-labelledby="pb-values-title">
-            <h2 id="pb-values-title">Örnek değişkenler</h2>
-            <p className="pb-label-note">
-              Önceden hazırlanmış örnek değerler; program çalıştırılmadı.
-            </p>
-            {sample.values.length > 0 ? (
-              <table className="pb-registers">
+          {props.hints && sample.values.length > 0 && (
+            <section
+              aria-labelledby="pb-values-title"
+              className="pb-card-section"
+            >
+              <h2 id="pb-values-title">Örnek değişkenler</h2>
+              <table className="pb-table">
                 <thead>
                   <tr>
                     <th scope="col">Ad</th>
@@ -195,20 +322,13 @@ export function RightPanel(props: RightPanelProps) {
                   ))}
                 </tbody>
               </table>
-            ) : (
-              <p>Bu dosya için hazırlanmış değer yok.</p>
-            )}
-          </section>
-          <section aria-labelledby="pb-trace-title">
-            <h2 id="pb-trace-title">Adım izleme</h2>
-            <p>
-              Bu dosya için adım gösterimi hazırlanmadı. Örnek adım gösterimi
-              için
-              <strong> adim.asm</strong> dosyasını açın.
-            </p>
-          </section>
+              <p className="pb-muted pb-small">
+                Önceden hazırlanmış örnek değerler; program çalıştırılmadı.
+              </p>
+            </section>
+          )}
           {props.modified && (
-            <section aria-label="Örneği geri yükle">
+            <section aria-label="Örneği geri yükle" className="pb-card-section">
               <RestoreButton onRestore={props.onRestore} />
             </section>
           )}

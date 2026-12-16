@@ -1,27 +1,20 @@
 import { useEffect, useState } from "react";
-import {
-  EDITOR_LABELS,
-  type EditorKind,
-  LANGUAGE_LABELS,
-  type LanguageId,
-} from "../editor/types";
+import type { EditorKind } from "../editor/types";
 import type { OpenRecord } from "../session";
 import type { Sample } from "./samples";
 
-type Tab = "status" | "problems" | "diagnostics";
+type Tab = "problems" | "diagnostics";
 
 interface BottomPanelProps {
   editor: EditorKind;
   sample: Sample;
-  language: LanguageId;
-  cursor: { line: number; column: number };
-  selectionLength: number;
-  readOnly: boolean;
-  modified: boolean;
-  focused: boolean;
   ready: boolean;
   error: string | null;
   autoHiddenText: string | null;
+  /** Hazır ipuçları kapalıysa (sınav modu) örnek mesajlar gösterilmez. */
+  hints: boolean;
+  /** Tanılama sekmesi yalnız ölçüm modunda (PRAXBYTE_OLCUM=1) görünür. */
+  measurement: boolean;
   showSampleDiagnostics: boolean;
   opens: OpenRecord[];
   /** Tanılama sekmesi açıkken saniyede bir okunur. */
@@ -30,7 +23,6 @@ interface BottomPanelProps {
   measurementStatus: string;
   readMeasurementJson: () => string;
   typingSample: string;
-  onReadOnlyChange: (value: boolean) => void;
   onShowSampleDiagnostics: (value: boolean) => void;
   onGoToLine: (line: number) => void;
   onStartTyping: () => void;
@@ -39,8 +31,7 @@ interface BottomPanelProps {
 }
 
 const TAB_LABELS: Record<Tab, string> = {
-  status: "Durum",
-  problems: "Örnek hatalar",
+  problems: "Sorunlar",
   diagnostics: "Tanılama",
 };
 
@@ -51,8 +42,10 @@ const SEVERITY_LABEL = {
 } as const;
 
 export function BottomPanel(props: BottomPanelProps) {
-  const [tab, setTab] = useState<Tab>("status");
-  const tabs = Object.keys(TAB_LABELS) as Tab[];
+  const [tab, setTab] = useState<Tab>("problems");
+  const tabs = (Object.keys(TAB_LABELS) as Tab[]).filter(
+    (t) => t !== "diagnostics" || props.measurement,
+  );
 
   const onTabKey = (e: React.KeyboardEvent) => {
     const i = tabs.indexOf(tab);
@@ -96,7 +89,6 @@ export function BottomPanel(props: BottomPanelProps) {
         aria-labelledby={`pb-tab-${tab}`}
         className="pb-tabpanel"
       >
-        {tab === "status" && <StatusTab {...props} />}
         {tab === "problems" && <ProblemsTab {...props} />}
         {tab === "diagnostics" && <DiagnosticsTab {...props} />}
       </div>
@@ -104,80 +96,27 @@ export function BottomPanel(props: BottomPanelProps) {
   );
 }
 
-function StatusTab(props: BottomPanelProps) {
-  return (
-    <div className="pb-status">
-      <dl className="pb-status-grid">
-        <div>
-          <dt>Editör</dt>
-          <dd>{EDITOR_LABELS[props.editor]}</dd>
-        </div>
-        <div>
-          <dt>Durum</dt>
-          <dd>
-            {props.error ? "Yüklenemedi" : props.ready ? "Hazır" : "Yükleniyor"}
-          </dd>
-        </div>
-        <div>
-          <dt>Dosya</dt>
-          <dd>
-            {props.sample.fileName}
-            {props.modified ? " · değiştirildi" : ""}
-          </dd>
-        </div>
-        <div>
-          <dt>Dil</dt>
-          <dd>{LANGUAGE_LABELS[props.language]}</dd>
-        </div>
-        <div>
-          <dt>Konum</dt>
-          <dd>
-            Satır {props.cursor.line}, Sütun {props.cursor.column}
-          </dd>
-        </div>
-        <div>
-          <dt>Seçim</dt>
-          <dd>{props.selectionLength} karakter</dd>
-        </div>
-        <div>
-          <dt>Odak</dt>
-          <dd>{props.focused ? "Editörde" : "Editör dışında"}</dd>
-        </div>
-      </dl>
-      <label className="pb-check">
-        <input
-          type="checkbox"
-          checked={props.readOnly}
-          disabled={!props.ready}
-          onChange={(e) => props.onReadOnlyChange(e.target.checked)}
-        />
-        Salt okunur
-      </label>
-      <p className="pb-hint">
-        Editörden Tab ile çıkmak için: CodeMirror'da önce Esc, sonra Tab.
-        Monaco'da Ctrl+M Tab tuşunu odak geçişine çevirir. Bul: Ctrl+F,
-        değiştir: Monaco'da Ctrl+H, CodeMirror'da bul panelindeki değiştir
-        alanı.
+function ProblemsTab(props: BottomPanelProps) {
+  const list = props.sample.diagnostics;
+  if (!props.hints)
+    return (
+      <p className="pb-muted">
+        Sınav modunda hazır ipuçları ve örnek mesajlar kapalı.
       </p>
+    );
+  return (
+    <div>
       {props.autoHiddenText && (
-        <p className="pb-hint" role="status">
+        <p className="pb-muted" role="status">
           {props.autoHiddenText}
         </p>
       )}
       {props.error && (
-        <p className="pb-error" role="alert">
+        <p className="pb-field-error" role="alert">
           {props.error}
         </p>
       )}
-    </div>
-  );
-}
-
-function ProblemsTab(props: BottomPanelProps) {
-  const list = props.sample.diagnostics;
-  return (
-    <div>
-      <p className="pb-label-note">
+      <p className="pb-muted pb-small">
         Önceden hazırlanmış örnek mesajlar. Derleyici, dil sunucusu veya
         çalıştırma sonucu değildir.
       </p>
@@ -251,14 +190,14 @@ function DiagnosticsTab(props: BottomPanelProps) {
           <dd>{props.measurementStatus}</dd>
         </div>
       </dl>
-      <p className="pb-label-note">
+      <p className="pb-muted pb-small">
         Geliştirme ölçümleri. Sonuçlar tools/performance betiği tarafından
         okunur.
       </p>
       <div className="pb-diag-actions">
         <button
           type="button"
-          className="pb-secondary"
+          className="pb-button"
           disabled={!props.ready}
           onClick={props.onStartTyping}
         >
@@ -266,7 +205,7 @@ function DiagnosticsTab(props: BottomPanelProps) {
         </button>
         <button
           type="button"
-          className="pb-secondary"
+          className="pb-button"
           disabled={!props.ready}
           onClick={props.onFinishTyping}
         >
@@ -274,7 +213,7 @@ function DiagnosticsTab(props: BottomPanelProps) {
         </button>
         <button
           type="button"
-          className="pb-secondary"
+          className="pb-button"
           disabled={!props.ready}
           onClick={props.onRunScenario}
         >

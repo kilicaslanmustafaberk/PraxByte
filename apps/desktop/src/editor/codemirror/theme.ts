@@ -3,13 +3,24 @@ import type { Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 import { PALETTES } from "../theme";
-import { EDITOR_FONT_FAMILY, type ThemeId } from "../types";
+import {
+  type EditorViewOptions,
+  FONT_FAMILIES,
+  type LanguageId,
+  lineHeightPx,
+  type ThemeId,
+} from "../types";
 import { asmTags } from "./asm8086";
 
 /** Ortak paletten CodeMirror teması ve sözdizimi renkleri üretir. */
-export function editorTheme(id: ThemeId, fontSize: number): Extension {
+export function editorTheme(
+  id: ThemeId,
+  options: EditorViewOptions,
+  language: LanguageId,
+): Extension {
   const p = PALETTES[id];
-  const lineHeight = `${Math.round(fontSize * 1.5)}px`;
+  const fontSize = options.fontSize;
+  const lineHeight = `${lineHeightPx(options)}px`;
   const view = EditorView.theme(
     {
       "&": {
@@ -18,7 +29,11 @@ export function editorTheme(id: ThemeId, fontSize: number): Extension {
         height: "100%",
         fontSize: `${fontSize}px`,
       },
-      ".cm-scroller": { fontFamily: EDITOR_FONT_FAMILY, lineHeight },
+      ".cm-scroller": {
+        fontFamily: FONT_FAMILIES[options.fontFamily].css,
+        lineHeight,
+        scrollbarColor: `${p.indentGuideActive} transparent`,
+      },
       ".cm-content": { caretColor: p.cursor },
       ".cm-cursor, .cm-dropCursor": {
         borderLeftColor: p.cursor,
@@ -55,48 +70,73 @@ export function editorTheme(id: ThemeId, fontSize: number): Extension {
         backgroundColor: p.bracketMatch,
         outline: `1px solid ${p.bracketBorder}`,
       },
-      ".cm-selectionMatch": { backgroundColor: "#24302A" },
+      ".cm-selectionMatch": { backgroundColor: p.selectionMatch },
       ".cm-pb-indent": { boxShadow: `inset 1px 0 0 ${p.indentGuide}` },
+      ".cm-pb-bracket-1": { color: p.brackets[0] },
+      ".cm-pb-bracket-2": { color: p.brackets[1] },
+      ".cm-pb-bracket-3": { color: p.brackets[2] },
+      ".cm-pb-explain": {
+        maxWidth: "46ch",
+        padding: "6px 9px",
+        fontFamily: "'Segoe UI Variable', 'Segoe UI', sans-serif",
+        fontSize: "13px",
+        lineHeight: "1.45",
+      },
       ".cm-pb-step": {
         backgroundColor: p.stepLine,
         boxShadow: `inset 3px 0 0 ${p.stepBorder}`,
       },
       ".cm-pb-note": { color: p.noteForeground, fontStyle: "italic" },
-      ".cm-panels": { backgroundColor: "#1B1E1C", color: p.foreground },
-      ".cm-panels.cm-panels-top": { borderBottom: "1px solid #303632" },
+      ".cm-panels": { backgroundColor: p.panel, color: p.foreground },
+      ".cm-panels.cm-panels-top": {
+        borderBottom: `1px solid ${p.panelBorder}`,
+      },
       ".cm-panel input, .cm-panel button, .cm-panel label": {
         fontSize: "13px",
       },
       ".cm-textfield": {
-        backgroundColor: "#101211",
-        border: "1px solid #303632",
+        backgroundColor: p.input,
+        border: `1px solid ${p.panelBorder}`,
         color: p.foreground,
       },
       ".cm-button": {
         backgroundImage: "none",
-        backgroundColor: "#1B1E1C",
-        border: "1px solid #303632",
+        backgroundColor: p.panel,
+        border: `1px solid ${p.panelBorder}`,
         color: p.foreground,
       },
       ".cm-tooltip": {
-        backgroundColor: "#1B1E1C",
-        border: "1px solid #303632",
+        backgroundColor: p.panel,
+        border: `1px solid ${p.panelBorder}`,
         color: p.foreground,
+        borderRadius: "6px",
       },
       ".cm-tooltip-autocomplete ul li[aria-selected]": {
-        backgroundColor: "#2D4A3A",
+        backgroundColor: p.listSelection,
         color: p.foreground,
       },
+      ".cm-completionDetail": {
+        color: p.noteForeground,
+        fontStyle: "normal",
+        marginLeft: "0.8em",
+      },
+      ".cm-completionInfo": {
+        backgroundColor: p.panel,
+        border: `1px solid ${p.panelBorder}`,
+        maxWidth: "40ch",
+        fontFamily: "'Segoe UI Variable', 'Segoe UI', sans-serif",
+      },
+      ".cm-gutter-lint": { width: "14px" },
       ".cm-diagnostic-error": { borderLeftColor: p.error },
       ".cm-diagnostic-warning": { borderLeftColor: p.warning },
       ".cm-diagnostic-info": { borderLeftColor: p.info },
       ".cm-foldPlaceholder": {
-        backgroundColor: "#24302A",
-        border: "1px solid #303632",
+        backgroundColor: p.selectionMatch,
+        border: `1px solid ${p.panelBorder}`,
         color: p.foreground,
       },
     },
-    { dark: true },
+    { dark: p.dark },
   );
   const k = p.token;
   const highlight = HighlightStyle.define([
@@ -110,7 +150,10 @@ export function editorTheme(id: ThemeId, fontSize: number): Extension {
         t.bool,
         t.null,
       ],
-      color: k.keyword,
+      // SQL dosyasında anahtar sözcükler ayrı renk ve kalınlık alır.
+      ...(language === "sql"
+        ? { color: k.sqlKeyword, fontWeight: "600" }
+        : { color: k.keyword }),
     },
     {
       tag: [t.typeName, t.className, t.standard(t.typeName), t.namespace],
