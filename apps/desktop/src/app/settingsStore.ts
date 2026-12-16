@@ -3,8 +3,8 @@ import { saveProfileSettings } from "../profile/api";
 import { loadSettingsDocument, saveSettingsDocument } from "./platform";
 import {
   DEFAULT_SETTINGS,
-  SETTINGS_VERSION,
   normalizeSettings,
+  SETTINGS_VERSION,
   type Settings,
   toDocument,
 } from "./settings";
@@ -116,8 +116,8 @@ export function getSettings(): Settings {
   return current;
 }
 
+let writing = Promise.resolve();
 async function flush() {
-  timer = undefined;
   try {
     const doc = toDocument(current);
     let persisted: boolean;
@@ -153,14 +153,17 @@ export function updateSettings(change: (draft: Settings) => Settings) {
 
 function schedule() {
   window.clearTimeout(timer);
-  timer = window.setTimeout(() => void flush(), 400);
+  timer = window.setTimeout(() => void flushSettings(), 400);
 }
 
 /** Sayfa değiştirilmeden önce bekleyen yazımı hemen yapar. */
 export async function flushSettings(): Promise<void> {
-  if (timer === undefined) return;
-  window.clearTimeout(timer);
-  await flush();
+  if (timer !== undefined) {
+    window.clearTimeout(timer);
+    timer = undefined;
+    writing = writing.then(flush);
+  }
+  await writing;
 }
 
 export function useSettings() {

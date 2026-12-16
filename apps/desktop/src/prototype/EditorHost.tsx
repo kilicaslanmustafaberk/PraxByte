@@ -35,6 +35,7 @@ export function EditorHost(props: EditorHostProps) {
     const p = latest.current;
     const events: EditorEvents = {
       onChange: () => latest.current.events.onChange?.(),
+      onScroll: () => latest.current.events.onScroll?.(),
       onCursorChange: (pos) => latest.current.events.onCursorChange?.(pos),
       onFocusChange: (focused) =>
         latest.current.events.onFocusChange?.(focused),

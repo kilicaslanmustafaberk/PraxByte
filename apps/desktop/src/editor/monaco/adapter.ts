@@ -487,6 +487,9 @@ const createEditor: CreateEditor = async (container, options, events) => {
   };
 
   const subscriptions: monaco.IDisposable[] = [
+    editor.onDidScrollChange((e) => {
+      if (e.scrollTopChanged) events.onScroll?.();
+    }),
     editor.onDidChangeModelContent(() => events.onChange?.()),
     editor.onDidChangeCursorPosition((e) =>
       events.onCursorChange?.({

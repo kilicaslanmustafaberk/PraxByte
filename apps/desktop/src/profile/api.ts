@@ -23,7 +23,35 @@ export interface ProfileList {
   message: string | null;
 }
 
+import type { EditorViewState, LanguageId } from "../editor/types";
+
+export interface SessionKey {
+  profileId: string;
+  epoch: number;
+}
+export interface Draft {
+  id: string;
+  code: string | null;
+  context: { language: LanguageId; view: EditorViewState; step: number };
+}
+export interface Workspace {
+  revision: number;
+  lastDocument: string | null;
+  drafts: Draft[];
+}
+export const loadWorkspace = (session: SessionKey) =>
+  call<Workspace>("workspace_load", { session });
+export const saveDraft = (
+  session: SessionKey,
+  revision: number,
+  draft: Draft,
+) => call<number>("draft_save", { session, revision, draft });
+export const recoveryCopy = (code: string) =>
+  call<boolean>("recovery_copy", { code });
+
 export interface OpenedProfile {
+  session?: SessionKey;
+  lastDocument?: string | null;
   profile: ProfileInfo;
   settings: unknown;
 }

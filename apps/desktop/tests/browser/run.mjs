@@ -94,8 +94,29 @@ async function runSuite(baseUrl, suite) {
     }
     throw new Error("zaman aşımı");
   } finally {
-    browser.kill();
-    await sleep(300);
+    // Windows'ta Edge başlatıcısı tarayıcıdan erken çıkabilir.
+    const portFile = join(profile, "DevToolsActivePort");
+    if (existsSync(portFile)) {
+      const [port, path] = readFileSync(portFile, "utf8").trim().split(/\r?\n/);
+      if (/^\d+$/.test(port) && path?.startsWith("/devtools/browser/")) {
+        const control = new WebSocket(`ws://127.0.0.1:${port}${path}`);
+        control.addEventListener(
+          "open",
+          () =>
+            control.send(JSON.stringify({ id: 1, method: "Browser.close" })),
+          { once: true },
+        );
+        await Promise.race([
+          new Promise((r) =>
+            control.addEventListener("close", r, { once: true }),
+          ),
+          sleep(1200),
+        ]);
+        control.close();
+      }
+    }
+    if (browser.exitCode === null) browser.kill();
+    await sleep(600);
     rmSync(profile, {
       recursive: true,
       force: true,

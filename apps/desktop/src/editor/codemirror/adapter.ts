@@ -265,6 +265,8 @@ const createEditor: CreateEditor = async (container, options, events) => {
     state: buildState(options.value),
     parent: container,
   });
+  const onScroll = () => events.onScroll?.();
+  view.scrollDOM.addEventListener("scroll", onScroll);
   let disposed = false;
 
   const lineCount = () => view.state.doc.lines;
@@ -430,6 +432,7 @@ const createEditor: CreateEditor = async (container, options, events) => {
     dispose() {
       if (disposed) return;
       disposed = true;
+      view.scrollDOM.removeEventListener("scroll", onScroll);
       explainer = null;
       view.destroy();
     },

@@ -42,6 +42,7 @@ interface ShellProps {
    * bu yüzden çizim sırasında değil, yalnız panel açılırken bir kez çağrılır.
    */
   unsavedFiles: () => string[];
+  onLeave?: (kind: "profile" | "exit") => void;
   /** ESC ve geri düğmesi; verilmezse ESC çıkış panelini açar. */
   onBack?: () => void;
   onNavigate: (screen: Screen) => void;
@@ -62,6 +63,7 @@ export function Shell(props: ShellProps) {
   const unsavedFilesRef = useRef(props.unsavedFiles);
   unsavedFilesRef.current = props.unsavedFiles;
   const openExit = useCallback(() => {
+    if (document.getElementById("pb-draft-title")) return;
     setUnsaved(unsavedFilesRef.current());
     setOverlay("exit");
   }, []);
@@ -70,6 +72,10 @@ export function Shell(props: ShellProps) {
   const profile = useProfileState();
   // Profil değişimi: kaydedilmemiş kod varsa önce açık onay alınır (kod sessizce silinmez).
   const requestLeave = () => {
+    if (props.onLeave) {
+      props.onLeave("profile");
+      return;
+    }
     const files = unsavedFilesRef.current();
     if (files.length === 0) {
       void leaveProfile();
@@ -278,6 +284,7 @@ export function Shell(props: ShellProps) {
       {overlay === "exit" && (
         <ExitDialog
           unsavedFiles={unsaved}
+          onExit={props.onLeave ? () => props.onLeave?.("exit") : undefined}
           onContinue={() => setOverlay("none")}
           onSettings={() => setOverlay("settings")}
         />
@@ -305,8 +312,8 @@ export function Shell(props: ShellProps) {
             <Icon name="warning" size={18} />
             <p>
               Kaydedilmemiş kod var: <strong>{unsaved.join(", ")}</strong>.
-              Kalıcı kayıt henüz yok; profil değişince bu değişiklikler silinir
-              ve diğer profile taşınmaz.
+              Kalıcı kayıt kapalı. Profil değişince bu değişiklikler silinir ve
+              diğer profile taşınmaz.
             </p>
           </div>
           <div className="pb-exit-actions">
@@ -320,6 +327,9 @@ export function Shell(props: ShellProps) {
             <button
               type="button"
               className="pb-button pb-button-danger"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.preventDefault();
+              }}
               onClick={() => void leaveProfile()}
             >
               Kaydetmeden profilden çık

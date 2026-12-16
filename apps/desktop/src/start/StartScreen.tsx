@@ -5,6 +5,7 @@ import logo from "../../../../Marka/PraxByte.svg";
 import { Shell } from "../app/Shell";
 import { useSettings } from "../app/settingsStore";
 import { EDITOR_LABELS, THEME_LABELS } from "../editor/types";
+import { useProfileState } from "../profile/store";
 import { readUnsaved } from "../session";
 import { Icon } from "../ui/icons";
 
@@ -26,6 +27,7 @@ export function StartScreen({ onOpenEditor }: StartScreenProps) {
   const [version, setVersion] = useState("Sürüm okunuyor…");
   const [status, setStatus] = useState<keyof typeof messages>("idle");
   const { settings } = useSettings();
+  const { active, lastDocument } = useProfileState();
   const unsaved = readUnsaved();
 
   useEffect(() => {
@@ -67,6 +69,35 @@ export function StartScreen({ onOpenEditor }: StartScreenProps) {
             <p>Kişisel yazılım laboratuvarınıza hoş geldiniz.</p>
           </div>
         </section>
+        {!active && (
+          <p className="pb-notice pb-notice-warn">
+            Profilsiz kullanımda kodun kalıcı olarak kaydedilmez.
+          </p>
+        )}
+        {lastDocument && (
+          <section
+            className="pb-card pb-resume"
+            aria-labelledby="pb-resume-title"
+          >
+            <div className="pb-card-icon">
+              <Icon name="code" size={22} />
+            </div>
+            <div>
+              <h2 id="pb-resume-title">Kaldığın yerden devam et</h2>
+              <p>
+                {lastDocument.replace(/-([^-]+)$/, ".$1")} ·{" "}
+                {EDITOR_LABELS[settings.editor.kind]}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenEditor}
+              className="pb-button pb-button-primary"
+            >
+              Devam et <Icon name="next" size={16} />
+            </button>
+          </section>
+        )}
         <div className="pb-home-grid">
           <section className="pb-card" aria-labelledby="pb-lab-title">
             <div className="pb-card-icon" aria-hidden="true">

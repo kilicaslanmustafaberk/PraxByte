@@ -80,6 +80,7 @@ export interface EditorViewState {
 export interface EditorEvents {
   /** Belge değişti. Metin gerekirse getValue() ile okunur; her tuşta kopya üretilmez. */
   onChange?: () => void;
+  onScroll?: () => void;
   onCursorChange?: (position: CursorPosition) => void;
   onFocusChange?: (focused: boolean) => void;
 }

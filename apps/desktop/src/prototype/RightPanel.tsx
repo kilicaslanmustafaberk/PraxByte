@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import type { ExplanationMode } from "../app/settings";
 import type { LineExplanation } from "../explain";
 import { Icon } from "../ui/icons";
@@ -23,53 +22,10 @@ interface RightPanelProps {
 }
 
 function RestoreButton({ onRestore }: { onRestore: () => void }) {
-  const [asking, setAsking] = useState(false);
-  const cancel = useRef<HTMLButtonElement>(null);
-  // Onay sorusu açılınca güvenli seçenek (Vazgeç) odaklanır.
-  useEffect(() => {
-    if (asking) cancel.current?.focus();
-  }, [asking]);
-  if (!asking) {
-    return (
-      <button
-        type="button"
-        className="pb-button"
-        onClick={() => setAsking(true)}
-      >
-        Örneği geri yükle
-      </button>
-    );
-  }
   return (
-    <div
-      className="pb-confirm"
-      role="alertdialog"
-      aria-labelledby="pb-restore-q"
-    >
-      <p id="pb-restore-q">
-        Bu dosyadaki değişiklikleriniz silinecek. Örnek geri yüklensin mi?
-      </p>
-      <div>
-        <button
-          type="button"
-          className="pb-button pb-button-danger"
-          onClick={() => {
-            setAsking(false);
-            onRestore();
-          }}
-        >
-          Geri yükle
-        </button>
-        <button
-          type="button"
-          className="pb-button"
-          ref={cancel}
-          onClick={() => setAsking(false)}
-        >
-          Vazgeç
-        </button>
-      </div>
-    </div>
+    <button className="pb-button" type="button" onClick={onRestore}>
+      Orijinal örneğe dön
+    </button>
   );
 }
 
@@ -298,7 +254,7 @@ export function RightPanel(props: RightPanelProps) {
         <StepDemo {...props} />
       ) : (
         <>
-          {props.hints && sample.values.length > 0 && (
+          {props.hints && !props.modified && sample.values.length > 0 && (
             <section
               aria-labelledby="pb-values-title"
               className="pb-card-section"

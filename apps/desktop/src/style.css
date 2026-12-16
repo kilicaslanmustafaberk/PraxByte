@@ -891,3 +891,17 @@ select {
   display: block;
   flex: none;
 }
+
+.pb-home .pb-resume {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.pb-home .pb-resume button {
+  margin-inline-start: auto;
+}
+.pb-resume p {
+  margin: 4px 0 0;
+}

@@ -101,7 +101,14 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
               >
                 Yeniden dene
               </button>
-              <button type="button" className="pb-button" onClick={onReady}>
+              <button
+                type="button"
+                className="pb-button"
+                onClick={() => {
+                  sessionStorage.setItem("praxbyte.guest", "1");
+                  onReady();
+                }}
+              >
                 Profilsiz devam et
               </button>
             </div>

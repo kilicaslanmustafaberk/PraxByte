@@ -42,5 +42,9 @@ export function App({ initialView }: { initialView: View }) {
 export function Root(props: { initialView: View; profileReady: boolean }) {
   const [ready, setReady] = useState(props.profileReady);
   if (!ready) return <ProfileGate onReady={() => setReady(true)} />;
-  return <App initialView={props.initialView} />;
+  return (
+    <App
+      initialView={props.profileReady ? props.initialView : { screen: "start" }}
+    />
+  );
 }

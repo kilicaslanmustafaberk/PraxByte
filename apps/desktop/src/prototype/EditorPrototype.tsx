@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { modalOpen } from "../app/escape";
 import { appFlagsSnapshot } from "../app/flags";
 import { navigate } from "../app/navigation";
+import { exitApp } from "../app/platform";
 import { Shell } from "../app/Shell";
 import {
   editorViewOptions,
   effectiveAssist,
   type Settings,
 } from "../app/settings";
-import { getSettings, updateSettings, useSettings } from "../app/settingsStore";
+import {
+  flushSettings,
+  getSettings,
+  updateSettings,
+  useSettings,
+} from "../app/settingsStore";
 import { loadEditorModule } from "../editor/loadEditor";
 import {
   type CodeEditor,
@@ -16,21 +23,28 @@ import {
   type EditorKind,
   type EditorModule,
   type EditorOptions,
-  type EditorViewState,
   LANGUAGE_LABELS,
   type LanguageId,
 } from "../editor/types";
 import { explainLine } from "../explain";
 import {
+  type Draft,
+  loadWorkspace,
+  type SessionKey,
+  saveDraft,
+  type Workspace,
+} from "../profile/api";
+import { leaveProfile, useProfileState } from "../profile/store";
+import {
   type OpenRecord,
   readOpens,
   readSession,
   recordOpen,
-  writeSession,
   writeUnsaved,
 } from "../session";
 import { FileIcon, FileName } from "../ui/FileIcon";
 import { MenuButton } from "../ui/Menu";
+import { createAutosave, preserveLines, type SaveStatus } from "./autosave";
 import { BottomPanel } from "./BottomPanel";
 import {
   afterNextFrame,
@@ -40,6 +54,7 @@ import {
   stats,
   typingText,
 } from "./benchmark";
+import { DraftDialog, type LeaveKind } from "./DraftDialog";
 import { EditorHost } from "./EditorHost";
 import { LeftPanel } from "./LeftPanel";
 import {
@@ -60,14 +75,12 @@ import "./prototype.css";
 const SESSION_KEY = "praxbyte.prototip";
 const TYPING_TEXT = typingText();
 
-/** Oturumda tutulan çalışma durumu. Öğrenci kodu ayar dosyasına değil buraya yazılır. */
-interface SavedState {
-  fileId: string;
-  language: LanguageId;
-  edits: Record<string, string>;
-  views: Record<string, EditorViewState>;
-}
-
+type Transition = {
+  run: () => Promise<void>;
+  leave?: LeaveKind;
+  depart?: boolean;
+};
+type Problem = { restore: boolean; retry?: Transition };
 const PANEL_NAMES: Record<PanelId, string> = {
   left: "sol",
   right: "sağ",
@@ -99,8 +112,72 @@ export default function EditorPrototype({
 }: {
   editor: EditorKind;
 }) {
-  const saved = useMemo(() => readSession<SavedState>(SESSION_KEY), []);
-  const initialFile = findSample(saved?.fileId ?? "ornek-cpp");
+  const { session } = useProfileState();
+  const [data, setData] = useState<Workspace | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    if (session)
+      void loadWorkspace(session).then(
+        (value) => {
+          if (live) setData(value);
+        },
+        () => {
+          if (live) setFailed(true);
+        },
+      );
+    else {
+      const temp = readSession<Workspace>(SESSION_KEY);
+      setData(
+        temp?.drafts ? temp : { revision: 0, lastDocument: null, drafts: [] },
+      );
+    }
+    return () => {
+      live = false;
+    };
+  }, [session]);
+  if (!data)
+    return (
+      <Shell
+        screen="editor"
+        trail={["Kod laboratuvarı"]}
+        unsavedFiles={() => []}
+        onBack={() => void navigate({ screen: "start" })}
+        onNavigate={() => void navigate({ screen: "start" })}
+      >
+        <div className="loading-screen" role="status">
+          {failed ? (
+            <>
+              Taslaklar okunamadı. Kayıtlar değiştirilmedi.{" "}
+              <button
+                type="button"
+                className="pb-button"
+                onClick={() => location.reload()}
+              >
+                Yeniden dene
+              </button>
+            </>
+          ) : (
+            "Taslaklar açılıyor…"
+          )}
+        </div>
+      </Shell>
+    );
+  return <EditorWorkspace kind={kind} session={session} initial={data} />;
+}
+
+function EditorWorkspace({
+  kind,
+  session,
+  initial,
+}: {
+  kind: EditorKind;
+  session: SessionKey | null;
+  initial: Workspace;
+}) {
+  const saved = initial;
+  const initialFile = findSample(initial.lastDocument ?? "ornek-cpp");
+  const original = initial.drafts.find((d) => d.id === initialFile.id);
   const { settings } = useSettings();
   const measurement = appFlagsSnapshot().measurement;
   const assist = effectiveAssist(settings);
@@ -113,7 +190,7 @@ export default function EditorPrototype({
   const [generation, setGeneration] = useState(0);
   const [fileId, setFileId] = useState(initialFile.id);
   const [language, setLanguageState] = useState<LanguageId>(
-    saved?.language ?? initialFile.language,
+    original?.context.language ?? initialFile.language,
   );
   const [cursor, setCursor] = useState<CursorPosition>({ line: 1, column: 1 });
   const [lineText, setLineText] = useState("");
@@ -121,10 +198,22 @@ export default function EditorPrototype({
   const [readOnly, setReadOnlyState] = useState(false);
   const [showSampleDiagnostics, setShowSampleDiagnostics] = useState(false);
   const [modifiedIds, setModifiedIds] = useState<Set<string>>(
-    () => new Set(Object.keys(saved?.edits ?? {})),
+    () =>
+      new Set(initial.drafts.filter((d) => d.code !== null).map((d) => d.id)),
   );
   const [stepLineNumbers, setStepLineNumbers] = useState<number[] | null>(null);
-  const [step, setStep] = useState(0);
+  const [step, setStepState] = useState(() =>
+    Math.min(original?.context.step ?? 0, STEPS.length),
+  );
+  const stepRef = useRef(step);
+  const setStep = useCallback((n: number) => {
+    stepRef.current = n;
+    setStepState(n);
+  }, []);
+  const [status, setStatus] = useState<SaveStatus | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const switching = useRef(false);
+  const applying = useRef(false);
   const [opens, setOpens] = useState<OpenRecord[]>(() => readOpens());
   const [editorNote, setEditorNote] = useState<string | null>(null);
   const [measurementState, setMeasurement] = useState<{
@@ -134,8 +223,6 @@ export default function EditorPrototype({
   const [area, setArea] = useState({ width: 1000, height: 600 });
 
   const editorRef = useRef<CodeEditor | null>(null);
-  const edits = useRef<Record<string, string>>(saved?.edits ?? {});
-  const views = useRef<Record<string, EditorViewState>>(saved?.views ?? {});
   const workspace = useRef<HTMLDivElement>(null);
   const reopenWaiter = useRef<((editor: CodeEditor) => void) | null>(null);
   const changeTimer = useRef<number | undefined>(undefined);
@@ -179,26 +266,108 @@ export default function EditorPrototype({
     return () => observer.disconnect();
   }, []);
 
-  const persist = useCallback(() => {
-    const ed = editorRef.current;
-    if (ed) views.current[state.current.fileId] = ed.getViewState();
-    writeSession(SESSION_KEY, {
-      fileId: state.current.fileId,
-      language: state.current.language,
-      edits: edits.current,
-      views: views.current,
-    } satisfies SavedState);
-    writeUnsaved(
-      Object.keys(edits.current).map((id) => findSample(id).fileName),
-    );
+  const readCode = useCallback(() => {
+    const id = state.current.fileId;
+    const prev =
+      saved.drafts.find((d) => d.id === id)?.code ?? findSample(id).source;
+    return preserveLines(editorRef.current?.getValue() ?? prev, prev);
+  }, [saved]);
+
+  const autosave = useMemo(
+    () =>
+      createAutosave(
+        async () => {
+          const ed = editorRef.current;
+          if (!ed) throw new Error("Editör hazır değil");
+          const { fileId: id, language } = state.current;
+          const sample = findSample(id);
+          const text = readCode();
+          const code = text === sample.source ? null : text;
+          const draft: Draft = {
+            id,
+            code,
+            context: {
+              language,
+              view: ed.getViewState(),
+              step: sample.stepDemo && code === null ? stepRef.current : 0,
+            },
+          };
+          const prev = saved.drafts.find((d) => d.id === id);
+          if (
+            saved.lastDocument === id &&
+            prev?.code === code &&
+            JSON.stringify(prev.context) === JSON.stringify(draft.context)
+          )
+            return;
+          const drafts = [...saved.drafts.filter((d) => d.id !== id), draft];
+          if (session)
+            saved.revision = await saveDraft(session, saved.revision, draft);
+          else {
+            sessionStorage.setItem(
+              SESSION_KEY,
+              JSON.stringify({ lastDocument: id, drafts, revision: 0 }),
+            );
+            writeUnsaved(
+              drafts
+                .filter((d) => d.code !== null)
+                .map((d) => findSample(d.id).fileName),
+            );
+          }
+          saved.lastDocument = id;
+          saved.drafts = drafts;
+        },
+        setStatus,
+        () => {
+          if (!switching.current) setProblem({ restore: false });
+        },
+      ),
+    [session, saved, readCode],
+  );
+
+  useEffect(
+    () => () => {
+      autosave.dispose();
+      window.clearTimeout(changeTimer.current);
+    },
+    [autosave],
+  );
+
+  // Geçiş sırasında kullanıcı yeni bir düzenleme başlatamaz. Hata olursa
+  // eylem yalnız "Yeniden dene" ile sürdürülür.
+  const transition = useCallback(
+    async (action: Transition) => {
+      if (switching.current) return;
+      switching.current = true;
+      const area = workspace.current;
+      if (area) area.inert = true;
+      let departing = false;
+      try {
+        try {
+          await autosave.flush();
+        } catch {
+          setProblem({ restore: false, retry: action });
+          return;
+        }
+        await action.run();
+        departing = !!action.depart;
+      } catch {
+        setError("İşlem tamamlanamadı. Yeniden dene.");
+      } finally {
+        if (!departing) {
+          if (area) area.inert = false;
+          switching.current = false;
+        }
+      }
+    },
+    [autosave],
+  );
+
+  const finish = useCallback(async (kind: LeaveKind) => {
+    if (kind === "exit") {
+      await flushSettings();
+      await exitApp();
+    } else await leaveProfile();
   }, []);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: tetikleyici bağımlılıklar
-  useEffect(() => {
-    const id = window.setTimeout(persist, 250);
-    return () => window.clearTimeout(id);
-  }, [persist, fileId, language]);
-
   const refreshLine = useCallback(() => {
     const ed = editorRef.current;
     if (!ed) return;
@@ -208,16 +377,14 @@ export default function EditorPrototype({
     setSelectionLength(ed.getSelectedText().length);
   }, []);
 
-  /** Metni örnekle karşılaştırır; değişiklikleri oturumda saklar. */
+  /** Sekmedeki değişiklik işareti, kalıcı kayıt durumundan bağımsızdır. */
   const syncModified = useCallback(() => {
     const ed = editorRef.current;
     if (!ed) return;
     const id = state.current.fileId;
     const s = findSample(id);
-    const text = ed.getValue();
+    const text = readCode();
     const changed = text !== s.source;
-    if (changed) edits.current[id] = text;
-    else delete edits.current[id];
     setModifiedIds((prev) => {
       if (prev.has(id) === changed) return prev;
       const next = new Set(prev);
@@ -225,10 +392,9 @@ export default function EditorPrototype({
       else next.delete(id);
       return next;
     });
-    if (s.stepDemo) setStepLineNumbers(stepLines(text));
+    if (s.stepDemo) setStepLineNumbers(changed ? null : stepLines(text));
     refreshLine();
-    persist();
-  }, [persist, refreshLine]);
+  }, [readCode, refreshLine]);
 
   const applyFileDecorations = useCallback((ed: CodeEditor, id: string) => {
     const s = findSample(id);
@@ -243,7 +409,7 @@ export default function EditorPrototype({
   const initialOptions = useCallback(
     (): EditorOptions => ({
       value:
-        edits.current[state.current.fileId] ??
+        saved.drafts.find((d) => d.id === state.current.fileId)?.code ??
         findSample(state.current.fileId).source,
       language: state.current.language,
       theme: getSettings().editor.theme,
@@ -251,7 +417,7 @@ export default function EditorPrototype({
       readOnly: state.current.readOnly,
       ariaLabel: `${EDITOR_LABELS[kind]} kod editörü`,
     }),
-    [kind],
+    [kind, saved],
   );
 
   const onReady = useCallback(
@@ -259,10 +425,12 @@ export default function EditorPrototype({
       editorRef.current = ed;
       const id = state.current.fileId;
       applyFileDecorations(ed, id);
-      const view = views.current[id];
-      if (view) ed.setViewState(view);
+      const record = saved.drafts.find((d) => d.id === id);
+      if (record) ed.setViewState(record.context.view);
       const s = findSample(id);
-      if (s.stepDemo) setStepLineNumbers(stepLines(ed.getValue()));
+      if (s.stepDemo && (record?.code ?? null) === null)
+        setStepLineNumbers(stepLines(s.source));
+      autosave.change();
       refreshLine();
       setEditorNote(ed.pendingReload());
       setReady(true);
@@ -277,7 +445,7 @@ export default function EditorPrototype({
         if (record) setOpens(readOpens());
       });
     },
-    [applyFileDecorations, kind, refreshLine],
+    [applyFileDecorations, kind, refreshLine, saved, autosave],
   );
 
   // Ayar değişince belge ve geri alma geçmişi korunarak editöre uygulanır.
@@ -315,90 +483,137 @@ export default function EditorPrototype({
     );
   }, [assist.hints, ready]);
 
-  const events = useMemo(
-    () => ({
+  const events = useMemo(() => {
+    const changed = () => {
+      if (!applying.current && editorRef.current) autosave.change();
+    };
+    return {
       onChange: () => {
+        if (applying.current) return;
+        changed();
         window.clearTimeout(changeTimer.current);
+        if (findSample(state.current.fileId).stepDemo) {
+          setStepLineNumbers(null);
+          setStep(0);
+        }
         changeTimer.current = window.setTimeout(syncModified, 200);
       },
-      onCursorChange: () => refreshLine(),
-    }),
-    [syncModified, refreshLine],
-  );
+      onCursorChange: () => {
+        refreshLine();
+        changed();
+      },
+      onScroll: changed,
+    };
+  }, [autosave, refreshLine, syncModified, setStep]);
 
   const selectFile = useCallback(
     async (id: string) => {
-      const ed = editorRef.current;
-      if (!ed) return;
-      window.clearTimeout(changeTimer.current);
-      syncModified();
-      views.current[state.current.fileId] = ed.getViewState();
-      const next = findSample(id);
-      state.current.fileId = id;
-      state.current.language = next.language;
-      setFileId(id);
-      setLanguageState(next.language);
-      setStep(0);
-      ed.setValue(edits.current[id] ?? next.source);
-      await ed.setLanguage(next.language);
-      applyFileDecorations(ed, id);
-      const view = views.current[id];
-      if (view) ed.setViewState(view);
-      else ed.setCursor({ line: 1, column: 1 });
-      setStepLineNumbers(next.stepDemo ? stepLines(ed.getValue()) : null);
-      refreshLine();
-      setEditorNote(ed.pendingReload());
+      if (id === state.current.fileId) return;
+      await transition({
+        run: async () => {
+          const ed = editorRef.current;
+          if (!ed) return;
+          window.clearTimeout(changeTimer.current);
+          syncModified();
+          const next = findSample(id);
+          const d = saved.drafts.find((d) => d.id === id);
+          const lang = d?.context.language ?? next.language;
+          applying.current = true;
+          try {
+            await ed.setLanguage(lang);
+            ed.setValue(d?.code ?? next.source);
+            state.current.fileId = id;
+            state.current.language = lang;
+            setFileId(id);
+            setLanguageState(lang);
+            setStep(
+              next.stepDemo && d?.code === null
+                ? Math.min(d.context.step, STEPS.length)
+                : 0,
+            );
+            applyFileDecorations(ed, id);
+            if (d) ed.setViewState(d.context.view);
+            else {
+              ed.setCursor({ line: 1, column: 1 });
+              ed.setScrollTop(0);
+            }
+            setStepLineNumbers(
+              next.stepDemo && (d?.code ?? null) === null
+                ? stepLines(next.source)
+                : null,
+            );
+            refreshLine();
+            setEditorNote(ed.pendingReload());
+          } finally {
+            applying.current = false;
+          }
+          autosave.change();
+        },
+      });
     },
-    [applyFileDecorations, syncModified, refreshLine],
+    [
+      transition,
+      applyFileDecorations,
+      syncModified,
+      refreshLine,
+      saved,
+      autosave,
+      setStep,
+    ],
   );
 
-  const changeLanguage = useCallback(async (next: LanguageId) => {
-    state.current.language = next;
-    setLanguageState(next);
-    await editorRef.current?.setLanguage(next);
-    setEditorNote(editorRef.current?.pendingReload() ?? null);
-  }, []);
-
-  const saveWork = useCallback(() => {
-    window.clearTimeout(changeTimer.current);
-    syncModified();
-    persist();
-  }, [persist, syncModified]);
+  const changeLanguage = useCallback(
+    async (next: LanguageId) => {
+      await transition({
+        run: async () => {
+          const ed = editorRef.current;
+          if (!ed) return;
+          const view = ed.getViewState();
+          await ed.setLanguage(next);
+          ed.setViewState(view);
+          state.current.language = next;
+          setLanguageState(next);
+          setEditorNote(ed.pendingReload());
+          autosave.change();
+        },
+      });
+    },
+    [autosave, transition],
+  );
 
   const goHome = useCallback(() => {
-    saveWork();
-    void navigate({ screen: "start" });
-  }, [saveWork]);
-
-  /** Editör değişimi: kod, imleç, seçim ve kaydırma oturumda taşınır. */
-  const openWith = useCallback(
-    (next: EditorKind) => {
-      saveWork();
-      void navigate({ screen: "editor", editor: next });
-    },
-    [saveWork],
-  );
-
-  const switchEditor = (next: EditorKind) => {
-    if (next === kind) return;
-    updateSettings((d) => {
-      d.editor.kind = next;
-      return d;
+    void transition({ run: () => navigate({ screen: "start" }), depart: true });
+  }, [transition]);
+  const openWith = (next: EditorKind) =>
+    void transition({
+      depart: true,
+      run: async () => {
+        updateSettings((d) => {
+          d.editor.kind = next;
+          return d;
+        });
+        await navigate({ screen: "editor", editor: next });
+      },
     });
-    openWith(next);
+  const switchEditor = (next: EditorKind) => {
+    if (next !== kind) openWith(next);
   };
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (modalOpen() || switching.current) return;
       if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "h") {
         e.preventDefault();
         goHome();
       }
+      if (e.ctrlKey && !e.altKey && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        e.stopPropagation();
+        void autosave.flush().catch(() => setProblem({ restore: false }));
+      }
     };
-    // Yakalama aşaması: editör tuşu işleyip yaysa bile kısayol çalışır.
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [goHome]);
+  }, [goHome, autosave]);
 
   // 8086 adım gösterimi: satır vurgusu ve satır sonu açıklaması.
   useEffect(() => {
@@ -414,17 +629,21 @@ export default function EditorPrototype({
     if (line) ed.revealLine(line);
   }, [ready, sample.stepDemo, step, stepLineNumbers, assist.hints]);
 
-  useEffect(() => {
-    if (!stepValid) setStep(0);
-  }, [stepValid]);
-
-  const restoreSample = () => {
+  const restoreSample = () => setProblem({ restore: true });
+  const resetSample = async () => {
     const ed = editorRef.current;
     if (!ed) return;
+    window.clearTimeout(changeTimer.current);
     ed.setValue(sample.source);
     applyFileDecorations(ed, sample.id);
-    syncModified();
     setStep(0);
+    syncModified();
+    autosave.change();
+    try {
+      await autosave.flush();
+    } catch {
+      setProblem({ restore: false });
+    }
   };
 
   const setPanelSize = (panel: PanelId, size: number) =>
@@ -594,6 +813,12 @@ export default function EditorPrototype({
           { kind: "separator" },
           {
             kind: "action",
+            label: "Orijinal örneğe dön",
+            disabled: !modified,
+            onSelect: restoreSample,
+          },
+          {
+            kind: "action",
             label: "Geri al",
             hint: "Ctrl+Z",
             disabled: !ready,
@@ -675,7 +900,7 @@ export default function EditorPrototype({
     </>
   );
 
-  const status = (
+  const statusBar = (
     <>
       <span>{EDITOR_LABELS[kind]}</span>
       <span>{LANGUAGE_LABELS[language]}</span>
@@ -686,14 +911,15 @@ export default function EditorPrototype({
       <span>{MODE_LABELS[settings.completion.mode]}</span>
       {readOnly && <span>Salt okunur</span>}
       <span className="pb-status-push" />
-      <span data-state={modifiedIds.size > 0 ? "warn" : undefined}>
-        {modifiedIds.size > 0
-          ? "Kod değişti · kalıcı kayıt yok"
-          : ready
-            ? "Örnek dosyalar değişmedi"
-            : error
-              ? "Editör açılamadı"
-              : "Editör yükleniyor"}
+      <span
+        data-state={!session || status === "Kaydedilemedi" ? "warn" : undefined}
+      >
+        {error ??
+          (!ready
+            ? "Editör yükleniyor"
+            : !session
+              ? "Kalıcı kayıt yok · yalnız bu oturum"
+              : status)}
       </span>
     </>
   );
@@ -707,17 +933,52 @@ export default function EditorPrototype({
         sample.fileName,
       ]}
       actions={actions}
-      status={status}
+      status={statusBar}
       unsavedFiles={() => {
-        saveWork();
-        return Object.keys(edits.current).map((id) => findSample(id).fileName);
+        if (session) return [];
+        const ids = new Set(modifiedIds);
+        if (editorRef.current && readCode() !== sample.source) ids.add(fileId);
+        else ids.delete(fileId);
+        return [...ids].map((id) => findSample(id).fileName);
       }}
+      onLeave={
+        session
+          ? (kind) =>
+              void transition({
+                leave: kind,
+                depart: true,
+                run: () => finish(kind),
+              })
+          : undefined
+      }
       onBack={goHome}
       onNavigate={(screen) => screen === "home" && goHome()}
       onEditorSwitch={() => openWith(getSettings().editor.kind)}
       editorNote={editorNote}
       onReopenEditor={() => openWith(kind)}
     >
+      {problem && (
+        <DraftDialog
+          file={sample.fileName}
+          code={readCode}
+          restore={problem.restore}
+          leave={problem.retry?.leave}
+          profile={!!session}
+          onCancel={() => setProblem(null)}
+          onRetry={() => {
+            setProblem(null);
+            void transition(
+              problem.retry ?? {
+                run: problem.restore ? resetSample : async () => {},
+              },
+            );
+          }}
+          onDiscard={(kind) => {
+            autosave.dispose();
+            void finish(kind).catch(() => location.reload());
+          }}
+        />
+      )}
       <div
         ref={workspace}
         className="pb-workspace"
@@ -874,7 +1135,10 @@ export default function EditorPrototype({
                 stepValid={stepValid}
                 modified={modified}
                 hints={assist.hints}
-                onStep={(s) => setStep(Math.min(Math.max(s, 0), STEPS.length))}
+                onStep={(s) => {
+                  setStep(Math.min(Math.max(s, 0), STEPS.length));
+                  autosave.change();
+                }}
                 onRestore={restoreSample}
               />
             </aside>

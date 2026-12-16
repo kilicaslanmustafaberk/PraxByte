@@ -8,17 +8,18 @@ interface ExitDialogProps {
   unsavedFiles: string[];
   onContinue: () => void;
   onSettings: () => void;
+  onExit?: () => void;
 }
 
 /**
  * Çıkış paneli (K26). ESC "Devam et" ile aynıdır. Kaydedilmemiş kod varsa açıkça uyarır ve
- * çıkmadan önce ikinci kez sorar. Kalıcı kod kaydı henüz yoktur (0.6C); bu yüzden
- * "kaydedildi" bilgisi verilmez.
+ * çıkmadan önce ikinci kez sorar.
  */
 export function ExitDialog({
   unsavedFiles,
   onContinue,
   onSettings,
+  onExit,
 }: ExitDialogProps) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -32,6 +33,11 @@ export function ExitDialog({
   }, [confirming]);
 
   const exit = async () => {
+    if (onExit) {
+      onContinue();
+      onExit();
+      return;
+    }
     setBusy(true);
     await flushSettings().catch(() => undefined);
     await exitApp();
@@ -48,12 +54,14 @@ export function ExitDialog({
                 <Icon name="warning" size={18} />
                 <p>
                   Kaydedilmemiş kod var:{" "}
-                  <strong>{unsavedFiles.join(", ")}</strong>. Kalıcı kayıt henüz
-                  yok; uygulama kapanınca bu değişiklikler silinir.
+                  <strong>{unsavedFiles.join(", ")}</strong>. Kalıcı kayıt
+                  kapalı. Uygulama kapanınca bu değişiklikler silinir.
                 </p>
               </div>
             ) : (
-              <p className="pb-dialog-text">Örnek dosyalarda değişiklik yok.</p>
+              <p className="pb-dialog-text">
+                Çıkmadan önce bekleyen kayıtlar kontrol edilir.
+              </p>
             )}
             <div className="pb-exit-actions">
               <button
@@ -110,6 +118,9 @@ export function ExitDialog({
                 type="button"
                 className="pb-button pb-button-danger"
                 disabled={busy}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.preventDefault();
+                }}
                 onClick={() => void exit()}
               >
                 Kaydetmeden çık

@@ -11,17 +11,26 @@ import {
   listProfiles,
   openProfile,
   type ProfileInfo,
+  type SessionKey,
   setAutoOpen,
 } from "./api";
 
 /** Aktif profil (arayüz tarafı yansıması; asıl durum Rust'tadır). */
 interface State {
+  session: SessionKey | null;
+  lastDocument: string | null;
   active: ProfileInfo | null;
   profileCount: number;
   autoOpen: boolean;
 }
 
-let state: State = { active: null, profileCount: 0, autoOpen: false };
+let state: State = {
+  session: null,
+  lastDocument: null,
+  active: null,
+  profileCount: 0,
+  autoOpen: false,
+};
 const listeners = new Set<() => void>();
 const set = (next: Partial<State>) => {
   state = { ...state, ...next };
@@ -55,18 +64,27 @@ export async function refreshProfileMeta() {
 /** Sayfa yüklenirken: Rust'ta açık profil varsa (belge geçişi) devam edilir. */
 export async function resumeActiveProfile(): Promise<boolean> {
   const opened = await activeProfile().catch(() => null);
-  if (!opened) return false;
+  if (!opened) return sessionStorage.getItem("praxbyte.guest") === "1";
   applyProfileSettings(opened.settings, { resume: true });
-  set({ active: opened.profile });
+  set({
+    active: opened.profile,
+    session: opened.session ?? null,
+    lastDocument: opened.lastDocument ?? null,
+  });
   void refreshProfileMeta();
   return true;
 }
 
 export async function enterProfile(id: string, importDevice = false) {
   const opened = await openProfile(id);
+  clearWorkspace();
   applyProfileSettings(opened.settings, { importDevice });
   sessionStorage.removeItem(LOGOUT_KEY);
-  set({ active: opened.profile });
+  set({
+    active: opened.profile,
+    session: opened.session ?? null,
+    lastDocument: opened.lastDocument ?? null,
+  });
   await refreshProfileMeta();
 }
 
@@ -77,7 +95,7 @@ export async function enterProfile(id: string, importDevice = false) {
  */
 export async function leaveProfile() {
   await flushSettings().catch(() => undefined);
-  await closeProfile().catch(() => undefined);
+  await closeProfile();
   clearWorkspace();
   leaveProfileSettings();
   sessionStorage.setItem(LOGOUT_KEY, "1");
