@@ -1,4 +1,10 @@
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import logo from "../../../../Marka/PraxByte.svg";
 import { Icon } from "../ui/icons";
 import { ExitDialog } from "./ExitDialog";
@@ -23,7 +29,10 @@ interface ShellProps {
   actions?: ReactNode;
   /** Alt durum çubuğunun içeriği. */
   status?: ReactNode;
-  /** Çıkış panelinde uyarı için kaydedilmemiş dosya adları. */
+  /**
+   * Çıkış panelinde uyarı için kaydedilmemiş dosya adları. Yan etkisi olabilir (oturum kaydı);
+   * bu yüzden çizim sırasında değil, yalnız panel açılırken bir kez çağrılır.
+   */
   unsavedFiles: () => string[];
   /** ESC ve geri düğmesi; verilmezse ESC çıkış panelini açar. */
   onBack?: () => void;
@@ -40,6 +49,14 @@ type Overlay = "none" | "exit" | "settings" | "help";
 
 export function Shell(props: ShellProps) {
   const [overlay, setOverlay] = useState<Overlay>("none");
+  const [unsaved, setUnsaved] = useState<string[]>([]);
+  // Kalıcı dinleyiciler (kapatma isteği, ESC) her zaman en güncel işlevi çağırsın.
+  const unsavedFilesRef = useRef(props.unsavedFiles);
+  unsavedFilesRef.current = props.unsavedFiles;
+  const openExit = useCallback(() => {
+    setUnsaved(unsavedFilesRef.current());
+    setOverlay("exit");
+  }, []);
   const [fullscreen, setFullscreen] = useState<boolean | null>(null);
   const { onBack } = props;
 
@@ -68,7 +85,7 @@ export function Shell(props: ShellProps) {
   useEffect(() => {
     let unlisten: (() => void) | undefined;
     let alive = true;
-    void onCloseRequested(() => setOverlay("exit")).then((u) => {
+    void onCloseRequested(openExit).then((u) => {
       if (alive) unlisten = u;
       else u();
     });
@@ -76,7 +93,7 @@ export function Shell(props: ShellProps) {
       alive = false;
       unlisten?.();
     };
-  }, []);
+  }, [openExit]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -107,13 +124,13 @@ export function Shell(props: ShellProps) {
         onBack?.();
       } else if (target === "exit") {
         e.preventDefault();
-        setOverlay("exit");
+        openExit();
       }
     };
     // Kabarcık aşaması: editör veya menü ESC'yi işlediyse (defaultPrevented) dokunulmaz.
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onBack]);
+  }, [onBack, openExit]);
 
   const rail = (screen: Screen, label: string, icon: "home" | "code") => (
     <button
@@ -210,7 +227,7 @@ export function Shell(props: ShellProps) {
       <footer className="pb-statusbar">{props.status}</footer>
       {overlay === "exit" && (
         <ExitDialog
-          unsavedFiles={props.unsavedFiles()}
+          unsavedFiles={unsaved}
           onContinue={() => setOverlay("none")}
           onSettings={() => setOverlay("settings")}
         />

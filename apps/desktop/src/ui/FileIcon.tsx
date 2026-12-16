@@ -55,7 +55,8 @@ export function FileIcon({
 
 /**
  * Dosya adı. Yer darsa yalnız ad kısmı kısaltılır; uzantı her zaman görünür.
- * Tam ad araç ipucunda (title) görünür; ekran okuyucu iki parçayı tek ad olarak okur.
+ * Tam ad araç ipucunda (title) görünür. Görünen iki parça ekran okuyucudan gizlenir; ekran
+ * okuyucu tam adı tek parça okur (esnek kutu parçaları arasına boşluk eklemesin diye).
  */
 export function FileName({ name }: { name: string }) {
   const dot = name.lastIndexOf(".");
@@ -63,8 +64,13 @@ export function FileName({ name }: { name: string }) {
   const ext = dot > 0 ? name.slice(dot) : "";
   return (
     <span className="pb-file-name" title={name}>
-      <span className="pb-file-base">{base}</span>
-      <span className="pb-file-ext">{ext}</span>
+      <span className="pb-file-base" aria-hidden="true">
+        {base}
+      </span>
+      <span className="pb-file-ext" aria-hidden="true">
+        {ext}
+      </span>
+      <span className="pb-sr">{name}</span>
     </span>
   );
 }

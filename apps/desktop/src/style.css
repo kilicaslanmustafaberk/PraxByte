@@ -158,7 +158,8 @@ kbd {
   text-overflow: ellipsis;
 }
 .pb-trail li + li::before {
-  content: "/";
+  /* Ayırıcı yalnız görseldir; erişilebilir adın parçası olmaz. */
+  content: "/" / "";
   margin-right: 8px;
   color: #59625c;
 }

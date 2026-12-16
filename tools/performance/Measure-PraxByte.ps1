@@ -441,12 +441,28 @@ function Measure-Phase {
 }
 
 # --- Uygulama yaşam döngüsü ----------------------------------------------
+# Ölçüm, kullanıcının gerçek ayar dosyasına dokunmaz: her çalıştırma kendi ayar klasörünü kullanır.
+# Pencere normal modda açılır (ölçülen boyut sabit kalsın) ve -Editor ile seçilen editör kullanılır.
+$settingsDir = Join-Path $runDir 'ayarlar'
+New-Item -ItemType Directory -Force -Path $settingsDir | Out-Null
+$editorKind = 'codemirror'; if ($Editor -eq 'monaco') { $editorKind = 'monaco' }
+$settingsJson = '{"version":1,"window":{"startMode":"normal","monitor":"primary"},"editor":{"kind":"' + $editorKind + '"}}'
+[IO.File]::WriteAllText((Join-Path $settingsDir 'ayarlar.json'), $settingsJson, (New-Object Text.UTF8Encoding $false))
+# Tanılama sekmesi yalnız ölçüm modunda vardır; başlangıç ekranı senaryoları ürün davranışıyla ölçülür.
+$measurementMode = $Scenario -in 'Editor', 'EditorOpen'
+
 function Start-App([string]$UserDataDir) {
     $sw = [Diagnostics.Stopwatch]::StartNew()
-    # Yalıtılmış profil: ortam değişkeni yalnız başlatılan süreç için verilir ve hemen kaldırılır.
+    # Ortam değişkenleri yalnız başlatılan süreç için verilir ve hemen kaldırılır.
     if ($UserDataDir) { $env:WEBVIEW2_USER_DATA_FOLDER = $UserDataDir }
+    $env:PRAXBYTE_AYAR_KLASORU = $settingsDir
+    if ($measurementMode) { $env:PRAXBYTE_OLCUM = '1' }
     try { $p = Start-Process -FilePath $ExePath -PassThru }
-    finally { if ($UserDataDir) { Remove-Item Env:\WEBVIEW2_USER_DATA_FOLDER -ErrorAction SilentlyContinue } }
+    finally {
+        if ($UserDataDir) { Remove-Item Env:\WEBVIEW2_USER_DATA_FOLDER -ErrorAction SilentlyContinue }
+        Remove-Item Env:\PRAXBYTE_AYAR_KLASORU -ErrorAction SilentlyContinue
+        Remove-Item Env:\PRAXBYTE_OLCUM -ErrorAction SilentlyContinue
+    }
     $null = $p.Handle
     $h = [IntPtr]::Zero
     while ($h -eq [IntPtr]::Zero -and $sw.ElapsedMilliseconds -lt 20000) { Start-Sleep -Milliseconds 10; $h = [PraxPerf.Native]::MainWindow($p.Id) }
@@ -535,11 +551,11 @@ function Send-AppKey($app, [int]$vk, [int[]]$mods = @()) {
     }
 }
 
-# Başlangıç ekranında sekme sırası: Sistemi kontrol et, Monaco ile aç, CodeMirror ile aç.
+# Ana sayfada sekme sırası: sol şeritte Ana sayfa, Kod editörü. Kod editörü ayar dosyasındaki
+# editörle açılır ($editorKind).
 function Open-EditorByKeyboard($app, [string]$kind) {
     Assert-Foreground $app
-    $tabs = 3; if ($kind -eq 'monaco') { $tabs = 2 }
-    for ($k = 0; $k -lt $tabs; $k++) { Send-AppKey $app $VK.Tab; Start-Sleep -Milliseconds 250 }
+    for ($k = 0; $k -lt 2; $k++) { Send-AppKey $app $VK.Tab; Start-Sleep -Milliseconds 250 }
     Send-AppKey $app $VK.Enter
 }
 
@@ -684,7 +700,7 @@ try {
     if ($Scenario -in 'StartStop', 'All') {
         Assert-NoRunningApp
         Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-        $verCond = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, "v$version")
+        $verCond = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, "PraxByte v$version")
         $btnCond = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, 'Sistemi kontrol et')
         for ($r = 1; $r -le $Rounds; $r++) {
             $availBefore = Get-AvailMiB
