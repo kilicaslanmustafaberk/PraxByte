@@ -65,6 +65,8 @@
             "allow-note-cleanup",
             "allow-lesson-progress",
             "allow-lesson-mark",
+            "allow-exercise-review-list",
+            "allow-exercise-review-mark",
             "allow-recovery-copy",
             "allow-profile-settings-save",
             "allow-profile-auto-open-set"

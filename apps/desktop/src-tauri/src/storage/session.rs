@@ -236,6 +236,21 @@ impl Profiles {
         self.with_active(key, |db| db.lesson_mark(id, p))
     }
 
+    pub fn review_list(&self, key: &SessionKey, lesson: &str) -> Result<Vec<super::ReviewItem>> {
+        self.with_active(key, |db| db.review_list(lesson))
+    }
+
+    pub fn review_mark(
+        &self,
+        key: &SessionKey,
+        lesson: &str,
+        exercise: &str,
+        seed: Option<u32>,
+        generator: u32,
+    ) -> Result<()> {
+        self.with_active(key, |db| db.review_mark(lesson, exercise, seed, generator))
+    }
+
     pub fn close_active(&self) -> Result<()> {
         match self.lock().active.take() {
             Some(db) => db.close(),

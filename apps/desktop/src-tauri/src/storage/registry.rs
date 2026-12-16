@@ -100,6 +100,21 @@ pub(super) const PROFILE_MIGRATIONS: &[Migration] = &[
                 updated_at TEXT NOT NULL
               ) STRICT;",
     },
+    // 0.6C.6: yanlış yapılan alıştırma örneği. Örnek, tohum (seed) ve üreteç sürümüyle
+    // yeniden üretilir; soru metni veya kullanıcı yanıtı saklanmaz.
+    Migration {
+        version: 6,
+        sql: "CREATE TABLE exercise_review (
+                lesson_id TEXT NOT NULL
+                  CHECK (length(lesson_id) BETWEEN 1 AND 64 AND lesson_id NOT GLOB '*[^a-z0-9.-]*'),
+                exercise_id TEXT NOT NULL
+                  CHECK (length(exercise_id) BETWEEN 1 AND 64 AND exercise_id NOT GLOB '*[^a-z0-9.-]*'),
+                seed INTEGER NOT NULL CHECK (seed BETWEEN 0 AND 4294967295),
+                generator INTEGER NOT NULL CHECK (generator BETWEEN 1 AND 1000),
+                updated_at TEXT NOT NULL,
+                PRIMARY KEY (lesson_id, exercise_id)
+              ) STRICT;",
+    },
 ];
 
 /// 32 küçük onaltılık karakter. Yol olarak güvenli olduğu biçimden doğrulanır.

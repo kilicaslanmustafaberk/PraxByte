@@ -1,10 +1,10 @@
 //! Yapay verilerle depolama testleri. Her test sistem geçici klasöründe kendi boş alanını kullanır.
 
-use super::LessonProgress;
 use super::db::{self, Migration};
 use super::registry::{PROFILE_MIGRATIONS, REGISTRY_MIGRATIONS, validate_name};
 use super::session::profile_document;
 use super::*;
+use super::{LessonProgress, ReviewItem};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -439,13 +439,13 @@ fn version_one_files_are_upgraded_without_losing_profiles() {
         (1, "Eski Ayşe", 0)
     );
     let pdb = reg.open_profile(&id).unwrap();
-    assert_eq!(pdb.schema_version().unwrap(), 5);
+    assert_eq!(pdb.schema_version().unwrap(), 6);
     let copy: String = pdb
         .conn()
         .query_row("SELECT display_name FROM profile_meta", [], |r| r.get(0))
         .unwrap();
     assert_eq!(copy, "Eski Ayşe", "kurtarma için ad kopyası yazılır");
-    assert_eq!(reg.profile(&id).unwrap().schema_version, 5);
+    assert_eq!(reg.profile(&id).unwrap().schema_version, 6);
 }
 
 #[test]
@@ -622,7 +622,7 @@ fn version_two_settings_survive_upgrade_and_failed_save_rolls_back() {
     let path = profile_path(&root, &a.id);
     let mut conn = db::connect(&path, false).unwrap();
     conn.execute_batch(
-        "DROP TABLE lesson_progress; DROP TABLE workspace; DROP TABLE notes; DROP TABLE drafts; PRAGMA user_version=2;",
+        "DROP TABLE exercise_review; DROP TABLE lesson_progress; DROP TABLE workspace; DROP TABLE notes; DROP TABLE drafts; PRAGMA user_version=2;",
     )
     .unwrap();
     let doc = serde_json::json!({"version":1,"editor":{"fontSize":18}});
@@ -665,7 +665,7 @@ fn version_three_profile_upgrades_to_four_keeping_drafts_and_settings() {
         .unwrap();
     }
     let mut c = db::connect(&path, false).unwrap();
-    assert_eq!(db::migrate(&mut c, PROFILE_MIGRATIONS).unwrap(), 5);
+    assert_eq!(db::migrate(&mut c, PROFILE_MIGRATIONS).unwrap(), 6);
     let (code, rev, last): (String, i64, String) = c
         .query_row(
             "SELECT d.code, w.revision, w.last_document FROM drafts d, workspace w",
@@ -850,4 +850,43 @@ fn lesson_progress_is_profile_scoped_and_validated() {
     );
     let ka2 = s.open(&ka.profile_id).unwrap().session;
     assert_eq!(s.lesson_progress(&ka2, id).unwrap(), one);
+}
+
+#[test]
+fn wrong_example_is_kept_per_profile_and_cleared() {
+    let t = TestDir::new("yanlis-ornek");
+    let (s, ka, kb) = note_session(&t);
+    let l = "asm8086.01-mov";
+    s.review_mark(&ka, l, "orta-tahmin", Some(123_456), 1)
+        .unwrap();
+    s.review_mark(&ka, l, "orta-tahmin", Some(42), 1).unwrap();
+    s.review_mark(&ka, l, "kolay-hedef-kaynak", Some(u32::MAX), 1)
+        .unwrap();
+    let want = vec![
+        ReviewItem {
+            exercise_id: "kolay-hedef-kaynak".into(),
+            seed: u32::MAX,
+            generator: 1,
+        },
+        ReviewItem {
+            exercise_id: "orta-tahmin".into(),
+            seed: 42,
+            generator: 1,
+        },
+    ];
+    assert_eq!(s.review_list(&ka, l).unwrap(), want);
+    assert_eq!(
+        s.review_mark(&ka, l, "Kötü", Some(1), 1).err(),
+        Some(StorageError::InvalidLesson)
+    );
+    assert_eq!(
+        s.review_mark(&ka, l, "orta-tahmin", Some(1), 0).err(),
+        Some(StorageError::InvalidLesson)
+    );
+    assert_eq!(s.review_list(&kb, l).err(), Some(StorageError::StaleDraft));
+    let kb2 = s.open(&kb.profile_id).unwrap().session;
+    assert!(s.review_list(&kb2, l).unwrap().is_empty());
+    let ka2 = s.open(&ka.profile_id).unwrap().session;
+    s.review_mark(&ka2, l, "orta-tahmin", None, 1).unwrap();
+    assert_eq!(s.review_list(&ka2, l).unwrap(), want[..1].to_vec());
 }

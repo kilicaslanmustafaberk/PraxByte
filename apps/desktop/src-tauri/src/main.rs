@@ -262,6 +262,31 @@ async fn lesson_mark(
 }
 
 #[tauri::command]
+async fn exercise_review_list(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    lesson_id: String,
+) -> Result<Vec<storage::ReviewItem>, String> {
+    profiles
+        .review_list(&session, &lesson_id)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn exercise_review_mark(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    lesson_id: String,
+    exercise_id: String,
+    seed: Option<u32>,
+    generator: u32,
+) -> Result<(), String> {
+    profiles
+        .review_mark(&session, &lesson_id, &exercise_id, seed, generator)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 async fn note_empty_trash(
     profiles: State<'_, Profiles>,
     session: storage::SessionKey,
@@ -432,6 +457,8 @@ fn main() {
             note_cleanup,
             lesson_progress,
             lesson_mark,
+            exercise_review_list,
+            exercise_review_mark,
             recovery_copy,
             profile_settings_save,
             profile_auto_open_set

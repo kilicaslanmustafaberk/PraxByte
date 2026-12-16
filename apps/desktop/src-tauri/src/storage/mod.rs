@@ -17,7 +17,7 @@ mod drafts;
 mod lessons;
 mod notes;
 pub use drafts::{Draft, SessionKey, Workspace};
-pub use lessons::LessonProgress;
+pub use lessons::{LessonProgress, ReviewItem};
 pub use notes::{Note, NoteAction, NoteList, Saved};
 mod registry;
 mod session;

@@ -28,6 +28,8 @@ fn main() {
             "note_cleanup",
             "lesson_progress",
             "lesson_mark",
+            "exercise_review_list",
+            "exercise_review_mark",
             "recovery_copy",
             "profile_settings_save",
             "profile_auto_open_set",
