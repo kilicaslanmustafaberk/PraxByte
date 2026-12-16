@@ -734,7 +734,8 @@ try {
         $script:activeApp = @{ App = $app; Dir = $udfDir }
         $summary['editor'] = $Editor
         $summary['oturum_acilis_pencere_ms'] = $app.WindowMs
-        $summary['pencere_boyutu_fiziksel'] = Set-AppSize $app
+        # PowerShell DPI'dan habersiz çalışır; boyut ölçek uygulanmış (mantıksal) pikseldir.
+        $summary['pencere_boyutu_mantiksal'] = Set-AppSize $app
         Start-Sleep -Seconds $WarmupSec
         Assert-Foreground $app
         $startSec = $StartScreenSec; if ($Editor -eq 'none') { $startSec = $EditorIdleSec }

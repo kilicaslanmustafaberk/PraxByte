@@ -11,3 +11,6 @@ Kullanıcı bilgisayarı Windows 11 Pro, i7-14650HX, 32 GB RAM ve RTX 5060 8 GB.
 ## Editör karşılaştırması
 
 KARARLAR.md K02 ve K15 için önce editörsüz referans al. Monaco Editor ve CodeMirror 6 ile aynı dosyayı, dil işlevlerini ve yazma akışını aynı dağıtım koşullarında ölç. İlk açılış, tuş gecikmesi, kapanışta kalan işçiler, CPU, özel bellek, çalışma kümesi ve GPU etkisini pilde ve prizde karşılaştır. Sonuçları kaydetmeden editör seçme.
+
+- 16.12.2026 prizde ölçüm (0006, tools/performance Editor ve EditorOpen senaryoları, her açılış yalıtılmış WebView2 profiliyle): editörsüz başlangıç ekranı orantılı bellek yaklaşık 145 MiB, özel çalışma kümesi yaklaşık 106 MiB. Editör açıkken ek orantılı bellek ortancası Monaco yaklaşık 49 MiB, CodeMirror 6 yaklaşık 25 MiB. İlk açılış ortancası Monaco 494 ms, CodeMirror 387 ms. Ayrıntı ve sınırlar Raporlar/0006-ClaudeCode.md içinde.
+- Ana ekrana dönüşte (sayfa yenilenir, aynı oluşturucu süreci kalır) bellek 120 sn içinde başlangıç düzeyine inmiyor. Sürekli büyüme görülmedi, nedeni doğrulanmadı. Pilde ölçüm henüz yapılmadı.
