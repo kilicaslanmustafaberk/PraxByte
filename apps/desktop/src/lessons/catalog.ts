@@ -23,6 +23,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A01: () => import("./asm8086/a01.ts"),
   A02: () => import("./asm8086/a02.ts"),
   A03: () => import("./asm8086/a03.ts"),
+  A04: () => import("./asm8086/a04.ts"),
 };
 
 function lesson(
@@ -161,5 +162,21 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a03-gecersiz-bicimler",
     "Geçersiz MOV biçimleri",
     "Anlık değerin hedef olamayacağını, segment yazmaçlarının nasıl yükleneceğini ve geçersiz biçimleri tanımayı öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A04",
+    "Toplama ve bayraklar",
+    "asm8086.a04-add",
+    "ADD: toplama",
+    "ADD komutunun toplamı hedefe nasıl yazdığını, kaynağın neden değişmediğini ve sığmayan toplamda ne olduğunu öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A04",
+    "Toplama ve bayraklar",
+    "asm8086.a04-bayraklar",
+    "Durum bayrakları",
+    "Bir toplamadan sonra CF, ZF, SF, OF, AF ve PF bayraklarını bulmayı ve CF ile OF farkını öğren.",
   ),
 ];

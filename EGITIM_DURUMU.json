@@ -5,8 +5,8 @@
     "asama": "0.6C.8",
     "durum": "hazirlaniyor",
     "dil": "asm8086",
-    "konu": "asm8086.A04",
-    "aciklama": "A00–A03 bitti. Sırada A04 Toplama ve bayraklar. Accept-Lessons.ps1 güncellendi ama pencere odağı alınamadığı için çalışmadı; A15 sonunda yeniden dene. A15 bitince dur."
+    "konu": "asm8086.A05",
+    "aciklama": "A00–A04 bitti. Sırada A05 Çıkarma (sub, neg). Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
   },
   "asamalar": {
     "planlandi": "Planlandı",
@@ -154,16 +154,20 @@
           "sonDegisiklik": "2026-12-17"
         },
         "asm8086.A04.add": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
+          "asama": "test-ediliyor",
+          "icerikSurumu": 1,
+          "teknikDogrulama": "kaynak-eslendi",
+          "alistirma": "hazir",
+          "uygulamaDersi": "asm8086.a04-add",
+          "sonDegisiklik": "2026-12-17"
         },
         "asm8086.A04.bayraklar": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
+          "asama": "test-ediliyor",
+          "icerikSurumu": 1,
+          "teknikDogrulama": "kaynak-eslendi",
+          "alistirma": "hazir",
+          "uygulamaDersi": "asm8086.a04-bayraklar",
+          "sonDegisiklik": "2026-12-17"
         },
         "asm8086.A05.sub": {
           "asama": "planlandi",

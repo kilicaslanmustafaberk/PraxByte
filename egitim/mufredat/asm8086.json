@@ -678,7 +678,19 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Arithmetic Instructions",
+         "bolum": "2.7 Addition",
+         "sayfa": "2-35",
+         "pdfSayfa": 58
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Tablo 2-21 ADD",
+         "sayfa": "2-52",
+         "pdfSayfa": 75
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Tablo 2-9 Arithmetic Instructions",
          "sayfa": "2-33",
          "pdfSayfa": 56
         }
@@ -696,7 +708,8 @@
          "id": "asm8086.A04.add.tasma-sarma",
          "baslik": "16 bitte sarma"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a04-add"
       },
       {
        "id": "asm8086.A04.bayraklar",
@@ -714,15 +727,21 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Instructions and Flags",
+         "sayfa": "2-34–2-35",
+         "pdfSayfa": 57
+        },
+        {
+         "kaynak": "intel-8086-fum",
          "bolum": "2.2 Flags",
          "sayfa": "2-7",
          "pdfSayfa": 30
         },
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Arithmetic Instructions",
-         "sayfa": "2-34",
-         "pdfSayfa": 57
+         "bolum": "2.8 Tablo 2-21 ADD",
+         "sayfa": "2-52",
+         "pdfSayfa": 75
         }
        ],
        "altBasliklar": [
@@ -750,7 +769,8 @@
          "id": "asm8086.A04.bayraklar.gorsel",
          "baslik": "Bayrakları görsel pano üzerinde izleme"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a04-bayraklar"
       }
      ]
     },
@@ -2665,6 +2685,11 @@
      "tur": "kaynak-eklendi",
      "id": "asm8086.A01.mantik-temeli",
      "gerekce": "Intel s. 2-38 (Logical) eşlendi."
+    },
+    {
+     "tur": "kaynak-duzeltme",
+     "id": "asm8086.A04.add",
+     "gerekce": "ADD tanımı s. 2-35'te (PDF 58); s. 2-33 yalnız Tablo 2-9 komut listesi. Biçimler Tablo 2-21 s. 2-52 (PDF 75)."
     }
    ]
   }
