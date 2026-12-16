@@ -1,7 +1,7 @@
 ﻿<#
 .SYNOPSIS
-  Aşama 0.6C.2 profil kabul testleri: ilk profil, benzer ad uyarısı, ikinci profil, kaydedilmemiş
-  kod onayı ile profil değişimi, yeniden açılışta korunma, ESC ve F11, bozuk kayıt dosyası.
+  Aşama 0.6C.3 profil kabul testleri: ilk profil, benzer ad uyarısı, ikinci profil, kalıcı
+  kod kaydı ile profil değişimi, yeniden açılışta korunma, ESC ve F11, bozuk kayıt dosyası.
 .EXAMPLE
   powershell -NoProfile -ExecutionPolicy Bypass -File tools\acceptance\Accept-Profiles.ps1 -Exe apps\desktop\src-tauri\target\release\praxbyte.exe -ShotDir Raporlar -WorkDir $env:TEMP\pb-profil
 .NOTES
@@ -12,7 +12,6 @@ param([string]$Exe, [string]$ShotDir, [string]$WorkDir)
 . (Join-Path $PSScriptRoot "AcceptLib.ps1") -Exe $Exe -ShotDir $ShotDir -WorkDir $WorkDir
 
 $DLG = "PraxByte'tan çıkmak istiyor musun?"
-$LEAVE = 'Profilden çıkılsın mı?'
 function Exit-App {
     Start-Sleep -Seconds 1
     Key $VK.Esc
@@ -44,7 +43,7 @@ try {
     Key $VK.F11; Start-Sleep -Seconds 1
     Rec '1_F11_tam_ekran' (WinState)
 
-    # Editörde değişiklik, sonra profil değiştirme: önce Vazgeç, sonra onay.
+    # Editörde değişiklik, otomatik kayıt sonrası profil değiştirme.
     Press 'Kod editörünü aç' 'invoke'
     [void](WaitHas 'CodeMirror 6 kod editörü' 10000)
     OpenFile 'adim.asm'
@@ -55,14 +54,6 @@ try {
     Rec '1_kod_yazildi' (WaitHas '*profil-A-kodu*' 3000)
     Press 'Profil: Çağrı Işık' 'expand'
     Press 'Profil değiştir' 'invoke'
-    Rec '1_kaydedilmemis_onay' (WaitHas $LEAVE)
-    Rec '1_uyarida_dosya' (Has 'Kaydedilmemiş kod var*')
-    PressButton 'Vazgeç'
-    Rec '1_vazgec_editor_kaldi' ([ordered]@{ editor = (Has 'CodeMirror 6 kod editörü'); onay_kapandi = -not (Has $LEAVE) })
-    Press 'Profil: Çağrı Işık' 'expand'
-    Press 'Profil değiştir' 'invoke'
-    [void](WaitHas $LEAVE)
-    PressButton 'Kaydetmeden profilden çık'
     Rec '1_secim_ekrani' (WaitHas 'Kim çalışıyor?')
 
     # --- 2. Benzer ad uyarısı ve ikinci, üçüncü profil -------------------------
@@ -100,6 +91,10 @@ try {
         })
     Press 'Çağrı Işık profilini aç*' 'invoke'
     Rec '3_profil_acildi' (WaitHas 'Profil: Çağrı Işık')
+    Rec '3_devam' (WaitHas 'Kaldığın yerden devam et')
+    PressButton 'Devam et'
+    Rec '3_kod_korundu' (WaitHas '*profil-A-kodu*')
+    Key $VK.H @($VK.Ctrl,$VK.Alt)
     Rec '3_cikis' (Exit-App)
     Cleanup
     $files = @(Get-ChildItem -Recurse -File $dataDir | ForEach-Object { $_.Name })
@@ -115,7 +110,21 @@ try {
     Rec '4_olusturma_ekrani_yok' (-not (Has "PraxByte'a hoş geldin"))
     PressButton 'Profilsiz devam et'
     Rec '4_profilsiz_ana_sayfa' (WaitHas 'Kod editörünü aç')
-    Rec '4_cikis' (Exit-App)
+    PressButton 'Kod editörünü aç'
+    Rec '4_gecici' (WaitHas '*Kalıcı kayıt yok*')
+    FocusName 'CodeMirror 6 kod editörü'
+    TypeText 'gecici'
+    Key $VK.F4 @($VK.Alt)
+    Rec '4_uyari' (WaitHas 'Kaydedilmemiş kod var*')
+    PressButton 'Uygulamadan çık'
+    Rec '4_ikinci_onay' (WaitHas 'Kaydedilmemiş kod silinecek')
+    PressButton 'Vazgeç'
+    PressButton 'Devam et'
+    Rec '4_vazgec_korundu' (Has '*gecici*')
+    Key $VK.F4 @($VK.Alt)
+    PressButton 'Uygulamadan çık'
+    PressButton 'Kaydetmeden çık'
+    Rec '4_cikis' (Wait-Exit)
     Cleanup
     Rec '4_dosya_degismedi' ((Get-FileHash $reg).Hash -eq $before)
     Rec '4_profil_dosyalari_duruyor' (@(Get-ChildItem -Recurse -File $dataDir -Filter 'profil.sqlite').Count)

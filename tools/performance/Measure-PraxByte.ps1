@@ -18,6 +18,7 @@
     All         Reference, Idle, Interaction ve StartStop sırayla
     Editor      Editör prototipi oturumu (-Editor none|monaco|codemirror): başlangıç ekranı,
                 editör boşta, küçültülmüş, editör kapandıktan sonra, yazma ve uygulama içi senaryo
+    ProfileQuick Yalnız aktif profil ana ekranı ve açık editör. Kısa karşılaştırma.
     EditorOpen  Temiz açılış turları: ilk ve ikinci editör açılışı, açık ve kapandıktan sonra bellek
 
   Editor ve EditorOpen her açılışta yalıtılmış, yeni bir WebView2 kullanıcı veri klasörü kullanır
@@ -35,7 +36,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('Reference', 'Idle', 'Interaction', 'StartStop', 'All', 'Editor', 'EditorOpen')]
+    [ValidateSet('Reference', 'Idle', 'Interaction', 'StartStop', 'All', 'Editor', 'EditorOpen', 'ProfileQuick')]
     [string]$Scenario = 'All',
     [ValidateSet('none', 'monaco', 'codemirror')]
     [string]$Editor = 'none',
@@ -454,6 +455,7 @@ $measurementMode = $Scenario -in 'Editor', 'EditorOpen'
 function Start-App([string]$UserDataDir) {
     $sw = [Diagnostics.Stopwatch]::StartNew()
     # Ortam değişkenleri yalnız başlatılan süreç için verilir ve hemen kaldırılır.
+    if (-not $UserDataDir) { $UserDataDir = Join-Path $runDir 'webview2-oturum' }
     if ($UserDataDir) { $env:WEBVIEW2_USER_DATA_FOLDER = $UserDataDir }
     $env:PRAXBYTE_AYAR_KLASORU = $settingsDir
     # 0.6C.2: profil verisi çalıştırma klasöründe; kullanıcının profillerine dokunulmaz.
@@ -637,6 +639,34 @@ function Read-AppMeasurement($app) {
     return (Read-UiaValue $app 'Ölçüm sonucu' | ConvertFrom-Json)
 }
 
+# İlk oluşturma ve erişilebilirlik ağacı ölçüm sürecinin dışında kalır.
+function Initialize-MeasurementProfile {
+    Assert-NoRunningApp
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    $dir = New-ProfileDir
+    $app = Start-App $dir
+    $script:activeApp = @{ App = $app; Dir = $dir }
+    $inputBox = Find-UiaElement $app 'Takma ad' $true
+    Assert-Foreground $app
+    $inputBox.SetFocus()
+    foreach ($c in 'Olcum'.ToCharArray()) {
+        if (-not [PraxPerf.Native]::SendUnicodeChar($app.Hwnd, $c)) { throw 'Ölçüm profili yazılamadı.' }
+        Start-Sleep -Milliseconds 60
+    }
+    Start-Sleep -Milliseconds 300
+    Send-AppKey $app $VK.Enter
+    $menu = Find-UiaElement $app 'Profil: Olcum'
+    $menu.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    $item = Find-UiaElement $app 'Açılışta bu profille otomatik gir'
+    $item.SetFocus()
+    Send-AppKey $app $VK.Enter
+    Start-Sleep -Milliseconds 900
+    $stop = Stop-App $app @{}
+    if (-not $stop.Normal -or $stop.Residual) {throw 'Ölçüm hazırlığı temiz kapanmadı.'}
+    $script:activeApp = $null
+    Remove-ProfileDir $dir
+}
+
 $conditions = Get-Conditions
 $conditions['senaryo'] = $Scenario
 $conditions['parametreler'] = [ordered]@{ sure_sn = $DurationSec; aralik_sn = $IntervalSec; isinma_sn = $WarmupSec; tur = $Rounds }
@@ -650,6 +680,27 @@ try {
     if ($Scenario -in 'Reference', 'All') {
         Assert-NoRunningApp
         Measure-Phase -Phase 'referans_uygulama_kapali' -RootPid 0 -Seconds $DurationSec
+    }
+
+    if ($Scenario -ne 'Reference') { Initialize-MeasurementProfile }
+
+    if ($Scenario -eq 'ProfileQuick') {
+        $dir = New-ProfileDir
+        $app = Start-App $dir
+        $script:activeApp = @{ App = $app; Dir = $dir }
+        Start-Sleep -Seconds $WarmupSec
+        Assert-Foreground $app
+        Measure-Phase -Phase 'profil_ana_sayfa' -RootPid $app.Process.Id -Seconds $DurationSec -Hwnd $app.Hwnd
+        Open-EditorByKeyboard $app $editorKind
+        Start-Sleep -Seconds $WarmupSec
+        Measure-Phase -Phase 'profil_editor' -RootPid $app.Process.Id -Seconds $DurationSec -Hwnd $app.Hwnd
+        [void](Find-UiaElement $app 'Profil: Olcum')
+        $label = if ($editorKind -eq 'monaco') { 'Monaco Editor' } else { 'CodeMirror 6' }
+        [void](Find-UiaElement $app "$label kod editörü")
+        $summary['dogrulanan_editor'] = $label
+        $summary['kapanis'] = Stop-App $app @{}
+        $script:activeApp = $null
+        Remove-ProfileDir $dir
     }
 
     if ($Scenario -in 'Idle', 'Interaction', 'All') {

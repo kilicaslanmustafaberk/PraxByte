@@ -64,7 +64,7 @@ try {
     Key $VK.H @($VK.Ctrl, $VK.Alt)
     Start-Sleep -Seconds 1
     Key $VK.F4 @($VK.Alt)
-    Rec 'A_kaydedilmemis_uyarisi' (WaitHas 'Kaydedilmemiş kod var*')
+    Rec 'A_kalici_kayit' ((WaitHas $DLG) -and -not (Has 'Kaydedilmemiş kod var*'))
     Shot '0007-Cikis-Paneli.png'
     PressButton 'Devam et'
 
@@ -98,11 +98,11 @@ try {
     Rec 'A_dar_pencere' (WinState)
     Shot '0007-Dar-Pencere.png'
 
-    # Çıkış: Alt+F4 → Uygulamadan çık → Kaydetmeden çık
+    # Çıkış: Alt+F4 → Uygulamadan çık → kayıt tamamlanır
     Key $VK.F4 @($VK.Alt)
     [void](WaitHas $DLG)
     PressButton 'Uygulamadan çık'
-    PressButton 'Kaydetmeden çık'
+    Rec 'A_kayip_onayi_gerekmedi' ($script:p.HasExited -or -not (Has 'Kaydetmeden çık'))
     Rec 'A_cikis' (Wait-Exit)
     Cleanup
     $doc = Get-Content -Raw -Encoding UTF8 (Join-Path $settingsDir 'ayarlar.json')
@@ -152,7 +152,7 @@ try {
 }
 catch {
     Rec 'HATA' ($_.Exception.Message + ' @ ' + $_.InvocationInfo.ScriptLineNumber)
-    try { [void][Win]::Capture($script:h, (Join-Path $WorkDir 'hata.png')); $names = @((All) | ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Select-Object -First 80); Rec 'HATA_ADLAR' ($names -join ' | ') } catch { }
+    try { [void][Win]::Capture($script:h, (Join-Path $WorkDir 'hata.png')) } catch { }
 }
 finally {
     Cleanup
