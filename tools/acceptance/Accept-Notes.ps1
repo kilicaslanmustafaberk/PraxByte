@@ -44,7 +44,7 @@ try {
     Type-Into $body 'ılık bir gün; ŞİŞE çığ öğün'
     Step 'Otomatik kayıt' (WaitHas 'Kaydedildi' 4000)
     $s = Db 'state' 'ŞİŞE çığ'
-    Step 'Türkçe veritabanında' ($s.v -eq 5 -and $s.notes[0].title -eq 'IĞDIR gezisi ıİşğüöç' -and $s.notes[0].has -eq 1)
+    Step 'Türkçe veritabanında' ($s.v -eq 6 -and $s.notes[0].title -eq 'IĞDIR gezisi ıİşğüöç' -and $s.notes[0].has -eq 1)
     $long = ('Uzun satır 0123456789 ' * 4600)
     (Find $body 'value').P.SetValue($long)
     Start-Sleep -Milliseconds 300

@@ -63,3 +63,4 @@ GitHub kimlik bilgilerini profilden ve yedeklerden ayır. Yükleme, paylaşma ve
 ## Ders ilerleme sınırı · 0.6C.5
 
 - Ders kimliği Rust'ta doğrulanır (küçük harf, rakam, nokta, tire; en çok 64). Yalnız iki işaret saklanır; ders içeriği veya alıştırma yanıtı profile yazılmaz. Kaynak bağlantıları açılmaz, yalnız metin olarak gösterilir.
+- 0.6C.6: Yanlış örnek kaydı yalnız ders ve soru kimliği, tohum ve üreteç sürümünü tutar; kullanıcı yanıtı saklanmaz. Kod tamamlama girdisi yalnız düzenli ifadeyle okunur, çalıştırılmaz.

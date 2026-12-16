@@ -66,3 +66,10 @@ Son üç geçerli yönetilen yedeği koru. Günlük, elle ve sürüm öncesi kop
 - Profil şema 5: `lesson_progress(lesson_id, completed, review, updated_at)`. Komutlar `lesson_progress`, `lesson_mark`; etkin profil oturum anahtarıyla doğrulanır.
 - Eğitimler ayrı tembel pakettir (~16 KB JS); ana ekran ve editör yüklemez. Ekran geçişleri `App.tsx` içindeki `go()` ile yapılır.
 - Kapsam dışı (sonraki işler): genel soru motoru ve veri çeşitlendirmesi (0.6C.6), ADD, gerçek emülatör.
+
+## Alıştırma üreteçleri · 0.6C.6 · K35
+
+- Her alıştırma bir üreteçtir (`ExerciseGenerator`: `id`, `version`, `make(seed)`). Tohum (seed) 0 dersin ilk sabit örneğini verir; başka tohumlar aynı beceriyi farklı yazmaç ve sayılarla sorar. Rastgelelik tohumlu (mulberry32); aynı tohum her yerde aynı soruyu, cevabı, ipucunu ve çözümü verir.
+- "Aynı soruyu tekrar çöz" aynı tohumu yeniden açar. "Yeni örnek" `nextSeed` ile öncekinden farklı kod veren bir tohum seçer.
+- Kod tamamlama `checkMov` ile metin olarak denetlenir, kullanıcı girdisi çalıştırılmaz: ters hedef/kaynak ve aynı sonucu veren sabit sayı reddedilir; boş, okunamayan, MOV dışı ve 8 bitlik girişler yanlış sayılmadan açıklanır.
+- Profil şema 6: `exercise_review(lesson_id, exercise_id, seed, generator)`. Yanlış yanıtlanan örnek saklanır, aynı örnek doğru çözülünce silinir; üreteç sürümü değişirse eski kayıt yok sayılır. Komutlar `exercise_review_list`, `exercise_review_mark`.

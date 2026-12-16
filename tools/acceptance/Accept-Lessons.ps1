@@ -5,6 +5,9 @@ $temp = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
 if ((Split-Path ([IO.Path]::GetFullPath($WorkDir)) -Parent) -ne $temp -or (Test-Path $WorkDir)) { throw 'Yeni bir geçici çalışma dizini gerekli.' }
 . (Join-Path $PSScriptRoot 'AcceptLib.ps1') -Exe $Exe -ShotDir $ShotDir -WorkDir $WorkDir
 function Step([string]$name,[bool]$ok) { [void](Rec $name $ok); if (-not $ok) { throw "Doğrulanamadı: $name" } }
+function Wait-Cond([scriptblock]$test,[int]$ms=4000) {
+    $sw=[Diagnostics.Stopwatch]::StartNew(); do { if (& $test) { return $true }; Start-Sleep -Milliseconds 100 } while ($sw.ElapsedMilliseconds -lt $ms); return $false
+}
 function Snap([string]$tag) { [void][Win]::Capture($script:h,(Join-Path $ShotDir "0013-$tag.png")) }
 function Nth([string]$name,[int]$n,[string]$type='Button') {
     $sw=[Diagnostics.Stopwatch]::StartNew()
@@ -24,6 +27,11 @@ function Click([string]$name,[int]$n=0) {
 function Pick([string]$name,[int]$n) { (Nth $name $n 'RadioButton').GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 200 }
 function Type-Into([string]$name,[string]$text) {
     FocusName $name
+    foreach ($c in $text.ToCharArray()) { if (-not [PraxPerf.Native]::SendUnicodeChar($script:h,$c)) { throw 'Yazılamadı' } }
+    Start-Sleep -Milliseconds 200
+}
+function Replace-Into([string]$name,[string]$text) {
+    FocusName $name; Key 0x41 @($VK.Ctrl)
     foreach ($c in $text.ToCharArray()) { if (-not [PraxPerf.Native]::SendUnicodeChar($script:h,$c)) { throw 'Yazılamadı' } }
     Start-Sleep -Milliseconds 200
 }
@@ -48,47 +56,74 @@ try {
     FocusName 'Önceki adım'
     Snap 'Adim-Gosterimi'
 
-    # --- Kolay: hedef ve kaynak -----------------------------------------------------------------
+    # --- Kolay: boş giriş, yanlış → ipucu, doğru; tekrar ve yeni örnek ----------------------
     Click 'Kontrol et' 0
-    Step 'Kolay: yanlışta ipucu' (WaitHas 'Henüz değil. İpucu: MOV komutun*' 2000)
+    Step 'Kolay: boş seçim açıklandı' (WaitHas 'Önce her soruda bir seçim yap.' 2000)
+    Pick 'BX' 0; Pick 'DX' 1
+    Click 'Kontrol et' 0
+    Step 'Kolay: yanlışta cevapsız ipucu' (WaitHas 'Henüz değil. İpucu: MOV komutun*' 2000)
     Pick 'DX' 0; Pick 'BX' 1
     Click 'Kontrol et' 0
     Step 'Kolay: doğru' (WaitHas 'Doğru! Hedefi ve kaynağı*' 2000)
+    Click 'Aynı soruyu tekrar çöz' 0
+    Step 'Kolay: aynı soru aynı veri' ((WaitHas 'MOV DX, BX' 2000) -and -not (Has 'Doğru! Hedefi*'))
+    Click 'Yeni örnek' 0
+    Step 'Kolay: yeni örnek farklı veri' (Wait-Cond { -not (Has 'MOV DX, BX') } 2000)
 
-    # --- Orta: değer tahmini --------------------------------------------------------------------
-    Type-Into 'AX değeri' '3'; Type-Into 'BX değeri' '7'; Type-Into 'CX değeri' '6'
+    # --- Orta: geçersiz giriş, yanlış → ipucu → çözüm, doğru -----------------------------------
+    Click 'Kontrol et' 1
+    Step 'Orta: boş giriş açıklandı' (WaitHas 'Her yazmaç için bir sayı yaz.' 2000)
+    Type-Into 'AX değeri' '3'; Type-Into 'BX değeri' '7'; Type-Into 'CX değeri' '70000'
+    Click 'Kontrol et' 1
+    Step 'Orta: 16 bit sınırı açıklandı' (WaitHas '*en çok 65.535*' 2000)
+    Replace-Into 'CX değeri' '6'
     Click 'Kontrol et' 1
     Step 'Orta: yanlışta ipucu' (WaitHas 'Henüz değil. İpucu: Her satır*' 2000)
-    FocusName 'CX değeri'; Key 0x08; Type-Into 'CX değeri' '7'
+    Click 'Çözümü göster' 1
+    Step 'Orta: istenince açıklamalı çözüm' (WaitHas '*Sonuç: AX = 3, BX = 7, CX = 7*' 2000)
+    Snap 'Alistirma'
+    Replace-Into 'CX değeri' '7'
     Click 'Kontrol et' 1
     Step 'Orta: doğru' (WaitHas 'Doğru! Satırları*' 2000)
-    Click 'Çözümü göster' 1
-    Step 'Orta: açıklamalı çözüm' (WaitHas '*Sonuç: AX = 3, BX = 7, CX = 7*' 2000)
-    Snap 'Alistirma'
 
-    # --- Zor: tamamlama, özel ipucu, tekrar -----------------------------------------------------
-    Type-Into 'Eksik satır' 'MOV AX, CX'
+    # --- Zor: yeni örnek, boş/sabit/ters reddi; yanlış örnek profilde kalır ---------------------
+    Click 'Yeni örnek' 2
+    [void](Wait-Cond { -not (Has '*AX = 250 ve CX = 250*') } 2000)
+    $line0 = @(All | Where-Object { $_.Current.Name -like 'MOV *vardiya hedef*' })[0].Current.Name
+    $last = @(All | Where-Object { $_.Current.Name -like '; şimdi*olmalı' })[0].Current.Name
+    $m0 = [regex]::Match($line0, '^MOV ([A-D]X), (\d+)'); $src = $m0.Groups[1].Value; $val = $m0.Groups[2].Value
+    $dest = [regex]::Match($last, 've ([A-D]X) =').Groups[1].Value
+    Step 'Zor: yeni örnek verisi okundu' ($src -and $dest -and $src -ne $dest -and $line0 -notlike 'MOV AX, 250*')
     Click 'Kontrol et' 2
-    Step 'Zor: yer değiştirme ipucu' (WaitHas '*yer değiştirmiş*' 2000)
-    Click 'Yeniden dene' 2
-    Step 'Zor: tekrar temiz' (-not (Has '*yer değiştirmiş*'))
-    Type-Into 'Eksik satır' 'mov cx, ax'
+    Step 'Zor: boş satır açıklandı' (WaitHas 'Satır boş*' 2000)
+    Type-Into 'Eksik satır' "MOV $dest, $val"
     Click 'Kontrol et' 2
-    Step 'Zor: doğru' (WaitHas "Doğru! AX'teki hedef*" 2000)
+    Step 'Zor: sabit değer reddedildi' (WaitHas '*sayısal olarak aynı olur*' 2000)
+    Click 'Aynı soruyu tekrar çöz' 2
+    Step 'Zor: tekrar aynı veri' ((WaitHas "MOV $src, $val*" 2000) -and -not (Has '*sayısal olarak*'))
+    Type-Into 'Eksik satır' "mov $($src.ToLower()) , $dest ; ters"
+    Click 'Kontrol et' 2
+    Step 'Zor: ters yazım reddedildi' (WaitHas '*yer değiştirmiş*' 2000)
     Snap 'Alistirma-Zor'
 
-    # --- İşaretler ve yeniden açılış ------------------------------------------------------------
-    Click 'Tamamladım'; Click 'Tekrar çalışacağım'
-    Step 'İşaretlendi' ((WaitHas '✓ Tamamladım' 2000) -and (Has '✓ Tekrar çalışacağım'))
+    # --- Yeniden açılış: aynı yanlış örnek geri gelir ----------------------------------------
     Step 'Kapanış' (Close-App)
     [void](Start-Px)
     Press 'Eğitimler' 'invoke'
-    Step 'Yeniden açılışta işaretler' ((WaitHas 'Ders 1*Tamamlandı*' 4000) -and (Has 'Ders 1*Tekrar çalışılacak*'))
-    Snap 'Egitimler'
     Press 'Ders 1*' 'invoke'
-    Step 'Derste işaretler' ((WaitHas '✓ Tamamladım' 3000) -and (Has '✓ Tekrar çalışacağım'))
-    Click '✓ Tekrar çalışacağım'
-    Step 'İşaret kaldırıldı' (WaitHas 'Tekrar çalışacağım' 2000)
+    Step 'Yeniden açılışta bekleyen örnek' ((WaitHas 'Tekrar bekleyen örnek: 1*' 4000) -and (Has "MOV $src, $val*") -and (@(All | Where-Object { $_.Current.Name -like 'Daha önce yanlış*' }).Count -eq 1))
+    Snap 'Tekrar-Ornek'
+    Type-Into 'Eksik satır' "  MOV $dest,$src   ; kopya"
+    Click 'Kontrol et' 2
+    Step 'Zor: doğru, tekrar listesinden çıktı' ((WaitHas 'Doğru!*' 2000) -and (@(All | Where-Object { $_.Current.Name -like 'Daha önce yanlış*' }).Count -eq 0))
+
+    # --- Profil ayrımı -----------------------------------------------------------------------
+    Press 'Profil: Kabul' 'expand'
+    Press 'Profil değiştir' 'invoke'
+    Enter-Profile 'İkinci'
+    Press 'Eğitimler' 'invoke'
+    Press 'Ders 1*' 'invoke'
+    Step 'İkinci profilde bekleyen örnek yok' ((WaitHas 'Adım gösterimi' 4000) -and -not (Has 'Tekrar bekleyen örnek*') -and -not (Has 'Daha önce yanlış*') -and (Has 'MOV DX, BX'))
     Step 'Uygulama kapandı' (Close-App)
 }
 catch { Rec 'HATA' $_.Exception.Message; Log "HATA: $($_.Exception.Message)" }
