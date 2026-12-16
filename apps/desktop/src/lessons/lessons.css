@@ -244,3 +244,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.pb-ex-review {
+  margin: 6px 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--warn);
+  border-radius: 4px;
+  background: var(--hover);
+  font-size: 13px;
+}

@@ -2,53 +2,124 @@ import { useState } from "react";
 import {
   type ChoiceExercise,
   type CompleteExercise,
+  checkMov,
   type Exercise,
-  normalizeAsm,
+  type ExerciseGenerator,
+  MOV_MESSAGES,
+  nextSeed,
   type PredictExercise,
 } from "./types";
 
 type Result = { ok: boolean; message: string } | null;
 
-/** Deneme, yanlışta sırayla ipucu, istenirse açıklamalı çözüm ve sınırsız tekrar. */
-export function ExerciseCard({ ex }: { ex: Exercise }) {
+const drawSeed = () => {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return (a[0] ?? 0) / 4294967296;
+};
+
+/**
+ * Aynı soru aynı tohumla yeniden açılır; "Yeni örnek" aynı beceriyi farklı verilerle sorar.
+ * Yanlış yanıtlanan örnek profilde saklanır (onReview), doğru çözülünce kaldırılır.
+ */
+export function ExerciseCard(props: {
+  gen: ExerciseGenerator;
+  initialSeed: number;
+  fromReview: boolean;
+  onReview: (seed: number | null) => void;
+}) {
+  const { gen } = props;
+  const [seed, setSeed] = useState(props.initialSeed);
   const [round, setRound] = useState(0);
+  const [pending, setPending] = useState(
+    props.fromReview ? props.initialSeed : null,
+  );
+  const ex = gen.make(seed);
   return (
-    <ExerciseBody key={round} ex={ex} onReset={() => setRound((r) => r + 1)} />
+    <ExerciseBody
+      key={`${seed}-${round}`}
+      ex={ex}
+      fromReview={pending === seed}
+      onRetry={() => setRound((r) => r + 1)}
+      onNew={() => setSeed(nextSeed(gen, seed, drawSeed))}
+      onWrong={() => {
+        setPending(seed);
+        props.onReview(seed);
+      }}
+      onCorrect={() => {
+        if (pending === seed) {
+          setPending(null);
+          props.onReview(null);
+        }
+      }}
+    />
   );
 }
 
-function ExerciseBody({ ex, onReset }: { ex: Exercise; onReset: () => void }) {
+function ExerciseBody(props: {
+  ex: Exercise;
+  fromReview: boolean;
+  onRetry: () => void;
+  onNew: () => void;
+  onWrong: () => void;
+  onCorrect: () => void;
+}) {
+  const { ex } = props;
   const [result, setResult] = useState<Result>(null);
   const [wrong, setWrong] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
   const [choice, setChoice] = useState<Record<string, string>>({});
   const [line, setLine] = useState("");
 
-  const fail = (special?: string) => {
-    const hint = special ?? ex.hints[Math.min(wrong, ex.hints.length - 1)];
+  /** Boş veya geçersiz giriş yanlış sayılmaz; yalnız ne eksik olduğu söylenir. */
+  const notice = (message: string) => setResult({ ok: false, message });
+  const fail = (reason?: string) => {
+    const hint = ex.hints[Math.min(wrong, ex.hints.length - 1)];
     setWrong((w) => w + 1);
-    setResult({ ok: false, message: `Henüz değil. İpucu: ${hint}` });
+    props.onWrong();
+    setResult({
+      ok: false,
+      message: reason
+        ? `Henüz değil. ${reason}`
+        : `Henüz değil. İpucu: ${hint}`,
+    });
+  };
+  const pass = (message: string) => {
+    setResult({ ok: true, message });
+    props.onCorrect();
   };
   const check = () => {
     if (ex.kind === "choice") {
-      const ok = ex.questions.every((q) => choice[q.id] === q.answer);
-      if (ok)
-        setResult({ ok, message: "Doğru! Hedefi ve kaynağı doğru buldun." });
+      if (ex.questions.some((q) => !choice[q.id]))
+        return notice("Önce her soruda bir seçim yap.");
+      if (ex.questions.every((q) => choice[q.id] === q.answer))
+        pass("Doğru! Hedefi ve kaynağı doğru buldun.");
       else fail();
     } else if (ex.kind === "predict") {
-      const ok = ex.registers.every(
-        (r) => choice[r]?.trim() !== "" && Number(choice[r]) === ex.answer[r],
-      );
-      if (ok) setResult({ ok, message: "Doğru! Satırları doğru izledin." });
+      if (ex.registers.some((r) => !choice[r]))
+        return notice("Her yazmaç için bir sayı yaz.");
+      if (ex.registers.some((r) => Number(choice[r]) > 65535))
+        return notice(
+          "16 bitlik bir yazmaç, işaretsiz yorumlandığında en çok 65.535 tutabilir.",
+        );
+      if (ex.registers.every((r) => Number(choice[r]) === ex.answer[r]))
+        pass("Doğru! Satırları doğru izledin.");
       else fail();
     } else {
-      const given = normalizeAsm(line);
-      if (ex.accept.includes(given))
-        setResult({
-          ok: true,
-          message: "Doğru! AX'teki hedef CX'e kopyalanır.",
-        });
-      else fail(ex.mistakes.find((m) => m.answer === given)?.hint);
+      const c = checkMov(line, ex.expect);
+      if (c === "ok")
+        pass(
+          `Doğru! ${ex.expect.src} içindeki değer ${ex.expect.dest} yazmacına kopyalanır.`,
+        );
+      else if (
+        c === "empty" ||
+        c === "invalid" ||
+        c === "byte" ||
+        c === "not-mov"
+      )
+        notice(MOV_MESSAGES[c]);
+      else if (c === "wrong") fail();
+      else fail(MOV_MESSAGES[c]);
     }
   };
 
@@ -59,6 +130,12 @@ function ExerciseBody({ ex, onReset }: { ex: Exercise; onReset: () => void }) {
         <span className="pb-ex-level">{ex.level}</span>
         <h3 id={titleId}>{ex.title}</h3>
       </header>
+      {props.fromReview && (
+        <p className="pb-ex-review" role="note">
+          Daha önce yanlış yanıtladığın örnek. Doğru çözünce tekrar listesinden
+          çıkar.
+        </p>
+      )}
       <p>{ex.prompt}</p>
       {ex.kind === "complete" ? (
         <CompleteInput
@@ -91,8 +168,11 @@ function ExerciseBody({ ex, onReset }: { ex: Exercise; onReset: () => void }) {
         >
           Çözümü göster
         </button>
-        <button type="button" className="pb-button" onClick={onReset}>
-          Yeniden dene
+        <button type="button" className="pb-button" onClick={props.onRetry}>
+          Aynı soruyu tekrar çöz
+        </button>
+        <button type="button" className="pb-button" onClick={props.onNew}>
+          Yeni örnek
         </button>
       </div>
       {result && (

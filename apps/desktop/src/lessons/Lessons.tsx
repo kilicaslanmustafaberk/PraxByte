@@ -3,7 +3,14 @@ import { IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
 import type { SessionKey } from "../profile/api";
 import { useProfileState } from "../profile/store";
-import { getProgress, type LessonProgress, markProgress } from "./api";
+import {
+  getProgress,
+  type LessonProgress,
+  listReview,
+  markProgress,
+  markReview,
+  type ReviewItem,
+} from "./api";
 import { Code, ExerciseCard } from "./Exercises";
 import { LESSONS } from "./index";
 import type { Lesson } from "./types";
@@ -22,6 +29,19 @@ export default function Lessons(props: {
   const [open, setOpen] = useState<Lesson | null>(null);
   const [progress, setProgress] = useState<Record<string, LessonProgress>>({});
   const [error, setError] = useState<string | null>(null);
+  const [review, setReview] = useState<ReviewItem[] | null>(null);
+
+  // Ders açılınca, bu profilde bekleyen yanlış örnekler okunur.
+  useEffect(() => {
+    if (!open) return setReview(null);
+    if (!session) return setReview([]);
+    listReview(session, open.id)
+      .then(setReview)
+      .catch(() => {
+        setReview([]);
+        setError("Tekrar bekleyen örnekler okunamadı.");
+      });
+  }, [open, session]);
 
   useEffect(() => {
     if (!session) return;
@@ -74,6 +94,13 @@ export default function Lessons(props: {
             progress={progress[open.id] ?? NONE}
             canMark={!!session}
             onMark={(c) => mark(open.id, c)}
+            review={review}
+            onReview={(exerciseId, seed, generator) => {
+              if (!session) return;
+              markReview(session, open.id, exerciseId, seed, generator).catch(
+                () => setError("Yanlış örnek kaydedilemedi."),
+              );
+            }}
           />
         ) : (
           <Catalog progress={progress} onOpen={setOpen} />
@@ -132,8 +159,17 @@ function LessonView(props: {
   progress: LessonProgress;
   canMark: boolean;
   onMark: (c: Partial<LessonProgress>) => void;
+  review: ReviewItem[] | null;
+  onReview: (
+    exerciseId: string,
+    seed: number | null,
+    generator: number,
+  ) => void;
 }) {
   const { lesson: l, progress: p } = props;
+  const pending = (props.review ?? []).filter((r) =>
+    l.exercises.some((g) => g.id === r.exerciseId && g.version === r.generator),
+  );
   return (
     <article className="pb-lesson-page" aria-labelledby="pb-lesson-title">
       <p className="pb-lesson-num">{l.course.title} · Ders 1</p>
@@ -159,9 +195,27 @@ function LessonView(props: {
       </details>
       <Demo lesson={l} />
       <h2>Uygulamalar</h2>
-      {l.exercises.map((ex) => (
-        <ExerciseCard key={ex.id} ex={ex} />
-      ))}
+      {pending.length > 0 && (
+        <p className="pb-ex-review" role="note">
+          {`Tekrar bekleyen örnek: ${pending.length}. Yanlış yanıtladığın örnekler aşağıda yeniden açıldı.`}
+        </p>
+      )}
+      {props.review === null ? (
+        <p className="pb-lesson-summary">Uygulamalar hazırlanıyor…</p>
+      ) : (
+        l.exercises.map((g) => {
+          const saved = pending.find((r) => r.exerciseId === g.id);
+          return (
+            <ExerciseCard
+              key={g.id}
+              gen={g}
+              initialSeed={saved?.seed ?? 0}
+              fromReview={!!saved}
+              onReview={(seed) => props.onReview(g.id, seed, g.version)}
+            />
+          );
+        })
+      )}
       <section className="pb-lesson-marks" aria-label="Ders işaretleri">
         <button
           type="button"

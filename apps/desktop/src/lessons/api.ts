@@ -32,3 +32,44 @@ export async function markProgress(
   const { invoke } = await import("@tauri-apps/api/core");
   return invoke<LessonProgress>("lesson_mark", { session, lessonId, ...p });
 }
+
+/** Yanlış yapılan örnek: soru kimliği, tohum ve üreteç sürümü (0.6C.6). */
+export interface ReviewItem {
+  exerciseId: string;
+  seed: number;
+  generator: number;
+}
+
+const reviewMock = new Map<string, ReviewItem>();
+
+export async function listReview(
+  session: SessionKey,
+  lessonId: string,
+): Promise<ReviewItem[]> {
+  if (!IN_TAURI) return [...reviewMock.values()];
+  const { invoke } = await import("@tauri-apps/api/core");
+  return invoke<ReviewItem[]>("exercise_review_list", { session, lessonId });
+}
+
+/** `seed` null ise kayıt silinir (örnek doğru çözüldü). */
+export async function markReview(
+  session: SessionKey,
+  lessonId: string,
+  exerciseId: string,
+  seed: number | null,
+  generator: number,
+): Promise<void> {
+  if (!IN_TAURI) {
+    if (seed === null) reviewMock.delete(exerciseId);
+    else reviewMock.set(exerciseId, { exerciseId, seed, generator });
+    return;
+  }
+  const { invoke } = await import("@tauri-apps/api/core");
+  await invoke("exercise_review_mark", {
+    session,
+    lessonId,
+    exerciseId,
+    seed,
+    generator,
+  });
+}
