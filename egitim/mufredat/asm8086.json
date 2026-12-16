@@ -404,9 +404,15 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.2 General Registers",
+         "bolum": "2.2 General Registers, Şekil 2-7, Tablo 2-1",
          "sayfa": "2-6",
          "pdfSayfa": 29
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.3 Storage Organization",
+         "sayfa": "2-8",
+         "pdfSayfa": 31
         }
        ],
        "altBasliklar": [
@@ -426,7 +432,8 @@
          "id": "asm8086.A02.genel-yazmaclar.bellek-iliskisi",
          "baslik": "Yazmaç ile bellek (RAM) ilişkisi"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a02-genel-yazmaclar"
       },
       {
        "id": "asm8086.A02.isaretci-indis",
@@ -441,7 +448,7 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.2 General Registers",
+         "bolum": "2.2 General Registers, Şekil 2-7, Tablo 2-1",
          "sayfa": "2-6",
          "pdfSayfa": 29
         }
@@ -455,7 +462,8 @@
          "id": "asm8086.A02.isaretci-indis.si-di",
          "baslik": "SI ve DI"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a02-isaretci-indis"
       },
       {
        "id": "asm8086.A02.segment-ip-flags",
@@ -471,15 +479,15 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.2 Segment Registers",
+         "bolum": "2.2 Segment Registers, Instruction Pointer, Flags",
          "sayfa": "2-7",
          "pdfSayfa": 30
         },
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.2 Flags",
-         "sayfa": "2-7",
-         "pdfSayfa": 30
+         "bolum": "2.7 Flag Transfers, Şekil 2-32",
+         "sayfa": "2-32–2-33",
+         "pdfSayfa": 55
         }
        ],
        "altBasliklar": [
@@ -495,7 +503,8 @@
          "id": "asm8086.A02.segment-ip-flags.flags",
          "baslik": "FLAGS yazmacı"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a02-segment-ip-flags"
       }
      ]
     },

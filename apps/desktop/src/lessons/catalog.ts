@@ -21,6 +21,7 @@ const ASM = { id: "asm8086", title: "Assembly 8086" };
 const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A00: () => import("./asm8086/a00.ts"),
   A01: () => import("./asm8086/a01.ts"),
+  A02: () => import("./asm8086/a02.ts"),
   A03: () => import("./asm8086/a03.ts"),
 };
 
@@ -112,6 +113,30 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a01-mantik-temeli",
     "Mantık işlemlerinin temeli",
     "VE, VEYA, ÖZEL VEYA ve DEĞİL işlemlerini bit bit hesapla; maske ile bit okumayı, açmayı ve kapatmayı öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A02",
+    "Yazmaçlar",
+    "asm8086.a02-genel-yazmaclar",
+    "Genel amaçlı yazmaçlar",
+    "AX, BX, CX, DX ve 8 bitlik yarılarını, yazmaç ile bellek arasındaki farkı ve örtük kullanımları öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A02",
+    "Yazmaçlar",
+    "asm8086.a02-isaretci-indis",
+    "İşaretçi ve indis yazmaçları",
+    "SP, BP, SI ve DI'nın görevlerini; yığının nasıl büyüdüğünü ve indislerin nasıl ilerlediğini öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A02",
+    "Yazmaçlar",
+    "asm8086.a02-segment-ip-flags",
+    "Segment yazmaçları, IP ve bayraklar",
+    "CS, DS, SS, ES'nin, IP'nin ve FLAGS yazmacındaki bayrakların genel görevini öğren.",
   ),
   lesson(
     "Temel",

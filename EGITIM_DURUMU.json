@@ -5,8 +5,8 @@
   "asama": "0.6C.8",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.A02.genel-yazmaclar",
-  "aciklama": "A00 (7894e55) ve A01 bitti. Sırada A02 (3 konu, asm8086/a02.ts + catalog.ts). Accept-Lessons.ps1 A03 sonunda güncellenecek. A15 bitince dur."
+  "konu": "asm8086.A03.boyut",
+  "aciklama": "A00–A02 bitti. Sırada A03.boyut ve A03.gecersiz-bicimler (asm8086/a03.ts), sonra Accept-Lessons.ps1 güncellemesi. A15 bitince dur."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -96,22 +96,28 @@
      "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A02.genel-yazmaclar": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a02-genel-yazmaclar",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A02.isaretci-indis": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a02-isaretci-indis",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A02.segment-ip-flags": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a02-segment-ip-flags",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A03.mov-temel": {
      "asama": "teknik-dogrulama-bekliyor",
