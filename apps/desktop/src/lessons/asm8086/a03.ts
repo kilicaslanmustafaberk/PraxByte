@@ -7,6 +7,7 @@ import {
   pick,
   pickDistinct,
 } from "../types.ts";
+import { L_BOYUT, L_GECERSIZ } from "./a03-boyut.ts";
 import { ek, fields, GENERAL, intel, mcq, nasm, traceText } from "./common.ts";
 
 /** Yazılan MOV satırını okur: [hedef, kaynak] ya da null. */
@@ -509,4 +510,6 @@ export const L_MOV: LessonContent = {
 
 export const LESSONS: Record<string, LessonContent> = {
   [L_MOV.id]: L_MOV,
+  [L_BOYUT.id]: L_BOYUT,
+  [L_GECERSIZ.id]: L_GECERSIZ,
 };

@@ -577,6 +577,18 @@
          "bolum": "2.7 General Purpose Data Transfers",
          "sayfa": "2-31",
          "pdfSayfa": 54
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "4.2 Tablo 4-12 (w biti)",
+         "sayfa": "4-22",
+         "pdfSayfa": 261
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Tablo 2-21 MOV",
+         "sayfa": "2-61",
+         "pdfSayfa": 84
         }
        ],
        "altBasliklar": [
@@ -593,7 +605,8 @@
          "baslik": "Yarılara yazma etkisi"
         }
        ],
-       "not": "Boyut kuralının belge içindeki tam yeri (Tablo 2-21 notları) henüz doğrulanmadı."
+       "not": "Boyut kuralının belge içindeki tam yeri (Tablo 2-21 notları) henüz doğrulanmadı.",
+       "uygulamaDersi": "asm8086.a03-boyut"
       },
       {
        "id": "asm8086.A03.gecersiz-bicimler",
@@ -609,9 +622,21 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Instruction Set",
+         "bolum": "2.8 Tablo 2-21 MOV",
+         "sayfa": "2-61",
+         "pdfSayfa": 84
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Instruction Set (anlık işlenen)",
          "sayfa": "2-30",
          "pdfSayfa": 53
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.2 Segment Registers, Instruction Pointer",
+         "sayfa": "2-7",
+         "pdfSayfa": 30
         }
        ],
        "altBasliklar": [
@@ -628,7 +653,8 @@
          "baslik": "CS hedef olarak"
         }
        ],
-       "not": "Bellekten belleğe MOV ve segment kısıtları A11'de bellek işlenenleriyle tekrar ele alınır."
+       "not": "Bellekten belleğe MOV ve segment kısıtları A11'de bellek işlenenleriyle tekrar ele alınır.",
+       "uygulamaDersi": "asm8086.a03-gecersiz-bicimler"
       }
      ]
     },

@@ -341,8 +341,14 @@ function evalExpr(text: string, names: Record<string, number>): number {
     const body = p.replace(/^[+-]/, "");
     let v = parseNumber(body);
     if (v === null) {
-      if (!(body in names))
+      if (!(body in names)) {
+        if (/^(IP|FLAGS)$/i.test(body))
+          throw new AsmError(
+            "invalid",
+            `${body.toUpperCase()} komutlarda işlenen olarak yazılamaz; ${/^IP$/i.test(body) ? "IP atlama, çağrı ve dönüş komutlarıyla değişir" : "bayraklar işlemlerin sonucuyla ve bayrak komutlarıyla değişir"}.`,
+          );
         throw new AsmError("syntax", `Tanınmayan ad veya sayı: ${body}`);
+      }
       v = names[body] ?? 0;
     }
     sum += neg ? -v : v;
@@ -695,7 +701,11 @@ function validate(op: string, a: Op[]) {
     );
   } else if (op === "MOV") {
     if (d.t === "sreg") {
-      need(d.n !== "CS", "invalid", "CS, MOV ile değiştirilemez.");
+      need(
+        d.n !== "CS",
+        "invalid",
+        "CS hedef olarak kullanılmaz: CS değişirse sonraki komut başka bir segmentten getirilir. CS, segmentler arası (uzak) atlama, çağrı ve dönüş komutlarıyla değişir.",
+      );
       need(
         s.t !== "imm",
         "invalid",

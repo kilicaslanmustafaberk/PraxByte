@@ -146,4 +146,20 @@ export const CATALOG: LessonMeta[] = [
     "MOV: hedef, kaynak ve kopyalama",
     "MOV ile bir değerin hedefe nasıl kopyalandığını, kaynağın neden değişmediğini ve satır sırasının neden önemli olduğunu öğren.",
   ),
+  lesson(
+    "Temel",
+    "A03",
+    "Veri aktarımı",
+    "asm8086.a03-boyut",
+    "8 ve 16 bitlik aktarım",
+    "İşlenen boylarının neden uyuşması gerektiğini ve bir yarıya ya da bütüne yazmanın etkisini öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A03",
+    "Veri aktarımı",
+    "asm8086.a03-gecersiz-bicimler",
+    "Geçersiz MOV biçimleri",
+    "Anlık değerin hedef olamayacağını, segment yazmaçlarının nasıl yükleneceğini ve geçersiz biçimleri tanımayı öğren.",
+  ),
 ];
