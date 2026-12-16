@@ -8,17 +8,19 @@
 //!   başka hiçbir komuttan önce verilecek; bu yüzden tüm bağlantılar tek giriş noktasından açılır.
 //! - Öğrencinin SQL eğitim veritabanları (K19) bu dosyalardan tamamen ayrı tutulacak.
 //!
-//! Henüz Tauri komutlarına ve arayüze bağlı değil (0.6C.2); bu yüzden derlemede kullanılmayan
-//! öğeler için uyarı kapatıldı. Testler her öğeyi kullanır.
+//! 0.6C.2'den beri `session.rs` üzerinden sınırlı Tauri komutlarına bağlı. Yalnız testlerin
+//! kullandığı birkaç yardımcı için kullanılmayan kod uyarısı kapalı.
 #![cfg_attr(not(test), allow(dead_code))]
 
 mod db;
 mod registry;
+mod session;
 #[cfg(test)]
 mod tests;
 
 #[allow(unused_imports)] // 0.6C.2 komutları kullanacak.
 pub use registry::{ProfileDb, ProfileId, ProfileInfo, Registry};
+pub use session::{OpenedProfile, ProfileList, Profiles};
 
 use std::fmt;
 use std::path::PathBuf;
@@ -31,6 +33,8 @@ pub const REGISTRY_FILE: &str = "profiller.sqlite";
 pub const PROFILE_FILE: &str = "profil.sqlite";
 /// Görünen ad için en çok karakter (bayt değil).
 pub const NAME_MAX_CHARS: usize = 40;
+/// Arayüzdeki yerel SVG avatar sayısı (0..AVATAR_COUNT). Veritabanı 0–15 arasına izin verir.
+pub const AVATAR_COUNT: u8 = 10;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StorageError {
@@ -45,6 +49,12 @@ pub enum StorageError {
     },
     InvalidName(&'static str),
     InvalidId,
+    InvalidAvatar,
+    AutoOpenNeedsSingleProfile,
+    NoActiveProfile,
+    /// Kayıt açılamadı (bozuk, yeni sürüm veya erişim). Profil işlemleri yapılmaz.
+    Unavailable,
+    InvalidSettings(String),
     NotFound,
     /// Profil dosyası başka bir profile ait (karışma koruması).
     Mismatch,
@@ -65,6 +75,13 @@ impl fmt::Display for StorageError {
             ),
             Self::InvalidName(why) => write!(f, "Profil adı geçersiz: {why}."),
             Self::InvalidId => write!(f, "Profil kimliği geçersiz."),
+            Self::InvalidAvatar => write!(f, "Avatar seçimi geçersiz."),
+            Self::AutoOpenNeedsSingleProfile => {
+                write!(f, "Otomatik giriş yalnız tek profil varken açılabilir.")
+            }
+            Self::NoActiveProfile => write!(f, "Açık profil yok."),
+            Self::Unavailable => write!(f, "Profil listesi okunamadı; dosyalar değiştirilmedi."),
+            Self::InvalidSettings(m) => write!(f, "Profil ayarları geçersiz: {m}"),
             Self::NotFound => write!(f, "Profil bulunamadı."),
             Self::Mismatch => write!(f, "Profil dosyası bu profile ait değil; açılmadı."),
             Self::Sqlite(m) => write!(f, "Veritabanı işlemi başarısız: {m}"),

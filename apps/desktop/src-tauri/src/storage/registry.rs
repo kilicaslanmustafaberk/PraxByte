@@ -1,19 +1,21 @@
 //! Profil kaydı ve profil veritabanı.
 
 use super::db::{self, Migration};
-use super::{NAME_MAX_CHARS, PROFILE_FILE, REGISTRY_FILE, Result, StorageError};
+use super::{AVATAR_COUNT, NAME_MAX_CHARS, PROFILE_FILE, REGISTRY_FILE, Result, StorageError};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
+use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 
-/// Profil kaydı şeması. Yalnız hassas olmayan üst veri: kimlik, görünen ad, tarihler, şema sürümü
-/// ve koruma türü. Parola, kurtarma yanıtı, kod veya not burada tutulmaz.
-pub(super) const REGISTRY_MIGRATIONS: &[Migration] = &[Migration {
-    version: 1,
-    sql: "CREATE TABLE profiles (
+/// Profil kaydı şeması. Yalnız hassas olmayan üst veri: kimlik, görünen ad, avatar, tarihler,
+/// şema sürümü ve koruma türü. Parola, kurtarma yanıtı, kod veya not burada tutulmaz.
+pub(super) const REGISTRY_MIGRATIONS: &[Migration] = &[
+    Migration {
+        version: 1,
+        sql: "CREATE TABLE profiles (
             id TEXT PRIMARY KEY NOT NULL
                CHECK (length(id) = 32 AND id NOT GLOB '*[^0-9a-f]*'),
             display_name TEXT NOT NULL CHECK (length(display_name) BETWEEN 1 AND 40),
@@ -22,18 +24,42 @@ pub(super) const REGISTRY_MIGRATIONS: &[Migration] = &[Migration {
             schema_version INTEGER NOT NULL CHECK (schema_version >= 0),
             protection TEXT NOT NULL DEFAULT 'none' CHECK (protection IN ('none'))
           ) STRICT;",
-}];
+    },
+    // 0.6C.2: avatar ve tek profilde otomatik giriş tercihi (cihaz düzeyi, yabancı anahtarlı).
+    Migration {
+        version: 2,
+        sql: "ALTER TABLE profiles ADD COLUMN avatar INTEGER NOT NULL DEFAULT 0
+                CHECK (avatar BETWEEN 0 AND 15);
+              CREATE TABLE registry_settings (
+                singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+                auto_open TEXT REFERENCES profiles(id)
+              ) STRICT;
+              INSERT INTO registry_settings (singleton, auto_open) VALUES (1, NULL);",
+    },
+];
 
-/// Profil veritabanı şeması. 0.6C.1'de yalnız dosyanın hangi profile ait olduğunu tutar.
-/// Ayarlar, ilerleme, taslak, not, soru geçmişi ve işaretler sonraki adımlarda yeni sürümlerle eklenecek.
-pub(super) const PROFILE_MIGRATIONS: &[Migration] = &[Migration {
-    version: 1,
-    sql: "CREATE TABLE profile_meta (
+/// Profil veritabanı şeması.
+pub(super) const PROFILE_MIGRATIONS: &[Migration] = &[
+    Migration {
+        version: 1,
+        sql: "CREATE TABLE profile_meta (
             singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
             profile_id TEXT NOT NULL,
             created_at TEXT NOT NULL
           ) STRICT;",
-}];
+    },
+    // 0.6C.2: profil bazlı arayüz tercihleri ve kayıt kurtarma için ad ve avatar kopyası.
+    Migration {
+        version: 2,
+        sql: "ALTER TABLE profile_meta ADD COLUMN display_name TEXT;
+              ALTER TABLE profile_meta ADD COLUMN avatar INTEGER;
+              CREATE TABLE profile_settings (
+                singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+                document TEXT NOT NULL CHECK (json_valid(document) AND length(document) <= 32768),
+                updated_at TEXT NOT NULL
+              ) STRICT;",
+    },
+];
 
 /// 32 küçük onaltılık karakter. Yol olarak güvenli olduğu biçimden doğrulanır.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -61,6 +87,7 @@ impl ProfileId {
 pub struct ProfileInfo {
     pub id: ProfileId,
     pub display_name: String,
+    pub avatar: u8,
     pub created_at: String,
     pub last_used_at: String,
     pub schema_version: u32,
@@ -82,6 +109,14 @@ pub(super) fn validate_name(raw: &str) -> Result<String> {
     Ok(name.to_owned())
 }
 
+fn validate_avatar(avatar: u8) -> Result<u8> {
+    if avatar < AVATAR_COUNT {
+        Ok(avatar)
+    } else {
+        Err(StorageError::InvalidAvatar)
+    }
+}
+
 pub struct Registry {
     root: PathBuf,
     conn: Connection,
@@ -89,6 +124,7 @@ pub struct Registry {
 
 impl Registry {
     /// Kök klasörü (yoksa) oluşturur, kaydı açar ve şemayı günceller. Tekrar çağrılması güvenlidir.
+    /// Bozuk kayıt dosyası boş bir dosyayla değiştirilmez; hata döner.
     pub fn open(root: &Path) -> Result<Self> {
         fs::create_dir_all(root)?;
         if !root.is_dir() {
@@ -108,7 +144,7 @@ impl Registry {
 
     pub fn list_profiles(&self) -> Result<Vec<ProfileInfo>> {
         let mut stmt = self.conn.prepare(
-            "SELECT id, display_name, created_at, last_used_at, schema_version
+            "SELECT id, display_name, avatar, created_at, last_used_at, schema_version
              FROM profiles ORDER BY last_used_at DESC, created_at DESC",
         )?;
         let rows = stmt.query_map([], |r| {
@@ -118,14 +154,16 @@ impl Registry {
                 r.get(2)?,
                 r.get(3)?,
                 r.get(4)?,
+                r.get(5)?,
             ))
         })?;
         let mut out = Vec::new();
         for row in rows {
-            let (id, display_name, created_at, last_used_at, schema_version) = row?;
+            let (id, display_name, avatar, created_at, last_used_at, schema_version) = row?;
             out.push(ProfileInfo {
                 id: ProfileId::parse(&id)?,
                 display_name,
+                avatar,
                 created_at,
                 last_used_at,
                 schema_version,
@@ -141,17 +179,53 @@ impl Registry {
             .ok_or(StorageError::NotFound)
     }
 
+    /// Tek profil varken açılışta otomatik girilecek profil.
+    pub fn auto_open(&self) -> Result<Option<ProfileId>> {
+        let id: Option<String> = self.conn.query_row(
+            "SELECT auto_open FROM registry_settings WHERE singleton = 1",
+            [],
+            |r| r.get(0),
+        )?;
+        id.map(|s| ProfileId::parse(&s)).transpose()
+    }
+
+    /// Otomatik giriş yalnız tek profil varken açılabilir; kapatmak her zaman mümkündür.
+    pub fn set_auto_open(&mut self, id: Option<&ProfileId>) -> Result<()> {
+        if let Some(id) = id {
+            let profiles = self.list_profiles()?;
+            if profiles.len() != 1 || &profiles[0].id != id {
+                return Err(StorageError::AutoOpenNeedsSingleProfile);
+            }
+        }
+        self.conn.execute(
+            "UPDATE registry_settings SET auto_open = ?1 WHERE singleton = 1",
+            [id.map(ProfileId::as_str)],
+        )?;
+        Ok(())
+    }
+
+    /// Yeni profil (avatar 0). Testler ve eski çağrılar için.
+    pub fn create_profile(&mut self, display_name: &str) -> Result<ProfileInfo> {
+        self.create(display_name, 0)
+    }
+
     /// Yeni profil: kayıt satırı, klasör ve profil dosyası birlikte oluşur. Herhangi bir adım
     /// başarısız olursa kayıt geri alınır ve yalnız bu çağrının oluşturduğu klasör silinir.
-    pub fn create_profile(&mut self, display_name: &str) -> Result<ProfileInfo> {
+    pub fn create(&mut self, display_name: &str, avatar: u8) -> Result<ProfileInfo> {
         let name = validate_name(display_name)?;
+        let avatar = validate_avatar(avatar)?;
         let id: String = self
             .conn
             .query_row("SELECT lower(hex(randomblob(16)))", [], |r| r.get(0))?;
-        self.create_with_id(&ProfileId::parse(&id)?, &name)
+        self.create_with_id(&ProfileId::parse(&id)?, &name, avatar)
     }
 
-    pub(super) fn create_with_id(&mut self, id: &ProfileId, name: &str) -> Result<ProfileInfo> {
+    pub(super) fn create_with_id(
+        &mut self,
+        id: &ProfileId,
+        name: &str,
+        avatar: u8,
+    ) -> Result<ProfileInfo> {
         let dir = self.root.join(id.as_str());
         if fs::symlink_metadata(&dir).is_ok() {
             return Err(StorageError::Io("profil klasörü zaten var".into()));
@@ -159,17 +233,23 @@ impl Registry {
         let tx = self.conn.transaction()?;
         tx.execute(
             &format!(
-                "INSERT INTO profiles (id, display_name, created_at, last_used_at, schema_version)
-                 VALUES (?1, ?2, {NOW}, {NOW}, ?3)"
+                "INSERT INTO profiles (id, display_name, avatar, created_at, last_used_at, schema_version)
+                 VALUES (?1, ?2, ?3, {NOW}, {NOW}, ?4)"
             ),
-            params![id.as_str(), name, db::latest(PROFILE_MIGRATIONS)],
+            params![id.as_str(), name, avatar, db::latest(PROFILE_MIGRATIONS)],
+        )?;
+        // İkinci profil eklenince otomatik giriş kapanır; seçim ekranı yeniden görünür.
+        tx.execute(
+            "UPDATE registry_settings SET auto_open = NULL
+             WHERE singleton = 1 AND (SELECT count(*) FROM profiles) > 1",
+            [],
         )?;
         let mut created_dir = false;
         let made = fs::create_dir(&dir)
             .map_err(StorageError::from)
             .and_then(|()| {
                 created_dir = true;
-                init_profile_db(&dir.join(PROFILE_FILE), id)
+                init_profile_db(&dir.join(PROFILE_FILE), id, name, avatar)
             })
             .and_then(|()| tx.commit().map_err(StorageError::from));
         if let Err(e) = made {
@@ -185,17 +265,7 @@ impl Registry {
     /// Profil dosyasını açar: kimlik eşleşmesi, bütünlük ve sürüm denetlenir, şema güncellenir,
     /// son kullanım tarihi yazılır. Eksik dosya yeniden oluşturulmaz.
     pub fn open_profile(&mut self, id: &ProfileId) -> Result<ProfileDb> {
-        let known: Option<String> = self
-            .conn
-            .query_row(
-                "SELECT id FROM profiles WHERE id = ?1",
-                [id.as_str()],
-                |r| r.get(0),
-            )
-            .optional()?;
-        if known.is_none() {
-            return Err(StorageError::NotFound);
-        }
+        let info = self.profile(id)?;
         let path = self.root.join(id.as_str()).join(PROFILE_FILE);
         if !path.is_file() {
             return Err(StorageError::NotFound);
@@ -216,6 +286,11 @@ impl Registry {
             return Err(StorageError::Mismatch);
         }
         let version = db::migrate(&mut conn, PROFILE_MIGRATIONS)?;
+        // Kayıt kurtarma için ad ve avatar kopyası profil dosyasında güncel tutulur.
+        conn.execute(
+            "UPDATE profile_meta SET display_name = ?1, avatar = ?2 WHERE singleton = 1",
+            params![info.display_name, info.avatar],
+        )?;
         self.conn.execute(
             &format!("UPDATE profiles SET last_used_at = {NOW}, schema_version = ?2 WHERE id = ?1"),
             params![id.as_str(), version],
@@ -232,19 +307,20 @@ impl Registry {
     }
 }
 
-fn init_profile_db(path: &Path, id: &ProfileId) -> Result<()> {
+fn init_profile_db(path: &Path, id: &ProfileId, name: &str, avatar: u8) -> Result<()> {
     let mut conn = db::connect(path, true)?;
     db::migrate(&mut conn, PROFILE_MIGRATIONS)?;
     conn.execute(
         &format!(
-            "INSERT INTO profile_meta (singleton, profile_id, created_at) VALUES (1, ?1, {NOW})"
+            "INSERT INTO profile_meta (singleton, profile_id, created_at, display_name, avatar)
+             VALUES (1, ?1, {NOW}, ?2, ?3)"
         ),
-        [id.as_str()],
+        params![id.as_str(), name, avatar],
     )?;
     conn.close().map_err(|(_, e)| e.into())
 }
 
-/// Açık profil veritabanı. Sonraki aşamalardaki tipli işlevler (ayar, ilerleme, taslak) buraya eklenecek.
+/// Açık profil veritabanı. Sonraki aşamalardaki tipli işlevler (ilerleme, taslak) buraya eklenecek.
 pub struct ProfileDb {
     id: ProfileId,
     conn: Connection,
@@ -257,6 +333,35 @@ impl ProfileDb {
 
     pub fn schema_version(&self) -> Result<u32> {
         db::user_version(&self.conn)
+    }
+
+    /// Profilin arayüz tercihleri; hiç kaydedilmediyse `None`.
+    pub fn load_settings(&self) -> Result<Option<Value>> {
+        let text: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT document FROM profile_settings WHERE singleton = 1",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?;
+        text.map(|t| serde_json::from_str(&t).map_err(|_| StorageError::Corrupt))
+            .transpose()
+    }
+
+    /// Belge çağıran tarafta doğrulanmış olmalı. Tek ifade, kendiliğinden işlem içinde yazılır.
+    pub fn save_settings(&self, document: &Value) -> Result<()> {
+        let text =
+            serde_json::to_string(document).map_err(|e| StorageError::Sqlite(e.to_string()))?;
+        self.conn.execute(
+            &format!(
+                "INSERT INTO profile_settings (singleton, document, updated_at) VALUES (1, ?1, {NOW})
+                 ON CONFLICT (singleton) DO UPDATE SET document = excluded.document,
+                   updated_at = excluded.updated_at"
+            ),
+            [text],
+        )?;
+        Ok(())
     }
 
     pub fn close(self) -> Result<()> {

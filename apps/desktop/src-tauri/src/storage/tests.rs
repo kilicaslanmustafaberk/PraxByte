@@ -2,6 +2,7 @@
 
 use super::db::{self, Migration};
 use super::registry::{PROFILE_MIGRATIONS, REGISTRY_MIGRATIONS, validate_name};
+use super::session::profile_document;
 use super::*;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -197,7 +198,7 @@ fn failed_create_rolls_back_registry_and_keeps_foreign_file() {
     let blocker = reg.root().join(id.as_str());
     fs::write(&blocker, b"ilgisiz dosya").unwrap();
 
-    assert!(reg.create_with_id(&id, "Yeni").is_err());
+    assert!(reg.create_with_id(&id, "Yeni", 0).is_err());
     assert_eq!(fs::read(&blocker).unwrap(), b"ilgisiz dosya");
     let list = reg.list_profiles().unwrap();
     assert_eq!(list.len(), 1);
@@ -208,7 +209,7 @@ fn failed_create_rolls_back_registry_and_keeps_foreign_file() {
     fs::remove_file(&blocker).unwrap();
     fs::create_dir_all(reg.root().join(id2.as_str())).unwrap();
     assert!(
-        reg.create_with_id(&id2, "Yeni").is_err(),
+        reg.create_with_id(&id2, "Yeni", 0).is_err(),
         "var olan klasöre yazılmaz"
     );
     assert!(
@@ -403,4 +404,137 @@ fn env_override_wins_over_app_data_dir() {
     );
     unsafe { std::env::remove_var(DIR_OVERRIDE_ENV) };
     assert_eq!(resolve_root(None), None);
+}
+
+// ---- 0.6C.2: şema 2, avatar, otomatik giriş, profil ayarları ve aktif profil ----
+
+#[test]
+fn version_one_files_are_upgraded_without_losing_profiles() {
+    let t = TestDir::new("v1-v2");
+    let root = t.root();
+    fs::create_dir_all(&root).unwrap();
+    let id = ProfileId::parse("0123456789abcdef0123456789abcdef").unwrap();
+    {
+        let mut reg = db::connect(&root.join(REGISTRY_FILE), true).unwrap();
+        db::migrate(&mut reg, &REGISTRY_MIGRATIONS[..1]).unwrap();
+        reg.execute(
+            "INSERT INTO profiles VALUES (?1, 'Eski Ayşe', 'a', 'a', 1, 'none')",
+            [id.as_str()],
+        )
+        .unwrap();
+        fs::create_dir(root.join(id.as_str())).unwrap();
+        let mut p = db::connect(&profile_path(&root, &id), true).unwrap();
+        db::migrate(&mut p, &PROFILE_MIGRATIONS[..1]).unwrap();
+        p.execute(
+            "INSERT INTO profile_meta VALUES (1, ?1, 'a')",
+            [id.as_str()],
+        )
+        .unwrap();
+    }
+    let mut reg = Registry::open(&root).unwrap();
+    let list = reg.list_profiles().unwrap();
+    assert_eq!(
+        (list.len(), list[0].display_name.as_str(), list[0].avatar),
+        (1, "Eski Ayşe", 0)
+    );
+    let pdb = reg.open_profile(&id).unwrap();
+    assert_eq!(pdb.schema_version().unwrap(), 2);
+    let copy: String = pdb
+        .conn()
+        .query_row("SELECT display_name FROM profile_meta", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(copy, "Eski Ayşe", "kurtarma için ad kopyası yazılır");
+    assert_eq!(reg.profile(&id).unwrap().schema_version, 2);
+}
+
+#[test]
+fn avatar_is_stored_and_validated() {
+    let t = TestDir::new("avatar");
+    let mut reg = Registry::open(&t.root()).unwrap();
+    assert_eq!(reg.create("Ada", 7).unwrap().avatar, 7);
+    assert_eq!(
+        reg.create("Bora", AVATAR_COUNT).err(),
+        Some(StorageError::InvalidAvatar)
+    );
+    assert_eq!(reg.list_profiles().unwrap().len(), 1);
+}
+
+#[test]
+fn auto_open_only_with_single_profile_and_cleared_by_second() {
+    let t = TestDir::new("oto");
+    let mut reg = Registry::open(&t.root()).unwrap();
+    let a = reg.create("Ada", 1).unwrap();
+    reg.set_auto_open(Some(&a.id)).unwrap();
+    assert_eq!(reg.auto_open().unwrap(), Some(a.id.clone()));
+    let b = reg.create("Bora", 2).unwrap();
+    assert_eq!(reg.auto_open().unwrap(), None);
+    assert_eq!(
+        reg.set_auto_open(Some(&b.id)).err(),
+        Some(StorageError::AutoOpenNeedsSingleProfile)
+    );
+}
+
+#[test]
+fn session_keeps_profile_settings_separate_and_strips_device_settings() {
+    let t = TestDir::new("oturum");
+    let s = Profiles::new(Some(t.root()));
+    let empty = s.list();
+    assert_eq!((empty.status, empty.profiles.len()), ("ready", 0));
+    let a = s.create("Ayşe", 0).unwrap();
+    let b = s.create("Ayşe", 3).unwrap();
+    assert_ne!(a.id, b.id, "aynı ad iki ayrı kimlik");
+
+    assert_eq!(
+        s.save_settings(&serde_json::json!({"version":1})).err(),
+        Some(StorageError::NoActiveProfile)
+    );
+    s.open(a.id.as_str()).unwrap();
+    let doc = serde_json::json!({"version":1,"window":{"startMode":"normal"},"editor":{"kind":"monaco","fontSize":20}});
+    s.save_settings(&doc).unwrap();
+    let got = s.active().unwrap().unwrap().settings.unwrap();
+    assert!(got.get("window").is_none(), "cihaz ayarı profile yazılmaz");
+    assert_eq!(got["editor"]["kind"], "monaco");
+
+    let opened_b = s.open(b.id.as_str()).unwrap();
+    assert_eq!(opened_b.settings, None, "B, A'nın ayarlarını görmez");
+    assert_eq!(s.list().active, Some(b.id.clone()));
+    assert!(
+        s.save_settings(&serde_json::json!({"version":1,"bilinmeyen":1}))
+            .is_err()
+    );
+    s.close_active().unwrap();
+    assert!(s.active().unwrap().is_none());
+
+    // Kapatıp yeniden açma: yeni oturum aynı verileri okur.
+    drop(s);
+    let s2 = Profiles::new(Some(t.root()));
+    assert_eq!(s2.list().profiles.len(), 2);
+    let again = s2.open(a.id.as_str()).unwrap();
+    assert_eq!(again.settings.unwrap()["editor"]["fontSize"], 20);
+    assert_eq!(again.profile.display_name, "Ayşe");
+}
+
+#[test]
+fn unreadable_registry_is_reported_and_not_replaced() {
+    let t = TestDir::new("okunamaz");
+    let root = t.root();
+    fs::create_dir_all(&root).unwrap();
+    let garbage = b"bozuk kayit dosyasi ".repeat(100);
+    fs::write(root.join(REGISTRY_FILE), &garbage).unwrap();
+    let s = Profiles::new(Some(root.clone()));
+    let list = s.list();
+    assert_eq!(list.status, "unreadable");
+    assert!(list.message.is_some());
+    assert_eq!(s.create("Ada", 0).err(), Some(StorageError::Corrupt));
+    assert_eq!(fs::read(root.join(REGISTRY_FILE)).unwrap(), garbage);
+    assert_eq!(Profiles::new(None).list().status, "unreadable");
+    assert_eq!(s.open("../../x").err(), Some(StorageError::InvalidId));
+}
+
+#[test]
+fn profile_document_rejects_oversized_or_unknown_content() {
+    assert!(profile_document(&serde_json::json!({"version":1,"layout":{}})).is_ok());
+    assert!(profile_document(&serde_json::json!({"version":2})).is_err());
+    let big = "x".repeat(40 * 1024);
+    assert!(profile_document(&serde_json::json!({"version":1,"editor":{"k":big}})).is_err());
 }

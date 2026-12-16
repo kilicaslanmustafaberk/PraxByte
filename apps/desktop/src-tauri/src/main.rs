@@ -12,6 +12,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
+use storage::{OpenedProfile, ProfileInfo, ProfileList, Profiles};
 use tauri::{Emitter, Manager, State, WebviewWindow, WindowEvent};
 use window::WindowControl;
 
@@ -108,6 +109,52 @@ fn window_move_to_monitor(
     Ok(window::current_mode(&window))
 }
 
+// Profil komutları (0.6C.2): yalnız tipli işlemler; SQL, yol veya dosya erişimi yok.
+// Hata iletileri kullanıcı yolu içermez (storage::StorageError).
+const NAME_INPUT_MAX_BYTES: usize = 400;
+
+#[tauri::command]
+fn profile_list(profiles: State<Profiles>) -> ProfileList {
+    profiles.list()
+}
+
+#[tauri::command]
+fn profile_create(
+    profiles: State<Profiles>,
+    name: String,
+    avatar: u8,
+) -> Result<ProfileInfo, String> {
+    if name.len() > NAME_INPUT_MAX_BYTES {
+        return Err("Profil adı çok uzun.".into());
+    }
+    profiles.create(&name, avatar).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn profile_open(profiles: State<Profiles>, id: String) -> Result<OpenedProfile, String> {
+    profiles.open(&id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn profile_active(profiles: State<Profiles>) -> Result<Option<OpenedProfile>, String> {
+    profiles.active().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn profile_close(profiles: State<Profiles>) -> Result<(), String> {
+    profiles.close_active().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn profile_settings_save(profiles: State<Profiles>, document: Value) -> Result<(), String> {
+    profiles.save_settings(&document).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn profile_auto_open_set(profiles: State<Profiles>, enabled: bool) -> Result<(), String> {
+    profiles.set_auto_open(enabled).map_err(|e| e.to_string())
+}
+
 /// "Masaüstüne dön": yalnız PraxByte küçültülür; diğer pencerelere dokunulmaz.
 #[tauri::command]
 fn window_minimize(window: WebviewWindow) -> Result<(), String> {
@@ -172,6 +219,9 @@ fn main() {
                 .as_ref()
                 .map(WindowPrefs::from_document)
                 .unwrap_or_default();
+            app.manage(Profiles::new(storage::resolve_root(
+                app.path().app_data_dir().ok(),
+            )));
             app.manage(AppState {
                 settings_dir,
                 loaded: Mutex::new(loaded),
@@ -217,7 +267,14 @@ fn main() {
             window_move_to_monitor,
             window_minimize,
             close_request_seen,
-            app_exit
+            app_exit,
+            profile_list,
+            profile_create,
+            profile_open,
+            profile_active,
+            profile_close,
+            profile_settings_save,
+            profile_auto_open_set
         ])
         .run(tauri::generate_context!())
         .expect("PraxByte penceresi başlatılamadı");

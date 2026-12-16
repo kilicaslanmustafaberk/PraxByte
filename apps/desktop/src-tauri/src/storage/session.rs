@@ -1,0 +1,166 @@
+//! Aktif profil durumu (Aşama 0.6C.2). Tauri komutları yalnız bu tipli işlevleri çağırır;
+//! arayüze SQL, dosya yolu veya dosya sistemi erişimi verilmez.
+
+use super::{ProfileDb, ProfileId, ProfileInfo, Registry, Result, StorageError};
+use serde::Serialize;
+use serde_json::Value;
+use std::path::PathBuf;
+use std::sync::Mutex;
+
+/// Cihaz düzeyindeki ayar; profil ayarlarına yazılmaz.
+const DEVICE_KEYS: [&str; 1] = ["window"];
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProfileList {
+    /// "ready": liste okundu (boş olabilir). "unreadable": kayıt açılamadı, dosyalar korunuyor.
+    pub status: &'static str,
+    pub profiles: Vec<ProfileInfo>,
+    pub auto_open: Option<ProfileId>,
+    pub active: Option<ProfileId>,
+    pub message: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OpenedProfile {
+    pub profile: ProfileInfo,
+    pub settings: Option<Value>,
+}
+
+struct Inner {
+    registry: Option<Registry>,
+    active: Option<ProfileDb>,
+}
+
+pub struct Profiles {
+    root: Option<PathBuf>,
+    inner: Mutex<Inner>,
+}
+
+/// Profil ayar belgesinden cihaz ayarlarını çıkarır ve ayar dosyasıyla aynı kurallarla doğrular.
+pub fn profile_document(doc: &Value) -> Result<Value> {
+    let mut doc = doc.clone();
+    if let Some(obj) = doc.as_object_mut() {
+        obj.retain(|k, _| !DEVICE_KEYS.contains(&k.as_str()));
+    }
+    crate::settings::validate(&doc).map_err(StorageError::InvalidSettings)?;
+    Ok(doc)
+}
+
+impl Profiles {
+    /// Kayıt ilk kullanımda açılır; açılışı yavaşlatmaz.
+    pub fn new(root: Option<PathBuf>) -> Self {
+        Self {
+            root,
+            inner: Mutex::new(Inner {
+                registry: None,
+                active: None,
+            }),
+        }
+    }
+
+    fn lock(&self) -> std::sync::MutexGuard<'_, Inner> {
+        self.inner.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    fn ensure_registry(&self, inner: &mut Inner) -> Result<()> {
+        if inner.registry.is_none() {
+            let root = self.root.as_deref().ok_or(StorageError::Unavailable)?;
+            inner.registry = Some(Registry::open(root)?);
+        }
+        Ok(())
+    }
+
+    fn with_registry<T>(&self, f: impl FnOnce(&mut Inner) -> Result<T>) -> Result<T> {
+        let mut inner = self.lock();
+        self.ensure_registry(&mut inner)?;
+        f(&mut inner)
+    }
+
+    /// Hiç profil olmaması ile listenin okunamaması ayrı durumlar olarak döner.
+    pub fn list(&self) -> ProfileList {
+        let mut inner = self.lock();
+        let active = inner.active.as_ref().map(|d| d.id().clone());
+        let read = self.ensure_registry(&mut inner).and_then(|()| {
+            let reg = inner.registry.as_ref().ok_or(StorageError::Unavailable)?;
+            Ok((reg.list_profiles()?, reg.auto_open()?))
+        });
+        match read {
+            Ok((profiles, auto_open)) => ProfileList {
+                status: "ready",
+                profiles,
+                auto_open,
+                active,
+                message: None,
+            },
+            Err(e) => ProfileList {
+                status: "unreadable",
+                profiles: Vec::new(),
+                auto_open: None,
+                active,
+                message: Some(e.to_string()),
+            },
+        }
+    }
+
+    pub fn create(&self, name: &str, avatar: u8) -> Result<ProfileInfo> {
+        self.with_registry(|inner| {
+            let reg = inner.registry.as_mut().ok_or(StorageError::Unavailable)?;
+            reg.create(name, avatar)
+        })
+    }
+
+    /// Önceki profil kapatılır, yenisi doğrulanarak açılır. Açılamazsa hiçbir profil açık kalmaz.
+    pub fn open(&self, id: &str) -> Result<OpenedProfile> {
+        let id = ProfileId::parse(id)?;
+        self.with_registry(|inner| {
+            if let Some(old) = inner.active.take() {
+                old.close()?;
+            }
+            let reg = inner.registry.as_mut().ok_or(StorageError::Unavailable)?;
+            let db = reg.open_profile(&id)?;
+            let profile = reg.profile(&id)?;
+            let settings = db.load_settings()?;
+            inner.active = Some(db);
+            Ok(OpenedProfile { profile, settings })
+        })
+    }
+
+    pub fn active(&self) -> Result<Option<OpenedProfile>> {
+        let inner = self.lock();
+        let (Some(db), Some(reg)) = (inner.active.as_ref(), inner.registry.as_ref()) else {
+            return Ok(None);
+        };
+        Ok(Some(OpenedProfile {
+            profile: reg.profile(db.id())?,
+            settings: db.load_settings()?,
+        }))
+    }
+
+    pub fn close_active(&self) -> Result<()> {
+        match self.lock().active.take() {
+            Some(db) => db.close(),
+            None => Ok(()),
+        }
+    }
+
+    pub fn save_settings(&self, document: &Value) -> Result<()> {
+        let doc = profile_document(document)?;
+        let inner = self.lock();
+        let db = inner.active.as_ref().ok_or(StorageError::NoActiveProfile)?;
+        db.save_settings(&doc)
+    }
+
+    pub fn set_auto_open(&self, enabled: bool) -> Result<()> {
+        self.with_registry(|inner| {
+            let id = inner.active.as_ref().map(|d| d.id().clone());
+            let reg = inner.registry.as_mut().ok_or(StorageError::Unavailable)?;
+            match (enabled, id) {
+                (true, Some(id)) => reg.set_auto_open(Some(&id)),
+                (true, None) => Err(StorageError::NoActiveProfile),
+                (false, _) => reg.set_auto_open(None),
+            }
+        })
+    }
+}

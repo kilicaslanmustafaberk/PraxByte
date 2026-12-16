@@ -12,6 +12,13 @@ fn main() {
             "window_minimize",
             "close_request_seen",
             "app_exit",
+            "profile_list",
+            "profile_create",
+            "profile_open",
+            "profile_active",
+            "profile_close",
+            "profile_settings_save",
+            "profile_auto_open_set",
         ]),
     ))
     .expect("Tauri yapılandırması hazırlanamadı");
