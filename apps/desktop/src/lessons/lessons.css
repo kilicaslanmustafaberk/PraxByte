@@ -195,7 +195,7 @@
   font-family: "Cascadia Mono", Consolas, monospace;
 }
 .pb-ex-reg input {
-  width: 5em;
+  width: 7em;
   padding: 4px 6px;
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -251,4 +251,68 @@
   border-radius: 4px;
   background: var(--hover);
   font-size: 13px;
+}
+
+/* 0.6C.8: katalog düzeyleri, ders bölümleri, tablolar */
+.pb-lesson-level {
+  margin: 18px 0 6px;
+  font-size: 16px;
+}
+.pb-lesson-module {
+  margin: 8px 0;
+}
+.pb-lesson-module summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 4px 0;
+}
+.pb-lesson-why {
+  padding: 8px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--panel);
+  border-radius: var(--radius);
+}
+.pb-lesson-why p {
+  margin: 4px 0;
+}
+.pb-lesson-table {
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 14px;
+}
+.pb-lesson-table th,
+.pb-lesson-table td {
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  text-align: left;
+  vertical-align: top;
+}
+.pb-lesson-terms div {
+  margin: 6px 0;
+}
+.pb-lesson-terms dt {
+  font-weight: 600;
+}
+.pb-lesson-terms dd {
+  margin: 0 0 0 12px;
+}
+.pb-lesson-mistake h3 {
+  margin: 12px 0 2px;
+  font-size: 15px;
+}
+.pb-lesson-mistake p {
+  margin: 2px 0;
+}
+.pb-lesson-sources {
+  margin-top: 24px;
+}
+.pb-lesson-sources summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 18px;
+}
+.pb-ex-init {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 14px;
+  color: var(--muted);
 }

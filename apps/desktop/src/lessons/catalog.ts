@@ -1,0 +1,91 @@
+/**
+ * Ders kataloğu. Yalnız başlık, özet ve yükleyici içerir; ders içeriği modül parçası olarak
+ * ders açılınca yüklenir (Vite her dinamik içe aktarımı ayrı parçaya böler).
+ * Kimlikler değişmez; sıra müfredattaki önerilen sıradır (egitim/mufredat/asm8086.json).
+ */
+import type { LessonContent } from "./types.ts";
+
+export interface LessonMeta {
+  id: string;
+  course: { id: string; title: string };
+  level: "Temel" | "Orta";
+  module: { code: string; title: string };
+  title: string;
+  summary: string;
+  load: () => Promise<LessonContent>;
+}
+
+type ModuleFile = { LESSONS: Record<string, LessonContent> };
+const ASM = { id: "asm8086", title: "Assembly 8086" };
+
+const MODULES: Record<string, () => Promise<ModuleFile>> = {
+  A00: () => import("./asm8086/a00.ts"),
+  A03: () => import("./asm8086/a03.ts"),
+};
+
+function lesson(
+  level: LessonMeta["level"],
+  code: string,
+  moduleTitle: string,
+  id: string,
+  title: string,
+  summary: string,
+): LessonMeta {
+  return {
+    id,
+    course: ASM,
+    level,
+    module: { code, title: moduleTitle },
+    title,
+    summary,
+    async load() {
+      const file = await (MODULES[code] as () => Promise<ModuleFile>)();
+      const content = file.LESSONS[id];
+      if (!content) throw new Error(`Ders bulunamadı: ${id}`);
+      return content;
+    },
+  };
+}
+
+export const CATALOG: LessonMeta[] = [
+  lesson(
+    "Temel",
+    "A00",
+    "Başlangıç",
+    "asm8086.a00-program-ve-islemci",
+    "Program, işlemci ve komut",
+    "Programın ne olduğunu, işlemci, bellek ve yazmacın görevlerini, makine kodu ile assembly arasındaki ilişkiyi öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A00",
+    "Başlangıç",
+    "asm8086.a00-yurutme-sirasi",
+    "Komutların sırayla yürütülmesi",
+    "İşlemcinin bir komutu nasıl getirip çözdüğünü ve yürüttüğünü, IP yazmacının sıradaki komutu nasıl gösterdiğini öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A00",
+    "Başlangıç",
+    "asm8086.a00-satir-yapisi",
+    "Assembly satırının yapısı",
+    "Bir satırdaki etiket, komut adı, işlenen ve yorumu ayır; NASM yönergelerini işlemci komutlarından ayırt et.",
+  ),
+  lesson(
+    "Temel",
+    "A00",
+    "Başlangıç",
+    "asm8086.a00-egitim-ortami",
+    "Eğitim ortamı ve program iskeleti",
+    "Çevirici, bağlayıcı, hata ayıklayıcı ve emülatörün görevlerini; bu uygulamanın neyi gösterip neyi göstermediğini öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A03",
+    "Veri aktarımı",
+    "asm8086.01-mov",
+    "MOV: hedef, kaynak ve kopyalama",
+    "MOV ile bir değerin hedefe nasıl kopyalandığını, kaynağın neden değişmediğini ve satır sırasının neden önemli olduğunu öğren.",
+  ),
+];

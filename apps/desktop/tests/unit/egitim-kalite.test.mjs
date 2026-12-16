@@ -7,8 +7,12 @@ import {
   checkCurriculum,
   checkLessons,
 } from "../../../../tools/egitim/kalite.mjs";
-import { LESSONS } from "../../src/lessons/index.ts";
+import { CATALOG } from "../../src/lessons/catalog.ts";
+import * as S from "../../src/lessons/sim8086.ts";
 import * as T from "../../src/lessons/types.ts";
+
+const MOV = await CATALOG.find((m) => m.id === "asm8086.01-mov").load();
+const l0 = () => MOV;
 
 const root = new URL("../../../../", import.meta.url);
 const load = (p) => JSON.parse(readFileSync(new URL(p, root), "utf8"));
@@ -38,7 +42,7 @@ test("mevcut ders kimliği ve ilerleme anahtarı korunuyor", () => {
     topic(doc, "asm8086.A03.mov-temel").uygulamaDersi,
     "asm8086.01-mov",
   );
-  assert.equal(LESSONS[0].id, "asm8086.01-mov");
+  assert.equal(MOV.id, "asm8086.01-mov");
   assert.notEqual(
     status.diller.asm8086.konular["asm8086.A03.mov-temel"].asama,
     "tamamlandi",
@@ -155,59 +159,109 @@ test("üretim durumu tutarsızlıkları yakalanır", () => {
   );
 });
 
-const lessonCopy = (patch) => {
+const lessonApi = { ...T, ...S };
+const catalogCopy = async (patch) => {
+  const meta = CATALOG.find((m) => m.id === "asm8086.01-mov");
+  const c = await meta.load();
   const l = {
-    ...LESSONS[0],
-    demo: structuredClone(LESSONS[0].demo),
-    exercises: [...LESSONS[0].exercises],
+    ...c,
+    demo: structuredClone(c.demo),
+    exercises: [...c.exercises],
   };
   patch(l);
-  return checkLessons([l], allTopics(fresh().doc), T).errors.join("\n");
+  return checkLessons(
+    [meta],
+    new Map([[meta.id, l]]),
+    allTopics(fresh().doc),
+    lessonApi,
+    10,
+  )
+    .errors.filter((e) => !e.includes("uygulamada olmayan"))
+    .join("\n");
 };
 
-test("ders verisinde geçersiz örnek sonucu, eksik alıştırma, yanlış cevap ve 8086 dışı biçim yakalanır", () => {
-  assert.equal(
-    lessonCopy(() => {}),
-    "",
-  );
+test("ders verisinde geçersiz örnek sonucu, eksik alıştırma, yanlış cevap ve 8086 dışı biçim yakalanır", async () => {
+  assert.equal(await catalogCopy(() => {}), "");
   assert.match(
-    lessonCopy((l) => {
-      l.demo.steps[1].values.AX = 99;
+    await catalogCopy((l) => {
+      l.demo.expect = { AX: 99 };
     }),
     /Geçersiz örnek sonucu/,
   );
   assert.match(
-    lessonCopy((l) => {
+    await catalogCopy((l) => {
+      l.demo.notes = l.demo.notes.slice(1);
+    }),
+    /adım açıklaması/,
+  );
+  assert.match(
+    await catalogCopy((l) => {
       l.exercises.pop();
     }),
     /Kolay, Orta, Zor/,
   );
   assert.match(
-    lessonCopy((l) => {
-      l.demo.code = ["MOV EAX, 10", ...l.demo.code.slice(1)];
+    await catalogCopy((l) => {
+      l.demo.code = ["MOV EAX, 10", "MOV CX, AX"];
     }),
-    /8086'da olmayan/,
+    /Hazır örnek çalışmıyor/,
   );
+  const easy = l0().exercises[0];
   assert.match(
-    lessonCopy((l) => {
-      l.demo.code = [...l.demo.code, "SHL AX, 4"];
-    }),
-    /8086'da olmayan/,
-  );
-  const bad = LESSONS[0].exercises[1];
-  assert.match(
-    lessonCopy((l) => {
-      l.exercises[1] = {
-        ...bad,
-        make: (s) => ({ ...bad.make(s), answer: { AX: -1, BX: -1, CX: -1 } }),
+    await catalogCopy((l) => {
+      l.exercises[0] = {
+        ...easy,
+        make: (s) => ({ ...easy.make(s), code: ["SHL AX, 4"] }),
       };
     }),
-    /Geçersiz cevap/,
+    /8086'da olmayan/,
+  );
+  const mid = l0().exercises[1];
+  assert.match(
+    await catalogCopy((l) => {
+      l.exercises[1] = {
+        ...mid,
+        make: (s) => {
+          const e = mid.make(s);
+          return {
+            ...e,
+            fields: e.fields.map((f) => ({ ...f, answer: f.answer + 1 })),
+            traps: [],
+          };
+        },
+      };
+    }),
+    /Geçersiz cevap|Doğru/,
+  );
+  const hard = l0().exercises[2];
+  assert.match(
+    await catalogCopy((l) => {
+      l.exercises[2] = {
+        ...hard,
+        make: (s) => ({
+          ...hard.make(s),
+          answer: ["MOV AX, AX", "", ""].slice(0, hard.make(s).blanks.length),
+        }),
+      };
+    }),
+    /Örnek çözüm denetimden geçmiyor/,
   );
   assert.match(
-    lessonCopy((l) => {
-      l.id = "asm8086.99-yok";
+    await catalogCopy((l) => {
+      l.exercises[0] = { ...easy, families: ["tek"] };
     }),
-    /karşılığı olmayan ders/,
+    /Tek kurgu ailesi/,
+  );
+  assert.match(
+    await catalogCopy((l) => {
+      l.topic = "asm8086.A05.sub";
+    }),
+    /başka konuya bağlı/,
+  );
+  assert.match(
+    await catalogCopy((l) => {
+      l.mistakes = [];
+    }),
+    /Sık hata yok/,
   );
 });

@@ -1,124 +1,171 @@
+// Ders içerikleri (0.6C.8): her ders ve her üreteç için yapısal ve anlamsal tutarlılık.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { L01_MOV } from "../../src/lessons/asm8086/l01-mov.ts";
+import { CATALOG } from "../../src/lessons/catalog.ts";
+import { check } from "../../src/lessons/sim8086.ts";
 import {
-  checkMov,
-  nextSeed,
-  normalizeAsm,
-  random,
-  traceMov,
+  checkChoice,
+  checkPredict,
+  checkWrite,
+  demoSteps,
 } from "../../src/lessons/types.ts";
 
-const [EASY, MEDIUM, HARD] = L01_MOV.exercises;
-const SEEDS = [0, 1, 2, 3, 42, 777, 123456, 4294967295];
+const lessons = await Promise.all(
+  CATALOG.map(async (m) => [m, await m.load()]),
+);
+const SEEDS = 200;
 
-test("ders kimliği sabit, metin düzeltmeleri yerinde", () => {
-  assert.equal(L01_MOV.id, "asm8086.01-mov");
-  const text = JSON.stringify(L01_MOV.intro);
-  assert.match(text, /işaretsiz yorumlandığında, 0 ile 65\.535/);
-  assert.match(text, /Intel 8086'nın komutlarını inceliyoruz/);
+test("katalog kimlikleri eşsiz ve içerikle aynı", () => {
+  assert.equal(new Set(CATALOG.map((m) => m.id)).size, CATALOG.length);
+  for (const [m, l] of lessons) assert.equal(l.id, m.id);
+  assert.ok(
+    CATALOG.some((m) => m.id === "asm8086.01-mov"),
+    "MOV ders kimliği korunmalı",
+  );
 });
 
-test("adım gösterimi değerleri satırlarla tutarlı", () => {
-  const d = L01_MOV.demo;
-  const start = d.steps[0].values;
-  for (const s of d.steps.slice(1))
-    assert.deepEqual(s.values, traceMov(d.code.slice(0, s.line + 1), start));
-});
-
-test("üretim tekrarlanabilir: aynı tohum aynı soru", () => {
-  for (const g of L01_MOV.exercises)
-    for (const seed of SEEDS) assert.deepEqual(g.make(seed), g.make(seed));
-});
-
-test("tohum 0 dersin ilk sabit örneği", () => {
-  assert.deepEqual(EASY.make(0).code, ["MOV DX, BX"]);
-  assert.deepEqual(MEDIUM.make(0).answer, { AX: 3, BX: 7, CX: 7 });
-  assert.deepEqual(HARD.make(0).expect, { dest: "CX", src: "AX", value: 250 });
-});
-
-test("farklı örneklerde cevap aynı veriden türer", () => {
-  for (let seed = 0; seed < 300; seed++) {
-    const e = EASY.make(seed);
-    const [d, s] = e.code[0].slice(4).split(", ");
-    assert.deepEqual(
-      e.questions.map((q) => q.answer),
-      [d, s],
-    );
-    assert.notEqual(d, s);
-    assert.ok(e.solution[0].includes(`Hedef ${d}, kaynak ${s}`));
-
-    const m = MEDIUM.make(seed);
-    const end = traceMov(m.code, {});
-    for (const r of m.registers) assert.equal(m.answer[r], end[r]);
-    assert.equal(new Set(m.registers).size, 3);
-    assert.ok(
-      m.solution
-        .at(-1)
-        .includes(`${m.registers[0]} = ${m.answer[m.registers[0]]}`),
-    );
-
-    const h = HARD.make(seed);
-    const code = [...h.code];
-    code[h.blank] = h.solution[0];
-    const t = traceMov(code, {});
-    assert.equal(t[h.expect.dest], h.expect.value);
-    assert.equal(t[h.expect.src], h.expect.value);
-    assert.equal(checkMov(h.solution[0], h.expect), "ok");
-    assert.ok(h.prompt.includes(String(h.expect.value)));
+test("her derste neden, nerede, anlatım, terim, sık hata ve kaynak var", () => {
+  for (const [m, l] of lessons) {
+    assert.ok(l.why && l.use, m.id);
+    assert.ok(l.intro.length > 0, m.id);
+    assert.ok(l.terms.length > 0, m.id);
+    assert.ok(l.mistakes.length > 0, m.id);
+    assert.ok(l.sources.length > 0, m.id);
   }
 });
 
-test("yeni örnek öncekiyle aynı kodu vermez", () => {
-  const draw = random(99);
-  for (const g of L01_MOV.exercises) {
-    let seed = 0;
-    for (let i = 0; i < 50; i++) {
-      const next = nextSeed(g, seed, draw);
-      assert.notDeepEqual(g.make(next).code, g.make(seed).code);
-      seed = next;
+test("hazır adım gösterimi hatasız ve yazarın beklediği sonuçla aynı", () => {
+  for (const [m, l] of lessons) {
+    if (!l.demo) continue;
+    const d = demoSteps(l.demo);
+    assert.equal(d.error, null, m.id);
+    assert.equal(
+      l.demo.notes.length,
+      d.steps.length,
+      `${m.id}: adım açıklaması sayısı`,
+    );
+    for (const [k, v] of Object.entries(l.demo.expect)) {
+      const i = l.demo.show.indexOf(k);
+      assert.ok(i >= 0, `${m.id}: ${k} gösterilmeli`);
+      assert.equal(d.steps.at(-1).values[i], v, `${m.id}: ${k}`);
     }
   }
 });
 
-test("ipuçları cevabı açıklamaz", () => {
-  for (const seed of SEEDS) {
-    const h = HARD.make(seed);
-    for (const hint of h.hints)
-      assert.ok(
-        !normalizeAsm(hint).includes(`MOV ${h.expect.dest}, ${h.expect.src}`),
-      );
-    const m = MEDIUM.make(seed);
-    for (const hint of m.hints) assert.ok(!/\d/.test(hint));
-  }
-});
-
-test("MOV tamamlama denetimi", () => {
-  const e = { dest: "CX", src: "AX", value: 250 };
-  assert.equal(checkMov("MOV CX, AX", e), "ok");
-  assert.equal(checkMov("  mov   cx ,ax ; kopya", e), "ok");
-  assert.equal(checkMov("mov cx, ax\r\n", e), "ok");
-  assert.equal(checkMov("MOV AX, CX", e), "reversed");
-  assert.equal(checkMov("MOV CX, 250", e), "constant");
-  assert.equal(checkMov("MOV CX, 0FAh", e), "constant");
-  assert.equal(checkMov("MOV CX, 251", e), "wrong");
-  assert.equal(checkMov("MOV DX, AX", e), "wrong");
-  assert.equal(checkMov("", e), "empty");
-  assert.equal(checkMov("   ; sadece yorum", e), "empty");
-  assert.equal(checkMov("MOV CX AX", e), "invalid");
-  assert.equal(checkMov("MOV CX, ZZ", e), "invalid");
-  assert.equal(checkMov("ADD CX, AX", e), "not-mov");
-  assert.equal(checkMov("MOV CL, AL", e), "byte");
-  assert.equal(checkMov("MOV 250, CX", e), "invalid");
-});
-
-test("kaynaklar 9800722-03 taramasına sayfa ile bağlı", () => {
-  for (const s of L01_MOV.sources) {
-    assert.match(s.title, /9800722-03/);
-    assert.match(s.where, /s\. 2-\d+ \(PDF s\. \d+\)/);
-    assert.match(
-      s.url,
-      /^https:\/\/bitsavers\.trailing-edge\.com\/.+9800722-03/,
+test("her derste Kolay, Orta, Zor ve her üreteçte en az iki kurgu ailesi", () => {
+  for (const [m, l] of lessons) {
+    assert.deepEqual(
+      l.exercises.map((g) => g.make(0).level),
+      ["Kolay", "Orta", "Zor"],
+      m.id,
     );
+    for (const g of l.exercises)
+      assert.ok(g.families.length >= 2, `${m.id}/${g.id}`);
   }
+});
+
+test("üreteçler belirlenimci; tohum 0 sabit örnek; bütün aileler üretiliyor", () => {
+  for (const [m, l] of lessons)
+    for (const g of l.exercises) {
+      assert.deepEqual(
+        JSON.stringify(g.make(0)),
+        JSON.stringify(g.make(0)),
+        m.id,
+      );
+      const seen = new Set();
+      for (let s = 0; s < SEEDS; s++) seen.add(g.make(s).family);
+      assert.equal(seen.size, g.families.length, `${m.id}/${g.id}`);
+    }
+});
+
+test(`${SEEDS} tohumda doğru cevap kabul ediliyor, kod 8086 için geçerli`, () => {
+  for (const [m, l] of lessons)
+    for (const g of l.exercises)
+      for (let s = 0; s < SEEDS; s++) {
+        const e = g.make(s);
+        const where = `${m.id}/${g.id}/${s}`;
+        assert.ok(e.hints.length && e.solution.length, where);
+        if (!e.badCode && e.kind !== "write" && e.code.length)
+          assert.equal(
+            check(e.code),
+            null,
+            `${where}: ${JSON.stringify(e.code)}`,
+          );
+        if (e.kind === "choice") {
+          for (const q of e.questions) {
+            assert.ok(q.options.includes(q.answer), where);
+            assert.equal(
+              new Set(q.options).size,
+              q.options.length,
+              `${where}: yinelenen seçenek`,
+            );
+            assert.ok(
+              !(q.answer in (q.why ?? {})),
+              `${where}: doğru seçeneğe yanlış açıklaması`,
+            );
+          }
+          const right = Object.fromEntries(
+            e.questions.map((q) => [q.id, q.answer]),
+          );
+          assert.equal(checkChoice(e, right).status, "ok", where);
+        }
+        if (e.kind === "predict") {
+          const right = Object.fromEntries(
+            e.fields.map((f) => [f.key, String(f.answer)]),
+          );
+          assert.equal(checkPredict(e, right).status, "ok", where);
+          for (const t of e.traps ?? []) {
+            const same = e.fields.every(
+              (f) => !(f.key in t.values) || t.values[f.key] === f.answer,
+            );
+            assert.ok(!same, `${where}: tuzak doğru cevapla aynı`);
+          }
+        }
+        if (e.kind === "write") {
+          const v = checkWrite(e, e.answer);
+          assert.equal(v.status, "ok", `${where}: ${v.message}`);
+          assert.equal(e.answer.length, e.blanks.length, where);
+        }
+      }
+});
+
+test("boş ve okunamayan giriş yanlış sayılmaz", () => {
+  for (const [, l] of lessons)
+    for (const g of l.exercises) {
+      const e = g.make(0);
+      if (e.kind === "choice")
+        assert.equal(checkChoice(e, {}).status, "notice");
+      if (e.kind === "predict")
+        assert.equal(checkPredict(e, {}).status, "notice");
+      if (e.kind === "write") {
+        assert.equal(checkWrite(e, []).status, "notice");
+        assert.equal(checkWrite(e, ["%%%"]).status, "notice");
+      }
+    }
+});
+
+test("MOV: ters yazım, sabit sayı ve yanlış sıra kavramıyla açıklanır", () => {
+  const mov = lessons.find(([m]) => m.id === "asm8086.01-mov")[1];
+  const hard = mov.exercises[2].make(0);
+  assert.equal(hard.family, "sayaca kopyala");
+  assert.equal(checkWrite(hard, ["MOV CX, AX"]).status, "ok");
+  assert.equal(checkWrite(hard, ["  mov cx,ax ; kopya"]).status, "ok");
+  assert.match(checkWrite(hard, ["MOV AX, CX"]).message, /yer değiştirmiş/);
+  assert.match(
+    checkWrite(hard, ["MOV CX, 250"]).message,
+    /sayısal olarak aynı/,
+  );
+  const medium = mov.exercises[1].make(0);
+  assert.deepEqual(
+    medium.fields.map((f) => [f.key, f.answer]),
+    [
+      ["AX", 3],
+      ["BX", 7],
+      ["CX", 7],
+    ],
+  );
+  assert.match(
+    checkPredict(medium, { AX: "3", BX: "3", CX: "7" }).message,
+    /kopya değişmez/,
+  );
 });

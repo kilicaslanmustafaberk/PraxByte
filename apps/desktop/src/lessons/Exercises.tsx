@@ -1,16 +1,17 @@
 import { useState } from "react";
+import { bin, hex2, hex4 } from "./sim8086";
 import {
   type ChoiceExercise,
-  type CompleteExercise,
-  checkMov,
+  checkChoice,
+  checkPredict,
+  checkWrite,
   type Exercise,
   type ExerciseGenerator,
-  MOV_MESSAGES,
   nextSeed,
   type PredictExercise,
+  type Verdict,
+  type WriteExercise,
 } from "./types";
-
-type Result = { ok: boolean; message: string } | null;
 
 const drawSeed = () => {
   const a = new Uint32Array(1);
@@ -18,9 +19,33 @@ const drawSeed = () => {
   return (a[0] ?? 0) / 4294967296;
 };
 
+const BYTE_KEY = /^([A-D][HL]|B:.+)$/i;
+const FLAG_KEY = /^[CPAZSTIDO]F$/;
+
+/** Yazmaç, bayrak veya bellek değerini okunur metne çevirir. */
+export function formatValue(
+  key: string,
+  v: number | null,
+  format: "dec" | "hex" | "bin" = "dec",
+): string {
+  if (v === null) return "tanımsız";
+  if (FLAG_KEY.test(key.toUpperCase())) return String(v);
+  const byte = BYTE_KEY.test(key);
+  const h = byte ? hex2(v) : hex4(v);
+  if (format === "bin") return `${bin(v, byte ? 8 : 16)} (${h})`;
+  if (format === "hex") return `${h} (${v})`;
+  return `${v} (${h})`;
+}
+
+const label = (k: string) => {
+  const m = /^([bw]):(.+)$/i.exec(k);
+  if (!m) return k;
+  return `${m[1]?.toLowerCase() === "b" ? "bayt" : "sözcük"} [${m[2]}]`;
+};
+
 /**
- * Aynı soru aynı tohumla yeniden açılır; "Yeni örnek" aynı beceriyi farklı verilerle sorar.
- * Yanlış yanıtlanan örnek profilde saklanır (onReview), doğru çözülünce kaldırılır.
+ * Aynı soru aynı tohumla yeniden açılır; "Yeni örnek" aynı beceriyi başka bir kurguyla ya da
+ * farklı verilerle sorar. Yanlış yanıtlanan örnek profilde saklanır (onReview), doğru çözülünce kaldırılır.
  */
 export function ExerciseCard(props: {
   gen: ExerciseGenerator;
@@ -65,61 +90,30 @@ function ExerciseBody(props: {
   onCorrect: () => void;
 }) {
   const { ex } = props;
-  const [result, setResult] = useState<Result>(null);
+  const [result, setResult] = useState<Verdict | null>(null);
   const [wrong, setWrong] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
-  const [choice, setChoice] = useState<Record<string, string>>({});
-  const [line, setLine] = useState("");
+  const [given, setGiven] = useState<Record<string, string>>({});
+  const [lines, setLines] = useState<string[]>([]);
 
-  /** Boş veya geçersiz giriş yanlış sayılmaz; yalnız ne eksik olduğu söylenir. */
-  const notice = (message: string) => setResult({ ok: false, message });
-  const fail = (reason?: string) => {
-    const hint = ex.hints[Math.min(wrong, ex.hints.length - 1)];
-    setWrong((w) => w + 1);
-    props.onWrong();
-    setResult({
-      ok: false,
-      message: reason
-        ? `Henüz değil. ${reason}`
-        : `Henüz değil. İpucu: ${hint}`,
-    });
-  };
-  const pass = (message: string) => {
-    setResult({ ok: true, message });
-    props.onCorrect();
-  };
   const check = () => {
-    if (ex.kind === "choice") {
-      if (ex.questions.some((q) => !choice[q.id]))
-        return notice("Önce her soruda bir seçim yap.");
-      if (ex.questions.every((q) => choice[q.id] === q.answer))
-        pass("Doğru! Hedefi ve kaynağı doğru buldun.");
-      else fail();
-    } else if (ex.kind === "predict") {
-      if (ex.registers.some((r) => !choice[r]))
-        return notice("Her yazmaç için bir sayı yaz.");
-      if (ex.registers.some((r) => Number(choice[r]) > 65535))
-        return notice(
-          "16 bitlik bir yazmaç, işaretsiz yorumlandığında en çok 65.535 tutabilir.",
-        );
-      if (ex.registers.every((r) => Number(choice[r]) === ex.answer[r]))
-        pass("Doğru! Satırları doğru izledin.");
-      else fail();
+    const v =
+      ex.kind === "choice"
+        ? checkChoice(ex, given)
+        : ex.kind === "predict"
+          ? checkPredict(ex, given)
+          : checkWrite(ex, lines);
+    if (v.status === "wrong") {
+      const hint = ex.hints[Math.min(wrong, ex.hints.length - 1)];
+      setWrong((w) => w + 1);
+      props.onWrong();
+      setResult({
+        status: "wrong",
+        message: `Henüz değil. ${v.message}${hint ? ` İpucu: ${hint}` : ""}`,
+      });
     } else {
-      const c = checkMov(line, ex.expect);
-      if (c === "ok")
-        pass(
-          `Doğru! ${ex.expect.src} içindeki değer ${ex.expect.dest} yazmacına kopyalanır.`,
-        );
-      else if (
-        c === "empty" ||
-        c === "invalid" ||
-        c === "byte" ||
-        c === "not-mov"
-      )
-        notice(MOV_MESSAGES[c]);
-      else if (c === "wrong") fail();
-      else fail(MOV_MESSAGES[c]);
+      if (v.status === "ok") props.onCorrect();
+      setResult(v);
     }
   };
 
@@ -137,21 +131,23 @@ function ExerciseBody(props: {
         </p>
       )}
       <p>{ex.prompt}</p>
-      {ex.kind === "complete" ? (
-        <CompleteInput
-          ex={ex}
-          value={line}
-          onChange={setLine}
-          onEnter={check}
-        />
+      {ex.init && Object.keys(ex.init).length > 0 && (
+        <p className="pb-ex-init">
+          {`Başlangıç: ${Object.entries(ex.init)
+            .map(([k, v]) => `${label(k)} = ${formatValue(k, v ?? 0)}`)
+            .join(", ")}`}
+        </p>
+      )}
+      {ex.kind === "write" ? (
+        <WriteInput ex={ex} value={lines} onChange={setLines} onEnter={check} />
       ) : (
-        <Code lines={ex.code} />
+        ex.code.length > 0 && <Code lines={ex.code} />
       )}
       {ex.kind === "choice" && (
-        <ChoiceInputs ex={ex} value={choice} onChange={setChoice} />
+        <ChoiceInputs ex={ex} value={given} onChange={setGiven} />
       )}
       {ex.kind === "predict" && (
-        <PredictInputs ex={ex} value={choice} onChange={setChoice} />
+        <PredictInputs ex={ex} value={given} onChange={setGiven} />
       )}
       <div className="pb-ex-actions">
         <button
@@ -178,7 +174,9 @@ function ExerciseBody(props: {
       {result && (
         <p
           className={
-            result.ok ? "pb-ex-result pb-ex-ok" : "pb-ex-result pb-ex-wrong"
+            result.status === "ok"
+              ? "pb-ex-result pb-ex-ok"
+              : "pb-ex-result pb-ex-wrong"
           }
           role="status"
         >
@@ -254,19 +252,16 @@ function PredictInputs(props: {
 }) {
   return (
     <div className="pb-ex-fields">
-      {props.ex.registers.map((r) => (
-        <label key={r} className="pb-ex-reg">
-          {r} =
+      {props.ex.fields.map((f) => (
+        <label key={f.key} className="pb-ex-reg">
+          {`${f.label} =`}
           <input
-            inputMode="numeric"
-            aria-label={`${r} değeri`}
-            maxLength={5}
-            value={props.value[r] ?? ""}
+            aria-label={`${f.label} değeri`}
+            spellCheck={false}
+            maxLength={f.format === "flag" ? 1 : 20}
+            value={props.value[f.key] ?? ""}
             onChange={(e) =>
-              props.onChange({
-                ...props.value,
-                [r]: e.target.value.replace(/\D/g, ""),
-              })
+              props.onChange({ ...props.value, [f.key]: e.target.value })
             }
           />
         </label>
@@ -275,35 +270,46 @@ function PredictInputs(props: {
   );
 }
 
-function CompleteInput(props: {
-  ex: CompleteExercise;
-  value: string;
-  onChange: (v: string) => void;
+function WriteInput(props: {
+  ex: WriteExercise;
+  value: string[];
+  onChange: (v: string[]) => void;
   onEnter: () => void;
 }) {
   return (
     <ol className="pb-code" aria-label="Tamamlanacak kod">
-      {props.ex.code.map((l, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: satırlar sabit sırada
-        <li key={i}>
-          {i === props.ex.blank ? (
-            <input
-              className="pb-code-blank"
-              aria-label="Eksik satır"
-              placeholder="komutu yaz"
-              spellCheck={false}
-              maxLength={60}
-              value={props.value}
-              onChange={(e) => props.onChange(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") props.onEnter();
-              }}
-            />
-          ) : (
-            <code>{l || " "}</code>
-          )}
-        </li>
-      ))}
+      {props.ex.code.map((l, i) => {
+        const k = props.ex.blanks.indexOf(i);
+        return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: satırlar sabit sırada
+          <li key={i}>
+            {k >= 0 ? (
+              <input
+                className="pb-code-blank"
+                aria-label={
+                  props.ex.blanks.length > 1
+                    ? `Eksik satır ${k + 1}`
+                    : "Eksik satır"
+                }
+                placeholder="komutu yaz"
+                spellCheck={false}
+                maxLength={60}
+                value={props.value[k] ?? ""}
+                onChange={(e) => {
+                  const next = [...props.value];
+                  next[k] = e.target.value;
+                  props.onChange(next);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") props.onEnter();
+                }}
+              />
+            ) : (
+              <code>{l || " "}</code>
+            )}
+          </li>
+        );
+      })}
     </ol>
   );
 }

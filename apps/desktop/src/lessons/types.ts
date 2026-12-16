@@ -1,10 +1,15 @@
 /**
- * Ders yapısı (0.6C.5). Dile bağlı değildir; içerik uygulamayla gelir ve çevrimdışı çalışır.
- * Kimlik (`id`) değişmez: profildeki ilerleme işaretleri bu kimliğe bağlıdır.
+ * Ders yapısı (0.6C.5, 0.6C.8). Dile bağlı değildir; içerik uygulamayla gelir ve çevrimdışı çalışır.
+ * Kimlik (`id`) değişmez: profildeki ilerleme işaretleri ve yanlış örnekler bu kimliğe bağlıdır.
  */
+import { check, type Init, mnemonic, read, run } from "./sim8086.ts";
+
 export interface Section {
   heading: string;
   paragraphs: string[];
+  /** Gösterim amaçlı kod; çalıştırılmaz. */
+  code?: string[];
+  table?: { head: string[]; rows: string[][] };
 }
 
 export interface Source {
@@ -13,68 +18,120 @@ export interface Source {
   url: string;
 }
 
-/** Hazır örnek akışının bir adımı. Değerler ders için önceden hazırlanmıştır. */
-export interface DemoStep {
-  /** Vurgulanan satır (0 tabanlı); başlangıç durumu için null. */
-  line: number | null;
-  text: string;
-  values: Record<string, number>;
+export interface Term {
+  tr: string;
+  en: string;
+  meaning: string;
+}
+
+export interface Mistake {
+  mistake: string;
+  why: string;
+  fix: string;
+}
+
+/**
+ * Hazır adım gösterimi. Değerler ders için önceden belirlenmiş koddan cevap denetleyicisiyle
+ * hesaplanır; öğrencinin kodu çalıştırılmaz. `expect` yazarın elle izlediği son değerlerdir ve
+ * kalite aracı ikisini karşılaştırır.
+ */
+export interface Demo {
+  code: string[];
+  init: Init;
+  show: string[];
+  format?: "dec" | "hex" | "bin";
+  assumption: string;
+  /** Başlangıç dahil her adım için bir açıklama (döngüde tekrar eden satırlar ayrı adımdır). */
+  notes: string[];
+  expect: Record<string, number>;
 }
 
 interface ExerciseBase {
   id: string;
   /** Bu örneği üreten tohum (seed); aynı tohum aynı soruyu verir. */
   seed: number;
+  /** Kurgu ailesi: aynı beceriyi ölçen farklı problem yapısı. */
+  family: string;
   level: "Kolay" | "Orta" | "Zor";
   title: string;
   prompt: string;
   code: string[];
+  /** Başlangıç değerleri (gösterilir). */
+  init?: Init;
   /** Yanlış yanıtlarda sırayla gösterilir; cevabı açıklamaz. */
   hints: string[];
   solution: string[];
+  /** Gösterilen kod bilerek hatalı ya da NASM dışı (ör. "hatayı bul" soruları). */
+  badCode?: boolean;
+}
+
+export interface ChoiceQuestion {
+  id: string;
+  label: string;
+  options: string[];
+  answer: string;
+  /** Yanlış seçeneğin hangi kavram karışıklığına işaret ettiği. */
+  why?: Partial<Record<string, string>>;
 }
 
 export interface ChoiceExercise extends ExerciseBase {
   kind: "choice";
-  questions: { id: string; label: string; options: string[]; answer: string }[];
+  questions: ChoiceQuestion[];
+}
+
+export type FieldFormat = "dec" | "signed" | "flag";
+
+export interface PredictField {
+  key: string;
+  label: string;
+  answer: number;
+  format?: FieldFormat;
 }
 
 export interface PredictExercise extends ExerciseBase {
   kind: "predict";
-  registers: string[];
-  answer: Record<string, number>;
+  fields: PredictField[];
+  /** Sık yanlış düşünce: öğrencinin yanıtı bu değerlerle aynıysa ilgili açıklama gösterilir. */
+  traps?: { values: Record<string, number>; message: string }[];
 }
 
-export interface CompleteExercise extends ExerciseBase {
-  kind: "complete";
-  /** Kodda boş bırakılan satır. */
-  blank: number;
-  /** İstenen işlem: `src` yazmacındaki `value` değeri `dest` yazmacına kopyalanır. */
-  expect: { dest: string; src: string; value: number };
+export interface WriteExercise extends ExerciseBase {
+  kind: "write";
+  /** Öğrencinin dolduracağı satırlar (0 tabanlı). */
+  blanks: number[];
+  /** İlk sınama gösterilen örnektir; diğerleri farklı başlangıç değerleridir. */
+  tests: { init: Init; expect: Record<string, number>; code?: string[] }[];
+  /** Örnek doğru çözüm (boş satırlar için); testler bunun kabul edildiğini denetler. */
+  answer: string[];
+  /** Bu soruda kullanılabilecek komutlar (henüz öğretilmeyen komut gerekmez). */
+  allowed: string[];
+  /** Yanlış yanıtta karıştırılan kavramı söyler; cevabı göstermez. */
+  diagnose?: (lines: string[]) => string | null;
 }
 
-export type Exercise = ChoiceExercise | PredictExercise | CompleteExercise;
+export type Exercise = ChoiceExercise | PredictExercise | WriteExercise;
 
 /** Aynı beceriyi farklı verilerle soran üreteç. Sürüm değişirse eski tohumlar geçersiz sayılır. */
 export interface ExerciseGenerator {
   id: string;
   version: number;
+  families: string[];
   make: (seed: number) => Exercise;
 }
 
-export interface Lesson {
+/** Uygulamayla gelen ders içeriği. Başlık ve özet katalogdadır (catalog.ts). */
+export interface LessonContent {
   id: string;
-  course: { id: string; title: string };
-  title: string;
-  summary: string;
+  /** Müfredattaki konu kimliği (egitim/mufredat). */
+  topic: string;
+  why: string;
+  use: string;
   intro: Section[];
   details: Section[];
-  demo: {
-    code: string[];
-    registers: string[];
-    assumption: string;
-    steps: DemoStep[];
-  };
+  terms: Term[];
+  mistakes: Mistake[];
+  realWorld: string[];
+  demo?: Demo;
   exercises: ExerciseGenerator[];
   sources: Source[];
 }
@@ -94,6 +151,10 @@ export function random(seed: number): () => number {
 export const pick = <T>(r: () => number, list: readonly T[]): T =>
   list[Math.floor(r() * list.length)] as T;
 
+/** min ile max arasında (ikisi dahil) tam sayı. */
+export const int = (r: () => number, min: number, max: number) =>
+  min + Math.floor(r() * (max - min + 1));
+
 /** Listeden birbirinden farklı `n` öğe seçer. */
 export function pickDistinct<T>(
   r: () => number,
@@ -107,17 +168,58 @@ export function pickDistinct<T>(
   return out;
 }
 
-/** "Yeni örnek": öncekinden farklı kod veren bir tohum seçer (mümkünse). */
+export const shuffle = <T>(r: () => number, list: readonly T[]): T[] =>
+  pickDistinct(r, list, list.length);
+
+type Body =
+  | Omit<ChoiceExercise, "id" | "seed" | "level" | "family">
+  | Omit<PredictExercise, "id" | "seed" | "level" | "family">
+  | Omit<WriteExercise, "id" | "seed" | "level" | "family">;
+
+export interface Family {
+  name: string;
+  /** `first` yalnız tohum 0'da doğrudur: dersin sabit örneği. */
+  make: (r: () => number, first: boolean) => Body;
+}
+
+/** Kurgu ailelerinden üreteç kurar. Tohum 0 ilk ailenin sabit örneğidir; diğer tohumlar aileleri sırayla dolaşır. */
+export function generator(
+  id: string,
+  version: number,
+  level: Exercise["level"],
+  families: Family[],
+): ExerciseGenerator {
+  return {
+    id,
+    version,
+    families: families.map((f) => f.name),
+    make(seed) {
+      const fam = families[seed % families.length] as Family;
+      const body = fam.make(random(seed), seed === 0);
+      // Rastgele veride doğru cevapla çakışan "sık yanlış" kaydı atılır.
+      if (body.kind === "predict" && body.traps)
+        body.traps = body.traps.filter((t) =>
+          body.fields.some(
+            (f) => f.key in t.values && t.values[f.key] !== f.answer,
+          ),
+        );
+      return { ...body, id, seed, level, family: fam.name } as Exercise;
+    },
+  };
+}
+
+/** "Yeni örnek": öncekinden farklı kod veya kurgu veren bir tohum seçer (mümkünse). */
 export function nextSeed(
   gen: ExerciseGenerator,
   current: number,
   draw: () => number,
 ): number {
-  const before = gen.make(current).code.join("\n");
+  const key = (e: Exercise) => `${e.family}|${e.code.join("\n")}|${e.prompt}`;
+  const before = key(gen.make(current));
   let seed = current;
   for (let k = 0; k < 20; k++) {
     seed = Math.floor(draw() * 4294967295) + 1;
-    if (gen.make(seed).code.join("\n") !== before) return seed;
+    if (key(gen.make(seed)) !== before) return seed;
   }
   return seed;
 }
@@ -134,86 +236,152 @@ export function normalizeAsm(line: string): string {
     .replace(/\s+/g, " ");
 }
 
-export const REGISTERS = ["AX", "BX", "CX", "DX"] as const;
-
-type Operand =
-  | { kind: "reg"; name: string }
-  | { kind: "imm"; value: number }
-  | { kind: "byte"; name: string }
-  | { kind: "bad" };
-
-function operand(text: string): Operand {
-  if (/^[A-D]X$/.test(text)) return { kind: "reg", name: text };
-  if (/^[A-D][HL]$/.test(text)) return { kind: "byte", name: text };
-  if (/^\d{1,5}$/.test(text)) return { kind: "imm", value: Number(text) };
-  if (/^\d[0-9A-F]{0,4}H$/.test(text))
-    return { kind: "imm", value: Number.parseInt(text.slice(0, -1), 16) };
-  return { kind: "bad" };
+/** Yanıt alanını okur: onluk, işaretli onluk, NASM onaltılık (0x1F, 1Fh) ve ikilik (0b101, 101b). */
+export function parseAnswer(
+  text: string,
+  format: FieldFormat = "dec",
+): number | null {
+  const t = text.trim().replace(/\s+/g, "");
+  if (t === "") return null;
+  if (format === "flag") return t === "0" || t === "1" ? Number(t) : null;
+  const neg = t.startsWith("-");
+  const body = neg ? t.slice(1) : t;
+  let v: number | null = null;
+  if (/^0x[0-9a-f]+$/i.test(body)) v = Number.parseInt(body.slice(2), 16);
+  else if (/^[0-9][0-9a-f]*h$/i.test(body))
+    v = Number.parseInt(body.slice(0, -1), 16);
+  else if (/^0b[01]+$/i.test(body)) v = Number.parseInt(body.slice(2), 2);
+  else if (/^[01]+b$/i.test(body)) v = Number.parseInt(body.slice(0, -1), 2);
+  else if (/^\d+$/.test(body)) v = Number(body);
+  if (v === null) return null;
+  if (neg && format !== "signed") return null;
+  return neg ? -v : v;
 }
 
-/** Yalnız "MOV hedef, kaynak" satırlarını izler; derste ve testte kullanılır. Kod çalıştırmaz. */
-export function traceMov(lines: string[], start: Record<string, number>) {
-  const r = { ...start };
-  for (const raw of lines) {
-    const m = /^MOV ([A-Z0-9]+), ([A-Z0-9]+)$/.exec(normalizeAsm(raw));
-    if (!m) continue;
-    const d = operand(m[1] ?? "");
-    const s = operand(m[2] ?? "");
-    if (d.kind !== "reg") continue;
-    if (s.kind === "imm") r[d.name] = s.value;
-    if (s.kind === "reg") r[d.name] = r[s.name] ?? 0;
+export type Verdict = { status: "ok" | "notice" | "wrong"; message: string };
+
+/** Seçmeli soru denetimi. */
+export function checkChoice(
+  ex: ChoiceExercise,
+  picked: Record<string, string>,
+): Verdict {
+  if (ex.questions.some((q) => !picked[q.id]))
+    return { status: "notice", message: "Önce her soruda bir seçim yap." };
+  const wrong = ex.questions.filter((q) => picked[q.id] !== q.answer);
+  if (!wrong.length) return { status: "ok", message: "Doğru!" };
+  const why = wrong
+    .map((q) => q.why?.[picked[q.id] ?? ""])
+    .filter((x): x is string => !!x);
+  return {
+    status: "wrong",
+    message: why.length
+      ? why.join(" ")
+      : `${wrong.map((q) => q.label).join(", ")} yanıtını yeniden düşün.`,
+  };
+}
+
+/** Tahmin sorusu denetimi. Yanlışta yalnız hangi alanın yanlış olduğu ve olası kavram karışıklığı söylenir. */
+export function checkPredict(
+  ex: PredictExercise,
+  given: Record<string, string>,
+): Verdict {
+  const values: Record<string, number> = {};
+  for (const f of ex.fields) {
+    const v = parseAnswer(given[f.key] ?? "", f.format);
+    if (v === null)
+      return {
+        status: "notice",
+        message:
+          f.format === "flag"
+            ? `${f.label} için 0 ya da 1 yaz.`
+            : `${f.label} için bir sayı yaz (onluk; onaltılık için 1Fh ya da 0x1F, ikilik için 101b).`,
+      };
+    if (f.format !== "signed" && f.format !== "flag" && v > 65535)
+      return {
+        status: "notice",
+        message: `${f.label}: 16 bitlik bir değer en çok 65535 olabilir.`,
+      };
+    values[f.key] = v;
   }
-  return r;
+  const wrong = ex.fields.filter((f) => values[f.key] !== f.answer);
+  if (!wrong.length)
+    return { status: "ok", message: "Doğru! Değerleri doğru izledin." };
+  const trap = ex.traps?.find((t) =>
+    Object.entries(t.values).every(([k, v]) => values[k] === v),
+  );
+  return {
+    status: "wrong",
+    message: `${trap ? `${trap.message} ` : ""}Yeniden bakman gereken: ${wrong.map((f) => f.label).join(", ")}.`,
+  };
 }
 
-export type MovCheck =
-  | "ok"
-  | "empty"
-  | "invalid"
-  | "not-mov"
-  | "byte"
-  | "reversed"
-  | "constant"
-  | "wrong";
-
-/**
- * Kod tamamlama denetimi. Girdi yalnız metin olarak okunur; hiçbir zaman çalıştırılmaz.
- * Doğru sonuç veren sabit sayı, görev yazmaçtan kopyalama istediği için kabul edilmez.
- */
-export function checkMov(
-  input: string,
-  expect: CompleteExercise["expect"],
-): MovCheck {
-  const line = normalizeAsm(input);
-  if (line === "") return "empty";
-  const m = /^([A-Z]+) ([A-Z0-9]+), ([A-Z0-9]+)$/.exec(line);
-  if (!m)
-    return /^[A-Z]+\b/.test(line) && !line.startsWith("MOV")
-      ? "not-mov"
-      : "invalid";
-  if (m[1] !== "MOV") return "not-mov";
-  const d = operand(m[2] ?? "");
-  const s = operand(m[3] ?? "");
-  if (d.kind === "bad" || s.kind === "bad") return "invalid";
-  if (d.kind === "byte" || s.kind === "byte") return "byte";
-  if (d.kind !== "reg") return "invalid";
-  if (s.kind === "imm")
-    return d.name === expect.dest && s.value === expect.value
-      ? "constant"
-      : "wrong";
-  if (d.name === expect.dest && s.name === expect.src) return "ok";
-  if (d.name === expect.src && s.name === expect.dest) return "reversed";
-  return "wrong";
+/** Yazma sorusu denetimi: satırlar metin olarak okunur ve her sınama durumunda değerlendirilir. */
+export function checkWrite(ex: WriteExercise, inputs: string[]): Verdict {
+  if (inputs.every((l) => l.trim() === ""))
+    return { status: "notice", message: "Boş satıra bir komut yaz." };
+  const fill = (code: string[]) =>
+    code.map((l, i) => {
+      const k = ex.blanks.indexOf(i);
+      return k >= 0 ? (inputs[k] ?? "") : l;
+    });
+  const program = fill(ex.code);
+  const err = check(program);
+  if (err?.kind === "syntax")
+    return { status: "notice", message: `Komut okunamadı: ${err.message}` };
+  if (err) return { status: "wrong", message: err.message };
+  for (const l of inputs) {
+    const m = mnemonic(l);
+    if (m && !ex.allowed.includes(m))
+      return {
+        status: "notice",
+        message: `Bu soru ${m} gerektirmiyor. Kullanabileceğin komutlar: ${ex.allowed.join(", ")}.`,
+      };
+  }
+  const fails: string[] = [];
+  let firstOk = true;
+  for (const [n, t] of ex.tests.entries()) {
+    const r = run(t.code ? fill(t.code) : program, t.init);
+    if (r.error) return { status: "wrong", message: r.error.message };
+    const bad = Object.entries(t.expect)
+      .filter(([k, v]) => read(r.state, k) !== v)
+      .map(([k]) => k);
+    if (bad.length) {
+      if (n === 0) firstOk = false;
+      fails.push(...bad);
+    }
+  }
+  if (!fails.length)
+    return {
+      status: "ok",
+      message: "Doğru! Sonuç her başlangıç değerinde tutuyor.",
+    };
+  const hint = ex.diagnose?.(inputs);
+  if (hint) return { status: "wrong", message: hint };
+  if (firstOk)
+    return {
+      status: "wrong",
+      message:
+        "Gösterilen örnekte sonuç doğru, ama başka başlangıç değerlerinde tutmuyor. Değeri sabit sayı olarak mı yazdın, yoksa korunması gereken bir yazmacı mı değiştirdin?",
+    };
+  return {
+    status: "wrong",
+    message: `Sonuç beklenenden farklı. Yeniden bakman gereken: ${[...new Set(fails)].join(", ")}.`,
+  };
 }
 
-export const MOV_MESSAGES: Record<Exclude<MovCheck, "ok" | "wrong">, string> = {
-  empty: "Satır boş. Bir MOV komutu yaz.",
-  invalid:
-    "Komut okunamadı. Biçim: MOV hedef, kaynak. Yazmaç adlarını AX, BX, CX, DX gibi yaz.",
-  "not-mov": "Bu soruda MOV komutu isteniyor.",
-  byte: "Bu soruda 16 bitlik yazmaçlar (AX, BX, CX, DX) kullanılıyor; AL, AH gibi 8 bitlik yarılar değil.",
-  reversed:
-    "Hedef ve kaynak yer değiştirmiş. Değeri alan yazmaç virgülün solunda, değeri veren sağında olmalı.",
-  constant:
-    "Sonuç sayısal olarak aynı olur, ama görev değeri yazmaçtan kopyalamak. Sabit sayı yazarsan hedef değiştiğinde iki satırı da düzeltmen gerekir.",
-};
+/** Dersin hazır örneği için adım değerleri (başlangıç dahil). */
+export function demoSteps(d: Demo) {
+  const r = run(d.code, d.init);
+  const init = run([], d.init).state;
+  return {
+    error: r.error,
+    steps: [
+      { line: null as number | null, values: d.show.map((k) => read(init, k)) },
+      ...r.trace.map((t) => ({
+        line: t.line as number | null,
+        values: d.show.map((k) => read(t.state, k)),
+      })),
+    ],
+    final: r.state,
+  };
+}

@@ -1,6 +1,6 @@
 {
  "bicim": 1,
- "guncelleme": "2026-12-16",
+ "guncelleme": "2026-12-17",
  "aktifGorev": {
   "asama": "0.6C.8",
   "durum": "hazirlaniyor",
@@ -32,28 +32,36 @@
    "mufredat": "egitim/mufredat/asm8086.json",
    "konular": {
     "asm8086.A00.program-ve-islemci": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a00-program-ve-islemci",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A00.yurutme-sirasi": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a00-yurutme-sirasi",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A00.satir-yapisi": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a00-satir-yapisi",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A00.egitim-ortami": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a00-egitim-ortami",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A01.bit-bayt-sozcuk": {
      "asama": "planlandi",

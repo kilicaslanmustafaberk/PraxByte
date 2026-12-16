@@ -1,4 +1,4 @@
-// Eğitim içeriği otomatik kalite kontrolü (0.6C.7). Çalıştırma: node tools/egitim/kalite.mjs
+// Eğitim içeriği otomatik kalite kontrolü (0.6C.7, 0.6C.8). Çalıştırma: node tools/egitim/kalite.mjs
 // Yalnız yapısal ve tutarlılık denetimleri yapar. Teknik anlam doğruluğu, pedagojik uygunluk ve
 // anlamsal tekrar insan incelemesi gerektirir (KALITE_KONTROL.md); testlerin geçmesi içeriği doğru yapmaz.
 import { readFileSync } from "node:fs";
@@ -8,9 +8,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const readJson = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
 const ID = /^[a-z0-9]+(\.[A-Za-z0-9-]+)*$/;
-const NOT_8086 =
-  /\b(E[A-D]X|R[A-D]X|E[SD]I|E[SB]P|FS|GS|MOVZX|MOVSX|PUSHA|POPA|ENTER|LEAVE|BOUND|INSB|OUTSB|CWDE|CDQ)\b/;
-const SHIFT_IMM = /^(SHL|SAL|SHR|SAR|ROL|ROR|RCL|RCR) [A-Z]+, (\d+)/;
 
 /** Müfredat, üretim durumu ve kaynak kaydını denetler. Girdiler saf veridir; test bozuk kopya verebilir. */
 export function checkCurriculum(doc, status, sources) {
@@ -127,88 +124,125 @@ export function checkCurriculum(doc, status, sources) {
   return { errors, warnings, topics };
 }
 
-const traceKey = (code) =>
-  code
-    .map((l) =>
-      l
-        .replace(/;.*/, "")
-        .replace(/\b[A-D]X\b/g, "R")
-        .replace(/\b\d+\b/g, "#")
-        .trim(),
-    )
-    .join("|");
-
-/** Uygulamadaki ders verisini denetler: eşleme, alıştırmalar, örnek sonuçları, 8086 sınırı, tekrar. */
-export function checkLessons(lessons, topics, t) {
+/**
+ * Uygulamadaki ders içeriğini denetler: müfredat eşlemesi, anlatım parçaları, hazır örnek,
+ * alıştırma seviyeleri ve kurgu aileleri, örnek çözümlerin kabulü, 8086 uyumu, tekrar.
+ * `api`: { check, demoSteps, checkChoice, checkPredict, checkWrite } (src/lessons).
+ */
+export function checkLessons(catalog, contents, topics, api, seeds = 50) {
   const errors = [];
   const warnings = [];
   const err = (m) => errors.push(m);
-  const mapped = new Set(topics.map((x) => x.uygulamaDersi).filter(Boolean));
+  const byLesson = new Map(
+    topics.filter((t) => t.uygulamaDersi).map((t) => [t.uygulamaDersi, t]),
+  );
   const paragraphs = new Map();
-  for (const l of lessons) {
-    if (!mapped.has(l.id)) err(`Müfredatta karşılığı olmayan ders: ${l.id}`);
-    if (!l.intro?.length || !l.details?.length)
-      err(`Kısa veya ayrıntılı anlatım eksik: ${l.id}`);
-    if (!l.sources?.length) err(`Ders kaynağı yok: ${l.id}`);
+  for (const meta of catalog) {
+    const l = contents.get(meta.id);
+    if (!l) {
+      err(`Ders içeriği yüklenemedi: ${meta.id}`);
+      continue;
+    }
+    const topic = byLesson.get(meta.id);
+    if (!topic) err(`Müfredatta karşılığı olmayan ders: ${meta.id}`);
+    else if (l.topic !== topic.id)
+      err(`Ders başka konuya bağlı: ${meta.id} → ${l.topic}`);
+    if (!l.why || !l.use) err(`"Neden" veya "nerede" yok: ${meta.id}`);
+    if (!l.intro?.length) err(`Kısa anlatım yok: ${meta.id}`);
+    if (!l.terms?.length) err(`Terim açıklaması yok: ${meta.id}`);
+    if (!l.mistakes?.length) err(`Sık hata yok: ${meta.id}`);
+    if (!l.sources?.length) err(`Ders kaynağı yok: ${meta.id}`);
     for (const s of [...l.intro, ...l.details])
       for (const p of s.paragraphs) {
         if (paragraphs.has(p))
-          warnings.push(`Tekrarlanan paragraf: ${l.id} / ${s.heading}`);
-        paragraphs.set(p, l.id);
+          warnings.push(
+            `Tekrarlanan paragraf: ${meta.id} / ${s.heading} (ayrıca ${paragraphs.get(p)})`,
+          );
+        else paragraphs.set(p, meta.id);
       }
-    const codeLines = [...l.demo.code];
-    const d = l.demo;
-    for (const s of d.steps.slice(1)) {
-      const want = t.traceMov(d.code.slice(0, s.line + 1), d.steps[0].values);
-      for (const r of d.registers)
-        if (want[r] !== s.values[r])
-          err(`Geçersiz örnek sonucu ${l.id} adım ${s.line + 1} ${r}`);
+    if (l.demo) {
+      const d = api.demoSteps(l.demo);
+      if (d.error)
+        err(`Hazır örnek çalışmıyor: ${meta.id}: ${d.error.message}`);
+      if (l.demo.notes.length !== d.steps.length)
+        err(`Hazır örnekte adım açıklaması eksik/fazla: ${meta.id}`);
+      for (const [k, v] of Object.entries(l.demo.expect)) {
+        const i = l.demo.show.indexOf(k);
+        if (i < 0 || d.steps.at(-1)?.values[i] !== v)
+          err(`Geçersiz örnek sonucu ${meta.id}: ${k}`);
+      }
     }
     const levels = l.exercises.map((g) => g.make(0).level).join(",");
     if (levels !== "Kolay,Orta,Zor")
-      err(`Üç ana alıştırma (Kolay, Orta, Zor) yok: ${l.id}`);
+      err(`Üç ana alıştırma (Kolay, Orta, Zor) yok: ${meta.id}`);
     for (const g of l.exercises) {
-      if (!(g.version >= 1)) err(`Üreteç sürümü yok: ${g.id}`);
-      const shapes = new Set();
-      for (let seed = 0; seed < 50; seed++) {
+      const where = `${meta.id}/${g.id}`;
+      if (!(g.version >= 1)) err(`Üreteç sürümü yok: ${where}`);
+      if (g.families.length < 2) err(`Tek kurgu ailesi: ${where}`);
+      else if (g.families.length < 3)
+        warnings.push(`Üçten az kurgu ailesi (${g.families.length}): ${where}`);
+      for (let seed = 0; seed < seeds; seed++) {
         const e = g.make(seed);
-        codeLines.push(...e.code);
-        shapes.add(traceKey(e.code));
         if (e.id !== g.id || e.seed !== seed)
-          err(`Üreteç kimliği/tohumu tutarsız: ${g.id}`);
+          err(`Üreteç kimliği/tohumu tutarsız: ${where}`);
         if (!e.hints.length || !e.solution.length)
-          err(`İpucu veya çözüm yok: ${g.id}`);
-        if (e.kind === "choice")
+          err(`İpucu veya çözüm yok: ${where}`);
+        const code = e.kind === "write" ? [] : e.code;
+        const bad = code.length && !e.badCode ? api.check(code) : null;
+        if (bad)
+          err(
+            `${bad.kind === "not8086" ? "8086'da olmayan biçim" : "Geçersiz örnek kod"}: ${where} tohum ${seed}: ${bad.message}`,
+          );
+        if (e.kind === "choice") {
           for (const q of e.questions)
             if (!q.options.includes(q.answer))
-              err(`Cevap seçeneklerde yok: ${g.id} tohum ${seed}`);
-        if (e.kind === "predict") {
-          const end = t.traceMov(e.code, {});
-          for (const r of e.registers)
-            if (end[r] !== e.answer[r])
-              err(`Geçersiz cevap: ${g.id} tohum ${seed} ${r}`);
+              err(`Cevap seçeneklerde yok: ${where} tohum ${seed}`);
+          const right = Object.fromEntries(
+            e.questions.map((q) => [q.id, q.answer]),
+          );
+          if (api.checkChoice(e, right).status !== "ok")
+            err(`Doğru seçim kabul edilmiyor: ${where} tohum ${seed}`);
         }
-        if (
-          e.kind === "complete" &&
-          t.checkMov(e.solution[0], e.expect) !== "ok"
-        )
-          err(`Çözüm denetimden geçmiyor: ${g.id} tohum ${seed}`);
+        if (e.kind === "predict") {
+          const right = Object.fromEntries(
+            e.fields.map((f) => [f.key, String(f.answer)]),
+          );
+          if (api.checkPredict(e, right).status !== "ok")
+            err(`Geçersiz cevap: ${where} tohum ${seed}`);
+          // Kod yürütülebiliyorsa cevaplar denetleyicinin sonucuyla bağımsız karşılaştırılır.
+          if (e.code.length && !e.badCode) {
+            const res = api.run(e.code, e.init ?? {});
+            for (const f of e.fields) {
+              let v;
+              try {
+                v = api.read(res.state, f.key);
+              } catch {
+                continue;
+              }
+              const want =
+                f.format === "signed"
+                  ? api.toSigned(v, /^[A-D][HL]$/.test(f.key) ? 8 : 16)
+                  : v;
+              if (res.error || want !== f.answer)
+                err(`Geçersiz cevap: ${where} tohum ${seed} ${f.key}`);
+            }
+          }
+        }
+        if (e.kind === "write") {
+          const v = api.checkWrite(e, e.answer);
+          if (v.status !== "ok")
+            err(
+              `Örnek çözüm denetimden geçmiyor: ${where} tohum ${seed}: ${v.message}`,
+            );
+          const nb = api.check(e.answer);
+          if (nb?.kind === "not8086")
+            err(`8086'da olmayan biçim: ${where}: ${nb.message}`);
+        }
       }
-      if (shapes.size < 2)
-        warnings.push(
-          `Tek kurgu ailesi (yalnız yazmaç/sayı değişiyor): ${g.id}`,
-        );
     }
-    if (l.course?.id === "asm8086")
-      for (const raw of codeLines) {
-        const line = t.normalizeAsm(raw);
-        const sh = SHIFT_IMM.exec(line);
-        if (NOT_8086.test(line) || (sh && sh[2] !== "1"))
-          err(`8086'da olmayan biçim: ${l.id}: ${raw}`);
-      }
   }
-  for (const id of mapped)
-    if (!lessons.some((l) => l.id === id))
+  for (const id of byLesson.keys())
+    if (!catalog.some((m) => m.id === id))
       err(`Müfredatta olup uygulamada olmayan ders: ${id}`);
   return { errors, warnings };
 }
@@ -225,17 +259,24 @@ export async function checkAll() {
     warnings.push(...r.warnings.map((w) => `[${lang}] ${w}`));
     topics.push(...r.topics);
   }
-  const lessonsUrl = pathToFileURL(
-    join(ROOT, "apps/desktop/src/lessons/index.ts"),
-  ).href;
-  const typesUrl = pathToFileURL(
-    join(ROOT, "apps/desktop/src/lessons/types.ts"),
-  ).href;
-  const { LESSONS } = await import(lessonsUrl);
-  const types = await import(typesUrl);
-  const l = checkLessons(LESSONS, topics, types);
+  const url = (p) =>
+    pathToFileURL(join(ROOT, "apps/desktop/src/lessons", p)).href;
+  const { CATALOG } = await import(url("catalog.ts"));
+  const api = {
+    ...(await import(url("types.ts"))),
+    ...(await import(url("sim8086.ts"))),
+  };
+  const contents = new Map();
+  for (const m of CATALOG) contents.set(m.id, await m.load().catch(() => null));
+  const l = checkLessons(CATALOG, contents, topics, api);
   errors.push(...l.errors);
   warnings.push(...l.warnings);
+  for (const m of CATALOG) {
+    const t = topics.find((x) => x.uygulamaDersi === m.id);
+    const st = t && status.diller[t.id.split(".")[0]].konular[t.id];
+    if (st?.asama === "planlandi")
+      errors.push(`Ders var ama üretim durumu "planlandı": ${t.id}`);
+  }
   const pendingReview = topics.filter(
     (t) =>
       status.diller[t.id.split(".")[0]].konular[t.id]?.teknikDogrulama !==

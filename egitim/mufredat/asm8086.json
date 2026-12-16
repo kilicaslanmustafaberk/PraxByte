@@ -64,7 +64,8 @@
          "id": "asm8086.A00.program-ve-islemci.8086-ve-bugun",
          "baslik": "8086 ve bugünkü işlemciler"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a00-program-ve-islemci"
       },
       {
        "id": "asm8086.A00.yurutme-sirasi",
@@ -103,7 +104,8 @@
          "id": "asm8086.A00.yurutme-sirasi.biu-eu",
          "baslik": "Veri yolu birimi (BIU) ve yürütme birimi (EU)"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a00-yurutme-sirasi"
       },
       {
        "id": "asm8086.A00.satir-yapisi",
@@ -116,6 +118,18 @@
        ],
        "ilgiliOnceki": [],
        "kaynaklar": [
+        {
+         "kaynak": "nasm-doc",
+         "bolum": "3.1 Layout of a NASM Source Line"
+        },
+        {
+         "kaynak": "nasm-doc",
+         "bolum": "2.2 Quick Start for MASM Users"
+        },
+        {
+         "kaynak": "nasm-doc",
+         "bolum": "8.1 BITS; 8.11 CPU"
+        },
         {
          "kaynak": "intel-8086-fum",
          "bolum": "2.9 Programming Facilities",
@@ -149,7 +163,8 @@
          "baslik": "Diğer sözdizimleri: MASM/TASM ve AT&T (karşılaştırma)"
         }
        ],
-       "not": "Etiket ve yorum yazımı çeviriciye (assembler) bağlıdır; çevirici sözdizimi açık karardır."
+       "not": "Etiket ve yorum yazımı çeviriciye (assembler) bağlıdır; çevirici sözdizimi açık karardır.",
+       "uygulamaDersi": "asm8086.a00-satir-yapisi"
       },
       {
        "id": "asm8086.A00.egitim-ortami",
@@ -162,7 +177,16 @@
         "asm8086.A00.satir-yapisi"
        ],
        "ilgiliOnceki": [],
-       "kaynaklar": [],
+       "kaynaklar": [
+        {
+         "kaynak": "nasm-doc",
+         "bolum": "9.1 bin: Flat-Form Binary Output; 9.1.1 ORG"
+        },
+        {
+         "kaynak": "nasm-doc",
+         "bolum": "8.1 BITS; 8.11 CPU"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "asm8086.A00.egitim-ortami.ortam",
@@ -185,7 +209,8 @@
          "baslik": "Adım adım hata ayıklama mantığı"
         }
        ],
-       "not": "Uygulamada şimdilik emülatör yok (kullanıcı kararı, ayrı teknik değerlendirme). Hazır adım gösterimi gerçek yürütme gibi sunulmaz."
+       "uygulamaDersi": "asm8086.a00-egitim-ortami",
+       "not": "Uygulamada emülatör yok (kullanıcı kararı); hazır adım gösterimi gerçek yürütme gibi sunulmaz. Emülatör kaynağı karar sonrası eklenecek."
       }
      ]
     },
