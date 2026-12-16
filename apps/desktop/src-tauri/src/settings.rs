@@ -16,13 +16,14 @@ const CORRUPT_NAME: &str = "ayarlar.bozuk.json";
 /// Ayar belgesi için üst sınır; kod veya büyük veri yazılmasını da engeller.
 pub const MAX_BYTES: usize = 32 * 1024;
 /// Üst düzeyde izinli anahtarlar.
-pub const ALLOWED_KEYS: [&str; 6] = [
+pub const ALLOWED_KEYS: [&str; 7] = [
     "version",
     "window",
     "editor",
     "completion",
     "explanations",
     "layout",
+    "notebook",
 ];
 /// Ölçüm ve testlerin kullanıcının gerçek ayarlarına dokunmaması için klasör değiştirme.
 pub const DIR_OVERRIDE_ENV: &str = "PRAXBYTE_AYAR_KLASORU";

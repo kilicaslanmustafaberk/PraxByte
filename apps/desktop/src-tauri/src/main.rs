@@ -179,6 +179,82 @@ async fn draft_save(
 }
 
 #[tauri::command]
+async fn note_list(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    trash: bool,
+    query: Option<String>,
+) -> Result<storage::NoteList, String> {
+    profiles
+        .note_list(&session, trash, query.as_deref())
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn note_open(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    id: String,
+) -> Result<storage::Note, String> {
+    profiles.note_open(&session, &id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn note_create(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+) -> Result<storage::Note, String> {
+    profiles.note_create(&session).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn note_save(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    id: String,
+    revision: i64,
+    title: String,
+    body: String,
+) -> Result<storage::Saved, String> {
+    profiles
+        .note_save(&session, &id, revision, &title, &body)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn note_action(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    id: String,
+    action: String,
+) -> Result<(), String> {
+    profiles
+        .note_action(&session, &id, &action)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn note_empty_trash(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+) -> Result<usize, String> {
+    profiles
+        .note_empty_trash(&session)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn note_cleanup(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    days: u32,
+) -> Result<usize, String> {
+    profiles
+        .note_cleanup(&session, days)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn profile_close(profiles: State<Profiles>) -> Result<(), String> {
     profiles.close_active().map_err(|e| e.to_string())
 }
@@ -319,6 +395,13 @@ fn main() {
             profile_close,
             workspace_load,
             draft_save,
+            note_list,
+            note_open,
+            note_create,
+            note_save,
+            note_action,
+            note_empty_trash,
+            note_cleanup,
             recovery_copy,
             profile_settings_save,
             profile_auto_open_set

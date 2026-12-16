@@ -73,6 +73,22 @@ pub(super) const PROFILE_MIGRATIONS: &[Migration] = &[
               ) STRICT;
               INSERT INTO workspace(singleton) VALUES(1);",
     },
+    // 0.6C.4: kişisel notlar. Kimlik değişmez; içerik biçimi ileride 'text' dışına genişler.
+    Migration {
+        version: 4,
+        sql: "CREATE TABLE notes (
+                id TEXT PRIMARY KEY NOT NULL CHECK (length(id) = 32 AND id NOT GLOB '*[^0-9a-f]*'),
+                title TEXT NOT NULL CHECK (length(title) <= 200),
+                body TEXT NOT NULL CHECK (length(body) <= 500000),
+                format TEXT NOT NULL DEFAULT 'text' CHECK (format IN ('text')),
+                revision INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                deleted_at TEXT
+              ) STRICT;
+              CREATE INDEX notes_by_state ON notes(deleted_at, updated_at);
+              ALTER TABLE workspace ADD COLUMN last_note TEXT REFERENCES notes(id) ON DELETE SET NULL;",
+    },
 ];
 
 /// 32 küçük onaltılık karakter. Yol olarak güvenli olduğu biçimden doğrulanır.

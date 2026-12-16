@@ -438,13 +438,13 @@ fn version_one_files_are_upgraded_without_losing_profiles() {
         (1, "Eski Ayşe", 0)
     );
     let pdb = reg.open_profile(&id).unwrap();
-    assert_eq!(pdb.schema_version().unwrap(), 3);
+    assert_eq!(pdb.schema_version().unwrap(), 4);
     let copy: String = pdb
         .conn()
         .query_row("SELECT display_name FROM profile_meta", [], |r| r.get(0))
         .unwrap();
     assert_eq!(copy, "Eski Ayşe", "kurtarma için ad kopyası yazılır");
-    assert_eq!(reg.profile(&id).unwrap().schema_version, 3);
+    assert_eq!(reg.profile(&id).unwrap().schema_version, 4);
 }
 
 #[test]
@@ -620,8 +620,10 @@ fn version_two_settings_survive_upgrade_and_failed_save_rolls_back() {
     let a = reg.create("Deneme", 3).unwrap();
     let path = profile_path(&root, &a.id);
     let mut conn = db::connect(&path, false).unwrap();
-    conn.execute_batch("DROP TABLE workspace; DROP TABLE drafts; PRAGMA user_version=2;")
-        .unwrap();
+    conn.execute_batch(
+        "DROP TABLE workspace; DROP TABLE notes; DROP TABLE drafts; PRAGMA user_version=2;",
+    )
+    .unwrap();
     let doc = serde_json::json!({"version":1,"editor":{"fontSize":18}});
     conn.execute(
         "INSERT INTO profile_settings VALUES(1,?1,'a')",
@@ -642,4 +644,173 @@ fn version_two_settings_survive_upgrade_and_failed_save_rolls_back() {
     assert_eq!(state.drafts[0].code.as_deref(), Some("ilk"));
     profile.conn().execute_batch("DROP TRIGGER fail").unwrap();
     assert_eq!(profile.save_draft(1, &sample_draft(None)), Ok(2));
+}
+
+// --- 0.6C.4 notlar -----------------------------------------------------------
+
+#[test]
+fn version_three_profile_upgrades_to_four_keeping_drafts_and_settings() {
+    let t = TestDir::new("not-gocu");
+    let path = t.root().join("v3.sqlite");
+    fs::create_dir_all(t.root()).unwrap();
+    {
+        let mut c = db::connect(&path, true).unwrap();
+        db::migrate(&mut c, &PROFILE_MIGRATIONS[..3]).unwrap();
+        c.execute_batch(
+            "INSERT INTO profile_settings VALUES (1, '{\"version\":1}', 'x');
+             INSERT INTO drafts VALUES ('ornek-py', 'print(\"çığ\")', '{}');
+             UPDATE workspace SET revision=7, last_document='ornek-py';",
+        )
+        .unwrap();
+    }
+    let mut c = db::connect(&path, false).unwrap();
+    assert_eq!(db::migrate(&mut c, PROFILE_MIGRATIONS).unwrap(), 4);
+    let (code, rev, last): (String, i64, String) = c
+        .query_row(
+            "SELECT d.code, w.revision, w.last_document FROM drafts d, workspace w",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(
+        (code.as_str(), rev, last.as_str()),
+        ("print(\"çığ\")", 7, "ornek-py")
+    );
+    let doc: String = c
+        .query_row("SELECT document FROM profile_settings", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(doc, "{\"version\":1}");
+    let n: i64 = c
+        .query_row("SELECT count(*) FROM notes", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(n, 0, "örnek not eklenmez");
+}
+
+fn note_session(t: &TestDir) -> (Profiles, SessionKey, SessionKey) {
+    let s = Profiles::new(Some(t.root()));
+    let a = s.create("Ayşe", 0).unwrap();
+    let b = s.create("Burak", 1).unwrap();
+    let kb = s.open(b.id.as_str()).unwrap().session;
+    let ka = s.open(a.id.as_str()).unwrap().session;
+    (s, ka, kb)
+}
+
+#[test]
+fn notes_round_trip_turkish_search_and_stale_revision() {
+    let t = TestDir::new("not-temel");
+    let (s, k, _) = note_session(&t);
+    assert!(s.note_list(&k, false, None).unwrap().notes.is_empty());
+    let n = s.note_create(&k).unwrap();
+    assert_eq!(
+        (n.title.as_str(), n.revision, n.format.as_str()),
+        ("", 0, "text")
+    );
+    let body = "IĞDIR ılık ışık\nİstanbul".repeat(2000);
+    let saved = s.note_save(&k, &n.id, 0, "Çalışma notu", &body).unwrap();
+    assert_eq!(saved.revision, 1);
+    // Eski sürümle gelen yanıt yeni içeriği ezemez.
+    assert_eq!(
+        s.note_save(&k, &n.id, 0, "eski", "eski").err(),
+        Some(StorageError::StaleNote)
+    );
+    let got = s.note_open(&k, &n.id).unwrap();
+    assert_eq!(
+        (got.title.as_str(), got.body.as_str()),
+        ("Çalışma notu", body.as_str())
+    );
+    for q in ["ığdır", "ILIK", "istanbul", "İSTANBUL", "çalışma"] {
+        assert_eq!(
+            s.note_list(&k, false, Some(q)).unwrap().notes.len(),
+            1,
+            "{q}"
+        );
+    }
+    // Türkçe kural: büyük I küçük ı'dır; "idir" ile "IĞDIR" eşleşmez.
+    assert!(
+        s.note_list(&k, false, Some("iğdir"))
+            .unwrap()
+            .notes
+            .is_empty()
+    );
+    let list = s.note_list(&k, false, None).unwrap();
+    assert_eq!(list.last_note.as_deref(), Some(n.id.as_str()));
+    // Çok uzun başlık, denetim karakteri ve geçersiz kimlik reddedilir.
+    let long = "a".repeat(notes::MAX_TITLE_CHARS + 1);
+    for (id, title) in [
+        (n.id.as_str(), long.as_str()),
+        (n.id.as_str(), "a\tb"),
+        ("../x", "a"),
+    ] {
+        assert_eq!(
+            s.note_save(&k, id, 1, title, "").err(),
+            Some(StorageError::InvalidNote)
+        );
+    }
+}
+
+#[test]
+fn notes_are_profile_scoped_and_old_session_is_refused() {
+    let t = TestDir::new("not-profil");
+    let (s, ka, kb) = note_session(&t);
+    let n = s.note_create(&ka).unwrap();
+    s.note_save(&ka, &n.id, 0, "Ayşe'nin notu", "gizli değil")
+        .unwrap();
+    // B'nin eski oturum anahtarı geçersiz (A sonradan açıldı).
+    assert_eq!(
+        s.note_list(&kb, false, None).err(),
+        Some(StorageError::StaleDraft)
+    );
+    let kb2 = s.open(&kb.profile_id).unwrap().session;
+    assert!(s.note_list(&kb2, false, None).unwrap().notes.is_empty());
+    assert_eq!(
+        s.note_open(&kb2, &n.id).err(),
+        Some(StorageError::NoteNotFound)
+    );
+    // A'nın eski anahtarı artık hiçbir işlem yapamaz.
+    assert_eq!(
+        s.note_save(&ka, &n.id, 1, "x", "y").err(),
+        Some(StorageError::StaleDraft)
+    );
+    s.close_active().unwrap();
+    assert_eq!(
+        s.note_list(&kb2, false, None).err(),
+        Some(StorageError::NoActiveProfile)
+    );
+}
+
+#[test]
+fn trash_restore_purge_and_cleanup() {
+    let t = TestDir::new("not-cop");
+    let (s, k, _) = note_session(&t);
+    let a = s.note_create(&k).unwrap();
+    let b = s.note_create(&k).unwrap();
+    s.note_open(&k, &a.id).unwrap();
+    // Kalıcı silme yalnız çöpteki notta.
+    assert_eq!(
+        s.note_action(&k, &a.id, "purge").err(),
+        Some(StorageError::NoteNotFound)
+    );
+    s.note_action(&k, &a.id, "trash").unwrap();
+    let list = s.note_list(&k, false, None).unwrap();
+    assert_eq!(list.notes.len(), 1);
+    assert_eq!(list.last_note, None, "çöpe giden son not unutulur");
+    assert_eq!(
+        s.note_save(&k, &a.id, 0, "x", "").err(),
+        Some(StorageError::StaleNote)
+    );
+    assert_eq!(s.note_list(&k, true, None).unwrap().notes.len(), 1);
+    s.note_action(&k, &a.id, "restore").unwrap();
+    assert!(s.note_list(&k, true, None).unwrap().notes.is_empty());
+    s.note_action(&k, &a.id, "trash").unwrap();
+    s.note_action(&k, &b.id, "trash").unwrap();
+    // Yeni silinen not 30 günlük temizlikte kalır.
+    assert_eq!(s.note_cleanup(&k, 30).unwrap(), 0);
+    assert_eq!(s.note_cleanup(&k, 7).err(), Some(StorageError::InvalidNote));
+    s.note_action(&k, &a.id, "purge").unwrap();
+    assert_eq!(s.note_empty_trash(&k).unwrap(), 1);
+    assert!(s.note_list(&k, true, None).unwrap().notes.is_empty());
+    assert_eq!(
+        s.note_action(&k, &a.id, "sil").err(),
+        Some(StorageError::InvalidNote)
+    );
 }

@@ -1,7 +1,7 @@
 //! Aktif profil durumu (Aşama 0.6C.2). Tauri komutları yalnız bu tipli işlevleri çağırır;
 //! arayüze SQL, dosya yolu veya dosya sistemi erişimi verilmez.
 
-use super::{Draft, SessionKey, Workspace};
+use super::{Draft, Note, NoteAction, NoteList, Saved, SessionKey, Workspace};
 use super::{ProfileDb, ProfileId, ProfileInfo, Registry, Result, StorageError};
 use serde::Serialize;
 use serde_json::Value;
@@ -180,6 +180,47 @@ impl Profiles {
 
     pub fn save_draft(&self, key: &SessionKey, revision: i64, draft: &Draft) -> Result<i64> {
         self.with_active(key, |db| db.save_draft(revision, draft))
+    }
+
+    pub fn note_list(
+        &self,
+        key: &SessionKey,
+        trash: bool,
+        query: Option<&str>,
+    ) -> Result<NoteList> {
+        self.with_active(key, |db| db.note_list(trash, query))
+    }
+
+    pub fn note_open(&self, key: &SessionKey, id: &str) -> Result<Note> {
+        self.with_active(key, |db| db.note_open(id))
+    }
+
+    pub fn note_create(&self, key: &SessionKey) -> Result<Note> {
+        self.with_active(key, |db| db.note_create())
+    }
+
+    pub fn note_save(
+        &self,
+        key: &SessionKey,
+        id: &str,
+        revision: i64,
+        title: &str,
+        body: &str,
+    ) -> Result<Saved> {
+        self.with_active(key, |db| db.note_save(id, revision, title, body))
+    }
+
+    pub fn note_action(&self, key: &SessionKey, id: &str, action: &str) -> Result<()> {
+        let action = NoteAction::parse(action)?;
+        self.with_active(key, |db| db.note_action(id, action))
+    }
+
+    pub fn note_empty_trash(&self, key: &SessionKey) -> Result<usize> {
+        self.with_active(key, |db| db.note_empty_trash())
+    }
+
+    pub fn note_cleanup(&self, key: &SessionKey, days: u32) -> Result<usize> {
+        self.with_active(key, |db| db.note_cleanup(days))
     }
 
     pub fn close_active(&self) -> Result<()> {

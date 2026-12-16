@@ -14,7 +14,9 @@
 
 mod db;
 mod drafts;
+mod notes;
 pub use drafts::{Draft, SessionKey, Workspace};
+pub use notes::{Note, NoteAction, NoteList, Saved};
 mod registry;
 mod session;
 #[cfg(test)]
@@ -53,6 +55,9 @@ pub enum StorageError {
     InvalidId,
     InvalidAvatar,
     StaleDraft,
+    StaleNote,
+    InvalidNote,
+    NoteNotFound,
     InvalidDraft,
     AutoOpenNeedsSingleProfile,
     NoActiveProfile,
@@ -81,6 +86,9 @@ impl fmt::Display for StorageError {
             Self::StaleDraft => {
                 write!(f, "Oturum veya kayıt sürümü değişti. Yeni kayıt korunuyor.")
             }
+            Self::StaleNote => write!(f, "Not başka bir kayıtla değişti; bu kayıt yazılmadı."),
+            Self::InvalidNote => write!(f, "Not bilgisi geçersiz veya çok uzun."),
+            Self::NoteNotFound => write!(f, "Not bulunamadı."),
             Self::InvalidDraft => write!(f, "Belge veya görünüm bilgisi geçersiz."),
             Self::InvalidId => write!(f, "Profil kimliği geçersiz."),
             Self::InvalidAvatar => write!(f, "Avatar seçimi geçersiz."),

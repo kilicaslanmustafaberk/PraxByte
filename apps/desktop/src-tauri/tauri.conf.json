@@ -56,6 +56,13 @@
             "allow-profile-close",
             "allow-workspace-load",
             "allow-draft-save",
+            "allow-note-list",
+            "allow-note-open",
+            "allow-note-create",
+            "allow-note-save",
+            "allow-note-action",
+            "allow-note-empty-trash",
+            "allow-note-cleanup",
             "allow-recovery-copy",
             "allow-profile-settings-save",
             "allow-profile-auto-open-set"
