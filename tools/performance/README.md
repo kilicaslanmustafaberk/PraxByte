@@ -19,6 +19,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\performance\Measure-Pr
 | `-WarmupSec` | `60` | Açılıştan sonra ölçülmeyen ısınma süresi |
 | `-Rounds` | `10` | Açılış/kapanış turu |
 | `-Label` | `olcum` | Sonuç klasörü etiketi |
+| `-Editor` | `none` | `Editor` ve `EditorOpen` için: `none`, `monaco`, `codemirror` |
+| `-EditorIdleSec` | `600` | Editör açıkken boşta süresi |
+| `-StartScreenSec` / `-SettleSec` / `-MinimizedSec` | `180` / `120` / `60` | Editör oturumundaki başlangıç ekranı, sakinleşme ve küçültülmüş faz süreleri |
+| `-WindowWidth` / `-WindowHeight` | `1280` / `800` | Editör ölçümünde eşit pencere boyutu (ölçek uygulanmış) |
 
 `All` yaklaşık 47 dakika sürer. Sonuçlar `tools\performance\results\<zaman>-<etiket>\` altına yazılır ve Git tarafından izlenmez:
 
@@ -26,6 +30,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\performance\Measure-Pr
 - `ornekler.csv`: her örnekte PraxByte süreç ağacının toplamları ve sistem değerleri
 - `surecler.csv`: her örnekte süreç başına değerler (rol: uygulama, WebView2 tarayıcı, GPU, oluşturucu, yardımcılar)
 - `acilis_kapanis.csv`: tur başına açılış, kapanış ve artık süreç sonucu
+
+## Editör prototipi ölçümü (0.6B)
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\performance\Measure-PraxByte.ps1 -Scenario Editor -Editor monaco -Label monaco
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\performance\Measure-PraxByte.ps1 -Scenario EditorOpen -Editor codemirror -Rounds 5 -Label cm-acilis
+```
+
+- Her açılış `results` altında yeni, yalıtılmış bir WebView2 kullanıcı veri klasörü kullanır (`WEBVIEW2_USER_DATA_FOLDER` yalnız başlatılan sürece verilir) ve oturum sonunda silinir. Böylece bir editörün önbelleği diğerini etkilemez.
+- `Editor` sırası: başlangıç ekranı, editör boşta, küçültülmüş, geri getirildi, editör kapandıktan sonra, ikinci açılış, yazma (2.000 karakter, Türkçe karakterli), uygulama içi senaryo, sakinleşme. `-Editor none` yalnız başlangıç ekranını aynı koşulda ölçer.
+- Editör klavyeyle açılır (Tab, Enter) ve `Ctrl+Alt+H` ile kapanır. Tuşlar yalnız PraxByte penceresi ön plandayken gönderilir; pencere ön planda değilse ölçüm tuş göndermeden durur ve başlattığı uygulamayı kapatır. Ölçüm boyunca bilgisayar kullanılmamalıdır.
+- UI Automation yalnız yazma testinden itibaren ve turların sonunda kullanılır; boşta ve kapandıktan sonra fazları etkilemez.
+- Yazma gecikmesi uygulama içinde yaklaşık ölçülür: tuş olayı zamanından sonraki çizim karesinden sonra çalışan ilk göreve kadar. Ekrana gerçek yansıma süresi değildir.
 
 ## Ölçülenler ve sınırlar
 

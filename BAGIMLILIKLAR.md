@@ -67,6 +67,22 @@ Geliştiricinin derleme araçları ile öğrencinin çalıştırma bileşenlerin
 - Tauri ve tauri-build en az Rust 1.92 istiyor. Cargo.toml bu alt sınırı bildirir. Kurulu stable MSVC 1.100.1 ile sınandı. Aynı sürümü ikinci araç zinciri olarak indirmemek için rust-toolchain.toml ile tam sürüm sabitlenmedi. Başka makinede farklı stable çıkabileceğinden yeniden doğrula.
 - Kurulum betikleri kapalı. npm audit, npm audit signatures ve [OSV](https://osv.dev/) crates.io kayıtlarıyla 15 Aralık 2026 kontrolü 0004 raporunda. Güvenlik verisi değişebilir. Yayımdan önce kilitleri, geçişli lisansları ve güvenlik duyurularını tekrar incele.
 
+## Editör prototipi bağımlılıkları · 0006 · 16 Aralık 2026
+
+Aşama 0.6B karşılaştırma prototipi için `apps/desktop` içinde tam sürümle (`--save-exact`) ve kurulum betikleri kapalı (`--ignore-scripts`) kuruldu. Sürümler npm kayıt defterindeki `latest` etiketiyle doğrulandı. İki editör de yerel paketten yüklenir; CDN, ağdan kod veya ağdan yazı tipi yoktur. Hangi editörün kalacağı karar verilene kadar ikisi de geçicidir (KARARLAR K15).
+
+| Bileşen ve resmî kayıt | Tam sürüm | Lisans | Amaç ve sınama |
+|---|---|---|---|
+| [monaco-editor](https://registry.npmjs.org/monaco-editor/0.58.0) | 0.58.0 | MIT | Monaco uyarlaması; editor.worker ve yalnız JS seçilince TS işçisi yerel paketten yüklenir |
+| [@codemirror/state](https://registry.npmjs.org/@codemirror/state/6.7.6), [view](https://registry.npmjs.org/@codemirror/view/6.44.3), [language](https://registry.npmjs.org/@codemirror/language/6.13.1) | 6.7.6, 6.44.3, 6.13.1 | MIT | CodeMirror 6 çekirdeği |
+| [@codemirror/commands](https://registry.npmjs.org/@codemirror/commands/6.11.2), [search](https://registry.npmjs.org/@codemirror/search/6.7.3), [autocomplete](https://registry.npmjs.org/@codemirror/autocomplete/6.20.4), [lint](https://registry.npmjs.org/@codemirror/lint/6.9.8) | 6.11.2, 6.7.3, 6.20.4, 6.9.8 | MIT | Geri alma, bul/değiştir, sözcük önerisi, tanı işaretleri |
+| [@codemirror/lang-cpp](https://registry.npmjs.org/@codemirror/lang-cpp/6.0.3), [lang-javascript](https://registry.npmjs.org/@codemirror/lang-javascript/6.2.5), [lang-python](https://registry.npmjs.org/@codemirror/lang-python/6.2.1), [lang-sql](https://registry.npmjs.org/@codemirror/lang-sql/6.10.0) | 6.0.3, 6.2.5, 6.2.1, 6.10.0 | MIT | Dil sözdizimi; ayrı parçalar halinde dil seçilince yüklenir |
+| [@lezer/highlight](https://registry.npmjs.org/@lezer/highlight/1.2.5) | 1.2.5 | MIT | CodeMirror renk etiketleri, 8086 için özel etiketler |
+
+- Geçişli paketler: @lezer/common 1.5.7, @lezer/lr 1.4.14, @lezer/cpp 1.1.6, @lezer/javascript 1.5.8, @lezer/python 1.1.22, @codemirror/streamparser 6.0.0, crelt 1.0.7, style-mod 4.1.5, w3c-keyname 2.2.8 (MIT); Monaco için marked 14.0.0 (MIT), dompurify 3.4.17 (MPL-2.0 veya Apache-2.0), @vscode/diff 0.0.2-145 (MIT).
+- npm audit: dompurify ≤3.4.18 için SAFE_FOR_TEMPLATES atlatma uyarısı (1 yüksek, 1 orta) monaco-editor ≥0.54 üzerinden gelir. Monaco kendi gömülü DOMPurify kopyasını kullanır ve SAFE_FOR_TEMPLATES seçeneği kodda geçmez; bu kullanımda tetiklenmez. npm override gömülü kopyayı değiştirmez. Monaco seçilirse güncel sürüm izlenmeli. npm audit signatures: 19 paket doğrulanmış kanıtlı. Rust bağımlılıkları bu aşamada değişmedi.
+- Testler yeni paket gerektirmez: birim testleri Node'un yerleşik `node:test` aracıyla, tarayıcı testleri yerel Vite sunucusu ve sistemdeki Microsoft Edge (başsız, geçici profil) ile çalışır.
+
 ## Kurulum anında yeniden kontrol edilecek belgeler
 
 - [Tauri geliştirme ön koşulları](https://v2.tauri.app/start/prerequisites/)

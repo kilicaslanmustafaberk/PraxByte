@@ -16,6 +16,14 @@
     Interaction Düğme, yeniden boyutlandırma, küçült/geri getir ve ardından sakinleşme
     StartStop   Kontrollü açılış ve kapanış turları, artık süreç denetimi
     All         Reference, Idle, Interaction ve StartStop sırayla
+    Editor      Editör prototipi oturumu (-Editor none|monaco|codemirror): başlangıç ekranı,
+                editör boşta, küçültülmüş, editör kapandıktan sonra, yazma ve uygulama içi senaryo
+    EditorOpen  Temiz açılış turları: ilk ve ikinci editör açılışı, açık ve kapandıktan sonra bellek
+
+  Editor ve EditorOpen her açılışta yalıtılmış, yeni bir WebView2 kullanıcı veri klasörü kullanır
+  (WEBVIEW2_USER_DATA_FOLDER yalnız başlatılan süreç için verilir), böylece bir editörün önbelleği
+  diğerini etkilemez. Editör klavyeyle açılır; boşta fazlarında UI Automation kullanılmaz.
+  Tuşlar yalnız PraxByte penceresi ön plandayken gönderilir; değilse ölçüm durur.
 
   Not: Interaction ve StartStop, UI Automation kullanır. Bu, WebView2 içinde erişilebilirlik
   ağacını etkinleştirebilir; bu yüzden boşta ölçümleri UI Automation kullanılmadan yapılır.
@@ -27,8 +35,16 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('Reference', 'Idle', 'Interaction', 'StartStop', 'All')]
+    [ValidateSet('Reference', 'Idle', 'Interaction', 'StartStop', 'All', 'Editor', 'EditorOpen')]
     [string]$Scenario = 'All',
+    [ValidateSet('none', 'monaco', 'codemirror')]
+    [string]$Editor = 'none',
+    [int]$EditorIdleSec = 600,
+    [int]$StartScreenSec = 180,
+    [int]$SettleSec = 120,
+    [int]$MinimizedSec = 60,
+    [int]$WindowWidth = 1280,
+    [int]$WindowHeight = 800,
     [string]$ExePath,
     [int]$DurationSec = 600,
     [int]$IntervalSec = 2,
@@ -425,9 +441,12 @@ function Measure-Phase {
 }
 
 # --- Uygulama yaşam döngüsü ----------------------------------------------
-function Start-App {
+function Start-App([string]$UserDataDir) {
     $sw = [Diagnostics.Stopwatch]::StartNew()
-    $p = Start-Process -FilePath $ExePath -PassThru
+    # Yalıtılmış profil: ortam değişkeni yalnız başlatılan süreç için verilir ve hemen kaldırılır.
+    if ($UserDataDir) { $env:WEBVIEW2_USER_DATA_FOLDER = $UserDataDir }
+    try { $p = Start-Process -FilePath $ExePath -PassThru }
+    finally { if ($UserDataDir) { Remove-Item Env:\WEBVIEW2_USER_DATA_FOLDER -ErrorAction SilentlyContinue } }
     $null = $p.Handle
     $h = [IntPtr]::Zero
     while ($h -eq [IntPtr]::Zero -and $sw.ElapsedMilliseconds -lt 20000) { Start-Sleep -Milliseconds 10; $h = [PraxPerf.Native]::MainWindow($p.Id) }
@@ -465,11 +484,120 @@ function Stop-App($app, $known) {
 
 function Set-Foreground([IntPtr]$h) {
     [void][PraxPerf.Native]::ShowWindow($h, 9)
-    return [PraxPerf.Native]::SetForegroundWindow($h)
+    if ([PraxPerf.Native]::SetForegroundWindow($h) -and [PraxPerf.Native]::GetForegroundWindow() -eq $h) { return $true }
+    return [PraxPerf.Native]::ForceForeground($h)
 }
 
 function Assert-NoRunningApp {
     if (@(Get-Process -Name praxbyte -ErrorAction SilentlyContinue).Count -gt 0) { throw 'Çalışan bir PraxByte süreci var. Ölçüm başlamadı; açık uygulamayı kendiniz kapatıp tekrar deneyin.' }
+}
+
+# --- Editör prototipi ölçümü ------------------------------------------------
+$VK = @{ Tab = 0x09; Enter = 0x0D; Escape = 0x1B; Ctrl = 0x11; Alt = 0x12; H = 0x48 }
+$script:profileNo = 0
+$script:activeApp = $null
+
+function New-ProfileDir {
+    $script:profileNo++
+    $d = Join-Path $runDir ('webview2-profil-' + $script:profileNo)
+    New-Item -ItemType Directory -Force -Path $d | Out-Null
+    return $d
+}
+
+function Remove-ProfileDir([string]$dir) {
+    for ($k = 0; $k -lt 10; $k++) {
+        Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
+        if (-not (Test-Path $dir)) { return }
+        Start-Sleep -Milliseconds 500
+    }
+}
+
+function Set-AppSize($app) {
+    [void][PraxPerf.Native]::SetWindowPos($app.Hwnd, [IntPtr]::Zero, 0, 0, $WindowWidth, $WindowHeight, 0x0016)
+    Start-Sleep -Milliseconds 500
+    $r = New-Object PraxPerf.Native+RECT
+    [void][PraxPerf.Native]::GetWindowRect($app.Hwnd, [ref]$r)
+    return "$($r.Right - $r.Left)x$($r.Bottom - $r.Top)"
+}
+
+function Assert-Foreground($app) {
+    for ($k = 0; $k -lt 5; $k++) {
+        [void](Set-Foreground $app.Hwnd)
+        Start-Sleep -Milliseconds 400
+        if ([PraxPerf.Native]::GetForegroundWindow() -eq $app.Hwnd) { return }
+    }
+    throw 'PraxByte penceresi ön plana getirilemedi; klavye girişi gönderilmedi.'
+}
+
+function Send-AppKey($app, [int]$vk, [int[]]$mods = @()) {
+    if (-not [PraxPerf.Native]::SendKey($app.Hwnd, [uint16[]]$mods, [uint16]$vk)) {
+        throw 'PraxByte penceresi ön planda değil; tuş gönderilmedi ve ölçüm durduruldu.'
+    }
+}
+
+# Başlangıç ekranında sekme sırası: Sistemi kontrol et, Monaco ile aç, CodeMirror ile aç.
+function Open-EditorByKeyboard($app, [string]$kind) {
+    Assert-Foreground $app
+    $tabs = 3; if ($kind -eq 'monaco') { $tabs = 2 }
+    for ($k = 0; $k -lt $tabs; $k++) { Send-AppKey $app $VK.Tab; Start-Sleep -Milliseconds 250 }
+    Send-AppKey $app $VK.Enter
+}
+
+# Ctrl+Alt+H: ana ekrana dön (sayfa yeniden yüklenir, editör kodu bellekten bırakılır).
+function Close-EditorByKeyboard($app) {
+    Assert-Foreground $app
+    Send-AppKey $app $VK.H @($VK.Ctrl, $VK.Alt)
+}
+
+function Get-TreeSnapshot([int]$rootPid) {
+    $tree = @([PraxPerf.Native]::Tree($rootPid) | Where-Object { $_.Ok })
+    $pt = 0.0; $failed = 0
+    foreach ($p in $tree) { $v = [PraxPerf.Native]::Proportional($p.Pid); if ($null -eq $v) { $failed++ } else { $pt += $v[2] } }
+    [ordered]@{
+        surec_sayisi = $tree.Count
+        orantili_mib = Rnd ($pt / $MiB)
+        ozel_calisma_kumesi_mib = Rnd ((($tree | Measure-Object PrivateWorkingSet -Sum).Sum) / $MiB)
+        calisma_kumesi_mib = Rnd ((($tree | Measure-Object WorkingSet -Sum).Sum) / $MiB)
+        private_bytes_mib = Rnd ((($tree | Measure-Object PrivateBytes -Sum).Sum) / $MiB)
+        is_parcacigi = ($tree | Measure-Object Threads -Sum).Sum
+        orantili_okunamayan = $failed
+    }
+}
+
+function Find-UiaElement($app, [string]$name, [bool]$editOnly = $false, [int]$timeoutMs = 15000) {
+    $root = [Windows.Automation.AutomationElement]::FromHandle($app.Hwnd)
+    $cond = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, $name)
+    if ($editOnly) {
+        $edit = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Edit)
+        $cond = New-Object Windows.Automation.AndCondition($cond, $edit)
+    }
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.ElapsedMilliseconds -lt $timeoutMs) {
+        $e = $root.FindFirst([Windows.Automation.TreeScope]::Descendants, $cond)
+        if ($e) { return $e }
+        Start-Sleep -Milliseconds 200
+    }
+    throw "Arayüz öğesi bulunamadı: $name"
+}
+
+function Invoke-UiaElement($app, [string]$name) {
+    $e = Find-UiaElement $app $name
+    $pat = $null
+    if ($e.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$pat)) { $pat.Invoke(); return }
+    if ($e.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern, [ref]$pat)) { $pat.Select(); return }
+    throw "Arayüz öğesi çağrılamadı: $name"
+}
+
+function Read-UiaValue($app, [string]$name) {
+    $e = Find-UiaElement $app $name $true
+    return $e.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
+}
+
+# Uygulama içi ölçüm sonucunu (Tanılama sekmesi) okur. UI Automation erişilebilirlik ağacını açar.
+function Read-AppMeasurement($app) {
+    Invoke-UiaElement $app 'Tanılama'
+    Start-Sleep -Milliseconds 1500
+    return (Read-UiaValue $app 'Ölçüm sonucu' | ConvertFrom-Json)
 }
 
 $conditions = Get-Conditions
@@ -598,8 +726,158 @@ try {
         $a = $summary['acilis_kapanis']
         Write-Step ("Açılış/kapanış: {0} tur, kullanılabilir ekran ortanca~ort {1} ms (en çok {2}), kapanış ort {3} ms, artık süreç {4}" -f $a.tur, $a.kullanilabilir_ms.ort, $a.kullanilabilir_ms.en_cok, $a.kapanis_tum_surecler_ms.ort, $a.artik_surec_toplam)
     }
+
+    if ($Scenario -eq 'Editor') {
+        Assert-NoRunningApp
+        $udfDir = New-ProfileDir
+        $app = Start-App $udfDir
+        $script:activeApp = @{ App = $app; Dir = $udfDir }
+        $summary['editor'] = $Editor
+        $summary['oturum_acilis_pencere_ms'] = $app.WindowMs
+        $summary['pencere_boyutu_fiziksel'] = Set-AppSize $app
+        Start-Sleep -Seconds $WarmupSec
+        Assert-Foreground $app
+        $startSec = $StartScreenSec; if ($Editor -eq 'none') { $startSec = $EditorIdleSec }
+        Measure-Phase -Phase 'baslangic_ekrani' -RootPid $app.Process.Id -Seconds $startSec -Hwnd $app.Hwnd
+
+        if ($Editor -ne 'none') {
+            Open-EditorByKeyboard $app $Editor
+            Start-Sleep -Seconds 10
+            Assert-Foreground $app
+            Measure-Phase -Phase 'editor_bosta' -RootPid $app.Process.Id -Seconds $EditorIdleSec -Hwnd $app.Hwnd
+        }
+
+        $summary['kucultme_basarili'] = Set-Minimized $app.Hwnd
+        Start-Sleep -Seconds 3
+        Measure-Phase -Phase 'kucultulmus' -RootPid $app.Process.Id -Seconds $MinimizedSec -Hwnd $app.Hwnd
+        Assert-Foreground $app
+        Measure-Phase -Phase 'geri_getirildi' -RootPid $app.Process.Id -Seconds 30 -Hwnd $app.Hwnd
+
+        if ($Editor -ne 'none') {
+            Close-EditorByKeyboard $app
+            Start-Sleep -Seconds 5
+            Measure-Phase -Phase 'editor_kapandiktan_sonra' -RootPid $app.Process.Id -Seconds $SettleSec -Hwnd $app.Hwnd
+            Open-EditorByKeyboard $app $Editor
+            Start-Sleep -Seconds 5
+            Measure-Phase -Phase 'ikinci_acilis' -RootPid $app.Process.Id -Seconds 30 -Hwnd $app.Hwnd
+
+            # Buradan sonra UI Automation kullanılır; erişilebilirlik ağacı belleği artırabilir.
+            Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+            Invoke-UiaElement $app 'Tanılama'
+            Start-Sleep -Seconds 1
+            $typeText = (Read-UiaValue $app 'Yazma metni') -replace "`r`n", "`n"
+            Invoke-UiaElement $app 'Yazma testini başlat'
+            Start-Sleep -Seconds 2
+            Assert-Foreground $app
+            $script:typePos = 0; $script:typeAbort = $null
+            $typeHook = {
+                param($n)
+                $end = [math]::Min($typeText.Length, $script:typePos + 50)
+                while ($script:typePos -lt $end) {
+                    $c = $typeText[$script:typePos]
+                    $ok = $true
+                    if ($c -eq "`n") {
+                        # Açık bir öneri listesi Enter'ı yutmasın diye önce Esc.
+                        $ok = [PraxPerf.Native]::SendKey($app.Hwnd, [uint16[]]@(), [uint16]$VK.Escape)
+                        Start-Sleep -Milliseconds 30
+                        if ($ok) { $ok = [PraxPerf.Native]::SendKey($app.Hwnd, [uint16[]]@(), [uint16]$VK.Enter) }
+                    }
+                    else { $ok = [PraxPerf.Native]::SendUnicodeChar($app.Hwnd, $c) }
+                    if (-not $ok) { $script:typeAbort = 'PraxByte ön planda değil; yazma durduruldu.'; $script:typePos = $typeText.Length; break }
+                    $script:typePos++
+                    Start-Sleep -Milliseconds 30
+                }
+            }
+            $typeSec = [int][math]::Ceiling($typeText.Length / 50.0) * $IntervalSec + 10
+            Measure-Phase -Phase 'yazma' -RootPid $app.Process.Id -Seconds $typeSec -Hwnd $app.Hwnd -OnSample $typeHook
+            $summary['yazma_gonderilen_karakter'] = $script:typePos
+            $summary['yazma_durdu'] = $script:typeAbort
+            Start-Sleep -Seconds 2
+            Invoke-UiaElement $app 'Yazma testini bitir'
+            Start-Sleep -Seconds 2
+            Assert-Foreground $app
+            Invoke-UiaElement $app 'Ölçüm senaryosunu çalıştır'
+            Measure-Phase -Phase 'uygulama_ici_senaryo' -RootPid $app.Process.Id -Seconds 60 -Hwnd $app.Hwnd
+            $wait = [Diagnostics.Stopwatch]::StartNew(); $done = $false
+            while (-not $done -and $wait.Elapsed.TotalSeconds -lt 300) {
+                $done = (Read-UiaValue $app 'Ölçüm sonucu') -match '"senaryo_bitti":true'
+                if (-not $done) { Start-Sleep -Seconds 2 }
+            }
+            $summary['uygulama_ici_senaryo_tamamlandi'] = $done
+            Measure-Phase -Phase 'senaryo_sonrasi' -RootPid $app.Process.Id -Seconds $SettleSec -Hwnd $app.Hwnd
+            $summary['uygulama_ici'] = Read-AppMeasurement $app
+        }
+
+        $known = @{}
+        $stop = Stop-App $app $known
+        $summary['oturum_kapanis'] = $stop
+        $script:activeApp = $null
+        Remove-ProfileDir $udfDir
+        Write-Step ("Editör oturumu ({0}) kapandı, artık süreç {1}" -f $Editor, $stop.Residual)
+    }
+
+    if ($Scenario -eq 'EditorOpen') {
+        if ($Editor -eq 'none') { throw 'EditorOpen için -Editor monaco veya codemirror verin.' }
+        Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+        $openRows = New-Object System.Collections.Generic.List[object]
+        for ($r = 1; $r -le $Rounds; $r++) {
+            Assert-NoRunningApp
+            $udfDir = New-ProfileDir
+            $app = Start-App $udfDir
+            $script:activeApp = @{ App = $app; Dir = $udfDir }
+            [void](Set-AppSize $app)
+            Start-Sleep -Seconds 8
+            $s0 = Get-TreeSnapshot $app.Process.Id
+            Open-EditorByKeyboard $app $Editor
+            Start-Sleep -Seconds 10
+            $s1 = Get-TreeSnapshot $app.Process.Id
+            Close-EditorByKeyboard $app
+            Start-Sleep -Seconds 10
+            $s2 = Get-TreeSnapshot $app.Process.Id
+            Open-EditorByKeyboard $app $Editor
+            Start-Sleep -Seconds 10
+            $s3 = Get-TreeSnapshot $app.Process.Id
+            # UI Automation yalnız tur sonunda, açılış sürelerini okumak için kullanılır.
+            $m = Read-AppMeasurement $app
+            $opens = @($m.acilislar)
+            $known = @{}
+            $stop = Stop-App $app $known
+            $script:activeApp = $null
+            Remove-ProfileDir $udfDir
+            $openRows.Add([pscustomobject][ordered]@{
+                    tur = $r; editor = $m.editor
+                    ilk_acilis_ms = $(if ($opens.Count -ge 1) { $opens[0].ms } else { $null })
+                    ikinci_acilis_ms = $(if ($opens.Count -ge 2) { $opens[1].ms } else { $null })
+                    baslangic_orantili_mib = $s0.orantili_mib; baslangic_ozel_ck_mib = $s0.ozel_calisma_kumesi_mib; baslangic_ck_mib = $s0.calisma_kumesi_mib; baslangic_private_mib = $s0.private_bytes_mib
+                    acik_orantili_mib = $s1.orantili_mib; acik_ozel_ck_mib = $s1.ozel_calisma_kumesi_mib; acik_ck_mib = $s1.calisma_kumesi_mib; acik_private_mib = $s1.private_bytes_mib
+                    kapali_orantili_mib = $s2.orantili_mib; kapali_ozel_ck_mib = $s2.ozel_calisma_kumesi_mib; kapali_ck_mib = $s2.calisma_kumesi_mib; kapali_private_mib = $s2.private_bytes_mib
+                    ikinci_orantili_mib = $s3.orantili_mib; ikinci_ozel_ck_mib = $s3.ozel_calisma_kumesi_mib
+                    isci_acik = $m.isci.active; isci_baslatilan = $m.isci.created; surec_acik = $s1.surec_sayisi; is_parcacigi_acik = $s1.is_parcacigi
+                    artik_surec = $stop.Residual; normal_cikis = $stop.Normal
+                })
+            Write-Step ("Tur {0}: ilk {1} ms, ikinci {2} ms, açıkken orantılı {3} MiB, kapandıktan sonra {4} MiB" -f $r, $openRows[-1].ilk_acilis_ms, $openRows[-1].ikinci_acilis_ms, $s1.orantili_mib, $s2.orantili_mib)
+            Start-Sleep -Seconds 3
+        }
+        $openRows | Export-Csv -NoTypeInformation -Encoding UTF8 (Join-Path $runDir 'editor_acilis.csv')
+        $summary['editor_acilis'] = [ordered]@{
+            editor = $Editor; tur = $openRows.Count
+            ilk_acilis_ms = Get-Stats ($openRows | ForEach-Object { $_.ilk_acilis_ms }) 0
+            ikinci_acilis_ms = Get-Stats ($openRows | ForEach-Object { $_.ikinci_acilis_ms }) 0
+            acik_orantili_mib = Get-Stats ($openRows | ForEach-Object { $_.acik_orantili_mib })
+            ek_orantili_mib = Get-Stats ($openRows | ForEach-Object { $_.acik_orantili_mib - $_.baslangic_orantili_mib })
+            ek_ozel_ck_mib = Get-Stats ($openRows | ForEach-Object { $_.acik_ozel_ck_mib - $_.baslangic_ozel_ck_mib })
+            ek_private_mib = Get-Stats ($openRows | ForEach-Object { $_.acik_private_mib - $_.baslangic_private_mib })
+            kapandiktan_sonra_kalan_orantili_mib = Get-Stats ($openRows | ForEach-Object { $_.kapali_orantili_mib - $_.baslangic_orantili_mib })
+            artik_surec_toplam = ($openRows | Measure-Object artik_surec -Sum).Sum
+        }
+    }
 }
 finally {
+    # Hata olursa bu betiğin başlattığı editör oturumu kapatılır ve yalıtılmış profil silinir.
+    if ($script:activeApp -and -not $script:activeApp.App.Process.HasExited) {
+        $summary['hata_sonrasi_kapanis'] = Stop-App $script:activeApp.App @{}
+        Remove-ProfileDir $script:activeApp.Dir
+    }
     $conditions['bitis_kosullari'] = [ordered]@{ zaman = (Get-Date).ToString('s'); dgpu_guc_durumu = Get-DgpuState; ekranlar = @(foreach ($m in [PraxPerf.Native]::Monitors()) { "$($m.Width)x$($m.Height)@$([int][math]::Round($m.Dpi / 96.0 * 100))%" }) }
     $sampleRows | Export-Csv -NoTypeInformation -Encoding UTF8 (Join-Path $runDir 'ornekler.csv')
     $procRows | Export-Csv -NoTypeInformation -Encoding UTF8 (Join-Path $runDir 'surecler.csv')

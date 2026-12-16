@@ -313,8 +313,9 @@ export default function EditorPrototype({
         goHome();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // Yakalama aşaması: editör tuşu işleyip yaysa bile kısayol çalışır.
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [goHome]);
 
   // 8086 adım gösterimi: satır vurgusu ve satır sonu açıklaması.
@@ -436,6 +437,12 @@ export default function EditorPrototype({
       acilislar: opens.filter((o) => o.editor === kind),
       isci: readWorkers(),
       js_heap_mib: jsHeapMiB(),
+      gorunum: {
+        genislik: window.innerWidth,
+        yukseklik: window.innerHeight,
+        olcek: window.devicePixelRatio,
+        yazi_px: fontSize,
+      },
       ...measurement.data,
     });
 

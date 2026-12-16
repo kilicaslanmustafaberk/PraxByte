@@ -1,4 +1,4 @@
-// PraxByte ölçüm yardımcısı. Yalnız okuma yapan Windows API çağrıları ve
+﻿// PraxByte ölçüm yardımcısı. Yalnız okuma yapan Windows API çağrıları ve
 // ölçülen PraxByte penceresine yönelik pencere işlemleri içerir.
 // Windows PowerShell 5.1 Add-Type ile derlendiği için C# 5 sözdizimi kullanılır.
 using System;
@@ -385,6 +385,66 @@ namespace PraxPerf
             }
             finally { if (old != IntPtr.Zero) SetThreadDpiAwarenessContext(old); }
             return list;
+        }
+
+        // --- Klavye girişi (yalnız editör ölçümünde) ---------------------------
+        // Her tuştan önce PraxByte penceresinin ön planda olduğu doğrulanır; değilse hiçbir tuş
+        // gönderilmez ve false döner. Böylece giriş yanlışlıkla başka bir uygulamaya gitmez.
+        [StructLayout(LayoutKind.Sequential)]
+        struct MOUSEINPUT { public int dx, dy; public uint mouseData, dwFlags, time; public IntPtr dwExtraInfo; }
+        [StructLayout(LayoutKind.Sequential)]
+        struct KEYBDINPUT { public ushort wVk, wScan; public uint dwFlags, time; public IntPtr dwExtraInfo; }
+        [StructLayout(LayoutKind.Explicit)]
+        struct InputUnion { [FieldOffset(0)] public MOUSEINPUT mi; [FieldOffset(0)] public KEYBDINPUT ki; }
+        [StructLayout(LayoutKind.Sequential)]
+        struct INPUT { public uint type; public InputUnion u; }
+        [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] inputs, int size);
+
+        const uint INPUT_KEYBOARD = 1, KEYEVENTF_KEYUP = 0x2, KEYEVENTF_UNICODE = 0x4;
+
+        static INPUT Key(ushort vk, ushort scan, uint flags)
+        {
+            var i = new INPUT { type = INPUT_KEYBOARD };
+            i.u.ki = new KEYBDINPUT { wVk = vk, wScan = scan, dwFlags = flags };
+            return i;
+        }
+
+        public static bool SendUnicodeChar(IntPtr hwnd, char c)
+        {
+            if (GetForegroundWindow() != hwnd) return false;
+            var inputs = new[] { Key(0, c, KEYEVENTF_UNICODE), Key(0, c, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP) };
+            return SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(INPUT))) == inputs.Length;
+        }
+
+        // Değiştirici tuşlar (ör. Ctrl 0x11, Alt 0x12) basılı tutulurken tek bir sanal tuş gönderir.
+        [DllImport("user32.dll")] static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool attach);
+        [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr hWnd);
+        [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+
+        // Arka plandaki ölçüm sürecinin odak isteği Windows tarafından reddedilebilir. Bu yöntem
+        // yalnız istek sırasında giriş kuyruklarını geçici bağlar; sistem ayarı değiştirmez.
+        public static bool ForceForeground(IntPtr hwnd)
+        {
+            if (GetForegroundWindow() == hwnd) return true;
+            uint ignored;
+            uint fgThread = GetWindowThreadProcessId(GetForegroundWindow(), out ignored);
+            uint me = GetCurrentThreadId();
+            bool attached = fgThread != 0 && fgThread != me && AttachThreadInput(me, fgThread, true);
+            try { BringWindowToTop(hwnd); SetForegroundWindow(hwnd); }
+            finally { if (attached) AttachThreadInput(me, fgThread, false); }
+            return GetForegroundWindow() == hwnd;
+        }
+
+        public static bool SendKey(IntPtr hwnd, ushort[] modifiers, ushort vk)
+        {
+            if (GetForegroundWindow() != hwnd) return false;
+            var list = new List<INPUT>();
+            foreach (var m in modifiers) list.Add(Key(m, 0, 0));
+            list.Add(Key(vk, 0, 0));
+            list.Add(Key(vk, 0, KEYEVENTF_KEYUP));
+            for (int k = modifiers.Length - 1; k >= 0; k--) list.Add(Key(modifiers[k], 0, KEYEVENTF_KEYUP));
+            var inputs = list.ToArray();
+            return SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(INPUT))) == inputs.Length;
         }
 
         // Aygıtın en son güç durumu (1=D0 ... 4=D3). PnP önbelleğinden okunur, sürücüye komut gönderilmez.
