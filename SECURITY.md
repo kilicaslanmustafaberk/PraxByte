@@ -20,3 +20,14 @@ Bir sorunun yanıtı tahmin edilebilir. Bu riski şifreleme açılırken bir cü
 Kullanıcı kodunu, içe aktarılan projeleri, ders içeriğini ve yapay zekâ yanıtlarını güvenilmeyen girdi kabul et. Sınırlandırılmış ayrı çalışma ortamı kullan. Web önizlemesine masaüstü uygulamasının ayrıcalıklı arayüzünü verme. Kişisel klasörler, anahtarlar ve ağ varsayılan kapalı olsun. Süre, bellek, süreç sayısı ve çıktı boyutu sınırları ile durdurma sun. Yalıtım sağlanamazsa yürütmeyi engelle ve nedenini açıkla. Windows Sandbox zorunlu değildir. LocalDB örneği veya profil ayrımı tek başına yetki sınırı sayılmaz.
 
 GitHub kimlik bilgilerini profilden ve yedeklerden ayır. Yükleme, paylaşma ve Git işlemlerinin hedefini görünür kıl. Güncelleme imzasını doğrula. Açık kaynak paylaşımından önce bağımlılık, model, eğitim içeriği ve görsellerin kullanım haklarını incele.
+
+## Arayüz güvenliği · Aşama 0.6B.1
+
+- İçerik güvenlik politikası (Content Security Policy, CSP): komut dosyaları yalnız uygulama paketinden (`script-src 'self'`); `unsafe-inline` ve `unsafe-eval` komut dosyalarına verilmez. Ağ, çerçeve, form ve nesne kaynakları kapalıdır.
+- Stil politikası iki belgeye ayrıldı. Ana belge (`index.html`, başlangıç ekranı ve CodeMirror) Tauri'nin her yanıtta ürettiği rastgele stil nonce'ını taşır; nonce varken tarayıcı `'unsafe-inline'` değerini yok sayar ve nonce'sız satır içi stil engellenir. CodeMirror stilleri bu nonce ile eklenir. Sabit veya tahmin edilebilir nonce kullanılmaz.
+- Monaco satır içi stil gerektirdiği için ayrı belgede (`monaco.html`) çalışır; yalnız orada stiller için `'unsafe-inline'` geçerlidir. Editör değişimi belge değişimidir; Monaco ve işçileri bellekten bırakılır.
+- Üretim EXE'sinde ölçüm modunda yapılan denetim (0007): ana belgede nonce var, nonce'sız stil engellendi, CSP ihlali 0; Monaco belgesinde nonce yok, ihlal 0.
+- Tauri izinleri yalnız ana pencere için ve kullanılan komutlarla sınırlıdır: uygulama sürümü, olay dinleme/bırakma ve 11 uygulama komutu (sistem denetimi, bayraklar, ayar okuma/yazma, pencere bilgisi, mod, tam ekran, monitöre taşıma, küçültme, kapatma onayı ve çıkış). Dosya sistemi, kabuk, ağ ve süreç izinleri yoktur.
+- Ayar dosyası (K28) yalnız arayüz tercihlerini tutar: izinli üst anahtarlar, sürüm 1, en çok 32 KiB, atomik yazım. Öğrenci kodu, not ve gizli bilgi yazılmaz (kabul testinde dosya içeriği denetlendi). Bozuk dosya `ayarlar.bozuk.json` adıyla ayrılır ve uygulama varsayılanlarla açılır.
+- Kapatma isteği (Alt+F4, pencere kapatma) önce çıkış paneline gider. Arayüz 5 saniyede yanıt vermezse sonraki kapatma isteği engellenmez. Windows oturum kapatma ve kapanma iletileri yakalanmaz.
+

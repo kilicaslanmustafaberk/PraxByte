@@ -1,6 +1,6 @@
 # Teknik adaylar ve sınırlar
 
-Windows 10 ve 11 Home ve Pro hedeflenir. İlk uyumluluk hedefi Windows 10 22H2 x64. Platforma özel çağrıları ayrı tutarak ileride Linux ve macOS desteğine alan aç. İlk prototip için Tauri 2, Rust, React, TypeScript, SQLite ve npm seçildi. Ölçümler bu seçimleri değiştirebilir. Monaco Editor ve CodeMirror 6 arasında ölçüm öncesi seçim yok. Durumlar KARARLAR.md içinde.
+Windows 10 ve 11 Home ve Pro hedeflenir. İlk uyumluluk hedefi Windows 10 22H2 x64. Platforma özel çağrıları ayrı tutarak ileride Linux ve macOS desteğine alan aç. İlk prototip için Tauri 2, Rust, React, TypeScript, SQLite ve npm seçildi. Ölçümler bu seçimleri değiştirebilir. Monaco Editor ve CodeMirror 6 birlikte desteklenir, varsayılan CodeMirror 6 (K15). Durumlar KARARLAR.md içinde.
 
 | Katman | Görev | Sınır |
 |---|---|---|
@@ -17,3 +17,13 @@ SQL Server Express LocalDB ve MySQL Community ayrı deneme alanlarına adaydır.
 Son üç geçerli yönetilen yedeği koru. Günlük, elle ve sürüm öncesi kopyaları profil başına tek listede saymak öneridir. Günlük değişiklik varsa bir otomatik kopya, ayrıca elle ve sürüm öncesinde kopya. Önce yeni dosyayı doğrula. Sonra en eski fazla kopyayı temizle. Başarısız yazmada mevcut üç kopyayı koru. Başka profil, bağımsız dışa aktarım veya ilgisiz dosya silinmez. Kurtarma için SECURITY belgesini uygula.
 
 İnternet varsa haftada bir sürüm kontrolü, kuruluma kullanıcı karar verir. Uygulama kapalıyken arka plan hizmeti gerektirmeyen yaklaşımı tercih et. Bozuk paket ve başarısız geri yükleme mevcut çalışmayı bozmamalı.
+
+## Masaüstü kabuğu · Aşama 0.6B.1
+
+- Pencere yönetimi Rust tarafındadır (`src-tauri/src/window.rs`, `placement.rs`). Pencere gizli açılır, ayardaki açılış modu ve monitör uygulanır, sonra gösterilir. Seçilen monitör yoksa fare imlecinin ekranı, o da yoksa ana ekran kullanılır. Taşınma, boyut ve ölçek değişiminde ulaşılamayan pencere etkin ekrana geri yerleştirilir. Sistem ekran ayarları değiştirilmez.
+- Kapatma akışı: Rust kapatma isteğini durdurur ve arayüze olay gönderir; arayüz çıkış panelini açar ve isteği aldığını bildirir. Çıkış onaylanınca uygulama kapanır. Arayüz yanıt vermezse kapanma engellenmez.
+- Ayarlar (`src/app/settings.ts`, `settingsStore.ts`) tek kaynaktan okunur, 400 ms gecikmeyle Rust'a yazılır. "Kaydedildi" yalnız Rust yazımı onaylayınca gösterilir. Aynı oturumdaki belge geçişleri için bir kopya sessionStorage'da tutulur.
+- İki editör ortak `CodeEditor` sözleşmesini ve ortak görünüm ayarlarını kullanır. Editör değişiminde kod, imleç, seçim ve kaydırma sessionStorage ile taşınır; geri alma geçmişi taşınamaz.
+- Monaco'nun JavaScript/TypeScript işçisi 0.58'de boşta kendiliğinden durmaz; yalnız ayar değişimi veya kapatmada durur. Bu yüzden TS dil hizmeti yalnız JavaScript ve Serbest tamamlama seçiliyken yüklenir; sonradan açılması editörün yeniden açılmasını gerektirir. Monaco'nun genel editör işçisi 5 dakika boşta kalınca durur.
+- Satır açıklamaları (`src/explain/`) editörden bağımsızdır ve satır numarasına değil satırın içeriğine göre üretilir; kod değişince açıklama değişir veya kaybolur. Önce/sonra değerleri yalnız doğrulanmış 8086 örneği bire bir eşleşince gösterilir. Kod çalıştırılmaz, emülatör yoktur.
+

@@ -83,6 +83,13 @@ Aşama 0.6B karşılaştırma prototipi için `apps/desktop` içinde tam sürüm
 - npm audit: dompurify ≤3.4.18 için SAFE_FOR_TEMPLATES atlatma uyarısı (1 yüksek, 1 orta) monaco-editor ≥0.54 üzerinden gelir. Monaco kendi gömülü DOMPurify kopyasını kullanır ve SAFE_FOR_TEMPLATES seçeneği kodda geçmez; bu kullanımda tetiklenmez. npm override gömülü kopyayı değiştirmez. Monaco seçilirse güncel sürüm izlenmeli. npm audit signatures: 19 paket doğrulanmış kanıtlı. Rust bağımlılıkları bu aşamada değişmedi.
 - Testler yeni paket gerektirmez: birim testleri Node'un yerleşik `node:test` aracıyla, tarayıcı testleri yerel Vite sunucusu ve sistemdeki Microsoft Edge (başsız, geçici profil) ile çalışır.
 
+## Aşama 0.6B.1 değişiklikleri · 0007 · 16 Aralık 2026
+
+- Yeni npm paketi yok. `package.json` içine `overrides: { "monaco-editor": { "dompurify": "3.5.1" } }` eklendi; npm ağacındaki kopya 3.5.1'e çıktı (GHSA-hrxw-jjj6-2g2j). `npm audit`: 0 açık. `npm audit fix --force` kullanılmadı, sürüm zorlaması Monaco ile uyumsuz paket üretmedi (tarayıcı testleri geçti).
+- Monaco'nun pakete gömülü kopyası (`esm/vs/base/browser/dompurify/dompurify.js`, 3.4.17) override'dan etkilenmez ve üretim paketinde yine bu kopya vardır. Monaco yalnız bu kopyayı kullanır; SAFE_FOR_TEMPLATES seçeneği Monaco kodunda geçmez, bu yüzden açık bu kullanımda tetiklenmez. Monaco'nun gömülü kopyayı güncelleyen sürümü izlenmeli.
+- Rust: `serde` 1.0.230 (derive) ve `serde_json` 1.0.157 doğrudan bağımlılık yapıldı (ayar dosyası ve komut yanıtları). İkisi de Tauri ile zaten kilit dosyasındaydı; yeni indirme yok. Lisans MIT veya Apache-2.0.
+- Kabul testleri (`tools/acceptance`) yeni paket gerektirmez: Windows PowerShell 5.1, .NET UI Automation ve System.Drawing kullanır.
+
 ## Kurulum anında yeniden kontrol edilecek belgeler
 
 - [Tauri geliştirme ön koşulları](https://v2.tauri.app/start/prerequisites/)

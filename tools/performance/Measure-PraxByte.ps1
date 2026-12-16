@@ -476,8 +476,26 @@ function Get-KnownPids([int]$rootPid, $known) {
 
 function Stop-App($app, $known) {
     Get-KnownPids $app.Process.Id $known
-    $sw = [Diagnostics.Stopwatch]::StartNew()
+    # 0.6B.1: kapatma isteği önce çıkış panelini açar (K26). Panel klavyeyle onaylanır:
+    # Devam et → Ayarlar → Masaüstüne dön → Uygulamadan çık. Kaydedilmemiş kod varsa ikinci adımda
+    # Vazgeç → Kaydetmeden çık. Süre son onaydan itibaren ölçülür.
     [void][PraxPerf.Native]::PostMessageW($app.Hwnd, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)
+    Start-Sleep -Milliseconds 1500
+    $confirmed = $false
+    try {
+        Assert-Foreground $app
+        for ($k = 0; $k -lt 3; $k++) { Send-AppKey $app $VK.Tab; Start-Sleep -Milliseconds 200 }
+        Send-AppKey $app $VK.Enter
+        $sw = [Diagnostics.Stopwatch]::StartNew()
+        Start-Sleep -Milliseconds 800
+        if (-not $app.Process.HasExited) {
+            Send-AppKey $app $VK.Tab; Start-Sleep -Milliseconds 200
+            Send-AppKey $app $VK.Enter
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+        }
+        $confirmed = $true
+    }
+    catch { $sw = [Diagnostics.Stopwatch]::StartNew() }
     $mainMs = $null; $allMs = $null
     $pids = [int[]]@($known.Keys | ForEach-Object { [int]$_ }); $cts = [long[]]@($known.Keys | ForEach-Object { $known[$_] })
     while ($sw.ElapsedMilliseconds -lt 20000) {
@@ -495,7 +513,7 @@ function Stop-App($app, $known) {
         foreach ($x in $left) { Stop-Process -Id $x -Force -ErrorAction SilentlyContinue }
         foreach ($o in $orphans) { Stop-Process -Id $o.Pid -Force -ErrorAction SilentlyContinue }
     }
-    return @{ MainExitMs = $mainMs; AllExitMs = $allMs; Residual = $residual; Normal = ($app.Process.HasExited -and $app.Process.ExitCode -eq 0) }
+    return @{ MainExitMs = $mainMs; AllExitMs = $allMs; Residual = $residual; Normal = ($app.Process.HasExited -and $app.Process.ExitCode -eq 0); PanelOnayi = $confirmed }
 }
 
 function Set-Foreground([IntPtr]$h) {
@@ -700,7 +718,7 @@ try {
     if ($Scenario -in 'StartStop', 'All') {
         Assert-NoRunningApp
         Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-        $verCond = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, "PraxByte v$version")
+        $verCond = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, "v$version")
         $btnCond = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, 'Sistemi kontrol et')
         for ($r = 1; $r -le $Rounds; $r++) {
             $availBefore = Get-AvailMiB
