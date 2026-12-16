@@ -577,7 +577,7 @@ function Workspace({
               }}
               onClick={() => void runConfirm()}
             >
-              Kalıcı sil
+              Evet, kalıcı sil
             </button>
           </div>
         </Dialog>
