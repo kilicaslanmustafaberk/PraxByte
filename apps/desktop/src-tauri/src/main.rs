@@ -1,8 +1,147 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod placement;
+mod settings;
+mod window;
+
+use serde::Serialize;
+use serde_json::Value;
+use settings::{LoadResult, StartMode, WindowPrefs};
+use std::path::PathBuf;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
+use tauri::{Emitter, Manager, State, WebviewWindow, WindowEvent};
+use window::WindowControl;
+
+/// Kapatma isteği (Alt+F4, görev çubuğu) arayüze bu olayla bildirilir.
+const CLOSE_EVENT: &str = "pb-kapatma-istegi";
+/// Arayüz isteği bu süre içinde almadıysa (sayfa yanıt vermiyor) kapatma engellenmez.
+const CLOSE_ACK_TIMEOUT: Duration = Duration::from_secs(5);
+/// Ölçüm araçları için tanılama sekmesini açar; kullanıcı arayüzünde varsayılan olarak gizlidir.
+const MEASUREMENT_ENV: &str = "PRAXBYTE_OLCUM";
+
+struct AppState {
+    settings_dir: Option<PathBuf>,
+    loaded: Mutex<LoadResult>,
+    window: WindowControl,
+    exit_confirmed: AtomicBool,
+    close_requested_at: Mutex<Option<Instant>>,
+    close_seen: AtomicBool,
+    measurement: bool,
+}
+
+#[derive(Serialize)]
+struct AppFlags {
+    measurement: bool,
+}
+
 #[tauri::command]
 fn system_check() -> &'static str {
     "praxbyte:ok"
+}
+
+#[tauri::command]
+fn app_flags(state: State<AppState>) -> AppFlags {
+    AppFlags {
+        measurement: state.measurement,
+    }
+}
+
+#[tauri::command]
+fn settings_load(state: State<AppState>) -> Value {
+    let loaded = state.loaded.lock().expect("ayar kilidi");
+    serde_json::to_value(&*loaded).unwrap_or(Value::Null)
+}
+
+#[tauri::command]
+fn settings_save(state: State<AppState>, document: Value) -> Result<(), String> {
+    let dir = state
+        .settings_dir
+        .as_deref()
+        .ok_or("Ayar klasörü bulunamadı.")?;
+    settings::save(dir, &document)?;
+    *state.loaded.lock().expect("ayar kilidi") = LoadResult {
+        document: Some(document),
+        recovered: false,
+    };
+    Ok(())
+}
+
+fn parse_mode(mode: &str) -> Result<StartMode, String> {
+    serde_json::from_value(Value::String(mode.into()))
+        .map_err(|_| "Bilinmeyen pencere modu.".to_string())
+}
+
+#[tauri::command]
+fn window_info(window: WebviewWindow) -> window::WindowInfo {
+    window::info(&window)
+}
+
+#[tauri::command]
+fn window_set_mode(
+    window: WebviewWindow,
+    state: State<AppState>,
+    mode: String,
+) -> Result<&'static str, String> {
+    window::set_mode(&window, &state.window, parse_mode(&mode)?)?;
+    Ok(window::current_mode(&window))
+}
+
+#[tauri::command]
+fn window_toggle_fullscreen(
+    window: WebviewWindow,
+    state: State<AppState>,
+) -> Result<&'static str, String> {
+    window::toggle_fullscreen(&window, &state.window)?;
+    Ok(window::current_mode(&window))
+}
+
+#[tauri::command]
+fn window_move_to_monitor(
+    window: WebviewWindow,
+    state: State<AppState>,
+    id: String,
+) -> Result<&'static str, String> {
+    window::move_to_monitor(&window, &state.window, &id)?;
+    Ok(window::current_mode(&window))
+}
+
+/// "Masaüstüne dön": yalnız PraxByte küçültülür; diğer pencerelere dokunulmaz.
+#[tauri::command]
+fn window_minimize(window: WebviewWindow) -> Result<(), String> {
+    window.minimize().map_err(|e| e.to_string())
+}
+
+/// Arayüz kapatma isteğini aldı ve çıkış panelini gösterdi.
+#[tauri::command]
+fn close_request_seen(state: State<AppState>) {
+    state.close_seen.store(true, Ordering::Relaxed);
+}
+
+/// Kullanıcı çıkışı onayladı. Bayrak yeniden onay döngüsünü önler.
+#[tauri::command]
+fn app_exit(app: tauri::AppHandle, state: State<AppState>) {
+    state.exit_confirmed.store(true, Ordering::Relaxed);
+    app.exit(0);
+}
+
+/// Kapatma isteği arayüze yönlendirilir. Çıkış onaylandıysa veya arayüz yanıt vermiyorsa
+/// kapanma engellenmez; böylece uygulama asla kapatılamaz hale gelmez.
+fn should_prevent_close(state: &AppState) -> bool {
+    if state.exit_confirmed.load(Ordering::Relaxed) {
+        return false;
+    }
+    let mut requested = state.close_requested_at.lock().expect("kapatma kilidi");
+    let unresponsive = requested.is_some_and(|at| {
+        !state.close_seen.load(Ordering::Relaxed) && at.elapsed() > CLOSE_ACK_TIMEOUT
+    });
+    if unresponsive {
+        return false;
+    }
+    *requested = Some(Instant::now());
+    state.close_seen.store(false, Ordering::Relaxed);
+    true
 }
 
 fn main() {
@@ -18,15 +157,121 @@ fn main() {
     tauri::async_runtime::set(runtime.handle().clone());
 
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![system_check])
+        .setup(|app| {
+            let settings_dir = settings::resolve_dir(app.path().app_config_dir().ok());
+            let loaded = settings_dir
+                .as_deref()
+                .map(settings::load)
+                .unwrap_or(LoadResult {
+                    document: None,
+                    recovered: false,
+                });
+            let prefs = loaded
+                .document
+                .as_ref()
+                .map(WindowPrefs::from_document)
+                .unwrap_or_default();
+            app.manage(AppState {
+                settings_dir,
+                loaded: Mutex::new(loaded),
+                window: WindowControl::new(&prefs),
+                exit_confirmed: AtomicBool::new(false),
+                close_requested_at: Mutex::new(None),
+                close_seen: AtomicBool::new(false),
+                measurement: std::env::var(MEASUREMENT_ENV).is_ok_and(|v| v == "1"),
+            });
+            if let Some(main) = app.get_webview_window("main") {
+                window::apply_start(&main, &prefs);
+            }
+            Ok(())
+        })
+        .on_window_event(|win, event| {
+            let Some(webview) = win.app_handle().get_webview_window(win.label()) else {
+                return;
+            };
+            let state = win.state::<AppState>();
+            match event {
+                WindowEvent::CloseRequested { api, .. } => {
+                    if should_prevent_close(&state) {
+                        api.prevent_close();
+                        let _ = webview.emit(CLOSE_EVENT, ());
+                    }
+                }
+                WindowEvent::Moved(_)
+                | WindowEvent::Resized(_)
+                | WindowEvent::ScaleFactorChanged { .. } => {
+                    window::ensure_visible(&webview, &state.window);
+                }
+                _ => {}
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            system_check,
+            app_flags,
+            settings_load,
+            settings_save,
+            window_info,
+            window_set_mode,
+            window_toggle_fullscreen,
+            window_move_to_monitor,
+            window_minimize,
+            close_request_seen,
+            app_exit
+        ])
         .run(tauri::generate_context!())
         .expect("PraxByte penceresi başlatılamadı");
 }
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    fn state() -> AppState {
+        AppState {
+            settings_dir: None,
+            loaded: Mutex::new(LoadResult {
+                document: None,
+                recovered: false,
+            }),
+            window: WindowControl::new(&WindowPrefs::default()),
+            exit_confirmed: AtomicBool::new(false),
+            close_requested_at: Mutex::new(None),
+            close_seen: AtomicBool::new(false),
+            measurement: false,
+        }
+    }
+
     #[test]
     fn response_matches_frontend_contract() {
         assert_eq!(super::system_check(), "praxbyte:ok");
+    }
+
+    #[test]
+    fn close_is_routed_to_the_exit_panel_until_confirmed() {
+        let s = state();
+        assert!(should_prevent_close(&s));
+        s.close_seen.store(true, Ordering::Relaxed);
+        // Panel açıkken ikinci Alt+F4 yine panele yönlenir.
+        assert!(should_prevent_close(&s));
+        s.exit_confirmed.store(true, Ordering::Relaxed);
+        assert!(!should_prevent_close(&s));
+    }
+
+    #[test]
+    fn unresponsive_page_cannot_block_closing() {
+        let s = state();
+        assert!(should_prevent_close(&s));
+        *s.close_requested_at.lock().unwrap() =
+            Some(Instant::now() - CLOSE_ACK_TIMEOUT - Duration::from_secs(1));
+        // Arayüz isteği görmediyse ikinci istek pencereyi kapatır.
+        assert!(!should_prevent_close(&s));
+    }
+
+    #[test]
+    fn window_modes_parse_strictly() {
+        assert_eq!(parse_mode("fullscreen").unwrap(), StartMode::Fullscreen);
+        assert_eq!(parse_mode("maximized").unwrap(), StartMode::Maximized);
+        assert_eq!(parse_mode("normal").unwrap(), StartMode::Normal);
+        assert!(parse_mode("kiosk").is_err());
     }
 }
