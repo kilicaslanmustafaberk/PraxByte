@@ -42,5 +42,10 @@
     "@types/react-dom": "19.3.0",
     "typescript": "7.0.2",
     "vite": "8.4.4"
+  },
+  "overrides": {
+    "monaco-editor": {
+      "dompurify": "3.5.1"
+    }
   }
 }
