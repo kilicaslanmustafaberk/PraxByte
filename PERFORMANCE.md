@@ -16,3 +16,18 @@ KARARLAR.md K02 ve K15 için önce editörsüz referans al. Monaco Editor ve Cod
 - Ana ekrana dönüşte (sayfa yenilenir, aynı oluşturucu süreci kalır) bellek 120 sn içinde başlangıç düzeyine inmiyor. Sürekli büyüme görülmedi, nedeni doğrulanmadı. Pilde ölçüm henüz yapılmadı.
 - 16.12.2026 prizde kısa ölçüm (0007, üretim EXE, yalıtılmış profil ve ayarlar, normal pencere 1280×800): başlangıç ekranı önde boşta 120 sn orantılı 133 MiB, özel çalışma kümesi ortalama 95 MiB, CPU ortalama %0,003 (24 mantıksal işlemci); arka planda ve küçültülmüşken orantılı yaklaşık 138 MiB, özel çalışma kümesi 99 MiB. Açılış ve kapanış (5 tur): kullanılabilir ekran ortalama 480 ms, kapanış (çıkış paneli onayından sonra) ortalama 818 ms, artık süreç 0.
 - Aynı gün editör açılışı (3 tur, ortalama): CodeMirror 6 ilk açılış 396 ms, ek orantılı bellek +34 MiB; Monaco ilk açılış 491 ms, ek orantılı bellek +64 MiB. Monaco artık ayrı belgede açıldığı için bu süre ve bellek sayfa geçişini de içerir; 0006 değerleriyle bire bir karşılaştırılamaz. Ana ekrana dönünce ek bellek kalıyor (CodeMirror +34, Monaco +58 MiB) ve ikinci açılışta yaklaşık 10–25 MiB daha artıyor. Uzun seride sürekli büyüme olup olmadığı ölçülmedi.
+
+## Editörden dönüş belleği · referans (0011, K32)
+
+K24 yalnız ilk açılıştaki oturmuş ana ekranda geçerli. Editörden dönüş ayrı ölçüt; sorun çözülmüş sayılmaz. Ölçüm: 16.12.2026, prizde, üretim EXE, `Measure-PraxByte.ps1 -Scenario Cycles -Rounds 5`, normal pencere, ölçüm modu, sonuçlar `%TEMP%\pb11-perf` (git dışı).
+
+| Ölçüm (orantılı / özel MiB) | CodeMirror 6 | Monaco Editor |
+|---|---|---|
+| Oturmuş ana ekran, ilk açılış (Idle, 20 sn ısınma) | 130 / 96 | 130 / 96 |
+| Dönüşten 120 sn sonra, 5. tur | 178 / 138 (3 ölçüm 177,5–178,4) | 197–212 / 154–171 (3 ölçüm) |
+| Oluşturucu süreç artışı | +20 | +41 |
+| GPU süreci artışı | +3 | +9 |
+| Sonraki açılış süresi | ~350 ms (ilk 400) | ~430 ms (ilk 513) |
+
+- Boşta CPU: önde %0,03, arka planda %0,004, küçültülmüş %0. Uygulamanın iGPU/dGPU kullanımı %0.
+- Yeniden araştırma ölçütü: aynı senaryoda turlar boyunca sürekli büyüme, referansın belirgin üstünde dönüş belleği veya açılış süresi, ya da boşta CPU/GPU artışı.
