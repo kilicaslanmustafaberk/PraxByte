@@ -124,6 +124,22 @@ test("eksik hedef, alt başlık, kaynak ve kayıtsız kaynak yakalanır", () => 
   );
 });
 
+test("birleşik uygulama dersi yalnız ön koşul konular derslenince kabul edilir", () => {
+  assert.equal(
+    run(() => {}),
+    "",
+  );
+  assert.match(
+    run((x) => {
+      const g = x.doc.birlesikUygulamalar.find(
+        (b) => b.id === "asm8086.birlesik.karar-dongu",
+      );
+      g.uygulamaDersi = "asm8086.birlesik-karar-dongu";
+    }),
+    /ön koşulu henüz derslenmedi: asm8086\.birlesik\.karar-dongu/,
+  );
+});
+
 test("üretim durumu tutarsızlıkları yakalanır", () => {
   const K = "asm8086.A05.neg";
   assert.match(

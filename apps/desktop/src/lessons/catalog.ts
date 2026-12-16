@@ -26,6 +26,8 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A04: () => import("./asm8086/a04.ts"),
   A05: () => import("./asm8086/a05.ts"),
   A06: () => import("./asm8086/a06.ts"),
+  A07: () => import("./asm8086/a07.ts"),
+  B1: () => import("./asm8086/b1.ts"),
 };
 
 function lesson(
@@ -204,5 +206,21 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a06-inc",
     "INC ve elde bayrağı",
     "INC ile sayaç artırmayı ve INC ile ADD … , 1 arasındaki CF farkını öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A07",
+    "Bir azaltma",
+    "asm8086.a07-dec",
+    "DEC ve sıfır geçişi",
+    "DEC ile geri saymayı, sayaç 0'a inince ZF'yi ve sıfırın altına geçişi öğren.",
+  ),
+  lesson(
+    "Temel",
+    "B1",
+    "Birleşik uygulama: Aktarım ve aritmetik",
+    "asm8086.birlesik-aktarim-aritmetik",
+    "Aktarım ve aritmetik bir arada",
+    "MOV, ADD, SUB, NEG, INC ve DEC'i bayraklarla birlikte kullanan üç uygulama.",
   ),
 ];

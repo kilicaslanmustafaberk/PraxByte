@@ -933,9 +933,15 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Arithmetic Instructions",
-         "sayfa": "2-34",
-         "pdfSayfa": 57
+         "bolum": "2.7 Subtraction (DEC)",
+         "sayfa": "2-36",
+         "pdfSayfa": 59
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Tablo 2-21 DEC",
+         "sayfa": "2-54",
+         "pdfSayfa": 77
         }
        ],
        "altBasliklar": [
@@ -951,7 +957,8 @@
          "id": "asm8086.A07.dec.sarma",
          "baslik": "0'dan 0FFFFh'e geçiş"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a07-dec"
       }
      ]
     },
@@ -2451,7 +2458,8 @@
     "asm8086.A05.sub",
     "asm8086.A07.dec"
    ],
-   "uygulamaSayisi": 3
+   "uygulamaSayisi": 3,
+   "uygulamaDersi": "asm8086.birlesik-aktarim-aritmetik"
   },
   {
    "id": "asm8086.birlesik.karar-dongu",
@@ -2727,6 +2735,16 @@
      "tur": "kaynak-duzeltme",
      "id": "asm8086.A06.inc",
      "gerekce": "INC tanımı s. 2-35 (PDF 58); Tablo 2-21 INC s. 2-55 (PDF 78)."
+    },
+    {
+     "tur": "kaynak-duzeltme",
+     "id": "asm8086.A07.dec",
+     "gerekce": "DEC tanımı s. 2-36 (PDF 59); Tablo 2-21 DEC s. 2-54 (PDF 77)."
+    },
+    {
+     "tur": "birlesik-ders",
+     "id": "asm8086.birlesik.aktarim-aritmetik",
+     "gerekce": "Gerekli konular (A03.mov-temel, A04.bayraklar, A05.sub, A07.dec) derslendi; uygulama dersi asm8086.birlesik-aktarim-aritmetik (3 uygulama: Kolay, Orta, Zor; her biri 3 kurgu ailesi)."
     }
    ]
   }

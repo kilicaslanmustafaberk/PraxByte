@@ -98,6 +98,15 @@ export function checkCurriculum(doc, status, sources) {
   for (const g of doc.birlesikUygulamalar ?? [])
     if (g.uygulamaSayisi !== 3)
       err(`Birleşik uygulama sayısı 3 değil: ${g.id}`);
+  // Birleşik uygulama dersi ancak gerekli konuların dersleri varken yazılabilir.
+  const combined = [];
+  for (const g of doc.birlesikUygulamalar ?? []) {
+    if (!g.uygulamaDersi) continue;
+    combined.push({ id: g.id, uygulamaDersi: g.uygulamaDersi });
+    for (const r of g.gerekli ?? [])
+      if (!byId.get(r)?.uygulamaDersi)
+        err(`Birleşik uygulamanın ön koşulu henüz derslenmedi: ${g.id} → ${r}`);
+  }
   // Üretim durumu (geliştirme ilerlemesi; öğrenci ilerlemesi profil veritabanındadır).
   const st = status.diller?.[lang]?.konular ?? {};
   for (const t of topics) {
@@ -121,7 +130,7 @@ export function checkCurriculum(doc, status, sources) {
   }
   for (const id of Object.keys(st))
     if (!order.has(id)) err(`Durumda fazla (kullanılmayan) konu: ${id}`);
-  return { errors, warnings, topics };
+  return { errors, warnings, topics, combined };
 }
 
 /**
@@ -271,11 +280,13 @@ export async function checkAll() {
   const errors = [];
   const warnings = [];
   const topics = [];
+  const combined = [];
   for (const [lang, info] of Object.entries(status.diller)) {
     const r = checkCurriculum(readJson(info.mufredat), status, sources);
     errors.push(...r.errors.map((e) => `[${lang}] ${e}`));
     warnings.push(...r.warnings.map((w) => `[${lang}] ${w}`));
     topics.push(...r.topics);
+    combined.push(...r.combined);
   }
   const url = (p) =>
     pathToFileURL(join(ROOT, "apps/desktop/src/lessons", p)).href;
@@ -287,7 +298,7 @@ export async function checkAll() {
   };
   const contents = new Map();
   for (const m of CATALOG) contents.set(m.id, await m.load().catch(() => null));
-  const l = checkLessons(CATALOG, contents, topics, api);
+  const l = checkLessons(CATALOG, contents, [...topics, ...combined], api);
   errors.push(...l.errors);
   warnings.push(...l.warnings);
   for (const m of CATALOG) {
