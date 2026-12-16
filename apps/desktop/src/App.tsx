@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { navigate } from "./app/navigation";
+import type { Screen } from "./app/Shell";
 import { getSettings } from "./app/settingsStore";
 import { ProfileGate } from "./profile/ProfileScreens";
 import { markOpenStarted, type View, writeView } from "./session";
@@ -9,19 +10,41 @@ import { StartScreen } from "./start/StartScreen";
 const EditorPrototype = lazy(() => import("./prototype/EditorPrototype"));
 // Not defteri de ayrı pakettir; yalnız açılınca yüklenir, editör yüklemez.
 const Notebook = lazy(() => import("./notes/Notebook"));
+// Eğitimler ayrı pakettir; ana ekran ders içeriğini yüklemez.
+const Lessons = lazy(() => import("./lessons/Lessons"));
 
 export function App({ initialView }: { initialView: View }) {
   const [view, setView] = useState<View>(initialView);
 
+  /** Ekran değişimi: CodeMirror ve diğer ekranlar bu belgede, Monaco kendi belgesinde açılır. */
+  const go = (screen: Screen) => {
+    if (screen === "editor") {
+      markOpenStarted();
+      const next: View = {
+        screen: "editor",
+        editor: getSettings().editor.kind,
+      };
+      if (next.editor === "codemirror") {
+        writeView(next);
+        setView(next);
+      } else void navigate(next);
+      return;
+    }
+    if (screen === "profile") return;
+    const next: View = screen === "home" ? { screen: "start" } : { screen };
+    writeView(next);
+    setView(next);
+  };
+
+  const loading = (text: string) => (
+    <div className="loading-screen" role="status">
+      {text}
+    </div>
+  );
+
   if (view.screen === "editor") {
     return (
-      <Suspense
-        fallback={
-          <div className="loading-screen" role="status">
-            Kod editörü yükleniyor…
-          </div>
-        }
-      >
+      <Suspense fallback={loading("Kod editörü yükleniyor…")}>
         <EditorPrototype editor={view.editor} />
       </Suspense>
     );
@@ -29,52 +52,31 @@ export function App({ initialView }: { initialView: View }) {
 
   if (view.screen === "notes") {
     return (
-      <Suspense
-        fallback={
-          <div className="loading-screen" role="status">
-            Not defteri yükleniyor…
-          </div>
-        }
-      >
+      <Suspense fallback={loading("Not defteri yükleniyor…")}>
         <Notebook
-          onHome={() => {
-            const next: View = { screen: "start" };
-            writeView(next);
-            setView(next);
-          }}
-          onOpenEditor={() => {
-            const next: View = {
-              screen: "editor",
-              editor: getSettings().editor.kind,
-            };
-            if (next.editor === "codemirror") {
-              markOpenStarted();
-              writeView(next);
-              setView(next);
-            } else void navigate(next);
-          }}
+          onHome={() => go("home")}
+          onOpenEditor={() => go("editor")}
+          onOpenLessons={() => go("lessons")}
         />
       </Suspense>
     );
   }
 
-  const openNotes = () => {
-    const next: View = { screen: "notes" };
-    writeView(next);
-    setView(next);
-  };
+  if (view.screen === "lessons") {
+    return (
+      <Suspense fallback={loading("Eğitimler yükleniyor…")}>
+        <Lessons onNavigate={go} />
+      </Suspense>
+    );
+  }
 
-  const openEditor = () => {
-    markOpenStarted();
-    const next: View = { screen: "editor", editor: getSettings().editor.kind };
-    // CodeMirror bu belgede açılır; Monaco kendi belgesine (monaco.html) geçer.
-    if (next.editor === "codemirror") {
-      writeView(next);
-      setView(next);
-    } else void navigate(next);
-  };
-
-  return <StartScreen onOpenEditor={openEditor} onOpenNotes={openNotes} />;
+  return (
+    <StartScreen
+      onOpenEditor={() => go("editor")}
+      onOpenNotes={() => go("notes")}
+      onOpenLessons={() => go("lessons")}
+    />
+  );
 }
 
 /** Profil açık değilse önce profil ekranı (0.6C.2), sonra uygulama. */

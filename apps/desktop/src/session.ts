@@ -9,6 +9,7 @@ import type { EditorKind } from "./editor/types";
 export type View =
   | { screen: "start" }
   | { screen: "notes" }
+  | { screen: "lessons" }
   | { screen: "editor"; editor: EditorKind };
 
 const VIEW_KEY = "praxbyte.gorunum";
@@ -44,7 +45,7 @@ export function readView(): View {
   ) {
     return v;
   }
-  if (v?.screen === "notes") return v;
+  if (v?.screen === "notes" || v?.screen === "lessons") return v;
   return { screen: "start" };
 }
 

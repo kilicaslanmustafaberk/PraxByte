@@ -983,9 +983,9 @@ function EditorWorkspace({
       onBack={goHome}
       onNavigate={(screen) => {
         if (screen === "home") goHome();
-        if (screen === "notes")
+        if (screen === "notes" || screen === "lessons")
           void transition({
-            run: () => navigate({ screen: "notes" }),
+            run: () => navigate({ screen }),
             depart: true,
           });
       }}

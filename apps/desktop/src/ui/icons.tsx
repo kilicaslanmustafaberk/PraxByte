@@ -14,6 +14,7 @@ const paths = {
   file: "M6 3h8l4 4v14H6zM14 3v4h4",
   code: "M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16",
   note: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4",
+  book: "M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2z",
   plus: "M12 5v14M5 12h14",
   search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20",
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6",

@@ -21,10 +21,15 @@ interface StartScreenProps {
   /** Kod editörünü ayarlardaki editörle açar. */
   onOpenEditor: () => void;
   onOpenNotes: () => void;
+  onOpenLessons: () => void;
 }
 
 /** Ana sayfa. Editör kodu yüklenmez; bellek bütçesi başlangıç ekranı için ölçülür. */
-export function StartScreen({ onOpenEditor, onOpenNotes }: StartScreenProps) {
+export function StartScreen({
+  onOpenEditor,
+  onOpenNotes,
+  onOpenLessons,
+}: StartScreenProps) {
   const title = useRef<HTMLHeadingElement>(null);
   // Profil formu kaldırılınca odak belge gövdesinde kalabilir.
   // Var olan menü, form veya diyalog odağını değiştirme.
@@ -63,6 +68,7 @@ export function StartScreen({ onOpenEditor, onOpenNotes }: StartScreenProps) {
       onNavigate={(screen) => {
         if (screen === "editor") onOpenEditor();
         if (screen === "notes") onOpenNotes();
+        if (screen === "lessons") onOpenLessons();
       }}
       status={
         <>

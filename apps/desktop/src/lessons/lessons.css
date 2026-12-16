@@ -1,0 +1,246 @@
+/* Eğitimler (0.6C.5). Mevcut koyu tema değişkenleri; animasyon yok. */
+.pb-lessons {
+  height: 100%;
+  overflow-y: auto;
+}
+.pb-lesson-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 32px 48px;
+  line-height: 1.6;
+}
+.pb-lesson-page h1 {
+  margin: 0 0 16px;
+  font-size: 22px;
+}
+.pb-lesson-page h2 {
+  margin: 28px 0 8px;
+  font-size: 17px;
+}
+.pb-lesson-num,
+.pb-lesson-summary,
+.pb-demo-note,
+.pb-lesson-url {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pb-lesson-url {
+  user-select: all;
+  word-break: break-all;
+}
+.pb-lesson-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-lesson-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pb-lesson-card:hover,
+.pb-lesson-card:focus-visible {
+  border-color: var(--accent);
+}
+.pb-lesson-badges {
+  display: flex;
+  gap: 6px;
+}
+.pb-badge {
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+}
+.pb-badge-done {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.pb-lesson-details {
+  margin-top: 16px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.pb-lesson-details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.pb-lesson-details h3 {
+  margin: 12px 0 4px;
+  font-size: 15px;
+}
+.pb-code {
+  margin: 8px 0;
+  padding: 10px 0;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 14px;
+  list-style: none;
+  counter-reset: pb-line;
+}
+.pb-code li {
+  display: flex;
+  align-items: center;
+  padding: 1px 12px;
+  border-left: 3px solid transparent;
+  counter-increment: pb-line;
+}
+.pb-code li::before {
+  content: counter(pb-line);
+  width: 2em;
+  color: var(--muted);
+}
+.pb-code li[aria-current="step"] {
+  border-left-color: var(--accent);
+  background: var(--hover);
+}
+.pb-code code {
+  font: inherit;
+  white-space: pre;
+}
+.pb-code-blank {
+  flex: 1;
+  max-width: 320px;
+  padding: 2px 6px;
+  border: 1px dashed var(--accent);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+.pb-demo,
+.pb-ex {
+  margin: 16px 0;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.pb-demo h2 {
+  margin-top: 0;
+}
+.pb-demo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 16px;
+  align-items: start;
+}
+.pb-demo-regs {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 14px;
+}
+.pb-demo-regs caption {
+  text-align: left;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pb-demo-regs th,
+.pb-demo-regs td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border-soft);
+  text-align: left;
+}
+.pb-demo-regs tr[data-changed] td:last-child {
+  color: var(--accent);
+  font-weight: 600;
+}
+.pb-ex-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pb-ex-head h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.pb-ex-level {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 12px;
+}
+.pb-ex-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 8px 0;
+}
+.pb-ex-choice {
+  display: flex;
+  gap: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+}
+.pb-ex-choice label,
+.pb-ex-reg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Cascadia Mono", Consolas, monospace;
+}
+.pb-ex-reg input {
+  width: 5em;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.pb-ex-actions,
+.pb-lesson-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.pb-lesson-marks .pb-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.pb-ex-result {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid;
+  border-radius: 4px;
+  background: var(--bg);
+}
+.pb-ex-ok {
+  border-color: var(--accent);
+}
+.pb-ex-wrong {
+  border-color: var(--warn);
+}
+.pb-ex-solution {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+}
+.pb-ex-solution p {
+  margin: 4px 0;
+}
+@media (max-width: 720px) {
+  .pb-lesson-page {
+    padding: 16px;
+  }
+  .pb-demo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
