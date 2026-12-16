@@ -29,7 +29,7 @@ import { HelpDialog } from "./HelpDialog";
 import { onCloseRequested, toggleFullscreen, windowInfo } from "./platform";
 import { SettingsDialog } from "./SettingsDialog";
 
-export type Screen = "home" | "editor" | "profile";
+export type Screen = "home" | "editor" | "notes" | "profile";
 
 interface ShellProps {
   screen: Screen;
@@ -181,7 +181,11 @@ export function Shell(props: ShellProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onBack, openExit]);
 
-  const rail = (screen: Screen, label: string, icon: "home" | "code") => (
+  const rail = (
+    screen: Screen,
+    label: string,
+    icon: "home" | "code" | "note",
+  ) => (
     <button
       type="button"
       className="pb-rail-item"
@@ -206,6 +210,7 @@ export function Shell(props: ShellProps) {
         />
         {props.screen !== "profile" && rail("home", "Ana sayfa", "home")}
         {props.screen !== "profile" && rail("editor", "Kod editörü", "code")}
+        {props.screen !== "profile" && rail("notes", "Not defterim", "note")}
         <div className="pb-rail-spacer" />
         <button
           type="button"

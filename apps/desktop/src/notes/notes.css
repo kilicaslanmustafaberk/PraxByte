@@ -1,0 +1,208 @@
+/* Not defteri (0.6C.4). Mevcut renk, boşluk ve yazı ölçüleri kullanılır; animasyon yok. */
+.pb-notes {
+  display: grid;
+  grid-template-columns: var(--pb-note-list, 280px) auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.pb-note-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 12px;
+  background: var(--panel);
+  border-right: 1px solid var(--border-soft);
+}
+.pb-note-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pb-note-side-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pb-note-side-head .pb-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pb-note-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--muted);
+}
+.pb-note-search:focus-within {
+  border-color: var(--accent);
+}
+.pb-note-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+.pb-note-items {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.pb-note-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pb-note-item:hover {
+  background: var(--hover);
+}
+.pb-note-item[aria-current="true"] {
+  border-left-color: var(--accent);
+  background: var(--hover);
+}
+.pb-note-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.pb-note-item-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pb-note-item small,
+.pb-note-meta,
+.pb-note-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+.pb-note-trash-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-top: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.pb-note-trash-link:hover,
+.pb-note-trash-link:focus-visible {
+  color: var(--text);
+}
+.pb-note-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 24px;
+}
+.pb-note-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pb-note-title,
+.pb-note-readonly-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+}
+.pb-note-title:focus {
+  border-bottom-color: var(--accent);
+  outline: none;
+}
+.pb-note-body {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  resize: none;
+  outline: none;
+}
+.pb-notes-empty {
+  max-width: 460px;
+  margin: 12vh auto 0;
+  text-align: center;
+}
+.pb-notes-empty h1 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.pb-notes-empty p {
+  color: var(--muted);
+}
+.pb-notes-status {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+}
+.pb-notes-privacy {
+  margin-left: auto;
+  color: var(--muted);
+}
+.pb-link-button {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* Dar pencere: liste üstte, yazı alanı altta. */
+@media (max-width: 720px) {
+  .pb-notes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(140px, 35%) minmax(0, 1fr);
+  }
+  .pb-notes > [role="separator"] {
+    display: none;
+  }
+  .pb-note-side {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .pb-notes-privacy {
+    display: none;
+  }
+}

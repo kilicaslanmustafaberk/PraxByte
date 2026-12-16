@@ -20,10 +20,11 @@ const messages = {
 interface StartScreenProps {
   /** Kod editörünü ayarlardaki editörle açar. */
   onOpenEditor: () => void;
+  onOpenNotes: () => void;
 }
 
 /** Ana sayfa. Editör kodu yüklenmez; bellek bütçesi başlangıç ekranı için ölçülür. */
-export function StartScreen({ onOpenEditor }: StartScreenProps) {
+export function StartScreen({ onOpenEditor, onOpenNotes }: StartScreenProps) {
   const title = useRef<HTMLHeadingElement>(null);
   // Profil formu kaldırılınca odak belge gövdesinde kalabilir.
   // Var olan menü, form veya diyalog odağını değiştirme.
@@ -59,7 +60,10 @@ export function StartScreen({ onOpenEditor }: StartScreenProps) {
       screen="home"
       trail={["Ana sayfa"]}
       unsavedFiles={readUnsaved}
-      onNavigate={(screen) => screen === "editor" && onOpenEditor()}
+      onNavigate={(screen) => {
+        if (screen === "editor") onOpenEditor();
+        if (screen === "notes") onOpenNotes();
+      }}
       status={
         <>
           <span>PraxByte {version}</span>

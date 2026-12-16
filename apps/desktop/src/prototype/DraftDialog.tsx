@@ -13,6 +13,7 @@ export function DraftDialog({
   onCancel,
   onRetry,
   onDiscard,
+  noun = "kod",
 }: {
   file: string;
   lostFiles: string[];
@@ -23,7 +24,10 @@ export function DraftDialog({
   onCancel: () => void;
   onRetry: () => void;
   onDiscard: (action: LeaveKind) => void;
+  /** 0.6C.4: not defteri aynı pencereyi "not" metinleriyle kullanır. */
+  noun?: "kod" | "not";
 }) {
+  const isNote = noun === "not";
   const [confirm, setConfirm] = useState<LeaveKind | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,13 +44,15 @@ export function DraftDialog({
         );
       } else {
         await navigator.clipboard.writeText(text);
-        setNote("Kod panoya kopyalandı. Asıl kayıt hâlâ bekliyor.");
+        setNote(
+          `${isNote ? "Not" : "Kod"} panoya kopyalandı. Asıl kayıt hâlâ bekliyor.`,
+        );
       }
     } catch {
       setNote(
         disk
           ? "Kopya oluşturulamadı. Yazılabilir bir klasörde yeni bir .txt adı seç."
-          : "Panoya kopyalanamadı. Kodu editörden elle kopyalayabilirsin.",
+          : `Panoya kopyalanamadı. ${isNote ? "Notu ekrandan" : "Kodu editörden"} elle kopyalayabilirsin.`,
       );
     } finally {
       setBusy(false);
@@ -74,7 +80,7 @@ export function DraftDialog({
           ? "için yaptığın değişiklikler silinecek."
           : confirm
             ? "için son başarılı kayıttan sonraki değişiklikler kaybolacak. Bu işlem geri alınamaz."
-            : "kaydedilemedi. Kodun editörde duruyor. Boş alanı ve yazma izinlerini kontrol edip yeniden deneyebilirsin."}
+            : `kaydedilemedi. ${isNote ? "Notun ekranda" : "Kodun editörde"} duruyor. Boş alanı ve yazma izinlerini kontrol edip yeniden deneyebilirsin.`}
       </p>
       {!restore && !confirm && (
         <>
@@ -121,7 +127,7 @@ export function DraftDialog({
               disabled={busy}
               onClick={() => void copy(false)}
             >
-              Kodu panoya kopyala
+              {isNote ? "Notu panoya kopyala" : "Kodu panoya kopyala"}
             </button>
             <button
               type="button"

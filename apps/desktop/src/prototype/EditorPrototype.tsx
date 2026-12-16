@@ -981,7 +981,14 @@ function EditorWorkspace({
           : undefined
       }
       onBack={goHome}
-      onNavigate={(screen) => screen === "home" && goHome()}
+      onNavigate={(screen) => {
+        if (screen === "home") goHome();
+        if (screen === "notes")
+          void transition({
+            run: () => navigate({ screen: "notes" }),
+            depart: true,
+          });
+      }}
       onEditorSwitch={openWith}
       editorNote={editorNote}
       onReopenEditor={() => openWith(kind)}

@@ -2,8 +2,10 @@ import { useSyncExternalStore } from "react";
 import {
   applyProfileSettings,
   flushSettings,
+  getSettings,
   leaveProfileSettings,
 } from "../app/settingsStore";
+import { cleanupTrash } from "../notes/api";
 import { clearWorkspace, writeView } from "../session";
 import {
   activeProfile,
@@ -91,6 +93,10 @@ export async function enterProfile(id: string, importDevice = false) {
     session: opened.session ?? null,
     lastDocument: opened.lastDocument ?? null,
   });
+  // 0.6C.4: çöp kutusu süresi seçildiyse yalnız profil açılışında temizlenir (zamanlayıcı yok).
+  const days = getSettings().notebook.trashDays;
+  if (opened.session && days > 0)
+    await cleanupTrash(opened.session, days).catch(() => undefined);
   await refreshProfileMeta();
 }
 

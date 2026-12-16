@@ -50,6 +50,7 @@ test("belge yalnız izinli üst düzey alanları taşır", () => {
     "editor",
     "explanations",
     "layout",
+    "notebook",
     "version",
     "window",
   ]);

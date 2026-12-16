@@ -24,14 +24,16 @@ import type {
   Settings,
   WindowMode,
 } from "./settings";
+import { DEFAULT_NOTEBOOK, type TrashDays } from "./settings";
 import { type SaveState, updateSettings, useSettings } from "./settingsStore";
 
-type Section = "editor" | "behavior" | "assist" | "window";
+type Section = "editor" | "behavior" | "assist" | "notes" | "window";
 
 const SECTIONS: Record<Section, string> = {
   editor: "Editör ve tema",
   behavior: "Editör davranışı",
   assist: "Tamamlama ve açıklama",
+  notes: "Not defteri",
   window: "Pencere",
 };
 
@@ -529,6 +531,48 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 İlk açıklamalar 8086 Assembly ve C++ içindir. Tamamlama bir dil
                 sunucusu veya yapay zekâ değildir.
               </p>
+            </>
+          )}
+          {section === "notes" && (
+            <>
+              <Choice<string>
+                legend="Çöp kutusunu otomatik temizle"
+                value={String(s.notebook.trashDays)}
+                options={[
+                  {
+                    value: "0",
+                    label: "Kapalı",
+                    note: "Notlar sen silene kadar çöpte kalır.",
+                  },
+                  { value: "30", label: "30 gün" },
+                  { value: "60", label: "60 gün" },
+                  { value: "90", label: "90 gün" },
+                ]}
+                onChange={(v) =>
+                  set((d) => {
+                    d.notebook.trashDays = Number(v) as TrashDays;
+                  })
+                }
+              />
+              {s.notebook.trashDays > 0 && (
+                <p className="pb-field-note" role="note">
+                  Çöp kutusunda {s.notebook.trashDays} günden uzun süredir
+                  bulunan notlar, çöpte zaten olanlar da dahil, bir sonraki
+                  profil açılışında kalıcı olarak silinir. Bu işlem geri
+                  alınamaz.
+                </p>
+              )}
+              <button
+                type="button"
+                className="pb-button"
+                onClick={() =>
+                  set((d) => {
+                    d.notebook.listWidth = DEFAULT_NOTEBOOK.listWidth;
+                  })
+                }
+              >
+                Not listesi genişliğini sıfırla
+              </button>
             </>
           )}
           {section === "window" && (

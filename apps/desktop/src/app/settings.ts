@@ -51,7 +51,12 @@ export interface Settings {
   };
   explanations: { mode: ExplanationMode };
   layout: PanelLayout;
+  /** 0.6C.4 not defteri: liste genişliği ve çöp kutusu otomatik temizleme süresi (0 = kapalı). */
+  notebook: { listWidth: number; trashDays: TrashDays };
 }
+
+export type TrashDays = 0 | 30 | 60 | 90;
+export const DEFAULT_NOTEBOOK = { listWidth: 280, trashDays: 0 as TrashDays };
 
 export const DEFAULT_LAYOUT: PanelLayout = {
   left: 240,
@@ -84,6 +89,7 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   explanations: { mode: "both" },
   layout: { ...DEFAULT_LAYOUT },
+  notebook: { ...DEFAULT_NOTEBOOK },
 };
 
 const THEMES: readonly ThemeId[] = [
@@ -118,6 +124,7 @@ export function normalizeSettings(input: unknown): Settings {
   const exam = obj(c.exam);
   const x = obj(root.explanations);
   const l = obj(root.layout);
+  const nb = obj(root.notebook);
   const monitor =
     typeof w.monitor === "string" && w.monitor && w.monitor.length <= 128
       ? w.monitor
@@ -180,6 +187,10 @@ export function normalizeSettings(input: unknown): Settings {
       showLeft: bool(l.showLeft, d.layout.showLeft),
       showRight: bool(l.showRight, d.layout.showRight),
       showBottom: bool(l.showBottom, d.layout.showBottom),
+    },
+    notebook: {
+      listWidth: num(nb.listWidth, 200, 560, d.notebook.listWidth),
+      trashDays: oneOf(nb.trashDays, [0, 30, 60, 90] as const, 0),
     },
   };
 }

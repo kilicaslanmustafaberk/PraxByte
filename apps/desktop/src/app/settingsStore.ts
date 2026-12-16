@@ -49,7 +49,13 @@ let timer: number | undefined;
 let fileDocument: Record<string, unknown> = {};
 let profileActive = false;
 let sessionKey: SessionKey | undefined;
-const PROFILE_KEYS = ["editor", "completion", "explanations", "layout"];
+const PROFILE_KEYS = [
+  "editor",
+  "completion",
+  "explanations",
+  "layout",
+  "notebook",
+];
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const listeners = new Set<() => void>();

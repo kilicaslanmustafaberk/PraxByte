@@ -7,6 +7,8 @@ import { StartScreen } from "./start/StartScreen";
 
 // Editör ekranı ve editörler ayrı paketlerdedir; başlangıç ekranı bunları yüklemez.
 const EditorPrototype = lazy(() => import("./prototype/EditorPrototype"));
+// Not defteri de ayrı pakettir; yalnız açılınca yüklenir, editör yüklemez.
+const Notebook = lazy(() => import("./notes/Notebook"));
 
 export function App({ initialView }: { initialView: View }) {
   const [view, setView] = useState<View>(initialView);
@@ -25,6 +27,43 @@ export function App({ initialView }: { initialView: View }) {
     );
   }
 
+  if (view.screen === "notes") {
+    return (
+      <Suspense
+        fallback={
+          <div className="loading-screen" role="status">
+            Not defteri yükleniyor…
+          </div>
+        }
+      >
+        <Notebook
+          onHome={() => {
+            const next: View = { screen: "start" };
+            writeView(next);
+            setView(next);
+          }}
+          onOpenEditor={() => {
+            const next: View = {
+              screen: "editor",
+              editor: getSettings().editor.kind,
+            };
+            if (next.editor === "codemirror") {
+              markOpenStarted();
+              writeView(next);
+              setView(next);
+            } else void navigate(next);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
+  const openNotes = () => {
+    const next: View = { screen: "notes" };
+    writeView(next);
+    setView(next);
+  };
+
   const openEditor = () => {
     markOpenStarted();
     const next: View = { screen: "editor", editor: getSettings().editor.kind };
@@ -35,7 +74,7 @@ export function App({ initialView }: { initialView: View }) {
     } else void navigate(next);
   };
 
-  return <StartScreen onOpenEditor={openEditor} />;
+  return <StartScreen onOpenEditor={openEditor} onOpenNotes={openNotes} />;
 }
 
 /** Profil açık değilse önce profil ekranı (0.6C.2), sonra uygulama. */
