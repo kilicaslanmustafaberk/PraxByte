@@ -39,3 +39,9 @@ GitHub kimlik bilgilerini profilden ve yedeklerden ayır. Yükleme, paylaşma ve
 - Profil oluşturma kayıt satırı, klasör ve dosyayı birlikte yapar; bir adım başarısızsa satır geri alınır ve yalnız o çağrının açtığı klasör silinir.
 - Veriler şifreli değildir ve öyle tanıtılmaz. `protection` sütunu ve tek bağlantı giriş noktası, K16 şifrelemesinin (anahtar ilk komuttan önce) eklenmesine yer bırakır. Parola veya kurtarma yanıtı saklanmaz.
 - Kayıt dosyası bozulursa profil listesi açılmaz (profil dosyalarına dokunulmaz). Listeyi profil dosyalarından yeniden kurma 0.6C.2 veya yedek aşamasında ele alınmalı.
+
+## Profil komutları · Aşama 0.6C.2
+
+- 7 yeni komut yalnız ana pencereye izinli (`tauri.conf.json` desktop-main). Arayüze SQL, dosya yolu veya genel dosya sistemi erişimi verilmez; hata iletileri yol içermez.
+- Profil açılırken sahiplik (`profile_meta.profile_id`), bütünlük (`quick_check`) ve şema sürümü mevcut denetimlerle doğrulanır. Okunamayan kayıt boş kayıtla değiştirilmez; arayüz "okunamadı" ile "hiç profil yok" durumunu ayırır.
+- Profiller şifresiz ve parolasızdır; arayüz bunları güvenli veya şifreli olarak tanıtmaz. Tek bilgisayarı paylaşan kişiler birbirinin profilini açabilir.

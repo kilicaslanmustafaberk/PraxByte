@@ -106,7 +106,7 @@ try {
     Rec 'A_cikis' (Wait-Exit)
     Cleanup
     $doc = Get-Content -Raw -Encoding UTF8 (Join-Path $settingsDir 'ayarlar.json')
-    Rec 'A_ayar_dosyasi' ([ordered]@{ bayt = (Get-Item (Join-Path $settingsDir 'ayarlar.json')).Length; normal = ($doc -match '"startMode":\s*"normal"'); monaco = ($doc -match '"kind":\s*"monaco"'); kod_icermez = -not ($doc -match 'ğüş|MOV|not ') })
+    Rec 'A_ayar_dosyasi' ([ordered]@{ bayt = (Get-Item (Join-Path $settingsDir 'ayarlar.json')).Length; normal = ($doc -match '"startMode":\s*"normal"'); monaco_profilde_ayarlar_jsonda_degil = -not ($doc -match '"kind":\s*"monaco"'); kod_icermez = -not ($doc -match 'ğüş|MOV|not ') })
 
     # --- Oturum B: tercih kalıcı mı ----------------------------------------------
     Rec 'B_pencere_gorunme_ms' (Start-Px)
@@ -122,6 +122,10 @@ try {
     # --- Oturum C: ölçüm modu, CSP denetimi ve tamamlama ---------------------------
     WriteSettings '{"version":1,"window":{"startMode":"normal","monitor":"primary"},"editor":{"kind":"codemirror"}}'
     [void](Start-Px -Measure)
+    # 0.6C.2: editör seçimi profildedir; ayar dosyası değil, Ayarlar ekranı kullanılır.
+    Press 'Ayarlar' 'invoke'
+    Press 'CodeMirror 6*' 'select'
+    Key $VK.Esc
     Press 'Kod editörü' 'invoke'
     Start-Sleep -Seconds 3
     Rec 'C_codemirror_olcum' (ReadMeasure)

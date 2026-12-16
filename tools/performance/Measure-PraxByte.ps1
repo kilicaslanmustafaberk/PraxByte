@@ -456,11 +456,14 @@ function Start-App([string]$UserDataDir) {
     # Ortam değişkenleri yalnız başlatılan süreç için verilir ve hemen kaldırılır.
     if ($UserDataDir) { $env:WEBVIEW2_USER_DATA_FOLDER = $UserDataDir }
     $env:PRAXBYTE_AYAR_KLASORU = $settingsDir
+    # 0.6C.2: profil verisi çalıştırma klasöründe; kullanıcının profillerine dokunulmaz.
+    $env:PRAXBYTE_VERI_KLASORU = Join-Path $settingsDir 'veri'
     if ($measurementMode) { $env:PRAXBYTE_OLCUM = '1' }
     try { $p = Start-Process -FilePath $ExePath -PassThru }
     finally {
         if ($UserDataDir) { Remove-Item Env:\WEBVIEW2_USER_DATA_FOLDER -ErrorAction SilentlyContinue }
         Remove-Item Env:\PRAXBYTE_AYAR_KLASORU -ErrorAction SilentlyContinue
+        Remove-Item Env:\PRAXBYTE_VERI_KLASORU -ErrorAction SilentlyContinue
         Remove-Item Env:\PRAXBYTE_OLCUM -ErrorAction SilentlyContinue
     }
     $null = $p.Handle

@@ -3,6 +3,7 @@ import { saveProfileSettings } from "../profile/api";
 import { loadSettingsDocument, saveSettingsDocument } from "./platform";
 import {
   DEFAULT_SETTINGS,
+  SETTINGS_VERSION,
   normalizeSettings,
   type Settings,
   toDocument,
@@ -88,8 +89,10 @@ export function applyProfileSettings(
   const base = isObject(doc) ? doc : options.importDevice ? fileDocument : {};
   const picked: Record<string, unknown> = {};
   for (const k of PROFILE_KEYS) if (k in base) picked[k] = base[k];
+  // Sürüm alanı olmadan normalizeSettings belgeyi tanımaz ve varsayılana döner.
   current = normalizeSettings({
     ...picked,
+    version: SETTINGS_VERSION,
     window: toDocument(current).window,
   });
   writeSessionCopy(current);
@@ -102,6 +105,7 @@ export function leaveProfileSettings() {
   profileActive = false;
   current = normalizeSettings({
     ...fileDocument,
+    version: SETTINGS_VERSION,
     window: toDocument(current).window,
   });
   writeSessionCopy(current);

@@ -36,3 +36,10 @@ Son üç geçerli yönetilen yedeği koru. Günlük, elle ve sürüm öncesi kop
 - Ayarlar, ilerleme, taslak, not, soru geçmişi ve işaretler için tablo henüz yok; her biri yeni şema adımıyla eklenecek. Yedekler profil klasörü başına alınabilir.
 - Şema sürümü `PRAGMA user_version`. Adımlar 1'den başlar, her biri kendi işleminde uygulanır; yayımlanmış adım değiştirilmez. Bilinenden yeni sürümlü dosya okunmaz, yazılmaz.
 - SQL eğitim ortamının veritabanları (K19) bu klasör ve dosyalardan ayrı tutulacak.
+
+## Profil arayüzü · Aşama 0.6C.2
+
+- Şema 2: kayıtta `profiles.avatar` (0–15, arayüzde 10 SVG) ve `registry_settings.auto_open` (profiles(id) yabancı anahtarı); profil dosyasında `profile_settings` (JSON, en çok 32 KiB, `json_valid` denetimi) ve kayıt kurtarma için `profile_meta.display_name/avatar` kopyası. v1 dosyalar veri kaybı olmadan yükseltilir (test edildi).
+- Aktif profil Rust'ta (`storage/session.rs`, `Profiles`): aynı anda tek profil dosyası açık; yeni profil açılmadan önce eskisi kapanır. Kayıt ilk komutta açılır.
+- Komutlar: `profile_list`, `profile_create`, `profile_open`, `profile_active`, `profile_close`, `profile_settings_save`, `profile_auto_open_set`. Girdi: ad (en çok 400 bayt, sonra 1–40 karakter), avatar sayısı, 32 onaltılık kimlik, ayar belgesi (ayar dosyasıyla aynı izinli anahtarlar; `window` çıkarılır).
+- Ön yüz: `src/profile/` (api, store, names, avatars, ProfileScreens). Profil yoksa oluşturma, varsa seçim ekranı; liste okunamazsa ayrı uyarı ve "Profilsiz devam et". Profil değişiminde kaydedilmemiş kod için onay; eski profilin oturum içerikleri (`praxbyte.*` oturum anahtarları) silinir.

@@ -96,6 +96,10 @@ Aşama 0.6B karşılaştırma prototipi için `apps/desktop` içinde tam sürüm
 - SQLite mevcut MSVC derleyicisiyle kaynaktan derlenir; öğrenci bilgisayarında ayrı SQLite kurulumu veya DLL gerekmez. Yeni npm paketi yok.
 - Alternatifler: `sqlx` (eşzamansız, makro ve sürücü katmanı bu iş için ağır), Diesel ve SeaORM (ORM, istenmedi), `libsql`/Turso (farklı motor, gereksiz ağ özellikleri). `rusqlite` bakımı süren, yaygın ve SQLCipher özelliğiyle ileride şifrelemeye geçişe uygun.
 
+## Aşama 0.6C.2 · 0009 · 16 Aralık 2026
+
+- Yeni npm veya Rust paketi yok. Avatarlar projeye ait yerel SVG çizimleridir.
+
 ## Kurulum anında yeniden kontrol edilecek belgeler
 
 - [Tauri geliştirme ön koşulları](https://v2.tauri.app/start/prerequisites/)

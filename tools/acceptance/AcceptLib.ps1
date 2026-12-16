@@ -45,19 +45,22 @@ public static class Win {
 $VK = @{ Tab = 0x09; Enter = 0x0D; Esc = 0x1B; Ctrl = 0x11; Alt = 0x12; H = 0x48; F4 = 0x73; F11 = 0x7A; Down = 0x28; End = 0x23 }
 $results = [ordered]@{}
 $settingsDir = Join-Path $WorkDir 'ayarlar'
+# 0.6C.2: profil verisi de yalıtılmış test klasöründe (kullanıcının gerçek profillerine dokunulmaz).
+$dataDir = Join-Path $WorkDir 'veri'
 New-Item -ItemType Directory -Force $settingsDir | Out-Null
 function Log([string]$t) { Write-Output ('[{0}] {1}' -f (Get-Date -Format 'HH:mm:ss'), $t) }
 function Rec([string]$k, $v) { $results[$k] = $v; Log ("{0} = {1}" -f $k, ($v | ConvertTo-Json -Compress -Depth 4)) }
 
 $script:p = $null; $script:h = [IntPtr]::Zero; $script:udf = $null
-function Start-Px([switch]$Measure) {
+function Start-Px([switch]$Measure, [switch]$NoProfile) {
     $script:udf = Join-Path $WorkDir ('udf-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
     New-Item -ItemType Directory -Force $script:udf | Out-Null
     $env:WEBVIEW2_USER_DATA_FOLDER = $script:udf
     $env:PRAXBYTE_AYAR_KLASORU = $settingsDir
+    $env:PRAXBYTE_VERI_KLASORU = $dataDir
     if ($Measure) { $env:PRAXBYTE_OLCUM = '1' }
     try { $script:p = Start-Process -FilePath $Exe -PassThru }
-    finally { Remove-Item Env:\WEBVIEW2_USER_DATA_FOLDER, Env:\PRAXBYTE_AYAR_KLASORU -ErrorAction SilentlyContinue; Remove-Item Env:\PRAXBYTE_OLCUM -ErrorAction SilentlyContinue }
+    finally { Remove-Item Env:\WEBVIEW2_USER_DATA_FOLDER, Env:\PRAXBYTE_AYAR_KLASORU, Env:\PRAXBYTE_VERI_KLASORU -ErrorAction SilentlyContinue; Remove-Item Env:\PRAXBYTE_OLCUM -ErrorAction SilentlyContinue }
     $sw = [Diagnostics.Stopwatch]::StartNew(); $script:h = [IntPtr]::Zero
     while ($sw.ElapsedMilliseconds -lt 20000) {
         $script:h = [PraxPerf.Native]::MainWindow($script:p.Id)
@@ -76,7 +79,19 @@ function Start-Px([switch]$Measure) {
         Start-Sleep -Milliseconds 300
     }
     Start-Sleep -Seconds 1
+    if (-not $NoProfile) { Enter-Profile 'Kabul' }
     return $shownMs
+}
+# Profil ekranı açıksa test profiline girer (yoksa oluşturur).
+function Enter-Profile([string]$name) {
+    if (WaitHas "Profil: $name" 1500) { return }
+    if (Has 'Kim çalışıyor?') {
+        if (Has "$name profilini aç*") { Press "$name profilini aç*" 'invoke' } else { Press 'Yeni profil' 'invoke' }
+    }
+    # Takma ad alanı ekran açılınca odaktadır.
+    if (WaitHas 'Takma ad' 3000) { Start-Sleep -Milliseconds 500; TypeText $name; PressButton 'Profil oluştur' }
+    if (-not (WaitHas "Profil: $name" 10000)) { throw "Profile girilemedi: $name" }
+    Start-Sleep -Milliseconds 800
 }
 function WinState {
     $r = New-Object Win+RECT; [void][Win]::GetWindowRect($script:h, [ref]$r)
@@ -113,7 +128,7 @@ function WaitHas([string]$pattern, [int]$ms = 8000) {
     return $false
 }
 function Find([string]$pattern, [string]$kind = 'any', [int]$ms = 10000) {
-    $pats = @{ invoke = [Windows.Automation.InvokePattern]::Pattern; select = [Windows.Automation.SelectionItemPattern]::Pattern; toggle = [Windows.Automation.TogglePattern]::Pattern; value = [Windows.Automation.ValuePattern]::Pattern }
+    $pats = @{ invoke = [Windows.Automation.InvokePattern]::Pattern; select = [Windows.Automation.SelectionItemPattern]::Pattern; toggle = [Windows.Automation.TogglePattern]::Pattern; value = [Windows.Automation.ValuePattern]::Pattern; expand = [Windows.Automation.ExpandCollapsePattern]::Pattern }
     $sw = [Diagnostics.Stopwatch]::StartNew()
     while ($sw.ElapsedMilliseconds -lt $ms) {
         foreach ($e in (All)) {
@@ -142,7 +157,7 @@ function PressButton([string]$name) {
 }
 function Press([string]$pattern, [string]$kind = 'any') {
     $f = Find $pattern $kind
-    switch ($f.K) { 'invoke' { $f.P.Invoke() } 'select' { $f.P.Select() } 'toggle' { $f.P.Toggle() } }
+    switch ($f.K) { 'invoke' { $f.P.Invoke() } 'select' { $f.P.Select() } 'toggle' { $f.P.Toggle() } 'expand' { $f.P.Expand() } }
     Start-Sleep -Milliseconds 800
 }
 function FocusName([string]$pattern) {
