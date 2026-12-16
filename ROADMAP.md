@@ -20,6 +20,11 @@ Bu sıra öneridir. Her adımın sonunda çalışan kapsamı, açık riskleri ve
 
 1. Assembly 8086, 2. C++, 3. T-SQL, 4. Python, 5. JavaScript. Önce temel ve orta seviye. Müfredat onaylı sırayla işlenir; her modül sonunda otomatik kalite kontrolü ve yerel commit, başarılıysa sonraki modül (KALITE_KONTROL.md). CURRICULUM.md içindeki diğer onaylı eğitimler (C, TypeScript, SQL çeşitleri, web, elektronik ve diğerleri) bu gruptan sonra gelir.
 
+## İsteğe bağlı gelecek modüller (kullanıcı kararı, 0.6C.8)
+
+- Assembly 8086 eki: 8087 kayan nokta yardımcı işlemcisi (ESC/WAIT arayüzü A19'da kalır).
+- Assembly 8086 eki: PC donanımı ayrıntıları (klavye, ekran, seri ve paralel port, zamanlayıcı). Genel giriş/çıkış ve kesme konuları A16'da kalır.
+
 Fiziksel kartlar, yeni işletim sistemleri ve sertifika sınavlarına hazırlık ileri sürümlere ayrılır.
 
 ## Not defteri: ileri özellikler (kayıt, uygulanmadı)

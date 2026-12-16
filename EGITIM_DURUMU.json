@@ -2,11 +2,11 @@
  "bicim": 1,
  "guncelleme": "2026-12-16",
  "aktifGorev": {
-  "asama": "0.6C.7",
-  "durum": "kullanici-incelemesi-bekliyor",
+  "asama": "0.6C.8",
+  "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": null,
-  "aciklama": "Müfredat ve kalite standardı kullanıcı incelemesinde. Ders içeriği üretimi başlamadı."
+  "konu": "asm8086.A00.program-ve-islemci",
+  "aciklama": "A00–A15 içerik üretimi. Önce altyapı (cevap denetleyicisi, tembel yükleme, kaynak paneli), sonra modül sırasıyla. A15 bitince dur."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -235,7 +235,25 @@
      "teknikDogrulama": "yok",
      "alistirma": "yok"
     },
+    "asm8086.A11.xchg": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
     "asm8086.A11.dizi-erisimi": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A11.xlat": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A11.lds-les": {
      "asama": "planlandi",
      "icerikSurumu": 0,
      "teknikDogrulama": "yok",
@@ -290,6 +308,12 @@
      "alistirma": "yok"
     },
     "asm8086.A14.parametre": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A14.ozyineleme": {
      "asama": "planlandi",
      "icerikSurumu": 0,
      "teknikDogrulama": "yok",

@@ -12,6 +12,16 @@
    "not": "PDF sayfası − 23 = Bölüm 2 basılı sayfa numarası (s. 2-6/29, 2-30/53, 2-31/54, 2-68/91 ile denetlendi). Eski kod: 12.tsv A1."
   },
   {
+   "id": "nasm-doc",
+   "tur": "birincil",
+   "baslik": "NASM - The Netwide Assembler, resmî belge",
+   "surum": "3.02",
+   "baglanti": "https://www.nasm.us/doc/",
+   "dogrulamaTarihi": "2026-12-16",
+   "durum": "dogrulandi",
+   "not": "Okunan bölümler: 2.2 MASM kullanıcıları için hızlı başlangıç, 3.1 satır düzeni, 3.2 sözde komutlar (Dx, RESB, EQU, TIMES), 3.3 etkin adres, 3.4 sabitler, 3.5 ifadeler ($), 3.7 boyut sözcükleri, 3.9 yerel etiketler, 8.1 BITS, 8.11 CPU, 9.1 bin biçimi ve ORG. CPU yönergesinin sonraki işlemci komutunda hata mı uyarı mı verdiği belgede yazmıyor; iddia edilmez."
+  },
+  {
    "id": "hyde-aoa-dos",
    "tur": "karsilastirma",
    "baslik": "Randall Hyde, The Art of Assembly Language Programming (16 bit DOS sürümü)",

@@ -51,6 +51,18 @@
         {
          "id": "asm8086.A00.program-ve-islemci.assembler",
          "baslik": "Çevirici (assembler) ne yapar"
+        },
+        {
+         "id": "asm8086.A00.program-ve-islemci.assembly-neden",
+         "baslik": "Assembly'nin amacı ve kullanım alanları (gömülü sistemler dahil)"
+        },
+        {
+         "id": "asm8086.A00.program-ve-islemci.yuksek-seviye",
+         "baslik": "Yüksek seviyeli diller, C ve C++ ile ilişkisi"
+        },
+        {
+         "id": "asm8086.A00.program-ve-islemci.8086-ve-bugun",
+         "baslik": "8086 ve bugünkü işlemciler"
         }
        ]
       },
@@ -81,7 +93,7 @@
        "altBasliklar": [
         {
          "id": "asm8086.A00.yurutme-sirasi.getir-yurut",
-         "baslik": "Getir ve yürüt"
+         "baslik": "Komutu getirme, çözme ve yürütme"
         },
         {
          "id": "asm8086.A00.yurutme-sirasi.ip",
@@ -127,6 +139,14 @@
         {
          "id": "asm8086.A00.satir-yapisi.etiket",
          "baslik": "Etiket (label)"
+        },
+        {
+         "id": "asm8086.A00.satir-yapisi.nasm-yonerge",
+         "baslik": "NASM yönergeleri ile işlemci komutlarının farkı (CPU 8086, BITS 16)"
+        },
+        {
+         "id": "asm8086.A00.satir-yapisi.diger-sozdizimleri",
+         "baslik": "Diğer sözdizimleri: MASM/TASM ve AT&T (karşılaştırma)"
         }
        ],
        "not": "Etiket ve yorum yazımı çeviriciye (assembler) bağlıdır; çevirici sözdizimi açık karardır."
@@ -135,7 +155,8 @@
        "id": "asm8086.A00.egitim-ortami",
        "baslik": "Eğitim ortamı ve program iskeleti",
        "hedefler": [
-        "Uygulamadaki çalışma ortamında bir programı açar, adım adım yürütür ve yazmaçları izler."
+        "Uygulamadaki ders ekranını kullanır: hazır adım gösterimini izler, değerlerin önceden hazırlandığını ve kodun çalıştırılmadığını bilir.",
+        "Bir NASM programının iskeletini (CPU 8086, BITS 16) okur; gerçek bir ortamda derleme ve çalıştırma için gereken araçları adlandırır."
        ],
        "onBilgi": [
         "asm8086.A00.satir-yapisi"
@@ -153,10 +174,18 @@
         },
         {
          "id": "asm8086.A00.egitim-ortami.adim",
-         "baslik": "Adım adım yürütme"
+         "baslik": "Adım gösterimini izleme"
+        },
+        {
+         "id": "asm8086.A00.egitim-ortami.araclar",
+         "baslik": "Derleyici, assembler, bağlayıcı, hata ayıklayıcı ve emülatör"
+        },
+        {
+         "id": "asm8086.A00.egitim-ortami.hata-ayiklama",
+         "baslik": "Adım adım hata ayıklama mantığı"
         }
        ],
-       "not": "Emülatör ve çevirici seçimi açık karar; kaynak bu karar sonrası eklenecek."
+       "not": "Uygulamada şimdilik emülatör yok (kullanıcı kararı, ayrı teknik değerlendirme). Hazır adım gösterimi gerçek yürütme gibi sunulmaz."
       }
      ]
     },
@@ -334,11 +363,15 @@
         },
         {
          "id": "asm8086.A02.genel-yazmaclar.yarilar",
-         "baslik": "Üst ve alt yarılar"
+         "baslik": "Üst ve alt yarılar: AX, AH ve AL ilişkisi"
         },
         {
          "id": "asm8086.A02.genel-yazmaclar.ortuk",
          "baslik": "Örtük kullanımlar (Tablo 2-1)"
+        },
+        {
+         "id": "asm8086.A02.genel-yazmaclar.bellek-iliskisi",
+         "baslik": "Yazmaç ile bellek (RAM) ilişkisi"
         }
        ]
       },
@@ -620,6 +653,14 @@
         {
          "id": "asm8086.A04.bayraklar.af-pf",
          "baslik": "Yardımcı elde (AF) ve eşlik (PF)"
+        },
+        {
+         "id": "asm8086.A04.bayraklar.cf-of-farki",
+         "baslik": "Elde (CF) ile taşma (OF) farkı"
+        },
+        {
+         "id": "asm8086.A04.bayraklar.gorsel",
+         "baslik": "Bayrakları görsel pano üzerinde izleme"
         }
        ]
       }
@@ -863,7 +904,8 @@
        "id": "asm8086.A08.karar-kaliplari",
        "baslik": "Karar kalıpları",
        "hedefler": [
-        "if/else yapısını atlamalarla kurar ve C++ ile karşılaştırır."
+        "Tek dallı ve iki dallı kararı atlamalarla kurar.",
+        "(İsteğe bağlı ayrıntı) Aynı kararın yüksek seviyeli dillerdeki karşılığını tanır."
        ],
        "onBilgi": [
         "asm8086.A08.atlamalar"
@@ -881,7 +923,7 @@
         },
         {
          "id": "asm8086.A08.karar-kaliplari.karsilastirma",
-         "baslik": "Üst düzey dillerle karşılaştırma"
+         "baslik": "Yüksek seviyeli dillerle karşılaştırma (isteğe bağlı)"
         }
        ],
        "not": "Hyde (Bölüm 10 Control Structures) ile kapsam karşılaştırması."
@@ -981,6 +1023,10 @@
         {
          "id": "asm8086.A09.dongu-kaliplari.ic-ice",
          "baslik": "İç içe döngü"
+        },
+        {
+         "id": "asm8086.A09.dongu-kaliplari.sonsuz",
+         "baslik": "Sonsuz döngü: nedenleri ve fark etme"
         }
        ],
        "not": "Birleştirme konusu: A08 ve A09 kaynaklarındaki komutları kullanır; yeni komut içermez."
@@ -1026,7 +1072,7 @@
         },
         {
          "id": "asm8086.A10.bellek-duzeni.bayt-sirasi",
-         "baslik": "Bayt sırası"
+         "baslik": "Bayt sırası (little-endian)"
         },
         {
          "id": "asm8086.A10.bellek-duzeni.hizalama",
@@ -1184,9 +1230,10 @@
       },
       {
        "id": "asm8086.A11.lea-xchg-xlat",
-       "baslik": "LEA, XCHG, XLAT, LDS ve LES",
+       "baslik": "LEA: adresi hesaplama",
        "hedefler": [
-        "Adres ile değer arasındaki farkı LEA ve MOV üzerinden açıklar."
+        "Adres ile değer arasındaki farkı LEA ve MOV üzerinden açıklar.",
+        "LEA ile bir dizinin veya tablonun başlangıç adresini yazmaca yükler."
        ],
        "onBilgi": [
         "asm8086.A11.bellek-mov"
@@ -1207,15 +1254,48 @@
         },
         {
          "id": "asm8086.A11.lea-xchg-xlat.xchg",
-         "baslik": "XCHG"
+         "baslik": "XCHG",
+         "yonlendirme": "asm8086.A11.xchg"
         },
         {
          "id": "asm8086.A11.lea-xchg-xlat.xlat",
-         "baslik": "XLAT"
+         "baslik": "XLAT",
+         "yonlendirme": "asm8086.A11.xlat"
         },
         {
          "id": "asm8086.A11.lea-xchg-xlat.lds-les",
-         "baslik": "LDS ve LES"
+         "baslik": "LDS ve LES",
+         "yonlendirme": "asm8086.A11.lds-les"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A11.xchg",
+       "baslik": "XCHG: iki değeri takas etme",
+       "hedefler": [
+        "XCHG ile iki yazmacın veya yazmaç ile belleğin değerini tek komutta takas eder.",
+        "Üç MOV ile yapılan takasla XCHG'yi karşılaştırır."
+       ],
+       "onBilgi": [
+        "asm8086.A11.bellek-mov"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Data Transfer Instructions",
+         "sayfa": "2-31",
+         "pdfSayfa": 54
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A11.xchg.xchg",
+         "baslik": "XCHG"
+        },
+        {
+         "id": "asm8086.A11.xchg.uc-mov",
+         "baslik": "Geçici yazmaçla takas"
         }
        ]
       },
@@ -1247,6 +1327,66 @@
         }
        ],
        "not": "Birleştirme konusu: A10 ve A11 kaynaklarındaki adresleme biçimlerini kullanır; yeni komut içermez."
+      },
+      {
+       "id": "asm8086.A11.xlat",
+       "baslik": "XLAT: tablodan değer çevirme",
+       "hedefler": [
+        "BX'in gösterdiği tablodan AL indisli baytı XLAT ile okur."
+       ],
+       "onBilgi": [
+        "asm8086.A11.lea-xchg-xlat",
+        "asm8086.A11.dizi-erisimi"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Data Transfer Instructions",
+         "sayfa": "2-31",
+         "pdfSayfa": 54
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A11.xlat.tablo",
+         "baslik": "Çeviri tablosu"
+        },
+        {
+         "id": "asm8086.A11.xlat.xlat",
+         "baslik": "XLAT"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A11.lds-les",
+       "baslik": "LDS ve LES: uzak işaretçi yükleme",
+       "hedefler": [
+        "Bellekteki 32 bitlik işaretçiyi (ofset ve segment) LDS ve LES ile yükler."
+       ],
+       "onBilgi": [
+        "asm8086.A11.lea-xchg-xlat",
+        "asm8086.A10.segment-ofset"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Data Transfer Instructions",
+         "sayfa": "2-31",
+         "pdfSayfa": 54
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A11.lds-les.isaretci",
+         "baslik": "32 bitlik işaretçi"
+        },
+        {
+         "id": "asm8086.A11.lds-les.lds-les",
+         "baslik": "LDS ve LES"
+        }
+       ]
       }
      ]
     },
@@ -1575,10 +1715,51 @@
         },
         {
          "id": "asm8086.A14.parametre.ozyineleme",
-         "baslik": "Özyineleme (recursion)"
+         "baslik": "Özyineleme (recursion)",
+         "yonlendirme": "asm8086.A14.ozyineleme"
         }
        ],
        "not": "Hyde Bölüm 11–12 ile karşılaştırıldı; çağrı kuralları 8086 belgesinde değil, kurala bağlıdır."
+      },
+      {
+       "id": "asm8086.A14.ozyineleme",
+       "baslik": "Özyineleme",
+       "hedefler": [
+        "Kendini çağıran bir yordamın her çağrıda yığına ne yazdığını izler.",
+        "Bitiş koşulu olmayan özyinelemenin yığını tükettiğini açıklar."
+       ],
+       "onBilgi": [
+        "asm8086.A14.parametre"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.3 Stack Implementation",
+         "sayfa": "2-14",
+         "pdfSayfa": 37
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Program Transfer Instructions",
+         "sayfa": "2-43",
+         "pdfSayfa": 66
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A14.ozyineleme.tanim",
+         "baslik": "Kendini çağıran yordam"
+        },
+        {
+         "id": "asm8086.A14.ozyineleme.bitis",
+         "baslik": "Bitiş koşulu"
+        },
+        {
+         "id": "asm8086.A14.ozyineleme.yigin",
+         "baslik": "Yığın derinliği"
+        }
+       ]
       }
      ]
     },
@@ -1590,9 +1771,11 @@
      "konular": [
       {
        "id": "asm8086.A15.yon-ve-rep",
-       "baslik": "DF, CLD, STD ve REP",
+       "baslik": "Dizi komutlarının yazmaçları, yön bayrağı ve REP",
        "hedefler": [
-        "Yön bayrağının ve REP önekinin eleman sayısına etkisini açıklar."
+        "SI'nin kaynak (DS:SI), DI'nin hedef (ES:DI) elemanını gösterdiğini ve her adımdan sonra eleman boyu kadar değiştiğini açıklar.",
+        "DF=0 iken SI/DI'nin arttığını, DF=1 iken azaldığını; CLD ve STD'nin yalnız DF'yi değiştirdiğini ayırt eder.",
+        "REP önekinin CX'i sayaç olarak kullandığını, CX=0 iken hiç çalışmadığını açıklar."
        ],
        "onBilgi": [
         "asm8086.A11.adresleme-modlari",
@@ -1609,12 +1792,20 @@
        ],
        "altBasliklar": [
         {
+         "id": "asm8086.A15.yon-ve-rep.si-di",
+         "baslik": "SI kaynak, DI hedef (DS:SI, ES:DI)"
+        },
+        {
          "id": "asm8086.A15.yon-ve-rep.df",
          "baslik": "Yön bayrağı"
         },
         {
          "id": "asm8086.A15.yon-ve-rep.rep",
-         "baslik": "REP, REPE, REPNE"
+         "baslik": "REP öneki"
+        },
+        {
+         "id": "asm8086.A15.yon-ve-rep.cx",
+         "baslik": "CX sayacı ve CX=0 durumu"
         }
        ]
       },
@@ -1653,9 +1844,10 @@
       },
       {
        "id": "asm8086.A15.cmps-scas",
-       "baslik": "CMPS ve SCAS",
+       "baslik": "CMPS, SCAS ve koşullu tekrar (REPE, REPNE)",
        "hedefler": [
-        "İki bloğu karşılaştırır ve bir değeri arar."
+        "CMPS ve SCAS'ın yalnız bayrakları değiştirdiğini, işlenenleri değiştirmediğini açıklar.",
+        "REPE/REPZ'nin CX≠0 ve ZF=1 sürdükçe, REPNE/REPNZ'nin CX≠0 ve ZF=0 sürdükçe tekrar ettiğini; çıkışta hangisinin bittiğini CX ve ZF ile ayırt eder."
        ],
        "onBilgi": [
         "asm8086.A15.movs-lods-stos",
@@ -1678,6 +1870,14 @@
         {
          "id": "asm8086.A15.cmps-scas.scas",
          "baslik": "SCAS"
+        },
+        {
+         "id": "asm8086.A15.cmps-scas.kosullu-rep",
+         "baslik": "REPE ve REPNE ile koşullu tekrar"
+        },
+        {
+         "id": "asm8086.A15.cmps-scas.cikis",
+         "baslik": "Tekrar neden bitti: CX mi ZF mi"
         }
        ]
       }
@@ -2132,7 +2332,8 @@
    "baslik": "Bellek ve adresleme",
    "gerekli": [
     "asm8086.A10.segment-ofset",
-    "asm8086.A11.dizi-erisimi"
+    "asm8086.A11.dizi-erisimi",
+    "asm8086.A11.xlat"
    ],
    "uygulamaSayisi": 3
   },
@@ -2149,7 +2350,7 @@
    "id": "asm8086.birlesik.yordam-dizi",
    "baslik": "Yordamlar ve dizi komutları",
    "gerekli": [
-    "asm8086.A14.parametre",
+    "asm8086.A14.ozyineleme",
     "asm8086.A15.cmps-scas"
    ],
    "uygulamaSayisi": 3
@@ -2202,5 +2403,171 @@
  "kaynakKarsilastirmasi": [
   "Mufredat/08.tsv A01–A17 (v04 taslağı)",
   "hyde-aoa-dos içindekiler"
- ]
+ ],
+ "degisiklikler": [
+  {
+   "tarih": "2026-12-16",
+   "asama": "0.6C.8",
+   "kayitlar": [
+    {
+     "tur": "alt-baslik-eklendi",
+     "id": "asm8086.A00.program-ve-islemci.assembly-neden",
+     "gerekce": "Kullanıcı listesi: amaç, kullanım alanları ve gömülü sistemler alt başlıkta yoktu."
+    },
+    {
+     "tur": "alt-baslik-eklendi",
+     "id": "asm8086.A00.program-ve-islemci.yuksek-seviye",
+     "gerekce": "Kullanıcı listesi: makine kodu-yüksek seviye ve C/C++ ilişkisi yoktu. Önceden dil bilgisi varsayılmaz; karşılaştırma isteğe bağlı ayrıntıdadır."
+    },
+    {
+     "tur": "alt-baslik-eklendi",
+     "id": "asm8086.A00.program-ve-islemci.8086-ve-bugun",
+     "gerekce": "Kullanıcı listesi: modern işlemci farkının temel düzeyde tanıtımı. Ayrıntı A17.8086-sinirlari'nde (ileri)."
+    },
+    {
+     "tur": "baslik-guncellendi",
+     "id": "asm8086.A00.yurutme-sirasi.getir-yurut",
+     "gerekce": "Kullanıcı listesi: çözme (decode) adımı açıkça adlandırıldı."
+    },
+    {
+     "tur": "baslik-guncellendi",
+     "id": "asm8086.A00.egitim-ortami.adim",
+     "gerekce": "A00 hedefi uygulamanın gerçek yeteneğine uyarlandı: hazır adım gösterimi kod yürütme değildir."
+    },
+    {
+     "tur": "alt-baslik-eklendi",
+     "id": "asm8086.A00.egitim-ortami.araclar",
+     "gerekce": "Kullanıcı listesi: araç zinciri yalnız 'assembler' olarak geçiyordu."
+    },
+    {
+     "tur": "alt-baslik-eklendi",
+     "id": "asm8086.A00.egitim-ortami.hata-ayiklama",
+     "gerekce": "Kullanıcı listesi. Uygulamada gerçek hata ayıklayıcı yok; mantık hazır adım gösterimi ve elle izleme ile öğretilir."
+    },
+    {
+     "tur": "alt-baslik-eklendi",
+     "id": "asm8086.A00.satir-yapisi.nasm-yonerge",
+     "gerekce": "Kullanıcı kararı: assembler standardı NASM Intel sözdizimi."
+    },
+    {
+     "tur": "alt-baslik-eklendi",
+     "id": "asm8086.A00.satir-yapisi.diger-sozdizimleri",
+     "gerekce": "Kullanıcı kararı: üniversitede karşılaşılabilecek sözdizimleri karşılaştırmalı açıklanır."
+    },
+    {
+     "tur": "alt-baslik-eklendi",
+     "id": "asm8086.A02.genel-yazmaclar.bellek-iliskisi",
+     "gerekce": "Kullanıcı listesi: RAM-yazmaç ilişkisi ayrıca yoktu."
+    },
+    {
+     "tur": "baslik-guncellendi",
+     "id": "asm8086.A02.genel-yazmaclar.yarilar",
+     "gerekce": "Kullanıcı listesi: AX/AH/AL ilişkisi başlıkta açık değildi."
+    },
+    {
+     "tur": "alt-baslik-eklendi",
+     "id": "asm8086.A04.bayraklar.cf-of-farki",
+     "gerekce": "Kullanıcı listesi: fark hedefte vardı, alt başlıkta yoktu."
+    },
+    {
+     "tur": "alt-baslik-eklendi",
+     "id": "asm8086.A04.bayraklar.gorsel",
+     "gerekce": "Kullanıcı listesi: bayrakların görsel anlatımı."
+    },
+    {
+     "tur": "baslik-guncellendi",
+     "id": "asm8086.A10.bellek-duzeni.bayt-sirasi",
+     "gerekce": "Kullanıcı listesi: terim başlıkta açık değildi."
+    },
+    {
+     "tur": "alt-baslik-eklendi",
+     "id": "asm8086.A09.dongu-kaliplari.sonsuz",
+     "gerekce": "Kullanıcı listesi: sonsuz döngü yoktu."
+    },
+    {
+     "tur": "denetim",
+     "id": "asm8086",
+     "gerekce": "Zaten kapsamda bulunanlar: işaretli ve işaretsiz sayılar (A01.isaretli-isaretsiz), ikiye tümleyen (A01.isaretli-isaretsiz.ikiye-tumleyen), little-endian (A10.bellek-duzeni.bayt-sirasi), AX/AH/AL (A02.genel-yazmaclar.yarilar). Tekrar eklenmedi."
+    },
+    {
+     "tur": "hedef-guncellendi",
+     "id": "asm8086.A00.egitim-ortami",
+     "gerekce": "Bağımsız ön inceleme kararı 1: hedef uygulamanın gerçek yetenekleriyle uyumlu."
+    },
+    {
+     "tur": "tasindi",
+     "id": "asm8086.A11.lea-xchg-xlat.xchg",
+     "hedef": "asm8086.A11.xchg",
+     "gerekce": "Bağımsız ön inceleme kararı 3: ayrı konu."
+    },
+    {
+     "tur": "tasindi",
+     "id": "asm8086.A11.lea-xchg-xlat.xlat",
+     "hedef": "asm8086.A11.xlat",
+     "gerekce": "Bağımsız ön inceleme kararı 3: ayrı konu."
+    },
+    {
+     "tur": "tasindi",
+     "id": "asm8086.A11.lea-xchg-xlat.lds-les",
+     "hedef": "asm8086.A11.lds-les",
+     "gerekce": "Bağımsız ön inceleme kararı 3: ayrı konu."
+    },
+    {
+     "tur": "konu-daraltildi",
+     "id": "asm8086.A11.lea-xchg-xlat",
+     "gerekce": "Kimlik korunarak konu LEA'ya daraltıldı; XCHG, XLAT, LDS/LES yeni konulara taşındı."
+    },
+    {
+     "tur": "konu-eklendi",
+     "id": "asm8086.A11.xchg",
+     "gerekce": "Ön inceleme kararı 3."
+    },
+    {
+     "tur": "konu-eklendi",
+     "id": "asm8086.A11.xlat",
+     "gerekce": "Ön inceleme kararı 3. Dizi erişiminden sonra gelir."
+    },
+    {
+     "tur": "konu-eklendi",
+     "id": "asm8086.A11.lds-les",
+     "gerekce": "Ön inceleme kararı 3."
+    },
+    {
+     "tur": "tasindi",
+     "id": "asm8086.A14.parametre.ozyineleme",
+     "hedef": "asm8086.A14.ozyineleme",
+     "gerekce": "Bağımsız ön inceleme kararı 3: ayrı konu."
+    },
+    {
+     "tur": "konu-eklendi",
+     "id": "asm8086.A14.ozyineleme",
+     "gerekce": "Ön inceleme kararı 3."
+    },
+    {
+     "tur": "hedef-guncellendi",
+     "id": "asm8086.A15.yon-ve-rep",
+     "gerekce": "Ön inceleme kararı 4: DF, CX, SI, DI ve koşullu tekrarın görevleri ayrıldı (Intel 9800722-03 s. 2-40–2-42)."
+    },
+    {
+     "tur": "hedef-guncellendi",
+     "id": "asm8086.A15.cmps-scas",
+     "gerekce": "Ön inceleme kararı 4: DF, CX, SI, DI ve koşullu tekrarın görevleri ayrıldı (Intel 9800722-03 s. 2-40–2-42)."
+    },
+    {
+     "tur": "hedef-guncellendi",
+     "id": "asm8086.A08.karar-kaliplari",
+     "gerekce": "Ön inceleme kararı 2: başka dil bilgisi varsayılmaz."
+    }
+   ]
+  }
+ ],
+ "sozdizimi": {
+  "assembler": "NASM",
+  "yazim": "Intel",
+  "yonergeler": [
+   "CPU 8086",
+   "BITS 16"
+  ],
+  "kaynak": "nasm-doc"
+ }
 }
