@@ -233,9 +233,15 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.9 Data Types",
-         "sayfa": "2-76",
-         "pdfSayfa": 99
+         "bolum": "2.3 Memory, Storage Organization",
+         "sayfa": "2-8",
+         "pdfSayfa": 31
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Instruction Set, Tablo 2-10 ve veri türleri",
+         "sayfa": "2-34",
+         "pdfSayfa": 57
         }
        ],
        "altBasliklar": [
@@ -255,7 +261,8 @@
          "id": "asm8086.A01.bit-bayt-sozcuk.aralik",
          "baslik": "Değer aralıkları"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a01-bit-bayt-sozcuk"
       },
       {
        "id": "asm8086.A01.ikilik-onaltilik",
@@ -268,7 +275,18 @@
         "asm8086.A01.bit-bayt-sozcuk"
        ],
        "ilgiliOnceki": [],
-       "kaynaklar": [],
+       "kaynaklar": [
+        {
+         "kaynak": "nasm-doc",
+         "bolum": "3.4.1 Numeric Constants"
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Instruction Set, Tablo 2-10 ve veri türleri",
+         "sayfa": "2-34",
+         "pdfSayfa": 57
+        }
+       ],
        "altBasliklar": [
         {
          "id": "asm8086.A01.ikilik-onaltilik.ikilik",
@@ -287,7 +305,8 @@
          "baslik": "Assembly'de sayı yazımı"
         }
        ],
-       "not": "Sayı soneki (h, b) çeviriciye bağlıdır."
+       "not": "Sayı soneki (h, b) çeviriciye bağlıdır.",
+       "uygulamaDersi": "asm8086.a01-ikilik-onaltilik"
       },
       {
        "id": "asm8086.A01.isaretli-isaretsiz",
@@ -302,9 +321,9 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.9 Data Types",
-         "sayfa": "2-76",
-         "pdfSayfa": 99
+         "bolum": "2.7 Instruction Set, Tablo 2-10 ve veri türleri",
+         "sayfa": "2-34",
+         "pdfSayfa": 57
         }
        ],
        "altBasliklar": [
@@ -320,7 +339,8 @@
          "id": "asm8086.A01.isaretli-isaretsiz.yorum",
          "baslik": "Aynı bitler, iki yorum"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a01-isaretli-isaretsiz"
       },
       {
        "id": "asm8086.A01.mantik-temeli",
@@ -332,7 +352,14 @@
         "asm8086.A01.ikilik-onaltilik"
        ],
        "ilgiliOnceki": [],
-       "kaynaklar": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Instruction Set, Logical",
+         "sayfa": "2-38",
+         "pdfSayfa": 61
+        }
+       ],
        "altBasliklar": [
         {
          "id": "asm8086.A01.mantik-temeli.ve",
@@ -351,7 +378,8 @@
          "baslik": "DEĞİL (NOT)"
         }
        ],
-       "not": "Karşılaştırma kaynağı (Hyde, Bölüm 2 Boolean Algebra) bu konunun erken verilmesini destekler."
+       "not": "Karşılaştırma kaynağı (Hyde, Bölüm 2 Boolean Algebra) bu konunun erken verilmesini destekler.",
+       "uygulamaDersi": "asm8086.a01-mantik-temeli"
       }
      ]
     },
@@ -2582,6 +2610,26 @@
      "tur": "hedef-guncellendi",
      "id": "asm8086.A08.karar-kaliplari",
      "gerekce": "Ön inceleme kararı 2: başka dil bilgisi varsayılmaz."
+    },
+    {
+     "tur": "kaynak-duzeltildi",
+     "id": "asm8086.A01.bit-bayt-sozcuk",
+     "gerekce": "Önceki eşleme (s. 2-76, PDF 99) PL/M-86 veri türleri tablosunu gösteriyordu. İşlemci veri türleri s. 2-34 (Tablo 2-10) ve bellek düzeni s. 2-8 olarak düzeltildi."
+    },
+    {
+     "tur": "kaynak-duzeltildi",
+     "id": "asm8086.A01.isaretli-isaretsiz",
+     "gerekce": "Önceki eşleme (s. 2-76) PL/M-86 tablosuydu; s. 2-34 (Tablo 2-10, işaretli/işaretsiz aralıklar, ikiye tümleyen) olarak düzeltildi."
+    },
+    {
+     "tur": "kaynak-eklendi",
+     "id": "asm8086.A01.ikilik-onaltilik",
+     "gerekce": "NASM 3.4.1 sayı sabitleri ve Intel Tablo 2-10 (s. 2-34) eşlendi."
+    },
+    {
+     "tur": "kaynak-eklendi",
+     "id": "asm8086.A01.mantik-temeli",
+     "gerekce": "Intel s. 2-38 (Logical) eşlendi."
     }
    ]
   }

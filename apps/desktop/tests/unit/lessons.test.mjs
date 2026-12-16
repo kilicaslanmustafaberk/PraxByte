@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { CATALOG } from "../../src/lessons/catalog.ts";
 import { check } from "../../src/lessons/sim8086.ts";
 import {
+  answerText,
   checkChoice,
   checkPredict,
   checkWrite,
@@ -111,7 +112,7 @@ test(`${SEEDS} tohumda doğru cevap kabul ediliyor, kod 8086 için geçerli`, ()
         }
         if (e.kind === "predict") {
           const right = Object.fromEntries(
-            e.fields.map((f) => [f.key, String(f.answer)]),
+            e.fields.map((f) => [f.key, answerText(f)]),
           );
           assert.equal(checkPredict(e, right).status, "ok", where);
           for (const t of e.traps ?? []) {
@@ -168,4 +169,61 @@ test("MOV: ters yazım, sabit sayı ve yanlış sıra kavramıyla açıklanır",
     checkPredict(medium, { AX: "3", BX: "3", CX: "7" }).message,
     /kopya değişmez/,
   );
+});
+
+test("onaltılık ve ikilik alanlar o tabanda okunur; onluk yazım tuzağı tanınır", async () => {
+  const { parseAnswer } = await import("../../src/lessons/types.ts");
+  assert.equal(parseAnswer("C8", "hex"), 200);
+  assert.equal(parseAnswer("0C8h", "hex"), 200);
+  assert.equal(parseAnswer("0xc8", "hex"), 200);
+  assert.equal(parseAnswer("1100_1000", "bin"), 200);
+  assert.equal(parseAnswer("11001000b", "bin"), 200);
+  assert.equal(parseAnswer("12", "bin"), null);
+  const taban = lessons.find(
+    ([m]) => m.id === "asm8086.a01-ikilik-onaltilik",
+  )[1];
+  const e = taban.exercises[1].make(1);
+  assert.equal(e.family, "onluktan onaltılığa");
+  const v = e.fields[0].answer;
+  const verdict = checkPredict(e, { hex: String(v) });
+  assert.equal(verdict.status, "wrong");
+  assert.match(verdict.message, /16'ya bölmek/);
+});
+
+test("Türkçe ekler okunuşa göre seçilir", async () => {
+  const { ek } = await import("../../src/lessons/asm8086/common.ts");
+  const cases = [
+    [6, "i", "6'yı"],
+    [0, "i", "0'ı"],
+    [4, "i", "4'ü"],
+    [7, "i", "7'yi"],
+    [6, "in", "6'nın"],
+    [3, "in", "3'ün"],
+    [100, "in", "100'ün"],
+    [40, "in", "40'ın"],
+    [3, "de", "3'te"],
+    [5, "de", "5'te"],
+    [60, "de", "60'ta"],
+    [2, "den", "2'den"],
+    [255, "e", "255'e"],
+    [65535, "e", "65535'e"],
+    [1000, "de", "1000'de"],
+    [-5, "i", "-5'i"],
+    ["AX", "in", "AX'in"],
+    ["AX", "e", "AX'e"],
+    ["AX", "de", "AX'te"],
+    ["SI", "in", "SI'nın"],
+    ["CS", "in", "CS'nin"],
+    ["AL", "i", "AL'yi"],
+    ["SP", "e", "SP'ye"],
+    ["CF", "dir", "CF'dir"],
+    ["NASM", "e", "NASM'e"],
+    ["XOR", "in", "XOR'un"],
+    ["MOV", "in", "MOV'un"],
+    ["CMP", "i", "CMP'yi"],
+    ["OR", "i", "OR'u"],
+    ["IDIV", "i", "IDIV'i"],
+    ["LEA", "i", "LEA'yı"],
+  ];
+  for (const [w, k, want] of cases) assert.equal(ek(w, k), want);
 });

@@ -92,3 +92,120 @@ export function traceText(
 
 export const h4 = hex4;
 export const h2 = hex2;
+
+// ---------------------------------------------------------------------------
+// Türkçe ekler: sayı ve kısaltmadan sonra gelen ek okunuşa göre seçilir
+// (6'yı, 0'ı, 4'ü; AX'in, SI'nın, CS'nin). Kısaltmalar harf adlarıyla okunur.
+// ---------------------------------------------------------------------------
+
+const VOWELS = "aeıioöuü";
+const LETTER: Record<string, string> = {
+  A: "a",
+  B: "be",
+  C: "ce",
+  D: "de",
+  E: "e",
+  F: "fe",
+  G: "ge",
+  H: "he",
+  I: "ı",
+  J: "je",
+  K: "ke",
+  L: "le",
+  M: "me",
+  N: "ne",
+  O: "o",
+  P: "pe",
+  Q: "kü",
+  R: "re",
+  S: "se",
+  T: "te",
+  U: "u",
+  V: "ve",
+  W: "ve",
+  X: "iks",
+  Y: "ye",
+  Z: "ze",
+};
+const SPOKEN = new Set(["OR", "IN"]);
+/** Okunuşu kuraldan ayrılan adlar: çeviriciler "en-esem" gibi okunur (NASM'de, MASM'e). */
+const READ_AS: Record<string, string> = { NASM: "em", MASM: "em", TASM: "em" };
+const ONES = [
+  "",
+  "bir",
+  "iki",
+  "üç",
+  "dört",
+  "beş",
+  "altı",
+  "yedi",
+  "sekiz",
+  "dokuz",
+];
+const TENS = [
+  "",
+  "on",
+  "yirmi",
+  "otuz",
+  "kırk",
+  "elli",
+  "altmış",
+  "yetmiş",
+  "seksen",
+  "doksan",
+];
+
+/** Bir tam sayının okunuşundaki son sözcük (ek bu sözcüğe göre seçilir). */
+function lastNumberWord(n: number): string {
+  const v = Math.abs(n);
+  if (v === 0) return "sıfır";
+  if (v % 10) return ONES[v % 10] as string;
+  if (v % 100) return TENS[Math.floor(v / 10) % 10] as string;
+  if (v % 1000) return "yüz";
+  if (v % 1_000_000) return "bin";
+  return "milyon";
+}
+
+function reading(word: string): string {
+  const num = word.replace(/^[+−-]/, "");
+  if (/^\d+$/.test(num)) return lastNumberWord(Number(num));
+  // Sesli harf içeren 3+ harfli kısaltmalar sözcük gibi okunur (NASM, XOR, MOV, PUSH);
+  // yazmaç adları ve sessiz kısaltmalar harf harf (AX, SI, CMP).
+  if (READ_AS[word]) return READ_AS[word] as string;
+  if (/^[A-Z]+$/.test(word)) {
+    if ((word.length >= 3 && /[AEIOU]/.test(word)) || SPOKEN.has(word))
+      return word.toLowerCase();
+    return LETTER[word.at(-1) as string] ?? "e";
+  }
+  return word.toLocaleLowerCase("tr");
+}
+
+export type Suffix = "i" | "in" | "e" | "de" | "den" | "dir";
+
+/** `ek(6, "i")` → "6'yı"; `ek("AX", "in")` → "AX'in"; `ek(3, "de")` → "3'te". */
+export function ek(word: string | number, kind: Suffix): string {
+  const w = String(word);
+  const r = reading(w);
+  const lastVowel = [...r].reverse().find((c) => VOWELS.includes(c)) ?? "e";
+  const back = "aıou".includes(lastVowel);
+  const i4 = "aı".includes(lastVowel)
+    ? "ı"
+    : "ei".includes(lastVowel)
+      ? "i"
+      : "ou".includes(lastVowel)
+        ? "u"
+        : "ü";
+  const e2 = back ? "a" : "e";
+  const end = r.at(-1) ?? "";
+  const vowelEnd = VOWELS.includes(end);
+  const d = "çfhkpsşt".includes(end) ? "t" : "d";
+  const tail = {
+    i: `${vowelEnd ? "y" : ""}${i4}`,
+    in: `${vowelEnd ? "n" : ""}${i4}n`,
+    e: `${vowelEnd ? "y" : ""}${e2}`,
+    de: `${d}${e2}`,
+    den: `${d}${e2}n`,
+    dir: `${d}${i4}r`,
+  }[kind];
+  return `${w}'${tail}`;
+}

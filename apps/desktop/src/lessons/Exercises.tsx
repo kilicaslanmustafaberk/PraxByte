@@ -254,11 +254,11 @@ function PredictInputs(props: {
     <div className="pb-ex-fields">
       {props.ex.fields.map((f) => (
         <label key={f.key} className="pb-ex-reg">
-          {`${f.label} =`}
+          {`${f.label}${f.format === "hex" ? " (onaltılık)" : f.format === "bin" ? " (ikilik)" : ""} =`}
           <input
             aria-label={`${f.label} değeri`}
             spellCheck={false}
-            maxLength={f.format === "flag" ? 1 : 20}
+            maxLength={f.format === "flag" ? 1 : 24}
             value={props.value[f.key] ?? ""}
             onChange={(e) =>
               props.onChange({ ...props.value, [f.key]: e.target.value })

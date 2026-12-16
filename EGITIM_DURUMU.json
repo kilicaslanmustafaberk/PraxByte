@@ -5,8 +5,8 @@
   "asama": "0.6C.8",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.A00.program-ve-islemci",
-  "aciklama": "A00–A15 içerik üretimi. Önce altyapı (cevap denetleyicisi, tembel yükleme, kaynak paneli), sonra modül sırasıyla. A15 bitince dur."
+  "konu": "asm8086.A02.genel-yazmaclar",
+  "aciklama": "A00 (7894e55) ve A01 bitti. Sırada A02 (3 konu, asm8086/a02.ts + catalog.ts). Accept-Lessons.ps1 A03 sonunda güncellenecek. A15 bitince dur."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -64,28 +64,36 @@
      "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A01.bit-bayt-sozcuk": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a01-bit-bayt-sozcuk",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A01.ikilik-onaltilik": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a01-ikilik-onaltilik",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A01.isaretli-isaretsiz": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a01-isaretli-isaretsiz",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A01.mantik-temeli": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a01-mantik-temeli",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A02.genel-yazmaclar": {
      "asama": "planlandi",

@@ -79,7 +79,8 @@ export interface ChoiceExercise extends ExerciseBase {
   questions: ChoiceQuestion[];
 }
 
-export type FieldFormat = "dec" | "signed" | "flag";
+/** dec: sayı (onluk ya da NASM yazımı); signed: eksi olabilir; flag: 0/1; hex/bin: o tabanda yazılmalı. */
+export type FieldFormat = "dec" | "signed" | "flag" | "hex" | "bin";
 
 export interface PredictField {
   key: string;
@@ -92,7 +93,7 @@ export interface PredictExercise extends ExerciseBase {
   kind: "predict";
   fields: PredictField[];
   /** Sık yanlış düşünce: öğrencinin yanıtı bu değerlerle aynıysa ilgili açıklama gösterilir. */
-  traps?: { values: Record<string, number>; message: string }[];
+  traps?: { values: Record<string, number | undefined>; message: string }[];
 }
 
 export interface WriteExercise extends ExerciseBase {
@@ -244,6 +245,15 @@ export function parseAnswer(
   const t = text.trim().replace(/\s+/g, "");
   if (t === "") return null;
   if (format === "flag") return t === "0" || t === "1" ? Number(t) : null;
+  if (format === "hex") {
+    const m = /^(?:0x([0-9a-f]+)|([0-9a-f]+)h|([0-9a-f]+))$/i.exec(t);
+    return m ? Number.parseInt(m[1] ?? m[2] ?? m[3] ?? "", 16) : null;
+  }
+  if (format === "bin") {
+    const b = t.replace(/_/g, "");
+    const m = /^(?:0b([01]+)|([01]+)b|([01]+))$/i.exec(b);
+    return m ? Number.parseInt(m[1] ?? m[2] ?? m[3] ?? "", 2) : null;
+  }
   const neg = t.startsWith("-");
   const body = neg ? t.slice(1) : t;
   let v: number | null = null;
@@ -256,6 +266,23 @@ export function parseAnswer(
   if (v === null) return null;
   if (neg && format !== "signed") return null;
   return neg ? -v : v;
+}
+
+const FORMAT_NOTICE: Record<FieldFormat, (label: string) => string> = {
+  flag: (l) => `${l} için 0 ya da 1 yaz.`,
+  hex: (l) => `${l} için onaltılık bir sayı yaz (ör. 3F, 3Fh ya da 0x3F).`,
+  bin: (l) =>
+    `${l} için yalnız 0 ve 1 rakamlarıyla ikilik bir sayı yaz (ör. 0101_1010).`,
+  signed: (l) => `${l} için bir tam sayı yaz (eksi olabilir).`,
+  dec: (l) =>
+    `${l} için bir sayı yaz (onluk; onaltılık için 1Fh ya da 0x1F, ikilik için 101b).`,
+};
+
+/** Doğru cevabı alanın istediği biçimde metne çevirir (testler ve çözüm gösterimi için). */
+export function answerText(f: PredictField): string {
+  if (f.format === "hex") return `${f.answer.toString(16).toUpperCase()}h`;
+  if (f.format === "bin") return f.answer.toString(2);
+  return String(f.answer);
 }
 
 export type Verdict = { status: "ok" | "notice" | "wrong"; message: string };
@@ -291,10 +318,7 @@ export function checkPredict(
     if (v === null)
       return {
         status: "notice",
-        message:
-          f.format === "flag"
-            ? `${f.label} için 0 ya da 1 yaz.`
-            : `${f.label} için bir sayı yaz (onluk; onaltılık için 1Fh ya da 0x1F, ikilik için 101b).`,
+        message: FORMAT_NOTICE[f.format ?? "dec"](f.label),
       };
     if (f.format !== "signed" && f.format !== "flag" && v > 65535)
       return {

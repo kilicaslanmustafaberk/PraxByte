@@ -7,7 +7,7 @@ import {
   pick,
   pickDistinct,
 } from "../types.ts";
-import { fields, GENERAL, intel, mcq, nasm, traceText } from "./common.ts";
+import { ek, fields, GENERAL, intel, mcq, nasm, traceText } from "./common.ts";
 
 /** Yazılan MOV satırını okur: [hedef, kaynak] ya da null. */
 function movParts(line: string): [string, string] | null {
@@ -94,7 +94,7 @@ const MOV_EASY = generator("kolay-hedef-kaynak", 2, "Kolay", [
         ],
         hints: ["MOV kopyalar: kaynak yerinde kalır."],
         solution: [
-          `Yalnız ${d} değişir; ${s}'nin değeri ${d}'ye kopyalanır ve ${s} aynen kalır.`,
+          `Yalnız ${d} değişir; ${ek(s, "in")} değeri ${ek(d, "e")} kopyalanır ve ${s} aynen kalır.`,
         ],
       };
     },
@@ -178,7 +178,7 @@ const MOV_MEDIUM = generator("orta-tahmin", 2, "Orta", [
         traps: [
           {
             values: { [b as string]: y },
-            message: `${b}, ${a}'nın o anki değerini kopyaladı. ${a} sonradan değişse de kopya değişmez.`,
+            message: `${b}, ${ek(a as string, "in")} o anki değerini kopyaladı. ${a} sonradan değişse de kopya değişmez.`,
           },
           {
             values: { [a as string]: 0 },
@@ -207,14 +207,14 @@ const MOV_MEDIUM = generator("orta-tahmin", 2, "Orta", [
       return {
         kind: "predict",
         title: "Değerler yer değiştirdi mi?",
-        prompt: `Bir öğrenci bu iki satırla ${a} ve ${b}'nin değerlerini yer değiştirmek istiyor. Satırlardan sonra ${a} ve ${b}'de ne olur?`,
+        prompt: `Bir öğrenci bu iki satırla ${a} ve ${ek(b, "in")} değerlerini yer değiştirmek istiyor. Satırlardan sonra ${a} ve ${ek(b, "de")} ne olur?`,
         code,
         init,
         fields: fields(code, init, [a, b]),
         traps: [
           {
             values: { [a]: vb, [b]: va },
-            message: `İlk satır ${a}'nın eski değerini sildi. İkinci satır ${a}'dan kopyalarken artık yeni değeri okur.`,
+            message: `İlk satır ${ek(a, "in")} eski değerini sildi. İkinci satır ${ek(a, "den")} kopyalarken artık yeni değeri okur.`,
           },
         ],
         hints: [
@@ -237,7 +237,7 @@ const MOV_MEDIUM = generator("orta-tahmin", 2, "Orta", [
       return {
         kind: "predict",
         title: "Hangi değer kalır?",
-        prompt: `Satırlardan sonra ${a} ve ${b}'de hangi sayılar olur? (Başlangıçta hepsi 0.)`,
+        prompt: `Satırlardan sonra ${a} ve ${ek(b, "de")} hangi sayılar olur? (Başlangıçta hepsi 0.)`,
         code,
         fields: fields(code, {}, [a, b]),
         traps: [
@@ -348,7 +348,7 @@ const MOV_HARD = generator("zor-tezgah", 2, "Zor", [
           const p0 = movParts(lines[0] ?? "");
           const p1 = movParts(lines[1] ?? "");
           if (p0 && p0[0] === a && p0[1] === "0" && p1 && p1[0] === b)
-            return `Sıra yanlış: ${a}'yı önce sıfırlarsan eski ölçüm silinir ve yedeklenecek bir şey kalmaz.`;
+            return `Sıra yanlış: ${ek(a, "i")} önce sıfırlarsan eski ölçüm silinir ve yedeklenecek bir şey kalmaz.`;
           if (p0 && p0[0] === a && p0[1] === b)
             return "Yön ters: yedek, değeri alan yazmaçtır ve virgülün soluna yazılır.";
           return null;
@@ -395,7 +395,7 @@ const MOV_HARD = generator("zor-tezgah", 2, "Zor", [
           "Boşalan yazmaca diğer değeri koy, sonra yedeği geri getir.",
         ],
         solution: [
-          `MOV ${t}, ${a}   ; ${a}'nın yedeği`,
+          `MOV ${t}, ${a}   ; ${ek(a, "in")} yedeği`,
           `MOV ${a}, ${b}   ; ${b} → ${a}`,
           `MOV ${b}, ${t}   ; yedek → ${b}`,
           "Başka sırayla da olur (önce B'yi yedeklemek gibi); denetleyici sonucu karşılaştırır. Tek komutla takas yapan XCHG'yi A11'de göreceğiz.",

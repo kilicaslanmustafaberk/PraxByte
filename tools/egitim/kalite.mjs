@@ -137,6 +137,21 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
     topics.filter((t) => t.uygulamaDersi).map((t) => [t.uygulamaDersi, t]),
   );
   const paragraphs = new Map();
+  const suffixErrors = new Set();
+  const checkSuffixes = (where, text) => {
+    if (!api.ek) return;
+    for (const m of text.matchAll(
+      /(?<![\w.])([+−-]?\d+|[A-Z]{1,4})'([a-zçğıöşü]+)/g,
+    )) {
+      const [whole, base, tail] = m;
+      if (!/^[aeıioöuüyndt]/.test(tail)) continue;
+      const ok = ["i", "in", "e", "de", "den", "dir"].some((k) =>
+        tail.startsWith(api.ek(base, k).split("'")[1]),
+      );
+      if (!ok)
+        suffixErrors.add(`Türkçe ek okunuşa uymuyor: ${where}: "${whole}"`);
+    }
+  };
   for (const meta of catalog) {
     const l = contents.get(meta.id);
     if (!l) {
@@ -172,6 +187,7 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
           err(`Geçersiz örnek sonucu ${meta.id}: ${k}`);
       }
     }
+    checkSuffixes(meta.id, JSON.stringify({ ...l, exercises: undefined }));
     const levels = l.exercises.map((g) => g.make(0).level).join(",");
     if (levels !== "Kolay,Orta,Zor")
       err(`Üç ana alıştırma (Kolay, Orta, Zor) yok: ${meta.id}`);
@@ -183,6 +199,7 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
         warnings.push(`Üçten az kurgu ailesi (${g.families.length}): ${where}`);
       for (let seed = 0; seed < seeds; seed++) {
         const e = g.make(seed);
+        checkSuffixes(where, JSON.stringify(e));
         if (e.id !== g.id || e.seed !== seed)
           err(`Üreteç kimliği/tohumu tutarsız: ${where}`);
         if (!e.hints.length || !e.solution.length)
@@ -205,7 +222,7 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
         }
         if (e.kind === "predict") {
           const right = Object.fromEntries(
-            e.fields.map((f) => [f.key, String(f.answer)]),
+            e.fields.map((f) => [f.key, api.answerText(f)]),
           );
           if (api.checkPredict(e, right).status !== "ok")
             err(`Geçersiz cevap: ${where} tohum ${seed}`);
@@ -241,6 +258,7 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
       }
     }
   }
+  errors.push(...suffixErrors);
   for (const id of byLesson.keys())
     if (!catalog.some((m) => m.id === id))
       err(`Müfredatta olup uygulamada olmayan ders: ${id}`);
@@ -265,6 +283,7 @@ export async function checkAll() {
   const api = {
     ...(await import(url("types.ts"))),
     ...(await import(url("sim8086.ts"))),
+    ek: (await import(url("asm8086/common.ts"))).ek,
   };
   const contents = new Map();
   for (const m of CATALOG) contents.set(m.id, await m.load().catch(() => null));

@@ -1393,10 +1393,13 @@ export function mnemonic(line: string): string {
   return PREFIX.has(a) ? (w[1] ?? "").toUpperCase() : a;
 }
 
+/** NASM'in kabul ettiği onaltılık yazım: harfle başlıyorsa başa 0 eklenir (0FFh). */
+const nasmHex = (digits: string) =>
+  `${/^[A-F]/.test(digits) ? "0" : ""}${digits}h`;
 export const hex4 = (n: number) =>
-  `${(n & 0xffff).toString(16).toUpperCase().padStart(4, "0")}h`;
+  nasmHex((n & 0xffff).toString(16).toUpperCase().padStart(4, "0"));
 export const hex2 = (n: number) =>
-  `${(n & 0xff).toString(16).toUpperCase().padStart(2, "0")}h`;
+  nasmHex((n & 0xff).toString(16).toUpperCase().padStart(2, "0"));
 export const bin = (n: number, bits: 8 | 16) =>
   (n & (bits === 8 ? 0xff : 0xffff))
     .toString(2)

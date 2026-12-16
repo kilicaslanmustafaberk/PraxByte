@@ -1,6 +1,6 @@
 /** A00 Başlangıç: program, yürütme, satır yapısı ve eğitim ortamı. Özgün Türkçe anlatım. */
 import { generator, int, type LessonContent, pick, shuffle } from "../types.ts";
-import { choose, intel, mcq, nasm } from "./common.ts";
+import { choose, ek, intel, mcq, nasm } from "./common.ts";
 
 // ---------------------------------------------------------------------------
 // A00.program-ve-islemci
@@ -1775,7 +1775,7 @@ const E_HARD = generator("zor-elle-izleme", 1, "Zor", [
       return {
         kind: "choice",
         title: "Hata hangi adımda?",
-        prompt: `Bir sayaç her adımda 1 artmalı ve ${want}'den başlamalı. İzleme tablosu: ${[
+        prompt: `Bir sayaç her adımda 1 artmalı ve ${ek(want, "den")} başlamalı. İzleme tablosu: ${[
           0, 1, 2, 3,
         ]
           .map(

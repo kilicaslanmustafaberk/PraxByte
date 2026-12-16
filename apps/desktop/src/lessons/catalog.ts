@@ -20,6 +20,7 @@ const ASM = { id: "asm8086", title: "Assembly 8086" };
 
 const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A00: () => import("./asm8086/a00.ts"),
+  A01: () => import("./asm8086/a01.ts"),
   A03: () => import("./asm8086/a03.ts"),
 };
 
@@ -79,6 +80,38 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a00-egitim-ortami",
     "Eğitim ortamı ve program iskeleti",
     "Çevirici, bağlayıcı, hata ayıklayıcı ve emülatörün görevlerini; bu uygulamanın neyi gösterip neyi göstermediğini öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A01",
+    "Sayılar ve veri",
+    "asm8086.a01-bit-bayt-sozcuk",
+    "Bit, bayt ve sözcük",
+    "Verinin birimlerini, n bitle kaç değer yazılabildiğini ve bir değerin hangi birime sığdığını öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A01",
+    "Sayılar ve veri",
+    "asm8086.a01-ikilik-onaltilik",
+    "İkilik ve onaltılık sayılar",
+    "Onluk, ikilik ve onaltılık arasında dönüşüm yap; NASM'de sayıların nasıl yazıldığını öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A01",
+    "Sayılar ve veri",
+    "asm8086.a01-isaretli-isaretsiz",
+    "İşaretli ve işaretsiz yorum",
+    "Aynı bit dizisini işaretsiz ve ikiye tümleyen işaretli sayı olarak okumayı öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A01",
+    "Sayılar ve veri",
+    "asm8086.a01-mantik-temeli",
+    "Mantık işlemlerinin temeli",
+    "VE, VEYA, ÖZEL VEYA ve DEĞİL işlemlerini bit bit hesapla; maske ile bit okumayı, açmayı ve kapatmayı öğren.",
   ),
   lesson(
     "Temel",
