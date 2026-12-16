@@ -51,3 +51,10 @@ Son üç geçerli yönetilen yedeği koru. Günlük, elle ve sürüm öncesi kop
 - `src/prototype/autosave.ts` değişikliğe bağlı iki tek seferlik zamanlayıcı kullanır. Sessizlik 750 ms, ilk bekleyen değişiklikten itibaren üst hedef 5 saniyedir. Ctrl+S ve geçişler sıranın boşalmasını bekler. Değişmemiş içerik ve konum için yazma atlanır.
 - `draft_save` işlemi aktif profil kimliği ile açılış sayacını kilit içinde doğrular. `workspace` satırındaki sürüm yalnız beklenen değerdeyse artar. Taslak ve son belge aynı işlemde güncellenir. Geri dönüş de bu sıradan geçer. Hata olursa işlem geri alınır, düzenleme bellekte kalır. Kayıp onayı yalnız çıkış veya profil değişiminde geçerlidir.
 - `tools/performance/Measure-PraxByte.ps1 -Scenario ProfileQuick -Editor codemirror -DurationSec 30 -WarmupSec 10` yapay profili ayrı süreçte hazırlar. Ölçüm sırasında erişilebilirlik ağacı açılmaz. Otomatik giriş ve istenen editör ölçüm sonunda doğrulanır.
+
+## Not defteri · 0.6C.4 · K33
+
+- Profil veritabanı şema 4: `notes` (değişmez 32 hane kimlik, başlık ≤200, gövde ≤500 000 karakter, `format`='text', `revision`, oluşturma, düzenleme ve silinme zamanı) ve `workspace.last_note`. Yükseltme mevcut göç düzeniyle tek işlemde yapılır; taslaklar ve ayarlar korunur. Boş gelecek tablosu yoktur.
+- Rust komutları: `note_list`, `note_open`, `note_create`, `note_save`, `note_action` (trash/restore/purge), `note_empty_trash`, `note_cleanup`. Liste sorgusu gövde okumaz; gövde yalnız aramada okunur ve Türkçe I/İ katlaması Rust'ta yapılır. `note_save` beklenen `revision` tutmazsa yazmaz (eski yanıt yeni içeriği ezemez).
+- Ön yüz `src/notes/` ayrı tembel pakettir (yaklaşık 9 KB JS, 3 KB CSS); CodeMirror veya Monaco yüklemez. Kayıt `createAutosave` (750 ms sessizlik, 5 sn üst hedef, Ctrl+S) ile yapılır; not değişimi, ana ekran, editör, profil değişimi ve çıkıştan önce bekleyen kayıt yazılır, başarısızsa K31 penceresi açılır. Liste yazarken yeniden sıralanmaz. Arama 250 ms bekler.
+- Ayarlar: profil belgesinde `notebook.listWidth` ve `notebook.trashDays` (0, 30, 60, 90; varsayılan kapalı). Temizlik yalnız profil açılışında çalışır, kalıcı zamanlayıcı yoktur.

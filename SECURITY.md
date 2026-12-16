@@ -52,3 +52,10 @@ GitHub kimlik bilgilerini profilden ve yedeklerden ayır. Yükleme, paylaşma ve
 - Öğrenci metni ortak ayarlara veya uygulama günlüğüne eklenmez. Profilsiz metin yalnız WebView oturum deposunda tutulur. Profil çıkışında geçici çalışma alanı temizlenir. Bu işlem adli düzeyde güvenli silme sağlamaz.
 - `recovery_copy` yalnız metin alır. Windows dosya seçicisinde kullanıcı yeni bir .txt dosyası seçer. Yol ön yüze verilmez. Mevcut dosya değiştirilmez. Ağ paylaşımı biçimindeki yollar ve alternatif veri akışları kabul edilmez. Kullanıcı eşitlenen bir klasörü seçebilir. Pano geçmişi ve dışarı alınan düz metin kopyası profil dışındadır. İkisi de taslağı kaydedilmiş saydırmaz.
 - Hata sırasında belge değişimi durur. Kayıpsız seçenekler, dosya adlı ikinci onay ve güvenli ilk odak K31'e tabidir. Ani sonlandırmada yalnız son başarılı SQLite işlemi beklenir. Yedekleme veya bozuk profil listesini kurtarma bu özelliğe dahil değildir.
+
+## Not defteri sınırı · 0.6C.4
+
+- Not komutları yalnız etkin profilin oturum anahtarıyla (profil kimliği ve açılış sayacı) çalışır; eski oturum reddedilir. Kimlik, uzunluk ve denetim karakterleri Rust'ta doğrulanır; SQL parametrelidir. Genel SQL veya dosya erişimi yoktur.
+- Not içeriği yalnız düz metin olarak gösterilir, HTML veya JS olarak çalıştırılmaz. Günlüklere başlık veya gövde yazılmaz. Ağ, telemetri ve dış hizmet yoktur.
+- Profil değişiminde sayfa yeniden yüklenir, önceki profilin notları bellekte kalmaz. Profiller şifreli değildir; arayüz bunu açıkça söyler. Profilsiz kullanımda not saklanmadığı belirtilir.
+- Kalıcı silme ve çöpü boşaltma açık onay ister; varsayılan odak Vazgeç, ESC iptal eder.

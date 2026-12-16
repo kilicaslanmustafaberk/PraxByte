@@ -17,3 +17,17 @@ Bu sıra öneridir. Her adımın sonunda çalışan kapsamı, açık riskleri ve
 | 10 | Genişletilmiş içerik ve yayın hazırlığı | İçerik, lisans, erişilebilirlik, güvenlik, güç ve sürüm geçişi kanıtları hazır |
 
 Fiziksel kartlar, yeni işletim sistemleri ve sertifika sınavlarına hazırlık ileri sürümlere ayrılır.
+
+## Not defteri: ileri özellikler (kayıt, uygulanmadı)
+
+0.6C.4 yalnız temel not defterini kurdu: düz metin, otomatik kayıt, arama ve çöp kutusu. Kullanıcı kararı: temel not defterinden sonra eğitim sistemine geçilir, aşağıdakiler daha sonra ele alınır. Hepsi aday, hiçbiri kesin değildir.
+
+- Düzen: zengin metin editörü (rich text), Notion benzeri blok düzeni, seçime göre biçim araçları, isteğe bağlı üst araç çubuğu, başlıklar, renk, kalın ve italik, tablo ve kontrol listesi.
+- Görsel: resim ekleme ve ekran görüntüsü yapıştırma, serbest çizim, şekil, ok ve metin kutusu, resim üstüne çizim.
+- Kod: sözdizimi renkli kod blokları, kodu kopyalama ve laboratuvarda açma.
+- Düzenleme: klasörler ve otomatik ders grupları, özel etiketler ve favoriler, hızlı notlar, not şablonları.
+- Bağlantı: ders, konu ve kod satırı bağlantıları; kod değişince satır bağlantısının korunması; ders ile not arasında çift yönlü bağlantı; ders içinde boyutu değişen not paneli.
+- Tekrar: hazır ve özel tekrar durumları, "Tekrar çalışılacaklar" ekranı.
+- Geçmiş ve dışa aktarma: son 10 sürüm geçmişi; PDF, DOCX, Markdown ve TXT dışa aktarma; bir dersin notlarını toplu dışa aktarma.
+
+Altyapı notu: `notes.format` sütunu bugün yalnız `text` kabul eder. Yeni biçim, şema yükseltmesi ve dönüştürme sınamasıyla eklenir.
