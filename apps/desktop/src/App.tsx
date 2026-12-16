@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { navigate } from "./app/navigation";
 import { getSettings } from "./app/settingsStore";
+import { ProfileGate } from "./profile/ProfileScreens";
 import { markOpenStarted, type View, writeView } from "./session";
 import { StartScreen } from "./start/StartScreen";
 
@@ -35,4 +36,11 @@ export function App({ initialView }: { initialView: View }) {
   };
 
   return <StartScreen onOpenEditor={openEditor} />;
+}
+
+/** Profil açık değilse önce profil ekranı (0.6C.2), sonra uygulama. */
+export function Root(props: { initialView: View; profileReady: boolean }) {
+  const [ready, setReady] = useState(props.profileReady);
+  if (!ready) return <ProfileGate onReady={() => setReady(true)} />;
+  return <App initialView={props.initialView} />;
 }

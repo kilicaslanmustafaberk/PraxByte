@@ -1,0 +1,93 @@
+import { useSyncExternalStore } from "react";
+import {
+  applyProfileSettings,
+  flushSettings,
+  leaveProfileSettings,
+} from "../app/settingsStore";
+import { clearWorkspace, writeView } from "../session";
+import {
+  activeProfile,
+  closeProfile,
+  listProfiles,
+  openProfile,
+  type ProfileInfo,
+  setAutoOpen,
+} from "./api";
+
+/** Aktif profil (arayüz tarafı yansıması; asıl durum Rust'tadır). */
+interface State {
+  active: ProfileInfo | null;
+  profileCount: number;
+  autoOpen: boolean;
+}
+
+let state: State = { active: null, profileCount: 0, autoOpen: false };
+const listeners = new Set<() => void>();
+const set = (next: Partial<State>) => {
+  state = { ...state, ...next };
+  for (const l of listeners) l();
+};
+
+/** Kullanıcı bu oturumda çıkış yaptıysa otomatik giriş yeniden uygulanmaz. */
+const LOGOUT_KEY = "praxbyte.profil-cikis";
+export const loggedOutThisSession = () =>
+  sessionStorage.getItem(LOGOUT_KEY) === "1";
+
+export function useProfileState() {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => state,
+  );
+}
+
+export async function refreshProfileMeta() {
+  const list = await listProfiles().catch(() => null);
+  if (list?.status === "ready")
+    set({
+      profileCount: list.profiles.length,
+      autoOpen: list.autoOpen !== null && list.autoOpen === state.active?.id,
+    });
+}
+
+/** Sayfa yüklenirken: Rust'ta açık profil varsa (belge geçişi) devam edilir. */
+export async function resumeActiveProfile(): Promise<boolean> {
+  const opened = await activeProfile().catch(() => null);
+  if (!opened) return false;
+  applyProfileSettings(opened.settings, { resume: true });
+  set({ active: opened.profile });
+  void refreshProfileMeta();
+  return true;
+}
+
+export async function enterProfile(id: string, importDevice = false) {
+  const opened = await openProfile(id);
+  applyProfileSettings(opened.settings, { importDevice });
+  sessionStorage.removeItem(LOGOUT_KEY);
+  set({ active: opened.profile });
+  await refreshProfileMeta();
+}
+
+/**
+ * Profil değiştirme ve oturumu kapatma: ayarlar yazılır, Rust'taki profil kapanır, eski
+ * profilin oturum içerikleri silinir ve profil ekranına dönülür. Kaydedilmemiş kod için
+ * onay çağıran tarafta alınmış olmalı.
+ */
+export async function leaveProfile() {
+  await flushSettings().catch(() => undefined);
+  await closeProfile().catch(() => undefined);
+  clearWorkspace();
+  leaveProfileSettings();
+  sessionStorage.setItem(LOGOUT_KEY, "1");
+  writeView({ screen: "start" });
+  await flushSettings().catch(() => undefined);
+  // Monaco belgesindeysek ana belgeye, değilse aynı belgeye yeniden yüklenir.
+  location.assign("/");
+}
+
+export async function toggleAutoOpen(enabled: boolean) {
+  await setAutoOpen(enabled);
+  await refreshProfileMeta();
+}

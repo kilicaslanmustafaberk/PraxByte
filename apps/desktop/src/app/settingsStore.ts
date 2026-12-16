@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { saveProfileSettings } from "../profile/api";
 import { loadSettingsDocument, saveSettingsDocument } from "./platform";
 import {
   DEFAULT_SETTINGS,
@@ -40,6 +41,15 @@ let current: Settings = structuredClone(DEFAULT_SETTINGS);
 let saveState: SaveState = "idle";
 let recovered = false;
 let timer: number | undefined;
+/**
+ * 0.6C.2: profil açıkken arayüz tercihleri profil veritabanına, pencere ve monitör (cihaz
+ * ayarı) ayarlar.json dosyasına yazılır. ayarlar.json içindeki eski tercihler silinmez.
+ */
+let fileDocument: Record<string, unknown> = {};
+let profileActive = false;
+const PROFILE_KEYS = ["editor", "completion", "explanations", "layout"];
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
 const listeners = new Set<() => void>();
 let snapshot: { settings: Settings; saveState: SaveState; recovered: boolean } =
   { settings: current, saveState, recovered };
@@ -50,15 +60,51 @@ function emit() {
 }
 
 export async function initSettings(): Promise<void> {
+  const loaded = await loadSettingsDocument();
+  fileDocument = isObject(loaded.document) ? loaded.document : {};
+  recovered = loaded.recovered;
+  // Aynı oturumda başka belgeden gelindiyse en güncel ayar oturum kopyasıdır.
   const session = readSessionCopy();
-  if (session !== null) {
-    // Aynı oturumda başka belgeden gelindi: en güncel ayar budur.
-    current = normalizeSettings(session);
-  } else {
-    const loaded = await loadSettingsDocument();
-    current = normalizeSettings(loaded.document);
-    recovered = loaded.recovered;
-  }
+  current = normalizeSettings(session ?? loaded.document);
+  emit();
+}
+
+/** Bu bilgisayardaki ayarlar.json içinde profile aktarılabilecek tercih var mı? */
+export function hasDevicePreferences(): boolean {
+  return PROFILE_KEYS.some((k) => isObject(fileDocument[k]));
+}
+
+/**
+ * Açılan profilin tercihlerini uygular. Pencere ayarı cihazda kalır. Profilin kaydı yoksa
+ * istenirse ayarlar.json tercihleri, istenmezse varsayılanlar kullanılır ve profile yazılır.
+ * `resume`: aynı oturumda belge geçişi; oturum kopyası zaten en günceldir.
+ */
+export function applyProfileSettings(
+  doc: unknown,
+  options: { importDevice?: boolean; resume?: boolean } = {},
+) {
+  profileActive = true;
+  if (options.resume) return;
+  const base = isObject(doc) ? doc : options.importDevice ? fileDocument : {};
+  const picked: Record<string, unknown> = {};
+  for (const k of PROFILE_KEYS) if (k in base) picked[k] = base[k];
+  current = normalizeSettings({
+    ...picked,
+    window: toDocument(current).window,
+  });
+  writeSessionCopy(current);
+  emit();
+  if (!isObject(doc)) schedule();
+}
+
+/** Profil kapanınca bu bilgisayarın ayarlarına dönülür. */
+export function leaveProfileSettings() {
+  profileActive = false;
+  current = normalizeSettings({
+    ...fileDocument,
+    window: toDocument(current).window,
+  });
+  writeSessionCopy(current);
   emit();
 }
 
@@ -69,7 +115,21 @@ export function getSettings(): Settings {
 async function flush() {
   timer = undefined;
   try {
-    const persisted = await saveSettingsDocument(toDocument(current));
+    const doc = toDocument(current);
+    let persisted: boolean;
+    if (profileActive) {
+      persisted = await saveProfileSettings(doc);
+      const device = {
+        ...fileDocument,
+        version: doc.version,
+        window: doc.window,
+      };
+      await saveSettingsDocument(device);
+      fileDocument = device;
+    } else {
+      persisted = await saveSettingsDocument(doc);
+      fileDocument = { ...doc };
+    }
     saveState = persisted ? "saved" : "session";
   } catch {
     saveState = "failed";
@@ -84,6 +144,10 @@ export function updateSettings(change: (draft: Settings) => Settings) {
   writeSessionCopy(current);
   saveState = "pending";
   emit();
+  schedule();
+}
+
+function schedule() {
   window.clearTimeout(timer);
   timer = window.setTimeout(() => void flush(), 400);
 }

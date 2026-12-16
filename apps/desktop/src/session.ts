@@ -102,3 +102,22 @@ export function recordOpen(editor: EditorKind): OpenRecord | null {
 export function readOpens(): OpenRecord[] {
   return read<OpenRecord[]>(OPENS_KEY) ?? [];
 }
+
+/** Profil değişiminde kalacak anahtarlar; diğer oturum içerikleri (kod, açık belgeler) silinir. */
+const KEEP_ON_PROFILE_CHANGE = new Set([
+  "praxbyte.ayarlar-oturum",
+  "praxbyte.profil-onizleme",
+  "praxbyte.profil-cikis",
+]);
+
+/** Eski profilin düzenlenmiş kodu, açık belgeleri ve geçici içeriği yeni profile taşınmaz. */
+export function clearWorkspace() {
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith("praxbyte.") && !KEEP_ON_PROFILE_CHANGE.has(key))
+        sessionStorage.removeItem(key);
+    }
+  } catch {
+    // Oturum deposu yoksa temizlenecek bir şey de yok.
+  }
+}

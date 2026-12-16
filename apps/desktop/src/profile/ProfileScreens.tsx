@@ -1,0 +1,305 @@
+import {
+  type FormEvent,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import logo from "../../../../Marka/PraxByte.svg";
+import { Shell } from "../app/Shell";
+import { hasDevicePreferences } from "../app/settingsStore";
+import { Icon } from "../ui/icons";
+import {
+  createProfile,
+  listProfiles,
+  type ProfileInfo,
+  type ProfileList,
+} from "./api";
+import { AVATARS, Avatar, avatarLabel } from "./avatars";
+import { checkName, lastUsedText, NAME_MAX_CHARS, similarNames } from "./names";
+import { enterProfile, loggedOutThisSession } from "./store";
+
+type Step =
+  | { kind: "loading" }
+  | { kind: "unreadable"; message: string }
+  | { kind: "create"; first: boolean }
+  | { kind: "select" };
+
+/**
+ * Profil ekranları (0.6C.2): ilk kullanımda oluşturma, birden çok profilde seçim, kayıt
+ * okunamazsa ayrı uyarı. Kabuk (ESC çıkış paneli, F11, Alt+F4) aynen geçerlidir.
+ */
+export function ProfileGate({ onReady }: { onReady: () => void }) {
+  const [step, setStep] = useState<Step>({ kind: "loading" });
+  const [list, setList] = useState<ProfileList | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = async () => {
+    setError(null);
+    const l = await listProfiles().catch(
+      (e): ProfileList => ({
+        status: "unreadable",
+        profiles: [],
+        autoOpen: null,
+        active: null,
+        message: String(e),
+      }),
+    );
+    setList(l);
+    if (l.status === "unreadable") {
+      setStep({ kind: "unreadable", message: l.message ?? "" });
+    } else if (l.profiles.length === 0) {
+      setStep({ kind: "create", first: true });
+    } else if (l.autoOpen && !loggedOutThisSession()) {
+      await open(l.autoOpen);
+    } else setStep({ kind: "select" });
+  };
+
+  const open = async (id: string, importDevice = false) => {
+    try {
+      await enterProfile(id, importDevice);
+      onReady();
+    } catch (e) {
+      setError(`Profil açılamadı: ${String(e)}`);
+      setStep({ kind: "select" });
+    }
+  };
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: yalnız ilk çizimde yüklenir
+  useEffect(() => {
+    void load();
+  }, []);
+
+  const profiles = list?.profiles ?? [];
+  const trail = step.kind === "create" ? ["Profil oluştur"] : ["Profil seç"];
+  return (
+    <Shell
+      screen="profile"
+      trail={trail}
+      unsavedFiles={() => []}
+      onNavigate={() => {}}
+    >
+      <div className="pb-profile-screen">
+        {step.kind === "loading" && <p role="status">Profiller yükleniyor…</p>}
+        {step.kind === "unreadable" && (
+          <section className="pb-profile-panel" aria-labelledby="pb-prof-err">
+            <img src={logo} width="48" height="48" alt="PraxByte" />
+            <h1 id="pb-prof-err">Profil listesi okunamadı</h1>
+            <div className="pb-notice pb-notice-warn" role="alert">
+              <Icon name="warning" size={18} />
+              <p>
+                {step.message} Profil dosyaların silinmedi ve yerine boş bir
+                liste yazılmadı.
+              </p>
+            </div>
+            <div className="pb-profile-actions">
+              <button
+                type="button"
+                className="pb-button pb-button-primary"
+                onClick={() => void load()}
+              >
+                Yeniden dene
+              </button>
+              <button type="button" className="pb-button" onClick={onReady}>
+                Profilsiz devam et
+              </button>
+            </div>
+          </section>
+        )}
+        {step.kind === "create" && (
+          <CreateProfile
+            first={step.first}
+            existing={profiles}
+            onCancel={
+              step.first ? undefined : () => setStep({ kind: "select" })
+            }
+            onCreated={(p, importDevice) => void open(p.id, importDevice)}
+          />
+        )}
+        {step.kind === "select" && (
+          <section
+            className="pb-profile-panel pb-profile-wide"
+            aria-labelledby="pb-prof-sel"
+          >
+            <img src={logo} width="48" height="48" alt="PraxByte" />
+            <h1 id="pb-prof-sel">Kim çalışıyor?</h1>
+            <p className="pb-profile-lead">Devam etmek için profilini seç.</p>
+            {error && (
+              <p className="pb-profile-error" role="alert">
+                {error}
+              </p>
+            )}
+            <ul
+              className="pb-profile-grid"
+              data-count={Math.min(profiles.length + 1, 5)}
+            >
+              {profiles.map((p) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    className="pb-profile-card"
+                    onClick={() => void open(p.id)}
+                    aria-label={`${p.displayName} profilini aç. Son kullanım: ${lastUsedText(p.lastUsedAt)}`}
+                  >
+                    <Avatar index={p.avatar} size={64} />
+                    <span className="pb-profile-name" title={p.displayName}>
+                      {p.displayName}
+                    </span>
+                    <span className="pb-profile-meta">
+                      {lastUsedText(p.lastUsedAt)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+              <li>
+                <button
+                  type="button"
+                  className="pb-profile-card pb-profile-new"
+                  onClick={() => setStep({ kind: "create", first: false })}
+                >
+                  <span className="pb-profile-plus" aria-hidden="true">
+                    +
+                  </span>
+                  <span className="pb-profile-name">Yeni profil</span>
+                </button>
+              </li>
+            </ul>
+          </section>
+        )}
+      </div>
+    </Shell>
+  );
+}
+
+function CreateProfile(props: {
+  first: boolean;
+  existing: ProfileInfo[];
+  onCancel?: () => void;
+  onCreated: (p: ProfileInfo, importDevice: boolean) => void;
+}) {
+  const [name, setName] = useState("");
+  const [avatar, setAvatar] = useState(0);
+  const [touched, setTouched] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const canImport = useMemo(() => hasDevicePreferences(), []);
+  const [importDevice, setImportDevice] = useState(props.first);
+  const input = useRef<HTMLInputElement>(null);
+  const nameId = useId();
+  const hintId = useId();
+
+  useEffect(() => input.current?.focus(), []);
+
+  const check = checkName(name);
+  const similar = check.ok
+    ? similarNames(
+        check.name,
+        props.existing.map((p) => p.displayName),
+      )
+    : [];
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setTouched(true);
+    if (!check.ok || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const p = await createProfile(check.name, avatar);
+      props.onCreated(p, canImport && importDevice);
+    } catch (err) {
+      setError(String(err));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form
+      className="pb-profile-panel"
+      aria-labelledby="pb-prof-new"
+      onSubmit={(e) => void submit(e)}
+      noValidate
+    >
+      <img src={logo} width="56" height="56" alt="PraxByte" />
+      <h1 id="pb-prof-new">
+        {props.first ? "PraxByte'a hoş geldin" : "Yeni profil"}
+      </h1>
+      <p className="pb-profile-lead">
+        {props.first
+          ? "Başlamak için bir takma ad ve avatar seç. Gerçek adın, e-posta veya internet bağlantısı gerekmez; profil yalnız bu bilgisayarda tutulur."
+          : "Bu bilgisayarda ayrı ilerleme ve ayarlarla yeni bir profil oluştur."}
+      </p>
+      <label className="pb-field-label" htmlFor={nameId}>
+        Takma ad
+      </label>
+      <input
+        ref={input}
+        id={nameId}
+        className="pb-input"
+        value={name}
+        maxLength={NAME_MAX_CHARS * 2}
+        autoComplete="off"
+        spellCheck={false}
+        aria-describedby={hintId}
+        aria-invalid={touched && !check.ok}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <p id={hintId} className="pb-field-hint" aria-live="polite">
+        {touched && !check.ok
+          ? check.reason
+          : similar.length > 0
+            ? `Benzer adlı profil var: ${similar.join(", ")}. Yine de oluşturabilirsin; her profilin kimliği ayrıdır.`
+            : `En çok ${NAME_MAX_CHARS} karakter. Türkçe harfler kullanılabilir.`}
+      </p>
+      <fieldset className="pb-avatar-picker">
+        <legend className="pb-field-label">Avatar</legend>
+        <div className="pb-avatar-grid">
+          {AVATARS.map((a, i) => (
+            <label key={a.label} className="pb-avatar-choice" title={a.label}>
+              <input
+                type="radio"
+                name="pb-avatar"
+                className="pb-sr"
+                checked={avatar === i}
+                aria-label={a.label}
+                onChange={() => setAvatar(i)}
+              />
+              <Avatar index={i} size={44} />
+            </label>
+          ))}
+        </div>
+        <p className="pb-field-hint">Seçili: {avatarLabel(avatar)}</p>
+      </fieldset>
+      {canImport && (
+        <label className="pb-check">
+          <input
+            type="checkbox"
+            checked={importDevice}
+            onChange={(e) => setImportDevice(e.target.checked)}
+          />
+          Bu bilgisayardaki editör tercihlerini bu profile aktar
+        </label>
+      )}
+      {error && (
+        <p className="pb-profile-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="pb-profile-actions">
+        <button
+          type="submit"
+          className="pb-button pb-button-primary"
+          disabled={busy}
+        >
+          {similar.length > 0 ? "Yine de oluştur" : "Profil oluştur"}
+        </button>
+        {props.onCancel && (
+          <button type="button" className="pb-button" onClick={props.onCancel}>
+            Vazgeç
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}

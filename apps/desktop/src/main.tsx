@@ -1,8 +1,9 @@
 import { createRoot } from "react-dom/client";
-import { App } from "./App";
+import { Root } from "./App";
 import { initFlags } from "./app/flags";
 import { redirectIfNeeded } from "./app/navigation";
 import { initSettings } from "./app/settingsStore";
+import { resumeActiveProfile } from "./profile/store";
 import { readView } from "./session";
 import "./style.css";
 
@@ -13,5 +14,9 @@ if (!redirectIfNeeded(view)) {
   if (!root) throw new Error("Uygulama alanı bulunamadı.");
   // Ayar dosyası okunamasa bile varsayılanlarla açılır.
   await Promise.all([initSettings().catch(() => undefined), initFlags()]);
-  createRoot(root).render(<App initialView={view} />);
+  // Belge geçişinde (Monaco ↔ ana) Rust'taki açık profil sürer; yoksa profil ekranı açılır.
+  const profileReady = await resumeActiveProfile();
+  createRoot(root).render(
+    <Root initialView={view} profileReady={profileReady} />,
+  );
 }

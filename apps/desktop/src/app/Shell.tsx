@@ -6,7 +6,15 @@ import {
   useState,
 } from "react";
 import logo from "../../../../Marka/PraxByte.svg";
+import { Avatar } from "../profile/avatars";
+import {
+  leaveProfile,
+  toggleAutoOpen,
+  useProfileState,
+} from "../profile/store";
+import { Dialog } from "../ui/Dialog";
 import { Icon } from "../ui/icons";
+import { MenuButton, type MenuItem } from "../ui/Menu";
 import { ExitDialog } from "./ExitDialog";
 import {
   closeTopMenu,
@@ -19,7 +27,7 @@ import { HelpDialog } from "./HelpDialog";
 import { onCloseRequested, toggleFullscreen, windowInfo } from "./platform";
 import { SettingsDialog } from "./SettingsDialog";
 
-export type Screen = "home" | "editor";
+export type Screen = "home" | "editor" | "profile";
 
 interface ShellProps {
   screen: Screen;
@@ -45,7 +53,7 @@ interface ShellProps {
   children: ReactNode;
 }
 
-type Overlay = "none" | "exit" | "settings" | "help";
+type Overlay = "none" | "exit" | "settings" | "help" | "leave";
 
 export function Shell(props: ShellProps) {
   const [overlay, setOverlay] = useState<Overlay>("none");
@@ -59,6 +67,35 @@ export function Shell(props: ShellProps) {
   }, []);
   const [fullscreen, setFullscreen] = useState<boolean | null>(null);
   const { onBack } = props;
+  const profile = useProfileState();
+  // Profil değişimi: kaydedilmemiş kod varsa önce açık onay alınır (kod sessizce silinmez).
+  const requestLeave = () => {
+    const files = unsavedFilesRef.current();
+    if (files.length === 0) {
+      void leaveProfile();
+      return;
+    }
+    setUnsaved(files);
+    setOverlay("leave");
+  };
+  const profileItems: MenuItem[] = profile.active
+    ? [
+        { kind: "label", label: profile.active.displayName },
+        { kind: "action", label: "Profil değiştir", onSelect: requestLeave },
+        { kind: "action", label: "Oturumu kapat", onSelect: requestLeave },
+        ...(profile.profileCount === 1
+          ? ([
+              { kind: "separator" },
+              {
+                kind: "check",
+                label: "Açılışta bu profille otomatik gir",
+                checked: profile.autoOpen,
+                onSelect: () => void toggleAutoOpen(!profile.autoOpen),
+              },
+            ] satisfies MenuItem[])
+          : []),
+      ]
+    : [];
 
   const refreshMode = useCallback(() => {
     windowInfo().then(
@@ -155,8 +192,8 @@ export function Shell(props: ShellProps) {
           height="30"
           alt="PraxByte"
         />
-        {rail("home", "Ana sayfa", "home")}
-        {rail("editor", "Kod editörü", "code")}
+        {props.screen !== "profile" && rail("home", "Ana sayfa", "home")}
+        {props.screen !== "profile" && rail("editor", "Kod editörü", "code")}
         <div className="pb-rail-spacer" />
         <button
           type="button"
@@ -203,6 +240,19 @@ export function Shell(props: ShellProps) {
         </nav>
         <div className="pb-header-actions">
           {props.actions}
+          {profile.active && props.screen !== "profile" && (
+            <MenuButton
+              label={`Profil: ${profile.active.displayName}`}
+              className="pb-profile-button"
+              align="end"
+              items={profileItems}
+            >
+              <Avatar index={profile.active.avatar} size={24} />
+              <span className="pb-profile-button-name">
+                {profile.active.displayName}
+              </span>
+            </MenuButton>
+          )}
           {fullscreen !== null && (
             <button
               type="button"
@@ -244,6 +294,39 @@ export function Shell(props: ShellProps) {
         />
       )}
       {overlay === "help" && <HelpDialog onClose={() => setOverlay("none")} />}
+      {overlay === "leave" && (
+        <Dialog
+          titleId="pb-leave-title"
+          className="pb-exit"
+          onClose={() => setOverlay("none")}
+        >
+          <h2 id="pb-leave-title">Profilden çıkılsın mı?</h2>
+          <div className="pb-notice pb-notice-warn" role="note">
+            <Icon name="warning" size={18} />
+            <p>
+              Kaydedilmemiş kod var: <strong>{unsaved.join(", ")}</strong>.
+              Kalıcı kayıt henüz yok; profil değişince bu değişiklikler silinir
+              ve diğer profile taşınmaz.
+            </p>
+          </div>
+          <div className="pb-exit-actions">
+            <button
+              type="button"
+              className="pb-button pb-button-primary"
+              onClick={() => setOverlay("none")}
+            >
+              Vazgeç
+            </button>
+            <button
+              type="button"
+              className="pb-button pb-button-danger"
+              onClick={() => void leaveProfile()}
+            >
+              Kaydetmeden profilden çık
+            </button>
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }
