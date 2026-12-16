@@ -71,11 +71,12 @@ try {
 
     # --- 3. Arama (Türkçe I/İ) ---------------------------------------------------------------
     Type-Into 'Notlarda ara' 'ığdır'
-    Step 'Arama başlıkta' ((Wait-Cond { (Has 'IĞDIR gezisi*') -and -not (Has 'Assembly notları*') } 3000))
+    Step 'Arama başlıkta' ((Wait-Cond { (Has 'IĞDIR gezisi*') -and -not (Has 'Assembly notları*20[0-9][0-9]*') } 3000))
+    Step 'Açık not arama dışında gösterildi' ((Has 'Açık not aramada görünmüyor*') -and (BodyHas '*MOV AX, 5 son'))
     Snap 'Arama'
     FocusName 'Notlarda ara'; Key 0x41 @($VK.Ctrl); Key 0x08
     Type-Into 'Notlarda ara' 'ŞİŞE'
-    Step 'Arama içerikte' (Wait-Cond { (Has 'IĞDIR gezisi*') -and -not (Has 'Assembly notları*') } 3000)
+    Step 'Arama içerikte' (Wait-Cond { (Has 'IĞDIR gezisi*') -and -not (Has 'Assembly notları*20[0-9][0-9]*') } 3000)
     FocusName 'Notlarda ara'; Key 0x41 @($VK.Ctrl); Key 0x08
     Step 'Arama temizlendi' (Wait-Cond { Has 'Assembly notları*' } 3000)
 

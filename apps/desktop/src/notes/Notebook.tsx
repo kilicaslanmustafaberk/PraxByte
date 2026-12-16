@@ -319,7 +319,9 @@ function Workspace({
         <span className="pb-notes-status">
           {status === "Kaydedilemedi" ? (
             <>
-              <span role="status">Kaydedilemedi. Notun ekranda duruyor.</span>
+              <span role="status" className="pb-notes-failed">
+                Kaydedilemedi. Notun ekranda duruyor.
+              </span>
               <button
                 type="button"
                 className="pb-link-button"
@@ -375,6 +377,13 @@ function Workspace({
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
+          {query && empty && <p className="pb-note-hint">Sonuç bulunamadı.</p>}
+          {selected && items && !items.some((n) => n.id === selected.id) && (
+            <p className="pb-note-outside" role="status">
+              Açık not aramada görünmüyor: <strong>{title || UNTITLED}</strong>.
+              Düzenlemeye devam edebilirsin; kayıt sürer.
+            </p>
+          )}
           <ul className="pb-note-items">
             {items?.map((n) => (
               <li key={n.id}>
@@ -394,7 +403,6 @@ function Workspace({
               </li>
             ))}
           </ul>
-          {query && empty && <p className="pb-note-hint">Sonuç bulunamadı.</p>}
           <button
             type="button"
             className="pb-note-trash-link"

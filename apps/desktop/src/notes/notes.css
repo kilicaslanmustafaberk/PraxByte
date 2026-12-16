@@ -169,7 +169,16 @@
   font-size: 18px;
 }
 .pb-notes-empty p {
+  margin: 0 0 20px;
   color: var(--muted);
+}
+.pb-note-outside {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--hover);
+  font-size: 12px;
 }
 .pb-notes-status {
   display: flex;
@@ -205,4 +214,8 @@
   .pb-notes-privacy {
     display: none;
   }
+}
+.pb-notes-failed {
+  color: var(--error);
+  font-weight: 600;
 }
