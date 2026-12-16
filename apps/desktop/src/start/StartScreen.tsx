@@ -1,6 +1,6 @@
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import logo from "../../../../Marka/PraxByte.svg";
 import { Shell } from "../app/Shell";
 import { useSettings } from "../app/settingsStore";
@@ -24,6 +24,13 @@ interface StartScreenProps {
 
 /** Ana sayfa. Editör kodu yüklenmez; bellek bütçesi başlangıç ekranı için ölçülür. */
 export function StartScreen({ onOpenEditor }: StartScreenProps) {
+  const title = useRef<HTMLHeadingElement>(null);
+  // Profil formu kaldırılınca odak belge gövdesinde kalabilir.
+  // Var olan menü, form veya diyalog odağını değiştirme.
+  useLayoutEffect(() => {
+    if (document.activeElement === document.body)
+      title.current?.focus({ preventScroll: true });
+  }, []);
   const [version, setVersion] = useState("Sürüm okunuyor…");
   const [status, setStatus] = useState<keyof typeof messages>("idle");
   const { settings } = useSettings();
@@ -65,7 +72,9 @@ export function StartScreen({ onOpenEditor }: StartScreenProps) {
         <section className="pb-hero" aria-labelledby="pb-home-title">
           <img src={logo} width="64" height="64" alt="" />
           <div>
-            <h1 id="pb-home-title">PraxByte</h1>
+            <h1 ref={title} tabIndex={-1} id="pb-home-title">
+              PraxByte
+            </h1>
             <p>Kişisel yazılım laboratuvarınıza hoş geldiniz.</p>
           </div>
         </section>

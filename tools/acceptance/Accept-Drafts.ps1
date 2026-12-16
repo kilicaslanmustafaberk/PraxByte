@@ -93,8 +93,6 @@ function Open-Last {
 
 try {
     [void](Start-Px)
-    # Tuşları gerçek WebView içeriğindeki odaklı denetime gönder.
-    FocusName 'Kod editörünü aç'
     Verify-Step 'Tam ekran' ((WinState).ekrani_kaplar -and -not (WinState).baslik_cubugu)
     Key $VK.F11
     Start-Sleep -Seconds 1

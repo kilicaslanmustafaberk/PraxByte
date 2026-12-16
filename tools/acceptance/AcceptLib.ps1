@@ -52,7 +52,7 @@ function Log([string]$t) { Write-Output ('[{0}] {1}' -f (Get-Date -Format 'HH:mm
 function Rec([string]$k, $v) { $results[$k] = $v; Log ("{0} = {1}" -f $k, ($v | ConvertTo-Json -Compress -Depth 4)) }
 
 $script:p = $null; $script:h = [IntPtr]::Zero; $script:udf = $null
-function Start-Px([switch]$Measure, [switch]$NoProfile) {
+function Start-Px([switch]$Measure, [switch]$NoProfile, [switch]$Natural) {
     $script:udf = Join-Path $WorkDir ('udf-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
     New-Item -ItemType Directory -Force $script:udf | Out-Null
     $env:WEBVIEW2_USER_DATA_FOLDER = $script:udf
@@ -69,6 +69,7 @@ function Start-Px([switch]$Measure, [switch]$NoProfile) {
     }
     if (-not [Win]::IsWindowVisible($script:h)) { throw 'Pencere görünmedi.' }
     $shownMs = $sw.ElapsedMilliseconds
+    if ($Natural) { return $shownMs }
     Start-Sleep -Seconds 3
     [void][PraxPerf.Native]::ForceForeground($script:h)
     # Chromium erişilebilirlik ağacı ilk UIA sorgusunda kurulur; hazır olana kadar beklenir.

@@ -96,14 +96,29 @@ export async function exitApp(): Promise<void> {
 }
 
 /** Alt+F4 ve pencere kapatma isteğini dinler; dinlemeyi bırakan işlev döner. */
+// Shell profil, ana ekran ve editör arasında yeniden kurulur. Yerel
+// aboneliği belge boyunca koru, geçiş sırasında kapanış isteğini kaybetme.
+let currentClose: (() => void) | undefined;
+let closePending = false;
+let subscription: Promise<void> | undefined;
 export async function onCloseRequested(
   handler: () => void,
 ): Promise<() => void> {
   if (!IN_TAURI) return () => {};
-  const { listen } = await import("@tauri-apps/api/event");
-  const unlisten = await listen("pb-kapatma-istegi", () => {
-    void call("close_request_seen");
-    handler();
+  currentClose = handler;
+  subscription ??= import("@tauri-apps/api/event").then(async ({ listen }) => {
+    await listen("pb-kapatma-istegi", () => {
+      void call("close_request_seen");
+      if (currentClose) currentClose();
+      else closePending = true;
+    });
   });
-  return unlisten;
+  if (closePending) {
+    closePending = false;
+    handler();
+  }
+  await subscription;
+  return () => {
+    if (currentClose === handler) currentClose = undefined;
+  };
 }

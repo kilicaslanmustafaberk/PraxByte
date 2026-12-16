@@ -2,6 +2,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -139,9 +140,13 @@ export function Shell(props: ShellProps) {
     };
   }, [openExit]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "F11") {
+        if (e.repeat) {
+          e.preventDefault();
+          return;
+        }
         e.preventDefault();
         void toggleFullscreen().then(refreshMode);
       }
@@ -151,7 +156,7 @@ export function Shell(props: ShellProps) {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [refreshMode]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented || e.repeat) return;
       const target = resolveEscape({

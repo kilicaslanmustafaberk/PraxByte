@@ -574,11 +574,10 @@ function Send-AppKey($app, [int]$vk, [int[]]$mods = @()) {
     }
 }
 
-# Ana sayfada sekme sırası: sol şeritte Ana sayfa, Kod editörü. Kod editörü ayar dosyasındaki
-# editörle açılır ($editorKind).
+# Ana başlıktan ilk sekme editörü açar veya son belgeye devam eder.
 function Open-EditorByKeyboard($app, [string]$kind) {
     Assert-Foreground $app
-    for ($k = 0; $k -lt 2; $k++) { Send-AppKey $app $VK.Tab; Start-Sleep -Milliseconds 250 }
+    Send-AppKey $app $VK.Tab; Start-Sleep -Milliseconds 250
     Send-AppKey $app $VK.Enter
 }
 
