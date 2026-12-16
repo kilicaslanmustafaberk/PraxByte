@@ -31,6 +31,58 @@ function Check-Database([string]$action) {
 function Snap([string]$tag) {
     [void][Win]::Capture($script:h,(Join-Path $ShotDir "0010-$tag.png"))
 }
+function Save-TestCopy {
+    # Yalnız başlattığımız uygulamanın Windows iletişim kutusu. Pano kullanılmaz.
+    PressButton 'Farklı kaydet'
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class TestPopup {
+    [DllImport("user32.dll")] public static extern IntPtr GetLastActivePopup(IntPtr hwnd);
+    [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr hwnd, int cmd);
+}
+'@
+    $dlg = $null
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    while (-not $dlg -and $watch.ElapsedMilliseconds -lt 6000) {
+        $popup = [TestPopup]::GetLastActivePopup($script:h)
+        if($popup -eq $script:h) { $popup = [TestPopup]::GetWindow($script:h,6) }
+        if ($popup -ne [IntPtr]::Zero -and $popup -ne $script:h) {
+            $win = [Windows.Automation.AutomationElement]::FromHandle($popup)
+            if ($win.Current.ProcessId -eq $script:p.Id -and $win.Current.ClassName -eq '#32770' -and $win.Current.Name -like 'Kurtarma kopyası*') { $dlg = $win }
+        }
+        Start-Sleep -Milliseconds 200
+    }
+    if (-not $dlg) {
+        Rec 'secici_hata' (Has '*Kopya oluşturulamadı*')
+        Rec 'secici_sahibi' ($null -ne $win -and $win.Current.ProcessId -eq $script:p.Id)
+        throw 'Dosya seçici bulunamadı.'
+    }
+    $dest = Join-Path $WorkDir 'kurtarma.txt'
+    $sent = $false
+    foreach ($id in 'FileNameControlHost','1148','1152') {
+        $box = $dlg.FindFirst([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::AutomationIdProperty,$id)))
+        if (-not $box) {continue}
+        $pat = $null
+        $box.SetFocus()
+        if ($box.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern,[ref]$pat)) {
+            $pat.SetValue($dest)
+        } else {
+            if (-not [PraxPerf.Native]::SendKey($popup,[uint16[]]@($VK.Ctrl),0x41)) {throw 'Dosya adı seçilemedi.'}
+            foreach ($c in $dest.ToCharArray()) {
+                if (-not [PraxPerf.Native]::SendUnicodeChar($popup,$c)) {throw 'Dosya adı girilemedi.'}
+                Start-Sleep -Milliseconds 15
+            }
+        }
+        $sent = $true
+        break
+    }
+    if (-not $sent) {throw 'Dosya adı kutusu bulunamadı.'}
+    Start-Sleep -Milliseconds 200
+    if (-not [PraxPerf.Native]::SendKey($popup,[uint16[]]@(),[uint16]$VK.Enter)) {throw 'Seçici etkin değil.'}
+    Verify-Step 'Kopya ayrı kaldı' ((WaitHas '*Kurtarma kopyası oluşturuldu*') -and (Has 'Kaydedilemedi') -and [IO.File]::ReadAllText($dest).Contains('ÇığİşABC'))
+    Check-Database 'unchanged'
+}
 function Open-Last {
     [void](Start-Px -NoProfile)
     Verify-Step "Otomatik giriş $turn" ((WaitHas 'Profil: Kabul') -and (Has 'Kaldığın yerden devam et') -and -not (Has $cm))
@@ -41,6 +93,24 @@ function Open-Last {
 
 try {
     [void](Start-Px)
+    # Tuşları gerçek WebView içeriğindeki odaklı denetime gönder.
+    FocusName 'Kod editörünü aç'
+    Verify-Step 'Tam ekran' ((WinState).ekrani_kaplar -and -not (WinState).baslik_cubugu)
+    Key $VK.F11
+    Start-Sleep -Seconds 1
+    Verify-Step 'F11 pencere' (WinState).baslik_cubugu
+    Key $VK.F11
+    Start-Sleep -Seconds 1
+    Verify-Step 'F11 tam ekran' ((WinState).ekrani_kaplar -and -not (WinState).baslik_cubugu)
+    $panel = "PraxByte'tan çıkmak istiyor musun?"
+    Key $VK.Esc
+    Verify-Step 'ESC panel' (WaitHas $panel)
+    Key $VK.Esc
+    Verify-Step 'ESC kapat' (-not (Has $panel))
+    Key $VK.F4 @($VK.Alt)
+    Verify-Step 'Alt F4 panel' ((WaitHas $panel) -and -not $script:p.HasExited)
+    Key $VK.Enter
+    Verify-Step 'Enter devam' (-not (Has $panel) -and -not $script:p.HasExited)
     Press 'Profil: Kabul' 'expand'
     FocusName 'Açılışta bu profille otomatik gir'
     Key $VK.Enter
@@ -59,9 +129,11 @@ try {
     (Find 'ornek.py*' 'invoke').P.Invoke()
     Verify-Step 'Hızlı dosya değiştirme' (WaitHas 'ornek.py · *')
     FocusName $cm
-    Send-TestKey 0x41 @($VK.Ctrl)
+    Key 0x41 @($VK.Ctrl)
+    Verify-Step 'Python metni seçildi' (WaitHas '*seçili*' 1800)
     Send-TestKey 0x08
-    Start-Sleep -Milliseconds 100
+    Verify-Step 'Silme editöre ulaştı' (WaitHas 'Değişiklik var' 600)
+    Start-Sleep -Milliseconds 120
     (Find 'adim.asm*' 'invoke').P.Invoke()
     Verify-Step 'Boş metin ve önceki dosya' (WaitHas '*ÇığİşA*')
     Check-Database 'blank'
@@ -78,6 +150,7 @@ try {
     Verify-Step 'Yazma hatası' (WaitHas 'Yeniden dene')
     Snap 'Hata'
     Verify-Step 'Güvenli odak' ([Windows.Automation.AutomationElement]::FocusedElement.Current.Name -eq 'Vazgeç')
+    Save-TestCopy
     PressButton 'Kaydetmeden profil değiştir'
     Verify-Step 'İkinci onay' ((WaitHas 'Kaydedilmemiş değişiklikler silinecek') -and (Has '*adim.asm*') -and ([Windows.Automation.AutomationElement]::FocusedElement.Current.Name -eq 'Vazgeç'))
     Snap 'Onay'
@@ -122,6 +195,55 @@ try {
     Start-Sleep -Seconds 1
     Check-Database 'reset'
     Verify-Step 'Özgün örnek' ((Has 'Kaydedildi') -and -not (Has '*ÇığİşABCD*'))
+    Check-Database 'block'
+    Append-Test ' ; geçici'
+    Verify-Step 'Çıkış için kayıt hatası' (WaitHas 'Kaydetmeden çık')
+    PressButton 'Kaydetmeden çık'
+    Verify-Step 'Çıkışta da ikinci onay' ((WaitHas 'Kaydedilmemiş değişiklikler silinecek') -and (Has '*adim.asm*') -and ([Windows.Automation.AutomationElement]::FocusedElement.Current.Name -eq 'Vazgeç'))
+    PressButton 'Kaydetmeden çık'
+    Verify-Step 'Açık onaylı çıkış' (Wait-Exit).kapandi
+    Cleanup
+    Check-Database 'reset'
+    Check-Database 'unblock'
+    $turn=3
+    Open-Last
+    Verify-Step 'Vazgeçilen taslak dönmedi' (-not (Has '*geçici*'))
+    # Yazım ile profil değişimi arasında zamanlayıcı süresini bekleme.
+    Append-Test ' ; Birinci'
+    (Find 'Profil: Kabul' 'expand').P.Expand()
+    (Find 'Profil değiştir' 'invoke').P.Invoke()
+    Verify-Step 'Hızlı profil geçişi' (WaitHas 'Kim çalışıyor?')
+    Check-Database 'first'
+    Press 'Kabul profilini aç*' 'invoke'
+    PressButton 'Devam et'
+    Verify-Step 'Kayıtlı dosya açık' (WaitHas '*Birinci*')
+    Check-Database 'block'
+    Append-Test ' ; silinsin'
+    Verify-Step 'Geçiş için kayıt hatası' (WaitHas 'Kaydetmeden profil değiştir')
+    PressButton 'Kaydetmeden profil değiştir'
+    Verify-Step 'Geçişte de ikinci onay' (WaitHas 'Kaydedilmemiş değişiklikler silinecek')
+    PressButton 'Kaydetmeden profil değiştir'
+    Verify-Step 'Açık onaylı profil değişimi' (WaitHas 'Kim çalışıyor?')
+    Check-Database 'unblock'
+    Check-Database 'first'
+    PressButton 'Yeni profil'
+    [void](WaitHas 'Takma ad')
+    TypeText 'Deniz'
+    PressButton 'Profil oluştur'
+    PressButton 'Kod editörünü aç'
+    OpenFile 'adim.asm'
+    Verify-Step 'İkinci profilde temiz başlangıç' (-not (Has '*Birinci*') -and -not (Has '*silinsin*'))
+    Append-Test ' ; İkinci'
+    Press 'Profil: Deniz' 'expand'
+    Press 'Profil değiştir' 'invoke'
+    Press 'Kabul profilini aç*' 'invoke'
+    PressButton 'Devam et'
+    Verify-Step 'Birinci korundu' ((WaitHas '*Birinci*') -and -not (Has '*İkinci*'))
+    Press 'Profil: Kabul' 'expand'
+    Press 'Profil değiştir' 'invoke'
+    Press 'Deniz profilini aç*' 'invoke'
+    PressButton 'Devam et'
+    Verify-Step 'İkinci korundu' ((WaitHas '*İkinci*') -and -not (Has '*Birinci*'))
     Key $VK.F4 @($VK.Alt)
     PressButton 'Uygulamadan çık'
     Verify-Step 'Kapanış' (Wait-Exit).kapandi

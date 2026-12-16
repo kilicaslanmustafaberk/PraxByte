@@ -319,6 +319,78 @@ async function editorSuite(kind: EditorKind) {
   };
 }
 
+async function recoverySuite() {
+  const { createElement } = await import("react");
+  const { createRoot } = await import("react-dom/client");
+  const { flushSync } = await import("react-dom");
+  const { DraftDialog } = await import("../../src/prototype/DraftDialog");
+  const host = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(host);
+  let copied = "";
+  let actions = 0;
+  const text = "\tDeneme İğne\r\n";
+  // Yalnız bu yalıtılmış test sayfasında. Sistem panosuna dokunulmaz.
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: {
+      writeText: async (value: string) => {
+        copied = value;
+      },
+    },
+  });
+  const count = () => {
+    actions++;
+  };
+  try {
+    flushSync(() =>
+      root.render(
+        createElement(DraftDialog, {
+          file: "ornek.py",
+          lostFiles: ["ornek.py", "ornek.cpp"],
+          code: () => text,
+          restore: false,
+          profile: true,
+          onCancel: count,
+          onRetry: count,
+          onDiscard: count,
+        }),
+      ),
+    );
+    const press = (name: string) => {
+      const button = Array.from(host.querySelectorAll("button")).find(
+        (b) => b.textContent === name,
+      );
+      if (!button) throw Error("Düğme yok");
+      flushSync(() => button.click());
+    };
+    check(
+      "Hata odağı Vazgeç",
+      document.activeElement?.textContent === "Vazgeç",
+    );
+    press("Kodu panoya kopyala");
+    await new Promise((r) => setTimeout(r, 100));
+    check("Kopya metin ile birebir aynı", copied === text);
+    check(
+      "Kopyalama asıl kaydı tamamlamaz",
+      actions === 0 && !!host.textContent?.includes("Asıl kayıt hâlâ bekliyor"),
+    );
+    press("Kaydetmeden çık");
+    check(
+      "İkinci onay tüm kayıp adlarını gösterir",
+      !!host.textContent?.includes("ornek.py, ornek.cpp") && actions === 0,
+    );
+    check(
+      "İkinci onay odağı Vazgeç",
+      document.activeElement?.textContent === "Vazgeç",
+    );
+  } finally {
+    root.unmount();
+    host.remove();
+    Reflect.deleteProperty(navigator, "clipboard");
+  }
+  return {};
+}
+
 function samplesSuite() {
   for (const s of SAMPLES) {
     const lines = s.source.split("\n").length;
@@ -363,7 +435,9 @@ const output = document.getElementById("result") as HTMLElement;
     extra =
       suite === "monaco" || suite === "codemirror"
         ? await editorSuite(suite)
-        : samplesSuite();
+        : suite === "recovery"
+          ? await recoverySuite()
+          : samplesSuite();
   } catch (error) {
     check("beklenmeyen hata", false, String(error));
   }

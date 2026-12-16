@@ -29,6 +29,8 @@ try {
       await new Promise(resolve=>setTimeout(resolve,1800));
       db.exec("ROLLBACK");
       break;
+    case "unchanged": check("adim-asm",code=>code?.includes("ÇığİşAB")&&!code.includes("ÇığİşABC")); break;
+    case "first": check("adim-asm",code=>code?.includes("Birinci")&&!code.includes("silinsin")); break;
     case "blank": check("ornek-py",code=>code===""); break;
     case "turkish": check("adim-asm",code=>code?.includes("Çığİş")); break;
     case "retry": check("adim-asm",code=>code?.includes("ÇığİşABC")); break;

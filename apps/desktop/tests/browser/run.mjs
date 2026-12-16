@@ -136,7 +136,7 @@ const address = server.httpServer.address();
 const baseUrl = `http://127.0.0.1:${address.port}/`;
 
 let failed = 0;
-for (const suite of ["samples", "codemirror", "monaco"]) {
+for (const suite of ["samples", "codemirror", "monaco", "recovery"]) {
   try {
     const result = await runSuite(baseUrl, suite);
     for (const c of result.checks) {
