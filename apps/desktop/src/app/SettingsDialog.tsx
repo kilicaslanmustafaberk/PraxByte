@@ -45,7 +45,7 @@ const SAVE_TEXT: Record<SaveState, string> = {
 
 interface SettingsDialogProps {
   onClose: () => void;
-  onEditorSwitch?: () => void;
+  onEditorSwitch?: (kind: EditorKind) => void;
   editorNote: string | null;
   onReopenEditor?: () => void;
 }
@@ -152,10 +152,14 @@ export function SettingsDialog(props: SettingsDialogProps) {
 
   const changeEditor = (kind: EditorKind) => {
     if (kind === s.editor.kind) return;
+    if (props.onEditorSwitch) {
+      props.onClose();
+      props.onEditorSwitch(kind);
+      return;
+    }
     set((d) => {
       d.editor.kind = kind;
     });
-    props.onEditorSwitch?.();
   };
 
   const applyWindow = async (mode: WindowMode) => {

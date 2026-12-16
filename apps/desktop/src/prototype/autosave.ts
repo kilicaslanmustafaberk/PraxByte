@@ -18,8 +18,9 @@ export function createAutosave(
     clearTimeout(deadline);
     idle = deadline = undefined;
   }
-  async function flush(): Promise<void> {
+  async function flush(drain = true): Promise<void> {
     while (!disposed && (dirty || writing)) {
+      const starting = !writing;
       if (!writing) {
         stop();
         dirty = false;
@@ -42,9 +43,11 @@ export function createAutosave(
           });
       }
       await writing;
+      // Arka plandaki yanıt, sonraki tuşun bekleme süresini kısaltmaz.
+      if (!drain && starting) return;
     }
   }
-  const run = () => void flush().catch(failed);
+  const run = () => void flush(false).catch(failed);
   return {
     flush,
     change() {

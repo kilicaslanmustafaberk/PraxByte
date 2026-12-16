@@ -10,6 +10,10 @@ const SHORTCUTS: Array<[string, string]> = [
   ["Esc, sonra Tab", "CodeMirror'dan klavyeyle çık"],
   ["Ctrl+M", "Monaco'da Tab tuşunu odak geçişine çevir"],
   ["Ctrl+Boşluk", "Öneri listesini aç (tamamlama açıksa)"],
+  [
+    "Ctrl+S",
+    "Bekleyen taslağı hemen kaydet (kalıcı kayıt için profil gerekir)",
+  ],
   ["Ctrl+F", "Bul"],
   ["Ctrl+H", "Değiştir (Monaco); CodeMirror'da bul panelindeki değiştir alanı"],
   ["Ctrl+Z / Ctrl+Y", "Geri al / yinele"],

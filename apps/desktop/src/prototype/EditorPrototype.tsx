@@ -175,7 +175,8 @@ function EditorWorkspace({
   session: SessionKey | null;
   initial: Workspace;
 }) {
-  const saved = initial;
+  // Tek çalışma kopyası. Kaydı tamamlanan belge yeni bir nesneyle değiştirilir.
+  const saved = useRef(initial).current;
   const initialFile = findSample(initial.lastDocument ?? "ornek-cpp");
   const original = initial.drafts.find((d) => d.id === initialFile.id);
   const { settings } = useSettings();
@@ -206,6 +207,7 @@ function EditorWorkspace({
     Math.min(original?.context.step ?? 0, STEPS.length),
   );
   const stepRef = useRef(step);
+  const reveal = useRef(false);
   const setStep = useCallback((n: number) => {
     stepRef.current = n;
     setStepState(n);
@@ -491,6 +493,13 @@ function EditorWorkspace({
       onChange: () => {
         if (applying.current) return;
         changed();
+        if (findSample(state.current.fileId).language === "asm8086") {
+          setModifiedIds((prev) =>
+            prev.has(state.current.fileId)
+              ? prev
+              : new Set(prev).add(state.current.fileId),
+          );
+        }
         window.clearTimeout(changeTimer.current);
         if (findSample(state.current.fileId).stepDemo) {
           setStepLineNumbers(null);
@@ -600,6 +609,10 @@ function EditorWorkspace({
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "F5" || (e.ctrlKey && e.key.toLowerCase() === "r")) {
+        if (autosave.pending()) e.preventDefault();
+        return;
+      }
       if (modalOpen() || switching.current) return;
       if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "h") {
         e.preventDefault();
@@ -626,7 +639,8 @@ function EditorWorkspace({
     ed.setLineNotes(
       info && line && assist.hints ? [{ line, text: `← ${info.note}` }] : [],
     );
-    if (line) ed.revealLine(line);
+    if (line && reveal.current) ed.revealLine(line);
+    reveal.current = false;
   }, [ready, sample.stepDemo, step, stepLineNumbers, assist.hints]);
 
   const restoreSample = () => setProblem({ restore: true });
@@ -953,13 +967,21 @@ function EditorWorkspace({
       }
       onBack={goHome}
       onNavigate={(screen) => screen === "home" && goHome()}
-      onEditorSwitch={() => openWith(getSettings().editor.kind)}
+      onEditorSwitch={openWith}
       editorNote={editorNote}
       onReopenEditor={() => openWith(kind)}
     >
       {problem && (
         <DraftDialog
           file={sample.fileName}
+          lostFiles={
+            session
+              ? [sample.fileName]
+              : Array.from(
+                  new Set([...modifiedIds, fileId]),
+                  (id) => findSample(id).fileName,
+                )
+          }
           code={readCode}
           restore={problem.restore}
           leave={problem.retry?.leave}
@@ -974,8 +996,16 @@ function EditorWorkspace({
             );
           }}
           onDiscard={(kind) => {
-            autosave.dispose();
-            void finish(kind).catch(() => location.reload());
+            if (switching.current) return;
+            switching.current = true;
+            void finish(kind).then(
+              () => autosave.dispose(),
+              () => {
+                switching.current = false;
+                setError("Çıkış tamamlanamadı. Kodun hâlâ editörde.");
+                setProblem(null);
+              },
+            );
           }}
         />
       )}
@@ -1136,6 +1166,7 @@ function EditorWorkspace({
                 modified={modified}
                 hints={assist.hints}
                 onStep={(s) => {
+                  reveal.current = true;
                   setStep(Math.min(Math.max(s, 0), STEPS.length));
                   autosave.change();
                 }}

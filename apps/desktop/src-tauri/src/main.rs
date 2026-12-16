@@ -184,8 +184,14 @@ fn profile_close(profiles: State<Profiles>) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn profile_settings_save(profiles: State<Profiles>, document: Value) -> Result<(), String> {
-    profiles.save_settings(&document).map_err(|e| e.to_string())
+fn profile_settings_save(
+    profiles: State<Profiles>,
+    session: storage::SessionKey,
+    document: Value,
+) -> Result<(), String> {
+    profiles
+        .save_settings(&session, &document)
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]

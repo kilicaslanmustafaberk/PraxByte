@@ -105,3 +105,8 @@ Aşama 0.6B karşılaştırma prototipi için `apps/desktop` içinde tam sürüm
 - [Tauri geliştirme ön koşulları](https://v2.tauri.app/start/prerequisites/)
 - [Microsoft Visual C++ çalışma zamanı paketleri](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170)
 - [Codex izinleri](https://developers.openai.com/codex/agent-approvals-security/) ve [Claude Code izinleri](https://code.claude.com/docs/en/permissions)
+
+## 0.6C.3 · Windows kurtarma seçicisi
+
+- `windows-sys` 0.61.2 (MIT veya Apache-2.0) kilit dosyasında zaten vardı. Windows hedefinde `Win32_UI_Controls_Dialogs` özelliğiyle doğrudan kullanılıyor. Yerel seçim ve yalnız yeni metin dosyası oluşturma için genel dosya sistemi eklentisi gerekmedi. Diğer platformların seçicisi henüz yok.
+- Kabul testinde mevcut Node.js 26'nın yerleşik `node:sqlite` modülü yalnız ayrı test verisiyle kullanılır. Dağıtılan uygulama bu modüle bağlı değildir.

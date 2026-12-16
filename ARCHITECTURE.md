@@ -23,7 +23,7 @@ Son üç geçerli yönetilen yedeği koru. Günlük, elle ve sürüm öncesi kop
 - Pencere yönetimi Rust tarafındadır (`src-tauri/src/window.rs`, `placement.rs`). Pencere gizli açılır, ayardaki açılış modu ve monitör uygulanır, sonra gösterilir. Seçilen monitör yoksa fare imlecinin ekranı, o da yoksa ana ekran kullanılır. Taşınma, boyut ve ölçek değişiminde ulaşılamayan pencere etkin ekrana geri yerleştirilir. Sistem ekran ayarları değiştirilmez.
 - Kapatma akışı: Rust kapatma isteğini durdurur ve arayüze olay gönderir; arayüz çıkış panelini açar ve isteği aldığını bildirir. Çıkış onaylanınca uygulama kapanır. Arayüz yanıt vermezse kapanma engellenmez.
 - Ayarlar (`src/app/settings.ts`, `settingsStore.ts`) tek kaynaktan okunur, 400 ms gecikmeyle Rust'a yazılır. "Kaydedildi" yalnız Rust yazımı onaylayınca gösterilir. Aynı oturumdaki belge geçişleri için bir kopya sessionStorage'da tutulur.
-- İki editör ortak `CodeEditor` sözleşmesini ve ortak görünüm ayarlarını kullanır. Editör değişiminde kod, imleç, seçim ve kaydırma sessionStorage ile taşınır; geri alma geçmişi taşınamaz.
+- İki editör ortak `CodeEditor` sözleşmesini ve ortak görünüm ayarlarını kullanır. 0.6C.3 ile editör değişiminde profil taslağı kullanılır. Profilsiz geçişte sessionStorage kullanılır. Geri alma geçmişi taşınamaz.
 - Monaco'nun JavaScript/TypeScript işçisi 0.58'de boşta kendiliğinden durmaz; yalnız ayar değişimi veya kapatmada durur. Bu yüzden TS dil hizmeti yalnız JavaScript ve Serbest tamamlama seçiliyken yüklenir; sonradan açılması editörün yeniden açılmasını gerektirir. Monaco'nun genel editör işçisi 5 dakika boşta kalınca durur.
 - Satır açıklamaları (`src/explain/`) editörden bağımsızdır ve satır numarasına değil satırın içeriğine göre üretilir; kod değişince açıklama değişir veya kaybolur. Önce/sonra değerleri yalnız doğrulanmış 8086 örneği bire bir eşleşince gösterilir. Kod çalıştırılmaz, emülatör yoktur.
 
@@ -33,7 +33,7 @@ Son üç geçerli yönetilen yedeği koru. Günlük, elle ve sürüm öncesi kop
 - Kök: uygulama veri klasörü altında `veri/`; `PRAXBYTE_VERI_KLASORU` ile değiştirilebilir (testler sistem geçici klasörünü kullanır). Kaynak, Git deposu ve derleme klasörü kullanılmaz; `*.sqlite` ve `*.db` zaten `.gitignore` içinde.
 - `profiller.sqlite`, tablo `profiles`: `id` (32 onaltılık, rastgele), `display_name` (1–40 karakter), `created_at`, `last_used_at` (UTC ISO 8601), `schema_version`, `protection` (şimdilik yalnız `none`).
 - `<id>/profil.sqlite`, tablo `profile_meta`: tek satırda dosyanın sahibi olan profil kimliği ve oluşturulma tarihi. Açılışta kimlik eşleşmezse dosya açılmaz.
-- Ayarlar, ilerleme, taslak, not, soru geçmişi ve işaretler için tablo henüz yok; her biri yeni şema adımıyla eklenecek. Yedekler profil klasörü başına alınabilir.
+- Bu ilk sürümden sonra ayarlar şema 2, taslaklar şema 3 ile eklendi. İlerleme, not, soru geçmişi ve işaretler sonraki şema adımlarına ait. Yedekler profil klasörü başına alınabilir.
 - Şema sürümü `PRAGMA user_version`. Adımlar 1'den başlar, her biri kendi işleminde uygulanır; yayımlanmış adım değiştirilmez. Bilinenden yeni sürümlü dosya okunmaz, yazılmaz.
 - SQL eğitim ortamının veritabanları (K19) bu klasör ve dosyalardan ayrı tutulacak.
 
@@ -43,3 +43,11 @@ Son üç geçerli yönetilen yedeği koru. Günlük, elle ve sürüm öncesi kop
 - Aktif profil Rust'ta (`storage/session.rs`, `Profiles`): aynı anda tek profil dosyası açık; yeni profil açılmadan önce eskisi kapanır. Kayıt ilk komutta açılır.
 - Komutlar: `profile_list`, `profile_create`, `profile_open`, `profile_active`, `profile_close`, `profile_settings_save`, `profile_auto_open_set`. Girdi: ad (en çok 400 bayt, sonra 1–40 karakter), avatar sayısı, 32 onaltılık kimlik, ayar belgesi (ayar dosyasıyla aynı izinli anahtarlar; `window` çıkarılır).
 - Ön yüz: `src/profile/` (api, store, names, avatars, ProfileScreens). Profil yoksa oluşturma, varsa seçim ekranı; liste okunamazsa ayrı uyarı ve "Profilsiz devam et". Profil değişiminde kaydedilmemiş kod için onay; eski profilin oturum içerikleri (`praxbyte.*` oturum anahtarları) silinir.
+
+## Profil taslakları · 0.6C.3 · K31
+
+- Üst kayıt şema 2'de kalır. Her profilin `profil.sqlite` dosyası açılırken şema 3'e yükselir. `drafts` tablosunda belge kimliği anahtardır. `code` alanında SQL NULL özgün örneği, boş metin ise öğrencinin boşalttığı dosyayı temsil eder. `view_json` dil, seçim başlangıç ve bitişi, dikey kaydırma ve geçerli örnek adımını tutar. Editör ve panel ayarları K30'da kalır.
+- Ana ekran yalnız son belge kimliğini alır. Devam kartı seçilince `workspace_load` tek tutarlı okumayla çalışma alanını getirir. Ana uygulama ve Monaco ayrı sayfalar kullandığından sayfa geçişi öncesi kayıtlar beklenir. Veri okunamazsa boş belgeyle üzerine yazılmaz.
+- `src/prototype/autosave.ts` değişikliğe bağlı iki tek seferlik zamanlayıcı kullanır. Sessizlik 750 ms, ilk bekleyen değişiklikten itibaren üst hedef 5 saniyedir. Ctrl+S ve geçişler sıranın boşalmasını bekler. Değişmemiş içerik ve konum için yazma atlanır.
+- `draft_save` işlemi aktif profil kimliği ile açılış sayacını kilit içinde doğrular. `workspace` satırındaki sürüm yalnız beklenen değerdeyse artar. Taslak ve son belge aynı işlemde güncellenir. Geri dönüş de bu sıradan geçer. Hata olursa işlem geri alınır, düzenleme bellekte kalır. Kayıp onayı yalnız çıkış veya profil değişiminde geçerlidir.
+- `tools/performance/Measure-PraxByte.ps1 -Scenario ProfileQuick -Editor codemirror -DurationSec 30 -WarmupSec 10` yapay profili ayrı süreçte hazırlar. Ölçüm sırasında erişilebilirlik ağacı açılmaz. Otomatik giriş ve istenen editör ölçüm sonunda doğrulanır.

@@ -377,6 +377,7 @@ const createEditor: CreateEditor = async (container, options, events) => {
       });
       // Kaydırma, düzen ölçüldükten sonra uygulanır.
       view.requestMeasure({
+        key: view.scrollDOM,
         read: () => null,
         write: () => {
           view.scrollDOM.scrollTop = state.scrollTop;

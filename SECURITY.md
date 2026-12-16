@@ -45,3 +45,10 @@ GitHub kimlik bilgilerini profilden ve yedeklerden ayır. Yükleme, paylaşma ve
 - 7 yeni komut yalnız ana pencereye izinli (`tauri.conf.json` desktop-main). Arayüze SQL, dosya yolu veya genel dosya sistemi erişimi verilmez; hata iletileri yol içermez.
 - Profil açılırken sahiplik (`profile_meta.profile_id`), bütünlük (`quick_check`) ve şema sürümü mevcut denetimlerle doğrulanır. Okunamayan kayıt boş kayıtla değiştirilmez; arayüz "okunamadı" ile "hiç profil yok" durumunu ayırır.
 - Profiller şifresiz ve parolasızdır; arayüz bunları güvenli veya şifreli olarak tanıtmaz. Tek bilgisayarı paylaşan kişiler birbirinin profilini açabilir.
+
+## Taslak ve kurtarma sınırı · 0.6C.3
+
+- Ana pencere yalnız tipli komutlarla okur ve yazar. Rust, izinli örnek kimliklerini ve bağlamı denetler. Taslak okuma, yazma ve profil ayarlarının yazılması açık profil ve o açılışa ait sayaçla sınırlandırılır. Sayaç bir parola değildir. Şifreleme ve parola koruması henüz yoktur. Yerel dosyalara erişebilen biri profil içeriğini okuyabilir.
+- Öğrenci metni ortak ayarlara veya uygulama günlüğüne eklenmez. Profilsiz metin yalnız WebView oturum deposunda tutulur. Profil çıkışında geçici çalışma alanı temizlenir. Bu işlem adli düzeyde güvenli silme sağlamaz.
+- `recovery_copy` yalnız metin alır. Windows dosya seçicisinde kullanıcı yeni bir .txt dosyası seçer. Yol ön yüze verilmez. Mevcut dosya değiştirilmez. Ağ paylaşımı biçimindeki yollar ve alternatif veri akışları kabul edilmez. Kullanıcı eşitlenen bir klasörü seçebilir. Pano geçmişi ve dışarı alınan düz metin kopyası profil dışındadır. İkisi de taslağı kaydedilmiş saydırmaz.
+- Hata sırasında belge değişimi durur. Kayıpsız seçenekler, dosya adlı ikinci onay ve güvenli ilk odak K31'e tabidir. Ani sonlandırmada yalnız son başarılı SQLite işlemi beklenir. Yedekleme veya bozuk profil listesini kurtarma bu özelliğe dahil değildir.

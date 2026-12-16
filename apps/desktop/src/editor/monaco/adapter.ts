@@ -491,10 +491,10 @@ const createEditor: CreateEditor = async (container, options, events) => {
       if (e.scrollTopChanged) events.onScroll?.();
     }),
     editor.onDidChangeModelContent(() => events.onChange?.()),
-    editor.onDidChangeCursorPosition((e) =>
+    editor.onDidChangeCursorSelection((e) =>
       events.onCursorChange?.({
-        line: e.position.lineNumber,
-        column: e.position.column,
+        line: e.selection.positionLineNumber,
+        column: e.selection.positionColumn,
       }),
     ),
     editor.onDidFocusEditorText(() => events.onFocusChange?.(true)),

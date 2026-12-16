@@ -6,6 +6,7 @@ import {
   useState,
 } from "react";
 import logo from "../../../../Marka/PraxByte.svg";
+import type { EditorKind } from "../editor/types";
 import { Avatar } from "../profile/avatars";
 import {
   leaveProfile,
@@ -47,7 +48,7 @@ interface ShellProps {
   onBack?: () => void;
   onNavigate: (screen: Screen) => void;
   /** Ayarlarda editör değişince çağrılır. */
-  onEditorSwitch?: () => void;
+  onEditorSwitch?: (kind: EditorKind) => void;
   /** Ancak editör yeniden açılınca uygulanabilen ayar için not. */
   editorNote?: string | null;
   onReopenEditor?: () => void;

@@ -160,14 +160,17 @@ export async function closeProfile(): Promise<void> {
 }
 
 /** Kalıcı yazıldıysa true; tarayıcıda false. */
-export async function saveProfileSettings(document: unknown): Promise<boolean> {
+export async function saveProfileSettings(
+  session: SessionKey | undefined,
+  document: unknown,
+): Promise<boolean> {
   if (!IN_TAURI) {
     const m = readMock();
     if (m.active) m.settings[m.active] = document;
     writeMock(m);
     return false;
   }
-  await call("profile_settings_save", { document });
+  await call("profile_settings_save", { session, document });
   return true;
 }
 

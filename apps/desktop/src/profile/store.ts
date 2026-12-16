@@ -65,7 +65,10 @@ export async function refreshProfileMeta() {
 export async function resumeActiveProfile(): Promise<boolean> {
   const opened = await activeProfile().catch(() => null);
   if (!opened) return sessionStorage.getItem("praxbyte.guest") === "1";
-  applyProfileSettings(opened.settings, { resume: true });
+  applyProfileSettings(opened.settings, {
+    session: opened.session,
+    resume: true,
+  });
   set({
     active: opened.profile,
     session: opened.session ?? null,
@@ -78,7 +81,10 @@ export async function resumeActiveProfile(): Promise<boolean> {
 export async function enterProfile(id: string, importDevice = false) {
   const opened = await openProfile(id);
   clearWorkspace();
-  applyProfileSettings(opened.settings, { importDevice });
+  applyProfileSettings(opened.settings, {
+    session: opened.session,
+    importDevice,
+  });
   sessionStorage.removeItem(LOGOUT_KEY);
   set({
     active: opened.profile,
@@ -102,7 +108,7 @@ export async function leaveProfile() {
   writeView({ screen: "start" });
   await flushSettings().catch(() => undefined);
   // Monaco belgesindeysek ana belgeye, değilse aynı belgeye yeniden yüklenir.
-  location.assign("/");
+  location.replace("/");
 }
 
 export async function toggleAutoOpen(enabled: boolean) {

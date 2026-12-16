@@ -485,22 +485,33 @@ fn session_keeps_profile_settings_separate_and_strips_device_settings() {
     assert_ne!(a.id, b.id, "aynı ad iki ayrı kimlik");
 
     assert_eq!(
-        s.save_settings(&serde_json::json!({"version":1})).err(),
+        s.save_settings(
+            &SessionKey {
+                profile_id: a.id.as_str().into(),
+                epoch: 0
+            },
+            &serde_json::json!({"version":1})
+        )
+        .err(),
         Some(StorageError::NoActiveProfile)
     );
-    s.open(a.id.as_str()).unwrap();
+    let key = s.open(a.id.as_str()).unwrap().session;
     let doc = serde_json::json!({"version":1,"window":{"startMode":"normal"},"editor":{"kind":"monaco","fontSize":20}});
-    s.save_settings(&doc).unwrap();
+    s.save_settings(&key, &doc).unwrap();
     let got = s.active().unwrap().unwrap().settings.unwrap();
     assert!(got.get("window").is_none(), "cihaz ayarı profile yazılmaz");
     assert_eq!(got["editor"]["kind"], "monaco");
 
     let opened_b = s.open(b.id.as_str()).unwrap();
+    assert_eq!(s.save_settings(&key, &doc), Err(StorageError::StaleDraft));
     assert_eq!(opened_b.settings, None, "B, A'nın ayarlarını görmez");
     assert_eq!(s.list().active, Some(b.id.clone()));
     assert!(
-        s.save_settings(&serde_json::json!({"version":1,"bilinmeyen":1}))
-            .is_err()
+        s.save_settings(
+            &opened_b.session,
+            &serde_json::json!({"version":1,"bilinmeyen":1})
+        )
+        .is_err()
     );
     s.close_active().unwrap();
     assert!(s.active().unwrap().is_none());

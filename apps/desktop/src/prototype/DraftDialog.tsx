@@ -5,6 +5,7 @@ import { Dialog } from "../ui/Dialog";
 export type LeaveKind = "exit" | "profile";
 export function DraftDialog({
   file,
+  lostFiles,
   code,
   restore,
   leave,
@@ -14,6 +15,7 @@ export function DraftDialog({
   onDiscard,
 }: {
   file: string;
+  lostFiles: string[];
   code: () => string;
   restore: boolean;
   leave?: LeaveKind;
@@ -67,7 +69,7 @@ export function DraftDialog({
             : "Kaydedilemedi"}
       </h2>
       <p className="pb-dialog-text">
-        <strong>{file}</strong>{" "}
+        <strong>{confirm ? lostFiles.join(", ") : file}</strong>{" "}
         {restore
           ? "için yaptığın değişiklikler silinecek."
           : confirm

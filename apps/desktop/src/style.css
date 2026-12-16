@@ -893,6 +893,7 @@ select {
 }
 
 .pb-home .pb-resume {
+  max-width: 980px;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -904,4 +905,11 @@ select {
 }
 .pb-resume p {
   margin: 4px 0 0;
+}
+
+.pb-exit-actions > [data-autofocus]:first-child:not(.pb-button-primary) {
+  grid-column: 1 / -1;
+}
+.pb-statusbar > span:last-child {
+  flex-shrink: 0;
 }

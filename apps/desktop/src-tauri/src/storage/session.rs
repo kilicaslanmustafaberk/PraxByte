@@ -189,11 +189,9 @@ impl Profiles {
         }
     }
 
-    pub fn save_settings(&self, document: &Value) -> Result<()> {
+    pub fn save_settings(&self, key: &SessionKey, document: &Value) -> Result<()> {
         let doc = profile_document(document)?;
-        let inner = self.lock();
-        let db = inner.active.as_ref().ok_or(StorageError::NoActiveProfile)?;
-        db.save_settings(&doc)
+        self.with_active(key, |db| db.save_settings(&doc))
     }
 
     pub fn set_auto_open(&self, enabled: bool) -> Result<()> {

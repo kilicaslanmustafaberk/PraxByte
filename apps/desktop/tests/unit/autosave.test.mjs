@@ -85,3 +85,29 @@ test("boş belge, Türkçe, girinti ve satır sonları", () => {
   assert.equal(preserveLines("\tĞı \n\n", "\r\n"), "\tĞı \r\n\r\n");
   assert.equal(preserveLines(" \n\n", " \r\n\n"), " \r\n\n");
 });
+
+test("arka planda yavaş yanıt sonraki değişikliğin 750 ms süresini kısaltmaz", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { promise, resolve } = Promise.withResolvers();
+  let writes = 0;
+  const s = createAutosave(
+    async () => {
+      writes++;
+      await promise;
+    },
+    () => {},
+    assert.fail,
+  );
+  s.change();
+  t.mock.timers.tick(750);
+  await Promise.resolve();
+  s.change();
+  resolve();
+  await new Promise((r) => setImmediate(r));
+  t.mock.timers.tick(749);
+  await Promise.resolve();
+  assert.equal(writes, 1);
+  t.mock.timers.tick(1);
+  await new Promise((r) => setImmediate(r));
+  assert.equal(writes, 2);
+});

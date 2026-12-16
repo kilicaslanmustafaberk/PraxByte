@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { saveProfileSettings } from "../profile/api";
+import { type SessionKey, saveProfileSettings } from "../profile/api";
 import { loadSettingsDocument, saveSettingsDocument } from "./platform";
 import {
   DEFAULT_SETTINGS,
@@ -48,6 +48,7 @@ let timer: number | undefined;
  */
 let fileDocument: Record<string, unknown> = {};
 let profileActive = false;
+let sessionKey: SessionKey | undefined;
 const PROFILE_KEYS = ["editor", "completion", "explanations", "layout"];
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
@@ -82,9 +83,14 @@ export function hasDevicePreferences(): boolean {
  */
 export function applyProfileSettings(
   doc: unknown,
-  options: { importDevice?: boolean; resume?: boolean } = {},
+  options: {
+    session?: SessionKey;
+    importDevice?: boolean;
+    resume?: boolean;
+  } = {},
 ) {
   profileActive = true;
+  sessionKey = options.session;
   if (options.resume) return;
   const base = isObject(doc) ? doc : options.importDevice ? fileDocument : {};
   const picked: Record<string, unknown> = {};
@@ -103,6 +109,7 @@ export function applyProfileSettings(
 /** Profil kapanınca bu bilgisayarın ayarlarına dönülür. */
 export function leaveProfileSettings() {
   profileActive = false;
+  sessionKey = undefined;
   current = normalizeSettings({
     ...fileDocument,
     version: SETTINGS_VERSION,
@@ -122,7 +129,7 @@ async function flush() {
     const doc = toDocument(current);
     let persisted: boolean;
     if (profileActive) {
-      persisted = await saveProfileSettings(doc);
+      persisted = await saveProfileSettings(sessionKey, doc);
       const device = {
         ...fileDocument,
         version: doc.version,
