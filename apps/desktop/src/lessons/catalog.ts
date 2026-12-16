@@ -24,6 +24,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A02: () => import("./asm8086/a02.ts"),
   A03: () => import("./asm8086/a03.ts"),
   A04: () => import("./asm8086/a04.ts"),
+  A05: () => import("./asm8086/a05.ts"),
 };
 
 function lesson(
@@ -178,5 +179,21 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a04-bayraklar",
     "Durum bayrakları",
     "Bir toplamadan sonra CF, ZF, SF, OF, AF ve PF bayraklarını bulmayı ve CF ile OF farkını öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A05",
+    "Çıkarma",
+    "asm8086.a05-sub",
+    "SUB ve ödünç",
+    "SUB ile çıkarmayı, sıranın önemini, eksi sonucun nasıl saklandığını ve ödünç bayrağını öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A05",
+    "Çıkarma",
+    "asm8086.a05-neg",
+    "NEG ile işaret değiştirme",
+    "NEG ile bir sayının eksisini almayı, ikiye tümleyeni ve NEG sonrası bayrakları öğren.",
   ),
 ];

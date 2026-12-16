@@ -10,9 +10,11 @@ import {
   pickDistinct,
 } from "../types.ts";
 import {
+  ARITH_TABLE,
   BYTES,
   choose,
   ek,
+  FLAG_RULES,
   fields,
   GENERAL,
   intel,
@@ -20,12 +22,6 @@ import {
   traceText,
 } from "./common.ts";
 
-export const ARITH_TABLE = intel(
-  'Bölüm 2.7 "Arithmetic Instructions", Tablo 2-9, s. 2-33 (PDF s. 56): toplama, çıkarma, çarpma ve bölme komutlarının listesi.',
-);
-export const FLAG_RULES = intel(
-  'Bölüm 2.7 "Arithmetic Instructions and Flags", s. 2-34–2-35 (PDF s. 57–58): CF, AF, SF, ZF, PF ve OF için genel kurallar; işaretli sayılar da işaretsiz toplama komutuyla toplanır.',
-);
 const ADD_TEXT = intel(
   'Bölüm 2.7 "Addition", s. 2-35 (PDF s. 58): ADD iki işlenenin toplamını hedefe yazar; AF, CF, OF, PF, SF ve ZF güncellenir.',
 );

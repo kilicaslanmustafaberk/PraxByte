@@ -793,9 +793,21 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Arithmetic Instructions",
-         "sayfa": "2-34",
+         "bolum": "2.7 Subtraction (SUB)",
+         "sayfa": "2-36",
+         "pdfSayfa": 59
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Instructions and Flags",
+         "sayfa": "2-34–2-35",
          "pdfSayfa": 57
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Tablo 2-21 SUB",
+         "sayfa": "2-67",
+         "pdfSayfa": 90
         }
        ],
        "altBasliklar": [
@@ -811,7 +823,8 @@
          "id": "asm8086.A05.sub.esit",
          "baslik": "Eşit sayılar ve ZF"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a05-sub"
       },
       {
        "id": "asm8086.A05.neg",
@@ -827,9 +840,15 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Arithmetic Instructions",
-         "sayfa": "2-34",
-         "pdfSayfa": 57
+         "bolum": "2.7 Subtraction (NEG)",
+         "sayfa": "2-36",
+         "pdfSayfa": 59
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Tablo 2-21 NEG",
+         "sayfa": "2-62",
+         "pdfSayfa": 85
         }
        ],
        "altBasliklar": [
@@ -841,7 +860,8 @@
          "id": "asm8086.A05.neg.sinir",
          "baslik": "-32768 sınırı"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a05-neg"
       }
      ]
     },
@@ -2690,6 +2710,11 @@
      "tur": "kaynak-duzeltme",
      "id": "asm8086.A04.add",
      "gerekce": "ADD tanımı s. 2-35'te (PDF 58); s. 2-33 yalnız Tablo 2-9 komut listesi. Biçimler Tablo 2-21 s. 2-52 (PDF 75)."
+    },
+    {
+     "tur": "kaynak-duzeltme",
+     "id": "asm8086.A05",
+     "gerekce": "SUB ve NEG tanımları s. 2-36'da (PDF 59), s. 2-34 yalnız genel bayrak kuralları. Tablo 2-21: NEG s. 2-62, SUB s. 2-67."
     }
    ]
   }
