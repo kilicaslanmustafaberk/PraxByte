@@ -884,9 +884,15 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Arithmetic Instructions",
-         "sayfa": "2-34",
-         "pdfSayfa": 57
+         "bolum": "2.7 Addition (INC)",
+         "sayfa": "2-35",
+         "pdfSayfa": 58
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Tablo 2-21 INC",
+         "sayfa": "2-55",
+         "pdfSayfa": 78
         }
        ],
        "altBasliklar": [
@@ -902,7 +908,8 @@
          "id": "asm8086.A06.inc.sayac",
          "baslik": "Sayaç olarak kullanım"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a06-inc"
       }
      ]
     },
@@ -2715,6 +2722,11 @@
      "tur": "kaynak-duzeltme",
      "id": "asm8086.A05",
      "gerekce": "SUB ve NEG tanımları s. 2-36'da (PDF 59), s. 2-34 yalnız genel bayrak kuralları. Tablo 2-21: NEG s. 2-62, SUB s. 2-67."
+    },
+    {
+     "tur": "kaynak-duzeltme",
+     "id": "asm8086.A06.inc",
+     "gerekce": "INC tanımı s. 2-35 (PDF 58); Tablo 2-21 INC s. 2-55 (PDF 78)."
     }
    ]
   }

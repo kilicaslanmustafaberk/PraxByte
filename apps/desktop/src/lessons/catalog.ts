@@ -25,6 +25,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A03: () => import("./asm8086/a03.ts"),
   A04: () => import("./asm8086/a04.ts"),
   A05: () => import("./asm8086/a05.ts"),
+  A06: () => import("./asm8086/a06.ts"),
 };
 
 function lesson(
@@ -195,5 +196,13 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a05-neg",
     "NEG ile işaret değiştirme",
     "NEG ile bir sayının eksisini almayı, ikiye tümleyeni ve NEG sonrası bayrakları öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A06",
+    "Bir artırma",
+    "asm8086.a06-inc",
+    "INC ve elde bayrağı",
+    "INC ile sayaç artırmayı ve INC ile ADD … , 1 arasındaki CF farkını öğren.",
   ),
 ];

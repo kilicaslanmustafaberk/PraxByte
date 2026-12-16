@@ -1,449 +1,451 @@
 {
-  "bicim": 1,
-  "guncelleme": "2026-12-17",
-  "aktifGorev": {
-    "asama": "0.6C.8",
-    "durum": "hazirlaniyor",
-    "dil": "asm8086",
-    "konu": "asm8086.A06",
-    "aciklama": "A00–A05 bitti. Sırada A06 INC, A07 DEC. Tablo 2-21 sayfaları: INC 2-55, DEC 2-54, CMP 2-53, JMP 2-58, LOOP 2-60 (PDF = sayfa + 23). Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
-  },
-  "asamalar": {
-    "planlandi": "Planlandı",
-    "hazirlaniyor": "Hazırlanıyor",
-    "teknik-dogrulama-bekliyor": "Teknik doğrulama bekliyor",
-    "alistirmalar-hazirlaniyor": "Alıştırmalar hazırlanıyor",
-    "test-ediliyor": "Test ediliyor",
-    "tamamlandi": "Tamamlandı",
-    "duzeltme-gerekiyor": "Düzeltme gerekiyor"
-  },
-  "dogrulamaDurumlari": {
-    "yok": "Doğrulama yok",
-    "kaynak-eslendi": "Kaynak bölümleri eşlendi, bağımsız inceleme yok",
-    "dogrulandi": "Bağımsız teknik inceleme yapıldı"
-  },
-  "alistirmaDurumlari": {
-    "yok": "Yok",
-    "planlandi": "Planlandı",
-    "hazir": "Üç ana alıştırma hazır ve test edildi"
-  },
-  "diller": {
-    "asm8086": {
-      "mufredat": "egitim/mufredat/asm8086.json",
-      "konular": {
-        "asm8086.A00.program-ve-islemci": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a00-program-ve-islemci",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A00.yurutme-sirasi": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a00-yurutme-sirasi",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A00.satir-yapisi": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a00-satir-yapisi",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A00.egitim-ortami": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a00-egitim-ortami",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A01.bit-bayt-sozcuk": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a01-bit-bayt-sozcuk",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A01.ikilik-onaltilik": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a01-ikilik-onaltilik",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A01.isaretli-isaretsiz": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a01-isaretli-isaretsiz",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A01.mantik-temeli": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a01-mantik-temeli",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A02.genel-yazmaclar": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a02-genel-yazmaclar",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A02.isaretci-indis": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a02-isaretci-indis",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A02.segment-ip-flags": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a02-segment-ip-flags",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A03.mov-temel": {
-          "asama": "teknik-dogrulama-bekliyor",
-          "icerikSurumu": 2,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.01-mov",
-          "sonDegisiklik": "2026-12-16",
-          "rapor": "Raporlar/0014-ClaudeCode.md",
-          "duzeltmeler": [
-            "Ön bilgi eksik: ikilik/onaltılık sayılar (A01.ikilik-onaltilik) derste anlatılmıyor; zor alıştırma 0FAh biçimini kabul ediyor ama öğretmiyor.",
-            "Ön bilgi eksik: bit, bayt, sözcük ve değer aralığı (A01.bit-bayt-sozcuk) yalnız bir cümleyle geçiyor.",
-            "Ön bilgi eksik: satır yapısı, yorum (;) ve komut adı/işlenen terimleri (A00.satir-yapisi) tanımlanmadan kullanılıyor.",
-            "Ön bilgi eksik: komutların sırayla yürütülmesi ve IP (A00.yurutme-sirasi) açıklanmıyor.",
-            "Kapsam karışık: yazmaç tanıtımı (A02.genel-yazmaclar) MOV dersinin içinde; ileride ayrı derse taşınmalı.",
-            "Alıştırma çeşitliliği: üç üretecin her biri tek kurgu ailesi kullanıyor; yalnız yazmaç ve sayı değişiyor (SORU_STANDARTLARI kurgu ailesi kuralı).",
-            "Sık yapılan hatalar ve diğer dillerle karşılaştırma bölümü yok (EGITIM_STANDARTLARI)."
-          ]
-        },
-        "asm8086.A03.boyut": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a03-boyut",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A03.gecersiz-bicimler": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a03-gecersiz-bicimler",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A04.add": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a04-add",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A04.bayraklar": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a04-bayraklar",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A05.sub": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a05-sub",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A05.neg": {
-          "asama": "test-ediliyor",
-          "icerikSurumu": 1,
-          "teknikDogrulama": "kaynak-eslendi",
-          "alistirma": "hazir",
-          "uygulamaDersi": "asm8086.a05-neg",
-          "sonDegisiklik": "2026-12-17"
-        },
-        "asm8086.A06.inc": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A07.dec": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A08.cmp-test": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A08.atlamalar": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A08.karar-kaliplari": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A09.loop": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A09.jcxz-loopx": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A09.dongu-kaliplari": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A10.bellek-duzeni": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A10.segment-ofset": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A10.veri-tanimi": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A11.adresleme-modlari": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A11.bellek-mov": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A11.lea-xchg-xlat": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A11.xchg": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A11.dizi-erisimi": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A11.xlat": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A11.lds-les": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A12.mantik": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A12.kaydirma": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A12.dondurme": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A13.adc-sbb": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A13.carpma": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A13.bolme": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A14.yigin": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A14.call-ret": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A14.parametre": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A14.ozyineleme": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A15.yon-ve-rep": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A15.movs-lods-stos": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A15.cmps-scas": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A18.bcd": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A18.duzeltme": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A16.kesme-mekanizmasi": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A16.int-into": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A16.giris-cikis": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A16.ortam-hizmetleri": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A19.bayrak-denetimi": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A19.hlt-wait-lock": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A17.makine-kodu": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A17.8086-sinirlari": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A17.yonergeler": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        },
-        "asm8086.A17.performans": {
-          "asama": "planlandi",
-          "icerikSurumu": 0,
-          "teknikDogrulama": "yok",
-          "alistirma": "yok"
-        }
-      }
+ "bicim": 1,
+ "guncelleme": "2026-12-17",
+ "aktifGorev": {
+  "asama": "0.6C.8",
+  "durum": "hazirlaniyor",
+  "dil": "asm8086",
+  "konu": "asm8086.A06",
+  "aciklama": "A00–A05 bitti. Sırada A06 INC, A07 DEC. Tablo 2-21 sayfaları: INC 2-55, DEC 2-54, CMP 2-53, JMP 2-58, LOOP 2-60 (PDF = sayfa + 23). Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
+ },
+ "asamalar": {
+  "planlandi": "Planlandı",
+  "hazirlaniyor": "Hazırlanıyor",
+  "teknik-dogrulama-bekliyor": "Teknik doğrulama bekliyor",
+  "alistirmalar-hazirlaniyor": "Alıştırmalar hazırlanıyor",
+  "test-ediliyor": "Test ediliyor",
+  "tamamlandi": "Tamamlandı",
+  "duzeltme-gerekiyor": "Düzeltme gerekiyor"
+ },
+ "dogrulamaDurumlari": {
+  "yok": "Doğrulama yok",
+  "kaynak-eslendi": "Kaynak bölümleri eşlendi, bağımsız inceleme yok",
+  "dogrulandi": "Bağımsız teknik inceleme yapıldı"
+ },
+ "alistirmaDurumlari": {
+  "yok": "Yok",
+  "planlandi": "Planlandı",
+  "hazir": "Üç ana alıştırma hazır ve test edildi"
+ },
+ "diller": {
+  "asm8086": {
+   "mufredat": "egitim/mufredat/asm8086.json",
+   "konular": {
+    "asm8086.A00.program-ve-islemci": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a00-program-ve-islemci",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A00.yurutme-sirasi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a00-yurutme-sirasi",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A00.satir-yapisi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a00-satir-yapisi",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A00.egitim-ortami": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a00-egitim-ortami",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A01.bit-bayt-sozcuk": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a01-bit-bayt-sozcuk",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A01.ikilik-onaltilik": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a01-ikilik-onaltilik",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A01.isaretli-isaretsiz": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a01-isaretli-isaretsiz",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A01.mantik-temeli": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a01-mantik-temeli",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A02.genel-yazmaclar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a02-genel-yazmaclar",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A02.isaretci-indis": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a02-isaretci-indis",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A02.segment-ip-flags": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a02-segment-ip-flags",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A03.mov-temel": {
+     "asama": "teknik-dogrulama-bekliyor",
+     "icerikSurumu": 2,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.01-mov",
+     "sonDegisiklik": "2026-12-16",
+     "rapor": "Raporlar/0014-ClaudeCode.md",
+     "duzeltmeler": [
+      "Ön bilgi eksik: ikilik/onaltılık sayılar (A01.ikilik-onaltilik) derste anlatılmıyor; zor alıştırma 0FAh biçimini kabul ediyor ama öğretmiyor.",
+      "Ön bilgi eksik: bit, bayt, sözcük ve değer aralığı (A01.bit-bayt-sozcuk) yalnız bir cümleyle geçiyor.",
+      "Ön bilgi eksik: satır yapısı, yorum (;) ve komut adı/işlenen terimleri (A00.satir-yapisi) tanımlanmadan kullanılıyor.",
+      "Ön bilgi eksik: komutların sırayla yürütülmesi ve IP (A00.yurutme-sirasi) açıklanmıyor.",
+      "Kapsam karışık: yazmaç tanıtımı (A02.genel-yazmaclar) MOV dersinin içinde; ileride ayrı derse taşınmalı.",
+      "Alıştırma çeşitliliği: üç üretecin her biri tek kurgu ailesi kullanıyor; yalnız yazmaç ve sayı değişiyor (SORU_STANDARTLARI kurgu ailesi kuralı).",
+      "Sık yapılan hatalar ve diğer dillerle karşılaştırma bölümü yok (EGITIM_STANDARTLARI)."
+     ]
+    },
+    "asm8086.A03.boyut": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a03-boyut",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A03.gecersiz-bicimler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a03-gecersiz-bicimler",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A04.add": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a04-add",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A04.bayraklar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a04-bayraklar",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A05.sub": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a05-sub",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A05.neg": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a05-neg",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A06.inc": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a06-inc",
+     "sonDegisiklik": "2026-12-17"
+    },
+    "asm8086.A07.dec": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A08.cmp-test": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A08.atlamalar": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A08.karar-kaliplari": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A09.loop": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A09.jcxz-loopx": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A09.dongu-kaliplari": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A10.bellek-duzeni": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A10.segment-ofset": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A10.veri-tanimi": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A11.adresleme-modlari": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A11.bellek-mov": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A11.lea-xchg-xlat": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A11.xchg": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A11.dizi-erisimi": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A11.xlat": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A11.lds-les": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A12.mantik": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A12.kaydirma": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A12.dondurme": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A13.adc-sbb": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A13.carpma": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A13.bolme": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A14.yigin": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A14.call-ret": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A14.parametre": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A14.ozyineleme": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A15.yon-ve-rep": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A15.movs-lods-stos": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A15.cmps-scas": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A18.bcd": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A18.duzeltme": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A16.kesme-mekanizmasi": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A16.int-into": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A16.giris-cikis": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A16.ortam-hizmetleri": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A19.bayrak-denetimi": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A19.hlt-wait-lock": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A17.makine-kodu": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A17.8086-sinirlari": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A17.yonergeler": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
+    },
+    "asm8086.A17.performans": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok"
     }
+   }
   }
+ }
 }
