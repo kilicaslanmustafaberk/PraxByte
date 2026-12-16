@@ -1,5 +1,6 @@
 //! Yapay verilerle depolama testleri. Her test sistem geçici klasöründe kendi boş alanını kullanır.
 
+use super::LessonProgress;
 use super::db::{self, Migration};
 use super::registry::{PROFILE_MIGRATIONS, REGISTRY_MIGRATIONS, validate_name};
 use super::session::profile_document;
@@ -438,13 +439,13 @@ fn version_one_files_are_upgraded_without_losing_profiles() {
         (1, "Eski Ayşe", 0)
     );
     let pdb = reg.open_profile(&id).unwrap();
-    assert_eq!(pdb.schema_version().unwrap(), 4);
+    assert_eq!(pdb.schema_version().unwrap(), 5);
     let copy: String = pdb
         .conn()
         .query_row("SELECT display_name FROM profile_meta", [], |r| r.get(0))
         .unwrap();
     assert_eq!(copy, "Eski Ayşe", "kurtarma için ad kopyası yazılır");
-    assert_eq!(reg.profile(&id).unwrap().schema_version, 4);
+    assert_eq!(reg.profile(&id).unwrap().schema_version, 5);
 }
 
 #[test]
@@ -621,7 +622,7 @@ fn version_two_settings_survive_upgrade_and_failed_save_rolls_back() {
     let path = profile_path(&root, &a.id);
     let mut conn = db::connect(&path, false).unwrap();
     conn.execute_batch(
-        "DROP TABLE workspace; DROP TABLE notes; DROP TABLE drafts; PRAGMA user_version=2;",
+        "DROP TABLE lesson_progress; DROP TABLE workspace; DROP TABLE notes; DROP TABLE drafts; PRAGMA user_version=2;",
     )
     .unwrap();
     let doc = serde_json::json!({"version":1,"editor":{"fontSize":18}});
@@ -664,7 +665,7 @@ fn version_three_profile_upgrades_to_four_keeping_drafts_and_settings() {
         .unwrap();
     }
     let mut c = db::connect(&path, false).unwrap();
-    assert_eq!(db::migrate(&mut c, PROFILE_MIGRATIONS).unwrap(), 4);
+    assert_eq!(db::migrate(&mut c, PROFILE_MIGRATIONS).unwrap(), 5);
     let (code, rev, last): (String, i64, String) = c
         .query_row(
             "SELECT d.code, w.revision, w.last_document FROM drafts d, workspace w",
@@ -813,4 +814,40 @@ fn trash_restore_purge_and_cleanup() {
         s.note_action(&k, &a.id, "sil").err(),
         Some(StorageError::InvalidNote)
     );
+}
+
+#[test]
+fn lesson_progress_is_profile_scoped_and_validated() {
+    let t = TestDir::new("ders-ilerleme");
+    let (s, ka, kb) = note_session(&t);
+    let id = "asm8086.01-mov";
+    assert_eq!(
+        s.lesson_progress(&ka, id).unwrap(),
+        LessonProgress::default()
+    );
+    let done = LessonProgress {
+        completed: true,
+        review: true,
+    };
+    assert_eq!(s.lesson_mark(&ka, id, done).unwrap(), done);
+    let one = LessonProgress {
+        completed: true,
+        review: false,
+    };
+    assert_eq!(s.lesson_mark(&ka, id, one).unwrap(), one);
+    assert_eq!(
+        s.lesson_mark(&ka, "Kötü kimlik", one).err(),
+        Some(StorageError::InvalidLesson)
+    );
+    assert_eq!(
+        s.lesson_progress(&kb, id).err(),
+        Some(StorageError::StaleDraft)
+    );
+    let kb2 = s.open(&kb.profile_id).unwrap().session;
+    assert_eq!(
+        s.lesson_progress(&kb2, id).unwrap(),
+        LessonProgress::default()
+    );
+    let ka2 = s.open(&ka.profile_id).unwrap().session;
+    assert_eq!(s.lesson_progress(&ka2, id).unwrap(), one);
 }

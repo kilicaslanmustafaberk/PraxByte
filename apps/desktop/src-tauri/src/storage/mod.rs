@@ -14,8 +14,10 @@
 
 mod db;
 mod drafts;
+mod lessons;
 mod notes;
 pub use drafts::{Draft, SessionKey, Workspace};
+pub use lessons::LessonProgress;
 pub use notes::{Note, NoteAction, NoteList, Saved};
 mod registry;
 mod session;
@@ -57,6 +59,7 @@ pub enum StorageError {
     StaleDraft,
     StaleNote,
     InvalidNote,
+    InvalidLesson,
     NoteNotFound,
     InvalidDraft,
     AutoOpenNeedsSingleProfile,
@@ -88,6 +91,7 @@ impl fmt::Display for StorageError {
             }
             Self::StaleNote => write!(f, "Not başka bir kayıtla değişti; bu kayıt yazılmadı."),
             Self::InvalidNote => write!(f, "Not bilgisi geçersiz veya çok uzun."),
+            Self::InvalidLesson => write!(f, "Ders kimliği geçersiz."),
             Self::NoteNotFound => write!(f, "Not bulunamadı."),
             Self::InvalidDraft => write!(f, "Belge veya görünüm bilgisi geçersiz."),
             Self::InvalidId => write!(f, "Profil kimliği geçersiz."),

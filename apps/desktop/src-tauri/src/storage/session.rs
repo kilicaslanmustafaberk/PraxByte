@@ -223,6 +223,19 @@ impl Profiles {
         self.with_active(key, |db| db.note_cleanup(days))
     }
 
+    pub fn lesson_progress(&self, key: &SessionKey, id: &str) -> Result<super::LessonProgress> {
+        self.with_active(key, |db| db.lesson_progress(id))
+    }
+
+    pub fn lesson_mark(
+        &self,
+        key: &SessionKey,
+        id: &str,
+        p: super::LessonProgress,
+    ) -> Result<super::LessonProgress> {
+        self.with_active(key, |db| db.lesson_mark(id, p))
+    }
+
     pub fn close_active(&self) -> Result<()> {
         match self.lock().active.take() {
             Some(db) => db.close(),

@@ -89,6 +89,17 @@ pub(super) const PROFILE_MIGRATIONS: &[Migration] = &[
               CREATE INDEX notes_by_state ON notes(deleted_at, updated_at);
               ALTER TABLE workspace ADD COLUMN last_note TEXT REFERENCES notes(id) ON DELETE SET NULL;",
     },
+    // 0.6C.5: ders ilerleme işaretleri. Ders içeriği uygulamada, yalnız işaretler profilde.
+    Migration {
+        version: 5,
+        sql: "CREATE TABLE lesson_progress (
+                lesson_id TEXT PRIMARY KEY NOT NULL
+                  CHECK (length(lesson_id) BETWEEN 1 AND 64 AND lesson_id NOT GLOB '*[^a-z0-9.-]*'),
+                completed INTEGER NOT NULL DEFAULT 0 CHECK (completed IN (0, 1)),
+                review INTEGER NOT NULL DEFAULT 0 CHECK (review IN (0, 1)),
+                updated_at TEXT NOT NULL
+              ) STRICT;",
+    },
 ];
 
 /// 32 küçük onaltılık karakter. Yol olarak güvenli olduğu biçimden doğrulanır.

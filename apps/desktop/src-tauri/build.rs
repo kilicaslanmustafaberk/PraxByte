@@ -26,6 +26,8 @@ fn main() {
             "note_action",
             "note_empty_trash",
             "note_cleanup",
+            "lesson_progress",
+            "lesson_mark",
             "recovery_copy",
             "profile_settings_save",
             "profile_auto_open_set",

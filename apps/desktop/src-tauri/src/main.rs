@@ -234,6 +234,34 @@ async fn note_action(
 }
 
 #[tauri::command]
+async fn lesson_progress(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    lesson_id: String,
+) -> Result<storage::LessonProgress, String> {
+    profiles
+        .lesson_progress(&session, &lesson_id)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn lesson_mark(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    lesson_id: String,
+    completed: bool,
+    review: bool,
+) -> Result<storage::LessonProgress, String> {
+    profiles
+        .lesson_mark(
+            &session,
+            &lesson_id,
+            storage::LessonProgress { completed, review },
+        )
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 async fn note_empty_trash(
     profiles: State<'_, Profiles>,
     session: storage::SessionKey,
@@ -402,6 +430,8 @@ fn main() {
             note_action,
             note_empty_trash,
             note_cleanup,
+            lesson_progress,
+            lesson_mark,
             recovery_copy,
             profile_settings_save,
             profile_auto_open_set

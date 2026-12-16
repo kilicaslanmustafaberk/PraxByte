@@ -63,6 +63,8 @@
             "allow-note-action",
             "allow-note-empty-trash",
             "allow-note-cleanup",
+            "allow-lesson-progress",
+            "allow-lesson-mark",
             "allow-recovery-copy",
             "allow-profile-settings-save",
             "allow-profile-auto-open-set"
