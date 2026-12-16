@@ -90,6 +90,12 @@ Aşama 0.6B karşılaştırma prototipi için `apps/desktop` içinde tam sürüm
 - Rust: `serde` 1.0.230 (derive) ve `serde_json` 1.0.157 doğrudan bağımlılık yapıldı (ayar dosyası ve komut yanıtları). İkisi de Tauri ile zaten kilit dosyasındaydı; yeni indirme yok. Lisans MIT veya Apache-2.0.
 - Kabul testleri (`tools/acceptance`) yeni paket gerektirmez: Windows PowerShell 5.1, .NET UI Automation ve System.Drawing kullanır.
 
+## Aşama 0.6C.1 değişiklikleri · 0008 · 16 Aralık 2026
+
+- Rust: `rusqlite` =0.44.0 (MIT, `default-features = false`, `bundled`). Gelenler: `libsqlite3-sys` 0.41.0 (MIT; gömülü SQLite 3.55.0, kamu malı), `fallible-iterator` 0.3.0, `fallible-streaming-iterator` 0.1.9, `vcpkg` 0.2.15 (derleme zamanı; MIT/Apache-2.0). crates.io üzerinden Cargo ile indirildi ve kilitlendi.
+- SQLite mevcut MSVC derleyicisiyle kaynaktan derlenir; öğrenci bilgisayarında ayrı SQLite kurulumu veya DLL gerekmez. Yeni npm paketi yok.
+- Alternatifler: `sqlx` (eşzamansız, makro ve sürücü katmanı bu iş için ağır), Diesel ve SeaORM (ORM, istenmedi), `libsql`/Turso (farklı motor, gereksiz ağ özellikleri). `rusqlite` bakımı süren, yaygın ve SQLCipher özelliğiyle ileride şifrelemeye geçişe uygun.
+
 ## Kurulum anında yeniden kontrol edilecek belgeler
 
 - [Tauri geliştirme ön koşulları](https://v2.tauri.app/start/prerequisites/)

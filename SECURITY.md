@@ -31,3 +31,11 @@ GitHub kimlik bilgilerini profilden ve yedeklerden ayır. Yükleme, paylaşma ve
 - Ayar dosyası (K28) yalnız arayüz tercihlerini tutar: izinli üst anahtarlar, sürüm 1, en çok 32 KiB, atomik yazım. Öğrenci kodu, not ve gizli bilgi yazılmaz (kabul testinde dosya içeriği denetlendi). Bozuk dosya `ayarlar.bozuk.json` adıyla ayrılır ve uygulama varsayılanlarla açılır.
 - Kapatma isteği (Alt+F4, pencere kapatma) önce çıkış paneline gider. Arayüz 5 saniyede yanıt vermezse sonraki kapatma isteği engellenmez. Windows oturum kapatma ve kapanma iletileri yakalanmaz.
 
+## Yerel veri bütünlüğü · Aşama 0.6C.1
+
+- Tüm bağlantılar tek işlevden açılır: SQLITE_DBCONFIG_DEFENSIVE, `foreign_keys = ON`, `trusted_schema = OFF`, `synchronous = FULL`, URI yorumlanmaz, açılışta `quick_check` ve `foreign_key_check`. Tüm sorgular parametreli; görünen ad yalnız parametre olarak yazılır.
+- Profil kimliği yalnız 32 küçük onaltılık karakter olarak kabul edilir, bu yüzden yol olarak güvenlidir. Görünen ad dosya veya klasör adı olmaz.
+- Bozuk dosya, boş profil dosyası ve yeni sürümlü dosya hata verir; dosya değiştirilmez, silinmez, yan dosya oluşmaz. Eksik profil dosyası yeniden oluşturulmaz.
+- Profil oluşturma kayıt satırı, klasör ve dosyayı birlikte yapar; bir adım başarısızsa satır geri alınır ve yalnız o çağrının açtığı klasör silinir.
+- Veriler şifreli değildir ve öyle tanıtılmaz. `protection` sütunu ve tek bağlantı giriş noktası, K16 şifrelemesinin (anahtar ilk komuttan önce) eklenmesine yer bırakır. Parola veya kurtarma yanıtı saklanmaz.
+- Kayıt dosyası bozulursa profil listesi açılmaz (profil dosyalarına dokunulmaz). Listeyi profil dosyalarından yeniden kurma 0.6C.2 veya yedek aşamasında ele alınmalı.

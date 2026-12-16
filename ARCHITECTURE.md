@@ -27,3 +27,12 @@ Son üç geçerli yönetilen yedeği koru. Günlük, elle ve sürüm öncesi kop
 - Monaco'nun JavaScript/TypeScript işçisi 0.58'de boşta kendiliğinden durmaz; yalnız ayar değişimi veya kapatmada durur. Bu yüzden TS dil hizmeti yalnız JavaScript ve Serbest tamamlama seçiliyken yüklenir; sonradan açılması editörün yeniden açılmasını gerektirir. Monaco'nun genel editör işçisi 5 dakika boşta kalınca durur.
 - Satır açıklamaları (`src/explain/`) editörden bağımsızdır ve satır numarasına değil satırın içeriğine göre üretilir; kod değişince açıklama değişir veya kaybolur. Önce/sonra değerleri yalnız doğrulanmış 8086 örneği bire bir eşleşince gösterilir. Kod çalıştırılmaz, emülatör yoktur.
 
+## Yerel veri saklama · Aşama 0.6C.1
+
+- Kod: `apps/desktop/src-tauri/src/storage/` (`db.rs` bağlantı ve şema adımları, `registry.rs` kayıt ve profil dosyası, `tests.rs`). Henüz Tauri komutlarına ve arayüze bağlı değil; 0.6C.2'de bağlanacak.
+- Kök: uygulama veri klasörü altında `veri/`; `PRAXBYTE_VERI_KLASORU` ile değiştirilebilir (testler sistem geçici klasörünü kullanır). Kaynak, Git deposu ve derleme klasörü kullanılmaz; `*.sqlite` ve `*.db` zaten `.gitignore` içinde.
+- `profiller.sqlite`, tablo `profiles`: `id` (32 onaltılık, rastgele), `display_name` (1–40 karakter), `created_at`, `last_used_at` (UTC ISO 8601), `schema_version`, `protection` (şimdilik yalnız `none`).
+- `<id>/profil.sqlite`, tablo `profile_meta`: tek satırda dosyanın sahibi olan profil kimliği ve oluşturulma tarihi. Açılışta kimlik eşleşmezse dosya açılmaz.
+- Ayarlar, ilerleme, taslak, not, soru geçmişi ve işaretler için tablo henüz yok; her biri yeni şema adımıyla eklenecek. Yedekler profil klasörü başına alınabilir.
+- Şema sürümü `PRAGMA user_version`. Adımlar 1'den başlar, her biri kendi işleminde uygulanır; yayımlanmış adım değiştirilmez. Bilinenden yeni sürümlü dosya okunmaz, yazılmaz.
+- SQL eğitim ortamının veritabanları (K19) bu klasör ve dosyalardan ayrı tutulacak.
