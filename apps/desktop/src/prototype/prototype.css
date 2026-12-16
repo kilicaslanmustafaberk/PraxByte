@@ -143,6 +143,11 @@
   place-items: center;
   color: var(--muted);
 }
+.pb-saved-diff {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted);
+}
 .pb-dot {
   display: inline-block;
   width: 7px;

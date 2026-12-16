@@ -56,7 +56,7 @@ import {
 } from "./benchmark";
 import { DraftDialog, type LeaveKind } from "./DraftDialog";
 import { EditorHost } from "./EditorHost";
-import { LeftPanel } from "./LeftPanel";
+import { DraftMark, LeftPanel } from "./LeftPanel";
 import {
   fitLayout,
   type Layout,
@@ -212,6 +212,7 @@ function EditorWorkspace({
     stepRef.current = n;
     setStepState(n);
   }, []);
+  const [pendingText, setPendingText] = useState(false);
   const [status, setStatus] = useState<SaveStatus | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const switching = useRef(false);
@@ -318,7 +319,10 @@ function EditorWorkspace({
           saved.lastDocument = id;
           saved.drafts = drafts;
         },
-        setStatus,
+        (value) => {
+          setStatus(value);
+          if (value === "Kaydedildi") setPendingText(false);
+        },
         () => {
           if (!switching.current) setProblem({ restore: false });
         },
@@ -495,6 +499,7 @@ function EditorWorkspace({
     return {
       onChange: () => {
         if (applying.current) return;
+        setPendingText(true);
         changed();
         if (findSample(state.current.fileId).language === "asm8086") {
           setModifiedIds((prev) =>
@@ -651,6 +656,7 @@ function EditorWorkspace({
     const ed = editorRef.current;
     if (!ed) return;
     window.clearTimeout(changeTimer.current);
+    setPendingText(true);
     ed.setValue(sample.source);
     applyFileDecorations(ed, sample.id);
     setStep(0);
@@ -821,6 +827,12 @@ function EditorWorkspace({
   };
 
   const modified = modifiedIds.has(sample.id);
+  const temporaryLoss = () => {
+    const ids = new Set(modifiedIds);
+    if (editorRef.current && readCode() !== sample.source) ids.add(fileId);
+    else ids.delete(fileId);
+    return [...ids].map((id) => findSample(id).fileName);
+  };
   const actions = (
     <>
       <MenuButton
@@ -957,13 +969,7 @@ function EditorWorkspace({
       ]}
       actions={actions}
       status={statusBar}
-      unsavedFiles={() => {
-        if (session) return [];
-        const ids = new Set(modifiedIds);
-        if (editorRef.current && readCode() !== sample.source) ids.add(fileId);
-        else ids.delete(fileId);
-        return [...ids].map((id) => findSample(id).fileName);
-      }}
+      unsavedFiles={() => (session ? [] : temporaryLoss())}
       onLeave={
         session
           ? (kind) =>
@@ -983,14 +989,7 @@ function EditorWorkspace({
       {problem && (
         <DraftDialog
           file={sample.fileName}
-          lostFiles={
-            session
-              ? [sample.fileName]
-              : Array.from(
-                  new Set([...modifiedIds, fileId]),
-                  (id) => findSample(id).fileName,
-                )
-          }
+          lostFiles={session ? [sample.fileName] : temporaryLoss()}
           code={readCode}
           restore={problem.restore}
           leave={problem.retry?.leave}
@@ -1033,6 +1032,8 @@ function EditorWorkspace({
               <LeftPanel
                 sample={sample}
                 modifiedIds={modifiedIds}
+                pendingId={pendingText ? fileId : null}
+                temporary={!session}
                 disabled={!ready}
                 onSelect={(id) => void selectFile(id)}
               />
@@ -1058,12 +1059,10 @@ function EditorWorkspace({
               <div className="pb-editor-tab" title={sample.fileName}>
                 <FileIcon language={sample.language} size={16} />
                 <FileName name={sample.fileName} />
-                {modified && (
-                  <>
-                    <span className="pb-dot" aria-hidden="true" />
-                    <span className="pb-sr">değiştirildi</span>
-                  </>
-                )}
+                <DraftMark
+                  pending={pendingText || (!session && modified)}
+                  modified={modified}
+                />
               </div>
               <label className="pb-language">
                 <span className="pb-sr">Dil</span>

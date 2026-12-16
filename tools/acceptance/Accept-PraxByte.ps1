@@ -78,7 +78,7 @@ try {
     OpenFile 'adim.asm'
     Start-Sleep -Seconds 1
     $kept = WaitHas '*ğüşİı*' 4000
-    Rec 'A_monaco_gecisi' ([ordered]@{ monaco_acildi = $monaco; degisiklik_isareti = (Has 'Değiştirildi'); turkce_metin_korundu = $kept })
+    Rec 'A_monaco_gecisi' ([ordered]@{ monaco_acildi = $monaco; degisiklik_isareti = ((Has '*Kaydedildi · orijinal örnekten farklı*') -and -not (Has '*Kaydedilmemiş değişiklik*')); turkce_metin_korundu = $kept })
     OpenFile 'ornek.cpp'
     Start-Sleep -Seconds 2
     Shot '0007-Monaco-Cpp.png'

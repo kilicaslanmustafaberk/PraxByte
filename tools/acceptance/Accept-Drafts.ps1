@@ -29,7 +29,7 @@ function Check-Database([string]$action) {
     if ($LASTEXITCODE) {throw "Veritabanı testi başarısız: $action"}
 }
 function Snap([string]$tag) {
-    [void][Win]::Capture($script:h,(Join-Path $ShotDir "0010-$tag.png"))
+    [void][Win]::Capture($script:h,(Join-Path $ShotDir "0011-$tag.png"))
 }
 function Save-TestCopy {
     # Yalnız başlattığımız uygulamanın Windows iletişim kutusu. Pano kullanılmaz.
@@ -117,11 +117,13 @@ try {
     OpenFile 'adim.asm'
     Verify-Step 'İlk kayıt' (WaitHas 'Kaydedildi')
     Append-Test ' ; Çığİş'
+    Verify-Step 'Bekleyen metin işareti' (Has '*Kaydedilmemiş değişiklik*')
     Snap 'Degisiklik'
     Send-TestKey 0x53 @($VK.Ctrl)
     Start-Sleep -Milliseconds 280
     Check-Database 'turkish'
     Verify-Step 'Ctrl S ve adım engeli' ((Has 'Kaydedildi') -and (Has '*Hazırlanmış adım gösterimi*'))
+    Verify-Step 'Kayıt sonrası farklı örnek işareti' ((Has '*Kaydedildi · orijinal örnekten farklı*') -and -not (Has '*Kaydedilmemiş değişiklik*'))
     Snap 'Kaydedildi'
     Append-Test 'A'
     (Find 'ornek.py*' 'invoke').P.Invoke()
@@ -151,6 +153,7 @@ try {
     Save-TestCopy
     PressButton 'Kaydetmeden profil değiştir'
     Verify-Step 'İkinci onay' ((WaitHas 'Kaydedilmemiş değişiklikler silinecek') -and (Has '*adim.asm*') -and ([Windows.Automation.AutomationElement]::FocusedElement.Current.Name -eq 'Vazgeç'))
+    Verify-Step 'Onayda yalnız riskli dosya' ((Has '*adim.asm*') -and -not (Has '*ornek.py*'))
     Snap 'Onay'
     FocusName 'Kaydetmeden profil değiştir'
     Key $VK.Enter
