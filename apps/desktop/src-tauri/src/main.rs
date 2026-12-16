@@ -2,6 +2,7 @@
 
 mod placement;
 mod settings;
+mod storage;
 mod window;
 
 use serde::Serialize;
