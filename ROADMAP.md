@@ -16,6 +16,10 @@ Bu sıra öneridir. Her adımın sonunda çalışan kapsamı, açık riskleri ve
 | 9 | İsteğe bağlı yerel öğretmen, kariyer yolları, teknik İngilizce ve mülakatlar | Model olmadan da ilerlenebilir. Puan ve günlük sınır yok |
 | 10 | Genişletilmiş içerik ve yayın hazırlığı | İçerik, lisans, erişilebilirlik, güvenlik, güç ve sürüm geçişi kanıtları hazır |
 
+## Eğitim içeriği öncelik grubu (kullanıcı kararı, 0.6C.7)
+
+1. Assembly 8086, 2. C++, 3. T-SQL, 4. Python, 5. JavaScript. Önce temel ve orta seviye. Müfredat onaylı sırayla işlenir; her modül sonunda otomatik kalite kontrolü ve yerel commit, başarılıysa sonraki modül (KALITE_KONTROL.md). CURRICULUM.md içindeki diğer onaylı eğitimler (C, TypeScript, SQL çeşitleri, web, elektronik ve diğerleri) bu gruptan sonra gelir.
+
 Fiziksel kartlar, yeni işletim sistemleri ve sertifika sınavlarına hazırlık ileri sürümlere ayrılır.
 
 ## Not defteri: ileri özellikler (kayıt, uygulanmadı)

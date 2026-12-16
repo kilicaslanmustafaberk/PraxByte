@@ -1,5 +1,7 @@
 # Ders hazırlama standardı
 
+Ayrıntılı kurallar: EGITIM_STANDARTLARI.md (anlatım), SORU_STANDARTLARI.md (alıştırma), KAYNAKLAR.md (kaynak), KALITE_KONTROL.md (denetim). Bu sayfa kısa özet ve örnek kabuldür.
+
 1. Hedef davranışı, ön bilgiyi, çalışma ortamını ve kaynak bölümünü kaydet. Başlangıç düzeyindeki öğrenciye basit Türkçe, gerektiğinde İngilizce terim ve anlamını birlikte sun.
 2. Kullanım nedeni, kısa anlatım, parçalanmış örnek, önce ve sonra, sık hata, isteğe bağlı ayrıntı ve uygulama sırasını kullan. Güncel yöntem önce gelir. Eski ama geçerli biçimi hatalı sayma. 8086 için o işlemcinin gerçek davranışı geçerlidir.
 3. Her konuda üç ana görev kolaydan zora ilerler. Konu içindeki her küçük alt başlık için üç yeni soru üretme. İlgili konular bittiğinde üç birleşik görev, her eğitimin sonunda üç proje sun. Başlangıç değerlerini hazırlayarak henüz öğretilmeyen komut gereksinimini önle.

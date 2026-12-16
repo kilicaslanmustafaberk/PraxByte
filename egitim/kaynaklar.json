@@ -1,0 +1,35 @@
+{
+ "bicim": 1,
+ "kaynaklar": [
+  {
+   "id": "intel-8086-fum",
+   "tur": "birincil",
+   "baslik": "Intel, The 8086 Family User's Manual",
+   "surum": "9800722-03, Ekim 1979",
+   "baglanti": "https://bitsavers.trailing-edge.com/components/intel/8086/9800722-03_The_8086_Family_Users_Manual_Oct79.pdf",
+   "dogrulamaTarihi": "2026-12-16",
+   "durum": "dogrulandi",
+   "not": "PDF sayfası − 23 = Bölüm 2 basılı sayfa numarası (s. 2-6/29, 2-30/53, 2-31/54, 2-68/91 ile denetlendi). Eski kod: 12.tsv A1."
+  },
+  {
+   "id": "hyde-aoa-dos",
+   "tur": "karsilastirma",
+   "baslik": "Randall Hyde, The Art of Assembly Language Programming (16 bit DOS sürümü)",
+   "surum": "PDF içindekiler, 1996-10-12 (değişiklik 2004-02-01)",
+   "baglanti": "https://www.plantation-productions.com/Webster/www.artofasm.com/DOS/pdf/aoaTOC1.pdf",
+   "dogrulamaTarihi": "2026-12-16",
+   "durum": "yalniz-kapsam",
+   "not": "Yalnız bölüm başlıkları kapsam karşılaştırması için okundu. Yazar sitesi 12. ve sonraki bölümlerde bilinen hatalar olduğunu belirtir; teknik kaynak olarak kullanılmaz."
+  },
+  {
+   "id": "mufredat-v04",
+   "tur": "proje",
+   "baslik": "PraxByte müfredat çalışma kitabı v04",
+   "surum": "Mufredat/PraxByte-Mufredat-v04.xlsx ve TSV",
+   "baglanti": "Mufredat/08.tsv",
+   "dogrulamaTarihi": "2026-12-16",
+   "durum": "proje-ici",
+   "not": "A01–A17 modül kodları korunarak yeni yapıya taşındı."
+  }
+ ]
+}

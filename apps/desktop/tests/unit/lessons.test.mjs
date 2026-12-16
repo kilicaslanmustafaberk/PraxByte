@@ -41,7 +41,10 @@ test("farklı örneklerde cevap aynı veriden türer", () => {
   for (let seed = 0; seed < 300; seed++) {
     const e = EASY.make(seed);
     const [d, s] = e.code[0].slice(4).split(", ");
-    assert.deepEqual(e.questions.map((q) => q.answer), [d, s]);
+    assert.deepEqual(
+      e.questions.map((q) => q.answer),
+      [d, s],
+    );
     assert.notEqual(d, s);
     assert.ok(e.solution[0].includes(`Hedef ${d}, kaynak ${s}`));
 
@@ -49,7 +52,11 @@ test("farklı örneklerde cevap aynı veriden türer", () => {
     const end = traceMov(m.code, {});
     for (const r of m.registers) assert.equal(m.answer[r], end[r]);
     assert.equal(new Set(m.registers).size, 3);
-    assert.ok(m.solution.at(-1).includes(`${m.registers[0]} = ${m.answer[m.registers[0]]}`));
+    assert.ok(
+      m.solution
+        .at(-1)
+        .includes(`${m.registers[0]} = ${m.answer[m.registers[0]]}`),
+    );
 
     const h = HARD.make(seed);
     const code = [...h.code];
@@ -77,7 +84,10 @@ test("yeni örnek öncekiyle aynı kodu vermez", () => {
 test("ipuçları cevabı açıklamaz", () => {
   for (const seed of SEEDS) {
     const h = HARD.make(seed);
-    for (const hint of h.hints) assert.ok(!normalizeAsm(hint).includes(`MOV ${h.expect.dest}, ${h.expect.src}`));
+    for (const hint of h.hints)
+      assert.ok(
+        !normalizeAsm(hint).includes(`MOV ${h.expect.dest}, ${h.expect.src}`),
+      );
     const m = MEDIUM.make(seed);
     for (const hint of m.hints) assert.ok(!/\d/.test(hint));
   }
@@ -106,6 +116,9 @@ test("kaynaklar 9800722-03 taramasına sayfa ile bağlı", () => {
   for (const s of L01_MOV.sources) {
     assert.match(s.title, /9800722-03/);
     assert.match(s.where, /s\. 2-\d+ \(PDF s\. \d+\)/);
-    assert.match(s.url, /^https:\/\/bitsavers\.trailing-edge\.com\/.+9800722-03/);
+    assert.match(
+      s.url,
+      /^https:\/\/bitsavers\.trailing-edge\.com\/.+9800722-03/,
+    );
   }
 });

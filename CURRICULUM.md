@@ -25,3 +25,27 @@ C++ 19, 8086 17, ortak SQL 14, T-SQL 5, MySQL 5 ve JavaScript 16 modül taslağ�
 ## Ortak proje
 
 Akıllı serada ölçüm al, kaydet, sorgula, göster, bağlantı kaybını gözle ve raporla. Her aşama tek başına hazır veriyle de açılır. Mülakat ve iş simülasyonunda yalnız görevin o anında bilinebilecek kayıtları göster. Örneğin 09.22 görevinde 09.23 bağlantı dönüşü henüz bilinemez.
+
+## Müfredat yönetimi (0.6C.7)
+
+Yukarıdaki çalışma kitabı tasarım arşividir (git dışı). Uygulamanın ve kalite aracının okuduğu müfredat dile göre ayrı dosyalarda, git içindedir:
+
+| Dosya | İçerik |
+|---|---|
+| `egitim/mufredat/<dil>.json` | Dil > Seviye > Modül > Konu > Alt başlık. Konu başına öğrenme hedefleri, ön bilgi, ilgili önceki konular, kaynak bölümleri, uygulamadaki ders kimliği. Dosyadaki sıra önerilen sıradır. |
+| `egitim/kaynaklar.json` | Kaynak kaydı (KAYNAKLAR.md). |
+| `EGITIM_DURUMU.json` | Geliştirme üretim durumu: aktif görev, konu başına aşama, içerik sürümü, teknik doğrulama ve alıştırma durumu, düzeltme listesi. |
+
+**Kimlikler değişmez.** Biçim `<dil>.<modül kodu>.<konu>` ve `<konu>.<alt başlık>`. Modül kodları v04 taslağından (A01–A17) korunur; yeni modüller yeni kod alır. Uygulamadaki ders kimliği (ör. `asm8086.01-mov`) ayrı tutulur ve konuya `uygulamaDersi` ile bağlanır; öğrenci ilerlemesi bu kimlikte kalır.
+
+**Serbest erişim.** Ön bilgi ve sıra yalnız öneridir; öğrenci her konuyu açabilir.
+
+**Geliştirme ve öğrenci ilerlemesi ayrıdır.** EGITIM_DURUMU.json yalnız içerik üretimini izler. Öğrenci ilerlemesi profil veritabanındadır (K34, K35) ve bu dosyalarla karışmaz.
+
+**Üretim aşamaları:** Planlandı → Hazırlanıyor → Teknik doğrulama bekliyor → Alıştırmalar hazırlanıyor → Test ediliyor → Tamamlandı; herhangi bir adımda Düzeltme gerekiyor. "Tamamlandı" için teknik doğrulama `dogrulandi` ve alıştırmalar `hazir` olmalı (kalite aracı denetler).
+
+**Devir.** Devralan kişi yalnız EGITIM_DURUMU.json `aktifGorev`, ilgili konunun kaydı, KARARLAR K36 ve DEVIR.md'yi okur. Her anlamlı işlemden sonra durum dosyası güncellenir. Modül sonu kuralı KALITE_KONTROL.md içindedir.
+
+**Üretim yöntemi (konu başına).** 1) Kaynak bölümünü aç, iddiaları listele. 2) EGITIM_STANDARTLARI.md'ye göre anlatımı yaz. 3) Üç üreteci SORU_STANDARTLARI.md'ye göre yaz, en az iki kurgu ailesiyle. 4) `kalite.mjs` ve testler. 5) Durumu güncelle. 6) Modül bitince kalite özeti ve yerel commit.
+
+**Öncelik grubu:** Assembly 8086, C++, T-SQL, Python, JavaScript; önce temel ve orta seviye. Diğer onaylı eğitimler ROADMAP'te kalır.

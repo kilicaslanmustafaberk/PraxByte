@@ -9,7 +9,7 @@
 | Windows ve teknik seçim | ARCHITECTURE.md ilgili katman | BAGIMLILIKLAR.md, PERFORMANCE.md, 06.tsv satır 12, 13, 19 |
 | Profil, kurtarma, yedek | SECURITY.md, 03.tsv ilgili adım | TESTING.md ve 06.tsv ilgili deneme numarası |
 | Ekran ve paneller | DESIGN_SYSTEM.md | Gorseller/ altında yalnız ilgili ekran. Marka/ logo dosyaları |
-| Ders ve ortak beceriler | CONTENT_RULES.md, 08.tsv modül kodu | CURRICULUM.md, 04.tsv yollar, 07.tsv boşluklar |
+| Ders ve ortak beceriler | EGITIM_DURUMU.json aktif görev, egitim/mufredat/<dil>.json ilgili konu | EGITIM_STANDARTLARI.md, SORU_STANDARTLARI.md, KAYNAKLAR.md, KALITE_KONTROL.md, CURRICULUM.md "Müfredat yönetimi", 08.tsv eski modül kodu |
 | Soru veya proje | 09.tsv modül kodu veya 10.tsv eğitim yolu | 11.tsv ölçüt ve 12.tsv kaynak kodu |
 | Test ve hata | TESTING.md, ilgili uygulama testi | 06.tsv ilgili senaryo ve gerekirse SECURITY.md |
 

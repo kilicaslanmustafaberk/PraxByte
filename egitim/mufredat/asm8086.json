@@ -1,0 +1,2206 @@
+{
+ "bicim": 1,
+ "dil": {
+  "id": "asm8086",
+  "baslik": "Assembly 8086",
+  "oncelikGrubu": 1
+ },
+ "kapsam": "Intel 8086 gerçek kipi. Sonraki x86 işlemcilerinin özellikleri yalnız karşılaştırma olarak anılır. 8087 kayan nokta ve PC donanımı (ekran, klavye, seri port) kapsam dışı.",
+ "seviyeler": [
+  {
+   "id": "asm8086.temel",
+   "baslik": "Temel",
+   "sinir": "Yalnız yazmaçlarla çalışan, karar ve döngü içeren programı yazabilir; sayı sistemlerini ve bayrakları yorumlar. Bellek işlenenleri ve yordamlar bu seviyede yoktur.",
+   "moduller": [
+    {
+     "id": "asm8086.A00",
+     "kod": "A00",
+     "baslik": "Başlangıç",
+     "amac": "Programın, işlemcinin ve eğitim ortamının ne olduğunu, kodun nasıl çalıştığını kavramak.",
+     "konular": [
+      {
+       "id": "asm8086.A00.program-ve-islemci",
+       "baslik": "Program, işlemci ve komut",
+       "hedefler": [
+        "Programın komutlardan oluştuğunu ve işlemcinin bunları sırayla yürüttüğünü açıklar.",
+        "Assembly ile makine kodu arasındaki ilişkiyi kendi sözleriyle anlatır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.1 Processor Overview",
+         "sayfa": "2-1",
+         "pdfSayfa": 24
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A00.program-ve-islemci.program",
+         "baslik": "Program nedir"
+        },
+        {
+         "id": "asm8086.A00.program-ve-islemci.islemci",
+         "baslik": "İşlemci (CPU) ve bellek"
+        },
+        {
+         "id": "asm8086.A00.program-ve-islemci.makine-kodu",
+         "baslik": "Makine kodu ve assembly"
+        },
+        {
+         "id": "asm8086.A00.program-ve-islemci.assembler",
+         "baslik": "Çevirici (assembler) ne yapar"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A00.yurutme-sirasi",
+       "baslik": "Komutların sırayla yürütülmesi",
+       "hedefler": [
+        "Komutların bellekten getirilip sırayla yürütüldüğünü ve IP'nin sıradaki komutu gösterdiğini açıklar."
+       ],
+       "onBilgi": [
+        "asm8086.A00.program-ve-islemci"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.2 Processor Architecture",
+         "sayfa": "2-3",
+         "pdfSayfa": 26
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.2 Instruction Pointer",
+         "sayfa": "2-7",
+         "pdfSayfa": 30
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A00.yurutme-sirasi.getir-yurut",
+         "baslik": "Getir ve yürüt"
+        },
+        {
+         "id": "asm8086.A00.yurutme-sirasi.ip",
+         "baslik": "Komut göstergesi (IP)"
+        },
+        {
+         "id": "asm8086.A00.yurutme-sirasi.biu-eu",
+         "baslik": "Veri yolu birimi (BIU) ve yürütme birimi (EU)"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A00.satir-yapisi",
+       "baslik": "Assembly satırının yapısı",
+       "hedefler": [
+        "Bir satırdaki etiket, komut adı, işlenenler ve yorumu ayırt eder."
+       ],
+       "onBilgi": [
+        "asm8086.A00.program-ve-islemci"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.9 Programming Facilities",
+         "sayfa": "2-72",
+         "pdfSayfa": 95
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A00.satir-yapisi.komut-adi",
+         "baslik": "Komut adı (mnemonic)"
+        },
+        {
+         "id": "asm8086.A00.satir-yapisi.islenen",
+         "baslik": "İşlenen (operand)"
+        },
+        {
+         "id": "asm8086.A00.satir-yapisi.yorum",
+         "baslik": "Yorum (;)"
+        },
+        {
+         "id": "asm8086.A00.satir-yapisi.etiket",
+         "baslik": "Etiket (label)"
+        }
+       ],
+       "not": "Etiket ve yorum yazımı çeviriciye (assembler) bağlıdır; çevirici sözdizimi açık karardır."
+      },
+      {
+       "id": "asm8086.A00.egitim-ortami",
+       "baslik": "Eğitim ortamı ve program iskeleti",
+       "hedefler": [
+        "Uygulamadaki çalışma ortamında bir programı açar, adım adım yürütür ve yazmaçları izler."
+       ],
+       "onBilgi": [
+        "asm8086.A00.satir-yapisi"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A00.egitim-ortami.ortam",
+         "baslik": "Ortamın sınırları"
+        },
+        {
+         "id": "asm8086.A00.egitim-ortami.iskelet",
+         "baslik": "En küçük program iskeleti"
+        },
+        {
+         "id": "asm8086.A00.egitim-ortami.adim",
+         "baslik": "Adım adım yürütme"
+        }
+       ],
+       "not": "Emülatör ve çevirici seçimi açık karar; kaynak bu karar sonrası eklenecek."
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A01",
+     "kod": "A01",
+     "baslik": "Sayılar ve veri",
+     "amac": "Bitleri, baytları ve sözcükleri farklı sayı sistemlerinde okuyup yorumlamak.",
+     "konular": [
+      {
+       "id": "asm8086.A01.bit-bayt-sozcuk",
+       "baslik": "Bit, bayt ve sözcük",
+       "hedefler": [
+        "8 bitlik bayt ile 16 bitlik sözcüğün tutabileceği değer aralıklarını hesaplar."
+       ],
+       "onBilgi": [
+        "asm8086.A00.program-ve-islemci"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.9 Data Types",
+         "sayfa": "2-76",
+         "pdfSayfa": 99
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A01.bit-bayt-sozcuk.bit",
+         "baslik": "Bit"
+        },
+        {
+         "id": "asm8086.A01.bit-bayt-sozcuk.bayt",
+         "baslik": "Bayt (byte)"
+        },
+        {
+         "id": "asm8086.A01.bit-bayt-sozcuk.sozcuk",
+         "baslik": "Sözcük (word)"
+        },
+        {
+         "id": "asm8086.A01.bit-bayt-sozcuk.aralik",
+         "baslik": "Değer aralıkları"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A01.ikilik-onaltilik",
+       "baslik": "İkilik ve onaltılık sayılar",
+       "hedefler": [
+        "Onluk, ikilik ve onaltılık gösterimler arasında dönüşüm yapar.",
+        "Onaltılık sabitin assembly yazımını (ör. 0FAh) tanır."
+       ],
+       "onBilgi": [
+        "asm8086.A01.bit-bayt-sozcuk"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A01.ikilik-onaltilik.ikilik",
+         "baslik": "İkilik (binary)"
+        },
+        {
+         "id": "asm8086.A01.ikilik-onaltilik.onaltilik",
+         "baslik": "Onaltılık (hexadecimal)"
+        },
+        {
+         "id": "asm8086.A01.ikilik-onaltilik.donusum",
+         "baslik": "Dönüşümler"
+        },
+        {
+         "id": "asm8086.A01.ikilik-onaltilik.yazim",
+         "baslik": "Assembly'de sayı yazımı"
+        }
+       ],
+       "not": "Sayı soneki (h, b) çeviriciye bağlıdır."
+      },
+      {
+       "id": "asm8086.A01.isaretli-isaretsiz",
+       "baslik": "İşaretli ve işaretsiz yorum",
+       "hedefler": [
+        "Aynı bit dizisini işaretsiz ve ikiye tümleyen işaretli sayı olarak yorumlar."
+       ],
+       "onBilgi": [
+        "asm8086.A01.ikilik-onaltilik"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.9 Data Types",
+         "sayfa": "2-76",
+         "pdfSayfa": 99
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A01.isaretli-isaretsiz.isaretsiz",
+         "baslik": "İşaretsiz sayı"
+        },
+        {
+         "id": "asm8086.A01.isaretli-isaretsiz.ikiye-tumleyen",
+         "baslik": "İkiye tümleyen (two's complement)"
+        },
+        {
+         "id": "asm8086.A01.isaretli-isaretsiz.yorum",
+         "baslik": "Aynı bitler, iki yorum"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A01.mantik-temeli",
+       "baslik": "Mantık işlemlerinin temeli",
+       "hedefler": [
+        "VE, VEYA, ÖZEL VEYA ve DEĞİL işlemlerini bit düzeyinde hesaplar."
+       ],
+       "onBilgi": [
+        "asm8086.A01.ikilik-onaltilik"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A01.mantik-temeli.ve",
+         "baslik": "VE (AND)"
+        },
+        {
+         "id": "asm8086.A01.mantik-temeli.veya",
+         "baslik": "VEYA (OR)"
+        },
+        {
+         "id": "asm8086.A01.mantik-temeli.ozel-veya",
+         "baslik": "Özel VEYA (XOR)"
+        },
+        {
+         "id": "asm8086.A01.mantik-temeli.degil",
+         "baslik": "DEĞİL (NOT)"
+        }
+       ],
+       "not": "Karşılaştırma kaynağı (Hyde, Bölüm 2 Boolean Algebra) bu konunun erken verilmesini destekler."
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A02",
+     "kod": "A02",
+     "baslik": "Yazmaçlar",
+     "amac": "8086 yazmaç kümesini ve yazmaç parçalarının birbirini nasıl etkilediğini bilmek.",
+     "konular": [
+      {
+       "id": "asm8086.A02.genel-yazmaclar",
+       "baslik": "Genel amaçlı yazmaçlar",
+       "hedefler": [
+        "AX, BX, CX, DX'in 16 bitlik yapısını ve AH/AL gibi yarılarını açıklar.",
+        "AH değişince AX ve AL'nin nasıl etkilendiğini izler."
+       ],
+       "onBilgi": [
+        "asm8086.A01.bit-bayt-sozcuk",
+        "asm8086.A01.ikilik-onaltilik"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.2 General Registers",
+         "sayfa": "2-6",
+         "pdfSayfa": 29
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A02.genel-yazmaclar.ax-dx",
+         "baslik": "AX, BX, CX, DX"
+        },
+        {
+         "id": "asm8086.A02.genel-yazmaclar.yarilar",
+         "baslik": "Üst ve alt yarılar"
+        },
+        {
+         "id": "asm8086.A02.genel-yazmaclar.ortuk",
+         "baslik": "Örtük kullanımlar (Tablo 2-1)"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A02.isaretci-indis",
+       "baslik": "İşaretçi ve indis yazmaçları",
+       "hedefler": [
+        "SP, BP, SI ve DI'nin genel görevlerini ayırt eder."
+       ],
+       "onBilgi": [
+        "asm8086.A02.genel-yazmaclar"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.2 General Registers",
+         "sayfa": "2-6",
+         "pdfSayfa": 29
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A02.isaretci-indis.sp-bp",
+         "baslik": "SP ve BP"
+        },
+        {
+         "id": "asm8086.A02.isaretci-indis.si-di",
+         "baslik": "SI ve DI"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A02.segment-ip-flags",
+       "baslik": "Segment yazmaçları, IP ve bayraklar",
+       "hedefler": [
+        "CS, DS, SS, ES ile IP ve FLAGS yazmaçlarının varlığını ve genel görevini tanır."
+       ],
+       "onBilgi": [
+        "asm8086.A02.genel-yazmaclar",
+        "asm8086.A00.yurutme-sirasi"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.2 Segment Registers",
+         "sayfa": "2-7",
+         "pdfSayfa": 30
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.2 Flags",
+         "sayfa": "2-7",
+         "pdfSayfa": 30
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A02.segment-ip-flags.segment",
+         "baslik": "CS, DS, SS, ES"
+        },
+        {
+         "id": "asm8086.A02.segment-ip-flags.ip",
+         "baslik": "IP"
+        },
+        {
+         "id": "asm8086.A02.segment-ip-flags.flags",
+         "baslik": "FLAGS yazmacı"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A03",
+     "kod": "A03",
+     "baslik": "Veri aktarımı",
+     "amac": "Yazmaçlar ve sabitler arasında doğru boyutta veri kopyalamak.",
+     "konular": [
+      {
+       "id": "asm8086.A03.mov-temel",
+       "baslik": "MOV: hedef, kaynak ve kopyalama",
+       "hedefler": [
+        "MOV satırında hedefi ve kaynağı ayırt eder.",
+        "Yazmaçtan yazmaca ve sabitten yazmaca kopyalamanın sonucunu önceden bulur."
+       ],
+       "onBilgi": [
+        "asm8086.A02.genel-yazmaclar",
+        "asm8086.A00.satir-yapisi"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Instruction Set",
+         "sayfa": "2-30",
+         "pdfSayfa": 53
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 General Purpose Data Transfers",
+         "sayfa": "2-31",
+         "pdfSayfa": 54
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A03.mov-temel.hedef-kaynak",
+         "baslik": "Hedef ve kaynak"
+        },
+        {
+         "id": "asm8086.A03.mov-temel.kopyalama",
+         "baslik": "Kaynak değişmez"
+        },
+        {
+         "id": "asm8086.A03.mov-temel.anlik",
+         "baslik": "Anlık değer (immediate)"
+        },
+        {
+         "id": "asm8086.A03.mov-temel.izleme",
+         "baslik": "Satır satır izleme"
+        }
+       ],
+       "uygulamaDersi": "asm8086.01-mov"
+      },
+      {
+       "id": "asm8086.A03.boyut",
+       "baslik": "8 ve 16 bitlik aktarım",
+       "hedefler": [
+        "İşlenen boyutlarının uyuşmasını denetler ve geçersiz eşleşmeyi düzeltir."
+       ],
+       "onBilgi": [
+        "asm8086.A03.mov-temel",
+        "asm8086.A02.genel-yazmaclar"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 General Purpose Data Transfers",
+         "sayfa": "2-31",
+         "pdfSayfa": 54
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A03.boyut.bayt-sozcuk",
+         "baslik": "Bayt ve sözcük aktarımı"
+        },
+        {
+         "id": "asm8086.A03.boyut.uyusmazlik",
+         "baslik": "Boyut uyuşmazlığı"
+        },
+        {
+         "id": "asm8086.A03.boyut.ust-alt",
+         "baslik": "Yarılara yazma etkisi"
+        }
+       ],
+       "not": "Boyut kuralının belge içindeki tam yeri (Tablo 2-21 notları) henüz doğrulanmadı."
+      },
+      {
+       "id": "asm8086.A03.gecersiz-bicimler",
+       "baslik": "Geçersiz MOV biçimleri",
+       "hedefler": [
+        "Anlık değerin hedef olamayacağını ve geçersiz MOV biçimlerini tanır."
+       ],
+       "onBilgi": [
+        "asm8086.A03.mov-temel",
+        "asm8086.A02.segment-ip-flags"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Instruction Set",
+         "sayfa": "2-30",
+         "pdfSayfa": 53
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A03.gecersiz-bicimler.anlik-hedef",
+         "baslik": "Anlık değer hedef olamaz"
+        },
+        {
+         "id": "asm8086.A03.gecersiz-bicimler.segment-sabit",
+         "baslik": "Segment yazmacına sabit"
+        },
+        {
+         "id": "asm8086.A03.gecersiz-bicimler.cs-hedef",
+         "baslik": "CS hedef olarak"
+        }
+       ],
+       "not": "Bellekten belleğe MOV ve segment kısıtları A11'de bellek işlenenleriyle tekrar ele alınır."
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A04",
+     "kod": "A04",
+     "baslik": "Toplama ve bayraklar",
+     "amac": "ADD ile toplama yapmak ve sonucu bayraklarla yorumlamak.",
+     "konular": [
+      {
+       "id": "asm8086.A04.add",
+       "baslik": "ADD komutu",
+       "hedefler": [
+        "ADD'in sonucu hedefe yazdığını ve kaynağı değiştirmediğini açıklar; toplama sonucunu izler."
+       ],
+       "onBilgi": [
+        "asm8086.A03.mov-temel",
+        "asm8086.A01.ikilik-onaltilik"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Instructions",
+         "sayfa": "2-33",
+         "pdfSayfa": 56
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A04.add.sozdizimi",
+         "baslik": "Sözdizimi"
+        },
+        {
+         "id": "asm8086.A04.add.hedef-degisir",
+         "baslik": "Hedef değişir"
+        },
+        {
+         "id": "asm8086.A04.add.tasma-sarma",
+         "baslik": "16 bitte sarma"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A04.bayraklar",
+       "baslik": "Durum bayrakları",
+       "hedefler": [
+        "Bir toplama sonrası CF, ZF, SF, OF, AF ve PF değerlerini belirler.",
+        "Elde (CF) ile işaretli taşmayı (OF) ayırt eder."
+       ],
+       "onBilgi": [
+        "asm8086.A04.add",
+        "asm8086.A01.isaretli-isaretsiz",
+        "asm8086.A02.segment-ip-flags"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.2 Flags",
+         "sayfa": "2-7",
+         "pdfSayfa": 30
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Instructions",
+         "sayfa": "2-34",
+         "pdfSayfa": 57
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A04.bayraklar.cf",
+         "baslik": "Elde (CF)"
+        },
+        {
+         "id": "asm8086.A04.bayraklar.zf-sf",
+         "baslik": "Sıfır (ZF) ve işaret (SF)"
+        },
+        {
+         "id": "asm8086.A04.bayraklar.of",
+         "baslik": "Taşma (OF)"
+        },
+        {
+         "id": "asm8086.A04.bayraklar.af-pf",
+         "baslik": "Yardımcı elde (AF) ve eşlik (PF)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A05",
+     "kod": "A05",
+     "baslik": "Çıkarma",
+     "amac": "SUB ile çıkarma yapmak, ödünç ve sıfır durumlarını yorumlamak.",
+     "konular": [
+      {
+       "id": "asm8086.A05.sub",
+       "baslik": "SUB ve ödünç",
+       "hedefler": [
+        "SUB sonucunu ve ödünç (CF) durumunu belirler."
+       ],
+       "onBilgi": [
+        "asm8086.A04.bayraklar"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Instructions",
+         "sayfa": "2-34",
+         "pdfSayfa": 57
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A05.sub.sozdizimi",
+         "baslik": "Sözdizimi"
+        },
+        {
+         "id": "asm8086.A05.sub.odunc",
+         "baslik": "Ödünç"
+        },
+        {
+         "id": "asm8086.A05.sub.esit",
+         "baslik": "Eşit sayılar ve ZF"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A05.neg",
+       "baslik": "NEG ile işaret değiştirme",
+       "hedefler": [
+        "NEG'in ikiye tümleyen sonucunu ve bayrak etkisini açıklar."
+       ],
+       "onBilgi": [
+        "asm8086.A05.sub",
+        "asm8086.A01.isaretli-isaretsiz"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Instructions",
+         "sayfa": "2-34",
+         "pdfSayfa": 57
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A05.neg.neg",
+         "baslik": "NEG"
+        },
+        {
+         "id": "asm8086.A05.neg.sinir",
+         "baslik": "-32768 sınırı"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A06",
+     "kod": "A06",
+     "baslik": "Bir artırma",
+     "amac": "INC ile sayaç artırmak ve ADD 1'den farkını bilmek.",
+     "konular": [
+      {
+       "id": "asm8086.A06.inc",
+       "baslik": "INC ve elde bayrağı",
+       "hedefler": [
+        "INC ile ADD 1'in CF üzerindeki farklı etkisini karşılaştırır."
+       ],
+       "onBilgi": [
+        "asm8086.A04.bayraklar"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Instructions",
+         "sayfa": "2-34",
+         "pdfSayfa": 57
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A06.inc.inc",
+         "baslik": "INC"
+        },
+        {
+         "id": "asm8086.A06.inc.cf-korunur",
+         "baslik": "CF değişmez"
+        },
+        {
+         "id": "asm8086.A06.inc.sayac",
+         "baslik": "Sayaç olarak kullanım"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A07",
+     "kod": "A07",
+     "baslik": "Bir azaltma",
+     "amac": "DEC ile sayaç azaltmak ve sıfır geçişini izlemek.",
+     "konular": [
+      {
+       "id": "asm8086.A07.dec",
+       "baslik": "DEC ve sıfır geçişi",
+       "hedefler": [
+        "Sayaç sıfıra inerken ve sıfırın altına geçerken bayrakları izler."
+       ],
+       "onBilgi": [
+        "asm8086.A06.inc",
+        "asm8086.A05.sub"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Instructions",
+         "sayfa": "2-34",
+         "pdfSayfa": 57
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A07.dec.dec",
+         "baslik": "DEC"
+        },
+        {
+         "id": "asm8086.A07.dec.sifir",
+         "baslik": "Sıfıra iniş ve ZF"
+        },
+        {
+         "id": "asm8086.A07.dec.sarma",
+         "baslik": "0'dan 0FFFFh'e geçiş"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A08",
+     "kod": "A08",
+     "baslik": "Koşullar",
+     "amac": "Karşılaştırma ve atlama komutlarıyla karar yapıları kurmak.",
+     "konular": [
+      {
+       "id": "asm8086.A08.cmp-test",
+       "baslik": "CMP ve TEST",
+       "hedefler": [
+        "CMP'nin sonucu saklamadan bayrakları ayarladığını açıklar."
+       ],
+       "onBilgi": [
+        "asm8086.A05.sub",
+        "asm8086.A01.mantik-temeli"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Instructions",
+         "sayfa": "2-34",
+         "pdfSayfa": 57
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Bit Manipulation Instructions",
+         "sayfa": "2-38",
+         "pdfSayfa": 61
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A08.cmp-test.cmp",
+         "baslik": "CMP"
+        },
+        {
+         "id": "asm8086.A08.cmp-test.test",
+         "baslik": "TEST"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A08.atlamalar",
+       "baslik": "JMP ve koşullu atlamalar",
+       "hedefler": [
+        "İşaretli ve işaretsiz karşılaştırma için doğru koşullu atlamayı seçer."
+       ],
+       "onBilgi": [
+        "asm8086.A08.cmp-test",
+        "asm8086.A00.yurutme-sirasi"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Program Transfer Instructions",
+         "sayfa": "2-43",
+         "pdfSayfa": 66
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A08.atlamalar.jmp",
+         "baslik": "JMP ve etiket"
+        },
+        {
+         "id": "asm8086.A08.atlamalar.kosullu",
+         "baslik": "Koşullu atlamalar"
+        },
+        {
+         "id": "asm8086.A08.atlamalar.isaretli",
+         "baslik": "İşaretli/işaretsiz (JG/JA)"
+        },
+        {
+         "id": "asm8086.A08.atlamalar.menzil",
+         "baslik": "Kısa atlama menzili"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A08.karar-kaliplari",
+       "baslik": "Karar kalıpları",
+       "hedefler": [
+        "if/else yapısını atlamalarla kurar ve C++ ile karşılaştırır."
+       ],
+       "onBilgi": [
+        "asm8086.A08.atlamalar"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A08.karar-kaliplari.if",
+         "baslik": "Tek dal"
+        },
+        {
+         "id": "asm8086.A08.karar-kaliplari.if-else",
+         "baslik": "İki dal"
+        },
+        {
+         "id": "asm8086.A08.karar-kaliplari.karsilastirma",
+         "baslik": "Üst düzey dillerle karşılaştırma"
+        }
+       ],
+       "not": "Hyde (Bölüm 10 Control Structures) ile kapsam karşılaştırması."
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A09",
+     "kod": "A09",
+     "baslik": "Döngüler",
+     "amac": "Sayaçlı ve koşullu döngüleri doğru sınırlarla yazmak.",
+     "konular": [
+      {
+       "id": "asm8086.A09.loop",
+       "baslik": "LOOP ve CX",
+       "hedefler": [
+        "LOOP'un CX'i azaltıp sıfır değilse atladığını izler."
+       ],
+       "onBilgi": [
+        "asm8086.A08.atlamalar",
+        "asm8086.A07.dec"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Program Transfer Instructions",
+         "sayfa": "2-44",
+         "pdfSayfa": 67
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A09.loop.loop",
+         "baslik": "LOOP"
+        },
+        {
+         "id": "asm8086.A09.loop.cx",
+         "baslik": "CX sayacı"
+        },
+        {
+         "id": "asm8086.A09.loop.sinir",
+         "baslik": "Sınır değerleri"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A09.jcxz-loopx",
+       "baslik": "JCXZ, LOOPE ve LOOPNE",
+       "hedefler": [
+        "Sayaç sıfırken çalışmaması gereken döngüyü JCXZ ile korur."
+       ],
+       "onBilgi": [
+        "asm8086.A09.loop"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Program Transfer Instructions",
+         "sayfa": "2-44",
+         "pdfSayfa": 67
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A09.jcxz-loopx.jcxz",
+         "baslik": "JCXZ"
+        },
+        {
+         "id": "asm8086.A09.jcxz-loopx.loope",
+         "baslik": "LOOPE/LOOPNE"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A09.dongu-kaliplari",
+       "baslik": "Döngü kalıpları",
+       "hedefler": [
+        "while ve for benzeri döngüleri atlamalarla kurar."
+       ],
+       "onBilgi": [
+        "asm8086.A09.loop",
+        "asm8086.A08.karar-kaliplari"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A09.dongu-kaliplari.while",
+         "baslik": "Koşul başta"
+        },
+        {
+         "id": "asm8086.A09.dongu-kaliplari.do-while",
+         "baslik": "Koşul sonda"
+        },
+        {
+         "id": "asm8086.A09.dongu-kaliplari.ic-ice",
+         "baslik": "İç içe döngü"
+        }
+       ],
+       "not": "Birleştirme konusu: A08 ve A09 kaynaklarındaki komutları kullanır; yeni komut içermez."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "asm8086.orta",
+   "baslik": "Orta",
+   "sinir": "Bellekteki verileri adresleme biçimleriyle işler, bit işlemleri ve geniş aritmetik yapar, yığını dengeli kullanan yordamlar ve dizi komutları yazar.",
+   "moduller": [
+    {
+     "id": "asm8086.A10",
+     "kod": "A10",
+     "baslik": "Bellek ve segmentler",
+     "amac": "Segment:ofset adreslerini fiziksel adrese çevirmek ve belleği bayt sırasıyla okumak.",
+     "konular": [
+      {
+       "id": "asm8086.A10.bellek-duzeni",
+       "baslik": "Bellek düzeni ve bayt sırası",
+       "hedefler": [
+        "Sözcüklerin bellekte küçük uçlu (little-endian) saklandığını gösterir."
+       ],
+       "onBilgi": [
+        "asm8086.A01.bit-bayt-sozcuk",
+        "asm8086.A03.mov-temel"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.3 Memory",
+         "sayfa": "2-8",
+         "pdfSayfa": 31
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A10.bellek-duzeni.adres",
+         "baslik": "Adres"
+        },
+        {
+         "id": "asm8086.A10.bellek-duzeni.bayt-sirasi",
+         "baslik": "Bayt sırası"
+        },
+        {
+         "id": "asm8086.A10.bellek-duzeni.hizalama",
+         "baslik": "Tek ve çift adres"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A10.segment-ofset",
+       "baslik": "Segment ve ofset",
+       "hedefler": [
+        "Fiziksel adresi segment × 16 + ofset olarak hesaplar.",
+        "Aynı fiziksel adrese giden iki farklı adres çifti kurar."
+       ],
+       "onBilgi": [
+        "asm8086.A10.bellek-duzeni",
+        "asm8086.A02.segment-ip-flags"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.3 Segmentation",
+         "sayfa": "2-10",
+         "pdfSayfa": 33
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.3 Physical Address Generation",
+         "sayfa": "2-11",
+         "pdfSayfa": 34
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A10.segment-ofset.segment",
+         "baslik": "Segmentasyon"
+        },
+        {
+         "id": "asm8086.A10.segment-ofset.fiziksel",
+         "baslik": "Fiziksel adres üretimi"
+        },
+        {
+         "id": "asm8086.A10.segment-ofset.varsayilan",
+         "baslik": "Varsayılan segmentler"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A10.veri-tanimi",
+       "baslik": "Değişken ve dizi tanımlama",
+       "hedefler": [
+        "Bayt ve sözcük değişkenleri ile dizileri tanımlar ve bellekteki yerleşimini çizer."
+       ],
+       "onBilgi": [
+        "asm8086.A10.bellek-duzeni"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A10.veri-tanimi.db-dw",
+         "baslik": "Bayt ve sözcük tanımı"
+        },
+        {
+         "id": "asm8086.A10.veri-tanimi.dizi",
+         "baslik": "Dizi"
+        },
+        {
+         "id": "asm8086.A10.veri-tanimi.ilk-deger",
+         "baslik": "Başlangıç değerleri"
+        }
+       ],
+       "not": "Veri tanımı yönergeleri çeviriciye bağlıdır (Hyde Bölüm 5 ve 8); açık karara bağlı."
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A11",
+     "kod": "A11",
+     "baslik": "Adresleme",
+     "amac": "Bellek işlenenlerini geçerli adresleme biçimleriyle kullanmak.",
+     "konular": [
+      {
+       "id": "asm8086.A11.adresleme-modlari",
+       "baslik": "Adresleme biçimleri",
+       "hedefler": [
+        "Doğrudan, yazmaç dolaylı, tabanlı, indisli ve tabanlı-indisli biçimleri ayırt eder."
+       ],
+       "onBilgi": [
+        "asm8086.A10.segment-ofset",
+        "asm8086.A02.isaretci-indis"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Addressing Modes",
+         "sayfa": "2-68",
+         "pdfSayfa": 91
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A11.adresleme-modlari.yazmac-anlik",
+         "baslik": "Yazmaç ve anlık işlenen"
+        },
+        {
+         "id": "asm8086.A11.adresleme-modlari.dogrudan",
+         "baslik": "Doğrudan"
+        },
+        {
+         "id": "asm8086.A11.adresleme-modlari.dolayli",
+         "baslik": "Yazmaç dolaylı"
+        },
+        {
+         "id": "asm8086.A11.adresleme-modlari.taban-indis",
+         "baslik": "Taban ve indis birleşimleri"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A11.bellek-mov",
+       "baslik": "Bellekle MOV ve kısıtları",
+       "hedefler": [
+        "Bellek ile yazmaç arasında aktarım yapar; bellekten belleğe doğrudan MOV yazmaz."
+       ],
+       "onBilgi": [
+        "asm8086.A11.adresleme-modlari",
+        "asm8086.A03.boyut"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 General Purpose Data Transfers",
+         "sayfa": "2-31",
+         "pdfSayfa": 54
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A11.bellek-mov.bellek-yazmac",
+         "baslik": "Bellek ↔ yazmaç"
+        },
+        {
+         "id": "asm8086.A11.bellek-mov.bellek-bellek",
+         "baslik": "Bellekten belleğe yok"
+        },
+        {
+         "id": "asm8086.A11.bellek-mov.boyut-belirteci",
+         "baslik": "Boyut belirteci"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A11.lea-xchg-xlat",
+       "baslik": "LEA, XCHG, XLAT, LDS ve LES",
+       "hedefler": [
+        "Adres ile değer arasındaki farkı LEA ve MOV üzerinden açıklar."
+       ],
+       "onBilgi": [
+        "asm8086.A11.bellek-mov"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Data Transfer Instructions",
+         "sayfa": "2-31",
+         "pdfSayfa": 54
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A11.lea-xchg-xlat.lea",
+         "baslik": "LEA"
+        },
+        {
+         "id": "asm8086.A11.lea-xchg-xlat.xchg",
+         "baslik": "XCHG"
+        },
+        {
+         "id": "asm8086.A11.lea-xchg-xlat.xlat",
+         "baslik": "XLAT"
+        },
+        {
+         "id": "asm8086.A11.lea-xchg-xlat.lds-les",
+         "baslik": "LDS ve LES"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A11.dizi-erisimi",
+       "baslik": "Dizilerde eleman erişimi",
+       "hedefler": [
+        "Dizinin n. sözcüğünün adresini ve değerini hesaplar."
+       ],
+       "onBilgi": [
+        "asm8086.A11.adresleme-modlari",
+        "asm8086.A09.loop",
+        "asm8086.A10.veri-tanimi"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A11.dizi-erisimi.indis",
+         "baslik": "İndis hesabı"
+        },
+        {
+         "id": "asm8086.A11.dizi-erisimi.sozcuk-adimi",
+         "baslik": "Sözcük adımı 2"
+        },
+        {
+         "id": "asm8086.A11.dizi-erisimi.dongu",
+         "baslik": "Döngüyle dolaşma"
+        }
+       ],
+       "not": "Birleştirme konusu: A10 ve A11 kaynaklarındaki adresleme biçimlerini kullanır; yeni komut içermez."
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A12",
+     "kod": "A12",
+     "baslik": "Bit işlemleri",
+     "amac": "Mantık, kaydırma ve döndürme komutlarıyla bitleri denetlemek.",
+     "konular": [
+      {
+       "id": "asm8086.A12.mantik",
+       "baslik": "AND, OR, XOR ve NOT",
+       "hedefler": [
+        "Bir durum bitini değiştirirken komşu bitleri korur (maskeleme)."
+       ],
+       "onBilgi": [
+        "asm8086.A01.mantik-temeli",
+        "asm8086.A04.bayraklar"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Bit Manipulation Instructions",
+         "sayfa": "2-38",
+         "pdfSayfa": 61
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A12.mantik.maske",
+         "baslik": "Maske"
+        },
+        {
+         "id": "asm8086.A12.mantik.temizle-kur",
+         "baslik": "Bit temizleme ve kurma"
+        },
+        {
+         "id": "asm8086.A12.mantik.xor",
+         "baslik": "XOR ile tersleme"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A12.kaydirma",
+       "baslik": "Kaydırma komutları",
+       "hedefler": [
+        "SHL, SHR, SAR ile çarpma/bölme etkisini ve CF'yi izler.",
+        "8086'da kaydırma sayısının 1 ya da CL olduğunu bilir."
+       ],
+       "onBilgi": [
+        "asm8086.A12.mantik",
+        "asm8086.A01.isaretli-isaretsiz"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Bit Manipulation Instructions",
+         "sayfa": "2-38",
+         "pdfSayfa": 61
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A12.kaydirma.shl-sal",
+         "baslik": "SHL/SAL"
+        },
+        {
+         "id": "asm8086.A12.kaydirma.shr",
+         "baslik": "SHR"
+        },
+        {
+         "id": "asm8086.A12.kaydirma.sar",
+         "baslik": "SAR"
+        },
+        {
+         "id": "asm8086.A12.kaydirma.sayac",
+         "baslik": "1 veya CL"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A12.dondurme",
+       "baslik": "Döndürme komutları",
+       "hedefler": [
+        "ROL, ROR, RCL, RCR ile bitlerin ve CF'nin yolunu izler."
+       ],
+       "onBilgi": [
+        "asm8086.A12.kaydirma"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Bit Manipulation Instructions",
+         "sayfa": "2-39",
+         "pdfSayfa": 62
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A12.dondurme.rol-ror",
+         "baslik": "ROL/ROR"
+        },
+        {
+         "id": "asm8086.A12.dondurme.rcl-rcr",
+         "baslik": "RCL/RCR"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A13",
+     "kod": "A13",
+     "baslik": "Geniş aritmetik",
+     "amac": "Çok sözcüklü toplama, çarpma ve bölmeyi doğru hazırlıkla yapmak.",
+     "konular": [
+      {
+       "id": "asm8086.A13.adc-sbb",
+       "baslik": "ADC ve SBB",
+       "hedefler": [
+        "32 bitlik toplama ve çıkarmayı iki sözcükle yapar."
+       ],
+       "onBilgi": [
+        "asm8086.A04.bayraklar",
+        "asm8086.A05.sub"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Instructions",
+         "sayfa": "2-34",
+         "pdfSayfa": 57
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A13.adc-sbb.adc",
+         "baslik": "ADC"
+        },
+        {
+         "id": "asm8086.A13.adc-sbb.sbb",
+         "baslik": "SBB"
+        },
+        {
+         "id": "asm8086.A13.adc-sbb.cok-sozcuk",
+         "baslik": "Çok sözcüklü sayılar"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A13.carpma",
+       "baslik": "MUL ve IMUL",
+       "hedefler": [
+        "Çarpım sonucunun AX veya DX:AX'te oluştuğunu izler."
+       ],
+       "onBilgi": [
+        "asm8086.A13.adc-sbb",
+        "asm8086.A01.isaretli-isaretsiz"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Instructions",
+         "sayfa": "2-35",
+         "pdfSayfa": 58
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A13.carpma.mul",
+         "baslik": "MUL"
+        },
+        {
+         "id": "asm8086.A13.carpma.imul",
+         "baslik": "IMUL"
+        },
+        {
+         "id": "asm8086.A13.carpma.sonuc-yeri",
+         "baslik": "Sonucun yeri"
+        }
+       ],
+       "not": "8086'da IMUL tek işlenenlidir; sonraki işlemcilerdeki çok işlenenli biçimler bu konuya girmez."
+      },
+      {
+       "id": "asm8086.A13.bolme",
+       "baslik": "DIV, IDIV, CBW ve CWD",
+       "hedefler": [
+        "Bölme öncesi AX/DX'i hazırlar, sıfır bölen ve taşma durumunu engeller."
+       ],
+       "onBilgi": [
+        "asm8086.A13.carpma"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Instructions",
+         "sayfa": "2-35",
+         "pdfSayfa": 58
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A13.bolme.div",
+         "baslik": "DIV"
+        },
+        {
+         "id": "asm8086.A13.bolme.idiv",
+         "baslik": "IDIV"
+        },
+        {
+         "id": "asm8086.A13.bolme.cbw-cwd",
+         "baslik": "CBW ve CWD"
+        },
+        {
+         "id": "asm8086.A13.bolme.bolme-hatasi",
+         "baslik": "Bölme hatası (tip 0 kesmesi)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A14",
+     "kod": "A14",
+     "baslik": "Yığın ve yordamlar",
+     "amac": "Yığını dengeli kullanarak yordam yazmak ve çağırmak.",
+     "konular": [
+      {
+       "id": "asm8086.A14.yigin",
+       "baslik": "Yığın, PUSH ve POP",
+       "hedefler": [
+        "PUSH/POP sonrası SP ve yığın içeriğini çizer."
+       ],
+       "onBilgi": [
+        "asm8086.A10.segment-ofset",
+        "asm8086.A02.isaretci-indis"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.3 Stack Implementation",
+         "sayfa": "2-14",
+         "pdfSayfa": 37
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A14.yigin.yigin",
+         "baslik": "Yığın yapısı"
+        },
+        {
+         "id": "asm8086.A14.yigin.push-pop",
+         "baslik": "PUSH ve POP"
+        },
+        {
+         "id": "asm8086.A14.yigin.pushf-popf",
+         "baslik": "PUSHF ve POPF"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A14.call-ret",
+       "baslik": "CALL ve RET",
+       "hedefler": [
+        "Yakın ve uzak çağrıda yığına ne yazıldığını izler."
+       ],
+       "onBilgi": [
+        "asm8086.A14.yigin",
+        "asm8086.A08.atlamalar"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Program Transfer Instructions",
+         "sayfa": "2-43",
+         "pdfSayfa": 66
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A14.call-ret.yakin",
+         "baslik": "Yakın çağrı"
+        },
+        {
+         "id": "asm8086.A14.call-ret.uzak",
+         "baslik": "Uzak çağrı"
+        },
+        {
+         "id": "asm8086.A14.call-ret.ret-n",
+         "baslik": "RET n"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A14.parametre",
+       "baslik": "Parametre, yerel değişken ve yazmaç koruma",
+       "hedefler": [
+        "Parametreleri yığından BP ile okur, yazmaçları korur ve yığını dengeler."
+       ],
+       "onBilgi": [
+        "asm8086.A14.call-ret",
+        "asm8086.A11.adresleme-modlari"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A14.parametre.parametre",
+         "baslik": "Parametre geçirme"
+        },
+        {
+         "id": "asm8086.A14.parametre.bp-cerceve",
+         "baslik": "BP ile yığın çerçevesi"
+        },
+        {
+         "id": "asm8086.A14.parametre.koruma",
+         "baslik": "Yazmaç koruma"
+        },
+        {
+         "id": "asm8086.A14.parametre.ozyineleme",
+         "baslik": "Özyineleme (recursion)"
+        }
+       ],
+       "not": "Hyde Bölüm 11–12 ile karşılaştırıldı; çağrı kuralları 8086 belgesinde değil, kurala bağlıdır."
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A15",
+     "kod": "A15",
+     "baslik": "Dizi komutları",
+     "amac": "Bellek bloklarını yön bayrağı ve REP önekiyle işlemek.",
+     "konular": [
+      {
+       "id": "asm8086.A15.yon-ve-rep",
+       "baslik": "DF, CLD, STD ve REP",
+       "hedefler": [
+        "Yön bayrağının ve REP önekinin eleman sayısına etkisini açıklar."
+       ],
+       "onBilgi": [
+        "asm8086.A11.adresleme-modlari",
+        "asm8086.A09.loop"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 String Instructions",
+         "sayfa": "2-40",
+         "pdfSayfa": 63
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A15.yon-ve-rep.df",
+         "baslik": "Yön bayrağı"
+        },
+        {
+         "id": "asm8086.A15.yon-ve-rep.rep",
+         "baslik": "REP, REPE, REPNE"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A15.movs-lods-stos",
+       "baslik": "MOVS, LODS ve STOS",
+       "hedefler": [
+        "Bellek bloğunu kopyalar ve doldurur."
+       ],
+       "onBilgi": [
+        "asm8086.A15.yon-ve-rep"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 String Instructions",
+         "sayfa": "2-40",
+         "pdfSayfa": 63
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A15.movs-lods-stos.movs",
+         "baslik": "MOVS"
+        },
+        {
+         "id": "asm8086.A15.movs-lods-stos.lods",
+         "baslik": "LODS"
+        },
+        {
+         "id": "asm8086.A15.movs-lods-stos.stos",
+         "baslik": "STOS"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A15.cmps-scas",
+       "baslik": "CMPS ve SCAS",
+       "hedefler": [
+        "İki bloğu karşılaştırır ve bir değeri arar."
+       ],
+       "onBilgi": [
+        "asm8086.A15.movs-lods-stos",
+        "asm8086.A08.cmp-test"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 String Instructions",
+         "sayfa": "2-41",
+         "pdfSayfa": 64
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A15.cmps-scas.cmps",
+         "baslik": "CMPS"
+        },
+        {
+         "id": "asm8086.A15.cmps-scas.scas",
+         "baslik": "SCAS"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "asm8086.ileri",
+   "baslik": "İleri",
+   "sinir": "BCD aritmetiği, kesmeler, port giriş/çıkışı, işlemci denetimi, makine kodu ve 8086'ya özgü sınırlar.",
+   "moduller": [
+    {
+     "id": "asm8086.A18",
+     "kod": "A18",
+     "baslik": "Ondalık (BCD) aritmetik",
+     "amac": "Paketli ve paketsiz ondalık sayılarla aritmetik yapmak.",
+     "konular": [
+      {
+       "id": "asm8086.A18.bcd",
+       "baslik": "BCD gösterimi",
+       "hedefler": [
+        "Paketli ve paketsiz BCD gösterimlerini ayırt eder."
+       ],
+       "onBilgi": [
+        "asm8086.A01.ikilik-onaltilik"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Data Formats",
+         "sayfa": "2-33",
+         "pdfSayfa": 56
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A18.bcd.paketli",
+         "baslik": "Paketli"
+        },
+        {
+         "id": "asm8086.A18.bcd.paketsiz",
+         "baslik": "Paketsiz"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A18.duzeltme",
+       "baslik": "DAA, DAS, AAA, AAS, AAM ve AAD",
+       "hedefler": [
+        "Toplama ve çıkarma sonrası ondalık düzeltmeyi uygular."
+       ],
+       "onBilgi": [
+        "asm8086.A18.bcd",
+        "asm8086.A04.bayraklar",
+        "asm8086.A13.bolme"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Instructions",
+         "sayfa": "2-35",
+         "pdfSayfa": 58
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A18.duzeltme.daa-das",
+         "baslik": "DAA ve DAS"
+        },
+        {
+         "id": "asm8086.A18.duzeltme.aaa-aas",
+         "baslik": "AAA ve AAS"
+        },
+        {
+         "id": "asm8086.A18.duzeltme.aam-aad",
+         "baslik": "AAM ve AAD"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A16",
+     "kod": "A16",
+     "baslik": "Kesmeler ve giriş/çıkış",
+     "amac": "Kesme mekanizmasını ve port giriş/çıkışını işlemci düzeyinde anlamak.",
+     "konular": [
+      {
+       "id": "asm8086.A16.kesme-mekanizmasi",
+       "baslik": "Kesme mekanizması ve kesme tablosu",
+       "hedefler": [
+        "Kesme oluştuğunda yığına yazılanları ve kesme işaretçi tablosunu açıklar."
+       ],
+       "onBilgi": [
+        "asm8086.A14.call-ret"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.6 Processor Control and Monitoring",
+         "sayfa": "2-22",
+         "pdfSayfa": 45
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.6 Interrupt Pointer Table",
+         "sayfa": "2-25",
+         "pdfSayfa": 48
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A16.kesme-mekanizmasi.tablo",
+         "baslik": "Kesme işaretçi tablosu"
+        },
+        {
+         "id": "asm8086.A16.kesme-mekanizmasi.tipler",
+         "baslik": "Kesme tipleri"
+        },
+        {
+         "id": "asm8086.A16.kesme-mekanizmasi.iret",
+         "baslik": "IRET"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A16.int-into",
+       "baslik": "INT, INTO ve tek adım",
+       "hedefler": [
+        "Yazılım kesmesini ve tek adım (TF) davranışını açıklar."
+       ],
+       "onBilgi": [
+        "asm8086.A16.kesme-mekanizmasi"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.6 Single-Step",
+         "sayfa": "2-28",
+         "pdfSayfa": 51
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A16.int-into.int",
+         "baslik": "INT n"
+        },
+        {
+         "id": "asm8086.A16.int-into.into",
+         "baslik": "INTO"
+        },
+        {
+         "id": "asm8086.A16.int-into.tf",
+         "baslik": "Tek adım (TF)"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A16.giris-cikis",
+       "baslik": "IN, OUT ve portlar",
+       "hedefler": [
+        "Port adresli giriş/çıkışı ve DX ile port seçimini kullanır."
+       ],
+       "onBilgi": [
+        "asm8086.A03.boyut"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.4 Input/Output",
+         "sayfa": "2-15",
+         "pdfSayfa": 38
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A16.giris-cikis.port",
+         "baslik": "Port adresi"
+        },
+        {
+         "id": "asm8086.A16.giris-cikis.in-out",
+         "baslik": "IN ve OUT"
+        },
+        {
+         "id": "asm8086.A16.giris-cikis.dx-port",
+         "baslik": "DX ile port"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A16.ortam-hizmetleri",
+       "baslik": "Eğitim ortamının hizmetleri",
+       "hedefler": [
+        "İşlemci komutunu eğitim ortamının (ör. sanal ekran, DOS benzeri) sunduğu hizmetten ayırır."
+       ],
+       "onBilgi": [
+        "asm8086.A16.int-into"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A16.ortam-hizmetleri.hizmet",
+         "baslik": "Hizmet çağrısı"
+        },
+        {
+         "id": "asm8086.A16.ortam-hizmetleri.sinir",
+         "baslik": "İşlemci ile ortam ayrımı"
+        }
+       ],
+       "not": "DOS/BIOS hizmetleri Intel belgesinde yoktur; ortam kararına bağlıdır."
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A19",
+     "kod": "A19",
+     "baslik": "İşlemci denetimi",
+     "amac": "Bayrak denetimi, durdurma, eşzamanlama ve yardımcı işlemci arayüzünü tanımak.",
+     "konular": [
+      {
+       "id": "asm8086.A19.bayrak-denetimi",
+       "baslik": "Bayrak denetim komutları",
+       "hedefler": [
+        "CLC, STC, CMC, CLD, STD, CLI ve STI'nin etkisini açıklar."
+       ],
+       "onBilgi": [
+        "asm8086.A04.bayraklar",
+        "asm8086.A16.kesme-mekanizmasi"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Processor Control Instructions",
+         "sayfa": "2-47",
+         "pdfSayfa": 70
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A19.bayrak-denetimi.clc-stc",
+         "baslik": "CLC, STC, CMC"
+        },
+        {
+         "id": "asm8086.A19.bayrak-denetimi.cli-sti",
+         "baslik": "CLI ve STI"
+        },
+        {
+         "id": "asm8086.A19.bayrak-denetimi.lahf-sahf",
+         "baslik": "LAHF ve SAHF"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A19.hlt-wait-lock",
+       "baslik": "HLT, WAIT, LOCK ve ESC",
+       "hedefler": [
+        "Durdurma, bekleme ve kilit önekinin amacını açıklar; 8087 arayüzünü tanır."
+       ],
+       "onBilgi": [
+        "asm8086.A19.bayrak-denetimi"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Processor Control Instructions",
+         "sayfa": "2-47",
+         "pdfSayfa": 70
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.5 Multiprocessing Features",
+         "sayfa": "2-17",
+         "pdfSayfa": 40
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A19.hlt-wait-lock.hlt",
+         "baslik": "HLT"
+        },
+        {
+         "id": "asm8086.A19.hlt-wait-lock.wait-esc",
+         "baslik": "WAIT ve ESC"
+        },
+        {
+         "id": "asm8086.A19.hlt-wait-lock.lock",
+         "baslik": "LOCK"
+        }
+       ],
+       "not": "8087 kayan nokta komutları bu müfredatın dışında; ayrı karar."
+      }
+     ]
+    },
+    {
+     "id": "asm8086.A17",
+     "kod": "A17",
+     "baslik": "Uyumluluk ve makine kodu",
+     "amac": "8086'ya özgü sınırları ve makine kodunu okuyabilmek.",
+     "konular": [
+      {
+       "id": "asm8086.A17.makine-kodu",
+       "baslik": "Makine kodu okuma",
+       "hedefler": [
+        "Basit bir MOV ve ADD komutunun makine kodu baytlarını çözer."
+       ],
+       "onBilgi": [
+        "asm8086.A11.adresleme-modlari",
+        "asm8086.A01.ikilik-onaltilik"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A17.makine-kodu.opcode",
+         "baslik": "İşlem kodu"
+        },
+        {
+         "id": "asm8086.A17.makine-kodu.modrm",
+         "baslik": "mod-reg-r/m baytı"
+        },
+        {
+         "id": "asm8086.A17.makine-kodu.anlik-bayt",
+         "baslik": "Anlık değer baytları"
+        }
+       ],
+       "not": "Kodlama bölümü (Bölüm 4) sayfaları henüz eşlenmedi."
+      },
+      {
+       "id": "asm8086.A17.8086-sinirlari",
+       "baslik": "8086 sınırları ve sonraki x86 farkları",
+       "hedefler": [
+        "Sonraki x86 işlemcilerine ait yazmaç, komut ve biçimleri 8086 kodundan ayıklar."
+       ],
+       "onBilgi": [
+        "asm8086.A12.kaydirma",
+        "asm8086.A13.carpma",
+        "asm8086.A14.yigin"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Instruction Set",
+         "sayfa": "2-30",
+         "pdfSayfa": 53
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A17.8086-sinirlari.32-bit",
+         "baslik": "32/64 bitlik yazmaçlar yok"
+        },
+        {
+         "id": "asm8086.A17.8086-sinirlari.komutlar",
+         "baslik": "Sonradan gelen komutlar"
+        },
+        {
+         "id": "asm8086.A17.8086-sinirlari.kaydirma",
+         "baslik": "Anlık kaydırma sayısı"
+        }
+       ]
+      },
+      {
+       "id": "asm8086.A17.yonergeler",
+       "baslik": "Çevirici yönergeleri",
+       "hedefler": [
+        "Segment, veri ve yordam tanım yönergelerini kullanır."
+       ],
+       "onBilgi": [
+        "asm8086.A10.veri-tanimi",
+        "asm8086.A14.call-ret"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A17.yonergeler.segment",
+         "baslik": "Segment yönergeleri"
+        },
+        {
+         "id": "asm8086.A17.yonergeler.proc",
+         "baslik": "Yordam yönergeleri"
+        },
+        {
+         "id": "asm8086.A17.yonergeler.equ",
+         "baslik": "Sabitler"
+        }
+       ],
+       "not": "Çevirici seçimine bağlı; Hyde Bölüm 8 (MASM) ile karşılaştırıldı."
+      },
+      {
+       "id": "asm8086.A17.performans",
+       "baslik": "Komut süreleri ve basit iyileştirme",
+       "hedefler": [
+        "Aynı sonucu veren iki kod parçasını komut süresiyle karşılaştırır."
+       ],
+       "onBilgi": [
+        "asm8086.A17.makine-kodu",
+        "asm8086.A09.dongu-kaliplari"
+       ],
+       "ilgiliOnceki": [],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "asm8086.A17.performans.sure",
+         "baslik": "Komut süreleri"
+        },
+        {
+         "id": "asm8086.A17.performans.secim",
+         "baslik": "Komut seçimi"
+        }
+       ],
+       "not": "Süre tablosunun belgedeki yeri doğrulanmadı."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "birlesikUygulamalar": [
+  {
+   "id": "asm8086.birlesik.aktarim-aritmetik",
+   "baslik": "Aktarım ve aritmetik",
+   "gerekli": [
+    "asm8086.A03.mov-temel",
+    "asm8086.A04.bayraklar",
+    "asm8086.A05.sub",
+    "asm8086.A07.dec"
+   ],
+   "uygulamaSayisi": 3
+  },
+  {
+   "id": "asm8086.birlesik.karar-dongu",
+   "baslik": "Karar ve döngü",
+   "gerekli": [
+    "asm8086.A08.karar-kaliplari",
+    "asm8086.A09.dongu-kaliplari"
+   ],
+   "uygulamaSayisi": 3
+  },
+  {
+   "id": "asm8086.birlesik.bellek-adresleme",
+   "baslik": "Bellek ve adresleme",
+   "gerekli": [
+    "asm8086.A10.segment-ofset",
+    "asm8086.A11.dizi-erisimi"
+   ],
+   "uygulamaSayisi": 3
+  },
+  {
+   "id": "asm8086.birlesik.bit-genis",
+   "baslik": "Bit işlemleri ve geniş aritmetik",
+   "gerekli": [
+    "asm8086.A12.dondurme",
+    "asm8086.A13.bolme"
+   ],
+   "uygulamaSayisi": 3
+  },
+  {
+   "id": "asm8086.birlesik.yordam-dizi",
+   "baslik": "Yordamlar ve dizi komutları",
+   "gerekli": [
+    "asm8086.A14.parametre",
+    "asm8086.A15.cmps-scas"
+   ],
+   "uygulamaSayisi": 3
+  },
+  {
+   "id": "asm8086.birlesik.ileri",
+   "baslik": "Kesme, G/Ç ve işlemci denetimi",
+   "gerekli": [
+    "asm8086.A16.giris-cikis",
+    "asm8086.A19.hlt-wait-lock",
+    "asm8086.A18.duzeltme"
+   ],
+   "uygulamaSayisi": 3
+  }
+ ],
+ "projeler": [
+  {
+   "id": "asm8086.proje.otopark",
+   "baslik": "Otopark sayacı",
+   "duzey": "Kolay",
+   "gorev": "Giriş ve çıkış olaylarıyla doluluğu hesapla.",
+   "kabul": "Sıfırın altına ve kapasitenin üstüne çıkma.",
+   "gerekli": [
+    "asm8086.A09.dongu-kaliplari"
+   ]
+  },
+  {
+   "id": "asm8086.proje.depo-sayim",
+   "baslik": "Depo sayım denetimi",
+   "duzey": "Orta",
+   "gorev": "Bellekteki iki ürün listesinin farklarını yordamla bul.",
+   "kabul": "Fark konumlarını raporla, dönüşte yığın dengeli kalsın.",
+   "gerekli": [
+    "asm8086.A14.parametre",
+    "asm8086.A11.dizi-erisimi"
+   ]
+  },
+  {
+   "id": "asm8086.proje.sensor-tamponu",
+   "baslik": "Sensör tamponu",
+   "duzey": "Zor",
+   "gorev": "Sanal girişten son ölçümleri döngüsel alanda sakla.",
+   "kabul": "Tampon dolunca en eski kayıt değişsin, çevre belleği korunmuş olsun.",
+   "gerekli": [
+    "asm8086.A16.giris-cikis",
+    "asm8086.A15.movs-lods-stos"
+   ]
+  }
+ ],
+ "kaynakKarsilastirmasi": [
+  "Mufredat/08.tsv A01–A17 (v04 taslağı)",
+  "hyde-aoa-dos içindekiler"
+ ]
+}
