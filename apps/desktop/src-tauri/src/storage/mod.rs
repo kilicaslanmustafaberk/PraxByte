@@ -13,6 +13,8 @@
 #![cfg_attr(not(test), allow(dead_code))]
 
 mod db;
+mod drafts;
+pub use drafts::{Draft, SessionKey, Workspace};
 mod registry;
 mod session;
 #[cfg(test)]
@@ -50,6 +52,8 @@ pub enum StorageError {
     InvalidName(&'static str),
     InvalidId,
     InvalidAvatar,
+    StaleDraft,
+    InvalidDraft,
     AutoOpenNeedsSingleProfile,
     NoActiveProfile,
     /// Kayıt açılamadı (bozuk, yeni sürüm veya erişim). Profil işlemleri yapılmaz.
@@ -74,6 +78,10 @@ impl fmt::Display for StorageError {
                 "Veri dosyası daha yeni bir sürümle yazılmış (şema {found}, desteklenen {supported}); dosya değiştirilmedi."
             ),
             Self::InvalidName(why) => write!(f, "Profil adı geçersiz: {why}."),
+            Self::StaleDraft => {
+                write!(f, "Oturum veya kayıt sürümü değişti. Yeni kayıt korunuyor.")
+            }
+            Self::InvalidDraft => write!(f, "Belge veya görünüm bilgisi geçersiz."),
             Self::InvalidId => write!(f, "Profil kimliği geçersiz."),
             Self::InvalidAvatar => write!(f, "Avatar seçimi geçersiz."),
             Self::AutoOpenNeedsSingleProfile => {

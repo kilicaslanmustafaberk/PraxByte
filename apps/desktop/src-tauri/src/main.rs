@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod placement;
+#[cfg(windows)]
+mod recovery;
 mod settings;
 mod storage;
 mod window;
@@ -141,6 +143,42 @@ fn profile_active(profiles: State<Profiles>) -> Result<Option<OpenedProfile>, St
 }
 
 #[tauri::command]
+async fn recovery_copy(window: WebviewWindow, code: String) -> Result<bool, ()> {
+    #[cfg(windows)]
+    {
+        let owner = window.hwnd().map_err(|_| ())?.0 as usize;
+        tauri::async_runtime::spawn_blocking(move || recovery::save(owner, &code))
+            .await
+            .map_err(|_| ())?
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (window, code);
+        Err(())
+    }
+}
+
+#[tauri::command]
+async fn workspace_load(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+) -> Result<storage::Workspace, String> {
+    profiles.workspace(&session).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn draft_save(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    revision: i64,
+    draft: storage::Draft,
+) -> Result<i64, String> {
+    profiles
+        .save_draft(&session, revision, &draft)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn profile_close(profiles: State<Profiles>) -> Result<(), String> {
     profiles.close_active().map_err(|e| e.to_string())
 }
@@ -273,6 +311,9 @@ fn main() {
             profile_open,
             profile_active,
             profile_close,
+            workspace_load,
+            draft_save,
+            recovery_copy,
             profile_settings_save,
             profile_auto_open_set
         ])

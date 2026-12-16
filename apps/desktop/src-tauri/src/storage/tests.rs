@@ -438,13 +438,13 @@ fn version_one_files_are_upgraded_without_losing_profiles() {
         (1, "Eski Ayşe", 0)
     );
     let pdb = reg.open_profile(&id).unwrap();
-    assert_eq!(pdb.schema_version().unwrap(), 2);
+    assert_eq!(pdb.schema_version().unwrap(), 3);
     let copy: String = pdb
         .conn()
         .query_row("SELECT display_name FROM profile_meta", [], |r| r.get(0))
         .unwrap();
     assert_eq!(copy, "Eski Ayşe", "kurtarma için ad kopyası yazılır");
-    assert_eq!(reg.profile(&id).unwrap().schema_version, 2);
+    assert_eq!(reg.profile(&id).unwrap().schema_version, 3);
 }
 
 #[test]
@@ -537,4 +537,98 @@ fn profile_document_rejects_oversized_or_unknown_content() {
     assert!(profile_document(&serde_json::json!({"version":2})).is_err());
     let big = "x".repeat(40 * 1024);
     assert!(profile_document(&serde_json::json!({"version":1,"editor":{"k":big}})).is_err());
+}
+
+fn sample_draft(code: Option<&str>) -> Draft {
+    serde_json::from_value(serde_json::json!({
+        "id":"ornek-cpp","code":code,"context":{"language":"cpp","step":0,
+        "view":{"anchor":{"line":1,"column":1},"head":{"line":1,"column":2},"scrollTop":12.5}}
+    }))
+    .unwrap()
+}
+
+#[test]
+fn drafts_survive_reopen_and_reject_old_sessions_and_outdated_writes() {
+    let dir = TestDir::new("taslak");
+    let s = Profiles::new(Some(dir.root()));
+    let a = s.create("Bir", 0).unwrap();
+    let b = s.create("İki", 1).unwrap();
+    let first = s.open(a.id.as_str()).unwrap().session;
+    let text = "\tİğne  \r\nçğıöşü\r\n";
+    let d = sample_draft(Some(text));
+    assert_eq!(s.save_draft(&first, 0, &d), Ok(1));
+    assert_eq!(
+        s.save_draft(&first, 0, &sample_draft(None)),
+        Err(StorageError::StaleDraft)
+    );
+    let other = s.open(b.id.as_str()).unwrap().session;
+    assert!(s.workspace(&first).is_err());
+    assert!(s.workspace(&other).unwrap().drafts.is_empty());
+    assert_eq!(s.save_draft(&first, 0, &d), Err(StorageError::StaleDraft));
+    s.save_draft(&other, 0, &sample_draft(Some(""))).unwrap();
+    s.close_active().unwrap();
+    assert!(s.save_draft(&other, 1, &d).is_err());
+    let current = s.open(a.id.as_str()).unwrap().session;
+    assert_eq!(s.save_draft(&first, 1, &d), Err(StorageError::StaleDraft));
+    assert_eq!(
+        s.workspace(&current).unwrap().drafts[0].code.as_deref(),
+        Some(text)
+    );
+    let mut second = sample_draft(Some("diğer"));
+    second.id = "ornek-js".into();
+    s.save_draft(&current, 1, &second).unwrap();
+    drop(s);
+    let fresh = Profiles::new(Some(dir.root()));
+    let reopened = fresh.open(a.id.as_str()).unwrap();
+    assert_eq!(reopened.last_document.as_deref(), Some("ornek-js"));
+    assert_eq!(fresh.workspace(&reopened.session).unwrap().drafts.len(), 2);
+    fresh
+        .save_draft(&reopened.session, 2, &sample_draft(None))
+        .unwrap();
+    assert!(fresh.save_draft(&reopened.session, 2, &d).is_err());
+    assert!(
+        fresh
+            .workspace(&reopened.session)
+            .unwrap()
+            .drafts
+            .iter()
+            .any(|d| d.id == "ornek-cpp" && d.code.is_none())
+    );
+    let key = fresh.open(b.id.as_str()).unwrap().session;
+    assert_eq!(
+        fresh.workspace(&key).unwrap().drafts[0].code.as_deref(),
+        Some("")
+    );
+}
+
+#[test]
+fn version_two_settings_survive_upgrade_and_failed_save_rolls_back() {
+    let t = TestDir::new("v2-v3");
+    let root = t.root();
+    let mut reg = Registry::open(&root).unwrap();
+    let a = reg.create("Deneme", 3).unwrap();
+    let path = profile_path(&root, &a.id);
+    let mut conn = db::connect(&path, false).unwrap();
+    conn.execute_batch("DROP TABLE workspace; DROP TABLE drafts; PRAGMA user_version=2;")
+        .unwrap();
+    let doc = serde_json::json!({"version":1,"editor":{"fontSize":18}});
+    conn.execute(
+        "INSERT INTO profile_settings VALUES(1,?1,'a')",
+        [doc.to_string()],
+    )
+    .unwrap();
+    db::migrate(&mut conn, PROFILE_MIGRATIONS).unwrap();
+    drop(conn);
+    let mut profile = reg.open_profile(&a.id).unwrap();
+    assert_eq!(profile.load_settings().unwrap(), Some(doc));
+    assert_eq!(reg.profile(&a.id).unwrap().avatar, 3);
+    let d = sample_draft(Some("ilk"));
+    profile.save_draft(0, &d).unwrap();
+    profile.conn().execute_batch("CREATE TEMP TRIGGER fail BEFORE UPDATE ON drafts BEGIN SELECT RAISE(ABORT,'test'); END;").unwrap();
+    assert!(profile.save_draft(1, &sample_draft(None)).is_err());
+    let state = profile.workspace().unwrap();
+    assert_eq!(state.revision, 1);
+    assert_eq!(state.drafts[0].code.as_deref(), Some("ilk"));
+    profile.conn().execute_batch("DROP TRIGGER fail").unwrap();
+    assert_eq!(profile.save_draft(1, &sample_draft(None)), Ok(2));
 }

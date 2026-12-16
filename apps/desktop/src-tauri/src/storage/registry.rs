@@ -59,6 +59,20 @@ pub(super) const PROFILE_MIGRATIONS: &[Migration] = &[
                 updated_at TEXT NOT NULL
               ) STRICT;",
     },
+    Migration {
+        version: 3,
+        sql: "CREATE TABLE drafts (
+                document_id TEXT PRIMARY KEY NOT NULL,
+                code TEXT,
+                view_json TEXT NOT NULL CHECK(json_valid(view_json))
+              ) STRICT;
+              CREATE TABLE workspace (
+                singleton INTEGER PRIMARY KEY CHECK(singleton = 1),
+                revision INTEGER NOT NULL DEFAULT 0,
+                last_document TEXT REFERENCES drafts(document_id)
+              ) STRICT;
+              INSERT INTO workspace(singleton) VALUES(1);",
+    },
 ];
 
 /// 32 küçük onaltılık karakter. Yol olarak güvenli olduğu biçimden doğrulanır.
@@ -323,7 +337,7 @@ fn init_profile_db(path: &Path, id: &ProfileId, name: &str, avatar: u8) -> Resul
 /// Açık profil veritabanı. Sonraki aşamalardaki tipli işlevler (ilerleme, taslak) buraya eklenecek.
 pub struct ProfileDb {
     id: ProfileId,
-    conn: Connection,
+    pub(super) conn: Connection,
 }
 
 impl ProfileDb {

@@ -1,6 +1,7 @@
 //! Aktif profil durumu (Aşama 0.6C.2). Tauri komutları yalnız bu tipli işlevleri çağırır;
 //! arayüze SQL, dosya yolu veya dosya sistemi erişimi verilmez.
 
+use super::{Draft, SessionKey, Workspace};
 use super::{ProfileDb, ProfileId, ProfileInfo, Registry, Result, StorageError};
 use serde::Serialize;
 use serde_json::Value;
@@ -21,16 +22,19 @@ pub struct ProfileList {
     pub message: Option<String>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OpenedProfile {
     pub profile: ProfileInfo,
     pub settings: Option<Value>,
+    pub session: SessionKey,
+    pub last_document: Option<String>,
 }
 
 struct Inner {
     registry: Option<Registry>,
     active: Option<ProfileDb>,
+    epoch: u64,
 }
 
 pub struct Profiles {
@@ -56,6 +60,7 @@ impl Profiles {
             inner: Mutex::new(Inner {
                 registry: None,
                 active: None,
+                epoch: 0,
             }),
         }
     }
@@ -122,8 +127,19 @@ impl Profiles {
             let db = reg.open_profile(&id)?;
             let profile = reg.profile(&id)?;
             let settings = db.load_settings()?;
+            let last_document = db.last_document()?;
+            inner.epoch += 1;
+            let session = SessionKey {
+                profile_id: id.as_str().to_owned(),
+                epoch: inner.epoch,
+            };
             inner.active = Some(db);
-            Ok(OpenedProfile { profile, settings })
+            Ok(OpenedProfile {
+                profile,
+                settings,
+                session,
+                last_document,
+            })
         })
     }
 
@@ -135,7 +151,35 @@ impl Profiles {
         Ok(Some(OpenedProfile {
             profile: reg.profile(db.id())?,
             settings: db.load_settings()?,
+            session: SessionKey {
+                profile_id: db.id().as_str().to_owned(),
+                epoch: inner.epoch,
+            },
+            last_document: db.last_document()?,
         }))
+    }
+
+    // Oturumu kontrol etme ve çalışma aynı kilidin içinde. Yeniden giriş yeni bir dönem açar.
+    fn with_active<T>(
+        &self,
+        key: &SessionKey,
+        f: impl FnOnce(&mut ProfileDb) -> Result<T>,
+    ) -> Result<T> {
+        let mut inner = self.lock();
+        let epoch = inner.epoch;
+        let db = inner.active.as_mut().ok_or(StorageError::NoActiveProfile)?;
+        if epoch != key.epoch || db.id().as_str() != key.profile_id {
+            return Err(StorageError::StaleDraft);
+        }
+        f(db)
+    }
+
+    pub fn workspace(&self, key: &SessionKey) -> Result<Workspace> {
+        self.with_active(key, |db| db.workspace())
+    }
+
+    pub fn save_draft(&self, key: &SessionKey, revision: i64, draft: &Draft) -> Result<i64> {
+        self.with_active(key, |db| db.save_draft(revision, draft))
     }
 
     pub fn close_active(&self) -> Result<()> {

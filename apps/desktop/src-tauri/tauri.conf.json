@@ -54,6 +54,9 @@
             "allow-profile-open",
             "allow-profile-active",
             "allow-profile-close",
+            "allow-workspace-load",
+            "allow-draft-save",
+            "allow-recovery-copy",
             "allow-profile-settings-save",
             "allow-profile-auto-open-set"
           ]
