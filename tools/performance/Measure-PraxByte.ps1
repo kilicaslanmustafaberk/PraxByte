@@ -591,7 +591,17 @@ function Close-EditorByKeyboard($app) {
 function Get-TreeSnapshot([int]$rootPid) {
     $tree = @([PraxPerf.Native]::Tree($rootPid) | Where-Object { $_.Ok })
     $pt = 0.0; $failed = 0
-    foreach ($p in $tree) { $v = [PraxPerf.Native]::Proportional($p.Pid); if ($null -eq $v) { $failed++ } else { $pt += $v[2] } }
+    # Rol dökümü: hangi süreç türünün (oluşturucu, GPU, tarayıcı, uygulama) belleği tuttuğunu ayırır.
+    $roles = [ordered]@{}
+    foreach ($p in $tree) {
+        $v = [PraxPerf.Native]::Proportional($p.Pid)
+        if ($null -eq $v) { $failed++; continue }
+        $pt += $v[2]
+        $r = Get-Role $p.Pid $p.Name
+        if (-not $roles.Contains($r)) { $roles[$r] = [ordered]@{ orantili_mib = 0.0; ozel_calisma_kumesi_mib = 0.0 } }
+        $roles[$r].orantili_mib = Rnd ($roles[$r].orantili_mib + $v[2] / $MiB)
+        $roles[$r].ozel_calisma_kumesi_mib = Rnd ($roles[$r].ozel_calisma_kumesi_mib + $p.PrivateWorkingSet / $MiB)
+    }
     [ordered]@{
         surec_sayisi = $tree.Count
         orantili_mib = Rnd ($pt / $MiB)
@@ -600,6 +610,7 @@ function Get-TreeSnapshot([int]$rootPid) {
         private_bytes_mib = Rnd ((($tree | Measure-Object PrivateBytes -Sum).Sum) / $MiB)
         is_parcacigi = ($tree | Measure-Object Threads -Sum).Sum
         orantili_okunamayan = $failed
+        roller = $roles
     }
 }
 

@@ -10,6 +10,11 @@ function Verify-Step([string]$name,[bool]$ok) {
     Rec $name $ok
     if (-not $ok) {throw "Doğrulanamadı: $name"}
 }
+function Wait-Win([scriptblock]$test,[string]$name) {
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    do { if (& $test) { [void](Rec $name $sw.ElapsedMilliseconds); return $true }; Start-Sleep -Milliseconds 50 } while ($sw.ElapsedMilliseconds -lt 3000)
+    [void](Rec $name 'zaman_asimi'); return $false
+}
 function Send-TestKey([int]$key,[int[]]$mods=@()) {
     if (-not [PraxPerf.Native]::SendKey($script:h,[uint16[]]$mods,[uint16]$key)) { throw 'Test penceresi etkin değil.' }
 }
@@ -85,7 +90,10 @@ public static class TestPopup {
 }
 function Open-Last {
     [void](Start-Px -NoProfile)
-    Verify-Step "Otomatik giriş $turn" ((WaitHas 'Profil: Kabul') -and (Has 'Kaldığın yerden devam et') -and -not (Has $cm))
+    $parts = [ordered]@{ profil = [bool](WaitHas 'Profil: Kabul'); devam_karti = [bool](Has 'Kaldığın yerden devam et'); editor_kapali = -not (Has $cm) }
+    if (-not $parts.devam_karti) { $parts.devam_karti_3sn = [bool](WaitHas 'Kaldığın yerden devam et' 3000) }
+    [void](Rec "Otomatik giriş $turn ayrıntı" $parts)
+    Verify-Step "Otomatik giriş $turn" ($parts.profil -and $parts.devam_karti -and $parts.editor_kapali)
     Snap 'Devam'
     PressButton 'Devam et'
     Verify-Step "Editör $turn" (WaitHas $cm)
@@ -94,12 +102,11 @@ function Open-Last {
 try {
     [void](Start-Px)
     Verify-Step 'Tam ekran' ((WinState).ekrani_kaplar -and -not (WinState).baslik_cubugu)
+    # Sabit bekleme yerine en çok 3 sn yoklama; gecikme ayrıca kaydedilir (0011).
     Key $VK.F11
-    Start-Sleep -Seconds 1
-    Verify-Step 'F11 pencere' (WinState).baslik_cubugu
+    Verify-Step 'F11 pencere' (Wait-Win { (WinState).baslik_cubugu } 'F11_pencere_ms')
     Key $VK.F11
-    Start-Sleep -Seconds 1
-    Verify-Step 'F11 tam ekran' ((WinState).ekrani_kaplar -and -not (WinState).baslik_cubugu)
+    Verify-Step 'F11 tam ekran' (Wait-Win { $s = WinState; $s.ekrani_kaplar -and -not $s.baslik_cubugu } 'F11_tam_ekran_ms')
     $panel = "PraxByte'tan çıkmak istiyor musun?"
     Key $VK.Esc
     Verify-Step 'ESC panel' (WaitHas $panel)
@@ -126,6 +133,9 @@ try {
     Verify-Step 'Kayıt sonrası farklı örnek işareti' ((Has '*Kaydedildi · orijinal örnekten farklı*') -and -not (Has '*Kaydedilmemiş değişiklik*'))
     Snap 'Kaydedildi'
     Append-Test 'A'
+    # UIA tıklaması klavye kuyruğunu beklemez; harf editöre ulaşmadan geçiş yapılmasın (0011).
+    # Kayıt gecikmesi sürdüğü için metin hâlâ bekleyen durumdadır.
+    Verify-Step 'Bekleyen harf editörde' ((WaitHas '*ÇığİşA*' 1500) -and (Has '*Kaydedilmemiş değişiklik*'))
     (Find 'ornek.py*' 'invoke').P.Invoke()
     Verify-Step 'Hızlı dosya değiştirme' (WaitHas 'ornek.py · *')
     FocusName $cm
