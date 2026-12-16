@@ -58,3 +58,11 @@ Son üç geçerli yönetilen yedeği koru. Günlük, elle ve sürüm öncesi kop
 - Rust komutları: `note_list`, `note_open`, `note_create`, `note_save`, `note_action` (trash/restore/purge), `note_empty_trash`, `note_cleanup`. Liste sorgusu gövde okumaz; gövde yalnız aramada okunur ve Türkçe I/İ katlaması Rust'ta yapılır. `note_save` beklenen `revision` tutmazsa yazmaz (eski yanıt yeni içeriği ezemez).
 - Ön yüz `src/notes/` ayrı tembel pakettir (yaklaşık 9 KB JS, 3 KB CSS); CodeMirror veya Monaco yüklemez. Kayıt `createAutosave` (750 ms sessizlik, 5 sn üst hedef, Ctrl+S) ile yapılır; not değişimi, ana ekran, editör, profil değişimi ve çıkıştan önce bekleyen kayıt yazılır, başarısızsa K31 penceresi açılır. Liste yazarken yeniden sıralanmaz. Arama 250 ms bekler.
 - Ayarlar: profil belgesinde `notebook.listWidth` ve `notebook.trashDays` (0, 30, 60, 90; varsayılan kapalı). Temizlik yalnız profil açılışında çalışır, kalıcı zamanlayıcı yoktur.
+
+## Eğitimler ve ilk ders · 0.6C.5 · K34
+
+- Ders içeriği uygulamayla gelir (`src/lessons/`), ağ gerekmez. `types.ts` dile bağlı olmayan ders yapısıdır: giriş bölümleri, açılır ayrıntılar, adım gösterimi (sabit değerler), alıştırmalar (`choice`, `predict`, `complete`) ve kaynaklar. Yeni ders `index.ts` içindeki `LESSONS` listesine eklenir.
+- İlk ders `asm8086.01-mov` (değişmez kimlik). Adım gösterimi kod çalıştırmaz; değerler derste hazırdır ve birim testi satırları izleyerek tutarlılığı denetler.
+- Profil şema 5: `lesson_progress(lesson_id, completed, review, updated_at)`. Komutlar `lesson_progress`, `lesson_mark`; etkin profil oturum anahtarıyla doğrulanır.
+- Eğitimler ayrı tembel pakettir (~16 KB JS); ana ekran ve editör yüklemez. Ekran geçişleri `App.tsx` içindeki `go()` ile yapılır.
+- Kapsam dışı (sonraki işler): genel soru motoru ve veri çeşitlendirmesi (0.6C.6), ADD, gerçek emülatör.

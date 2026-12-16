@@ -218,9 +218,7 @@ function Demo({ lesson }: { lesson: Lesson }) {
       <div className="pb-demo-grid">
         <Code lines={d.code} active={step.line} />
         <table className="pb-demo-regs">
-          <caption>
-            Adım {i} / {d.steps.length - 1}
-          </caption>
+          <caption>{`Adım ${i} / ${d.steps.length - 1}`}</caption>
           <thead>
             <tr>
               <th scope="col">Yazmaç</th>
@@ -237,9 +235,7 @@ function Demo({ lesson }: { lesson: Lesson }) {
                 <tr key={r} data-changed={changed || undefined}>
                   <th scope="row">{r}</th>
                   <td>{i === 0 ? "–" : `${a} (${hex(a)})`}</td>
-                  <td>
-                    {b} ({hex(b)}){changed ? " · değişti" : ""}
-                  </td>
+                  <td>{`${b} (${hex(b)})${changed ? " · değişti" : ""}`}</td>
                 </tr>
               );
             })}

@@ -59,3 +59,7 @@ GitHub kimlik bilgilerini profilden ve yedeklerden ayır. Yükleme, paylaşma ve
 - Not içeriği yalnız düz metin olarak gösterilir, HTML veya JS olarak çalıştırılmaz. Günlüklere başlık veya gövde yazılmaz. Ağ, telemetri ve dış hizmet yoktur.
 - Profil değişiminde sayfa yeniden yüklenir, önceki profilin notları bellekte kalmaz. Profiller şifreli değildir; arayüz bunu açıkça söyler. Profilsiz kullanımda not saklanmadığı belirtilir.
 - Kalıcı silme ve çöpü boşaltma açık onay ister; varsayılan odak Vazgeç, ESC iptal eder.
+
+## Ders ilerleme sınırı · 0.6C.5
+
+- Ders kimliği Rust'ta doğrulanır (küçük harf, rakam, nokta, tire; en çok 64). Yalnız iki işaret saklanır; ders içeriği veya alıştırma yanıtı profile yazılmaz. Kaynak bağlantıları açılmaz, yalnız metin olarak gösterilir.
