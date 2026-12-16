@@ -57,17 +57,20 @@ import {
 import "./monaco.css";
 
 let created = 0;
-let active = 0;
+const workers = new Set<Worker>();
+window.addEventListener("pagehide", (event) => {
+  if (!event.persisted) for (const worker of workers) worker.terminate();
+});
 
 function track(worker: Worker): Worker {
   created += 1;
-  active += 1;
+  workers.add(worker);
   const terminate = worker.terminate.bind(worker);
   let done = false;
   worker.terminate = () => {
     if (!done) {
       done = true;
-      active -= 1;
+      workers.delete(worker);
     }
     terminate();
   };
@@ -649,7 +652,7 @@ const createEditor: CreateEditor = async (container, options, events) => {
 
 const editorModule: EditorModule = {
   createEditor,
-  activeWorkerCount: () => active,
+  activeWorkerCount: () => workers.size,
   createdWorkerCount: () => created,
 };
 export default editorModule;

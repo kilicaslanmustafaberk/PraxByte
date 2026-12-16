@@ -16,7 +16,11 @@ if (!redirectIfNeeded(view)) {
   await Promise.all([initSettings().catch(() => undefined), initFlags()]);
   // Belge geçişinde (Monaco ↔ ana) Rust'taki açık profil sürer; yoksa profil ekranı açılır.
   const profileReady = await resumeActiveProfile();
-  createRoot(root).render(
-    <Root initialView={view} profileReady={profileReady} />,
-  );
+  const app = createRoot(root);
+  // Tam belge değişiminde React kendi başına unmount çağırmaz.
+  // Geri/ileri önbelleğinden dönebilecek sayfayı kullanılabilir bırak.
+  window.addEventListener("pagehide", (event) => {
+    if (!event.persisted) app.unmount();
+  });
+  app.render(<Root initialView={view} profileReady={profileReady} />);
 }

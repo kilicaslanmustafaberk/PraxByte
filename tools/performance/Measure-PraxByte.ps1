@@ -18,6 +18,7 @@
     All         Reference, Idle, Interaction ve StartStop sırayla
     Editor      Editör prototipi oturumu (-Editor none|monaco|codemirror): başlangıç ekranı,
                 editör boşta, küçültülmüş, editör kapandıktan sonra, yazma ve uygulama içi senaryo
+    Cycles      Beş editör turu, son dönüşte 120 sn izleme. -Rounds 1 tek kısa kontrol.
     ProfileQuick Yalnız aktif profil ana ekranı ve açık editör. Kısa karşılaştırma.
     EditorOpen  Temiz açılış turları: ilk ve ikinci editör açılışı, açık ve kapandıktan sonra bellek
 
@@ -36,7 +37,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('Reference', 'Idle', 'Interaction', 'StartStop', 'All', 'Editor', 'EditorOpen', 'ProfileQuick')]
+    [ValidateSet('Reference', 'Idle', 'Interaction', 'StartStop', 'All', 'Editor', 'EditorOpen', 'ProfileQuick', 'Cycles')]
     [string]$Scenario = 'All',
     [ValidateSet('none', 'monaco', 'codemirror')]
     [string]$Editor = 'none',
@@ -450,7 +451,7 @@ $editorKind = 'codemirror'; if ($Editor -eq 'monaco') { $editorKind = 'monaco' }
 $settingsJson = '{"version":1,"window":{"startMode":"normal","monitor":"primary"},"editor":{"kind":"' + $editorKind + '"}}'
 [IO.File]::WriteAllText((Join-Path $settingsDir 'ayarlar.json'), $settingsJson, (New-Object Text.UTF8Encoding $false))
 # Tanılama sekmesi yalnız ölçüm modunda vardır; başlangıç ekranı senaryoları ürün davranışıyla ölçülür.
-$measurementMode = $Scenario -in 'Editor', 'EditorOpen'
+$measurementMode = $Scenario -in 'Editor', 'EditorOpen', 'Cycles'
 
 function Start-App([string]$UserDataDir) {
     $sw = [Diagnostics.Stopwatch]::StartNew()
@@ -645,19 +646,15 @@ function Initialize-MeasurementProfile {
     $dir = New-ProfileDir
     $app = Start-App $dir
     $script:activeApp = @{ App = $app; Dir = $dir }
-    $inputBox = Find-UiaElement $app 'Takma ad' $true
-    Assert-Foreground $app
-    $inputBox.SetFocus()
+    [void](Find-UiaElement $app 'Takma ad' $true)
     foreach ($c in 'Olcum'.ToCharArray()) {
         if (-not [PraxPerf.Native]::SendUnicodeChar($app.Hwnd, $c)) { throw 'Ölçüm profili yazılamadı.' }
-        Start-Sleep -Milliseconds 60
     }
-    Start-Sleep -Milliseconds 300
     Send-AppKey $app $VK.Enter
     $menu = Find-UiaElement $app 'Profil: Olcum'
     $menu.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
     $item = Find-UiaElement $app 'Açılışta bu profille otomatik gir'
-    $item.SetFocus()
+    Send-AppKey $app 0x23
     Send-AppKey $app $VK.Enter
     Start-Sleep -Milliseconds 900
     $stop = Stop-App $app @{}
@@ -682,6 +679,44 @@ try {
     }
 
     if ($Scenario -ne 'Reference') { Initialize-MeasurementProfile }
+
+    if ($Scenario -eq 'Cycles') {
+        if ($Editor -eq 'none') {throw 'Editör seçilmeli'}
+        $dir = New-ProfileDir
+        $app = Start-App $dir
+        $script:activeApp = @{ App = $app; Dir = $dir }
+        $count = if ($Rounds -eq 1) {1} else {5}
+        function Record-Cycle([string]$phase) {
+            $s = Get-TreeSnapshot $app.Process.Id
+            $summary[$phase] = $s
+            Write-Step "$phase $($s.orantili_mib) $($s.ozel_calisma_kumesi_mib) $($s.private_bytes_mib)"
+            if ($s.orantili_okunamayan -or $s.surec_sayisi -lt 3) {throw 'Eksik süreç ölçümü'}
+        }
+        Start-Sleep -Seconds 5
+        Record-Cycle 'ana'
+        for ($r=1; $r -le $count; $r++) {
+            Open-EditorByKeyboard $app $Editor
+            Start-Sleep -Seconds 4
+            Record-Cycle "editor_$r"
+            Close-EditorByKeyboard $app
+            $watch=[Diagnostics.Stopwatch]::StartNew()
+            $times = if ($r -eq 5) {1,10,30,60,120} else {1,10}
+            foreach ($sec in $times) {
+                Start-Sleep -Milliseconds ([Math]::Max(0L,1000L*$sec-$watch.ElapsedMilliseconds))
+                Record-Cycle "donus_${r}_$sec"
+            }
+        }
+        # Doğrulama için ek açılış, ölçüm fazlarından sonra erişilebilirlik ağacını açar.
+        Open-EditorByKeyboard $app $Editor
+        $m=Read-AppMeasurement $app
+        if ($m.editor -ne $Editor -or @($m.acilislar).Count -ne ($count+1)) {throw 'Editör geçişleri doğrulanamadı'}
+        $summary['acilislar']=$m.acilislar
+        $summary['isci']=$m.isci
+        Write-Step ("Açılış ms " + ($m.acilislar.ms -join ',') + " işçi " + $m.isci.active)
+        $summary['kapanis']=Stop-App $app @{}
+        $script:activeApp=$null
+        Remove-ProfileDir $dir
+    }
 
     if ($Scenario -eq 'ProfileQuick') {
         $dir = New-ProfileDir

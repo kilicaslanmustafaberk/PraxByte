@@ -329,6 +329,9 @@ function EditorWorkspace({
   useEffect(
     () => () => {
       autosave.dispose();
+      typingStop.current?.();
+      typingStop.current = null;
+      reopenWaiter.current = null;
       window.clearTimeout(changeTimer.current);
     },
     [autosave],
@@ -665,7 +668,13 @@ function EditorWorkspace({
 
   // --- Satır açıklaması (sağ panel) -------------------------------------------
   const explanation = explainLine(language, lineText);
-  const sampleLine = sample.source.split("\n")[cursor.line - 1];
+  const sampleLine = useMemo(
+    () =>
+      sample.lineNotes[cursor.line]
+        ? sample.source.split("\n", cursor.line)[cursor.line - 1]
+        : undefined,
+    [sample, cursor.line],
+  );
   // Hazırlanmış not yalnız satırın içeriği örnekle aynıysa gösterilir.
   const preparedNote =
     assist.hints && sampleLine !== undefined && sampleLine === lineText
