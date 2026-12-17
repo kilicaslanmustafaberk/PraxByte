@@ -809,10 +809,7 @@ const INT_MEDIUM = generator("int-orta", 1, "Orta", [
         traps: [],
         hints: [
           "Tip 4 girdisi 10h adresindedir.",
-          "ADD'den sonra işaretli taşma var mı?".replace(
-            "ADD'den",
-            "Toplamadan",
-          ),
+          "Toplamadan sonra işaretli taşma var mı?",
         ],
         solution: traceText(code, {}, ["AL", "OF", "BL"]),
       };

@@ -5,8 +5,8 @@
   "asama": "0.6C.10",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.A16",
-  "aciklama": "A18 ve A16 tamam; sıradaki A19 → A17 → B6 → projeler."
+  "konu": "asm8086.A19",
+  "aciklama": "A18, A16, A19 tamam; sıradaki A17 → B6 → projeler."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -482,16 +482,20 @@
      "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A19.bayrak-denetimi": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a19-bayrak",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A19.hlt-wait-lock": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a19-eszaman",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A17.makine-kodu": {
      "asama": "planlandi",

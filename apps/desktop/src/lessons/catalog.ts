@@ -42,6 +42,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   B5: () => import("./asm8086/b5.ts"),
   A16: () => import("./asm8086/a16.ts"),
   A18: () => import("./asm8086/a18.ts"),
+  A19: () => import("./asm8086/a19.ts"),
 };
 
 function lesson(
@@ -548,5 +549,21 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a18-duzeltme",
     "DAA, DAS, AAA, AAS, AAM ve AAD",
     "İkilik işlemden sonra BCD sonucu düzelten altı komutu, ne zaman kullanıldıklarını ve bayraklara etkilerini öğren.",
+  ),
+  lesson(
+    "İleri",
+    "A19",
+    "İşlemci denetimi",
+    "asm8086.a19-bayrak",
+    "Bayrak denetim komutları",
+    "CLC, STC, CMC, CLD, STD, CLI ve STI ile bayrakları doğrudan kur; LAHF ve SAHF ile beş durum bayrağını AH üzerinden taşı.",
+  ),
+  lesson(
+    "İleri",
+    "A19",
+    "İşlemci denetimi",
+    "asm8086.a19-eszaman",
+    "HLT, WAIT, LOCK ve ESC",
+    "İşlemciyi durdurmayı, yardımcı işlemciyle eşzamanlamayı ve veri yolu kilidiyle semafor kurmayı tanı.",
   ),
 ];

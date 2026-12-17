@@ -2767,9 +2767,33 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Processor Control Instructions",
+         "bolum": "2.7 Processor Control Instructions, Tablo 2-16",
          "sayfa": "2-47",
          "pdfSayfa": 70
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Processor Control Instructions (CLI, STI)",
+         "sayfa": "2-48",
+         "pdfSayfa": 71
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Flag Transfers (LAHF, SAHF)",
+         "sayfa": "2-32",
+         "pdfSayfa": 55
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 CLI, CMC",
+         "sayfa": "2-53",
+         "pdfSayfa": 76
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 LAHF",
+         "sayfa": "2-59",
+         "pdfSayfa": 82
         }
        ],
        "altBasliklar": [
@@ -2785,7 +2809,8 @@
          "id": "asm8086.A19.bayrak-denetimi.lahf-sahf",
          "baslik": "LAHF ve SAHF"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a19-bayrak"
       },
       {
        "id": "asm8086.A19.hlt-wait-lock",
@@ -2800,15 +2825,33 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Processor Control Instructions",
-         "sayfa": "2-47",
-         "pdfSayfa": 70
+         "bolum": "2.7 Processor Control Instructions (HLT, WAIT, ESC, LOCK, NOP)",
+         "sayfa": "2-48",
+         "pdfSayfa": 71
         },
         {
          "kaynak": "intel-8086-fum",
          "bolum": "2.5 Multiprocessing Features",
          "sayfa": "2-17",
          "pdfSayfa": 40
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 HLT",
+         "sayfa": "2-55",
+         "pdfSayfa": 78
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 LOCK",
+         "sayfa": "2-60",
+         "pdfSayfa": 83
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 WAIT",
+         "sayfa": "2-67",
+         "pdfSayfa": 90
         }
        ],
        "altBasliklar": [
@@ -2825,7 +2868,8 @@
          "baslik": "LOCK"
         }
        ],
-       "not": "8087 kayan nokta komutları bu müfredatın dışında; ayrı karar."
+       "not": "8087 kayan nokta komutları bu müfredatın dışında; ayrı karar.",
+       "uygulamaDersi": "asm8086.a19-eszaman"
       }
      ]
     },
