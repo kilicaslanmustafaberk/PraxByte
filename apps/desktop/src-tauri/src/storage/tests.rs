@@ -448,7 +448,10 @@ fn version_one_files_are_upgraded_without_losing_profiles() {
         .query_row("SELECT display_name FROM profile_meta", [], |r| r.get(0))
         .unwrap();
     assert_eq!(copy, "Eski Ayşe", "kurtarma için ad kopyası yazılır");
-    assert_eq!(reg.profile(&id).unwrap().schema_version, db::latest(PROFILE_MIGRATIONS));
+    assert_eq!(
+        reg.profile(&id).unwrap().schema_version,
+        db::latest(PROFILE_MIGRATIONS)
+    );
 }
 
 #[test]
@@ -1003,18 +1006,33 @@ fn project_record_completion_help_and_limits() {
     let h = s.project_record(&k, OTOPARK, None, false, Some(1)).unwrap();
     assert_eq!(h.help_level, 3);
     let done = s
-        .project_record(&k, OTOPARK, Some(r#"{"revision":1,"gecen":8,"toplam":8}"#), true, None)
+        .project_record(
+            &k,
+            OTOPARK,
+            Some(r#"{"revision":1,"gecen":8,"toplam":8}"#),
+            true,
+            None,
+        )
         .unwrap();
     assert_eq!(done.status, "tamam");
     let first = done.completed_at.clone().unwrap();
     // Sonraki başarısız değerlendirme tamamlanmayı geri almaz.
     let again = s
-        .project_record(&k, OTOPARK, Some(r#"{"revision":1,"gecen":3,"toplam":8}"#), false, None)
+        .project_record(
+            &k,
+            OTOPARK,
+            Some(r#"{"revision":1,"gecen":3,"toplam":8}"#),
+            false,
+            None,
+        )
         .unwrap();
     assert_eq!(again.status, "tamam");
     assert_eq!(again.completed_at.unwrap(), first);
     let w = s.project_open(&k, OTOPARK).unwrap().unwrap();
-    assert_eq!(w.last_eval.as_deref(), Some(r#"{"revision":1,"gecen":3,"toplam":8}"#));
+    assert_eq!(
+        w.last_eval.as_deref(),
+        Some(r#"{"revision":1,"gecen":3,"toplam":8}"#)
+    );
     for bad in [Some("{bozuk"), Some(&*"x".repeat(20_000))] {
         assert_eq!(
             s.project_record(&k, OTOPARK, bad, false, None).err(),
@@ -1040,7 +1058,8 @@ fn project_record_completion_help_and_limits() {
     let edited = s.project_open(&k, OTOPARK).unwrap().unwrap();
     assert!(edited.last_eval.is_none());
     assert_eq!(
-        s.project_record(&k, OTOPARK, Some(r#"{"revision":1}"#), true, None).err(),
+        s.project_record(&k, OTOPARK, Some(r#"{"revision":1}"#), true, None)
+            .err(),
         Some(StorageError::StaleProject)
     );
     assert_eq!(edited.summary.status, "tamam");
