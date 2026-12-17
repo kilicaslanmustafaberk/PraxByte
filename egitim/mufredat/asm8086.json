@@ -1889,9 +1889,27 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Arithmetic Instructions",
-         "sayfa": "2-34",
-         "pdfSayfa": 57
+         "bolum": "2.7 Addition (ADC)",
+         "sayfa": "2-35",
+         "pdfSayfa": 58
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Subtraction (SBB)",
+         "sayfa": "2-36",
+         "pdfSayfa": 59
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 ADC",
+         "sayfa": "2-52",
+         "pdfSayfa": 75
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 SBB",
+         "sayfa": "2-65",
+         "pdfSayfa": 88
         }
        ],
        "altBasliklar": [
@@ -1907,7 +1925,8 @@
          "id": "asm8086.A13.adc-sbb.cok-sozcuk",
          "baslik": "Çok sözcüklü sayılar"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a13-adc-sbb"
       },
       {
        "id": "asm8086.A13.carpma",
@@ -1923,9 +1942,21 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Arithmetic Instructions",
-         "sayfa": "2-35",
-         "pdfSayfa": 58
+         "bolum": "2.7 Multiplication (MUL, IMUL)",
+         "sayfa": "2-36–2-37",
+         "pdfSayfa": 59
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 IMUL",
+         "sayfa": "2-55",
+         "pdfSayfa": 78
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 MUL",
+         "sayfa": "2-61",
+         "pdfSayfa": 84
         }
        ],
        "altBasliklar": [
@@ -1942,7 +1973,8 @@
          "baslik": "Sonucun yeri"
         }
        ],
-       "not": "8086'da IMUL tek işlenenlidir; sonraki işlemcilerdeki çok işlenenli biçimler bu konuya girmez."
+       "not": "8086'da IMUL tek işlenenlidir; sonraki işlemcilerdeki çok işlenenli biçimler bu konuya girmez.",
+       "uygulamaDersi": "asm8086.a13-carpma"
       },
       {
        "id": "asm8086.A13.bolme",
@@ -1957,9 +1989,33 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Arithmetic Instructions",
-         "sayfa": "2-35",
-         "pdfSayfa": 58
+         "bolum": "2.7 Division (DIV, IDIV)",
+         "sayfa": "2-37",
+         "pdfSayfa": 60
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 CBW, CWD",
+         "sayfa": "2-38",
+         "pdfSayfa": 61
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 CBW",
+         "sayfa": "2-52",
+         "pdfSayfa": 75
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 CWD, DIV",
+         "sayfa": "2-54",
+         "pdfSayfa": 77
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 IDIV",
+         "sayfa": "2-55",
+         "pdfSayfa": 78
         }
        ],
        "altBasliklar": [
@@ -1979,7 +2035,8 @@
          "id": "asm8086.A13.bolme.bolme-hatasi",
          "baslik": "Bölme hatası (tip 0 kesmesi)"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a13-bolme"
       }
      ]
     },
@@ -2999,6 +3056,11 @@
      "tur": "kaynak-duzeltme",
      "id": "asm8086.A12",
      "gerekce": "Intel Logical s. 2-38–2-39, Shifts s. 2-39, Rotates s. 2-39–2-40, Processor Control s. 2-47; Tablo 2-21 AND 2-52, CLC/CMC 2-53, NOT/OR 2-62, RCL/RCR 2-63, ROL/ROR 2-64, SAL/SHL/SAR 2-65, SHR/STC 2-66, XOR 2-68 metinden eşlendi."
+    },
+    {
+     "tur": "kaynak-duzeltme",
+     "id": "asm8086.A13",
+     "gerekce": "Intel ADC s. 2-35, SBB ve MUL s. 2-36, IMUL/DIV/IDIV s. 2-37, CBW/CWD s. 2-38; Tablo 2-21 ADC/CBW 2-52, CWD/DIV 2-54, IDIV/IMUL 2-55, MUL 2-61, SBB 2-65; saat vuruşları (MUL 118-133, DIV 144-162, SHL 2) tablodan okundu."
     }
    ]
   }

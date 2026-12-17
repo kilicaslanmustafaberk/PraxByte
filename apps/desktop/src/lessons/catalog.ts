@@ -35,6 +35,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A11: () => import("./asm8086/a11.ts"),
   B3: () => import("./asm8086/b3.ts"),
   A12: () => import("./asm8086/a12.ts"),
+  A13: () => import("./asm8086/a13.ts"),
 };
 
 function lesson(
@@ -397,5 +398,29 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a12-dondurme",
     "Döndürme komutları",
     "ROL, ROR, RCL ve RCR ile bitlerin ve CF'nin yolunu; CLC, STC ve CMC ile CF'yi hazırlamayı öğren.",
+  ),
+  lesson(
+    "Orta",
+    "A13",
+    "Geniş aritmetik",
+    "asm8086.a13-adc-sbb",
+    "ADC ve SBB",
+    "Eldeyle toplama ve ödünçle çıkarma; iki sözcükle 32 bitlik toplama ve çıkarmayı öğren.",
+  ),
+  lesson(
+    "Orta",
+    "A13",
+    "Geniş aritmetik",
+    "asm8086.a13-carpma",
+    "MUL ve IMUL",
+    "İşaretsiz ve işaretli çarpmayı, çarpımın AX ya da DX:AX'te oluştuğunu ve 8086'da tek işlenen kuralını öğren.",
+  ),
+  lesson(
+    "Orta",
+    "A13",
+    "Geniş aritmetik",
+    "asm8086.a13-bolme",
+    "DIV, IDIV, CBW ve CWD",
+    "Bölüneni hazırlamayı, bölüm ile kalanın yerini, sıfıra bölme ve taşma hatasını önlemeyi öğren.",
   ),
 ];

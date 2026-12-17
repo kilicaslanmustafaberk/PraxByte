@@ -5,8 +5,8 @@
   "asama": "0.6C.8",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.A13",
-  "aciklama": "Temel seviye, A10–A12 ve B3 bitti. Sırada A13 Genişletilmiş aritmetik (adc-sbb, carpma, bolme), sonra B4. Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
+  "konu": "asm8086.B4",
+  "aciklama": "Temel seviye, A10–A13 ve B3 bitti. Sırada B4 birleşik (bit-genis: dondurme, bolme), sonra A14 Yığın ve yordamlar. Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -354,22 +354,28 @@
      "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A13.adc-sbb": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a13-adc-sbb",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A13.carpma": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a13-carpma",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A13.bolme": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a13-bolme",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A14.yigin": {
      "asama": "planlandi",
