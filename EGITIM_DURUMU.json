@@ -2,11 +2,11 @@
  "bicim": 1,
  "guncelleme": "2026-12-17",
  "aktifGorev": {
-  "asama": "0.6C.10",
-  "durum": "hazirlaniyor",
+  "asama": "0.6C.12",
+  "durum": "test-ediliyor",
   "dil": "asm8086",
-  "konu": "asm8086.birlesik.ileri",
-  "aciklama": "0.6C.10 İleri tamam: A16–A19 ve B6 (13 ders). Projeler serbest program değerlendirmesi gelene kadar bekliyor. Kullanıcı incelemesi ve K38 kararı bekleniyor."
+  "konu": "asm8086.projeler",
+  "aciklama": "0.6C.11 proje ortamı ve 0.6C.12 üç bitirme projesi (otopark, depo sayım, sensör tamponu) uygulamada; otomatik testler ve masaüstü kabulü geçti. İnsan incelemesi ve K44 Codex incelemesi bekliyor."
  },
  "asamalar": {
   "planlandi": "Planlandı",

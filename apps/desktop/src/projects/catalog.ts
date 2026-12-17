@@ -18,7 +18,7 @@ export const PROJECTS: ProjectMeta[] = [
       "Giriş ve çıkış olaylarıyla sınırlı kapasiteli bir otoparkın doluluğunu tut; dolu otoparka araç alma, boş otoparktan araç çıkarma.",
     prerequisites: [
       { lessonId: "asm8086.a08-cmp-test", title: "CMP ve koşullu atlamalar" },
-      { lessonId: "asm8086.a09-loop", title: "LOOP ve döngüler" },
+      { lessonId: "asm8086.a09-dongu-kaliplari", title: "Döngü kalıpları" },
     ],
   },
   {

@@ -274,6 +274,88 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
   return { errors, warnings };
 }
 
+/**
+ * Bitirme projelerini denetler (0.6C.12): müfredatla eşleşme, ders bağlantıları, metinlerde
+ * Türkçe ek kuralı, örnek çözümün tam değerlendirmeden geçmesi, başlangıç kodunun geçmemesi.
+ * `projects`: [{ meta, content }]; `docProjects`: müfredattaki `projeler`;
+ * `api`: { evaluate, check, ek }; `lessonIds`: uygulamadaki ders kimlikleri.
+ */
+export function checkProjects(projects, docProjects, lessonIds, api) {
+  const errors = [];
+  const err = (m) => errors.push(m);
+  const byId = new Map(docProjects.map((p) => [p.id, p]));
+  for (const { meta, content } of projects) {
+    const where = meta.id;
+    const doc = byId.get(meta.id);
+    if (!doc) err(`Müfredatta olmayan proje: ${where}`);
+    else {
+      if (doc.baslik !== meta.title)
+        err(`Proje başlığı müfredattan farklı: ${where}`);
+      if (doc.duzey !== meta.level)
+        err(`Proje düzeyi müfredattan farklı: ${where}`);
+    }
+    if (
+      !content ||
+      content.id !== meta.id ||
+      content.version !== meta.version
+    ) {
+      err(`Proje içeriği katalogla uyuşmuyor: ${where}`);
+      continue;
+    }
+    for (const l of [...meta.prerequisites, ...content.related])
+      if (!lessonIds.has(l.lessonId))
+        err(`Kırık ders bağlantısı ${where} → ${l.lessonId}`);
+    const h = content.help;
+    const texts = [
+      content.scenario,
+      ...content.problem,
+      ...content.goals,
+      ...content.allowed,
+      content.finish,
+      ...content.io.inputs,
+      ...content.io.outputs,
+      ...content.requirements.map((r) => r.text),
+      ...content.milestones.map((m) => m.text),
+      h.hint,
+      ...h.concept,
+      h.lessonsNote,
+      ...h.algorithm,
+      ...h.explained.map((e) => e.text),
+    ];
+    if (api.ek)
+      for (const t of texts)
+        for (const m of t.matchAll(
+          /(?<![\w.])([+−-]?\d+|[A-Z]{1,4})'([a-zçğıöşü]+)/g,
+        )) {
+          const [whole, base, tail] = m;
+          if (!/^[aeıioöuüyndt]/.test(tail)) continue;
+          const ok = ["i", "in", "e", "de", "den", "dir"].some((k) =>
+            tail.startsWith(api.ek(base, k).split("'")[1]),
+          );
+          if (!ok) err(`Türkçe ek okunuşa uymuyor: ${where}: "${whole}"`);
+        }
+    if (h.explained.some((e) => e.line < 1 || e.line > h.solution.length))
+      err(`Açıklama satırı örnek çözümün dışında: ${where}`);
+    if (!content.sources.length) err(`Kaynak yok: ${where}`);
+    const nb = api.check(h.solution);
+    if (nb) err(`Örnek çözüm denetimden geçmiyor: ${where}: ${nb.message}`);
+    const full = api.evaluate(content, h.solution.join("\n"), "full", 1);
+    if (full.status !== "passed")
+      err(
+        `Örnek çözüm tam değerlendirmeden geçmiyor: ${where}: ${full.message}`,
+      );
+    if (
+      api.evaluate(content, content.starter.join("\n"), "full", 2).status ===
+      "passed"
+    )
+      err(`Başlangıç kodu projeyi geçiyor: ${where}`);
+  }
+  for (const id of byId.keys())
+    if (!projects.some((p) => p.meta.id === id))
+      err(`Müfredatta olup uygulamada olmayan proje: ${id}`);
+  return { errors };
+}
+
 export async function checkAll() {
   const status = readJson("EGITIM_DURUMU.json");
   const sources = readJson("egitim/kaynaklar.json");
@@ -301,6 +383,27 @@ export async function checkAll() {
   const l = checkLessons(CATALOG, contents, [...topics, ...combined], api);
   errors.push(...l.errors);
   warnings.push(...l.warnings);
+  // Bitirme projeleri (0.6C.12).
+  const purl = (p) =>
+    pathToFileURL(join(ROOT, "apps/desktop/src/projects", p)).href;
+  const { PROJECTS, loadProject } = await import(purl("catalog.ts"));
+  const { evaluate } = await import(purl("evaluate.ts"));
+  const projects = [];
+  for (const meta of PROJECTS)
+    projects.push({
+      meta,
+      content: await loadProject(meta.id).catch(() => null),
+    });
+  const docProjects = Object.values(status.diller).flatMap(
+    (info) => readJson(info.mufredat).projeler ?? [],
+  );
+  const pr = checkProjects(
+    projects,
+    docProjects,
+    new Set(CATALOG.map((m) => m.id)),
+    { evaluate, check: api.check, ek: api.ek },
+  );
+  errors.push(...pr.errors);
   for (const m of CATALOG) {
     const t = topics.find((x) => x.uygulamaDersi === m.id);
     const st = t && status.diller[t.id.split(".")[0]].konular[t.id];
@@ -312,7 +415,13 @@ export async function checkAll() {
       status.diller[t.id.split(".")[0]].konular[t.id]?.teknikDogrulama !==
       "dogrulandi",
   ).length;
-  return { errors, warnings, topics: topics.length, pendingReview };
+  return {
+    errors,
+    warnings,
+    topics: topics.length,
+    projects: projects.length,
+    pendingReview,
+  };
 }
 
 if (
@@ -321,7 +430,7 @@ if (
 ) {
   const r = await checkAll();
   console.log(
-    `Konu: ${r.topics} · hata: ${r.errors.length} · uyarı: ${r.warnings.length} · insan incelemesi bekleyen konu: ${r.pendingReview}`,
+    `Konu: ${r.topics} · proje: ${r.projects} · hata: ${r.errors.length} · uyarı: ${r.warnings.length} · insan incelemesi bekleyen konu: ${r.pendingReview}`,
   );
   for (const e of r.errors) console.log(`HATA  ${e}`);
   for (const w of r.warnings) console.log(`UYARI ${w}`);

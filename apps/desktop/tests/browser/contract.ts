@@ -442,16 +442,25 @@ async function projectSuite() {
     ok.cases.some((c) => c.hidden),
   );
   // Sonsuz döngü adım sınırında durur; arayüz iş parçacığı bu sırada serbesttir.
-  let ticks = 0;
-  const timer = setInterval(() => ticks++, 10);
+  // Ana iş parçacığı serbest kalmalı: zamanlayıcı adımları arasındaki en büyük boşluk ölçülür.
+  const stamps = [performance.now()];
+  const timer = setInterval(() => stamps.push(performance.now()), 10);
   const loop = await runner.run(project.id, "dur: JMP dur", "full");
   clearInterval(timer);
+  stamps.push(performance.now());
+  const maxGap = Math.max(
+    ...stamps.slice(1).map((t, i) => t - (stamps[i] ?? t)),
+  );
   check(
     "işçi: sonsuz döngü sınırda durur",
     loop.status === "failed" && loop.cases.every((c) => c.error !== null),
     loop.status,
   );
-  check("işçi: değerlendirirken arayüz donmaz", ticks > 3, ticks);
+  check(
+    "işçi: değerlendirirken arayüz donmaz",
+    maxGap < 250 && stamps.length > 2,
+    { maxGap, n: stamps.length },
+  );
   // Yeni istek eskisini iptal eder; eski sonuç yeni sonucun üzerine yazılmaz.
   const first = runner.run(project.id, "dur: JMP dur", "full");
   const second = runner.run(project.id, solution, "examples");

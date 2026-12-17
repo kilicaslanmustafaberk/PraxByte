@@ -22,6 +22,8 @@ Bu sıra öneridir. Her adımın sonunda çalışan kapsamı, açık riskleri ve
 
 Durum (17.12.2026, ölçüm): Assembly 8086 için 67 ders yazıldı (Temel ve Orta A00–A15, B1–B5; İleri A16–A19, B6). Otomatik kalite denetimi ve testler geçti; 61 konunun tamamı insan incelemesi bekliyor. Dil sonu üç proje, serbest uzunlukta program yazma ve değerlendirme altyapısı kurulana kadar bekliyor (Raporlar/0018).
 
+Durum (17.12.2026, 0.6C.11–12): proje çalışma ortamı kuruldu (dilden bağımsız veri modeli, sim8086 değerlendiricisi, işçide değerlendirme, otomatik kayıt, sürüm geçmişi, yedi düzey yardım). Üç bitirme projesi (otopark, depo sayım, sensör tamponu) uygulamada; örnek, alternatif ve tipik yanlış çözümlerle sınandı. Sırada: bağımsız Codex incelemesi (K44) ve kullanıcı incelemesi. Gerçek 8086 emülatörü ve diğer dillerin değerlendiricileri kapsam dışı (Raporlar/0019, 0020).
+
 ## İsteğe bağlı gelecek modüller (kullanıcı kararı, 0.6C.8)
 
 - Assembly 8086 eki: 8087 kayan nokta yardımcı işlemcisi (ESC/WAIT arayüzü A19'da kalır).

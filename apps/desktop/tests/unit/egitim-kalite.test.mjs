@@ -286,3 +286,74 @@ test("ders verisinde geçersiz örnek sonucu, eksik alıştırma, yanlış cevap
     /Sık hata yok/,
   );
 });
+
+import { checkProjects } from "../../../../tools/egitim/kalite.mjs";
+// --- Bitirme projeleri (0.6C.12) -------------------------------------------------------
+import { loadProject, PROJECTS } from "../../src/projects/catalog.ts";
+import { evaluate } from "../../src/projects/evaluate.ts";
+
+const projectSet = async () =>
+  Promise.all(
+    PROJECTS.map(async (meta) => ({
+      meta: { ...meta },
+      content: structuredClone({
+        ...(await loadProject(meta.id)),
+        evaluation: null,
+      }),
+      evaluation: (await loadProject(meta.id)).evaluation,
+    })),
+  );
+const runProjects = async (f) => {
+  const list = (await projectSet()).map((p) => ({
+    meta: p.meta,
+    content: { ...p.content, evaluation: p.evaluation },
+  }));
+  const doc = fresh().doc;
+  f(list, doc);
+  const lessons = new Set(CATALOG.map((m) => m.id));
+  return checkProjects(list, doc.projeler, lessons, {
+    evaluate,
+    check: S.check,
+    ek: T.ek ?? (await import("../../src/lessons/asm8086/common.ts")).ek,
+  }).errors.join("\n");
+};
+
+test("proje denetimleri gerçek veride temiz, bozuk kopyada tetiklenir", async () => {
+  assert.equal(await runProjects(() => {}), "");
+  assert.match(
+    await runProjects((l) => {
+      l[0].meta.title = "Başka";
+    }),
+    /başlığı müfredattan farklı/,
+  );
+  assert.match(
+    await runProjects((_l, d) => {
+      d.projeler.pop();
+    }),
+    /Müfredatta olmayan proje/,
+  );
+  assert.match(
+    await runProjects((l) => {
+      l[1].content.related = [{ lessonId: "yok", title: "x" }];
+    }),
+    /Kırık ders bağlantısı/,
+  );
+  assert.match(
+    await runProjects((l) => {
+      l[0].content.help.hint = "Önce CX'ye bak.";
+    }),
+    /Türkçe ek okunuşa uymuyor/,
+  );
+  assert.match(
+    await runProjects((l) => {
+      l[2].content.help.solution = l[2].content.help.solution.slice(0, -1);
+    }),
+    /tam değerlendirmeden geçmiyor/,
+  );
+  assert.match(
+    await runProjects((l) => {
+      l[0].content.starter = l[0].content.help.solution;
+    }),
+    /Başlangıç kodu projeyi geçiyor/,
+  );
+});
