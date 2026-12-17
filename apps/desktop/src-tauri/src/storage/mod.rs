@@ -16,9 +16,11 @@ mod db;
 mod drafts;
 mod lessons;
 mod notes;
+mod projects;
 pub use drafts::{Draft, SessionKey, Workspace};
 pub use lessons::{LessonProgress, ReviewItem};
 pub use notes::{Note, NoteAction, NoteList, Saved};
+pub use projects::{ProjectSaved, ProjectSummary, ProjectWork, VersionMeta};
 mod registry;
 mod session;
 #[cfg(test)]
@@ -58,6 +60,10 @@ pub enum StorageError {
     InvalidAvatar,
     StaleDraft,
     StaleNote,
+    StaleProject,
+    InvalidProject,
+    ProjectNotFound,
+    VersionLimit,
     InvalidNote,
     InvalidLesson,
     NoteNotFound,
@@ -92,6 +98,16 @@ impl fmt::Display for StorageError {
             Self::StaleNote => write!(f, "Not başka bir kayıtla değişti; bu kayıt yazılmadı."),
             Self::InvalidNote => write!(f, "Not bilgisi geçersiz veya çok uzun."),
             Self::InvalidLesson => write!(f, "Ders kimliği geçersiz."),
+            Self::StaleProject => write!(
+                f,
+                "Proje başka bir kayıtla değişti; bu kayıt yazılmadı. Yeni kayıt korunuyor."
+            ),
+            Self::InvalidProject => write!(f, "Proje bilgisi geçersiz veya çok uzun."),
+            Self::ProjectNotFound => write!(f, "Proje kaydı bulunamadı."),
+            Self::VersionLimit => write!(
+                f,
+                "Bu projede en çok 50 adlandırılmış sürüm tutulur; yeni sürüm oluşturulmadı."
+            ),
             Self::NoteNotFound => write!(f, "Not bulunamadı."),
             Self::InvalidDraft => write!(f, "Belge veya görünüm bilgisi geçersiz."),
             Self::InvalidId => write!(f, "Profil kimliği geçersiz."),

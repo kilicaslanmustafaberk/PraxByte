@@ -251,6 +251,56 @@ impl Profiles {
         self.with_active(key, |db| db.review_mark(lesson, exercise, seed, generator))
     }
 
+    pub fn project_list(&self, key: &SessionKey) -> Result<Vec<super::ProjectSummary>> {
+        self.with_active(key, |db| db.project_list())
+    }
+
+    pub fn project_open(&self, key: &SessionKey, id: &str) -> Result<Option<super::ProjectWork>> {
+        self.with_active(key, |db| db.project_open(id))
+    }
+
+    pub fn project_save(
+        &self,
+        key: &SessionKey,
+        id: &str,
+        content_version: u32,
+        revision: i64,
+        code: &str,
+        recovery: Option<&str>,
+    ) -> Result<super::ProjectSaved> {
+        self.with_active(key, |db| {
+            db.project_save(id, content_version, revision, code, recovery)
+        })
+    }
+
+    pub fn project_version_create(
+        &self,
+        key: &SessionKey,
+        id: &str,
+        kind: &str,
+        name: &str,
+        code: &str,
+    ) -> Result<super::VersionMeta> {
+        self.with_active(key, |db| db.project_version_create(id, kind, name, code))
+    }
+
+    pub fn project_version_get(&self, key: &SessionKey, id: &str, version: i64) -> Result<String> {
+        self.with_active(key, |db| db.project_version_get(id, version))
+    }
+
+    pub fn project_record(
+        &self,
+        key: &SessionKey,
+        id: &str,
+        last_eval: Option<&str>,
+        passed: bool,
+        help_level: Option<u8>,
+    ) -> Result<super::ProjectSummary> {
+        self.with_active(key, |db| {
+            db.project_record(id, last_eval, passed, help_level)
+        })
+    }
+
     pub fn close_active(&self) -> Result<()> {
         match self.lock().active.take() {
             Some(db) => db.close(),

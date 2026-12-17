@@ -287,6 +287,93 @@ async fn exercise_review_mark(
 }
 
 #[tauri::command]
+async fn project_list(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+) -> Result<Vec<storage::ProjectSummary>, String> {
+    profiles.project_list(&session).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn project_open(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    project_id: String,
+) -> Result<Option<storage::ProjectWork>, String> {
+    profiles
+        .project_open(&session, &project_id)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn project_save(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    project_id: String,
+    content_version: u32,
+    revision: i64,
+    code: String,
+    recovery: Option<String>,
+) -> Result<storage::ProjectSaved, String> {
+    profiles
+        .project_save(
+            &session,
+            &project_id,
+            content_version,
+            revision,
+            &code,
+            recovery.as_deref(),
+        )
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn project_version_create(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    project_id: String,
+    kind: String,
+    name: String,
+    code: String,
+) -> Result<storage::VersionMeta, String> {
+    profiles
+        .project_version_create(&session, &project_id, &kind, &name, &code)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn project_version_get(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    project_id: String,
+    version_id: i64,
+) -> Result<String, String> {
+    profiles
+        .project_version_get(&session, &project_id, version_id)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn project_record(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    project_id: String,
+    last_eval: Option<String>,
+    passed: bool,
+    help_level: Option<u8>,
+) -> Result<storage::ProjectSummary, String> {
+    profiles
+        .project_record(
+            &session,
+            &project_id,
+            last_eval.as_deref(),
+            passed,
+            help_level,
+        )
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 async fn note_empty_trash(
     profiles: State<'_, Profiles>,
     session: storage::SessionKey,
@@ -459,6 +546,12 @@ fn main() {
             lesson_mark,
             exercise_review_list,
             exercise_review_mark,
+            project_list,
+            project_open,
+            project_save,
+            project_version_create,
+            project_version_get,
+            project_record,
             recovery_copy,
             profile_settings_save,
             profile_auto_open_set

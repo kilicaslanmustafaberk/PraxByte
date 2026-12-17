@@ -115,6 +115,34 @@ pub(super) const PROFILE_MIGRATIONS: &[Migration] = &[
                 PRIMARY KEY (lesson_id, exercise_id)
               ) STRICT;",
     },
+    // 0.6C.11 (K41): proje çalışması. `project_work` son kodu ve durumu tutar; otomatik kayıt
+    // yalnız bu satırı günceller. `project_versions` elle, kurtarma ve başarılı sürümleridir.
+    // Satır yoksa proje "başlanmadı" sayılır. Kod NULL ise başlangıç kodu kullanılır.
+    Migration {
+        version: 7,
+        sql: "CREATE TABLE project_work (
+                project_id TEXT PRIMARY KEY NOT NULL
+                  CHECK (length(project_id) BETWEEN 1 AND 64 AND project_id NOT GLOB '*[^a-z0-9.-]*'),
+                content_version INTEGER NOT NULL CHECK (content_version BETWEEN 1 AND 1000),
+                code TEXT CHECK (code IS NULL OR length(code) <= 20000),
+                revision INTEGER NOT NULL CHECK (revision >= 0),
+                status TEXT NOT NULL CHECK (status IN ('devam', 'tamam')),
+                help_level INTEGER NOT NULL DEFAULT 0 CHECK (help_level BETWEEN 0 AND 7),
+                last_eval TEXT CHECK (last_eval IS NULL OR (length(last_eval) <= 16384 AND json_valid(last_eval))),
+                started_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                completed_at TEXT
+              ) STRICT;
+              CREATE TABLE project_versions (
+                id INTEGER PRIMARY KEY,
+                project_id TEXT NOT NULL REFERENCES project_work(project_id) ON DELETE CASCADE,
+                kind TEXT NOT NULL CHECK (kind IN ('elle', 'kurtarma', 'basarili')),
+                name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 80),
+                code TEXT NOT NULL CHECK (length(code) <= 20000),
+                created_at TEXT NOT NULL
+              ) STRICT;
+              CREATE INDEX project_versions_by_project ON project_versions(project_id, id);",
+    },
 ];
 
 /// 32 küçük onaltılık karakter. Yol olarak güvenli olduğu biçimden doğrulanır.

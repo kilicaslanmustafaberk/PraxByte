@@ -439,13 +439,16 @@ fn version_one_files_are_upgraded_without_losing_profiles() {
         (1, "Eski Ayşe", 0)
     );
     let pdb = reg.open_profile(&id).unwrap();
-    assert_eq!(pdb.schema_version().unwrap(), 6);
+    assert_eq!(
+        pdb.schema_version().unwrap(),
+        db::latest(PROFILE_MIGRATIONS)
+    );
     let copy: String = pdb
         .conn()
         .query_row("SELECT display_name FROM profile_meta", [], |r| r.get(0))
         .unwrap();
     assert_eq!(copy, "Eski Ayşe", "kurtarma için ad kopyası yazılır");
-    assert_eq!(reg.profile(&id).unwrap().schema_version, 6);
+    assert_eq!(reg.profile(&id).unwrap().schema_version, db::latest(PROFILE_MIGRATIONS));
 }
 
 #[test]
@@ -622,7 +625,7 @@ fn version_two_settings_survive_upgrade_and_failed_save_rolls_back() {
     let path = profile_path(&root, &a.id);
     let mut conn = db::connect(&path, false).unwrap();
     conn.execute_batch(
-        "DROP TABLE exercise_review; DROP TABLE lesson_progress; DROP TABLE workspace; DROP TABLE notes; DROP TABLE drafts; PRAGMA user_version=2;",
+        "DROP TABLE project_versions; DROP TABLE project_work; DROP TABLE exercise_review; DROP TABLE lesson_progress; DROP TABLE workspace; DROP TABLE notes; DROP TABLE drafts; PRAGMA user_version=2;",
     )
     .unwrap();
     let doc = serde_json::json!({"version":1,"editor":{"fontSize":18}});
@@ -665,7 +668,10 @@ fn version_three_profile_upgrades_to_four_keeping_drafts_and_settings() {
         .unwrap();
     }
     let mut c = db::connect(&path, false).unwrap();
-    assert_eq!(db::migrate(&mut c, PROFILE_MIGRATIONS).unwrap(), 6);
+    assert_eq!(
+        db::migrate(&mut c, PROFILE_MIGRATIONS).unwrap(),
+        db::latest(PROFILE_MIGRATIONS)
+    );
     let (code, rev, last): (String, i64, String) = c
         .query_row(
             "SELECT d.code, w.revision, w.last_document FROM drafts d, workspace w",
@@ -889,4 +895,205 @@ fn wrong_example_is_kept_per_profile_and_cleared() {
     let ka2 = s.open(&ka.profile_id).unwrap().session;
     s.review_mark(&ka2, l, "orta-tahmin", None, 1).unwrap();
     assert_eq!(s.review_list(&ka2, l).unwrap(), want[..1].to_vec());
+}
+
+// --- 0.6C.11 projeler (K41) -------------------------------------------------
+
+const OTOPARK: &str = "asm8086.proje.otopark";
+
+#[test]
+fn project_work_saves_per_profile_and_refuses_stale_revision() {
+    let t = TestDir::new("proje-temel");
+    let (s, ka, kb) = note_session(&t);
+    assert!(s.project_list(&ka).unwrap().is_empty());
+    assert_eq!(s.project_open(&ka, OTOPARK).unwrap(), None);
+    // Başlamamış projede beklenen sürüm 0'dır.
+    assert_eq!(
+        s.project_save(&ka, OTOPARK, 1, 5, "MOV AX, 1", None).err(),
+        Some(StorageError::StaleProject)
+    );
+    let a1 = s
+        .project_save(&ka, OTOPARK, 1, 0, "MOV AX, 1", None)
+        .unwrap();
+    assert_eq!(a1.revision, 1);
+    let a2 = s
+        .project_save(&ka, OTOPARK, 1, 1, "MOV AX, 2 ; ğüşiöç", None)
+        .unwrap();
+    assert_eq!(a2.revision, 2);
+    // Eski yanıt (sürüm 1) yeni kodu ezemez.
+    assert_eq!(
+        s.project_save(&ka, OTOPARK, 1, 1, "eski", None).err(),
+        Some(StorageError::StaleProject)
+    );
+    let w = s.project_open(&ka, OTOPARK).unwrap().unwrap();
+    assert_eq!(w.code.as_deref(), Some("MOV AX, 2 ; ğüşiöç"));
+    assert_eq!(w.summary.status, "devam");
+    assert!(w.versions.is_empty());
+    // Başka profilin oturum anahtarı ve verisi karışmaz.
+    assert_eq!(
+        s.project_open(&kb, OTOPARK).err(),
+        Some(StorageError::StaleDraft)
+    );
+    let kb2 = s.open(&kb.profile_id).unwrap().session;
+    assert_eq!(s.project_open(&kb2, OTOPARK).unwrap(), None);
+    assert!(s.project_list(&kb2).unwrap().is_empty());
+    let ka2 = s.open(&ka.profile_id).unwrap().session;
+    assert_eq!(s.project_list(&ka2).unwrap().len(), 1);
+}
+
+#[test]
+fn project_restore_keeps_current_code_as_recovery_version() {
+    let t = TestDir::new("proje-kurtarma");
+    let (s, k, _) = note_session(&t);
+    s.project_save(&k, OTOPARK, 1, 0, "ilk", None).unwrap();
+    let v = s
+        .project_version_create(&k, OTOPARK, "elle", "  Çalışan sürüm  ", "ilk")
+        .unwrap();
+    assert_eq!(v.name, "Çalışan sürüm");
+    assert_eq!(v.kind, "elle");
+    s.project_save(&k, OTOPARK, 1, 1, "yeni çalışma", None)
+        .unwrap();
+    // Geri dönüş: mevcut kod aynı işlemde kurtarma sürümü olur.
+    let old = s.project_version_get(&k, OTOPARK, v.id).unwrap();
+    let r = s
+        .project_save(&k, OTOPARK, 1, 2, &old, Some("Geri dönmeden önce"))
+        .unwrap();
+    let rec = r.recovery.unwrap();
+    assert_eq!(rec.kind, "kurtarma");
+    assert_eq!(
+        s.project_version_get(&k, OTOPARK, rec.id).unwrap(),
+        "yeni çalışma"
+    );
+    let w = s.project_open(&k, OTOPARK).unwrap().unwrap();
+    assert_eq!(w.code.as_deref(), Some("ilk"));
+    assert_eq!(w.versions.len(), 2);
+    assert_eq!(w.versions[0].id, rec.id);
+    // Kod aynıysa gereksiz kurtarma sürümü oluşmaz.
+    let same = s
+        .project_save(
+            &k,
+            OTOPARK,
+            1,
+            w.revision,
+            "ilk",
+            Some("Geri dönmeden önce"),
+        )
+        .unwrap();
+    assert_eq!(same.recovery, None);
+    // Başka projenin sürümü bu projeden okunamaz.
+    assert_eq!(
+        s.project_version_get(&k, "asm8086.proje.depo-sayim", v.id)
+            .err(),
+        Some(StorageError::ProjectNotFound)
+    );
+}
+
+#[test]
+fn project_record_completion_help_and_limits() {
+    let t = TestDir::new("proje-durum");
+    let (s, k, _) = note_session(&t);
+    assert_eq!(
+        s.project_record(&k, OTOPARK, None, false, Some(2)).err(),
+        Some(StorageError::ProjectNotFound)
+    );
+    s.project_save(&k, OTOPARK, 1, 0, "kod", None).unwrap();
+    let h = s.project_record(&k, OTOPARK, None, false, Some(3)).unwrap();
+    assert_eq!(h.help_level, 3);
+    // Yardım düzeyi yalnız artar.
+    let h = s.project_record(&k, OTOPARK, None, false, Some(1)).unwrap();
+    assert_eq!(h.help_level, 3);
+    let done = s
+        .project_record(&k, OTOPARK, Some(r#"{"gecen":8,"toplam":8}"#), true, None)
+        .unwrap();
+    assert_eq!(done.status, "tamam");
+    let first = done.completed_at.clone().unwrap();
+    // Sonraki başarısız değerlendirme tamamlanmayı geri almaz.
+    let again = s
+        .project_record(&k, OTOPARK, Some(r#"{"gecen":3,"toplam":8}"#), false, None)
+        .unwrap();
+    assert_eq!(again.status, "tamam");
+    assert_eq!(again.completed_at.unwrap(), first);
+    let w = s.project_open(&k, OTOPARK).unwrap().unwrap();
+    assert_eq!(w.last_eval.as_deref(), Some(r#"{"gecen":3,"toplam":8}"#));
+    for bad in [Some("{bozuk"), Some(&*"x".repeat(20_000))] {
+        assert_eq!(
+            s.project_record(&k, OTOPARK, bad, false, None).err(),
+            Some(StorageError::InvalidProject)
+        );
+    }
+    assert_eq!(
+        s.project_record(&k, OTOPARK, None, false, Some(8)).err(),
+        Some(StorageError::InvalidProject)
+    );
+    let long = "a".repeat(20_001);
+    assert_eq!(
+        s.project_save(&k, OTOPARK, 1, w.revision, &long, None)
+            .err(),
+        Some(StorageError::InvalidProject)
+    );
+    // 20 000 karakter sınırı bayt değil karakter sayar.
+    let tr = "ş".repeat(20_000);
+    assert!(
+        s.project_save(&k, OTOPARK, 1, w.revision, &tr, None)
+            .is_ok()
+    );
+    for (id, kind, name) in [
+        ("Kötü", "elle", "a"),
+        (OTOPARK, "kurtarma", "a"),
+        (OTOPARK, "elle", ""),
+        (OTOPARK, "elle", &*"ş".repeat(81)),
+    ] {
+        assert_eq!(
+            s.project_version_create(&k, id, kind, name, "kod").err(),
+            Some(StorageError::InvalidProject),
+            "{id} {kind} {name}"
+        );
+    }
+    for i in 0..projects::MANUAL_MAX {
+        s.project_version_create(&k, OTOPARK, "elle", &format!("s{i}"), "kod")
+            .unwrap();
+    }
+    assert_eq!(
+        s.project_version_create(&k, OTOPARK, "elle", "fazla", "kod")
+            .err(),
+        Some(StorageError::VersionLimit)
+    );
+    for i in 0..15 {
+        s.project_version_create(&k, OTOPARK, "basarili", &format!("b{i}"), "kod")
+            .unwrap();
+    }
+    let w = s.project_open(&k, OTOPARK).unwrap().unwrap();
+    let passed: Vec<_> = w.versions.iter().filter(|v| v.kind == "basarili").collect();
+    assert_eq!(passed.len() as i64, projects::PASSED_KEEP);
+    assert_eq!(passed[0].name, "b14");
+}
+
+#[test]
+fn version_six_profile_upgrades_to_seven_keeping_lessons() {
+    let t = TestDir::new("proje-gocu");
+    let path = t.root().join("v6.sqlite");
+    fs::create_dir_all(t.root()).unwrap();
+    {
+        let mut c = db::connect(&path, true).unwrap();
+        db::migrate(&mut c, &PROFILE_MIGRATIONS[..6]).unwrap();
+        c.execute(
+            "INSERT INTO lesson_progress VALUES ('asm8086.01-mov', 1, 0, '2026-12-01T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+    }
+    let mut c = db::connect(&path, false).unwrap();
+    assert_eq!(db::migrate(&mut c, PROFILE_MIGRATIONS).unwrap(), 7);
+    let n: i64 = c
+        .query_row("SELECT count(*) FROM lesson_progress", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(n, 1);
+    let tables: i64 = c
+        .query_row(
+            "SELECT count(*) FROM sqlite_schema WHERE name IN ('project_work','project_versions')",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(tables, 2);
 }

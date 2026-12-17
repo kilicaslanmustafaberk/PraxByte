@@ -67,6 +67,12 @@
             "allow-lesson-mark",
             "allow-exercise-review-list",
             "allow-exercise-review-mark",
+            "allow-project-list",
+            "allow-project-open",
+            "allow-project-save",
+            "allow-project-version-create",
+            "allow-project-version-get",
+            "allow-project-record",
             "allow-recovery-copy",
             "allow-profile-settings-save",
             "allow-profile-auto-open-set"
