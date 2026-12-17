@@ -5,8 +5,8 @@
   "asama": "0.6C.10",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.A19",
-  "aciklama": "A18, A16, A19 tamam; sıradaki A17 → B6 → projeler."
+  "konu": "asm8086.A17",
+  "aciklama": "A18, A16, A19, A17 tamam; sıradaki B6 → projeler."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -498,28 +498,36 @@
      "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A17.makine-kodu": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a17-makine",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A17.8086-sinirlari": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a17-sinir",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A17.yonergeler": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a17-yonerge",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A17.performans": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a17-sure",
+     "sonDegisiklik": "2026-12-17"
     }
    }
   }

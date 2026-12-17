@@ -424,3 +424,19 @@ test("kesme girdisinin CS sözcüğü kod kesimi değilse yordam bulunamaz; TF t
   const tf = run(["pushf", "pop ax", "or ax, 0100h", "push ax", "popf", "nop"]);
   assert.match(tf.error?.message ?? "", /TF = 1/);
 });
+
+test("yerel etiket en yakın üstteki normal etikete bağlıdır (NASM 3.9)", () => {
+  const code = [
+    "birinci:",
+    "mov cx, 2",
+    ".dongu:",
+    "inc ax",
+    "loop .dongu", // birinci.dongu
+    "ikinci:",
+    "mov cx, 3",
+    ".dongu:",
+    "add bx, 2",
+    "loop .dongu", // ikinci.dongu
+  ];
+  assert.deepEqual(go(code)(["AX", "BX", "CX"]), [2, 6, 0]);
+});

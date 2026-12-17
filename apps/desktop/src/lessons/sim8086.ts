@@ -461,8 +461,11 @@ function assemble(lines: string[]): Program {
     op: string;
     prefix: string | null;
     rest: string;
+    scope: string;
   }[] = [];
   let off = DATA_BASE;
+  // NASM yerel etiketi (.dongu) en yakın üstteki normal etikete bağlıdır: ikinci.dongu.
+  let scope = "";
   // Birinci geçiş: etiketler, EQU ve veri.
   lines.forEach((raw, line) => {
     let text = stripComment(raw).trim();
@@ -525,6 +528,8 @@ function assemble(lines: string[]): Program {
     } catch (e) {
       throw Object.assign(e as Error, { line });
     }
+    if (label?.startsWith(".")) label = scope + label;
+    else if (label) scope = label;
     if (label) codeLabels[label] = pending.length;
     if (!text) return;
     if (["CPU", "BITS", "ORG"].includes(word)) {
@@ -548,7 +553,7 @@ function assemble(lines: string[]): Program {
       op = (rest.split(/\s+/)[0] ?? "").toUpperCase();
       body = rest.slice(op.length).trim();
     }
-    pending.push({ line, op, prefix, rest: body });
+    pending.push({ line, op, prefix, rest: body, scope });
   });
   // Eğitim modeli: kod etiketinin değeri gerçek ofset değil, komut sırasıdır (K37). Kesme
   // vektörü yazmak için gerekir (MOV word [4*n], yordam); bu değeri soran soru yoktur.
@@ -570,14 +575,15 @@ function assemble(lines: string[]): Program {
           `${p.prefix} öneki yalnız dizi komutlarıyla (MOVSB, CMPSB, ...) kullanılır.`,
         );
       if (JCC[p.op] || LOOPS.has(p.op) || p.op === "JMP" || p.op === "CALL") {
-        const target = p.rest
+        const written = p.rest
           .replace(/^short\s+/i, "")
           .replace(/^near\s+/i, "");
+        const target = written.startsWith(".") ? p.scope + written : written;
         if (!(target in codeLabels))
           throw new AsmError(
             "syntax",
             target
-              ? `Etiket bulunamadı: ${target}`
+              ? `Etiket bulunamadı: ${written}`
               : `${p.op} bir etiket ister.`,
           );
         ins.push({ line: p.line, op: p.op, prefix: null, args: [], target });
