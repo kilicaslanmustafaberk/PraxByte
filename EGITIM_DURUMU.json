@@ -5,8 +5,8 @@
   "asama": "0.6C.8",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.A12",
-  "aciklama": "Temel seviye, A10, A11 ve B3 bitti. Sırada A12 Bit işlemleri (mantik, kaydirma, dondurme). Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
+  "konu": "asm8086.A13",
+  "aciklama": "Temel seviye, A10–A12 ve B3 bitti. Sırada A13 Genişletilmiş aritmetik (adc-sbb, carpma, bolme), sonra B4. Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -330,22 +330,28 @@
      "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A12.mantik": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a12-mantik",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A12.kaydirma": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a12-kaydirma",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A12.dondurme": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a12-dondurme",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A13.adc-sbb": {
      "asama": "planlandi",

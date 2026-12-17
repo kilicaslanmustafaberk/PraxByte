@@ -1724,9 +1724,31 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Bit Manipulation Instructions",
-         "sayfa": "2-38",
+         "bolum": "2.7 Logical",
+         "sayfa": "2-38–2-39",
          "pdfSayfa": 61
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 AND",
+         "sayfa": "2-52",
+         "pdfSayfa": 75
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 NOT, OR",
+         "sayfa": "2-62",
+         "pdfSayfa": 85
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 XOR",
+         "sayfa": "2-68",
+         "pdfSayfa": 91
+        },
+        {
+         "kaynak": "nasm-doc",
+         "bolum": "3.4.1 Numeric Constants"
         }
        ],
        "altBasliklar": [
@@ -1742,7 +1764,8 @@
          "id": "asm8086.A12.mantik.xor",
          "baslik": "XOR ile tersleme"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a12-mantik"
       },
       {
        "id": "asm8086.A12.kaydirma",
@@ -1759,9 +1782,21 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Bit Manipulation Instructions",
-         "sayfa": "2-38",
-         "pdfSayfa": 61
+         "bolum": "2.7 Shifts",
+         "sayfa": "2-39",
+         "pdfSayfa": 62
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 SAL/SHL, SAR",
+         "sayfa": "2-65",
+         "pdfSayfa": 88
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 SHR",
+         "sayfa": "2-66",
+         "pdfSayfa": 89
         }
        ],
        "altBasliklar": [
@@ -1781,7 +1816,8 @@
          "id": "asm8086.A12.kaydirma.sayac",
          "baslik": "1 veya CL"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a12-kaydirma"
       },
       {
        "id": "asm8086.A12.dondurme",
@@ -1796,9 +1832,27 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Bit Manipulation Instructions",
-         "sayfa": "2-39",
+         "bolum": "2.7 Rotates",
+         "sayfa": "2-39–2-40",
          "pdfSayfa": 62
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 RCL, RCR",
+         "sayfa": "2-63",
+         "pdfSayfa": 86
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 ROL, ROR",
+         "sayfa": "2-64",
+         "pdfSayfa": 87
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Processor Control Instructions (CLC, CMC, STC)",
+         "sayfa": "2-47",
+         "pdfSayfa": 70
         }
        ],
        "altBasliklar": [
@@ -1810,7 +1864,8 @@
          "id": "asm8086.A12.dondurme.rcl-rcr",
          "baslik": "RCL/RCR"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a12-dondurme"
       }
      ]
     },
@@ -2939,6 +2994,11 @@
      "tur": "kaynak-duzeltme",
      "id": "asm8086.A11",
      "gerekce": "Intel veri aktarımı s. 2-31–2-32, adresleme s. 2-68–2-71, Tablo 2-21 LEA/LDS/LES s. 2-59, MOV s. 2-61, XCHG/XLAT s. 2-67; NASM 3.02 bölüm 3.3 ve 3.7 doğrulandı."
+    },
+    {
+     "tur": "kaynak-duzeltme",
+     "id": "asm8086.A12",
+     "gerekce": "Intel Logical s. 2-38–2-39, Shifts s. 2-39, Rotates s. 2-39–2-40, Processor Control s. 2-47; Tablo 2-21 AND 2-52, CLC/CMC 2-53, NOT/OR 2-62, RCL/RCR 2-63, ROL/ROR 2-64, SAL/SHL/SAR 2-65, SHR/STC 2-66, XOR 2-68 metinden eşlendi."
     }
    ]
   }

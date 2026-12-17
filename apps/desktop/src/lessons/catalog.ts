@@ -34,6 +34,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A10: () => import("./asm8086/a10.ts"),
   A11: () => import("./asm8086/a11.ts"),
   B3: () => import("./asm8086/b3.ts"),
+  A12: () => import("./asm8086/a12.ts"),
 };
 
 function lesson(
@@ -372,5 +373,29 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.birlesik-bellek-adresleme",
     "Bellek ve adresleme bir arada",
     "Segment:ofset, dizi erişimi, XLAT ve döngüleri birlikte kullanan üç uygulama: dizi toplamı, en büyük öğe, sayıyı metne çevirme.",
+  ),
+  lesson(
+    "Orta",
+    "A12",
+    "Bit işlemleri",
+    "asm8086.a12-mantik",
+    "AND, OR, XOR ve NOT",
+    "Maske ile tek bir biti kurmayı, temizlemeyi ve çevirmeyi; mantık komutlarının bayraklara etkisini öğren.",
+  ),
+  lesson(
+    "Orta",
+    "A12",
+    "Bit işlemleri",
+    "asm8086.a12-kaydirma",
+    "Kaydırma komutları",
+    "SHL, SHR ve SAR ile 2'nin kuvvetleriyle çarpma ve bölmeyi, CF'yi ve 8086'da 1 ya da CL sayacını öğren.",
+  ),
+  lesson(
+    "Orta",
+    "A12",
+    "Bit işlemleri",
+    "asm8086.a12-dondurme",
+    "Döndürme komutları",
+    "ROL, ROR, RCL ve RCR ile bitlerin ve CF'nin yolunu; CLC, STC ve CMC ile CF'yi hazırlamayı öğren.",
   ),
 ];
