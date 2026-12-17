@@ -365,7 +365,11 @@ export function checkWrite(ex: WriteExercise, inputs: string[]): Verdict {
   let firstOk = true;
   for (const [n, t] of ex.tests.entries()) {
     const r = run(t.code ? fill(t.code) : program, t.init);
-    if (r.error) return { status: "wrong", message: r.error.message };
+    if (r.error) {
+      // Çalışma hatasında (ör. adım sınırı) önce sorunun kavram iletisine bakılır.
+      const hint = ex.diagnose?.(inputs);
+      return { status: "wrong", message: hint ?? r.error.message };
+    }
     const bad = Object.entries(t.expect)
       .filter(([k, v]) => read(r.state, k) !== v)
       .map(([k]) => k);

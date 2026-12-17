@@ -1126,9 +1126,15 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Program Transfer Instructions",
-         "sayfa": "2-44",
-         "pdfSayfa": 67
+         "bolum": "2.7 Iteration Control",
+         "sayfa": "2-45–2-46",
+         "pdfSayfa": 68
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Tablo 2-21 LOOP/LOOPE/LOOPNE",
+         "sayfa": "2-60",
+         "pdfSayfa": 83
         }
        ],
        "altBasliklar": [
@@ -1144,7 +1150,8 @@
          "id": "asm8086.A09.loop.sinir",
          "baslik": "Sınır değerleri"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a09-loop"
       },
       {
        "id": "asm8086.A09.jcxz-loopx",
@@ -1159,9 +1166,21 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Program Transfer Instructions",
-         "sayfa": "2-44",
-         "pdfSayfa": 67
+         "bolum": "2.7 Iteration Control",
+         "sayfa": "2-45–2-46",
+         "pdfSayfa": 68
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Tablo 2-21 LOOP/LOOPE/LOOPNE",
+         "sayfa": "2-60",
+         "pdfSayfa": 83
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Tablo 2-21 JCXZ",
+         "sayfa": "2-57",
+         "pdfSayfa": 80
         }
        ],
        "altBasliklar": [
@@ -1173,7 +1192,8 @@
          "id": "asm8086.A09.jcxz-loopx.loope",
          "baslik": "LOOPE/LOOPNE"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a09-jcxz-loopx"
       },
       {
        "id": "asm8086.A09.dongu-kaliplari",
@@ -1186,7 +1206,20 @@
         "asm8086.A08.karar-kaliplari"
        ],
        "ilgiliOnceki": [],
-       "kaynaklar": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Conditional Transfers",
+         "sayfa": "2-45",
+         "pdfSayfa": 68
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-15 Interpretation of Conditional Transfers",
+         "sayfa": "2-46",
+         "pdfSayfa": 69
+        }
+       ],
        "altBasliklar": [
         {
          "id": "asm8086.A09.dongu-kaliplari.while",
@@ -1205,7 +1238,8 @@
          "baslik": "Sonsuz döngü: nedenleri ve fark etme"
         }
        ],
-       "not": "Birleştirme konusu: A08 ve A09 kaynaklarındaki komutları kullanır; yeni komut içermez."
+       "not": "Birleştirme konusu: A08 ve A09 kaynaklarındaki komutları kullanır; yeni komut içermez.",
+       "uygulamaDersi": "asm8086.a09-dongu-kaliplari"
       }
      ]
     }
@@ -2784,6 +2818,11 @@
      "tur": "kaynak-duzeltme",
      "id": "asm8086.A08",
      "gerekce": "TEST s. 2-39 (PDF 62); program aktarımı s. 2-43–2-45, Tablo 2-14 s. 2-44, Tablo 2-15 s. 2-46. karar-kaliplari artık kaynaklı (Intel koşullu aktarım tanımı)."
+    },
+    {
+     "tur": "kaynak-duzeltme",
+     "id": "asm8086.A09",
+     "gerekce": "LOOP/LOOPE/LOOPNE Tablo 2-21 s. 2-60 (PDF 83), JCXZ s. 2-57 (PDF 80), yineleme denetimi metni s. 2-45–2-46. dongu-kaliplari Intel koşullu aktarım tanımına bağlandı."
     }
    ]
   }

@@ -135,6 +135,11 @@ test("birleşik uygulama dersi yalnız ön koşul konular derslenince kabul edil
         (b) => b.id === "asm8086.birlesik.karar-dongu",
       );
       g.uygulamaDersi = "asm8086.birlesik-karar-dongu";
+      // Ön koşul konulardan birinin dersi yokmuş gibi yapılır; sonuç ilerlemeye bağlı kalmaz.
+      for (const s of x.doc.seviyeler)
+        for (const m of s.moduller)
+          for (const k of m.konular)
+            if (k.id === "asm8086.A09.dongu-kaliplari") delete k.uygulamaDersi;
     }),
     /ön koşulu henüz derslenmedi: asm8086\.birlesik\.karar-dongu/,
   );

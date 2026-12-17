@@ -28,6 +28,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A06: () => import("./asm8086/a06.ts"),
   A07: () => import("./asm8086/a07.ts"),
   A08: () => import("./asm8086/a08.ts"),
+  A09: () => import("./asm8086/a09.ts"),
   B1: () => import("./asm8086/b1.ts"),
 };
 
@@ -247,5 +248,29 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a08-karar-kaliplari",
     "Karar kalıpları",
     "Tek dallı ve iki dallı kararları karşılaştırma ve atlamalarla kurmayı öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A09",
+    "Döngüler",
+    "asm8086.a09-loop",
+    "LOOP ile sayaçlı döngü",
+    "LOOP komutunun CX'i azaltıp sınamasını, gövdenin kaç kez çalıştığını ve CX = 0 tuzağını öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A09",
+    "Döngüler",
+    "asm8086.a09-jcxz-loopx",
+    "JCXZ, LOOPE ve LOOPNE",
+    "Boş döngüyü JCXZ ile atlamayı, LOOPE/LOOPNE ile sayaç bitmeden durmayı öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A09",
+    "Döngüler",
+    "asm8086.a09-dongu-kaliplari",
+    "Döngü kalıpları",
+    "Başta ve sonda sınanan döngüleri, LOOP'suz sayaçlı döngüyü ve sonsuz döngü hatalarını öğren.",
   ),
 ];

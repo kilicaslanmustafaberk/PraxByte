@@ -5,8 +5,8 @@
   "asama": "0.6C.8",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.A09",
-  "aciklama": "A00–A08 ve B1 bitti. Sırada A09 Döngüler (loop, jcxz-loopx, dongu-kaliplari); LOOP/JCXZ metni s. 2-45–2-46, Tablo 2-21 LOOP s. 2-60. A09 sonrası B2 birleşik (karar-dongu). Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
+  "konu": "asm8086.B2",
+  "aciklama": "A00–A09 ve B1 bitti. Sırada B2 birleşik uygulama (karar-dongu), sonra A10 Bellek ve segmentler. Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -226,22 +226,28 @@
      "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A09.loop": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a09-loop",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A09.jcxz-loopx": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a09-jcxz-loopx",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A09.dongu-kaliplari": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a09-dongu-kaliplari",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A10.bellek-duzeni": {
      "asama": "planlandi",
