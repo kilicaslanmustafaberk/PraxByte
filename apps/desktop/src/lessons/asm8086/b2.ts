@@ -325,7 +325,7 @@ const B2_MEDIUM = generator("birlesik-kd-orta", 1, "Orta", [
 const B2_HARD = generator("birlesik-kd-yaz", 1, "Zor", [
   {
     name: "bölme yaz",
-    make(r) {
+    make(r, first) {
       const cases: [number, number][] = [
         [30, 7],
         [40000, 9000],
@@ -333,12 +333,15 @@ const B2_HARD = generator("birlesik-kd-yaz", 1, "Zor", [
         [2, 5],
         [int(r, 0, 500), int(r, 1, 20)],
       ];
+      // Gösterilen örnek tohuma göre değişir; ilk tohum sabit örneği gösterir.
+      if (!first) cases.unshift(cases.pop() as (typeof cases)[number]);
+      const c0 = cases[0] as [number, number];
       return {
         kind: "write",
         title: "Bölüm ve kalan",
         prompt:
           "AX'i BX'e (işaretsiz, BX en az 1) böl: bölüm DX'te, kalan AX'te kalsın. Bölme komutu kullanma. Boş iki satırı doldur: döngüden çıkış ve çıkarma.",
-        init: { AX: 30, BX: 7 },
+        init: { AX: c0[0], BX: c0[1] },
         code: [
           "MOV DX, 0",
           "bol:",
@@ -378,19 +381,22 @@ const B2_HARD = generator("birlesik-kd-yaz", 1, "Zor", [
   },
   {
     name: "ortak bölen",
-    make(r) {
+    make(r, first) {
       const cases: [number, number][] = [
         [12, 18],
         [35, 14],
         [7, 7],
         [int(r, 1, 60), int(r, 1, 60)],
       ];
+      // Gösterilen örnek tohuma göre değişir; ilk tohum sabit örneği gösterir.
+      if (!first) cases.unshift(cases.pop() as (typeof cases)[number]);
+      const c0 = cases[0] as [number, number];
       return {
         kind: "write",
         title: "Çıkararak en büyük ortak bölen",
         prompt:
           "AX ile BX (ikisi de en az 1) eşit olana kadar büyükten küçüğü çıkar; sonunda AX en büyük ortak bölen olur. Boş iki satıra atlamaları yaz.",
-        init: { AX: 12, BX: 18 },
+        init: { AX: c0[0], BX: c0[1] },
         code: [
           "dongu:",
           "CMP AX, BX",

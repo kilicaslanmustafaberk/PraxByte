@@ -266,6 +266,22 @@ test("her kurgu ailesi en az üç farklı örnek üretir", () => {
     }
 });
 
+test("yazma sorusunda öğrencinin gördüğü örnek de tohumla değişir", () => {
+  // Gizli sınamalar değişse bile ekranda hep aynı veri görünmesin (0.6C.10 bulgusu).
+  for (const [m, l] of lessons)
+    for (const g of l.exercises) {
+      const seen = new Map();
+      for (let s = 1; s < 60; s++) {
+        const e = g.make(s);
+        if (e.kind !== "write") continue;
+        const k = JSON.stringify([e.code, e.prompt, e.init ?? null]);
+        seen.set(e.family, (seen.get(e.family) ?? new Set()).add(k));
+      }
+      for (const [f, set] of seen)
+        assert.ok(set.size >= 2, `${m.id}/${g.id} [${f}]: ${set.size}`);
+    }
+});
+
 test("tek–çift sorusunda yanlış maske kabul edilmez", () => {
   const l = lessons.find(([m]) => m.id === "asm8086.a08-cmp-test")[1];
   const g = l.exercises.find((x) => x.id === "zor-cmp-yaz");

@@ -350,7 +350,7 @@ const ADC_MEDIUM = generator("adc-orta", 1, "Orta", [
 const ADC_HARD = generator("adc-zor", 1, "Zor", [
   {
     name: "32 bit topla",
-    make(r) {
+    make(r, first) {
       const cases = [
         [0x0000, 0xffff, 0x0000, 0x0001],
         [0x1234, 0x8000, 0x0001, 0x8000],
@@ -361,12 +361,15 @@ const ADC_HARD = generator("adc-zor", 1, "Zor", [
           int(r, 0, 0xffff),
         ],
       ];
+      // Gösterilen örnek tohuma göre değişir; ilk tohum sabit örneği gösterir.
+      if (!first) cases.unshift(cases.pop() as (typeof cases)[number]);
+      const c0 = cases[0] as (typeof cases)[number];
       return {
         kind: "write",
         title: "DX:AX += BX:CX",
         prompt:
           "DX:AX ve BX:CX iki 32 bitlik sayı (önce üst sözcük). Toplamı DX:AX'e yaz. İki satır.",
-        init: {},
+        init: { DX: c0[0], AX: c0[1], BX: c0[2], CX: c0[3], CF: 1 },
         code: ["", ""],
         blanks: [0, 1],
         answer: ["ADD AX, CX", "ADC DX, BX"],
@@ -400,7 +403,7 @@ const ADC_HARD = generator("adc-zor", 1, "Zor", [
   },
   {
     name: "32 bit çıkar",
-    make(r) {
+    make(r, first) {
       const cases = [
         [0x0001, 0x0000, 0x0000, 0x0001],
         [0x5000, 0x1234, 0x1000, 0x4321],
@@ -411,12 +414,15 @@ const ADC_HARD = generator("adc-zor", 1, "Zor", [
           int(r, 0, 0xffff),
         ],
       ];
+      // Gösterilen örnek tohuma göre değişir; ilk tohum sabit örneği gösterir.
+      if (!first) cases.unshift(cases.pop() as (typeof cases)[number]);
+      const c0 = cases[0] as (typeof cases)[number];
       return {
         kind: "write",
         title: "DX:AX −= BX:CX",
         prompt:
           "DX:AX'ten BX:CX'i çıkar (32 bit, önce üst sözcük); sonuç DX:AX'te. İki satır.",
-        init: {},
+        init: { DX: c0[0], AX: c0[1], BX: c0[2], CX: c0[3], CF: 1 },
         code: ["", ""],
         blanks: [0, 1],
         answer: ["SUB AX, CX", "SBB DX, BX"],
@@ -809,18 +815,21 @@ const MUL_MEDIUM = generator("carpma-orta", 1, "Orta", [
 const MUL_HARD = generator("carpma-zor", 1, "Zor", [
   {
     name: "alan",
-    make(r) {
+    make(r, first) {
       const cases = [
         [20, 13],
         [255, 255],
         [int(r, 1, 255), int(r, 1, 255)],
       ];
+      // Gösterilen örnek tohuma göre değişir; ilk tohum sabit örneği gösterir.
+      if (!first) cases.unshift(cases.pop() as (typeof cases)[number]);
+      const c0 = cases[0] as (typeof cases)[number];
       return {
         kind: "write",
         title: "Dikdörtgenin alanı",
         prompt:
           "BL eni, BH boyu tutuyor (bayt, işaretsiz). Alanı AX'e yaz; BX değişmesin. İki satır.",
-        init: {},
+        init: { BX: ((c0[1] as number) << 8) | (c0[0] as number), AX: 0x7777 },
         code: ["", ""],
         blanks: [0, 1],
         answer: ["MOV AL, BL", "MUL BH"],
@@ -852,19 +861,22 @@ const MUL_HARD = generator("carpma-zor", 1, "Zor", [
   },
   {
     name: "işaretli çarp",
-    make(r) {
+    make(r, first) {
       const cases = [
         [-4, 3],
         [-100, -2],
         [100, 2],
         [int(r, -128, 127), int(r, -128, 127)],
       ];
+      // Gösterilen örnek tohuma göre değişir; ilk tohum sabit örneği gösterir.
+      if (!first) cases.unshift(cases.pop() as (typeof cases)[number]);
+      const c0 = cases[0] as (typeof cases)[number];
       return {
         kind: "write",
         title: "İşaretli baytları çarp",
         prompt:
           "AL ve CL işaretli baytlar. AX = AL × CL olsun (işaretli). Tek satır.",
-        init: {},
+        init: { AX: (c0[0] as number) & 0xff, CX: (c0[1] as number) & 0xff },
         code: [""],
         blanks: [0],
         answer: ["IMUL CL"],
@@ -1242,19 +1254,22 @@ const DIV_MEDIUM = generator("bolme-orta", 1, "Orta", [
 const DIV_HARD = generator("bolme-zor", 1, "Zor", [
   {
     name: "güvenli ortalama",
-    make(r) {
+    make(r, first) {
       const cases = [
         [100, 4],
         [65535, 1],
         [7, 0],
         [int(r, 0, 65535), int(r, 1, 300)],
       ];
+      // Gösterilen örnek tohuma göre değişir; ilk tohum sabit örneği gösterir.
+      if (!first) cases.unshift(cases.pop() as (typeof cases)[number]);
+      const c0 = cases[0] as (typeof cases)[number];
       return {
         kind: "write",
         title: "Sıfıra bölme olmasın",
         prompt:
           "AX toplam, CX adet (işaretsiz); DX'te rastgele bir değer olabilir. AX = toplam ÷ adet olsun; adet 0 ise AX = 0. İlk iki satırı yaz: 1) CX = 0 ise sifir'a atla, 2) bölüneni hazırla.",
-        init: {},
+        init: { AX: c0[0] as number, CX: c0[1] as number, DX: 0x1234 },
         code: ["", "", "DIV CX", "JMP son", "sifir:", "MOV AX, 0", "son:"],
         blanks: [0, 1],
         answer: ["JCXZ sifir", "MOV DX, 0"],
@@ -1285,19 +1300,26 @@ const DIV_HARD = generator("bolme-zor", 1, "Zor", [
   },
   {
     name: "işaretli böl",
-    make(r) {
+    make(r, first) {
       const cases = [
         [-1000, 7],
         [1000, -7],
         [-5, 2],
         [int(r, -32000, 32000), pick(r, [3, -9, 100, -250])],
       ];
+      // Gösterilen örnek tohuma göre değişir; ilk tohum sabit örneği gösterir.
+      if (!first) cases.unshift(cases.pop() as (typeof cases)[number]);
+      const c0 = cases[0] as (typeof cases)[number];
       return {
         kind: "write",
         title: "AX ÷ BX (işaretli)",
         prompt:
           "AX ve BX işaretli sözcükler. AX = AX ÷ BX (bölüm), DX = kalan olsun. İki satır.",
-        init: {},
+        init: {
+          AX: (c0[0] as number) & 0xffff,
+          BX: (c0[1] as number) & 0xffff,
+          DX: 0x4321,
+        },
         code: ["", ""],
         blanks: [0, 1],
         answer: ["CWD", "IDIV BX"],
@@ -1337,14 +1359,17 @@ const DIV_HARD = generator("bolme-zor", 1, "Zor", [
   },
   {
     name: "son basamak",
-    make(r) {
+    make(r, first) {
       const cases = [1234, 9, 65535, int(r, 0, 65535)];
+      // Gösterilen örnek tohuma göre değişir; ilk tohum sabit örneği gösterir.
+      if (!first) cases.unshift(cases.pop() as (typeof cases)[number]);
+      const c0 = cases[0] as number;
       return {
         kind: "write",
         title: "Onluk basamaklara ayır",
         prompt:
           "AX işaretsiz bir sayı. AX = sayı ÷ 10, DX = son onluk basamak olsun. DX'te rastgele değer olabilir. Üç satır.",
-        init: {},
+        init: { AX: c0, DX: 0x0bad },
         code: ["", "", ""],
         blanks: [0, 1, 2],
         answer: ["MOV DX, 0", "MOV BX, 10", "DIV BX"],

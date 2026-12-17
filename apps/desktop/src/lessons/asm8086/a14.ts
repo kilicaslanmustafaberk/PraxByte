@@ -336,18 +336,21 @@ const YIGIN_HARD = generator("yigin-zor", 1, "Zor", [
   },
   {
     name: "bayrakları koru",
-    make(r) {
+    make(r, first) {
       const cases: [number, number, number][] = [
-        [10, 20, 1],
+        first
+          ? [10, 20, 1]
+          : [int(r, 0, 0xffff), int(r, 0, 0xffff), int(r, 0, 1)],
         [0xffff, 1, 0],
-        [int(r, 0, 0xffff), int(r, 0, 0xffff), 1],
+        [10, 20, 1],
       ];
+      const c0 = cases[0] as [number, number, number];
       return {
         kind: "write",
         title: "CF bozulmasın",
         prompt:
           "ADD AX, BX toplamı yapsın ama bayraklar (özellikle CF) satırlardan önceki haliyle kalsın. Boş iki satırı yaz.",
-        init: {},
+        init: { AX: c0[0], BX: c0[1], CF: c0[2] },
         code: ["", "ADD AX, BX", ""],
         blanks: [0, 2],
         answer: ["PUSHF", "POPF"],

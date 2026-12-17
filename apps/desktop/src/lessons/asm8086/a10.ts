@@ -741,8 +741,12 @@ const SO_HARD = generator("zor-segment-yaz", 1, "Zor", [
   },
   {
     name: "ES'yi DS'ye eşitle",
-    make(r) {
-      const vals = [0x1234, 0xb800, int(r, 0x100, 0xf000)];
+    make(r, first) {
+      const vals = [
+        first ? 0x1234 : int(r, 0x100, 0xf000),
+        0xb800,
+        int(r, 0x100, 0xf000),
+      ];
       return {
         kind: "write",
         title: "Aynı segment",

@@ -355,13 +355,16 @@ const B4_HARD = generator("birlesik-bg-zor", 1, "Zor", [
   },
   {
     name: "32 bit ÷ 10",
-    make(r) {
+    make(r, first) {
       const cases = [
         123456789,
         65535 * 10 + 9,
         0xffffffff,
         int(r, 0, 0x7fff) * 0x10000 + int(r, 0, 0xffff),
       ];
+      // Gösterilen örnek tohuma göre değişir; ilk tohum sabit örneği gösterir.
+      if (!first) cases.unshift(cases.pop() as (typeof cases)[number]);
+      const c0 = cases[0] as number;
       const code = [
         "MOV CX, 10",
         "MOV BX, AX",
@@ -379,7 +382,7 @@ const B4_HARD = generator("birlesik-bg-zor", 1, "Zor", [
         title: "Büyük sayıyı 10'a böl",
         prompt:
           "DX:AX 32 bitlik işaretsiz bir sayı. Program onu iki adımda 10'a bölüyor: bölüm DX:AX'e, kalan BX'e. Tek DIV yetmez çünkü bölüm 16 bite sığmayabilir. İki boş satırı yaz: 1) ilk bölmeden önce bölüneni hazırla, 2) ikinci bölmeden önce alt sözcüğü yükle.",
-        init: {},
+        init: { DX: Math.floor(c0 / 0x10000), AX: c0 % 0x10000 },
         code,
         blanks: [3, 6],
         answer: ["MOV DX, 0", "MOV AX, BX"],
@@ -419,14 +422,17 @@ const B4_HARD = generator("birlesik-bg-zor", 1, "Zor", [
   },
   {
     name: "ADC ile bit say",
-    make(r) {
+    make(r, first) {
       const reg = pick(r, ["AX", "DX"]);
       const cases = [0xb5b5, 0, 0xffff, int(r, 0, 0xffff)];
+      // Gösterilen örnek tohuma göre değişir; ilk tohum sabit örneği gösterir.
+      if (!first) cases.unshift(cases.pop() as (typeof cases)[number]);
+      const c0 = cases[0] as number;
       return {
         kind: "write",
         title: "Atlamasız bit sayma",
         prompt: `${reg} yazmacındaki 1 bitlerini BL'de say. Döngü gövdesinin iki satırını yaz; atlama kullanma (eldeyi doğrudan topla).`,
-        init: {},
+        init: { [reg]: c0 },
         code: ["MOV BL, 0", "MOV CX, 16", "tekrar:", "", "", "LOOP tekrar"],
         blanks: [3, 4],
         answer: [`SHR ${reg}, 1`, "ADC BL, 0"],

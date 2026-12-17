@@ -307,8 +307,10 @@ const LOOP_HARD = generator("zor-loop-yaz", 1, "Zor", [
   },
   {
     name: "1'den n'ye toplam",
-    make(r) {
+    make(r, first) {
       const ns = [3, 5, 10, int(r, 2, 30)];
+      // Gösterilen örnek tohuma göre değişir; ilk tohum sabit örneği gösterir.
+      if (!first) ns.unshift(ns.pop() as (typeof ns)[number]);
       return {
         kind: "write",
         title: "1 + 2 + … + n",

@@ -1136,14 +1136,14 @@ const DONDURME_MEDIUM = generator("dondurme-orta", 1, "Orta", [
 const DONDURME_HARD = generator("dondurme-zor", 1, "Zor", [
   {
     name: "birleri say",
-    make(r) {
-      const sets = [0xb5, 0x00, 0xff, int(r, 1, 254)];
+    make(r, first) {
+      const sets = [first ? 0xb5 : int(r, 1, 254), 0x00, 0xff, 0xb5];
       return {
         kind: "write",
         title: "Kaç bit 1?",
         prompt:
           "AL'deki 1 bitlerini BL'de say; döngü bitince AL eski değerinde olsun. Döngü gövdesinin ilk iki satırını yaz.",
-        init: { AL: 0xb5 },
+        init: { AL: sets[0] as number },
         code: [
           "MOV BL, 0",
           "MOV CX, 8",
@@ -1184,19 +1184,19 @@ const DONDURME_HARD = generator("dondurme-zor", 1, "Zor", [
   },
   {
     name: "AX baytlarını takasla",
-    make(r) {
-      const v = int(r, 0x0101, 0xfefe);
+    make(r, first) {
+      const v = first ? 0x1234 : int(r, 0x0101, 0xfefe);
       return {
         kind: "write",
         title: "Döndürerek takas",
         prompt:
           "AH ile AL'nin yerini döndürme ile değiştir (XCHG kullanmadan). İki satır yaz.",
-        init: { AX: 0x1234 },
+        init: { AX: v },
         code: ["", ""],
         blanks: [0, 1],
         answer: ["MOV CL, 8", "ROL AX, CL"],
         allowed: ROTS,
-        tests: [0x1234, 0xff00, v, 0x00ff].map((x) => ({
+        tests: [v, 0xff00, 0x1234, 0x00ff].map((x) => ({
           init: { AX: x },
           expect: { AX: ((x << 8) | (x >> 8)) & 0xffff },
         })),
@@ -1219,18 +1219,18 @@ const DONDURME_HARD = generator("dondurme-zor", 1, "Zor", [
   },
   {
     name: "32 bit kaydır",
-    make(r) {
+    make(r, first) {
       const pairs = [
-        [0x0001, 0x8000],
+        first ? [0x0001, 0x8000] : [int(r, 0, 0x7fff), int(r, 0x8000, 0xffff)],
         [0x1234, 0xabcd],
-        [int(r, 0, 0x7fff), int(r, 0, 0xffff)],
+        [0x0001, 0x8000],
       ] as const;
       return {
         kind: "write",
         title: "DX:AX'i sola kaydır",
         prompt:
           "DX:AX 32 bitlik bir sayı (DX üst, AX alt sözcük). Tümünü 1 bit sola kaydır (2 ile çarp). İki satır yaz.",
-        init: { DX: 0x0001, AX: 0x8000 },
+        init: { DX: pairs[0][0], AX: pairs[0][1] },
         code: ["", ""],
         blanks: [0, 1],
         answer: ["SHL AX, 1", "RCL DX, 1"],
