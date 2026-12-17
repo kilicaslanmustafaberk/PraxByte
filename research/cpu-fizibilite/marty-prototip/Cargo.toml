@@ -14,5 +14,12 @@ marty_core = { git = "https://github.com/dbalsom/martypc", rev = "05c0d088e84ad6
 [profile.release]
 debug = false
 
+# 0.6C.14B.1: aynı commit'in yamalı yerel kopyası (yama/hazirla.ps1 oluşturur; ext/ Git'e girmez).
+# Yamasız çekirdeği denemek için bu bölümü kaldırın.
+[patch."https://github.com/dbalsom/martypc"]
+marty_core = { path = "ext/martypc/crates/lib/marty_core" }
+marty_common = { path = "ext/martypc/crates/lib/marty_common" }
+
 # Üst klasördeki herhangi bir çalışma alanına (workspace) katılmaz.
 [workspace]
+exclude = ["ext"]

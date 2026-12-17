@@ -31,6 +31,9 @@ pub struct Snapshot {
 
 pub struct Machine {
     pub cpu: CpuDispatch,
+    /// Program sonunun doğrusal adresi. Denetim bizde: MartyPC'nin end_address
+    /// denetimi reset sonrasındaki ilk adımda çalışmıyor (0025, geri adım denemesi).
+    end: usize,
 }
 
 /// Başlangıç yazmaçları (CS:IP yükleyici belirler).
@@ -48,7 +51,10 @@ impl Machine {
             .with_cpu_type(CpuType::Intel8086)
             .build()
             .expect("Intel 8086 kurulamadı");
-        Machine { cpu }
+        Machine {
+            cpu,
+            end: usize::MAX,
+        }
     }
 
     /// Belleği sıfırlar, kodu CODE_SEG:0000'a yükler, CPU'yu oradan başlatır.
@@ -66,6 +72,7 @@ impl Machine {
         self.cpu.set_register16(Register16::ES, init.ds);
         self.cpu.set_register16(Register16::SS, init.ss);
         self.cpu.set_register16(Register16::SP, init.sp);
+        self.end = reference::linear(CODE_SEG, code.len() as u16);
         // Kodun hemen arkası: buraya gelince ProgramEnd döner.
         self.cpu
             .set_end_address(CpuAddress::Segmented(CODE_SEG, code.len() as u16));
@@ -73,6 +80,13 @@ impl Machine {
 
     /// Tek komut yürütür. ProgramEnd ise false.
     pub fn step(&mut self) -> bool {
+        if !self.cpu.in_rep() {
+            let ip = self.cpu.get_ip();
+            let cs = self.cpu.get_register16(Register16::CS);
+            if reference::linear(cs, ip) == self.end {
+                return false;
+            }
+        }
         match self.cpu.step(false) {
             Ok((StepResult::ProgramEnd, _)) => false,
             Ok(_) => {
@@ -137,6 +151,11 @@ impl Machine {
             flags: self.cpu.get_flags(),
             instructions: self.cpu.get_instruction_ct(),
         }
+    }
+
+    /// Sanal port aygıtını bağlar (yama 01). Bütün port erişimleri buraya gelir.
+    pub fn attach_ports(&mut self, ports: Box<dyn marty_core::bus::VirtualPorts>) {
+        self.cpu.bus_mut().set_virtual_ports(Some(ports));
     }
 
     /// Port erişim özetinin metni (MartyPC yalnız biçimlenmiş belirteç verir).
@@ -223,5 +242,165 @@ pub mod reference {
     /// Segment:ofset → 20 bit doğrusal adres (1 MiB'de sarar).
     pub fn linear(seg: u16, off: u16) -> usize {
         (((seg as usize) << 4) + off as usize) & 0xF_FFFF
+    }
+}
+
+/// Sınama ve geri adım için sanal port aygıtı: girdi kuyrukları ve olay günlüğü.
+/// Bütün portları üstlenir; tanımsız port okuması FFh verir ve kaydedilir.
+pub mod ports {
+    use std::collections::{HashMap, VecDeque};
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub enum Event {
+        In { port: u16, value: u8, defined: bool },
+        Out { port: u16, value: u8 },
+    }
+
+    #[derive(Clone, Debug, Default, PartialEq, Eq)]
+    pub struct PortState {
+        pub inputs: HashMap<u16, VecDeque<u8>>,
+        pub events: Vec<Event>,
+    }
+
+    #[derive(Clone, Default)]
+    pub struct SharedPorts(pub Arc<Mutex<PortState>>);
+
+    impl SharedPorts {
+        pub fn with_inputs(list: &[(u16, &[u8])]) -> Self {
+            let p = SharedPorts::default();
+            {
+                let mut s = p.0.lock().unwrap();
+                for (port, vals) in list {
+                    s.inputs.insert(*port, vals.iter().copied().collect());
+                }
+            }
+            p
+        }
+
+        pub fn state(&self) -> PortState {
+            self.0.lock().unwrap().clone()
+        }
+
+        pub fn restore(&self, st: PortState) {
+            *self.0.lock().unwrap() = st;
+        }
+    }
+
+    impl marty_core::bus::VirtualPorts for SharedPorts {
+        fn read_u8(&mut self, port: u16) -> Option<u8> {
+            let mut s = self.0.lock().unwrap();
+            let got = s.inputs.get_mut(&port).and_then(|q| q.pop_front());
+            let value = got.unwrap_or(0xFF);
+            s.events.push(Event::In {
+                port,
+                value,
+                defined: got.is_some(),
+            });
+            Some(value)
+        }
+
+        fn write_u8(&mut self, port: u16, value: u8) -> bool {
+            self.0
+                .lock()
+                .unwrap()
+                .events
+                .push(Event::Out { port, value });
+            true
+        }
+    }
+}
+
+/// Geri adım fizibilitesi: görünür durum + tam bellek kopyası + port durumu.
+/// Tam bir geri adım sistemi değildir; yalnız ileri–geri–ileri denemesi içindir.
+pub mod geri {
+    use super::{ports::PortState, ports::SharedPorts, Machine, Snapshot};
+    use marty_core::cpu_common::{Cpu, CpuAddress, Register16 as R};
+
+    #[derive(Clone, PartialEq, Eq)]
+    pub struct Checkpoint {
+        pub regs: Snapshot,
+        pub mem: Vec<u8>,
+        pub ports: PortState,
+        pub in_rep: bool,
+    }
+
+    impl std::fmt::Debug for Checkpoint {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            write!(
+                f,
+                "{:?} rep={} olay={}",
+                self.regs,
+                self.in_rep,
+                self.ports.events.len()
+            )
+        }
+    }
+
+    /// Komut sayacı karşılaştırmaya girmez (sıfırlamada MartyPC yeniden başlatır).
+    pub fn capture(m: &mut Machine, p: &SharedPorts) -> Checkpoint {
+        let mut regs = m.snapshot();
+        regs.instructions = 0;
+        // MartyPC peek_range sınır denetimi `<` kullanıyor; 1 MiB tek seferde okunamıyor.
+        let mut mem = m
+            .cpu
+            .bus()
+            .peek_range(0, 0xF_FFFF)
+            .expect("bellek")
+            .to_vec();
+        mem.push(m.cpu.bus().peek_u8(0xF_FFFF).expect("bellek"));
+        let in_rep = m.cpu.in_rep();
+        if in_rep {
+            // REP ortasında get_ip sonraki komutu gösteriyor. Geri yazmada REP komutunun
+            // başına dönülmeli; kalan CX ile yeniden başlar (8086 kesme sonrası davranışı gibi).
+            let flat = m.cpu.flat_ip_disassembly() as usize;
+            regs.ip = flat.wrapping_sub((regs.cs as usize) << 4) as u16;
+        }
+        Checkpoint {
+            regs,
+            mem,
+            ports: p.state(),
+            in_rep,
+        }
+    }
+
+    /// Görünür durumu geri yazar. CS:IP yalnız reset vektörüyle kurulabildiği için
+    /// reset kullanılır; ön getirme kuyruğu ve REP iç durumu bu sırada temizlenir.
+    pub fn restore(m: &mut Machine, p: &SharedPorts, cp: &Checkpoint) {
+        m.cpu
+            .bus_mut()
+            .copy_from(&cp.mem, 0, 0, false)
+            .expect("bellek geri yazılamadı");
+        let r = &cp.regs;
+        m.cpu.set_reset_vector(CpuAddress::Segmented(r.cs, r.ip));
+        m.cpu.reset();
+        for (reg, v) in [
+            (R::AX, r.ax),
+            (R::BX, r.bx),
+            (R::CX, r.cx),
+            (R::DX, r.dx),
+            (R::SP, r.sp),
+            (R::BP, r.bp),
+            (R::SI, r.si),
+            (R::DI, r.di),
+            (R::DS, r.ds),
+            (R::ES, r.es),
+            (R::SS, r.ss),
+        ] {
+            m.cpu.set_register16(reg, v);
+        }
+        m.cpu.set_flags(r.flags);
+        p.restore(cp.ports.clone());
+    }
+
+    /// İki kopya arasında değişen baytlar (bellek değişiklik günlüğü için).
+    pub fn changed(a: &Checkpoint, b: &Checkpoint) -> Vec<(usize, u8, u8)> {
+        a.mem
+            .iter()
+            .zip(&b.mem)
+            .enumerate()
+            .filter(|(_, (x, y))| x != y)
+            .map(|(i, (x, y))| (i, *x, *y))
+            .collect()
     }
 }

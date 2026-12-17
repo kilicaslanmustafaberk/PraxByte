@@ -1,0 +1,69 @@
+diff --git a/crates/lib/marty_core/Cargo.toml b/crates/lib/marty_core/Cargo.toml
+index b108f5a..97c0f75 100644
+--- a/crates/lib/marty_core/Cargo.toml
++++ b/crates/lib/marty_core/Cargo.toml
+@@ -45,7 +45,7 @@ git =  "https://github.com/dbalsom/arduinoX86"
+ optional = true
+ 
+ [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+-fluxfox = { workspace = true, default-features=false, features = ["core", "archives", "mfi", "fat", "flux", "ibm_pc"] }
++fluxfox = { workspace = true, default-features=false, features = ["core", "ibm_pc", "flux", "zip"] }
+ opl3-rs = { git = "https://github.com/dbalsom/opl3-rs.git", branch = "main", optional = true }
+ 
+ [target.'cfg(target_arch = "wasm32")'.dependencies]
+@@ -75,7 +75,9 @@ name = "cpu_bench"
+ harness = false
+ 
+ [features]
+-default = ["ega", "vga"]
++default = ["ega", "vga", "rom_fonts"]
++# Yazı tipi ROM dökümlerini (CGA, MDA, TGA) ikiliye gömer. Kapalıyken sıfır dolu tablo kullanılır.
++rom_fonts = []
+ devmode = ["cpu_cycle_trace", "cpu_trace_comments"]
+ sound = []
+ serial = ["serialport"]
+diff --git a/crates/lib/marty_core/src/devices/cga/mod.rs b/crates/lib/marty_core/src/devices/cga/mod.rs
+index c61d6f8..c177d75 100644
+--- a/crates/lib/marty_core/src/devices/cga/mod.rs
++++ b/crates/lib/marty_core/src/devices/cga/mod.rs
+@@ -250,7 +250,10 @@ const STATUS_VERTICAL_RETRACE: u8 = 0b0000_1000;
+ // Include the standard 8x8 CGA font.
+ // TODO: Support alternate font with thinner glyphs? It was normally not accessible except
+ //       by soldering a jumper
++#[cfg(feature = "rom_fonts")]
+ const CGA_FONT: &[u8] = include_bytes!("../../../assets/cga_8by8.bin");
++#[cfg(not(feature = "rom_fonts"))]
++const CGA_FONT: &[u8] = &[0u8; 2048];
+ const CGA_FONT_SPAN: usize = 256; // Font bitmap is 2048 bits wide (256 * 8 characters)
+ 
+ const CGA_HCHAR_CLOCK: u8 = 8;
+diff --git a/crates/lib/marty_core/src/devices/mda/mod.rs b/crates/lib/marty_core/src/devices/mda/mod.rs
+index 03b2d9f..0311e92 100644
+--- a/crates/lib/marty_core/src/devices/mda/mod.rs
++++ b/crates/lib/marty_core/src/devices/mda/mod.rs
+@@ -183,7 +183,10 @@ const STATUS_VIDEO: u8 = 0b0000_1000;
+ // Hercules only
+ const STATUS_NO_VRETRACE: u8 = 0b1000_0000;
+ 
++#[cfg(feature = "rom_fonts")]
+ const MDA_FONT: &[u8] = include_bytes!("../../../assets/mda_8by14.bin");
++#[cfg(not(feature = "rom_fonts"))]
++const MDA_FONT: &[u8] = &[0u8; 4096];
+ const MDA_FONT_SPAN: usize = 256; // Font bitmap is 2048 bits wide (256 * 8 characters)
+ 
+ const MDA_CHAR_CLOCK: u8 = 9;
+diff --git a/crates/lib/marty_core/src/devices/tga/mod.rs b/crates/lib/marty_core/src/devices/tga/mod.rs
+index a17e13c..f0dc9e7 100644
+--- a/crates/lib/marty_core/src/devices/tga/mod.rs
++++ b/crates/lib/marty_core/src/devices/tga/mod.rs
+@@ -273,7 +273,10 @@ const STATUS_VIDEO_MUX: u8 = 0b0001_0000;
+ 
+ // Include the basic 8x9 TGA font. Technically, TGA has no character ROM, the fonts were accessed
+ // from the BIOS ROM. We include the font here to reuse CGA methods.
++#[cfg(feature = "rom_fonts")]
+ const TGA_FONT: &[u8] = include_bytes!("../../../assets/tga_8by9.bin");
++#[cfg(not(feature = "rom_fonts"))]
++const TGA_FONT: &[u8] = &[0u8; 2304];
+ const TGA_FONT_SPAN: usize = 256; // Font bitmap is 2048 bits wide (256 * 8 characters)
+ 
+ const TGA_HCHAR_CLOCK: u8 = 8;

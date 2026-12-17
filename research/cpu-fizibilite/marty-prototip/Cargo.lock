@@ -784,7 +784,6 @@ dependencies = [
 [[package]]
 name = "marty_common"
 version = "0.5.0"
-source = "git+https://github.com/dbalsom/martypc?rev=05c0d088e84ad6bbfac9b3f0d051e7eadefd9f44#05c0d088e84ad6bbfac9b3f0d051e7eadefd9f44"
 dependencies = [
  "indexmap 2.15.0",
  "rustc-hash",
@@ -797,7 +796,6 @@ dependencies = [
 [[package]]
 name = "marty_core"
 version = "0.5.0"
-source = "git+https://github.com/dbalsom/martypc?rev=05c0d088e84ad6bbfac9b3f0d051e7eadefd9f44#05c0d088e84ad6bbfac9b3f0d051e7eadefd9f44"
 dependencies = [
  "anyhow",
  "arraydeque",
