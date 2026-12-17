@@ -299,7 +299,7 @@ impl ProfileDb {
         })
     }
 
-    /// Elle veya başarılı sürüm ekler. Proje önce kaydedilmiş olmalıdır.
+    /// Elle sürüm ekler. Başarılı sürümü yalnız project_record oluşturur. Proje önce kaydedilmiş olmalıdır.
     pub(super) fn project_version_create(
         &mut self,
         project: &str,
@@ -310,7 +310,7 @@ impl ProfileDb {
         check_id(project)?;
         check_code(code)?;
         let name = check_name(name)?;
-        if !matches!(kind, "elle" | "basarili") {
+        if kind != "elle" {
             return Err(StorageError::InvalidProject);
         }
         let tx = self
@@ -352,7 +352,7 @@ impl ProfileDb {
         last_eval: Option<&str>,
         passed: bool,
         help_level: Option<u8>,
-    ) -> Result<ProjectSummary> {
+    ) -> Result<(ProjectSummary, Option<VersionMeta>)> {
         check_id(project)?;
         let expected = match last_eval {
             Some(e) if e.len() <= EVAL_MAX_BYTES => Some(
@@ -394,7 +394,29 @@ impl ProfileDb {
             [project],
             summary_row,
         )?;
+        // Kod aynı kilit altında doğrulanan revizyondan gelir.
+        let mut version = None;
+        if passed {
+            let code: String = tx.query_row(
+                "SELECT code FROM project_work WHERE project_id = ?1",
+                [project],
+                |r| r.get(0),
+            )?;
+            let latest: Option<String> = tx.query_row(
+                "SELECT code FROM project_versions WHERE project_id = ?1 AND kind = 'basarili' ORDER BY id DESC LIMIT 1",
+                [project], |r| r.get(0),
+            ).optional()?;
+            if latest.as_ref() != Some(&code) {
+                version = Some(add_version(
+                    &tx,
+                    project,
+                    "basarili",
+                    "Başarılı çözüm",
+                    &code,
+                )?);
+            }
+        }
         tx.commit()?;
-        Ok(s)
+        Ok((s, version))
     }
 }

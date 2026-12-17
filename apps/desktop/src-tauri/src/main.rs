@@ -361,7 +361,7 @@ async fn project_record(
     last_eval: Option<String>,
     passed: bool,
     help_level: Option<u8>,
-) -> Result<storage::ProjectSummary, String> {
+) -> Result<(storage::ProjectSummary, Option<storage::VersionMeta>), String> {
     profiles
         .project_record(
             &session,

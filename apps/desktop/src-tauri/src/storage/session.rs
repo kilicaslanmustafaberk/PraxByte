@@ -295,7 +295,7 @@ impl Profiles {
         last_eval: Option<&str>,
         passed: bool,
         help_level: Option<u8>,
-    ) -> Result<super::ProjectSummary> {
+    ) -> Result<(super::ProjectSummary, Option<super::VersionMeta>)> {
         self.with_active(key, |db| {
             db.project_record(id, last_eval, passed, help_level)
         })

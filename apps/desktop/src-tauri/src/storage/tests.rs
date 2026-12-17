@@ -1000,12 +1000,12 @@ fn project_record_completion_help_and_limits() {
         Some(StorageError::ProjectNotFound)
     );
     s.project_save(&k, OTOPARK, 1, 0, "kod", None).unwrap();
-    let h = s.project_record(&k, OTOPARK, None, false, Some(3)).unwrap();
+    let (h, _) = s.project_record(&k, OTOPARK, None, false, Some(3)).unwrap();
     assert_eq!(h.help_level, 3);
     // Yardım düzeyi yalnız artar.
-    let h = s.project_record(&k, OTOPARK, None, false, Some(1)).unwrap();
+    let (h, _) = s.project_record(&k, OTOPARK, None, false, Some(1)).unwrap();
     assert_eq!(h.help_level, 3);
-    let done = s
+    let (done, _) = s
         .project_record(
             &k,
             OTOPARK,
@@ -1017,7 +1017,7 @@ fn project_record_completion_help_and_limits() {
     assert_eq!(done.status, "tamam");
     let first = done.completed_at.clone().unwrap();
     // Sonraki başarısız değerlendirme tamamlanmayı geri almaz.
-    let again = s
+    let (again, _) = s
         .project_record(
             &k,
             OTOPARK,
@@ -1085,13 +1085,20 @@ fn project_record_completion_help_and_limits() {
         Some(StorageError::VersionLimit)
     );
     for i in 0..15 {
-        s.project_version_create(&k, OTOPARK, "basarili", &format!("b{i}"), "kod")
+        let next = s
+            .project_save(&k, OTOPARK, 1, edited.revision + i, &format!("b{i}"), None)
+            .unwrap();
+        let summary = format!(r#"{{"revision":{}}}"#, next.revision);
+        s.project_record(&k, OTOPARK, Some(&summary), true, None)
             .unwrap();
     }
     let w = s.project_open(&k, OTOPARK).unwrap().unwrap();
     let passed: Vec<_> = w.versions.iter().filter(|v| v.kind == "basarili").collect();
     assert_eq!(passed.len() as i64, projects::PASSED_KEEP);
-    assert_eq!(passed[0].name, "b14");
+    assert_eq!(
+        s.project_version_get(&k, OTOPARK, passed[0].id).unwrap(),
+        "b14"
+    );
 }
 
 #[test]
@@ -1153,4 +1160,37 @@ fn project_concurrent_writes_and_reopened_session() {
     let w = s.project_open(&reopened, OTOPARK).unwrap().unwrap();
     assert_eq!(w.code.as_deref(), Some(winner));
     assert_eq!(w.revision, 2);
+}
+
+#[test]
+fn project_success_is_atomic_and_survives_reopen() {
+    let t = TestDir::new("proje-atomik");
+    let (s, key, _) = note_session(&t);
+    let db = db::connect(&t.root().join(&key.profile_id).join(PROFILE_FILE), false).unwrap();
+    s.project_save(&key, OTOPARK, 1, 0, "ilk", None).unwrap();
+    let previous = r#"{"revision":1,"gecen":3}"#;
+    let success = r#"{"revision":1,"gecen":20}"#;
+    s.project_record(&key, OTOPARK, Some(previous), false, None)
+        .unwrap();
+    let read = || s.project_open(&key, OTOPARK).unwrap().unwrap();
+    let before = read();
+    db.execute_batch("CREATE TRIGGER fail AFTER INSERT ON project_versions BEGIN SELECT RAISE(ABORT,'test'); END;").unwrap();
+    let record = || s.project_record(&key, OTOPARK, Some(success), true, None);
+    assert!(record().is_err());
+    assert_eq!(read(), before);
+    db.execute_batch("DROP TRIGGER fail").unwrap();
+    record().unwrap();
+    record().unwrap();
+    let saved = read();
+    assert_eq!(saved.versions.len(), 1);
+    assert_eq!(saved.summary.status, "tamam");
+    assert_eq!(saved.last_eval.as_deref(), Some(success));
+    s.close_active().unwrap();
+    let k = s.open(&key.profile_id).unwrap().session;
+    assert_eq!(s.project_open(&k, OTOPARK).unwrap().unwrap(), saved);
+    assert_eq!(
+        s.project_version_get(&k, OTOPARK, saved.versions[0].id)
+            .unwrap(),
+        "ilk"
+    );
 }

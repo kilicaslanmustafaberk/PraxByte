@@ -233,7 +233,6 @@ function Workspace({
   const busy = useRef(false);
   const lintTimer = useRef<number | undefined>(undefined);
   /** Aynı kod ikinci kez geçince yeni "başarılı" sürüm açılmaz. */
-  const lastPassed = useRef<string | null>(null);
   const cur = useRef({
     revision: initial.revision,
     saved: initial.code ?? starter,
@@ -476,17 +475,19 @@ function Workspace({
         recovery,
       );
       cur.current = { revision: r.revision, saved: code };
-      if (readCode() !== before) {
+      const changedDuringRestore = readCode() !== before;
+      if (changedDuringRestore) {
         autosave.change();
         setNotice("Geri yükleme sırasında yazdığın yeni metin korundu.");
       } else replaceCode(code);
       const rec = r.recovery;
       if (rec) setVersions((v) => [rec, ...v]);
-      setNotice(
-        rec
-          ? `Önceki kod "${rec.name}" adıyla sürüm geçmişine kaydedildi.`
-          : "Kod değişmediği için kurtarma sürümü gerekmedi.",
-      );
+      if (!changedDuringRestore)
+        setNotice(
+          rec
+            ? `Önceki kod "${rec.name}" adıyla sürüm geçmişine kaydedildi.`
+            : "Kod değişmediği için kurtarma sürümü gerekmedi.",
+        );
     });
 
   const evaluate = async (mode: EvalMode) => {
@@ -496,6 +497,7 @@ function Workspace({
     setError(null);
     try {
       const r = await runner.run(meta.id, code, mode);
+      setRunning(null);
       if (r.status === "cancelled" || ticket !== generation.current) return;
       setReport(r);
       setCaseIndex(0);
@@ -505,7 +507,7 @@ function Workspace({
         await autosave.flush();
         if (ticket !== generation.current || code !== cur.current.saved) return;
         const passed = r.status === "passed";
-        const s = await recordProject(
+        const [s, version] = await recordProject(
           session,
           meta.id,
           JSON.stringify({ ...summarize(r), revision: cur.current.revision }),
@@ -513,28 +515,17 @@ function Workspace({
           null,
         );
         setSummary(s);
-        if (passed && lastPassed.current !== code) {
-          const v = await createVersion(
-            session,
-            meta.id,
-            "basarili",
-            `Başarılı çözüm · ${time(new Date().toISOString())}`,
-            code,
-          );
-          lastPassed.current = code;
-          setVersions((list) => [v, ...list]);
-        }
+        if (version) setVersions((list) => [version, ...list]);
       }
     } catch {
       setError("Değerlendirme sonucu kaydedilemedi.");
-    } finally {
-      setRunning((m) => (m === mode ? null : m));
+      setRunning(null);
     }
   };
 
   const openHelp = (level: number) =>
     void recordProject(session, meta.id, null, false, level).then(
-      setSummary,
+      ([s]) => setSummary(s),
       () => setError("Yardım düzeyi kaydedilemedi."),
     );
 

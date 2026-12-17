@@ -152,7 +152,7 @@ export async function saveProject(
 export async function createVersion(
   session: SessionKey,
   projectId: string,
-  kind: "elle" | "basarili",
+  kind: "elle",
   name: string,
   code: string,
 ): Promise<VersionMeta> {
@@ -192,7 +192,7 @@ export async function recordProject(
   lastEval: string | null,
   passed: boolean,
   helpLevel: number | null,
-): Promise<ProjectSummary> {
+): Promise<[ProjectSummary, VersionMeta | null]> {
   if (!IN_TAURI) {
     const rows = mockAll();
     const row = rows[projectId];
@@ -201,7 +201,12 @@ export async function recordProject(
       if (JSON.parse(lastEval).revision !== row.revision) throw stale();
       row.lastEval = lastEval;
     }
+    let version: VersionMeta | null = null;
     if (passed) {
+      const latest = row.versions.find((v) => v.kind === "basarili");
+      if (row.code === null || !lastEval) throw stale();
+      if (!latest || row.codes[latest.id] !== row.code)
+        version = mockAdd(row, "basarili", "Başarılı çözüm", row.code);
       row.summary.status = "tamam";
       row.summary.completedAt ??= now();
     }
@@ -209,7 +214,7 @@ export async function recordProject(
       row.summary.helpLevel = Math.max(row.summary.helpLevel, helpLevel);
     row.summary.updatedAt = now();
     mockPut(rows);
-    return row.summary;
+    return [row.summary, version];
   }
   return call("project_record", {
     session,
