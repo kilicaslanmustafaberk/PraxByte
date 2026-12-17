@@ -638,6 +638,12 @@ function validate(op: string, a: Op[]) {
     return;
   }
   if (op === "RET") {
+    if (d?.t === "imm")
+      need(
+        d.v >= -32768 && d.v <= 65535,
+        "invalid",
+        "RET işleneni 16 bite sığmalı.",
+      );
     need(
       n === 0 || (n === 1 && d?.t === "imm"),
       "syntax",
@@ -1082,8 +1088,11 @@ class Machine {
         break;
       case "XCHG": {
         const a = this.get(d as Op, size);
-        this.set(d as Op, this.get(src as Op, size), size);
-        this.set(src as Op, a, size);
+        const b = this.get(src as Op, size);
+        // Adresi belirleyen yazmaç değişmeden önce belleğe yaz.
+        if (src?.t === "mem") this.set(src, a, size);
+        this.set(d as Op, b, size);
+        if (src?.t !== "mem") this.set(src as Op, a, size);
         break;
       }
       case "LEA":
@@ -1102,7 +1111,10 @@ class Machine {
         setR8(s, "AL", this.rd(phys(s.r.DS, s.r.BX + (s.r.AX & 0xff)), 8));
         break;
       case "PUSH":
-        this.push(this.get(d as Op, 16));
+        // Özgün 8086 PUSH SP için azaltılmış değeri yazar.
+        this.push(
+          d?.t === "r16" && d.n === "SP" ? s.r.SP - 2 : this.get(d as Op, 16),
+        );
         break;
       case "POP":
         this.set(d as Op, this.pop(), 16);
@@ -1291,7 +1303,9 @@ class Machine {
       case "OUT": {
         const port = d?.t === "imm" ? d.v : s.r.DX;
         const v = src?.t === "r8" ? s.r.AX & 0xff : s.r.AX;
-        s.io.out.set(port, [...(s.io.out.get(port) ?? []), v]);
+        const values = s.io.out.get(port) ?? [];
+        values.push(v);
+        s.io.out.set(port, values);
         break;
       }
       case "INT":

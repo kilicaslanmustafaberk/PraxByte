@@ -203,3 +203,18 @@ test("8086 dışı ve geçersiz biçimler reddedilir", () => {
   assert.equal(err(["CPU 386"]), "not8086");
   assert.equal(check(["CPU 8086", "BITS 16", "mov word [bx], 5"]), null);
 });
+
+test("8086 PUSH SP azalmış değeri iter", () => {
+  assert.equal(go(["push sp", "pop ax"])("AX"), 0xfffc);
+});
+
+test("XCHG bellek adresini yazmaç değişmeden hesaplar", () => {
+  const get = go(["xchg bx, [bx]"], { BX: 512, "w:512": 768 });
+  assert.equal(get("BX"), 768);
+  assert.equal(get("w:512"), 512);
+  assert.equal(get("w:768"), 0);
+});
+
+test("RET temizleme miktarı 16 bite sığmalı", () => {
+  assert.equal(err(["ret 65536"]), "invalid");
+});
