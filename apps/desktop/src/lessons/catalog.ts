@@ -39,6 +39,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   B4: () => import("./asm8086/b4.ts"),
   A14: () => import("./asm8086/a14.ts"),
   A15: () => import("./asm8086/a15.ts"),
+  B5: () => import("./asm8086/b5.ts"),
 };
 
 function lesson(
@@ -489,5 +490,13 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a15-cmps-scas",
     "CMPS ve SCAS",
     "Dizileri karşılaştırmayı, karakter aramayı ve REPE/REPNE çıkışında sonucu ZF ile anlamayı öğren.",
+  ),
+  lesson(
+    "Orta",
+    "B5",
+    "Birleşik uygulama: Yordamlar ve dizi komutları",
+    "asm8086.birlesik-yordam-dizi",
+    "Yordamlar ve dizi komutları bir arada",
+    "Dizi komutlarını yordamlara yerleştiren uygulamalar: uzunluk, kopya, karşılaştırma, karakter sayma ve yazmaç koruma.",
   ),
 ];

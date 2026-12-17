@@ -2929,7 +2929,8 @@
     "asm8086.A14.ozyineleme",
     "asm8086.A15.cmps-scas"
    ],
-   "uygulamaSayisi": 3
+   "uygulamaSayisi": 3,
+   "uygulamaDersi": "asm8086.birlesik-yordam-dizi"
   },
   {
    "id": "asm8086.birlesik.ileri",

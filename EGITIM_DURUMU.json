@@ -5,8 +5,8 @@
   "asama": "0.6C.8",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.birlesik.yordam-dizi",
-  "aciklama": "Temel ve Orta seviye A00–A15, B1–B4 bitti. Sırada B5 birleşik uygulama (yordamlar ve dizi komutları), sonra Accept-Lessons.ps1 denemesi ve 0016 raporu; ardından dur."
+  "konu": "asm8086.A15",
+  "aciklama": "0.6C.8 üretimi tamam: A00–A15 ve B1–B5 yerel commit edildi. Kalan: Accept-Lessons.ps1 denemesi, K37 önerisi, 0016 raporu. Sonra dur; sonraki aşama kullanıcı onayıyla."
  },
  "asamalar": {
   "planlandi": "Planlandı",
