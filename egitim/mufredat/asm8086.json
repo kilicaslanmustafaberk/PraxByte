@@ -2651,7 +2651,8 @@
     "asm8086.A11.dizi-erisimi",
     "asm8086.A11.xlat"
    ],
-   "uygulamaSayisi": 3
+   "uygulamaSayisi": 3,
+   "uygulamaDersi": "asm8086.birlesik-bellek-adresleme"
   },
   {
    "id": "asm8086.birlesik.bit-genis",

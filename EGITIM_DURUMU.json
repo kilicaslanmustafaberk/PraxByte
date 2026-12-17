@@ -5,8 +5,8 @@
   "asama": "0.6C.8",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.B3",
-  "aciklama": "Temel seviye, A10 ve A11 bitti. Sırada B3 birleşik (bellek-adresleme: segment-ofset, dizi-erisimi, xlat), sonra A12 Bit işlemleri. Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
+  "konu": "asm8086.A12",
+  "aciklama": "Temel seviye, A10, A11 ve B3 bitti. Sırada A12 Bit işlemleri (mantik, kaydirma, dondurme). Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
  },
  "asamalar": {
   "planlandi": "Planlandı",

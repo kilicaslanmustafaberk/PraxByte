@@ -33,6 +33,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   B2: () => import("./asm8086/b2.ts"),
   A10: () => import("./asm8086/a10.ts"),
   A11: () => import("./asm8086/a11.ts"),
+  B3: () => import("./asm8086/b3.ts"),
 };
 
 function lesson(
@@ -363,5 +364,13 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a11-lds-les",
     "LDS ve LES: uzak işaretçi",
     "32 bitlik uzak işaretçiyi LDS ve LES ile segment ve ofset olarak yüklemeyi öğren.",
+  ),
+  lesson(
+    "Orta",
+    "B3",
+    "Birleşik uygulama: Bellek ve adresleme",
+    "asm8086.birlesik-bellek-adresleme",
+    "Bellek ve adresleme bir arada",
+    "Segment:ofset, dizi erişimi, XLAT ve döngüleri birlikte kullanan üç uygulama: dizi toplamı, en büyük öğe, sayıyı metne çevirme.",
   ),
 ];
