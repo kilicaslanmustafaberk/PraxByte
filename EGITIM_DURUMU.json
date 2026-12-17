@@ -2,11 +2,11 @@
  "bicim": 1,
  "guncelleme": "2026-12-17",
  "aktifGorev": {
-  "asama": "0.6C.8",
+  "asama": "0.6C.10",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.A15",
-  "aciklama": "0.6C.8 üretimi tamam: A00–A15 ve B1–B5 yerel commit edildi. Kalan: Accept-Lessons.ps1 denemesi, K37 önerisi, 0016 raporu. Sonra dur; sonraki aşama kullanıcı onayıyla."
+  "konu": "asm8086.A18",
+  "aciklama": "0.6C.9 tamam (247953f, b833228). 0.6C.10: A18 tamam; sıradaki A16 → A19 → A17 → B6 → projeler."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -434,16 +434,20 @@
      "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A18.bcd": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a18-bcd",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A18.duzeltme": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a18-duzeltme",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A16.kesme-mekanizmasi": {
      "asama": "planlandi",

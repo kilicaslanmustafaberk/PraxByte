@@ -2484,6 +2484,12 @@
          "bolum": "2.7 Arithmetic Data Formats",
          "sayfa": "2-33",
          "pdfSayfa": 56
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-10 Arithmetic Interpretation of 8-Bit Numbers",
+         "sayfa": "2-34",
+         "pdfSayfa": 57
         }
        ],
        "altBasliklar": [
@@ -2495,7 +2501,8 @@
          "id": "asm8086.A18.bcd.paketsiz",
          "baslik": "Paketsiz"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a18-bcd"
       },
       {
        "id": "asm8086.A18.duzeltme",
@@ -2512,9 +2519,31 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Arithmetic Instructions",
+         "bolum": "2.7 Arithmetic Instructions (AAA, DAA, AAS, DAS, AAM, AAD)",
          "sayfa": "2-35",
          "pdfSayfa": 58
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Arithmetic Instructions (AAM, AAD)",
+         "sayfa": "2-37",
+         "pdfSayfa": 60
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 AAA, AAD, AAM, AAS",
+         "sayfa": "2-51",
+         "pdfSayfa": 74
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 DAA, DAS",
+         "sayfa": "2-54",
+         "pdfSayfa": 77
+        },
+        {
+         "kaynak": "intel-sdm-vol2",
+         "bolum": "DAA, DAS, AAA, AAS, AAM, AAD Operation"
         }
        ],
        "altBasliklar": [
@@ -2530,7 +2559,8 @@
          "id": "asm8086.A18.duzeltme.aam-aad",
          "baslik": "AAM ve AAD"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a18-duzeltme"
       }
      ]
     },

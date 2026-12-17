@@ -272,3 +272,136 @@ test("LOOP CX'i önce azaltır: CX = 0 ile 65.536 tur adım sınırına takılı
     [0],
   );
 });
+
+// 0.6C.10: BCD, port ve kesme eğitim modeli. Değerler ondalık hesapla elle bulundu.
+test("DAA: paketli BCD toplama düzeltmesi", () => {
+  // 38 + 45 = 83: ikilik toplam 7Dh, düşük dörtlü D > 9 → +6 → 83h; yüksek düzeltme yok.
+  assert.deepEqual(
+    go(["mov al, 38h", "add al, 45h", "daa"])(["AL", "CF", "AF"]),
+    [0x83, 0, 1],
+  );
+  // 79 + 35 = 114: AEh → B4h → 14h, CF = 1 (yüz basamağı).
+  assert.deepEqual(
+    go(["mov al, 79h", "add al, 35h", "daa"])(["AL", "CF"]),
+    [0x14, 1],
+  );
+  // 99 + 1 = 100: 9Ah → A0h → 00h, CF = 1, ZF = 1.
+  assert.deepEqual(
+    go(["mov al, 99h", "add al, 1", "daa"])(["AL", "CF", "ZF"]),
+    [0, 1, 1],
+  );
+  // 8 + 9 = 17: ikilik 11h ama AF = 1 → +6 → 17h.
+  assert.deepEqual(
+    go(["mov al, 8", "add al, 9", "daa"])(["AL", "CF"]),
+    [0x17, 0],
+  );
+  // OF tanımsız kalır.
+  assert.deepEqual(go(["mov al, 8", "add al, 9", "daa"])(["OF"]), [null]);
+});
+
+test("DAS: paketli BCD çıkarma düzeltmesi", () => {
+  // 45 − 38 = 7: 0Dh, AF = 1 → −6 → 07h.
+  assert.deepEqual(
+    go(["mov al, 45h", "sub al, 38h", "das"])(["AL", "CF"]),
+    [7, 0],
+  );
+  // 32 − 45 = −13 → 100 − 13 = 87, CF = 1 (ödünç): EDh → E7h → 87h.
+  assert.deepEqual(
+    go(["mov al, 32h", "sub al, 45h", "das"])(["AL", "CF"]),
+    [0x87, 1],
+  );
+});
+
+test("AAA/AAS: paketsiz BCD ve ASCII rakamlar", () => {
+  // 8 + 9 = 17: AL = 11h, AF = 1 → AL = 7, AH = 1.
+  assert.deepEqual(
+    go(["mov ax, 8", "add al, 9", "aaa"])(["AX", "CF", "AF"]),
+    [0x0107, 1, 1],
+  );
+  // 3 + 4 = 7: düzeltme yok, CF = 0.
+  assert.deepEqual(go(["mov ax, 3", "add al, 4", "aaa"])(["AX", "CF"]), [7, 0]);
+  // '8' + '5' = 38h + 35h = 6Dh → AL = 3, AH = 1 (13).
+  assert.deepEqual(go(["mov ax, 38h", "add al, 35h", "aaa"])(["AX"]), [0x0103]);
+  // 53 − 5 = 48 (paketsiz, AH = 5, AL = 3): AL = FEh, AF = 1 → AL = 8, AH = 4, CF = 1.
+  assert.deepEqual(
+    go(["mov ax, 0503h", "sub al, 5", "aas"])(["AX", "CF"]),
+    [0x0408, 1],
+  );
+});
+
+test("AAM/AAD: çarpma sonrası ve bölme öncesi", () => {
+  // 7 × 9 = 63 = 3Fh → AH = 6, AL = 3; PF: 03h iki tane 1 → 1.
+  assert.deepEqual(
+    go(["mov al, 7", "mov bl, 9", "mul bl", "aam"])(["AX", "ZF", "PF", "CF"]),
+    [0x0603, 0, 1, null],
+  );
+  // AH:AL = 2:7 → AAD → AL = 27 = 1Bh, AH = 0; ardından ÷ 5 = 5 kalan 2.
+  assert.deepEqual(go(["mov ax, 0207h", "aad"])(["AX"]), [27]);
+  assert.deepEqual(
+    go(["mov ax, 0207h", "aad", "mov bl, 5", "div bl"])(["AL", "AH"]),
+    [5, 2],
+  );
+});
+
+test("sanal portlar: IN başlangıç verisini okur, OUT kaydedilir", () => {
+  assert.deepEqual(go(["in al, 60h"], { "p:60h": 0x1e })(["AL"]), [0x1e]);
+  // Kuyruk: art arda okumalar sırayla; kuyruk bitince son değer tekrar okunur.
+  assert.deepEqual(
+    go(["in al, dx", "mov bl, al", "in al, dx", "mov bh, al", "in al, dx"], {
+      DX: 0x300,
+      "p:300h#0": 1,
+      "p:300h#1": 2,
+    })(["BL", "BH", "AL"]),
+    [1, 2, 2],
+  );
+  assert.deepEqual(
+    go(["mov al, 5", "out 61h, al", "mov al, 7", "out 61h, al"])([
+      "o:61h",
+      "o:61h#0",
+      "on:61h",
+    ]),
+    [7, 5, 2],
+  );
+  assert.equal(run(["in al, 60h"]).error?.kind, "runtime");
+});
+
+test("INT/IRET: bayraklar, CS, IP yığına; IF ve TF temizlenir; IRET geri yükler", () => {
+  const code = [
+    "mov word [70h], kesme", // 1Ch × 4 = 70h
+    "mov word [72h], 0",
+    "sti",
+    "mov ax, 1",
+    "int 1Ch",
+    "jmp son",
+    "kesme:",
+    "mov bp, sp",
+    "mov dx, [bp+4]", // kaydedilen bayraklar: IF = 1 → F202h
+    "pushf",
+    "pop cx", // yordamın içinde IF = 0 → F002h
+    "inc ax",
+    "iret",
+    "son:",
+  ];
+  assert.deepEqual(
+    go(code)(["AX", "DX", "CX", "IF", "SP"]),
+    [2, 0xf202, 0xf002, 1, 0xfffe],
+  );
+  // Tabloda yordam yoksa (ör. DOS'un INT 21h hizmeti) çalıştırılmaz.
+  assert.match(run(["int 21h"]).error?.message ?? "", /DOS veya BIOS/);
+});
+
+test("INTO yalnız OF = 1 iken tip 4 kesmesi oluşturur", () => {
+  const code = (a) => [
+    "mov word [10h], tasma",
+    `mov al, ${a}`,
+    "add al, 1",
+    "into",
+    "jmp son",
+    "tasma:",
+    "mov bl, 0FFh",
+    "iret",
+    "son:",
+  ];
+  assert.deepEqual(go(code("7Fh"))(["BL"]), [0xff]);
+  assert.deepEqual(go(code("10h"))(["BL"]), [0]);
+});

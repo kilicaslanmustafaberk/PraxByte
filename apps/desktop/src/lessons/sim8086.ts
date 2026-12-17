@@ -32,6 +32,8 @@ export interface CpuState {
   f: Record<FlagName, FlagValue>;
   /** Fiziksel adres → bayt. Yazılmamış bayt 0 okunur. */
   mem: Map<number, number>;
+  /** 0.6C.10 eğitim modeli: sanal portlar. `inp` okunacak değer kuyruğu, `out` yazılan değerler. */
+  io: { inp: Map<number, number[]>; out: Map<number, number[]> };
 }
 
 export interface SimError {
@@ -56,6 +58,17 @@ export interface RunResult {
 /** Başlangıç durumu: belirtilmeyen yazmaç 0, SP = FFFEh, bayraklar 0. Bellek anahtarı `b:ofset` veya `w:ofset` (DS içinde). */
 export type Init = Partial<Record<string, number>>;
 
+const FLAG_BIT: Record<FlagName, number> = {
+  CF: 0,
+  PF: 2,
+  AF: 4,
+  ZF: 6,
+  SF: 7,
+  TF: 8,
+  IF: 9,
+  DF: 10,
+  OF: 11,
+};
 const R16: Reg16[] = ["AX", "BX", "CX", "DX", "SI", "DI", "BP", "SP"];
 const SREG: Reg16[] = ["CS", "DS", "SS", "ES"];
 const R8 = ["AL", "BL", "CL", "DL", "AH", "BH", "CH", "DH"];
@@ -175,6 +188,14 @@ const NO_OPERAND = new Set([
   "SAHF",
   "XLAT",
   "XLATB",
+  "DAA",
+  "DAS",
+  "AAA",
+  "AAS",
+  "AAM",
+  "AAD",
+  "INTO",
+  "IRET",
 ]);
 const ALU2 = new Set([
   "ADD",
@@ -218,6 +239,9 @@ const KNOWN = new Set([
   "JMP",
   "CALL",
   "RET",
+  "INT",
+  "IN",
+  "OUT",
   ...ALU2,
   ...ALU1,
   ...SHIFTS,
@@ -227,9 +251,9 @@ const KNOWN = new Set([
   ...Object.keys(JCC),
 ]);
 const LATER_HINT: Record<string, string> = {
-  IN: "IN ve OUT giriş/çıkış komutlarıdır (A16, ileri seviye); bu denetleyicide çalışmaz.",
-  OUT: "IN ve OUT giriş/çıkış komutlarıdır (A16, ileri seviye); bu denetleyicide çalışmaz.",
-  INT: "INT kesme komutudur (A16, ileri seviye); bu denetleyicide çalışmaz.",
+  WAIT: "WAIT, işlemciyi TEST ucu etkin olana dek bekletir (A19). Bu denetleyicide dış donanım yok; çalıştırılamaz.",
+  LOCK: "LOCK, sonraki komut süresince veri yolunu kilitleyen öneklerdir (A19). Bu denetleyicide çok işlemcili yol yok; çalıştırılamaz.",
+  ESC: "ESC, komutu yardımcı işlemciye (ör. 8087) iletir (A19). 8087 bu müfredatın dışında; çalıştırılamaz.",
 };
 
 type Size = 8 | 16;
@@ -526,7 +550,9 @@ function assemble(lines: string[]): Program {
     }
     pending.push({ line, op, prefix, rest: body });
   });
-  const names = { ...equ, ...dataLabels };
+  // Eğitim modeli: kod etiketinin değeri gerçek ofset değil, komut sırasıdır (K37). Kesme
+  // vektörü yazmak için gerekir (MOV word [4*n], yordam); bu değeri soran soru yoktur.
+  const names = { ...codeLabels, ...equ, ...dataLabels };
   for (const p of pending) {
     try {
       if (LATER.has(p.op) || LATER_REG.test(p.op))
@@ -595,6 +621,39 @@ function validate(op: string, a: Op[]) {
       n === 0 || (n === 1 && d?.t === "imm"),
       "syntax",
       "RET işlenensiz ya da tek sayıyla (RET 4) yazılır.",
+    );
+    return;
+  }
+  if (op === "INT") {
+    need(n === 1 && d?.t === "imm", "syntax", "INT tek sayı alır: INT 1Ch.");
+    need(
+      (d as Extract<Op, { t: "imm" }>).v >= 0 &&
+        (d as Extract<Op, { t: "imm" }>).v <= 255,
+      "invalid",
+      "Kesme tipi 0–255 arasında olmalı.",
+    );
+    return;
+  }
+  if (op === "IN" || op === "OUT") {
+    need(
+      n === 2,
+      "syntax",
+      op === "IN"
+        ? "IN iki işlenen alır: IN AL, 60h ya da IN AL, DX."
+        : "OUT iki işlenen alır: OUT 61h, AL ya da OUT DX, AL.",
+    );
+    const [acc, port] = op === "IN" ? [d, s] : [s, d];
+    need(
+      (acc?.t === "r8" && acc.n === "AL") ||
+        (acc?.t === "r16" && acc.n === "AX"),
+      "invalid",
+      `${op} yalnız AL (bayt) ya da AX (sözcük) ile çalışır.`,
+    );
+    need(
+      (port?.t === "imm" && port.v >= 0 && port.v <= 255) ||
+        (port?.t === "r16" && port.n === "DX"),
+      "invalid",
+      "Port numarası 0–255 arası sabit sayı ya da DX olmalı; 255'ten büyük portlar için önce DX'e yükle.",
     );
     return;
   }
@@ -758,6 +817,7 @@ export function emptyState(): CpuState {
     ) as CpuState["r"],
     f: Object.fromEntries(FLAGS.map((n) => [n, 0])) as CpuState["f"],
     mem: new Map(),
+    io: { inp: new Map(), out: new Map() },
   };
 }
 
@@ -765,6 +825,10 @@ const clone = (s: CpuState): CpuState => ({
   r: { ...s.r },
   f: { ...s.f },
   mem: new Map(s.mem),
+  io: {
+    inp: new Map([...s.io.inp].map(([k, v]) => [k, [...v]])),
+    out: new Map([...s.io.out].map(([k, v]) => [k, [...v]])),
+  },
 });
 const phys = (seg: number, off: number) =>
   ((seg << 4) + (off & 0xffff)) & 0xfffff;
@@ -778,6 +842,14 @@ export function read(s: CpuState, key: string): number | null {
   if (i >= 0) {
     const v = s.r[R16[i % 4] as Reg16];
     return i < 4 ? v & 0xff : v >> 8;
+  }
+  const io = /^(O|ON):(.+?)(?:#(\d+))?$/.exec(k);
+  if (io) {
+    const port = parseNumber((io[2] ?? "").toLowerCase()) ?? 0;
+    const list = s.io.out.get(port) ?? [];
+    if (io[1] === "ON") return list.length;
+    const at = io[3] === undefined ? list.length - 1 : Number(io[3]);
+    return list[at] ?? null;
   }
   const m = /^([BW]):(.+)$/.exec(k);
   if (m) {
@@ -794,7 +866,14 @@ function write(s: CpuState, key: string, v: number) {
   if (k in s.r) s.r[k as Reg16] = v & 0xffff;
   else if (k in s.f) s.f[k as FlagName] = (v ? 1 : 0) as FlagValue;
   else if (R8.includes(k)) setR8(s, k, v);
-  else {
+  else if (/^P:/.test(k)) {
+    // p:60h = 7 → 60h portundan okunacak değer; p:60h#2 = 7 → üçüncü okuma.
+    const m = /^P:(.+?)(?:#(\d+))?$/.exec(k);
+    const port = parseNumber((m?.[1] ?? "").toLowerCase()) ?? 0;
+    const q = s.io.inp.get(port) ?? [];
+    q[m?.[2] === undefined ? 0 : Number(m[2])] = v & 0xffff;
+    s.io.inp.set(port, q);
+  } else {
     const m = /^([BW]):(.+)$/.exec(k);
     if (!m) throw new Error(`Bilinmeyen durum anahtarı: ${key}`);
     const off = parseNumber((m[2] ?? "").toLowerCase()) ?? 0;
@@ -919,6 +998,16 @@ class Machine {
     this.s.r.SP = (this.s.r.SP + 2) & 0xffff;
     return v;
   }
+  /** Bayrak sözcüğü (Intel Şekil 2-32 bit yerleri; kullanılmayan bitler 8086'da 1 okunur). */
+  pushFlags() {
+    let w = 0xf002;
+    for (const f of FLAGS) if (this.s.f[f]) w |= 1 << FLAG_BIT[f];
+    this.push(w);
+  }
+  popFlags() {
+    const w = this.pop();
+    for (const f of FLAGS) this.s.f[f] = ((w >> FLAG_BIT[f]) & 1) as FlagValue;
+  }
 
   /** Bir komutu yürütür; sonraki komutun sırasını döndürür (-1 = dur). */
   exec(i: number): number {
@@ -975,43 +1064,12 @@ class Machine {
       case "POP":
         this.set(d as Op, this.pop(), 16);
         break;
-      case "PUSHF": {
-        let w = 0xf002;
-        FLAGS.forEach((f) => {
-          if (s.f[f])
-            w |=
-              1 <<
-              {
-                CF: 0,
-                PF: 2,
-                AF: 4,
-                ZF: 6,
-                SF: 7,
-                TF: 8,
-                IF: 9,
-                DF: 10,
-                OF: 11,
-              }[f];
-        });
-        this.push(w);
+      case "PUSHF":
+        this.pushFlags();
         break;
-      }
-      case "POPF": {
-        const w = this.pop();
-        const pos = {
-          CF: 0,
-          PF: 2,
-          AF: 4,
-          ZF: 6,
-          SF: 7,
-          TF: 8,
-          IF: 9,
-          DF: 10,
-          OF: 11,
-        };
-        for (const f of FLAGS) s.f[f] = ((w >> pos[f]) & 1) as FlagValue;
+      case "POPF":
+        this.popFlags();
         break;
-      }
       case "LAHF": {
         const pos = { CF: 0, PF: 2, AF: 4, ZF: 6, SF: 7 } as const;
         let b = 0x02;
@@ -1125,6 +1183,96 @@ class Machine {
         break;
       case "NOP":
         break;
+      case "DAA":
+      case "DAS": {
+        // Intel işlem tanımı: önce düşük dörtlü (±6), sonra yüksek dörtlü (±60h).
+        // Son CF = (eski AL > 99h) ya da eski CF. Geçerli paketli BCD girişlerinde 8086 ile aynı.
+        const add = op === "DAA";
+        const al0 = s.r.AX & 0xff;
+        const cf0 = s.f.CF ?? 0;
+        let al = al0;
+        if ((al0 & 0x0f) > 9 || s.f.AF) {
+          al = (add ? al + 6 : al - 6) & 0xff;
+          s.f.AF = 1;
+        } else s.f.AF = 0;
+        const high = al0 > 0x99 || cf0 === 1;
+        if (high) al = (add ? al + 0x60 : al - 0x60) & 0xff;
+        s.f.CF = high ? 1 : 0;
+        setR8(s, "AL", al);
+        szp(s, al, 8);
+        s.f.OF = null;
+        break;
+      }
+      case "AAA":
+      case "AAS": {
+        const add = op === "AAA";
+        if ((s.r.AX & 0x0f) > 9 || s.f.AF) {
+          const al = (s.r.AX + (add ? 6 : -6)) & 0xff;
+          const ah = ((s.r.AX >> 8) + (add ? 1 : -1)) & 0xff;
+          s.r.AX = (ah << 8) | (al & 0x0f);
+          s.f.AF = s.f.CF = 1;
+        } else {
+          s.r.AX &= 0xff0f;
+          s.f.AF = s.f.CF = 0;
+        }
+        s.f.OF = s.f.PF = s.f.SF = s.f.ZF = null;
+        break;
+      }
+      case "AAM":
+      case "AAD": {
+        const al = s.r.AX & 0xff;
+        const ah = s.r.AX >> 8;
+        const r =
+          op === "AAM"
+            ? (Math.floor(al / 10) << 8) | (al % 10)
+            : (ah * 10 + al) & 0xff;
+        s.r.AX = r;
+        szp(s, r & 0xff, 8);
+        s.f.OF = s.f.AF = s.f.CF = null;
+        break;
+      }
+      case "IN": {
+        const port = src?.t === "imm" ? src.v : s.r.DX;
+        const q = s.io.inp.get(port);
+        if (!q?.length)
+          throw new AsmError(
+            "runtime",
+            `Sanal port ${hex4(port)} için okunacak değer verilmedi. Bu eğitim modelinde portlar gerçek donanıma bağlı değildir; değerler sorunun başlangıç verisidir.`,
+          );
+        const v = q.length > 1 ? (q.shift() as number) : (q[0] as number);
+        if (d?.t === "r8") setR8(s, "AL", v);
+        else s.r.AX = v & 0xffff;
+        break;
+      }
+      case "OUT": {
+        const port = d?.t === "imm" ? d.v : s.r.DX;
+        const v = src?.t === "r8" ? s.r.AX & 0xff : s.r.AX;
+        s.io.out.set(port, [...(s.io.out.get(port) ?? []), v]);
+        break;
+      }
+      case "INT":
+      case "INTO": {
+        if (op === "INTO" && !s.f.OF) break;
+        const type = op === "INTO" ? 4 : (d as Extract<Op, { t: "imm" }>).v;
+        const off = this.rd(type * 4, 16);
+        if (!this.s.mem.has(type * 4) && !this.s.mem.has(type * 4 + 1))
+          throw new AsmError(
+            "runtime",
+            `Kesme tipi ${type} için kesme işaretçi tablosunda (${hex4(type * 4)}) yordam adresi yok. Bu eğitim modelinde DOS veya BIOS hizmeti bulunmaz; yordamı kendin tanımlayıp tabloya yazmalısın.`,
+          );
+        this.pushFlags();
+        s.f.IF = 0;
+        s.f.TF = 0;
+        this.push(s.r.CS);
+        this.push(i + 1);
+        return off;
+      }
+      case "IRET": {
+        const to = this.pop();
+        s.r.CS = this.pop();
+        this.popFlags();
+        return to;
+      }
       case "HLT":
         return -1;
       case "RET": {

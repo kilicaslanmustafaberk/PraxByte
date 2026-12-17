@@ -8,7 +8,7 @@ import type { LessonContent } from "./types.ts";
 export interface LessonMeta {
   id: string;
   course: { id: string; title: string };
-  level: "Temel" | "Orta";
+  level: "Temel" | "Orta" | "İleri";
   module: { code: string; title: string };
   title: string;
   summary: string;
@@ -40,6 +40,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A14: () => import("./asm8086/a14.ts"),
   A15: () => import("./asm8086/a15.ts"),
   B5: () => import("./asm8086/b5.ts"),
+  A18: () => import("./asm8086/a18.ts"),
 };
 
 function lesson(
@@ -498,5 +499,21 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.birlesik-yordam-dizi",
     "Yordamlar ve dizi komutları bir arada",
     "Dizi komutlarını yordamlara yerleştiren uygulamalar: uzunluk, kopya, karşılaştırma, karakter sayma ve yazmaç koruma.",
+  ),
+  lesson(
+    "İleri",
+    "A18",
+    "Ondalık (BCD) aritmetik",
+    "asm8086.a18-bcd",
+    "BCD gösterimi",
+    "Ondalık rakamların 4 bitte saklandığı paketli ve paketsiz BCD'yi, ASCII rakamlarla ilişkisini ve geçersiz baytları öğren.",
+  ),
+  lesson(
+    "İleri",
+    "A18",
+    "Ondalık (BCD) aritmetik",
+    "asm8086.a18-duzeltme",
+    "DAA, DAS, AAA, AAS, AAM ve AAD",
+    "İkilik işlemden sonra BCD sonucu düzelten altı komutu, ne zaman kullanıldıklarını ve bayraklara etkilerini öğren.",
   ),
 ];

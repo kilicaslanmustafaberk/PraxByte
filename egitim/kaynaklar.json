@@ -22,6 +22,16 @@
    "not": "Okunan bölümler: 2.2 MASM kullanıcıları için hızlı başlangıç, 3.1 satır düzeni, 3.2 sözde komutlar (Dx, RESB, EQU, TIMES), 3.3 etkin adres, 3.4 sabitler, 3.5 ifadeler ($), 3.7 boyut sözcükleri, 3.9 yerel etiketler, 8.1 BITS, 8.11 CPU, 9.1 bin biçimi ve ORG. CPU yönergesinin sonraki işlemci komutunda hata mı uyarı mı verdiği belgede yazmıyor; iddia edilmez."
   },
   {
+   "id": "intel-sdm-vol2",
+   "tur": "ikincil",
+   "baslik": "Intel 64 and IA-32 Architectures Software Developer's Manual, Cilt 2 (komut başvurusu)",
+   "surum": "Aralık 2023 tarihli içerik; resmî olmayan HTML kopyası felixcloutier.com/x86",
+   "baglanti": "https://www.felixcloutier.com/x86/",
+   "dogrulamaTarihi": "2026-12-17",
+   "durum": "kismen-dogrulandi",
+   "not": "Yalnız DAA, DAS, AAA, AAS, AAM, AAD işlem tanımı ve gerçek kip INT sırası okundu. 9800722-03 düzeltme adımlarını vermediği için kullanıldı; modern işlemciyi anlatır, geçerli BCD girişlerinde 8086 ile aynı sonuç. Resmî Intel PDF'si açılmadı."
+  },
+  {
    "id": "hyde-aoa-dos",
    "tur": "karsilastirma",
    "baslik": "Randall Hyde, The Art of Assembly Language Programming (16 bit DOS sürümü)",
