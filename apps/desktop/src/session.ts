@@ -9,8 +9,10 @@ import type { EditorKind } from "./editor/types";
 export type View =
   | { screen: "start" }
   | { screen: "notes" }
-  | { screen: "lessons" }
-  | { screen: "editor"; editor: EditorKind };
+  /** lesson: açılacak ders; returnTo: dersten dönülecek proje (0.6C.11). */
+  | { screen: "lessons"; lesson?: string; returnTo?: string }
+  | { screen: "editor"; editor: EditorKind }
+  | { screen: "project"; projectId: string; editor: EditorKind };
 
 const VIEW_KEY = "praxbyte.gorunum";
 const OPENS_KEY = "praxbyte.acilislar";
@@ -45,7 +47,19 @@ export function readView(): View {
   ) {
     return v;
   }
-  if (v?.screen === "notes" || v?.screen === "lessons") return v;
+  if (v?.screen === "notes") return v;
+  if (v?.screen === "lessons")
+    return {
+      screen: "lessons",
+      ...(typeof v.lesson === "string" ? { lesson: v.lesson } : {}),
+      ...(typeof v.returnTo === "string" ? { returnTo: v.returnTo } : {}),
+    };
+  if (
+    v?.screen === "project" &&
+    typeof v.projectId === "string" &&
+    (v.editor === "monaco" || v.editor === "codemirror")
+  )
+    return v;
   return { screen: "start" };
 }
 

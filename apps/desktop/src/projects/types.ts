@@ -113,6 +113,8 @@ export interface CaseResult {
   /** Yalnız görünür sınamalarda: girişler ve son durumdan seçilmiş değerler. */
   shown?: { label: string; value: string }[];
   outputs?: { port: string; values: string[] }[];
+  /** Yalnız görünür sınamalarda: eğitim modelinin son yazmaç ve bayrak değerleri. */
+  state?: { label: string; value: string }[];
 }
 
 export interface EvalReport {

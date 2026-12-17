@@ -136,7 +136,13 @@ const address = server.httpServer.address();
 const baseUrl = `http://127.0.0.1:${address.port}/`;
 
 let failed = 0;
-for (const suite of ["samples", "codemirror", "monaco", "recovery"]) {
+for (const suite of [
+  "samples",
+  "codemirror",
+  "monaco",
+  "recovery",
+  "projects",
+]) {
   try {
     const result = await runSuite(baseUrl, suite);
     for (const c of result.checks) {
@@ -149,6 +155,9 @@ for (const suite of ["samples", "codemirror", "monaco", "recovery"]) {
       console.log(
         `bilgi  [${suite}] " eklendi ğş" yazımı ${result.undoSteps} geri alma adımında geri döndü`,
       );
+    }
+    if (result.projectMs !== undefined) {
+      console.log(`bilgi  [${suite}] proje sınamaları ${result.projectMs} ms`);
     }
     if (result.workers) {
       console.log(

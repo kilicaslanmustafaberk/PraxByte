@@ -18,7 +18,10 @@ const URL_OF: Record<DocumentKind, string> = {
 };
 
 export const documentFor = (view: View): DocumentKind =>
-  view.screen === "editor" && view.editor === "monaco" ? "monaco" : "ana";
+  (view.screen === "editor" || view.screen === "project") &&
+  view.editor === "monaco"
+    ? "monaco"
+    : "ana";
 
 /** Görünümü kaydeder, bekleyen ayarları yazar ve doğru belgeyi yeniden yükler. */
 export async function navigate(view: View): Promise<void> {

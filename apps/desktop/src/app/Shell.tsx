@@ -194,7 +194,11 @@ export function Shell(props: ShellProps) {
       aria-current={props.screen === screen ? "page" : undefined}
       aria-label={label}
       title={label}
-      onClick={() => props.screen !== screen && props.onNavigate(screen)}
+      // K45: Eğitimler ekranında da çağrılır; ekran ders listesine döner.
+      onClick={() =>
+        (props.screen !== screen || screen === "lessons") &&
+        props.onNavigate(screen)
+      }
     >
       <Icon name={icon} size={20} />
     </button>

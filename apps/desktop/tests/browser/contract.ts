@@ -11,6 +11,8 @@ import {
   THEME_LABELS,
   type ThemeId,
 } from "../../src/editor/types";
+import { loadProject } from "../../src/projects/catalog";
+import { createRunner } from "../../src/projects/runner";
 import { SAMPLES } from "../../src/prototype/samples";
 import { matchesStepSource } from "../../src/prototype/step8086";
 
@@ -427,6 +429,48 @@ function samplesSuite() {
   return {};
 }
 
+/** Proje değerlendiricisi gerçek Web Worker içinde: sonuç, iptal, eski yanıt, temizlik. */
+async function projectSuite() {
+  const project = await loadProject("asm8086.proje.otopark");
+  const solution = project.help.solution.join("\n");
+  const runner = createRunner();
+  const t0 = performance.now();
+  const ok = await runner.run(project.id, solution, "full");
+  check("işçi: örnek çözüm geçer", ok.status === "passed", ok.message);
+  check(
+    "işçi: gizli sınamalar çalıştı",
+    ok.cases.some((c) => c.hidden),
+  );
+  // Sonsuz döngü adım sınırında durur; arayüz iş parçacığı bu sırada serbesttir.
+  let ticks = 0;
+  const timer = setInterval(() => ticks++, 10);
+  const loop = await runner.run(project.id, "dur: JMP dur", "full");
+  clearInterval(timer);
+  check(
+    "işçi: sonsuz döngü sınırda durur",
+    loop.status === "failed" && loop.cases.every((c) => c.error !== null),
+    loop.status,
+  );
+  check("işçi: değerlendirirken arayüz donmaz", ticks > 3, ticks);
+  // Yeni istek eskisini iptal eder; eski sonuç yeni sonucun üzerine yazılmaz.
+  const first = runner.run(project.id, "dur: JMP dur", "full");
+  const second = runner.run(project.id, solution, "examples");
+  const [a, b] = await Promise.all([first, second]);
+  check("işçi: eski istek iptal edilir", a.status === "cancelled", a.status);
+  check(
+    "işçi: yeni istek sonucu doğru",
+    b.status === "passed" && b.mode === "examples" && b.runId > a.runId,
+    b,
+  );
+  const third = runner.run(project.id, "dur: JMP dur", "full");
+  runner.cancel();
+  check("işçi: durdur", (await third).status === "cancelled");
+  check("işçi: durdurunca işçi kapanır", runner.workers() === 0);
+  runner.dispose();
+  check("işçi: kapatınca işçi kalmaz", runner.workers() === 0);
+  return { projectMs: Math.round(performance.now() - t0) };
+}
+
 const suite = new URLSearchParams(location.search).get("suite") ?? "samples";
 const output = document.getElementById("result") as HTMLElement;
 (async () => {
@@ -437,7 +481,9 @@ const output = document.getElementById("result") as HTMLElement;
         ? await editorSuite(suite)
         : suite === "recovery"
           ? await recoverySuite()
-          : samplesSuite();
+          : suite === "projects"
+            ? await projectSuite()
+            : samplesSuite();
   } catch (error) {
     check("beklenmeyen hata", false, String(error));
   }

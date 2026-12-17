@@ -12,6 +12,8 @@ const EditorPrototype = lazy(() => import("./prototype/EditorPrototype"));
 const Notebook = lazy(() => import("./notes/Notebook"));
 // Eğitimler ayrı pakettir; ana ekran ders içeriğini yüklemez.
 const Lessons = lazy(() => import("./lessons/Lessons"));
+// Proje çalışma ekranı ayrı pakettir; değerlendirici işçisi yalnız burada açılır.
+const ProjectWorkspace = lazy(() => import("./projects/ProjectWorkspace"));
 
 export function App({ initialView }: { initialView: View }) {
   const [view, setView] = useState<View>(initialView);
@@ -65,7 +67,19 @@ export function App({ initialView }: { initialView: View }) {
   if (view.screen === "lessons") {
     return (
       <Suspense fallback={loading("Eğitimler yükleniyor…")}>
-        <Lessons onNavigate={go} />
+        <Lessons
+          onNavigate={go}
+          lesson={view.lesson}
+          returnTo={view.returnTo}
+        />
+      </Suspense>
+    );
+  }
+
+  if (view.screen === "project") {
+    return (
+      <Suspense fallback={loading("Proje yükleniyor…")}>
+        <ProjectWorkspace projectId={view.projectId} editor={view.editor} />
       </Suspense>
     );
   }

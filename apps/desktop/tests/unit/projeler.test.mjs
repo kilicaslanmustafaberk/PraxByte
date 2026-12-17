@@ -200,23 +200,27 @@ test("otopark: alternatif doğru çözüm kabul edilir", () => {
   assert.equal(full(P.otopark, OTOPARK_ALT).status, "passed");
 });
 test("otopark: kapasite denetimi yoksa dolu otoparka araç alınır", () => {
-  rejects(
+  const r = rejects(
     P.otopark,
     ot.filter((l) => !/JAE dolu/.test(l)),
     "kapasite",
     /doluyken yeni araç kabul/,
   );
+  // İleti hedefli: ilgisiz neden (sıfırın altı, sıfırlama) gösterilmez.
+  assert.ok(!messages(r).some((m) => /sıfırın altına|önceki günden/.test(m)));
+  assert.ok(!failed(r).has("sifir"));
 });
 test("otopark: JA ile bir fazla araç alınır", () => {
   rejects(P.otopark, swap(ot, "JAE dolu", "JA dolu"), "kapasite", /doluyken/);
 });
 test("otopark: boşken çıkışta sayaç sınırı aşar", () => {
-  rejects(
+  const r = rejects(
     P.otopark,
     ot.filter((l) => !/JE bos/.test(l)),
     "sifir",
     /Boş otoparktan araç çıkınca/,
   );
+  assert.ok(!messages(r).some((m) => /doluyken/.test(m)));
 });
 test("otopark: JCXZ olmadan boş liste bitmez", () => {
   rejects(

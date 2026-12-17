@@ -260,6 +260,16 @@ export function evaluateAsm(
               label: s.label,
               value: s.hex ? hex(v.value(s.key)) : String(v.value(s.key)),
             })),
+            state: [
+              ...["AX", "BX", "CX", "DX", "SI", "DI", "BP", "SP"].map((k) => ({
+                label: k,
+                value: hex(v.value(k)),
+              })),
+              ...["CF", "ZF", "SF", "OF"].map((k) => ({
+                label: k,
+                value: String(v.value(k)),
+              })),
+            ],
             outputs: (c.ports ?? []).map((p) => ({
               port: hex(p, 2),
               values: v.outputs(p).map((x) => hex(x, 2)),

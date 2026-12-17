@@ -1,0 +1,172 @@
+/* Proje çalışma ekranı ve proje listesi. Renkler style.css değişkenlerinden gelir. */
+.pb-project .pb-center[hidden] {
+  display: none;
+}
+.pb-project-editor {
+  grid-template-rows: 36px auto minmax(0, 1fr);
+}
+.pb-project-run {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--menu);
+}
+.pb-project-run .pb-button {
+  padding: 3px 10px;
+  font-size: 13px;
+}
+.pb-project-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 8px 0;
+}
+.pb-project-tabs {
+  margin: 4px 8px 0;
+  min-height: 32px;
+}
+.pb-project-task ul,
+.pb-project-task ol,
+.pb-project-help ol {
+  padding-left: 18px;
+  line-height: 1.55;
+}
+.pb-project-sub {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 8px 0 4px;
+}
+.pb-project-model {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.pb-project-table {
+  overflow-x: auto;
+  margin-bottom: 6px;
+}
+.pb-project-table td {
+  white-space: nowrap;
+}
+ul.pb-req-list,
+ol.pb-req-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.pb-req-list li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 6px;
+  line-height: 1.45;
+}
+.pb-req-mark {
+  color: var(--muted);
+  font-weight: 700;
+}
+.pb-req-ok {
+  color: var(--accent);
+}
+.pb-req-bad {
+  color: var(--error);
+}
+.pb-project-fails {
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  line-height: 1.45;
+}
+.pb-project-links {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.pb-project-help {
+  margin-bottom: 8px;
+}
+.pb-project-help summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.pb-project-explained {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.pb-project-explained li {
+  display: grid;
+  gap: 2px;
+}
+.pb-project-explained code {
+  color: var(--teal);
+  font-family: Consolas, monospace;
+  white-space: pre-wrap;
+}
+.pb-project-cases,
+.pb-project-versions {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.pb-project-case {
+  padding: 4px 0 6px 22px;
+  display: grid;
+  gap: 4px;
+}
+.pb-project-versions li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pb-project-versions li > span {
+  flex: 1;
+  min-width: 200px;
+}
+.pb-project-regs {
+  grid-template-columns: repeat(4, auto minmax(60px, 1fr));
+}
+.pb-project-field {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 14px;
+}
+.pb-project-field input {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font: inherit;
+}
+.pb-project-view .pb-code {
+  max-height: 50vh;
+  overflow: auto;
+}
+/* Proje listesi (Eğitimler) */
+.pb-project-card-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pb-project-card-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+}
+.pb-return {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}

@@ -3,7 +3,12 @@ import { intel } from "../../lessons/asm8086/common.ts";
 import type { Init } from "../../lessons/sim8086.ts";
 import { int, random } from "../../lessons/types.ts";
 import type { ProjectContent } from "../types.ts";
-import { type AsmCase, type AsmEvaluation, memoryOnly } from "./evaluator.ts";
+import {
+  type AsmCase,
+  type AsmEvaluation,
+  type AsmView,
+  memoryOnly,
+} from "./evaluator.ts";
 
 const CAP = 0x300;
 const FULL = 0x301;
@@ -23,19 +28,24 @@ export interface Day {
 }
 
 /** Bağımsız başvuru: kuralların düz JavaScript karşılığı (sim8086 kullanılmaz). */
-export function reference(d: Day) {
+export function reference(d: Day, rules = { capacity: true, zero: true }) {
   let full = d.start;
   let reject = 0;
   let wrong = 0;
   for (const e of d.events) {
     if (e === GIRIS) {
-      if (full < d.capacity) full++;
+      if (full < d.capacity || !rules.capacity) full = (full + 1) & 0xff;
       else reject++;
-    } else if (full > 0) full--;
+    } else if (full > 0 || !rules.zero) full = (full - 1) & 0xff;
     else wrong++;
   }
   return { full, reject, wrong };
 }
+
+const FULL_MSG =
+  "Otopark doluyken yeni araç kabul ediliyor: doluluk kapasiteyi aşıyor.";
+const ZERO_MSG =
+  "Boş otoparktan araç çıkınca sayaç sıfırın altına inip çok büyük bir sayıya dönüyor.";
 
 const init = (d: Day): Init => ({
   [`b:${CAP}`]: d.capacity,
@@ -54,19 +64,25 @@ function makeCase(
   hidden: boolean,
 ): AsmCase {
   const want = reference(d);
+  const noZero = reference(d, { capacity: true, zero: false });
   const fullAt = `b:${FULL}`;
+  const got = (v: AsmView) => v.value(fullAt) ?? 0;
+  /** Sıfır denetimi eksikse doluluk bayt olarak sarar (0 − 1 = FFh). */
+  const wrapped = (v: AsmView) =>
+    want.wrong > 0 &&
+    got(v) !== want.full &&
+    (got(v) === noZero.full || (got(v) >= 0xc0 && got(v) > d.capacity));
+  const over = (v: AsmView) => got(v) > d.capacity && !wrapped(v);
   const checks: AsmCase["checks"] = [
     {
       requirement: "doluluk",
-      ok: (v) => v.value(fullAt) === want.full,
-      message: (v) => {
-        const got = v.value(fullAt) ?? 0;
-        if (got > d.capacity)
-          return got > 200
-            ? "Boş otoparktan araç çıkınca sayaç sıfırın altına inip çok büyük bir sayıya dönüyor."
-            : "Otopark doluyken yeni araç kabul ediliyor: doluluk kapasiteyi aşıyor.";
-        return "Gün sonu doluluğu beklenenden farklı. Olayların hepsinin sırayla işlendiğini kontrol et.";
-      },
+      ok: (v) => got(v) === want.full,
+      message: (v) =>
+        wrapped(v)
+          ? ZERO_MSG
+          : over(v)
+            ? FULL_MSG
+            : "Gün sonu doluluğu beklenenden farklı. Olayların hepsinin sırayla işlendiğini kontrol et.",
     },
     {
       requirement: "sayaclar",
@@ -76,8 +92,13 @@ function makeCase(
       message: (v) => {
         const r = v.value(`b:${REJECT}`);
         const w = v.value(`b:${WRONG}`);
-        if (d.junk && (r !== want.reject || w !== want.wrong))
-          return "Sayaçlar başlangıçta 0 değil; program kendi sayaçlarını sıfırlamadan saymaya başlıyor olabilir.";
+        const [j0, j1] = d.junk ?? [0, 0];
+        if (
+          d.junk &&
+          (r === ((want.reject + j0) & 0xff) ||
+            w === ((want.wrong + j1) & 0xff))
+        )
+          return "Sayaçlar önceki günden kalan değerden devam ediyor; program saymaya başlamadan önce sıfırlamalı.";
         if (r !== want.reject)
           return "Dolu otoparka gelen giriş istekleri doğru sayılmıyor (0303h).";
         return "Boş otoparkta yapılan çıkış istekleri hatalı çıkış olarak doğru sayılmıyor (0304h).";
@@ -95,15 +116,14 @@ function makeCase(
   if (want.reject > 0)
     checks.push({
       requirement: "kapasite",
-      ok: (v) => (v.value(fullAt) ?? 0) <= d.capacity,
-      message: "Otopark doluyken yeni araç kabul ediliyor.",
+      ok: (v) => !over(v),
+      message: FULL_MSG,
     });
   if (want.wrong > 0)
     checks.push({
       requirement: "sifir",
-      ok: (v) => (v.value(fullAt) ?? 0) <= d.capacity,
-      message:
-        "Boş otoparktan araç çıkınca sayaç sıfırın altına iniyor (bayt FFh'ye dönüyor).",
+      ok: (v) => !wrapped(v),
+      message: ZERO_MSG,
     });
   if (d.events.length === 0)
     checks.push({

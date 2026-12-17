@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
+import { navigate } from "../app/navigation";
 import { IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
+import { getSettings } from "../app/settingsStore";
 import type { SessionKey } from "../profile/api";
 import { useProfileState } from "../profile/store";
+import { listProjects, type ProjectSummary } from "../projects/api";
+import { PROJECTS, projectMeta } from "../projects/catalog";
 import {
   getProgress,
   type LessonProgress,
@@ -16,6 +20,7 @@ import { Code, ExerciseCard, formatValue } from "./Exercises";
 import type { LessonContent } from "./types";
 import { demoSteps, keyLabel } from "./types";
 import "./lessons.css";
+import "../projects/projects.css";
 
 const PREVIEW_SESSION: SessionKey = { profileId: "onizleme", epoch: 0 };
 const NONE: LessonProgress = { completed: false, review: false };
@@ -23,10 +28,26 @@ const NONE: LessonProgress = { completed: false, review: false };
 /** Eğitimler. Katalog küçüktür; ders içeriği yalnız açılınca, modül parçası olarak yüklenir. */
 export default function Lessons(props: {
   onNavigate: (screen: Screen) => void;
+  /** Açılışta gösterilecek ders (ör. projeden gelindiyse). */
+  lesson?: string;
+  /** Dersten dönülecek proje (0.6C.11). */
+  returnTo?: string;
 }) {
   const profile = useProfileState();
   const session = profile.session ?? (IN_TAURI ? null : PREVIEW_SESSION);
-  const [open, setOpen] = useState<LessonMeta | null>(null);
+  const [open, setOpen] = useState<LessonMeta | null>(
+    () => CATALOG.find((l) => l.id === props.lesson) ?? null,
+  );
+  const [projects, setProjects] = useState<Record<string, ProjectSummary>>({});
+  const returnProject = props.returnTo
+    ? projectMeta(props.returnTo)
+    : undefined;
+  const openProject = (projectId: string) =>
+    void navigate({
+      screen: "project",
+      projectId,
+      editor: getSettings().editor.kind,
+    });
   const [content, setContent] = useState<LessonContent | null>(null);
   const [progress, setProgress] = useState<Record<string, LessonProgress>>({});
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +89,15 @@ export default function Lessons(props: {
       .catch(() => setError("Ders ilerlemesi okunamadı."));
   }, [session]);
 
+  useEffect(() => {
+    if (!session) return;
+    listProjects(session)
+      .then((list) =>
+        setProjects(Object.fromEntries(list.map((p) => [p.projectId, p]))),
+      )
+      .catch(() => setError("Proje durumları okunamadı."));
+  }, [session]);
+
   const mark = (id: string, change: Partial<LessonProgress>) => {
     if (!session) return;
     const next = { ...(progress[id] ?? NONE), ...change };
@@ -88,7 +118,10 @@ export default function Lessons(props: {
       unsavedFiles={() => []}
       onBack={() => (open ? setOpen(null) : props.onNavigate("home"))}
       backLabel={open ? "Geri: ders listesi" : "Geri: ana sayfa"}
-      onNavigate={props.onNavigate}
+      // K45: ders açıkken raydaki Eğitimler simgesi ders listesine döndürür.
+      onNavigate={(s) =>
+        s === "lessons" ? setOpen(null) : props.onNavigate(s)
+      }
       status={
         <span>
           {session
@@ -101,6 +134,18 @@ export default function Lessons(props: {
         {error && (
           <p className="pb-notice pb-notice-warn" role="alert">
             {error}
+          </p>
+        )}
+        {returnProject && (
+          <p className="pb-notice pb-return" role="note">
+            {`Proje: ${returnProject.title}. Kodun kaydedildi.`}
+            <button
+              type="button"
+              className="pb-button pb-button-primary"
+              onClick={() => openProject(returnProject.id)}
+            >
+              Projeye dön
+            </button>
           </p>
         )}
         {open ? (
@@ -123,7 +168,13 @@ export default function Lessons(props: {
             <p className="pb-lesson-summary">Ders yükleniyor…</p>
           )
         ) : (
-          <Catalog progress={progress} onOpen={setOpen} />
+          <Catalog
+            progress={progress}
+            onOpen={setOpen}
+            projects={projects}
+            canTrack={!!session}
+            onProject={openProject}
+          />
         )}
       </div>
     </Shell>
@@ -147,6 +198,9 @@ const lessonNumber = (m: LessonMeta) =>
 function Catalog(props: {
   progress: Record<string, LessonProgress>;
   onOpen: (l: LessonMeta) => void;
+  projects: Record<string, ProjectSummary>;
+  canTrack: boolean;
+  onProject: (id: string) => void;
 }) {
   const courses = [...new Set(CATALOG.map((l) => l.course.title))];
   return (
@@ -203,10 +257,93 @@ function Catalog(props: {
                 </section>
               );
             })}
+            <ProjectList
+              courseTitle={c}
+              projects={props.projects}
+              canTrack={props.canTrack}
+              onProject={props.onProject}
+            />
           </section>
         );
       })}
     </div>
+  );
+}
+
+const PROJECT_STATUS = {
+  devam: "Devam ediyor",
+  tamam: "Tamamlandı",
+} as const;
+
+/** Bitirme projeleri. Ön koşullar yalnız yol gösterir; hiçbir proje kilitli değildir. */
+function ProjectList(props: {
+  courseTitle: string;
+  projects: Record<string, ProjectSummary>;
+  canTrack: boolean;
+  onProject: (id: string) => void;
+}) {
+  const list = PROJECTS.filter((p) => p.course.title === props.courseTitle);
+  if (!list.length) return null;
+  return (
+    <section aria-label={`${props.courseTitle} projeleri`}>
+      <h3 className="pb-lesson-level">Projeler</h3>
+      <p className="pb-lesson-summary">
+        Öğrendiklerini birleştiren bitirme projeleri. Önerilen dersler yol
+        gösterir; istediğin projeye başlayabilirsin.
+      </p>
+      <ul className="pb-lesson-list">
+        {list.map((p) => {
+          const s = props.projects[p.id];
+          const when = s
+            ? new Date(s.updatedAt).toLocaleString("tr-TR", {
+                dateStyle: "short",
+                timeStyle: "short",
+              })
+            : null;
+          return (
+            <li key={p.id}>
+              <div className="pb-lesson-card">
+                <span className="pb-lesson-num">{`Proje · ${p.level}`}</span>
+                <strong>{p.title}</strong>
+                <span className="pb-lesson-summary">{p.summary}</span>
+                <span className="pb-project-card-meta">
+                  <span>
+                    {`Önerilen bilgi: ${p.prerequisites.map((x) => x.title).join(", ")}`}
+                  </span>
+                </span>
+                <span className="pb-project-card-actions">
+                  <span
+                    className={
+                      s?.status === "tamam"
+                        ? "pb-badge pb-badge-done"
+                        : "pb-badge"
+                    }
+                  >
+                    {s ? PROJECT_STATUS[s.status] : "Başlanmadı"}
+                  </span>
+                  {when && (
+                    <span className="pb-project-card-meta">{`Son çalışma: ${when}`}</span>
+                  )}
+                  <button
+                    type="button"
+                    className="pb-button pb-button-primary"
+                    aria-label={`${s ? "Devam et" : "Başla"}: ${p.title}`}
+                    onClick={() => props.onProject(p.id)}
+                  >
+                    {s ? "Devam et" : "Başla"}
+                  </button>
+                </span>
+                {!props.canTrack && (
+                  <span className="pb-project-card-meta">
+                    Profilsiz kullanımda proje kaydı tutulmaz.
+                  </span>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
