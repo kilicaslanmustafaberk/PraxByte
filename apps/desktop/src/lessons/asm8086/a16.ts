@@ -1529,7 +1529,10 @@ const IO_HARD = generator("port-zor", 1, "Zor", [
       const d0 = first ? 0x4b : int(r, 0x30, 0x7a);
       const mk = (z: number, d: number): Init => ({
         ...Object.fromEntries(
-          [...Array(z).fill(0), 1].map((v, i) => [`p:64h#${i}`, v]),
+          [...[0x80, 0x02, 0x82].slice(0, z), 0x81].map((v, i) => [
+            `p:64h#${i}`,
+            v,
+          ]),
         ),
         "p:60h": d,
       });
@@ -1537,10 +1540,18 @@ const IO_HARD = generator("port-zor", 1, "Zor", [
         kind: "write",
         title: "Yoklama döngüsü",
         prompt:
-          "Port 64h'nin bit 0'ı 1 olana kadar bekle, sonra port 60h'den veriyi AL'ye oku. Döngünün iki boş satırını yaz (durum biti sınaması ve geri dönüş).",
+          "Port 64h'nin bit 0'ı 1 olana kadar bekle (öteki bitler başka durumları gösterir), sonra port 60h'den veriyi AL'ye oku. CX kaç kez sorulduğunu sayar. Döngünün iki boş satırını yaz (durum biti sınaması ve geri dönüş).",
         init: mk(z0, d0),
-        code: ["bekle:", "IN AL, 64h", "", "", "IN AL, 60h"],
-        blanks: [2, 3],
+        code: [
+          "MOV CX, 0",
+          "bekle:",
+          "INC CX",
+          "IN AL, 64h",
+          "",
+          "",
+          "IN AL, 60h",
+        ],
+        blanks: [4, 5],
         answer: ["TEST AL, 1", "JZ bekle"],
         allowed: [
           "TEST",
@@ -1561,7 +1572,7 @@ const IO_HARD = generator("port-zor", 1, "Zor", [
           [3, 0x7a],
         ].map(([z, d]) => ({
           init: mk(z as number, d as number),
-          expect: { AL: d as number },
+          expect: { AL: d as number, CX: (z as number) + 1 },
         })),
         diagnose(lines) {
           const t = lines.map((l) => normalizeAsm(l));

@@ -5,8 +5,8 @@
   "asama": "0.6C.10",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.A17",
-  "aciklama": "A18, A16, A19, A17 tamam; sıradaki B6 → projeler."
+  "konu": "asm8086.birlesik.ileri",
+  "aciklama": "A18, A16, A19, A17 ve B6 tamam; sıradaki projeler (altyapı değerlendirmesi) → genel doğrulama ve 0018."
  },
  "asamalar": {
   "planlandi": "Planlandı",

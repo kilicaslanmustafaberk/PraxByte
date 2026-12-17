@@ -3154,7 +3154,8 @@
     "asm8086.A19.hlt-wait-lock",
     "asm8086.A18.duzeltme"
    ],
-   "uygulamaSayisi": 3
+   "uygulamaSayisi": 3,
+   "uygulamaDersi": "asm8086.birlesik-ileri"
   }
  ],
  "projeler": [

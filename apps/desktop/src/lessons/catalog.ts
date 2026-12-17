@@ -44,6 +44,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A17: () => import("./asm8086/a17.ts"),
   A18: () => import("./asm8086/a18.ts"),
   A19: () => import("./asm8086/a19.ts"),
+  B6: () => import("./asm8086/b6.ts"),
 };
 
 function lesson(
@@ -598,5 +599,13 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a19-eszaman",
     "HLT, WAIT, LOCK ve ESC",
     "İşlemciyi durdurmayı, yardımcı işlemciyle eşzamanlamayı ve veri yolu kilidiyle semafor kurmayı tanı.",
+  ),
+  lesson(
+    "İleri",
+    "B6",
+    "Birleşik uygulama: Kesme, G/Ç ve işlemci denetimi",
+    "asm8086.birlesik-ileri",
+    "Kesme, G/Ç, BCD ve işlemci denetimi bir arada",
+    "Port okuma ve yazma, BCD sayaçlar, kesme yordamları, kilit ve HLT ile küçük denetleyici programları: sayaç, kasa, tartı, gösterge.",
   ),
 ];
