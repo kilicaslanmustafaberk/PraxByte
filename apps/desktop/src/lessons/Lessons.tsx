@@ -14,7 +14,7 @@ import {
 import { CATALOG, type LessonMeta } from "./catalog";
 import { Code, ExerciseCard, formatValue } from "./Exercises";
 import type { LessonContent } from "./types";
-import { demoSteps } from "./types";
+import { demoSteps, keyLabel } from "./types";
 import "./lessons.css";
 
 const PREVIEW_SESSION: SessionKey = { profileId: "onizleme", epoch: 0 };
@@ -417,7 +417,7 @@ function Demo({ lesson }: { lesson: LessonContent }) {
               const changed = i > 0 && a !== b;
               return (
                 <tr key={k} data-changed={changed || undefined}>
-                  <th scope="row">{k}</th>
+                  <th scope="row">{keyLabel(k)}</th>
                   <td>{i === 0 ? "–" : formatValue(k, a, d.format)}</td>
                   <td>{`${formatValue(k, b, d.format)}${changed ? " · değişti" : ""}`}</td>
                 </tr>

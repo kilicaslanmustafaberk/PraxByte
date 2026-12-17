@@ -83,6 +83,27 @@ export function fields(
   }));
 }
 
+/** Bellek alanları: anahtar `b:0x200`, etiket "bayt [0200h]" (veriler DS:0200h'den başlar). */
+export function memFields(
+  code: string[],
+  init: Init,
+  keys: string[],
+  format: (k: string) => FieldFormat = () => "hex",
+): PredictField[] {
+  return fields(code, init, keys, format).map((f) => {
+    const m = /^([bw]):0x([0-9a-f]+)$/i.exec(f.key);
+    if (!m) return f;
+    const off = Number.parseInt(m[2] ?? "0", 16);
+    return {
+      ...f,
+      label: `${m[1] === "b" ? "bayt" : "sözcük"} [${hex4(off)}]`,
+    };
+  });
+}
+
+/** Ofsetin bellek anahtarı: mk("w", 0x204) → "w:0x204". */
+export const mk = (k: "b" | "w", off: number) => `${k}:0x${off.toString(16)}`;
+
 /** Kodu satır satır izleyip çözüm açıklaması üretir. */
 export function traceText(
   code: string[],

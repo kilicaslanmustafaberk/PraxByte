@@ -2,7 +2,7 @@
  * Ders yapısı (0.6C.5, 0.6C.8). Dile bağlı değildir; içerik uygulamayla gelir ve çevrimdışı çalışır.
  * Kimlik (`id`) değişmez: profildeki ilerleme işaretleri ve yanlış örnekler bu kimliğe bağlıdır.
  */
-import { check, type Init, mnemonic, read, run } from "./sim8086.ts";
+import { check, hex4, type Init, mnemonic, read, run } from "./sim8086.ts";
 
 export interface Section {
   heading: string;
@@ -339,6 +339,14 @@ export function checkPredict(
   };
 }
 
+/** Durum anahtarının okunur adı: `w:0x200` → "sözcük [0200h]". */
+export function keyLabel(k: string): string {
+  const m = /^([bw]):(?:0x)?([0-9a-f]+)$/i.exec(k);
+  if (!m) return k;
+  const off = Number.parseInt(m[2] ?? "0", k.includes("0x") ? 16 : 10);
+  return `${m[1]?.toLowerCase() === "b" ? "bayt" : "sözcük"} [${hex4(off)}]`;
+}
+
 /** Yazma sorusu denetimi: satırlar metin olarak okunur ve her sınama durumunda değerlendirilir. */
 export function checkWrite(ex: WriteExercise, inputs: string[]): Verdict {
   if (inputs.every((l) => l.trim() === ""))
@@ -393,7 +401,7 @@ export function checkWrite(ex: WriteExercise, inputs: string[]): Verdict {
     };
   return {
     status: "wrong",
-    message: `Sonuç beklenenden farklı. Yeniden bakman gereken: ${[...new Set(fails)].join(", ")}.`,
+    message: `Sonuç beklenenden farklı. Yeniden bakman gereken: ${[...new Set(fails)].map(keyLabel).join(", ")}.`,
   };
 }
 

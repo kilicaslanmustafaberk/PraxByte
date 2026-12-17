@@ -5,8 +5,8 @@
   "asama": "0.6C.8",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.A11",
-  "aciklama": "Temel seviye ve A10 bitti. Sırada A11 Adresleme (adresleme-modlari, bellek-mov, lea, xchg, dizi-erisimi, xlat, lds-les), sonra B3 bellek-adresleme. Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
+  "konu": "asm8086.B3",
+  "aciklama": "Temel seviye, A10 ve A11 bitti. Sırada B3 birleşik (bellek-adresleme: segment-ofset, dizi-erisimi, xlat), sonra A12 Bit işlemleri. Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -274,46 +274,60 @@
      "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A11.adresleme-modlari": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a11-adresleme-modlari",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A11.bellek-mov": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a11-bellek-mov",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A11.lea-xchg-xlat": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a11-lea",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A11.xchg": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a11-xchg",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A11.dizi-erisimi": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a11-dizi-erisimi",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A11.xlat": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a11-xlat",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A11.lds-les": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a11-lds-les",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A12.mantik": {
      "asama": "planlandi",

@@ -1415,8 +1415,12 @@
         {
          "kaynak": "intel-8086-fum",
          "bolum": "2.8 Addressing Modes",
-         "sayfa": "2-68",
+         "sayfa": "2-68–2-71",
          "pdfSayfa": 91
+        },
+        {
+         "kaynak": "nasm-doc",
+         "bolum": "3.3 Effective Addresses"
         }
        ],
        "altBasliklar": [
@@ -1436,7 +1440,8 @@
          "id": "asm8086.A11.adresleme-modlari.taban-indis",
          "baslik": "Taban ve indis birleşimleri"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a11-adresleme-modlari"
       },
       {
        "id": "asm8086.A11.bellek-mov",
@@ -1452,9 +1457,19 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 General Purpose Data Transfers",
+         "bolum": "2.7 General Purpose Data Transfers (MOV)",
          "sayfa": "2-31",
          "pdfSayfa": 54
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 MOV",
+         "sayfa": "2-61",
+         "pdfSayfa": 84
+        },
+        {
+         "kaynak": "nasm-doc",
+         "bolum": "3.3 Effective Addresses; 3.7 STRICT (boyut belirteçleri)"
         }
        ],
        "altBasliklar": [
@@ -1470,7 +1485,8 @@
          "id": "asm8086.A11.bellek-mov.boyut-belirteci",
          "baslik": "Boyut belirteci"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a11-bellek-mov"
       },
       {
        "id": "asm8086.A11.lea-xchg-xlat",
@@ -1486,9 +1502,21 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Data Transfer Instructions",
-         "sayfa": "2-31",
-         "pdfSayfa": 54
+         "bolum": "2.7 Address Object Transfers (LEA)",
+         "sayfa": "2-32",
+         "pdfSayfa": 55
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 LEA",
+         "sayfa": "2-59",
+         "pdfSayfa": 82
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Addressing Modes",
+         "sayfa": "2-68–2-71",
+         "pdfSayfa": 91
         }
        ],
        "altBasliklar": [
@@ -1511,7 +1539,8 @@
          "baslik": "LDS ve LES",
          "yonlendirme": "asm8086.A11.lds-les"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a11-lea"
       },
       {
        "id": "asm8086.A11.xchg",
@@ -1527,9 +1556,15 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Data Transfer Instructions",
-         "sayfa": "2-31",
-         "pdfSayfa": 54
+         "bolum": "2.7 General Purpose Data Transfers (XCHG)",
+         "sayfa": "2-32",
+         "pdfSayfa": 55
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 XCHG",
+         "sayfa": "2-67",
+         "pdfSayfa": 90
         }
        ],
        "altBasliklar": [
@@ -1541,7 +1576,8 @@
          "id": "asm8086.A11.xchg.uc-mov",
          "baslik": "Geçici yazmaçla takas"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a11-xchg"
       },
       {
        "id": "asm8086.A11.dizi-erisimi",
@@ -1555,7 +1591,20 @@
         "asm8086.A10.veri-tanimi"
        ],
        "ilgiliOnceki": [],
-       "kaynaklar": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Indexed Addressing",
+         "sayfa": "2-70–2-71",
+         "pdfSayfa": 93
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Iteration Control (LOOP)",
+         "sayfa": "2-45",
+         "pdfSayfa": 68
+        }
+       ],
        "altBasliklar": [
         {
          "id": "asm8086.A11.dizi-erisimi.indis",
@@ -1570,7 +1619,8 @@
          "baslik": "Döngüyle dolaşma"
         }
        ],
-       "not": "Birleştirme konusu: A10 ve A11 kaynaklarındaki adresleme biçimlerini kullanır; yeni komut içermez."
+       "not": "Birleştirme konusu: A10 ve A11 kaynaklarındaki adresleme biçimlerini kullanır; yeni komut içermez.",
+       "uygulamaDersi": "asm8086.a11-dizi-erisimi"
       },
       {
        "id": "asm8086.A11.xlat",
@@ -1586,9 +1636,15 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Data Transfer Instructions",
-         "sayfa": "2-31",
-         "pdfSayfa": 54
+         "bolum": "2.7 General Purpose Data Transfers (XLAT)",
+         "sayfa": "2-32",
+         "pdfSayfa": 55
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 XLAT",
+         "sayfa": "2-67",
+         "pdfSayfa": 90
         }
        ],
        "altBasliklar": [
@@ -1600,7 +1656,8 @@
          "id": "asm8086.A11.xlat.xlat",
          "baslik": "XLAT"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a11-xlat"
       },
       {
        "id": "asm8086.A11.lds-les",
@@ -1616,9 +1673,21 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Data Transfer Instructions",
-         "sayfa": "2-31",
-         "pdfSayfa": 54
+         "bolum": "2.7 Address Object Transfers (LDS, LES)",
+         "sayfa": "2-32",
+         "pdfSayfa": 55
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 LDS/LES",
+         "sayfa": "2-59",
+         "pdfSayfa": 82
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.3 Storage Organization, Şekil 2-14",
+         "sayfa": "2-10",
+         "pdfSayfa": 33
         }
        ],
        "altBasliklar": [
@@ -1630,7 +1699,8 @@
          "id": "asm8086.A11.lds-les.lds-les",
          "baslik": "LDS ve LES"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a11-lds-les"
       }
      ]
     },
@@ -2863,6 +2933,11 @@
      "tur": "kaynak-duzeltme",
      "id": "asm8086.A10",
      "gerekce": "Intel 2.3 bellek s. 2-8–2-13 (Tablo 2-2 s. 2-13); NASM 3.02 bölüm 3.2.1/3.2.2/3.2.4/3.2.5/3.4.1 resmî belgeden doğrulandı."
+    },
+    {
+     "tur": "kaynak-duzeltme",
+     "id": "asm8086.A11",
+     "gerekce": "Intel veri aktarımı s. 2-31–2-32, adresleme s. 2-68–2-71, Tablo 2-21 LEA/LDS/LES s. 2-59, MOV s. 2-61, XCHG/XLAT s. 2-67; NASM 3.02 bölüm 3.3 ve 3.7 doğrulandı."
     }
    ]
   }

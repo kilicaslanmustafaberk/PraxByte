@@ -5,10 +5,9 @@ import {
   int,
   type LessonContent,
   normalizeAsm,
-  type PredictField,
   pick,
 } from "../types.ts";
-import { choose, fields, intel, mcq, nasm } from "./common.ts";
+import { choose, intel, mcq, memFields, nasm } from "./common.ts";
 
 const STORAGE = intel(
   'Bölüm 2.3 "Storage Organization", s. 2-8–2-10 (PDF s. 31–33): bellek 8 bitlik baytlar dizisidir; sözcük her adreste durabilir, ama tek adresteki sözcük 16 bitlik tek aktarımdan yararlanamaz; sözcüğün yüksek anlamlı baytı yüksek adrestedir (Şekil 2-13: 724h adresindeki sözcük 5502h).',
@@ -34,18 +33,6 @@ const NASM_NUM = nasm(
 
 const DATA_NOTE =
   "Bu derslerde veriler DS içinde 0200h ofsetinden başlar ve DS = 0 kabul edilir (denetleyicinin varsayımı; gerçek programda yer çeviriciye ve bölüm ayarına bağlıdır).";
-
-/** Bellek alanı: anahtar `b:0x200`, etiket "bayt [0200h]". */
-const memFields = (code: string[], keys: string[]): PredictField[] =>
-  fields(code, {}, keys, () => "hex").map((f) => {
-    const m = /^([bw]):0x([0-9a-f]+)$/i.exec(f.key);
-    if (!m) return f;
-    const off = Number.parseInt(m[2] ?? "0", 16);
-    return {
-      ...f,
-      label: `${m[1] === "b" ? "bayt" : "sözcük"} [${hex4(off)}]`,
-    };
-  });
 
 const bytesOf = (w: number) => [w & 0xff, (w >> 8) & 0xff];
 
@@ -190,7 +177,7 @@ const BD_MEDIUM = generator("orta-bellek-izle", 1, "Orta", [
         title: "Sözcük bellekte nasıl durur?",
         prompt: `Değişken 0200h adresinde. İki baytı yaz (onaltılık). ${DATA_NOTE}`,
         code,
-        fields: memFields(code, ["b:0x200", "b:0x201"]),
+        fields: memFields(code, {}, ["b:0x200", "b:0x201"]),
         traps: [
           {
             values: { "b:0x200": (w >> 8) & 0xff, "b:0x201": w & 0xff },
@@ -213,7 +200,7 @@ const BD_MEDIUM = generator("orta-bellek-izle", 1, "Orta", [
         title: "İki bayt, bir sözcük",
         prompt: `Baytlar 0200h'den başlar. 0200h adresindeki sözcük kaçtır? ${DATA_NOTE}`,
         code,
-        fields: memFields(code, ["w:0x200"]),
+        fields: memFields(code, {}, ["w:0x200"]),
         traps: [
           {
             values: { "w:0x200": (a << 8) | b },
@@ -238,7 +225,7 @@ const BD_MEDIUM = generator("orta-bellek-izle", 1, "Orta", [
         title: "Sözcükler arasından okumak",
         prompt: `İki sözcük 0200h'den başlar. Tek adres olan 0201h'deki sözcük kaçtır? ${DATA_NOTE}`,
         code,
-        fields: memFields(code, ["w:0x201"]),
+        fields: memFields(code, {}, ["w:0x201"]),
         traps: [
           {
             values: { "w:0x201": y },
@@ -1062,7 +1049,7 @@ const VT_MEDIUM = generator("orta-veri-yerlesim", 1, "Orta", [
         title: "Sözcük dizisi",
         prompt: `Dizi 0200h'de başlar. ${hex4(0x200 + i * 2)} adresindeki sözcük kaçtır? (onaltılık)`,
         code,
-        fields: memFields(code, [key]),
+        fields: memFields(code, {}, [key]),
         traps:
           i > 0 && 2 * i < vals.length
             ? [
@@ -1091,7 +1078,7 @@ const VT_MEDIUM = generator("orta-veri-yerlesim", 1, "Orta", [
         prompt:
           "Baytlar 0200h'den başlar. Üç baytı yaz (onaltılık, ASCII kodları).",
         code,
-        fields: memFields(code, ["b:0x200", "b:0x201", "b:0x202"]),
+        fields: memFields(code, {}, ["b:0x200", "b:0x201", "b:0x202"]),
         traps: [
           {
             values: { "b:0x200": s.charCodeAt(1), "b:0x201": s.charCodeAt(0) },
