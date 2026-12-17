@@ -1,0 +1,3 @@
+# Sınıflandırılmış SST uyuşmazlıkları: <dosya> <test sırası> <sınıf> <açıklama>
+# Sınıflar: CEKIRDEK_HATASI, DUZENEK_HATASI, DESTEKLENMIYOR, BELGELENMEMIS, ACIKLANAMAYAN
+# 0026: seçilen 4737 testte uyuşmazlık yok; liste boş.

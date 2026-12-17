@@ -404,3 +404,87 @@ pub mod geri {
             .collect()
     }
 }
+
+/// Fark günlüğü denemesi: tam kopya yalnız başta bir kez; her adımda yalnız değişen
+/// baytlar (eski, yeni), yazmaçlar ve port durumu saklanır. Değişen baytlar hâlâ
+/// 1 MiB karşılaştırmayla bulunuyor; üründe bellek yazma kancası gerekir.
+pub mod gunluk {
+    use super::geri::{capture, restore, Checkpoint};
+    use super::ports::{PortState, SharedPorts};
+    use super::{Machine, Snapshot};
+
+    pub struct Entry {
+        pub regs: Snapshot,
+        pub in_rep: bool,
+        pub ports: PortState,
+        pub mem: Vec<(u32, u8, u8)>,
+    }
+
+    pub struct Journal {
+        pub base: Checkpoint,
+        pub entries: Vec<Entry>,
+        last_mem: Vec<u8>,
+    }
+
+    impl Journal {
+        pub fn start(m: &mut Machine, p: &SharedPorts) -> Journal {
+            let base = capture(m, p);
+            let last_mem = base.mem.clone();
+            Journal {
+                base,
+                entries: Vec::new(),
+                last_mem,
+            }
+        }
+
+        /// Bir adım ileri ve günlüğe yaz. ProgramEnd ise false.
+        pub fn step(&mut self, m: &mut Machine, p: &SharedPorts) -> bool {
+            if !m.step() {
+                return false;
+            }
+            let cp = capture(m, p);
+            let mem: Vec<(u32, u8, u8)> = self
+                .last_mem
+                .iter()
+                .zip(&cp.mem)
+                .enumerate()
+                .filter(|(_, (a, b))| a != b)
+                .map(|(i, (a, b))| (i as u32, *a, *b))
+                .collect();
+            for &(a, _, new) in &mem {
+                self.last_mem[a as usize] = new;
+            }
+            self.entries.push(Entry {
+                regs: cp.regs,
+                in_rep: cp.in_rep,
+                ports: cp.ports,
+                mem,
+            });
+            true
+        }
+
+        /// k. adımın sonundaki durum (0 = başlangıç), yalnız günlükten kurulur.
+        pub fn state_at(&self, k: usize) -> Checkpoint {
+            let mut cp = self.base.clone();
+            for e in &self.entries[..k] {
+                for &(a, _, new) in &e.mem {
+                    cp.mem[a as usize] = new;
+                }
+                cp.regs = e.regs.clone();
+                cp.in_rep = e.in_rep;
+                cp.ports = e.ports.clone();
+            }
+            cp
+        }
+
+        /// Geri git: k. adım durumunu makineye yaz.
+        pub fn rewind(&self, m: &mut Machine, p: &SharedPorts, k: usize) {
+            restore(m, p, &self.state_at(k));
+        }
+
+        /// Saklanan bellek farkı bayt sayısı (yazmaç ve port hariç).
+        pub fn diff_bytes(&self) -> usize {
+            self.entries.iter().map(|e| e.mem.len()).sum()
+        }
+    }
+}

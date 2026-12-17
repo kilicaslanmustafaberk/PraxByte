@@ -778,6 +778,7 @@ dependencies = [
 name = "marty-prototip"
 version = "0.0.0"
 dependencies = [
+ "flate2",
  "marty_core",
 ]
 
