@@ -405,3 +405,22 @@ test("INTO yalnız OF = 1 iken tip 4 kesmesi oluşturur", () => {
   assert.deepEqual(go(code("7Fh"))(["BL"]), [0xff]);
   assert.deepEqual(go(code("10h"))(["BL"]), [0]);
 });
+
+test("kesme girdisinin CS sözcüğü kod kesimi değilse yordam bulunamaz; TF tek adımı çalıştırılmaz", () => {
+  // Intel s. 2-25: girdinin yüksek sözcüğü CS. Eğitim modelinde tüm kod CS = 0 kesiminde.
+  const code = (cs) => [
+    "mov word [80h], y",
+    `mov word [82h], ${cs}`,
+    "int 20h",
+    "jmp son",
+    "y:",
+    "mov bx, 1",
+    "iret",
+    "son:",
+  ];
+  assert.deepEqual(go(code(0))(["BX"]), [1]);
+  assert.match(run(code(1)).error?.message ?? "", /CS sözcüğü/);
+  // TF = 1 (bit 8) → her komuttan sonra tip 1; denetleyici bunu desteklemediğini bildirir.
+  const tf = run(["pushf", "pop ax", "or ax, 0100h", "push ax", "popf", "nop"]);
+  assert.match(tf.error?.message ?? "", /TF = 1/);
+});

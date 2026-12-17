@@ -2589,9 +2589,15 @@
         },
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.6 Interrupt Pointer Table",
+         "bolum": "2.6 Interrupt Pointer Table, Şekil 2-30",
          "sayfa": "2-25",
          "pdfSayfa": 48
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.6 Interrupt Procedures",
+         "sayfa": "2-26",
+         "pdfSayfa": 49
         }
        ],
        "altBasliklar": [
@@ -2607,7 +2613,8 @@
          "id": "asm8086.A16.kesme-mekanizmasi.iret",
          "baslik": "IRET"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a16-kesme"
       },
       {
        "id": "asm8086.A16.int-into",
@@ -2622,9 +2629,21 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Interrupt Instructions (INT, INTO, IRET)",
+         "sayfa": "2-46",
+         "pdfSayfa": 69
+        },
+        {
+         "kaynak": "intel-8086-fum",
          "bolum": "2.6 Single-Step",
          "sayfa": "2-28",
          "pdfSayfa": 51
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 INT, INTO, IRET",
+         "sayfa": "2-56",
+         "pdfSayfa": 79
         }
        ],
        "altBasliklar": [
@@ -2640,7 +2659,8 @@
          "id": "asm8086.A16.int-into.tf",
          "baslik": "Tek adım (TF)"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a16-int"
       },
       {
        "id": "asm8086.A16.giris-cikis",
@@ -2655,9 +2675,21 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.4 Input/Output",
-         "sayfa": "2-15",
-         "pdfSayfa": 38
+         "bolum": "2.7 Data Transfer Instructions (IN, OUT)",
+         "sayfa": "2-32",
+         "pdfSayfa": 55
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 IN",
+         "sayfa": "2-55",
+         "pdfSayfa": 78
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 OUT",
+         "sayfa": "2-62",
+         "pdfSayfa": 85
         }
        ],
        "altBasliklar": [
@@ -2673,7 +2705,8 @@
          "id": "asm8086.A16.giris-cikis.dx-port",
          "baslik": "DX ile port"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a16-port"
       },
       {
        "id": "asm8086.A16.ortam-hizmetleri",
@@ -2685,7 +2718,20 @@
         "asm8086.A16.int-into"
        ],
        "ilgiliOnceki": [],
-       "kaynaklar": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.6 Interrupt Procedures (yazılım kesmesiyle hizmet çağrısı)",
+         "sayfa": "2-28",
+         "pdfSayfa": 51
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Interrupt Instructions",
+         "sayfa": "2-47",
+         "pdfSayfa": 70
+        }
+       ],
        "altBasliklar": [
         {
          "id": "asm8086.A16.ortam-hizmetleri.hizmet",
@@ -2696,7 +2742,8 @@
          "baslik": "İşlemci ile ortam ayrımı"
         }
        ],
-       "not": "DOS/BIOS hizmetleri Intel belgesinde yoktur; ortam kararına bağlıdır."
+       "not": "DOS/BIOS hizmetleri Intel belgesinde yoktur; ortam kararına bağlıdır.",
+       "uygulamaDersi": "asm8086.a16-hizmet"
       }
      ]
     },

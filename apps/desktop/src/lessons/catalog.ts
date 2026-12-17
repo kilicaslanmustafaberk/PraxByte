@@ -40,6 +40,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A14: () => import("./asm8086/a14.ts"),
   A15: () => import("./asm8086/a15.ts"),
   B5: () => import("./asm8086/b5.ts"),
+  A16: () => import("./asm8086/a16.ts"),
   A18: () => import("./asm8086/a18.ts"),
 };
 
@@ -499,6 +500,38 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.birlesik-yordam-dizi",
     "Yordamlar ve dizi komutları bir arada",
     "Dizi komutlarını yordamlara yerleştiren uygulamalar: uzunluk, kopya, karşılaştırma, karakter sayma ve yazmaç koruma.",
+  ),
+  lesson(
+    "İleri",
+    "A16",
+    "Kesmeler ve giriş/çıkış",
+    "asm8086.a16-kesme",
+    "Kesme mekanizması ve kesme tablosu",
+    "Kesme anında yığına yazılanları, kesme işaretçi tablosunu, ayrılmış tipleri ve IRET ile dönüşü öğren.",
+  ),
+  lesson(
+    "İleri",
+    "A16",
+    "Kesmeler ve giriş/çıkış",
+    "asm8086.a16-int",
+    "INT, INTO ve tek adım",
+    "Yazılım kesmesini, taşmada kesmeyi (INTO) ve tuzak bayrağıyla (TF) tek adım çalışmayı öğren.",
+  ),
+  lesson(
+    "İleri",
+    "A16",
+    "Kesmeler ve giriş/çıkış",
+    "asm8086.a16-port",
+    "IN, OUT ve portlar",
+    "Ayrı G/Ç adres alanını, IN ve OUT biçimlerini, DX ile büyük portları ve yoklama döngüsünü öğren.",
+  ),
+  lesson(
+    "İleri",
+    "A16",
+    "Kesmeler ve giriş/çıkış",
+    "asm8086.a16-hizmet",
+    "Eğitim ortamının hizmetleri",
+    "İşlemci komutunu DOS ve BIOS hizmetlerinden ayır; kendi hizmet yordamını kurup çağır.",
   ),
   lesson(
     "İleri",

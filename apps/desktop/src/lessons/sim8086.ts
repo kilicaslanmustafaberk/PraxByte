@@ -643,6 +643,18 @@ function validate(op: string, a: Op[]) {
         : "OUT iki işlenen alır: OUT 61h, AL ya da OUT DX, AL.",
     );
     const [acc, port] = op === "IN" ? [d, s] : [s, d];
+    const isAcc = (o: typeof d) =>
+      (o?.t === "r8" && o.n === "AL") || (o?.t === "r16" && o.n === "AX");
+    need(
+      !(
+        isAcc(port) &&
+        (acc?.t === "imm" || (acc?.t === "r16" && acc.n === "DX"))
+      ),
+      "invalid",
+      op === "IN"
+        ? "IN komutunda önce hedef (AL ya da AX), sonra port yazılır: IN AL, 60h."
+        : "OUT komutunda önce port, sonra veri yazılır: OUT 61h, AL.",
+    );
     need(
       (acc?.t === "r8" && acc.n === "AL") ||
         (acc?.t === "r16" && acc.n === "AX"),
@@ -1260,6 +1272,12 @@ class Machine {
             "runtime",
             `Kesme tipi ${type} için kesme işaretçi tablosunda (${hex4(type * 4)}) yordam adresi yok. Bu eğitim modelinde DOS veya BIOS hizmeti bulunmaz; yordamı kendin tanımlayıp tabloya yazmalısın.`,
           );
+        const seg = this.rd(type * 4 + 2, 16);
+        if (seg !== s.r.CS)
+          throw new AsmError(
+            "runtime",
+            `Kesme tipi ${type} girdisindeki CS sözcüğü ${hex4(seg)}, kodun kesimi ise ${hex4(s.r.CS)}. İşlemci yordamı ${hex4(seg)}:${hex4(off)} adresinde arar; bu eğitim modelinde bütün kod tek kesimde olduğu için orada yordam yoktur.`,
+          );
         this.pushFlags();
         s.f.IF = 0;
         s.f.TF = 0;
@@ -1509,6 +1527,14 @@ export function run(lines: string[], init: Init = {}): RunResult {
         throw Object.assign(e as Error, { line });
       }
       trace.push({ line, state: clone(s) });
+      if (s.f.TF === 1)
+        throw Object.assign(
+          new AsmError(
+            "unsupported",
+            "TF = 1: işlemci her komuttan sonra tip 1 (tek adım) kesmesi oluşturur. Bu denetleyici tek adım kesmesini çalıştırmaz; TF'nin etkisi derste anlatılır.",
+          ),
+          { line },
+        );
     }
   } catch (e) {
     const err = e as AsmError & { line?: number };

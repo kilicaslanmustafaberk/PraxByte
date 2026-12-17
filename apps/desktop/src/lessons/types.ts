@@ -341,6 +341,11 @@ export function checkPredict(
 
 /** Durum anahtarının okunur adı: `w:0x200` → "sözcük [0200h]". */
 export function keyLabel(k: string): string {
+  const io = /^(o|on):(?:0x)?([0-9a-f]+)h?$/i.exec(k);
+  if (io)
+    return io[1]?.toLowerCase() === "on"
+      ? `port ${io[2]?.toUpperCase()}h yazma sayısı`
+      : `port ${io[2]?.toUpperCase()}h çıkışı`;
   const m = /^([bw]):(?:0x)?([0-9a-f]+)$/i.exec(k);
   if (!m) return k;
   const off = Number.parseInt(m[2] ?? "0", k.includes("0x") ? 16 : 10);

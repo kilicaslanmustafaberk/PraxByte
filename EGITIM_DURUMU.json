@@ -5,8 +5,8 @@
   "asama": "0.6C.10",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.A18",
-  "aciklama": "0.6C.9 tamam (247953f, b833228). 0.6C.10: A18 tamam; sıradaki A16 → A19 → A17 → B6 → projeler."
+  "konu": "asm8086.A16",
+  "aciklama": "A18 ve A16 tamam; sıradaki A19 → A17 → B6 → projeler."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -450,28 +450,36 @@
      "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A16.kesme-mekanizmasi": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a16-kesme",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A16.int-into": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a16-int",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A16.giris-cikis": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a16-port",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A16.ortam-hizmetleri": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a16-hizmet",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A19.bayrak-denetimi": {
      "asama": "planlandi",
