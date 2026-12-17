@@ -781,6 +781,8 @@ try {
             Measure-Phase -Phase 'kucultulmus' -RootPid $app.Process.Id -Seconds $DurationSec -Hwnd $app.Hwnd
             [void][PraxPerf.Native]::ShowWindow($app.Hwnd, 9)
             Start-Sleep -Seconds 3
+            $summary['donus_istegi_basarili'] = Set-Foreground $app.Hwnd
+            Measure-Phase -Phase 'on_plana_donus' -RootPid $app.Process.Id -Seconds 30 -Hwnd $app.Hwnd
         }
 
         if ($Scenario -in 'Interaction', 'All') {
