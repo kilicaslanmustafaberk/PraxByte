@@ -5,8 +5,8 @@
   "asama": "0.6C.8",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.A08",
-  "aciklama": "A00–A07 ve B1 birleşik (aktarım-aritmetik) bitti. Sırada A08 Koşullar (cmp-test, atlamalar, karar-kaliplari). Tablo 2-21: CMP 2-53, JMP 2-58, LOOP 2-60. Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
+  "konu": "asm8086.A09",
+  "aciklama": "A00–A08 ve B1 bitti. Sırada A09 Döngüler (loop, jcxz-loopx, dongu-kaliplari); LOOP/JCXZ metni s. 2-45–2-46, Tablo 2-21 LOOP s. 2-60. A09 sonrası B2 birleşik (karar-dongu). Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -202,22 +202,28 @@
      "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A08.cmp-test": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a08-cmp-test",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A08.atlamalar": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a08-atlamalar",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A08.karar-kaliplari": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a08-karar-kaliplari",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A09.loop": {
      "asama": "planlandi",

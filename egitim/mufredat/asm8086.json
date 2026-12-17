@@ -982,15 +982,21 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Arithmetic Instructions",
-         "sayfa": "2-34",
-         "pdfSayfa": 57
+         "bolum": "2.7 Subtraction (CMP)",
+         "sayfa": "2-36",
+         "pdfSayfa": 59
         },
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Bit Manipulation Instructions",
-         "sayfa": "2-38",
-         "pdfSayfa": 61
+         "bolum": "2.7 Logical (TEST)",
+         "sayfa": "2-39",
+         "pdfSayfa": 62
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Tablo 2-21 CMP",
+         "sayfa": "2-53",
+         "pdfSayfa": 76
         }
        ],
        "altBasliklar": [
@@ -1002,7 +1008,8 @@
          "id": "asm8086.A08.cmp-test.test",
          "baslik": "TEST"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a08-cmp-test"
       },
       {
        "id": "asm8086.A08.atlamalar",
@@ -1019,8 +1026,20 @@
         {
          "kaynak": "intel-8086-fum",
          "bolum": "2.7 Program Transfer Instructions",
-         "sayfa": "2-43",
+         "sayfa": "2-43–2-45",
          "pdfSayfa": 66
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-14 Program Transfer Instructions",
+         "sayfa": "2-44",
+         "pdfSayfa": 67
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-15 Interpretation of Conditional Transfers",
+         "sayfa": "2-46",
+         "pdfSayfa": 69
         }
        ],
        "altBasliklar": [
@@ -1040,7 +1059,8 @@
          "id": "asm8086.A08.atlamalar.menzil",
          "baslik": "Kısa atlama menzili"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a08-atlamalar"
       },
       {
        "id": "asm8086.A08.karar-kaliplari",
@@ -1053,7 +1073,20 @@
         "asm8086.A08.atlamalar"
        ],
        "ilgiliOnceki": [],
-       "kaynaklar": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 Program Transfer Instructions (Conditional Transfers)",
+         "sayfa": "2-45",
+         "pdfSayfa": 68
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-15 Interpretation of Conditional Transfers",
+         "sayfa": "2-46",
+         "pdfSayfa": 69
+        }
+       ],
        "altBasliklar": [
         {
          "id": "asm8086.A08.karar-kaliplari.if",
@@ -1068,7 +1101,8 @@
          "baslik": "Yüksek seviyeli dillerle karşılaştırma (isteğe bağlı)"
         }
        ],
-       "not": "Hyde (Bölüm 10 Control Structures) ile kapsam karşılaştırması."
+       "not": "Hyde (Bölüm 10 Control Structures) ile kapsam karşılaştırması.",
+       "uygulamaDersi": "asm8086.a08-karar-kaliplari"
       }
      ]
     },
@@ -2745,6 +2779,11 @@
      "tur": "birlesik-ders",
      "id": "asm8086.birlesik.aktarim-aritmetik",
      "gerekce": "Gerekli konular (A03.mov-temel, A04.bayraklar, A05.sub, A07.dec) derslendi; uygulama dersi asm8086.birlesik-aktarim-aritmetik (3 uygulama: Kolay, Orta, Zor; her biri 3 kurgu ailesi)."
+    },
+    {
+     "tur": "kaynak-duzeltme",
+     "id": "asm8086.A08",
+     "gerekce": "TEST s. 2-39 (PDF 62); program aktarımı s. 2-43–2-45, Tablo 2-14 s. 2-44, Tablo 2-15 s. 2-46. karar-kaliplari artık kaynaklı (Intel koşullu aktarım tanımı)."
     }
    ]
   }

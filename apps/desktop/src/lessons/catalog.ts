@@ -27,6 +27,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A05: () => import("./asm8086/a05.ts"),
   A06: () => import("./asm8086/a06.ts"),
   A07: () => import("./asm8086/a07.ts"),
+  A08: () => import("./asm8086/a08.ts"),
   B1: () => import("./asm8086/b1.ts"),
 };
 
@@ -222,5 +223,29 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.birlesik-aktarim-aritmetik",
     "Aktarım ve aritmetik bir arada",
     "MOV, ADD, SUB, NEG, INC ve DEC'i bayraklarla birlikte kullanan üç uygulama.",
+  ),
+  lesson(
+    "Temel",
+    "A08",
+    "Koşullar",
+    "asm8086.a08-cmp-test",
+    "CMP ve TEST",
+    "CMP ve TEST komutlarının sonucu saklamadan bayrakları nasıl ayarladığını, eşitlik, büyüklük ve bit sınamasını öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A08",
+    "Koşullar",
+    "asm8086.a08-atlamalar",
+    "JMP ve koşullu atlamalar",
+    "Etiketleri, JMP'yi ve işaretli/işaretsiz karşılaştırma için doğru koşullu atlamayı seçmeyi öğren.",
+  ),
+  lesson(
+    "Temel",
+    "A08",
+    "Koşullar",
+    "asm8086.a08-karar-kaliplari",
+    "Karar kalıpları",
+    "Tek dallı ve iki dallı kararları karşılaştırma ve atlamalarla kurmayı öğren.",
   ),
 ];
