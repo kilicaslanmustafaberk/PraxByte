@@ -13,6 +13,22 @@ if (parts[0] === ".." || parts[1] !== "veri" || parts.at(-1) !== "profil.sqlite"
 const db = new DatabaseSync(path);
 try {
   switch (action) {
+    case "reliability": {
+      const { SOLUTION } = await import("../../apps/desktop/src/projects/asm8086/otopark.ts");
+      const now = new Date().toISOString();
+      const code = SOLUTION.join("\n");
+      const id = "asm8086.proje.otopark";
+      const heavy = ["MOV SI, 1800","MOV CL, 255","testdongu:", ...Array(25).fill("RCR AX, CL"), "DEC SI","JNZ testdongu",code].join("\n");
+      db.prepare("INSERT INTO project_work(project_id, content_version, code, revision, status, started_at, updated_at) VALUES(?,1,?,1,'devam',?,?)").run(id,heavy,now,now);
+      db.prepare("INSERT INTO project_versions(project_id,kind,name,code,created_at) VALUES(?,'elle','Kisa',?,?)").run(id,code,now);
+      break;
+    }
+    case "snapshot": {
+      const {createHash}=await import("node:crypto");
+      const hash = query=>createHash("sha256").update(JSON.stringify(db.prepare(query).all())).digest("hex");
+      console.log(hash("SELECT * FROM project_work ORDER BY project_id")+hash("SELECT * FROM project_versions ORDER BY id"));
+      break;
+    }
     case "loop": {
       const now = new Date().toISOString();
       db.prepare("INSERT INTO project_work(project_id, content_version, code, revision, status, started_at, updated_at) VALUES('asm8086.proje.otopark',1,?,1,'devam',?,?)").run(`times 64000 db 0\nMOV CL, 255\ntekrar:\n${"RCR WORD [0200h], CL\n".repeat(30)}JMP tekrar`,now,now);
@@ -26,6 +42,14 @@ try {
         db.prepare("INSERT INTO project_work(project_id, content_version, code, revision, status, started_at, updated_at) VALUES(?,?,?,1,'devam',?,?)").run(PROJECT.id,PROJECT.version,wrong,now,now);
         db.prepare("INSERT INTO project_versions(project_id,kind,name,code,created_at) VALUES(?,'elle','K44',?,?)").run(PROJECT.id,SOLUTION.join("\n"),now);
       }
+      break;
+    }
+    case "hold": {
+      // Yalnız test profili. Başka bir yazıcının işlemini en çok 1,6 sn tut.
+      db.exec("BEGIN IMMEDIATE");
+      console.log("ready");
+      await new Promise(resolve=>setTimeout(resolve,1600));
+      db.exec("ROLLBACK");
       break;
     }
     case "block":
