@@ -31,6 +31,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A09: () => import("./asm8086/a09.ts"),
   B1: () => import("./asm8086/b1.ts"),
   B2: () => import("./asm8086/b2.ts"),
+  A10: () => import("./asm8086/a10.ts"),
 };
 
 function lesson(
@@ -281,5 +282,29 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.birlesik-karar-dongu",
     "Karar ve döngü bir arada",
     "Karşılaştırma, koşullu atlama ve döngü kalıplarını birlikte kullanan üç uygulama: sayma, çıkararak bölme, ortak bölen.",
+  ),
+  lesson(
+    "Orta",
+    "A10",
+    "Bellek ve segmentler",
+    "asm8086.a10-bellek-duzeni",
+    "Bellek düzeni ve bayt sırası",
+    "Sözcüklerin bellekte küçük uçlu saklanmasını, bellek dökümü okumayı ve tek/çift adresi öğren.",
+  ),
+  lesson(
+    "Orta",
+    "A10",
+    "Bellek ve segmentler",
+    "asm8086.a10-segment-ofset",
+    "Segment ve ofset",
+    "Fiziksel adresi segment × 16 + ofset olarak hesaplamayı, varsayılan segmentleri ve segment yazmaçlarını yüklemeyi öğren.",
+  ),
+  lesson(
+    "Orta",
+    "A10",
+    "Bellek ve segmentler",
+    "asm8086.a10-veri-tanimi",
+    "Değişken ve dizi tanımlama",
+    "DB, DW, TIMES, RESB ve EQU ile veri tanımlamayı ve verinin bellekteki yerleşimini öğren.",
   ),
 ];

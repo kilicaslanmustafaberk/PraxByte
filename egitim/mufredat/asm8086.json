@@ -1270,9 +1270,21 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.3 Memory",
-         "sayfa": "2-8",
+         "bolum": "2.3 Storage Organization",
+         "sayfa": "2-8–2-10",
          "pdfSayfa": 31
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Tablo 2-21 dipnotu (tek adres)",
+         "sayfa": "2-61",
+         "pdfSayfa": 84
+        },
+        {
+         "kaynak": "nasm-doc",
+         "bolum": "3.2.1 Dx: Declaring Initialized Data",
+         "sayfa": null,
+         "pdfSayfa": null
         }
        ],
        "altBasliklar": [
@@ -1288,7 +1300,8 @@
          "id": "asm8086.A10.bellek-duzeni.hizalama",
          "baslik": "Tek ve çift adres"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a10-bellek-duzeni"
       },
       {
        "id": "asm8086.A10.segment-ofset",
@@ -1312,8 +1325,14 @@
         {
          "kaynak": "intel-8086-fum",
          "bolum": "2.3 Physical Address Generation",
-         "sayfa": "2-11",
+         "sayfa": "2-11–2-13",
          "pdfSayfa": 34
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-2 Logical Address Sources",
+         "sayfa": "2-13",
+         "pdfSayfa": 36
         }
        ],
        "altBasliklar": [
@@ -1329,7 +1348,8 @@
          "id": "asm8086.A10.segment-ofset.varsayilan",
          "baslik": "Varsayılan segmentler"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a10-segment-ofset"
       },
       {
        "id": "asm8086.A10.veri-tanimi",
@@ -1341,7 +1361,20 @@
         "asm8086.A10.bellek-duzeni"
        ],
        "ilgiliOnceki": [],
-       "kaynaklar": [],
+       "kaynaklar": [
+        {
+         "kaynak": "nasm-doc",
+         "bolum": "3.2.1 Dx, 3.2.2 RESB, 3.2.4 EQU, 3.2.5 TIMES",
+         "sayfa": null,
+         "pdfSayfa": null
+        },
+        {
+         "kaynak": "nasm-doc",
+         "bolum": "3.4.1 Numeric Constants",
+         "sayfa": null,
+         "pdfSayfa": null
+        }
+       ],
        "altBasliklar": [
         {
          "id": "asm8086.A10.veri-tanimi.db-dw",
@@ -1356,7 +1389,8 @@
          "baslik": "Başlangıç değerleri"
         }
        ],
-       "not": "Veri tanımı yönergeleri çeviriciye bağlıdır (Hyde Bölüm 5 ve 8); açık karara bağlı."
+       "not": "Veri tanımı yönergeleri çeviriciye bağlıdır (Hyde Bölüm 5 ve 8); açık karara bağlı.",
+       "uygulamaDersi": "asm8086.a10-veri-tanimi"
       }
      ]
     },
@@ -2824,6 +2858,11 @@
      "tur": "kaynak-duzeltme",
      "id": "asm8086.A09",
      "gerekce": "LOOP/LOOPE/LOOPNE Tablo 2-21 s. 2-60 (PDF 83), JCXZ s. 2-57 (PDF 80), yineleme denetimi metni s. 2-45–2-46. dongu-kaliplari Intel koşullu aktarım tanımına bağlandı."
+    },
+    {
+     "tur": "kaynak-duzeltme",
+     "id": "asm8086.A10",
+     "gerekce": "Intel 2.3 bellek s. 2-8–2-13 (Tablo 2-2 s. 2-13); NASM 3.02 bölüm 3.2.1/3.2.2/3.2.4/3.2.5/3.4.1 resmî belgeden doğrulandı."
     }
    ]
   }

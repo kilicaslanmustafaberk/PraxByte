@@ -1400,7 +1400,10 @@ export function mnemonic(line: string): string {
     .replace(/^[A-Za-z_.][\w.]*:\s*/, "")
     .split(/\s+/);
   const a = (w[0] ?? "").toUpperCase();
-  return PREFIX.has(a) ? (w[1] ?? "").toUpperCase() : a;
+  const b = (w[1] ?? "").toUpperCase();
+  // NASM'de veri etiketi iki noktasız da yazılır: "sayi dw 5" satırının komutu DW'dir.
+  if (/^(DB|DW|RESB|RESW|EQU|TIMES)$/.test(b) && !KNOWN.has(a)) return b;
+  return PREFIX.has(a) ? b : a;
 }
 
 /** NASM'in kabul ettiği onaltılık yazım: harfle başlıyorsa başa 0 eklenir (0FFh). */

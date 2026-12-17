@@ -5,8 +5,8 @@
   "asama": "0.6C.8",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.A10",
-  "aciklama": "Temel seviye (A00–A09, B1, B2) bitti. Sırada Orta: A10 Bellek ve segmentler. Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
+  "konu": "asm8086.A11",
+  "aciklama": "Temel seviye ve A10 bitti. Sırada A11 Adresleme (adresleme-modlari, bellek-mov, lea, xchg, dizi-erisimi, xlat, lds-les), sonra B3 bellek-adresleme. Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -250,22 +250,28 @@
      "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A10.bellek-duzeni": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a10-bellek-duzeni",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A10.segment-ofset": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a10-segment-ofset",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A10.veri-tanimi": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a10-veri-tanimi",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A11.adresleme-modlari": {
      "asama": "planlandi",
