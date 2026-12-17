@@ -5,8 +5,8 @@
   "asama": "0.6C.8",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.A15",
-  "aciklama": "Temel seviye, A10–A14, B3 ve B4 bitti. Sırada A15 Dizi komutları (yon-ve-rep, movs-lods-stos, cmps-scas), sonra B5. Accept-Lessons.ps1 sonunda yeniden denenecek. A15 (ve B5) bitince dur."
+  "konu": "asm8086.birlesik.yordam-dizi",
+  "aciklama": "Temel ve Orta seviye A00–A15, B1–B4 bitti. Sırada B5 birleşik uygulama (yordamlar ve dizi komutları), sonra Accept-Lessons.ps1 denemesi ve 0016 raporu; ardından dur."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -410,22 +410,28 @@
      "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A15.yon-ve-rep": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a15-yon-ve-rep",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A15.movs-lods-stos": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a15-movs-lods-stos",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A15.cmps-scas": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "asm8086.a15-cmps-scas",
+     "sonDegisiklik": "2026-12-17"
     },
     "asm8086.A18.bcd": {
      "asama": "planlandi",

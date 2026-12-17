@@ -2276,9 +2276,45 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 String Instructions",
+         "bolum": "2.7 String Instructions, Tablo 2-12 ve 2-13",
          "sayfa": "2-40",
          "pdfSayfa": 63
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Şekil 2-33 String Operation Flow",
+         "sayfa": "2-41",
+         "pdfSayfa": 64
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 REP/REPE/REPNE",
+         "sayfa": "2-42",
+         "pdfSayfa": 65
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 CLD, STD",
+         "sayfa": "2-47",
+         "pdfSayfa": 70
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 CLD",
+         "sayfa": "2-53",
+         "pdfSayfa": 76
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 REP",
+         "sayfa": "2-63",
+         "pdfSayfa": 86
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 STD",
+         "sayfa": "2-66",
+         "pdfSayfa": 89
         }
        ],
        "altBasliklar": [
@@ -2298,7 +2334,8 @@
          "id": "asm8086.A15.yon-ve-rep.cx",
          "baslik": "CX sayacı ve CX=0 durumu"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a15-yon-ve-rep"
       },
       {
        "id": "asm8086.A15.movs-lods-stos",
@@ -2313,9 +2350,27 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 String Instructions",
-         "sayfa": "2-40",
-         "pdfSayfa": 63
+         "bolum": "2.7 MOVS, MOVSB/MOVSW",
+         "sayfa": "2-42",
+         "pdfSayfa": 65
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 LODS, STOS",
+         "sayfa": "2-43",
+         "pdfSayfa": 66
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 LODS",
+         "sayfa": "2-60",
+         "pdfSayfa": 83
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 MOVS",
+         "sayfa": "2-61",
+         "pdfSayfa": 84
         }
        ],
        "altBasliklar": [
@@ -2331,7 +2386,8 @@
          "id": "asm8086.A15.movs-lods-stos.stos",
          "baslik": "STOS"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a15-movs-lods-stos"
       },
       {
        "id": "asm8086.A15.cmps-scas",
@@ -2348,9 +2404,33 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 String Instructions",
-         "sayfa": "2-41",
-         "pdfSayfa": 64
+         "bolum": "2.7 CMPS",
+         "sayfa": "2-42–2-43",
+         "pdfSayfa": 65
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 SCAS",
+         "sayfa": "2-43",
+         "pdfSayfa": 66
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 CMPS",
+         "sayfa": "2-53",
+         "pdfSayfa": 76
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 REPE/REPNE",
+         "sayfa": "2-64",
+         "pdfSayfa": 87
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 SCAS",
+         "sayfa": "2-65",
+         "pdfSayfa": 88
         }
        ],
        "altBasliklar": [
@@ -2370,7 +2450,8 @@
          "id": "asm8086.A15.cmps-scas.cikis",
          "baslik": "Tekrar neden bitti: CX mi ZF mi"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a15-cmps-scas"
       }
      ]
     }
@@ -3132,6 +3213,11 @@
      "tur": "kaynak-duzeltme",
      "id": "asm8086.A14",
      "gerekce": "Intel Stack Implementation s. 2-14, PUSH/POP s. 2-31, PUSHF/POPF s. 2-33, CALL s. 2-43–2-44 (uzak: önce CS sonra IP), RET s. 2-45, Based Addressing (BP → SS) s. 2-70; Tablo 2-21 CALL 2-52, POP 2-62, POPF/PUSH/PUSHF 2-63, RET 2-64."
+    },
+    {
+     "tur": "kaynak-duzeltme",
+     "id": "asm8086.A15",
+     "gerekce": "Intel String Instructions s. 2-40 (Tablo 2-12/2-13), Şekil 2-33 s. 2-41, REP ve MOVS s. 2-42, CMPS s. 2-42–2-43, SCAS/LODS/STOS s. 2-43, CLD/STD s. 2-47; Tablo 2-21 CLD/CMPS 2-53, LODS 2-60, MOVS 2-61, REP 2-63, REPE/REPNE 2-64, SCAS 2-65, STD 2-66."
     }
    ]
   }

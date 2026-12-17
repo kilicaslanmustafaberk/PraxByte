@@ -38,6 +38,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A13: () => import("./asm8086/a13.ts"),
   B4: () => import("./asm8086/b4.ts"),
   A14: () => import("./asm8086/a14.ts"),
+  A15: () => import("./asm8086/a15.ts"),
 };
 
 function lesson(
@@ -464,5 +465,29 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a14-ozyineleme",
     "Özyineleme",
     "Kendini çağıran yordamın yığını nasıl kullandığını ve bitiş koşulunun önemini öğren.",
+  ),
+  lesson(
+    "Orta",
+    "A15",
+    "Dizi komutları",
+    "asm8086.a15-yon-ve-rep",
+    "Yön bayrağı ve REP",
+    "Dizi komutlarının DS:SI/ES:DI düzenini, CLD/STD ile yönü ve REP ile CX kez tekrarı öğren.",
+  ),
+  lesson(
+    "Orta",
+    "A15",
+    "Dizi komutları",
+    "asm8086.a15-movs-lods-stos",
+    "MOVS, LODS ve STOS",
+    "Bellek bloğunu kopyalamayı, diziyi tek değerle doldurmayı ve öğe öğe dönüştürmeyi öğren.",
+  ),
+  lesson(
+    "Orta",
+    "A15",
+    "Dizi komutları",
+    "asm8086.a15-cmps-scas",
+    "CMPS ve SCAS",
+    "Dizileri karşılaştırmayı, karakter aramayı ve REPE/REPNE çıkışında sonucu ZF ile anlamayı öğren.",
   ),
 ];
