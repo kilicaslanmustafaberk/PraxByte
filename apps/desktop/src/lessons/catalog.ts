@@ -30,6 +30,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A08: () => import("./asm8086/a08.ts"),
   A09: () => import("./asm8086/a09.ts"),
   B1: () => import("./asm8086/b1.ts"),
+  B2: () => import("./asm8086/b2.ts"),
 };
 
 function lesson(
@@ -272,5 +273,13 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a09-dongu-kaliplari",
     "Döngü kalıpları",
     "Başta ve sonda sınanan döngüleri, LOOP'suz sayaçlı döngüyü ve sonsuz döngü hatalarını öğren.",
+  ),
+  lesson(
+    "Temel",
+    "B2",
+    "Birleşik uygulama: Karar ve döngü",
+    "asm8086.birlesik-karar-dongu",
+    "Karar ve döngü bir arada",
+    "Karşılaştırma, koşullu atlama ve döngü kalıplarını birlikte kullanan üç uygulama: sayma, çıkararak bölme, ortak bölen.",
   ),
 ];

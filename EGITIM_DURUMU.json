@@ -5,8 +5,8 @@
   "asama": "0.6C.8",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.B2",
-  "aciklama": "A00–A09 ve B1 bitti. Sırada B2 birleşik uygulama (karar-dongu), sonra A10 Bellek ve segmentler. Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
+  "konu": "asm8086.A10",
+  "aciklama": "Temel seviye (A00–A09, B1, B2) bitti. Sırada Orta: A10 Bellek ve segmentler. Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
  },
  "asamalar": {
   "planlandi": "Planlandı",

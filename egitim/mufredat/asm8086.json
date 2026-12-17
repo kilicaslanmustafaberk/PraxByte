@@ -2536,7 +2536,8 @@
     "asm8086.A08.karar-kaliplari",
     "asm8086.A09.dongu-kaliplari"
    ],
-   "uygulamaSayisi": 3
+   "uygulamaSayisi": 3,
+   "uygulamaDersi": "asm8086.birlesik-karar-dongu"
   },
   {
    "id": "asm8086.birlesik.bellek-adresleme",
