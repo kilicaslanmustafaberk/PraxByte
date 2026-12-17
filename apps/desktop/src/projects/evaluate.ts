@@ -1,0 +1,42 @@
+/** Dile göre değerlendirici seçimi. Yeni dil yalnız buraya kendi değerlendiricisini ekler. */
+import {
+  type AsmEvaluation,
+  evaluateAsm,
+  syntaxProblems,
+} from "./asm8086/evaluator.ts";
+import type {
+  EvalMode,
+  EvalReport,
+  Problem,
+  ProjectContent,
+  ProjectLanguage,
+} from "./types.ts";
+
+export function evaluate(
+  project: ProjectContent,
+  code: string,
+  mode: EvalMode,
+  runId: number,
+): EvalReport {
+  switch (project.language) {
+    case "asm8086":
+      return evaluateAsm(
+        project.id,
+        project.evaluation as AsmEvaluation,
+        code,
+        mode,
+        runId,
+      );
+  }
+}
+
+/** Yazarken satır işaretleri için hızlı denetim (çalıştırmaz). */
+export function quickProblems(
+  language: ProjectLanguage,
+  code: string,
+): Problem[] {
+  switch (language) {
+    case "asm8086":
+      return syntaxProblems(code);
+  }
+}

@@ -1,0 +1,127 @@
+/**
+ * Arayüz tarafı değerlendirme yöneticisi (K43). Aynı anda tek değerlendirme yürür; yenisi
+ * başlarsa eskisi iptal edilir. Her istek bir numara taşır: eski veya iptal edilmiş
+ * isteğin yanıtı yok sayılır, yeni kodun sonucunun üzerine yazılamaz. Süre aşımında ve
+ * iptalde işçi durdurulur (sonsuz döngü arayüzü dondurmaz); sonraki istek yeni işçi açar.
+ */
+import { LIMITS } from "./asm8086/evaluator.ts";
+import type { EvalMode, EvalReport, EvalStatus } from "./types.ts";
+
+export interface Runner {
+  run(projectId: string, code: string, mode: EvalMode): Promise<EvalReport>;
+  cancel(): void;
+  dispose(): void;
+  /** Açık işçi sayısı (temizlik sınaması için). */
+  workers(): number;
+}
+
+type Pending = {
+  runId: number;
+  projectId: string;
+  mode: EvalMode;
+  resolve: (r: EvalReport) => void;
+  timer: ReturnType<typeof setTimeout>;
+  started: number;
+};
+
+const ended = (
+  p: Pending,
+  status: EvalStatus,
+  message: string,
+): EvalReport => ({
+  runId: p.runId,
+  projectId: p.projectId,
+  mode: p.mode,
+  status,
+  problems: [],
+  cases: [],
+  requirements: [],
+  passed: 0,
+  total: 0,
+  ms: performance.now() - p.started,
+  message,
+});
+
+export function createRunner(
+  spawn: () => Worker = () =>
+    new Worker(new URL("./evalWorker.ts", import.meta.url), {
+      type: "module",
+      name: "praxbyte-degerlendirme",
+    }),
+): Runner {
+  let worker: Worker | null = null;
+  let current: Pending | null = null;
+  let next = 1;
+  let disposed = false;
+
+  const kill = () => {
+    worker?.terminate();
+    worker = null;
+  };
+  const finish = (report: EvalReport) => {
+    const p = current;
+    if (!p || report.runId !== p.runId) return;
+    clearTimeout(p.timer);
+    current = null;
+    p.resolve(report);
+  };
+  const ensure = () => {
+    if (worker) return worker;
+    const w = spawn();
+    w.onmessage = (e: MessageEvent) => {
+      const data = e.data as EvalReport & { failure?: string };
+      if (!current || data.runId !== current.runId) return;
+      if (data.failure !== undefined)
+        finish(
+          ended(current, "error", "Değerlendirme yapılamadı. Yeniden dene."),
+        );
+      else finish(data);
+    };
+    w.onerror = () => {
+      kill();
+      if (current)
+        finish(
+          ended(current, "error", "Değerlendirme yapılamadı. Yeniden dene."),
+        );
+    };
+    worker = w;
+    return w;
+  };
+
+  const cancel = () => {
+    if (!current) return;
+    kill();
+    finish(ended(current, "cancelled", "Değerlendirme durduruldu."));
+  };
+
+  return {
+    run(projectId, code, mode) {
+      cancel();
+      if (disposed) return Promise.reject(new Error("Değerlendirici kapalı."));
+      const runId = next++;
+      return new Promise<EvalReport>((resolve) => {
+        const started = performance.now();
+        const timer = setTimeout(() => {
+          if (current?.runId !== runId) return;
+          kill();
+          finish(
+            ended(
+              current,
+              "timeout",
+              `Değerlendirme ${LIMITS.totalMs / 1000} saniyede bitmedi ve durduruldu. Kodda çok uzun bir döngü olabilir.`,
+            ),
+          );
+        }, LIMITS.totalMs);
+        current = { runId, projectId, mode, resolve, timer, started };
+        ensure().postMessage({ runId, projectId, code, mode });
+      });
+    },
+    cancel,
+    dispose() {
+      cancel();
+      disposed = true;
+      kill();
+    },
+    workers: () => (worker ? 1 : 0),
+  };
+}
