@@ -1,0 +1,18 @@
+# 0.6C.14B fizibilite prototipi. Üretim uygulamasından bağımsızdır; apps/ içindeki
+# hiçbir Cargo dosyasına bağlı değildir. MartyPC kaynağı sabit commit ile alınır.
+[package]
+name = "marty-prototip"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "UNLICENSED"
+
+[dependencies]
+# MartyPC main, 05c0d088e84ad6bbfac9b3f0d051e7eadefd9f44 (07.09.2026). Varsayılan EGA/VGA kapalı.
+marty_core = { git = "https://github.com/dbalsom/martypc", rev = "05c0d088e84ad6bbfac9b3f0d051e7eadefd9f44", default-features = false }
+
+[profile.release]
+debug = false
+
+# Üst klasördeki herhangi bir çalışma alanına (workspace) katılmaz.
+[workspace]
