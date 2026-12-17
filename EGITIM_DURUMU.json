@@ -5,8 +5,8 @@
   "asama": "0.6C.8",
   "durum": "hazirlaniyor",
   "dil": "asm8086",
-  "konu": "asm8086.B4",
-  "aciklama": "Temel seviye, A10–A13 ve B3 bitti. Sırada B4 birleşik (bit-genis: dondurme, bolme), sonra A14 Yığın ve yordamlar. Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
+  "konu": "asm8086.A14",
+  "aciklama": "Temel seviye, A10–A13, B3 ve B4 bitti. Sırada A14 Yığın ve yordamlar (yigin, call-ret, parametre, ozyineleme), sonra A15 ve B5. Accept-Lessons.ps1 A15 sonunda yeniden denenecek. A15 bitince dur."
  },
  "asamalar": {
   "planlandi": "Planlandı",

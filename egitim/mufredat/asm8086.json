@@ -2773,7 +2773,8 @@
     "asm8086.A12.dondurme",
     "asm8086.A13.bolme"
    ],
-   "uygulamaSayisi": 3
+   "uygulamaSayisi": 3,
+   "uygulamaDersi": "asm8086.birlesik-bit-genis"
   },
   {
    "id": "asm8086.birlesik.yordam-dizi",

@@ -36,6 +36,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   B3: () => import("./asm8086/b3.ts"),
   A12: () => import("./asm8086/a12.ts"),
   A13: () => import("./asm8086/a13.ts"),
+  B4: () => import("./asm8086/b4.ts"),
 };
 
 function lesson(
@@ -422,5 +423,13 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.a13-bolme",
     "DIV, IDIV, CBW ve CWD",
     "Bölüneni hazırlamayı, bölüm ile kalanın yerini, sıfıra bölme ve taşma hatasını önlemeyi öğren.",
+  ),
+  lesson(
+    "Orta",
+    "B4",
+    "Birleşik uygulama: Bit işlemleri ve geniş aritmetik",
+    "asm8086.birlesik-bit-genis",
+    "Bit işlemleri ve geniş aritmetik bir arada",
+    "Kaydırma, döndürme, elde ve bölmeyi birlikte kullanan uygulamalar: onaltılık yazdırma, 32 bitlik sayıyı 10'a bölme, bit sayma.",
   ),
 ];
