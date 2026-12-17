@@ -493,3 +493,16 @@ test("otopark: çıktı alanı dışına geçici yazma yasak", () => {
     "bellek",
   );
 });
+
+test("eski işçinin hata olayı yeni değerlendirmeyi bozamaz", async () => {
+  const r = createRunner(() => new FakeWorker());
+  const a = r.run("x", "a", "full");
+  const old = FakeWorker.made.at(-1);
+  const b = r.run("x", "b", "full");
+  const active = FakeWorker.made.at(-1);
+  old.onerror?.();
+  active.reply(report(active.posted[0].runId));
+  assert.equal((await a).status, "cancelled");
+  assert.equal((await b).status, "passed");
+  r.dispose();
+});

@@ -78,6 +78,7 @@ export function createRunner(
       else finish(data);
     };
     w.onerror = () => {
+      if (worker !== w) return;
       kill();
       if (current)
         finish(
@@ -113,7 +114,13 @@ export function createRunner(
           );
         }, LIMITS.totalMs);
         current = { runId, projectId, mode, resolve, timer, started };
-        ensure().postMessage({ runId, projectId, code, mode });
+        try {
+          ensure().postMessage({ runId, projectId, code, mode });
+        } catch {
+          kill();
+          if (current)
+            finish(ended(current, "error", "Değerlendirici başlatılamadı."));
+        }
       });
     },
     cancel,
