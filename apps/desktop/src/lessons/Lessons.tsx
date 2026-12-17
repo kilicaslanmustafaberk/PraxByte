@@ -87,6 +87,7 @@ export default function Lessons(props: {
       }
       unsavedFiles={() => []}
       onBack={() => (open ? setOpen(null) : props.onNavigate("home"))}
+      backLabel={open ? "Geri: ders listesi" : "Geri: ana sayfa"}
       onNavigate={props.onNavigate}
       status={
         <span>

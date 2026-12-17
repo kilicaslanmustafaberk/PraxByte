@@ -47,6 +47,8 @@ interface ShellProps {
   onLeave?: (kind: "profile" | "exit") => void;
   /** ESC ve geri düğmesi; verilmezse ESC çıkış panelini açar. */
   onBack?: () => void;
+  /** Geri düğmesinin erişilebilir adı; varsayılan "Geri: ana sayfa". */
+  backLabel?: string;
   onNavigate: (screen: Screen) => void;
   /** Ayarlarda editör değişince çağrılır. */
   onEditorSwitch?: (kind: EditorKind) => void;
@@ -237,7 +239,7 @@ export function Shell(props: ShellProps) {
           <button
             type="button"
             className="pb-icon-button"
-            aria-label="Geri: ana sayfa"
+            aria-label={props.backLabel ?? "Geri: ana sayfa"}
             title="Geri (Esc)"
             onClick={onBack}
           >

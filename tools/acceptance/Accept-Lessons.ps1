@@ -8,7 +8,7 @@ function Step([string]$name,[bool]$ok) { [void](Rec $name $ok); if (-not $ok) { 
 function Wait-Cond([scriptblock]$test,[int]$ms=4000) {
     $sw=[Diagnostics.Stopwatch]::StartNew(); do { if (& $test) { return $true }; Start-Sleep -Milliseconds 100 } while ($sw.ElapsedMilliseconds -lt $ms); return $false
 }
-function Snap([string]$tag) { [void][Win]::Capture($script:h,(Join-Path $ShotDir "0016-$tag.png")) }
+function Snap([string]$tag) { [void][Win]::Capture($script:h,(Join-Path $ShotDir "0017-$tag.png")) }
 function Nth([string]$name,[int]$n,[string]$type='Button') {
     $sw=[Diagnostics.Stopwatch]::StartNew()
     while ($sw.ElapsedMilliseconds -lt 6000) {
@@ -25,14 +25,28 @@ function Click([string]$name,[int]$n=0) {
     Start-Sleep -Milliseconds 400
 }
 function Pick([string]$name,[int]$n) { (Nth $name $n 'RadioButton').GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 200 }
+# 0.6C.9: Pencere ön planda değilse (ör. kilitli ekran, arka plan süreci) SendInput gönderilmez.
+# Bu durumda metin, odak gerektirmeyen UI Otomasyonu ValuePattern ile yazılır; Chromium bunu
+# giriş olayı olarak iletir (Probe-Input.ps1 ölçümü). Kullanılan yöntem sonuçlara kaydedilir.
+$script:inputVia = @{ sendinput = 0; valuepattern = 0 }
+function Send-Chars([string]$text) {
+    if (-not [PraxPerf.Native]::ForceForeground($script:h)) { return $false }
+    foreach ($c in $text.ToCharArray()) { if (-not [PraxPerf.Native]::SendUnicodeChar($script:h,$c)) { return $false } }
+    return $true
+}
+function Set-Via-Uia([string]$name,[string]$value) {
+    $f = Find $name 'value' 3000; $f.P.SetValue($value); $script:inputVia.valuepattern++
+}
 function Type-Into([string]$name,[string]$text) {
     FocusName $name
-    foreach ($c in $text.ToCharArray()) { if (-not [PraxPerf.Native]::SendUnicodeChar($script:h,$c)) { throw 'Yazılamadı' } }
+    if (Send-Chars $text) { $script:inputVia.sendinput++ }
+    else { $cur = (Find $name 'value' 3000).P.Current.Value; Set-Via-Uia $name ($cur + $text) }
     Start-Sleep -Milliseconds 200
 }
 function Replace-Into([string]$name,[string]$text) {
-    FocusName $name; Key 0x41 @($VK.Ctrl)
-    foreach ($c in $text.ToCharArray()) { if (-not [PraxPerf.Native]::SendUnicodeChar($script:h,$c)) { throw 'Yazılamadı' } }
+    FocusName $name
+    if ([PraxPerf.Native]::ForceForeground($script:h) -and [PraxPerf.Native]::SendKey($script:h,[uint16[]]@($VK.Ctrl),[uint16]0x41) -and (Send-Chars $text)) { $script:inputVia.sendinput++ }
+    else { Set-Via-Uia $name $text }
     Start-Sleep -Milliseconds 200
 }
 function Close-App { Key $VK.F4 @($VK.Alt); PressButton 'Uygulamadan çık'; $x = Wait-Exit; Cleanup; return $x.kapandi }
@@ -87,8 +101,12 @@ try {
     Step 'Orta: doğru' (WaitHas 'Doğru! Değerleri*' 2000)
 
     # --- Zor: yeni örnek, boş/sabit/ters reddi; yanlış örnek profilde kalır ---------------------
-    Click 'Yeni örnek' 2
-    [void](Wait-Cond { -not (Has '*AX = 250 ve CX = 250*') } 2000)
+    # Zor üretecinde üç kurgu ailesi var; "Yeni örnek" başka aile verebilir. Sayaca kopyala ailesi gelene kadar yenilenir.
+    for ($k = 0; $k -lt 12; $k++) {
+        Click 'Yeni örnek' 2
+        [void](Wait-Cond { -not (Has '*AX = 250 ve CX = 250*') } 2000)
+        if (@(All | Where-Object { $_.Current.Name -like 'MOV *vardiya hedef*' }).Count -gt 0) { break }
+    }
     $line0 = @(All | Where-Object { $_.Current.Name -like 'MOV *vardiya hedef*' })[0].Current.Name
     $last = @(All | Where-Object { $_.Current.Name -like '; şimdi*olmalı' })[0].Current.Name
     $m0 = [regex]::Match($line0, '^MOV ([A-D]X), (\d+)'); $src = $m0.Groups[1].Value; $val = $m0.Groups[2].Value
@@ -124,6 +142,7 @@ try {
     Press 'Eğitimler' 'invoke'
     Press '*MOV: hedef, kaynak ve kopyalama*' 'invoke'
     Step 'İkinci profilde bekleyen örnek yok' ((WaitHas 'Adım gösterimi' 4000) -and -not (Has 'Tekrar bekleyen örnek*') -and -not (Has 'Daha önce yanlış*') -and (Has 'MOV DX, BX'))
+    Rec 'giris_yontemi' $script:inputVia
     Step 'Uygulama kapandı' (Close-App)
 }
 catch { Rec 'HATA' $_.Exception.Message; Log "HATA: $($_.Exception.Message)" }

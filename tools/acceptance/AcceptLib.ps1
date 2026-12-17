@@ -118,7 +118,14 @@ function Key([int]$vk, [int[]]$mods = @()) {
 }
 function TypeText([string]$t) {
     [void][PraxPerf.Native]::ForceForeground($script:h)
-    foreach ($c in $t.ToCharArray()) { if (-not [PraxPerf.Native]::SendUnicodeChar($script:h, $c)) { throw 'Yazılamadı' }; Start-Sleep -Milliseconds 40 }
+    $sent = $true
+    foreach ($c in $t.ToCharArray()) { if (-not [PraxPerf.Native]::SendUnicodeChar($script:h, $c)) { $sent = $false; break }; Start-Sleep -Milliseconds 40 }
+    if (-not $sent) {
+        # 0.6C.9: ön plan alınamazsa odaktaki alana UI Otomasyonu ValuePattern ile yazılır (odak politikası değiştirilmez).
+        $fe = [Windows.Automation.AutomationElement]::FocusedElement; $vp = $null
+        if (-not $fe.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$vp)) { throw 'Yazılamadı: pencere ön planda değil ve odaktaki öğe değer kabul etmiyor.' }
+        $vp.SetValue($t)
+    }
     Start-Sleep -Milliseconds 400
 }
 function All { [Windows.Automation.AutomationElement]::FromHandle($script:h).FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition) }
