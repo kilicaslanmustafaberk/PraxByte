@@ -13,6 +13,21 @@ if (parts[0] === ".." || parts[1] !== "veri" || parts.at(-1) !== "profil.sqlite"
 const db = new DatabaseSync(path);
 try {
   switch (action) {
+    case "loop": {
+      const now = new Date().toISOString();
+      db.prepare("INSERT INTO project_work(project_id, content_version, code, revision, status, started_at, updated_at) VALUES('asm8086.proje.otopark',1,?,1,'devam',?,?)").run(`times 64000 db 0\nMOV CL, 255\ntekrar:\n${"RCR WORD [0200h], CL\n".repeat(30)}JMP tekrar`,now,now);
+      break;
+    }
+    case "prepare": {
+      for (const name of ["depo","sensor"]) {
+        const { PROJECT, SOLUTION } = await import("../../apps/desktop/src/projects/asm8086/"+name+".ts");
+        const now = new Date().toISOString();
+        const wrong = name === "depo" ? "karsilastir: RET" : "HLT";
+        db.prepare("INSERT INTO project_work(project_id, content_version, code, revision, status, started_at, updated_at) VALUES(?,?,?,1,'devam',?,?)").run(PROJECT.id,PROJECT.version,wrong,now,now);
+        db.prepare("INSERT INTO project_versions(project_id,kind,name,code,created_at) VALUES(?,'elle','K44',?,?)").run(PROJECT.id,SOLUTION.join("\n"),now);
+      }
+      break;
+    }
     case "block":
       db.exec("CREATE TRIGGER pb_project_fail BEFORE UPDATE ON project_work BEGIN SELECT RAISE(ABORT,'test'); END;");
       break;
