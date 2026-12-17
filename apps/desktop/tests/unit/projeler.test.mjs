@@ -453,3 +453,43 @@ test("yönetici: durdur ve süre aşımı işçiyi kapatır", async () => {
   assert.equal(FakeWorker.made[1].terminated, true);
   r.dispose();
 });
+
+test("depo: erişilmeyen RET ve sahte dönüş kabul edilmez", () => {
+  rejects(
+    P.depo,
+    [
+      ...dp.slice(0, -1),
+      "POP WORD [0200h]",
+      "MOV [0400h], AX",
+      "MOV BYTE [03FEh], 1",
+      "HLT",
+      "RET",
+    ],
+    "donus",
+  );
+});
+test("depo: sıfır indisinin de yazılması gerekir", () => {
+  rejects(
+    P.depo,
+    dp.flatMap((l) =>
+      l.includes("MOV [BX], DL") ? ["CMP DL, 0", "JE atla", l, "atla:"] : [l],
+    ),
+    "konumlar",
+  );
+});
+test("sensör: aynı değeri tampon dışına yazmak yasak", () => {
+  rejects(P.sensor, ["MOV AL, [0306h]", "MOV [0306h], AL", ...sn], "bellek");
+});
+test("sensör: gereksiz çıkış yasak", () => {
+  rejects(P.sensor, [...sn, "OUT 42h, AL"], "rapor");
+});
+test("sensör: sözcük genişliğinde port okuması yanlış", () => {
+  rejects(P.sensor, swap(sn, "IN AL, 40h", "IN AX, 40h"), "port");
+});
+test("otopark: çıktı alanı dışına geçici yazma yasak", () => {
+  rejects(
+    P.otopark,
+    ["INC BYTE [0300h]", "DEC BYTE [0300h]", ...P.otopark.help.solution],
+    "bellek",
+  );
+});

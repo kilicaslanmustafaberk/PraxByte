@@ -36,7 +36,15 @@ export const LIMITS = {
 } as const;
 
 /** Sınamanın sonunda kontrollerin okuduğu görünüm. */
-export interface AsmView {
+interface Effects {
+  writes: Set<number>;
+  returned: boolean;
+  wordRead: boolean;
+  wordWrite: boolean;
+  readAfterWrite: boolean;
+}
+
+export interface AsmView extends Effects {
   init: Init;
   start: CpuState;
   end: CpuState;
@@ -102,9 +110,15 @@ const DIRECTIVES = new Set([
 export const hex = (v: number | null, w = 4) =>
   v === null ? "—" : `${v.toString(16).toUpperCase().padStart(w, "0")}h`;
 
-function view(init: Init, end: CpuState, steps: number): AsmView {
+function view(
+  init: Init,
+  end: CpuState,
+  steps: number,
+  effects: Effects,
+): AsmView {
   const start = makeState(init);
   return {
+    ...effects,
     init,
     start,
     end,
@@ -204,11 +218,35 @@ export function evaluateAsm(
   const results: CaseResult[] = [];
   const runtime: Problem[] = [];
   for (const c of cases) {
+    const effects: Effects = {
+      writes: new Set(),
+      returned: false,
+      wordRead: false,
+      wordWrite: false,
+      readAfterWrite: false,
+    };
+    let output = false;
+    const returnIndex = driver.findIndex((l) => mnemonic(l) === "CALL") + 1;
     const r = run(program, c.init, {
       stepLimit: LIMITS.stepsPerCase,
       trace: false,
+      onWrite(address, line) {
+        if (line >= driver.length) effects.writes.add(address);
+      },
+      onReturn(target, sp) {
+        if (target === returnIndex && sp === 0xfffe) effects.returned = true;
+      },
+      onPort(direction, _port, bits) {
+        if (direction === "IN") {
+          effects.wordRead ||= bits === 16;
+          effects.readAfterWrite ||= output;
+        } else {
+          output = true;
+          effects.wordWrite ||= bits === 16;
+        }
+      },
     });
-    const v = view(c.init, r.state, r.steps ?? 0);
+    const v = view(c.init, r.state, r.steps ?? 0, effects);
     const failures: CaseResult["failures"] = [];
     let error: Problem | null = null;
     if (r.error) {
@@ -346,7 +384,7 @@ export const SCRATCH: [number, number] = [0x0200, 0x02ff];
 /** Yığın alanı: SP = FFFEh'den aşağı PUSH ve CALL'un yazdığı 512 bayt. */
 export const STACK_AREA: [number, number] = [0xfe00, 0xffff];
 
-/** Yalnız izin verilen bellek aralıkları değişebilir (fiziksel adres, DS = 0).
+/** Sürücü dışında yalnız izin verilen bellek aralıklarına yazılabilir (fiziksel adres, DS = 0).
  * Serbest alan ve yığın alanı her zaman izinlidir. */
 export const memoryOnly = (
   requirement: string,
@@ -357,9 +395,9 @@ export const memoryOnly = (
   return {
     requirement,
     ok: (v) =>
-      v
-        .changed()
-        .every((a) => ranges.some(([from, to]) => a >= from && a <= to)),
+      [...v.writes].every((a) =>
+        ranges.some(([from, to]) => a >= from && a <= to),
+      ),
     message,
   };
 };

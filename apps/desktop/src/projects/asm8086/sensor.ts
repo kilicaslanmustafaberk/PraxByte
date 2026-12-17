@@ -77,11 +77,13 @@ function makeCase(
   const checks: AsmCheck[] = [
     {
       requirement: "port",
-      ok: (v) => v.reads(SENSOR) === n,
+      ok: (v) => !v.wordRead && v.reads(SENSOR) === n,
       message: (v) =>
-        v.reads(SENSOR) > n
-          ? "Sensör portu gereğinden fazla okunuyor: her okuma bir ölçümü tüketir, fazladan okuma gelecek ölçümü kaybettirir."
-          : "Bekleyen ölçümlerin hepsi sensör portundan okunmuyor.",
+        v.wordRead
+          ? "Sensör portundan birer bayt oku."
+          : v.reads(SENSOR) > n
+            ? "Sensör portu gereğinden fazla okunuyor: her okuma bir ölçümü tüketir, fazladan okuma gelecek ölçümü kaybettirir."
+            : "Bekleyen ölçümlerin hepsi sensör portundan okunmuyor.",
     },
     {
       requirement: "tampon",
@@ -122,12 +124,20 @@ function makeCase(
       requirement: "rapor",
       ok: (v) => {
         const o = v.outputs(REPORT);
-        return o.length === 1 && o[0] === want.count;
+        return (
+          !v.wordWrite &&
+          !v.readAfterWrite &&
+          v.end.io.out.size === 1 &&
+          o.length === 1 &&
+          o[0] === want.count
+        );
       },
       message: (v) =>
-        v.outputs(REPORT).length !== 1
-          ? "Rapor portuna (41h) tam bir kez, iş bitince yazılmalı."
-          : "Rapor portuna yazılan doluluk yanlış.",
+        v.wordWrite || v.readAfterWrite || v.end.io.out.size > 1
+          ? "Yalnız 41h portuna, okumalar bitince tek bayt yaz."
+          : v.outputs(REPORT).length !== 1
+            ? "Rapor portuna (41h) tam bir kez, iş bitince yazılmalı."
+            : "Rapor portuna yazılan doluluk yanlış.",
     },
     memoryOnly(
       "bellek",

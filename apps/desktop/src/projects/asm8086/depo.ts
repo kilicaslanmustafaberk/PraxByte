@@ -87,7 +87,7 @@ function makeCase(
   const checks: AsmCheck[] = [
     {
       requirement: "donus",
-      ok: (v) => v.value(`b:${DONE}`) === 1,
+      ok: (v) => v.returned && v.value(`b:${DONE}`) === 1,
       message:
         "Yordam çağırana dönmedi: RET eksik olabilir ya da yığında fazladan değer kaldığı için yanlış adrese dönüldü.",
     },
@@ -111,7 +111,6 @@ function makeCase(
     memoryOnly(
       "bellek",
       [
-        [DONE, DIFF + 1],
         ...(want.pos.length
           ? [[POS, POS + want.pos.length - 1] as [number, number]]
           : []),
@@ -124,7 +123,10 @@ function makeCase(
   if (want.pos.length)
     checks.push({
       requirement: "konumlar",
-      ok: (v) => want.pos.every((p, i) => v.value(`b:${POS + i}`) === p),
+      ok: (v) =>
+        want.pos.every(
+          (p, i) => v.writes.has(POS + i) && v.value(`b:${POS + i}`) === p,
+        ),
       message: (v) => {
         const got = want.pos.map((_, i) => v.value(`b:${POS + i}`));
         if (want.pos.every((p, i) => got[i] === p + 1))

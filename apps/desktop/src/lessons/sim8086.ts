@@ -68,6 +68,10 @@ export interface RunOptions {
   stepLimit?: number;
   /** Adım adım durum kopyası; projelerde bellek için kapatılır (varsayılan açık). */
   trace?: boolean;
+  /** Projeler tüm adım durumlarını kopyalamadan yan etkileri izler. */
+  onWrite?: (address: number, line: number) => void;
+  onReturn?: (target: number, sp: number) => void;
+  onPort?: (direction: "IN" | "OUT", port: number, bits: Size) => void;
 }
 
 /** Başlangıç durumu: belirtilmeyen yazmaç 0, SP = FFFEh, bayraklar 0. Bellek anahtarı `b:ofset` veya `w:ofset` (DS içinde). */
@@ -994,6 +998,8 @@ class Machine {
   extra = 0;
   /** Ana döngünün saydığı komut sayısı; REP içinde toplam sınır için okunur. */
   counted = 0;
+  line = 0;
+  observers: RunOptions = {};
   limit: number;
   constructor(s: CpuState, p: Program, limit = STEP_LIMIT) {
     this.s = s;
@@ -1017,6 +1023,8 @@ class Machine {
       : lo | ((this.s.mem.get((addr + 1) & 0xfffff) ?? 0) << 8);
   }
   wr(addr: number, v: number, size: Size) {
+    this.observers.onWrite?.(addr, this.line);
+    if (size === 16) this.observers.onWrite?.((addr + 1) & 0xfffff, this.line);
     this.s.mem.set(addr, v & 0xff);
     if (size === 16) this.s.mem.set((addr + 1) & 0xfffff, (v >> 8) & 0xff);
   }
@@ -1288,6 +1296,7 @@ class Machine {
       }
       case "IN": {
         const port = src?.t === "imm" ? src.v : s.r.DX;
+        this.observers.onPort?.("IN", port, d?.t === "r8" ? 8 : 16);
         const q = s.io.inp.get(port);
         if (!q?.length)
           throw new AsmError(
@@ -1303,6 +1312,7 @@ class Machine {
       case "OUT": {
         const port = d?.t === "imm" ? d.v : s.r.DX;
         const v = src?.t === "r8" ? s.r.AX & 0xff : s.r.AX;
+        this.observers.onPort?.("OUT", port, src?.t === "r8" ? 8 : 16);
         const values = s.io.out.get(port) ?? [];
         values.push(v);
         s.io.out.set(port, values);
@@ -1343,6 +1353,7 @@ class Machine {
         if (s.r.SP === START_SP) return -1;
         const to = this.pop();
         if (d?.t === "imm") s.r.SP = (s.r.SP + d.v) & 0xffff;
+        this.observers.onReturn?.(to, s.r.SP);
         return to;
       }
       default:
@@ -1561,6 +1572,8 @@ export function run(
   for (const d of p.data)
     if (!init[`b:${d.off}`]) s.mem.set(phys(s.r.DS, d.off), d.byte);
   const m = new Machine(s, p, limit);
+  m.observers = opts;
+  for (const d of p.data) opts.onWrite?.(phys(s.r.DS, d.off), lines.length);
   const trace: TraceStep[] = [];
   let i = 0;
   let steps = 0;
@@ -1578,6 +1591,7 @@ export function run(
         );
       const line = (p.ins[i] as Ins).line;
       m.counted = steps;
+      m.line = line;
       try {
         i = m.exec(i);
       } catch (e) {
