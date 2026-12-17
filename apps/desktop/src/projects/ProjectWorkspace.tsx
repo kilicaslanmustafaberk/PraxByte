@@ -238,15 +238,16 @@ function Workspace({
     revision: initial.revision,
     saved: initial.code ?? starter,
   });
-  const lastEval = useMemo(() => {
+  const [lastEval, setLastEval] = useState(() => {
     try {
-      return initial.lastEval
-        ? (JSON.parse(initial.lastEval) as ReturnType<typeof summarize>)
+      const saved = initial.lastEval && JSON.parse(initial.lastEval);
+      return saved && saved.revision === initial.revision
+        ? (saved as ReturnType<typeof summarize>)
         : null;
     } catch {
       return null;
     }
-  }, [initial.lastEval]);
+  });
 
   const readCode = useCallback(
     () => editorRef.current?.getValue() ?? cur.current.saved,
@@ -416,12 +417,21 @@ function Workspace({
     editorRef.current = ed;
     setReady(true);
   }, []);
+  const generation = useRef(0);
+  const invalidate = useCallback(() => {
+    generation.current++;
+    runner.cancel();
+    setReport(null);
+    setLastEval(null);
+    window.clearTimeout(lintTimer.current);
+    showDiagnostics([]);
+  }, [runner, showDiagnostics]);
   const events = useMemo(
     () => ({
       onChange: () => {
         if (applying.current) return;
+        invalidate();
         autosave.change();
-        window.clearTimeout(lintTimer.current);
         lintTimer.current = window.setTimeout(() => {
           const p = quickProblems("asm8086", readCode());
           setLive(p);
@@ -430,7 +440,7 @@ function Workspace({
       },
       onCursorChange: (pos: CursorPosition) => setCursor(pos),
     }),
-    [autosave, readCode, showDiagnostics],
+    [autosave, readCode, showDiagnostics, invalidate],
   );
   // Görünüm ayarları canlı uygulanır.
   useEffect(() => {
@@ -442,6 +452,7 @@ function Workspace({
   const replaceCode = (code: string) => {
     const ed = editorRef.current;
     if (!ed) return;
+    invalidate();
     applying.current = true;
     try {
       ed.setValue(code);
@@ -455,6 +466,7 @@ function Workspace({
   /** Geri yükleme ve sıfırlama: şimdiki kod kurtarma sürümü olarak saklanır (K41). */
   const replaceSaved = (code: string, recovery: string) =>
     transition(async () => {
+      const before = readCode();
       const r = await saveProject(
         session,
         meta.id,
@@ -464,7 +476,10 @@ function Workspace({
         recovery,
       );
       cur.current = { revision: r.revision, saved: code };
-      replaceCode(code);
+      if (readCode() !== before) {
+        autosave.change();
+        setNotice("Geri yükleme sırasında yazdığın yeni metin korundu.");
+      } else replaceCode(code);
       const rec = r.recovery;
       if (rec) setVersions((v) => [rec, ...v]);
       setNotice(
@@ -476,27 +491,29 @@ function Workspace({
 
   const evaluate = async (mode: EvalMode) => {
     const code = readCode();
+    const ticket = generation.current;
     setRunning(mode);
     setError(null);
     try {
       const r = await runner.run(meta.id, code, mode);
-      if (r.status === "cancelled") return;
+      if (r.status === "cancelled" || ticket !== generation.current) return;
       setReport(r);
       setCaseIndex(0);
       showDiagnostics(r.problems);
       setBottomTab(r.problems.length ? "problems" : "cases");
       if (mode === "full" && r.status !== "timeout") {
+        await autosave.flush();
+        if (ticket !== generation.current || code !== cur.current.saved) return;
         const passed = r.status === "passed";
         const s = await recordProject(
           session,
           meta.id,
-          JSON.stringify(summarize(r)),
+          JSON.stringify({ ...summarize(r), revision: cur.current.revision }),
           passed,
           null,
         );
         setSummary(s);
         if (passed && lastPassed.current !== code) {
-          lastPassed.current = code;
           const v = await createVersion(
             session,
             meta.id,
@@ -504,6 +521,7 @@ function Workspace({
             `Başarılı çözüm · ${time(new Date().toISOString())}`,
             code,
           );
+          lastPassed.current = code;
           setVersions((list) => [v, ...list]);
         }
       }
@@ -1334,7 +1352,8 @@ function ResultsPanel({
       </p>
       {completed && (
         <p>
-          <span className="pb-badge pb-badge-done">Proje tamamlandı</span>
+          <span className="pb-badge pb-badge-done">Proje tamamlandı</span> Bu
+          işaret önceki başarıyı da kapsar.
         </p>
       )}
       {running ? (

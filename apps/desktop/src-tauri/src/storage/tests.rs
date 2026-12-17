@@ -1003,18 +1003,18 @@ fn project_record_completion_help_and_limits() {
     let h = s.project_record(&k, OTOPARK, None, false, Some(1)).unwrap();
     assert_eq!(h.help_level, 3);
     let done = s
-        .project_record(&k, OTOPARK, Some(r#"{"gecen":8,"toplam":8}"#), true, None)
+        .project_record(&k, OTOPARK, Some(r#"{"revision":1,"gecen":8,"toplam":8}"#), true, None)
         .unwrap();
     assert_eq!(done.status, "tamam");
     let first = done.completed_at.clone().unwrap();
     // Sonraki başarısız değerlendirme tamamlanmayı geri almaz.
     let again = s
-        .project_record(&k, OTOPARK, Some(r#"{"gecen":3,"toplam":8}"#), false, None)
+        .project_record(&k, OTOPARK, Some(r#"{"revision":1,"gecen":3,"toplam":8}"#), false, None)
         .unwrap();
     assert_eq!(again.status, "tamam");
     assert_eq!(again.completed_at.unwrap(), first);
     let w = s.project_open(&k, OTOPARK).unwrap().unwrap();
-    assert_eq!(w.last_eval.as_deref(), Some(r#"{"gecen":3,"toplam":8}"#));
+    assert_eq!(w.last_eval.as_deref(), Some(r#"{"revision":1,"gecen":3,"toplam":8}"#));
     for bad in [Some("{bozuk"), Some(&*"x".repeat(20_000))] {
         assert_eq!(
             s.project_record(&k, OTOPARK, bad, false, None).err(),
@@ -1037,6 +1037,13 @@ fn project_record_completion_help_and_limits() {
         s.project_save(&k, OTOPARK, 1, w.revision, &tr, None)
             .is_ok()
     );
+    let edited = s.project_open(&k, OTOPARK).unwrap().unwrap();
+    assert!(edited.last_eval.is_none());
+    assert_eq!(
+        s.project_record(&k, OTOPARK, Some(r#"{"revision":1}"#), true, None).err(),
+        Some(StorageError::StaleProject)
+    );
+    assert_eq!(edited.summary.status, "tamam");
     for (id, kind, name) in [
         ("Kötü", "elle", "a"),
         (OTOPARK, "kurtarma", "a"),

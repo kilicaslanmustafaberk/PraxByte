@@ -278,7 +278,7 @@ impl ProfileDb {
                 tx.execute(
                     &format!(
                         "UPDATE project_work SET code = ?2, content_version = ?3,
-                           revision = revision + 1, updated_at = {NOW}
+                           last_eval = NULL, revision = revision + 1, updated_at = {NOW}
                          WHERE project_id = ?1"
                     ),
                     params![project, code, content_version],
@@ -354,11 +354,16 @@ impl ProfileDb {
         help_level: Option<u8>,
     ) -> Result<ProjectSummary> {
         check_id(project)?;
-        if last_eval.is_some_and(|e| {
-            e.len() > EVAL_MAX_BYTES || serde_json::from_str::<serde_json::Value>(e).is_err()
-        }) {
-            return Err(StorageError::InvalidProject);
-        }
+        let expected = match last_eval {
+            Some(e) if e.len() <= EVAL_MAX_BYTES => Some(
+                serde_json::from_str::<serde_json::Value>(e)
+                    .ok()
+                    .and_then(|v| v["revision"].as_i64())
+                    .ok_or(StorageError::InvalidProject)?,
+            ),
+            None if !passed => None,
+            _ => return Err(StorageError::InvalidProject),
+        };
         if help_level.is_some_and(|h| h > 7) {
             return Err(StorageError::InvalidProject);
         }
@@ -373,12 +378,16 @@ impl ProfileDb {
                    completed_at = CASE WHEN ?3 AND completed_at IS NULL THEN {NOW} ELSE completed_at END,
                    help_level = max(help_level, coalesce(?4, 0)),
                    updated_at = {NOW}
-                 WHERE project_id = ?1"
+                 WHERE project_id = ?1 AND (?5 IS NULL OR revision = ?5)"
             ),
-            params![project, last_eval, passed, help_level],
+            params![project, last_eval, passed, help_level, expected],
         )?;
         if changed != 1 {
-            return Err(StorageError::ProjectNotFound);
+            return Err(if expected.is_some() {
+                StorageError::StaleProject
+            } else {
+                StorageError::ProjectNotFound
+            });
         }
         let s = tx.query_row(
             &format!("SELECT {SUMMARY_COLS} FROM project_work WHERE project_id = ?1"),

@@ -126,6 +126,7 @@ export async function saveProject(
       if (row.revision !== revision) throw stale();
       if (recovery && row.code !== null && row.code !== code)
         rec = mockAdd(row, "kurtarma", recovery, row.code);
+      row.lastEval = null;
       row.code = code;
       row.revision += 1;
       row.summary.updatedAt = now();
@@ -196,7 +197,10 @@ export async function recordProject(
     const rows = mockAll();
     const row = rows[projectId];
     if (!row) throw new Error("Proje kaydı bulunamadı.");
-    if (lastEval) row.lastEval = lastEval;
+    if (lastEval) {
+      if (JSON.parse(lastEval).revision !== row.revision) throw stale();
+      row.lastEval = lastEval;
+    }
     if (passed) {
       row.summary.status = "tamam";
       row.summary.completedAt ??= now();
