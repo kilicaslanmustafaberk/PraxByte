@@ -37,6 +37,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A12: () => import("./asm8086/a12.ts"),
   A13: () => import("./asm8086/a13.ts"),
   B4: () => import("./asm8086/b4.ts"),
+  A14: () => import("./asm8086/a14.ts"),
 };
 
 function lesson(
@@ -431,5 +432,37 @@ export const CATALOG: LessonMeta[] = [
     "asm8086.birlesik-bit-genis",
     "Bit işlemleri ve geniş aritmetik bir arada",
     "Kaydırma, döndürme, elde ve bölmeyi birlikte kullanan uygulamalar: onaltılık yazdırma, 32 bitlik sayıyı 10'a bölme, bit sayma.",
+  ),
+  lesson(
+    "Orta",
+    "A14",
+    "Yığın ve yordamlar",
+    "asm8086.a14-yigin",
+    "Yığın, PUSH ve POP",
+    "Yığının SS:SP ile aşağı doğru büyümesini, PUSH/POP sırasını ve PUSHF/POPF ile bayrak saklamayı öğren.",
+  ),
+  lesson(
+    "Orta",
+    "A14",
+    "Yığın ve yordamlar",
+    "asm8086.a14-call-ret",
+    "CALL ve RET",
+    "Yordam çağırmayı, dönüş adresinin yığına yazılmasını, yakın/uzak çağrı farkını ve RET n'yi öğren.",
+  ),
+  lesson(
+    "Orta",
+    "A14",
+    "Yığın ve yordamlar",
+    "asm8086.a14-parametre",
+    "Parametre, yerel değişken ve yazmaç koruma",
+    "Parametreleri yığından BP çerçevesiyle okumayı, yerel değişkenleri ve yazmaç korumayı öğren.",
+  ),
+  lesson(
+    "Orta",
+    "A14",
+    "Yığın ve yordamlar",
+    "asm8086.a14-ozyineleme",
+    "Özyineleme",
+    "Kendini çağıran yordamın yığını nasıl kullandığını ve bitiş koşulunun önemini öğren.",
   ),
 ];

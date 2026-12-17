@@ -2060,9 +2060,33 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.3 Stack Implementation",
-         "sayfa": "2-14",
+         "bolum": "2.3 Stack Implementation, Şekil 2-20",
+         "sayfa": "2-14–2-15",
          "pdfSayfa": 37
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 PUSH, POP",
+         "sayfa": "2-31",
+         "pdfSayfa": 54
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 PUSHF, POPF",
+         "sayfa": "2-33",
+         "pdfSayfa": 56
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 POP",
+         "sayfa": "2-62",
+         "pdfSayfa": 85
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 POPF, PUSH, PUSHF",
+         "sayfa": "2-63",
+         "pdfSayfa": 86
         }
        ],
        "altBasliklar": [
@@ -2078,7 +2102,8 @@
          "id": "asm8086.A14.yigin.pushf-popf",
          "baslik": "PUSHF ve POPF"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a14-yigin"
       },
       {
        "id": "asm8086.A14.call-ret",
@@ -2094,9 +2119,27 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Program Transfer Instructions",
-         "sayfa": "2-43",
+         "bolum": "2.7 CALL",
+         "sayfa": "2-43–2-44",
          "pdfSayfa": 66
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 RET",
+         "sayfa": "2-45",
+         "pdfSayfa": 68
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 CALL",
+         "sayfa": "2-52",
+         "pdfSayfa": 75
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-21 RET",
+         "sayfa": "2-64",
+         "pdfSayfa": 87
         }
        ],
        "altBasliklar": [
@@ -2112,7 +2155,8 @@
          "id": "asm8086.A14.call-ret.ret-n",
          "baslik": "RET n"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a14-call-ret"
       },
       {
        "id": "asm8086.A14.parametre",
@@ -2125,7 +2169,26 @@
         "asm8086.A11.adresleme-modlari"
        ],
        "ilgiliOnceki": [],
-       "kaynaklar": [],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.8 Based Addressing (BP → SS)",
+         "sayfa": "2-70",
+         "pdfSayfa": 93
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "Tablo 2-2",
+         "sayfa": "2-13",
+         "pdfSayfa": 36
+        },
+        {
+         "kaynak": "intel-8086-fum",
+         "bolum": "2.7 RET (isteğe bağlı sayı)",
+         "sayfa": "2-45",
+         "pdfSayfa": 68
+        }
+       ],
        "altBasliklar": [
         {
          "id": "asm8086.A14.parametre.parametre",
@@ -2145,7 +2208,8 @@
          "yonlendirme": "asm8086.A14.ozyineleme"
         }
        ],
-       "not": "Hyde Bölüm 11–12 ile karşılaştırıldı; çağrı kuralları 8086 belgesinde değil, kurala bağlıdır."
+       "not": "Hyde Bölüm 11–12 ile karşılaştırıldı; çağrı kuralları 8086 belgesinde değil, kurala bağlıdır.",
+       "uygulamaDersi": "asm8086.a14-parametre"
       },
       {
        "id": "asm8086.A14.ozyineleme",
@@ -2161,15 +2225,15 @@
        "kaynaklar": [
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.3 Stack Implementation",
-         "sayfa": "2-14",
-         "pdfSayfa": 37
+         "bolum": "2.7 CALL, RET",
+         "sayfa": "2-43–2-45",
+         "pdfSayfa": 66
         },
         {
          "kaynak": "intel-8086-fum",
-         "bolum": "2.7 Program Transfer Instructions",
-         "sayfa": "2-43",
-         "pdfSayfa": 66
+         "bolum": "2.3 Stack Implementation (64 KB sınırı)",
+         "sayfa": "2-14",
+         "pdfSayfa": 37
         }
        ],
        "altBasliklar": [
@@ -2185,7 +2249,8 @@
          "id": "asm8086.A14.ozyineleme.yigin",
          "baslik": "Yığın derinliği"
         }
-       ]
+       ],
+       "uygulamaDersi": "asm8086.a14-ozyineleme"
       }
      ]
     },
@@ -3062,6 +3127,11 @@
      "tur": "kaynak-duzeltme",
      "id": "asm8086.A13",
      "gerekce": "Intel ADC s. 2-35, SBB ve MUL s. 2-36, IMUL/DIV/IDIV s. 2-37, CBW/CWD s. 2-38; Tablo 2-21 ADC/CBW 2-52, CWD/DIV 2-54, IDIV/IMUL 2-55, MUL 2-61, SBB 2-65; saat vuruşları (MUL 118-133, DIV 144-162, SHL 2) tablodan okundu."
+    },
+    {
+     "tur": "kaynak-duzeltme",
+     "id": "asm8086.A14",
+     "gerekce": "Intel Stack Implementation s. 2-14, PUSH/POP s. 2-31, PUSHF/POPF s. 2-33, CALL s. 2-43–2-44 (uzak: önce CS sonra IP), RET s. 2-45, Based Addressing (BP → SS) s. 2-70; Tablo 2-21 CALL 2-52, POP 2-62, POPF/PUSH/PUSHF 2-63, RET 2-64."
     }
    ]
   }
