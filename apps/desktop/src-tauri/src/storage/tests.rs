@@ -1123,3 +1123,34 @@ fn version_six_profile_upgrades_to_seven_keeping_lessons() {
         .unwrap();
     assert_eq!(tables, 2);
 }
+
+#[test]
+fn project_concurrent_writes_and_reopened_session() {
+    let t = TestDir::new("proje-eszamanli");
+    let (s, key, other) = note_session(&t);
+    s.project_save(&key, OTOPARK, 1, 0, "ilk", None).unwrap();
+    let start = std::sync::Barrier::new(2);
+    let save = |code| {
+        start.wait();
+        s.project_save(&key, OTOPARK, 1, 1, code, None)
+            .map(|r| r.revision)
+    };
+    let winner = std::thread::scope(|scope| {
+        let a = scope.spawn(|| save("A"));
+        let b = save("B");
+        match (a.join().unwrap(), b) {
+            (Ok(2), Err(StorageError::StaleProject)) => "A",
+            (Err(StorageError::StaleProject), Ok(2)) => "B",
+            _ => panic!("Tek yazım kabul edilmeliydi"),
+        }
+    });
+    s.open(&other.profile_id).unwrap();
+    let reopened = s.open(&key.profile_id).unwrap().session;
+    assert_eq!(
+        s.project_save(&key, OTOPARK, 1, 2, "geç", None).err(),
+        Some(StorageError::StaleDraft)
+    );
+    let w = s.project_open(&reopened, OTOPARK).unwrap().unwrap();
+    assert_eq!(w.code.as_deref(), Some(winner));
+    assert_eq!(w.revision, 2);
+}
