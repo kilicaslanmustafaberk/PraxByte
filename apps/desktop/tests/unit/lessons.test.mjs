@@ -9,6 +9,7 @@ import {
   checkPredict,
   checkWrite,
   demoSteps,
+  normalizeAsm,
 } from "../../src/lessons/types.ts";
 
 const lessons = await Promise.all(
@@ -226,4 +227,56 @@ test("Türkçe ekler okunuşa göre seçilir", async () => {
     ["LEA", "i", "LEA'yı"],
   ];
   for (const [w, k, want] of cases) assert.equal(ek(w, k), want);
+});
+
+// 0.6C.9 kalite güvencesi regresyonları.
+test("yazma sorusunda ipucu çözüm satırını aynen vermez", () => {
+  for (const [m, l] of lessons)
+    for (const g of l.exercises)
+      for (let s = 0; s < 40; s++) {
+        const e = g.make(s);
+        if (e.kind !== "write") continue;
+        const hint = normalizeAsm(e.hints.join(" "));
+        for (const a of e.answer) {
+          const n = normalizeAsm(a);
+          if (n.length > 4)
+            assert.ok(!hint.includes(n), `${m.id}/${g.id}/${s}: "${a}"`);
+        }
+      }
+});
+
+test("her kurgu ailesi en az üç farklı örnek üretir", () => {
+  for (const [m, l] of lessons)
+    for (const g of l.exercises) {
+      const seen = new Map();
+      for (let s = 1; s < 120; s++) {
+        const e = g.make(s);
+        const k = JSON.stringify([
+          e.code,
+          e.prompt,
+          e.init ?? null,
+          e.tests?.map((t) => t.init) ?? null,
+          e.questions?.map((q) => [q.label, q.options]) ?? null,
+        ]);
+        seen.set(e.family, (seen.get(e.family) ?? new Set()).add(k));
+      }
+      for (const [f, set] of seen)
+        if (g.make(0).kind === "write")
+          assert.ok(set.size >= 3, `${m.id}/${g.id} [${f}]: ${set.size}`);
+    }
+});
+
+test("tek–çift sorusunda yanlış maske kabul edilmez", () => {
+  const l = lessons.find(([m]) => m.id === "asm8086.a08-cmp-test")[1];
+  const g = l.exercises.find((x) => x.id === "zor-cmp-yaz");
+  for (let s = 1; s < 60; s++) {
+    const e = g.make(s);
+    if (e.family !== "tek mi") continue;
+    const h = e.answer[0].split(" ")[1].replace(",", "");
+    for (const mask of ["2", "3", "0FFh"]) {
+      const v = checkWrite(e, [`TEST ${h}, ${mask}`]);
+      assert.equal(v.status, "wrong", `${s}: ${mask}`);
+      assert.match(v.message, /bit 0/);
+    }
+  }
 });

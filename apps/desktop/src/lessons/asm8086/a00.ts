@@ -1033,7 +1033,7 @@ const S_EASY = generator("kolay-parcalar", 1, "Kolay", [
       return {
         kind: "choice",
         title: "Kaç işlenen var?",
-        prompt: `"${it.line}" satırında kaç işlenen var?`,
+        prompt: `"${it.line}" satırında kaç işlenen var? Komutun ne yaptığını bilmen gerekmez: komut adından sonra virgülle ayrılan öğeleri say.`,
         code: [it.line],
         questions: [
           mcq(

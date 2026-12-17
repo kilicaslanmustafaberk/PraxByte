@@ -753,16 +753,17 @@ const KAYDIRMA_HARD = generator("kaydirma-zor", 1, "Zor", [
     name: "işaretli yarıya böl",
     make(r, first) {
       const reg = first ? "AX" : pick(r, ["AX", "DX"]);
+      const v0 = first ? -5 : -int(r, 3, 999);
       return {
         kind: "write",
         title: "İşaretli sayıyı ikiye böl",
         prompt: `${reg} işaretli bir sayı. Onu kaydırmayla 2'ye böl (negatifte aşağı yuvarlanır: −5 → −3). Tek satır yaz.`,
-        init: { [reg]: 0xfffb },
+        init: { [reg]: v0 & 0xffff },
         code: [""],
         blanks: [0],
         answer: [`SAR ${reg}, 1`],
         allowed: SHIFTS,
-        tests: [-5, 40, -1000, 7, -32768].map((v) => ({
+        tests: [...new Set([v0, -5, 40, -1000, 7, -32768])].map((v) => ({
           init: { [reg]: v & 0xffff },
           expect: { [reg]: (v >> 1) & 0xffff },
         })),

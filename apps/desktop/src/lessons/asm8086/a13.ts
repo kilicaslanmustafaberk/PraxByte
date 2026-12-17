@@ -453,13 +453,15 @@ const ADC_HARD = generator("adc-zor", 1, "Zor", [
   },
   {
     name: "bellekte sayaç",
-    make(r) {
-      const vals = [
+    make(r, first) {
+      const rnd: [number, number] = [int(r, 0, 0xffff), int(r, 0, 0xfffe)];
+      const vals: [number, number][] = [
+        ...(first ? [] : [rnd]),
         [0xffff, 0x0012],
         [0x0005, 0x0000],
         [0xffff, 0xffff],
-        [int(r, 0, 0xffff), int(r, 0, 0xfffe)],
-      ] as const;
+        ...(first ? [rnd] : []),
+      ];
       const code = (lo: number, hi: number) => [
         "",
         "",
@@ -471,7 +473,7 @@ const ADC_HARD = generator("adc-zor", 1, "Zor", [
         prompt:
           "sayac 32 bitlik bir sayı: alt sözcük [sayac], üst sözcük [sayac+2]. Sayacı 1 artır. İki satır.",
         init: {},
-        code: code(0xffff, 0x0012),
+        code: code(...(vals[0] as [number, number])),
         blanks: [0, 1],
         answer: ["ADD word [sayac], 1", "ADC word [sayac+2], 0"],
         allowed: ARITH,

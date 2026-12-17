@@ -178,7 +178,10 @@ const YIGIN_MEDIUM = generator("yigin-orta", 1, "Orta", [
                 },
               ]
             : [],
-        hints: ["İlk PUSH: SP = FFFCh, AX oraya.", "İkinci PUSH: SP = FFFAh."],
+        hints: [
+          "İlk PUSH: SP = FFFCh, AX oraya.",
+          "Her PUSH önce SP'yi 2 azaltır, sonra değeri SP'nin gösterdiği yere yazar.",
+        ],
         solution: [
           `SS:FFFCh = ${hex4(a)}, SS:FFFAh = ${hex4(b)}, SP = FFFAh (tepe BX'in değeri).`,
         ],
@@ -724,7 +727,7 @@ const CALL_MEDIUM = generator("call-orta", 1, "Orta", [
 const CALL_HARD = generator("call-zor", 1, "Zor", [
   {
     name: "çağır ve dön",
-    make(r) {
+    make(r, first) {
       const code = (n: number) => [
         `MOV AX, ${n}`,
         "",
@@ -736,13 +739,15 @@ const CALL_HARD = generator("call-zor", 1, "Zor", [
         "son:",
       ];
       const cases = [5, 12, 255, int(r, 0, 255)];
+      const shown = first ? 7 : (cases.pop() as number);
+      cases.unshift(shown);
       return {
         kind: "write",
         title: "Kare yordamı",
         prompt:
           "kare yordamı AX'in karesini alıyor. 1) Ana programda yordamı çağır, 2) yordamın sonunda geri dön. Sonra ana program 1 ekleyecek.",
         init: {},
-        code: code(7),
+        code: code(shown),
         blanks: [1, 6],
         answer: ["CALL kare", "RET"],
         allowed: STACK_OPS,
@@ -771,7 +776,7 @@ const CALL_HARD = generator("call-zor", 1, "Zor", [
   },
   {
     name: "CX'i koruyan yordam",
-    make(r) {
+    make(r, first) {
       const code = (b: number) => [
         "MOV CX, 77",
         `MOV BX, ${b}`,
@@ -789,13 +794,15 @@ const CALL_HARD = generator("call-zor", 1, "Zor", [
         "son:",
       ];
       const cases = [3, 100, int(r, 0, 16000)];
+      const shown = first ? 3 : (cases.pop() as number);
+      cases.unshift(shown);
       return {
         kind: "write",
         title: "Çağıranın sayacı bozulmasın",
         prompt:
           "dortkat yordamı döngü için CX kullanıyor; çağıranın CX değeri (77) dönüşte aynen kalmalı. Yordamın başına ve sonuna birer satır yaz.",
         init: {},
-        code: code(3),
+        code: code(shown),
         blanks: [5, 11],
         answer: ["PUSH CX", "POP CX"],
         allowed: STACK_OPS,

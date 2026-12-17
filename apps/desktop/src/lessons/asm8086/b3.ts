@@ -289,12 +289,14 @@ const B3_MEDIUM = generator("birlesik-ba-orta", 1, "Orta", [
 const B3_HARD = generator("birlesik-ba-zor", 1, "Zor", [
   {
     name: "baytları topla",
-    make(r) {
+    make(r, first) {
       const sets = [
         [1, 2, 3, 4],
         [50, 60, 70, 20],
         Array.from({ length: 4 }, () => int(r, 0, 60)),
       ];
+      // Gösterilen örnek (ilk sınama) tohuma göre değişir.
+      if (!first) sets.unshift(sets.splice(2, 1)[0] as number[]);
       const code = (v: number[]) => [
         "MOV SI, 0",
         "MOV CX, 4",
@@ -335,12 +337,14 @@ const B3_HARD = generator("birlesik-ba-zor", 1, "Zor", [
   },
   {
     name: "onaltılık metin",
-    make(r) {
+    make(r, first) {
       const sets = [
         [0, 9, 10, 15],
         [3, 12, 7, 1],
         Array.from({ length: 4 }, () => int(r, 0, 15)),
       ];
+      // Gösterilen örnek (ilk sınama) tohuma göre değişir.
+      if (!first) sets.unshift(sets.splice(2, 1)[0] as number[]);
       const code = (v: number[]) => [
         "LEA BX, [rakam]",
         "MOV SI, 0",
@@ -390,7 +394,7 @@ const B3_HARD = generator("birlesik-ba-zor", 1, "Zor", [
   },
   {
     name: "en büyüğü yaz",
-    make(r) {
+    make(r, first) {
       const sets = [
         [5, 9, 2, 7],
         [100, 3, 50, 99],
@@ -398,6 +402,8 @@ const B3_HARD = generator("birlesik-ba-zor", 1, "Zor", [
         [1, 1, 1, 1],
         [40000, 5, 7, 100],
       ];
+      // Gösterilen örnek (ilk sınama) tohuma göre değişir.
+      if (!first) sets.unshift(sets.splice(2, 1)[0] as number[]);
       const code = (v: number[]) => [
         "MOV SI, 0",
         "MOV CX, 4",

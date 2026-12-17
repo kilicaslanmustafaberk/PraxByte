@@ -281,7 +281,7 @@ const PARAM_MEDIUM = generator("parametre-orta", 1, "Orta", [
           },
         ],
         hints: [
-          "CALL: FFFCh. PUSH BP: FFFAh = BP. SUB SP, 2: FFF8h.",
+          "CALL dönüş adresi için SP'yi 2 azaltır (FFFCh); PUSH BP bir 2 daha azaltır ve BP bu değeri alır. SUB SP, 2 yerel alan açar.",
           "MOV SP, BP yerel alanı bırakır.",
         ],
         solution: [
@@ -346,7 +346,7 @@ const PARAM_MEDIUM = generator("parametre-orta", 1, "Orta", [
 const PARAM_HARD = generator("parametre-zor", 1, "Zor", [
   {
     name: "parametre oku",
-    make(r) {
+    make(r, first) {
       const code = (v: number) => [
         `MOV AX, ${v}`,
         "PUSH AX",
@@ -363,13 +363,15 @@ const PARAM_HARD = generator("parametre-zor", 1, "Zor", [
         "son:",
       ];
       const cases = [21, 1000, int(r, 0, 16000)];
+      const shown = first ? 21 : (cases.pop() as number);
+      cases.unshift(shown);
       return {
         kind: "write",
         title: "Parametreyi al, temizle",
         prompt:
           "ikikat yordamı yığındaki tek parametrenin iki katını AX'te döndürüyor. 1) Parametreyi AX'e oku, 2) dönerken parametreyi de yığından at.",
         init: {},
-        code: code(21),
+        code: code(shown),
         blanks: [8, 11],
         answer: ["MOV AX, [BP+4]", "RET 2"],
         allowed: STACK_OPS,
@@ -398,7 +400,7 @@ const PARAM_HARD = generator("parametre-zor", 1, "Zor", [
   },
   {
     name: "çerçeve kur",
-    make(r) {
+    make(r, first) {
       const code = (v: number) => [
         `MOV AX, ${v}`,
         "PUSH AX",
@@ -415,13 +417,15 @@ const PARAM_HARD = generator("parametre-zor", 1, "Zor", [
         "son:",
       ];
       const cases = [5, 65534, int(r, 0, 60000)];
+      const shown = first ? 5 : (cases.pop() as number);
+      cases.unshift(shown);
       return {
         kind: "write",
         title: "BP çerçevesi",
         prompt:
           "Yordamın başına çerçeveyi kuran iki satırı, sonuna çerçeveyi kaldıran bir satırı yaz. Çağıranın BP'si (1234h) dönüşte aynen kalmalı.",
         init: {},
-        code: code(5),
+        code: code(shown),
         blanks: [6, 7, 10],
         answer: ["PUSH BP", "MOV BP, SP", "POP BP"],
         allowed: STACK_OPS,
@@ -447,7 +451,7 @@ const PARAM_HARD = generator("parametre-zor", 1, "Zor", [
   },
   {
     name: "fark yordamı",
-    make(r) {
+    make(r, first) {
       const code = (a: number, b: number) => [
         `MOV AX, ${a}`,
         "PUSH AX",
@@ -469,13 +473,15 @@ const PARAM_HARD = generator("parametre-zor", 1, "Zor", [
         [8, 50],
         [int(r, 0, 65535), int(r, 0, 65535)],
       ];
+      if (!first) cases.unshift(cases.pop() as number[]);
+      const [a0, b0] = cases[0] as [number, number];
       return {
         kind: "write",
         title: "a − b",
         prompt:
           "Çağıran önce a'yı, sonra b'yi itiyor. fark yordamı AX = a − b döndürsün. Gövdenin iki satırını yaz.",
         init: {},
-        code: code(50, 8),
+        code: code(a0, b0),
         blanks: [9, 10],
         answer: ["MOV AX, [BP+6]", "SUB AX, [BP+4]"],
         allowed: STACK_OPS,
@@ -888,7 +894,7 @@ const OZY_MEDIUM = generator("ozyineleme-orta", 1, "Orta", [
 const OZY_HARD = generator("ozyineleme-zor", 1, "Zor", [
   {
     name: "bitiş koşulunu yaz",
-    make(r) {
+    make(r, first) {
       const code = (n: number) => [
         `MOV CX, ${n}`,
         "CALL fakt",
@@ -908,13 +914,15 @@ const OZY_HARD = generator("ozyineleme-zor", 1, "Zor", [
         "son:",
       ];
       const cases = [1, 4, 8, int(r, 2, 7)];
+      const shown = first ? 4 : (cases.pop() as number);
+      cases.unshift(shown);
       return {
         kind: "write",
         title: "Faktöriyelde dur",
         prompt:
           "fakt yordamı CX'in faktöriyelini AX'te döndürüyor (CX ≥ 1). Başına bitiş koşulunu yaz: CX 1'den büyükse ozy'ye git, değilse aşağıdaki satırlar 1 döndürsün.",
         init: {},
-        code: code(4),
+        code: code(shown),
         blanks: [4, 5],
         answer: ["CMP CX, 1", "JA ozy"],
         allowed: STACK_OPS,
@@ -942,7 +950,7 @@ const OZY_HARD = generator("ozyineleme-zor", 1, "Zor", [
   },
   {
     name: "CX'i koru",
-    make(r) {
+    make(r, first) {
       const code = (n: number) => [
         `MOV CX, ${n}`,
         "CALL fakt",
@@ -962,13 +970,15 @@ const OZY_HARD = generator("ozyineleme-zor", 1, "Zor", [
         "son:",
       ];
       const cases = [3, 5, 8, int(r, 2, 7)];
+      const shown = first ? 5 : (cases.pop() as number);
+      cases.unshift(shown);
       return {
         kind: "write",
         title: "Her düzeyin kendi CX'i",
         prompt:
           "Özyinelemeli çağrı CX'i azaltıyor; dönüşte her düzeyin kendi CX'iyle çarpması gerekiyor. Çağrıdan önce ve sonra birer satır yaz.",
         init: {},
-        code: code(5),
+        code: code(shown),
         blanks: [9, 12],
         answer: ["PUSH CX", "POP CX"],
         allowed: STACK_OPS,
@@ -994,7 +1004,7 @@ const OZY_HARD = generator("ozyineleme-zor", 1, "Zor", [
   },
   {
     name: "dönüşte topla",
-    make(r) {
+    make(r, first) {
       const code = (n: number) => [
         `MOV CX, ${n}`,
         "CALL topla",
@@ -1014,13 +1024,15 @@ const OZY_HARD = generator("ozyineleme-zor", 1, "Zor", [
         "son:",
       ];
       const cases = [1, 10, 200, int(r, 2, 300)];
+      const shown = first ? 10 : (cases.pop() as number);
+      cases.unshift(shown);
       return {
         kind: "write",
         title: "Toplamı kur",
         prompt:
           "topla yordamı 1 + 2 + … + CX toplamını AX'te döndürecek. topla(CX − 1) döndükten sonra eksik olan satırı yaz.",
         init: {},
-        code: code(10),
+        code: code(shown),
         blanks: [13],
         answer: ["ADD AX, CX"],
         allowed: STACK_OPS,

@@ -247,9 +247,11 @@ const XC_HARD = generator("zor-xchg", 1, "Zor", [
   },
   {
     name: "XCHG'siz takas",
-    make() {
+    make(r, first) {
+      const a0 = first ? 1 : int(r, 0, 999);
+      const b0 = first ? 2 : int(r, 0, 999);
       const cases = [
-        [1, 2],
+        [a0, b0],
         [500, 7],
         [0, 65535],
       ] as const;
@@ -258,7 +260,7 @@ const XC_HARD = generator("zor-xchg", 1, "Zor", [
         title: "Üç MOV ile takas",
         prompt:
           "AX ile BX'i XCHG kullanmadan takas et; DX'i geçici olarak kullan. Üç satır.",
-        init: { AX: 1, BX: 2 },
+        init: { AX: a0, BX: b0 },
         code: ["", "", ""],
         blanks: [0, 1, 2],
         answer: ["MOV DX, AX", "MOV AX, BX", "MOV BX, DX"],
@@ -280,14 +282,15 @@ const XC_HARD = generator("zor-xchg", 1, "Zor", [
   },
   {
     name: "sözcüğün baytları",
-    make() {
-      const vals = [0x1234, 0xff00, 0x00ab];
+    make(r, first) {
+      const v0 = first ? 0x1234 : int(r, 0x100, 0xfffe);
+      const vals = [v0, 0xff00, 0x00ab];
       return {
         kind: "write",
         title: "Bayt sırasını çevir",
         prompt:
-          "AX'in iki baytının yerini değiştir (1234h → 3412h). Tek satır.",
-        init: { AX: 0x1234 },
+          "AX'in iki baytının yerini değiştir (ör. 1234h → 3412h). Tek satır.",
+        init: { AX: v0 },
         code: [""],
         blanks: [0],
         answer: ["XCHG AL, AH"],
@@ -589,9 +592,11 @@ const DZ_MEDIUM = generator("orta-dizi", 1, "Orta", [
 const DZ_HARD = generator("zor-dizi", 1, "Zor", [
   {
     name: "toplamı yaz",
-    make(r) {
+    make(r, first) {
       const sets = [
-        [1, 2, 3, 4, 5],
+        first
+          ? [1, 2, 3, 4, 5]
+          : Array.from({ length: 5 }, () => int(r, 1, 99)),
         [10, 20, 30, 40, 50],
         Array.from({ length: 5 }, () => int(r, 1, 999)),
       ];
@@ -635,9 +640,11 @@ const DZ_HARD = generator("zor-dizi", 1, "Zor", [
   },
   {
     name: "sıfırları say",
-    make(r) {
+    make(r, first) {
       const sets = [
-        [0, 5, 0, 0],
+        first
+          ? [0, 5, 0, 0]
+          : Array.from({ length: 4 }, () => pick(r, [0, 0, int(r, 1, 99)])),
         [1, 2, 3, 4],
         [0, 0, 0, 0],
         [int(r, 0, 2), 0, int(r, 0, 2), 7],
@@ -1059,14 +1066,15 @@ const XL_MEDIUM = generator("orta-xlat", 1, "Orta", [
 const XL_HARD = generator("zor-xlat", 1, "Zor", [
   {
     name: "tabloyu kur ve çevir",
-    make() {
-      const cases = [0, 9, 10, 15];
+    make(r, first) {
+      const d0 = first ? 10 : int(r, 0, 15);
+      const cases = [...new Set([d0, 0, 9, 10, 15])];
       return {
         kind: "write",
         title: "Rakamı karaktere çevir",
         prompt:
           "AL'de 0–15 arası bir sayı var. AL'yi onaltılık rakamın karakterine çevir: önce BX'e tablonun adresini yükle, sonra çevir. İki satır.",
-        init: { AL: 10 },
+        init: { AL: d0 },
         code: ["", "", "rakam db '0123456789ABCDEF'"],
         blanks: [0, 1],
         answer: ["LEA BX, [rakam]", "XLAT"],
@@ -1088,15 +1096,18 @@ const XL_HARD = generator("zor-xlat", 1, "Zor", [
   },
   {
     name: "indisi hazırla",
-    make() {
-      const cases = [1, 3, 6];
-      const t = [0, 10, 20, 35, 50, 70, 90];
+    make(r, first) {
+      const d0 = first ? 3 : int(r, 0, 6);
+      const cases = [...new Set([d0, 1, 3, 6])];
+      const t = first
+        ? [0, 10, 20, 35, 50, 70, 90]
+        : [0, 1, 2, 3, 4, 5, 6].map((i) => 5 * i * int(r, 2, 6));
       return {
         kind: "write",
         title: "İndis DL'de",
         prompt:
           "Bir kargo programı: DL'de bölge numarası (0–6) var, BX ücret tablosunu gösteriyor. Ücreti AL'ye çevir. İki satır.",
-        init: { DL: 3, BX: 0x200 },
+        init: { DL: d0, BX: 0x200 },
         code: ["", "", `ucret db ${t.join(", ")}`],
         blanks: [0, 1],
         answer: ["MOV AL, DL", "XLAT"],
@@ -1118,15 +1129,16 @@ const XL_HARD = generator("zor-xlat", 1, "Zor", [
   },
   {
     name: "sonucu sakla",
-    make() {
+    make(r, first) {
       const t = [0x41, 0x42, 0x43, 0x44, 0x46];
-      const cases = [0, 2, 4];
+      const a0 = first ? 2 : int(r, 0, 4);
+      const cases = [...new Set([a0, 0, 2, 4])];
       return {
         kind: "write",
         title: "Notu harfe çevir ve sakla",
         prompt:
           "AL'de not grubu (0–4), BX harf tablosunu gösteriyor. Harfi XLAT ile bul ve harf değişkenine yaz. İki satır.",
-        init: { AL: 2, BX: 0x200 },
+        init: { AL: a0, BX: 0x200 },
         code: ["", "", "notlar db 'ABCDF'", "harf db 0", "sonraki db 0"],
         blanks: [0, 1],
         answer: ["XLAT", "MOV [harf], AL"],

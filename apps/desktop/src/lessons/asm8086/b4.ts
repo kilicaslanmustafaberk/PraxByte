@@ -296,7 +296,7 @@ const B4_MEDIUM = generator("birlesik-bg-orta", 1, "Orta", [
 const B4_HARD = generator("birlesik-bg-zor", 1, "Zor", [
   {
     name: "onaltılık yazdır",
-    make(r) {
+    make(r, first) {
       const code = (v: number) => [
         "LEA BX, [rakam]",
         `MOV AL, ${hex2(v)}`,
@@ -312,14 +312,15 @@ const B4_HARD = generator("birlesik-bg-zor", 1, "Zor", [
         "rakam db '0123456789ABCDEF'",
         "metin db 0, 0",
       ];
-      const cases = [0xb7, 0x0f, 0xf0, int(r, 0, 255)];
+      const v0 = first ? 0xb7 : int(r, 0x10, 0xfe);
+      const cases = [...new Set([v0, 0xb7, 0x0f, 0xf0])];
       return {
         kind: "write",
         title: "Baytı iki karaktere çevir",
         prompt:
           "AL'deki bayt metin dizisine iki onaltılık karakter olarak yazılıyor (ör. B7h → 'B', '7'). Üst dörtlüyü XLAT'tan önce AL'nin alt dört bitine indiren iki satırı yaz.",
         init: {},
-        code: code(0xb7),
+        code: code(v0),
         blanks: [3, 4],
         answer: ["MOV CL, 4", "SHR AL, CL"],
         allowed: ALLOWED,

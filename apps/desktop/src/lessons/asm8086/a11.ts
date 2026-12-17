@@ -275,22 +275,25 @@ const AM_MEDIUM = generator("orta-etkin-adres", 1, "Orta", [
 const AM_HARD = generator("zor-adresleme-yaz", 1, "Zor", [
   {
     name: "taban + indis",
-    make() {
-      const data = ["tablo dw 11, 22, 33, 44, 55, 66"];
+    make(r, first) {
+      const vs = first
+        ? [11, 22, 33, 44, 55, 66]
+        : Array.from({ length: 6 }, () => int(r, 1, 999));
+      const data = [`tablo dw ${vs.join(", ")}`];
+      const s0 = first ? 4 : 2 * int(r, 0, 5);
       const cases = [
-        [0x200, 4],
+        [0x200, s0],
         [0x202, 6],
         [0x200, 0],
         [0x204, 2],
       ] as const;
-      const val = (o: number) =>
-        [11, 22, 33, 44, 55, 66][(o - 0x200) / 2] as number;
+      const val = (o: number) => vs[(o - 0x200) / 2] as number;
       return {
         kind: "write",
         title: "Taban ve indisle oku",
         prompt:
           "BX bir tablonun başını, SI bayt uzaklığını gösteriyor. O sözcüğü AX'e oku. Tek satır yaz.",
-        init: { BX: 0x200, SI: 4 },
+        init: { BX: 0x200, SI: s0 },
         code: ["", ...data],
         blanks: [0],
         answer: ["MOV AX, [BX+SI]"],
@@ -316,7 +319,9 @@ const AM_HARD = generator("zor-adresleme-yaz", 1, "Zor", [
   },
   {
     name: "alan oku",
-    make(r) {
+    make(r, first) {
+      const k1 = first ? [4500, 3] : [int(r, 30, 99) * 100, int(r, 1, 9)];
+      const k2 = first ? [5200, 7] : [int(r, 30, 99) * 100, int(r, 10, 20)];
       const field = pick(r, [2, 4]);
       const name = field === 2 ? "maaş" : "bölüm";
       return {
@@ -324,15 +329,18 @@ const AM_HARD = generator("zor-adresleme-yaz", 1, "Zor", [
         title: "Kayıttan alan oku",
         prompt: `BX bir kaydın başını gösteriyor (no, maaş, bölüm; her biri sözcük). ${name} alanını DX'e oku. Tek satır.`,
         init: { BX: 0x200 },
-        code: ["", "k1 dw 1, 4500, 3", "k2 dw 2, 5200, 7"],
+        code: [
+          "",
+          `k1 dw 1, ${k1[0]}, ${k1[1]}`,
+          `k2 dw 2, ${k2[0]}, ${k2[1]}`,
+        ],
         blanks: [0],
         answer: [`MOV DX, [BX+${field}]`],
         allowed: ALLOWED,
         tests: [0x200, 0x206].map((bx, n) => ({
           init: { BX: bx },
           expect: {
-            DX:
-              field === 2 ? ([4500, 5200][n] as number) : ([3, 7][n] as number),
+            DX: (n === 0 ? k1 : k2)[field / 2 - 1] as number,
           },
         })),
         diagnose(lines) {

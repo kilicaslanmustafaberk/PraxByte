@@ -236,7 +236,7 @@ const YON_MEDIUM = generator("yon-orta", 1, "Orta", [
       return {
         kind: "predict",
         title: "Sıfır tekrar",
-        prompt: `${NOTE} hedef 0200h. Satırlardan sonra DI ve hedefin ilk baytı ne olur? (onaltılık)`,
+        prompt: `${NOTE} hedef 0200h. STOSB, AL'deki baytı ES:DI adresine yazar ve DI'yı ilerletir (ayrıntısı sonraki derste). Satırlardan sonra DI ve hedefin ilk baytı ne olur? (onaltılık)`,
         code,
         fields: [
           ...fields(code, {}, ["DI"], () => "hex"),
@@ -263,7 +263,7 @@ const YON_MEDIUM = generator("yon-orta", 1, "Orta", [
       return {
         kind: "choice",
         title: "Hedef hangi segmentte?",
-        prompt: `DS = 0, ES = ${hex4(es)}, DI = 0200h. STOSB hangi fiziksel adrese yazar?`,
+        prompt: `DS = 0, ES = ${hex4(es)}, DI = 0200h. STOSB, AL'deki baytı hedef göstergesinin (DI) gösterdiği yere yazar. Hangi fiziksel adrese yazar?`,
         code: [],
         questions: [
           mcq(r, "a", "Fiziksel adres", h5(p), [
@@ -378,8 +378,10 @@ const YON_HARD = generator("yon-zor", 1, "Zor", [
   },
   {
     name: "örtüşen kaydırma",
-    make(r) {
-      const vals = [1, 2, 3, 4, int(r, 5, 99)];
+    make(r, first) {
+      const vals = first
+        ? [1, 2, 3, 4]
+        : [int(r, 1, 20), int(r, 21, 40), int(r, 41, 60), int(r, 61, 80)];
       const code = [
         "LEA SI, [dizi+3]",
         "LEA DI, [dizi+4]",

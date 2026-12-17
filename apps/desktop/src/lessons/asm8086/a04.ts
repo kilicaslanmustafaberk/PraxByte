@@ -376,7 +376,7 @@ const ADD_HARD = generator("zor-add-yaz", 1, "Zor", [
           return null;
         },
         hints: [
-          `ADD ${a}, ${a} değeri ikiye katlar.`,
+          "Bir sayıyı kendisiyle toplamak onu ikiye katlar. ADD komutunun iki işleneni aynı yazmaç olabilir mi?",
           k === 3
             ? "3 kat = 2 kat + 1 kat. İlk değeri bir yere sakla."
             : "4 kat = 2 katın 2 katı.",

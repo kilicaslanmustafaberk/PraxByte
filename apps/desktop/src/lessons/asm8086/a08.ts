@@ -306,9 +306,15 @@ const CMP_HARD = generator("zor-cmp-yaz", 1, "Zor", [
             expect: { ZF: zf(i1[h] as number), [h]: i1[h] as number },
           },
           { init: i2, expect: { ZF: 1, [h]: 8 } },
+          // Başka bit maskeleri (ör. 2, 3) bu değerlerde yanlış sonuç verir.
+          { init: { [h]: 5 }, expect: { ZF: 0, [h]: 5 } },
+          { init: { [h]: 6 }, expect: { ZF: 1, [h]: 6 } },
+          { init: { [h]: 1 }, expect: { ZF: 0, [h]: 1 } },
         ],
         diagnose(lines) {
           const t = normalizeAsm(lines[0] ?? "");
+          if (/^TEST \S+, (?!1$|01H$|0X1$|1B$)/.test(t))
+            return "Maske hangi bitleri sınadığını belirler. Tek–çift yalnız en sağdaki bite (bit 0) bağlıdır; maskede yalnız o bit 1 olmalı.";
           if (t.startsWith("CMP"))
             return "CMP sayının değerini karşılaştırır; tek–çift ise yalnız bit 0'a bağlıdır.";
           return null;
@@ -1385,7 +1391,10 @@ const KK_HARD = generator("zor-karar-yaz", 1, "Zor", [
     make(r, first) {
       const signed = first ? false : r() < 0.5;
       const j = signed ? "JGE" : "JAE";
+      const a0 = first ? 9 : int(r, 0, 500);
+      const b0 = first ? 4 : int(r, 0, 500);
       const pairs: [number, number][] = [
+        [a0, b0],
         [9, 4],
         [4, 9],
         [6, 6],
@@ -1398,7 +1407,7 @@ const KK_HARD = generator("zor-karar-yaz", 1, "Zor", [
         kind: "write",
         title: `Büyük olanı seç (${signed ? "işaretli" : "işaretsiz"})`,
         prompt: `CX = AX ve BX'ten büyük olanı (${signed ? "işaretli" : "işaretsiz"}). İlk satır CX'e AX'i koyar; boş iki satırı doldur.`,
-        init: { AX: 9, BX: 4 },
+        init: { AX: a0, BX: b0 },
         code: ["MOV CX, AX", "CMP AX, BX", "", "", "son:"],
         blanks: [2, 3],
         answer: [`${j} son`, "MOV CX, BX"],

@@ -344,14 +344,15 @@ const LOOP_HARD = generator("zor-loop-yaz", 1, "Zor", [
   },
   {
     name: "ikinin kuvveti",
-    make() {
-      const ns = [1, 4, 10, 15];
+    make(r, first) {
+      const n0 = first ? 4 : int(r, 1, 15);
+      const ns = [...new Set([n0, 1, 4, 10, 15])];
       return {
         kind: "write",
         title: "2 üzeri n",
         prompt:
           "CX = n (1–15). AX = 2ⁿ olsun; çarpma komutu kullanma. Gövdeyi ve döngü komutunu yaz.",
-        init: { CX: 4 },
+        init: { CX: n0 },
         code: ["MOV AX, 1", "iki:", "", ""],
         blanks: [2, 3],
         answer: ["ADD AX, AX", "LOOP iki"],
@@ -742,20 +743,29 @@ const JX_MEDIUM = generator("orta-jcxz-loopx", 1, "Orta", [
 const JX_HARD = generator("zor-jcxz-loopx", 1, "Zor", [
   {
     name: "koruma ekle",
-    make() {
+    make(r, first) {
+      const c0 = first ? 0 : int(r, 0, 9);
+      const k = first ? 5 : int(r, 2, 9);
       return {
         kind: "write",
         title: "Boş listeye koruma",
         prompt:
           "CX işlenecek öğe sayısı; 0 olabilir. CX = 0 iken döngü hiç çalışmamalı. Boş satıra korumayı yaz.",
-        init: { CX: 0 },
-        code: ["MOV AX, 0", "", "tekrar:", "ADD AX, 5", "LOOP tekrar", "son:"],
+        init: { CX: c0 },
+        code: [
+          "MOV AX, 0",
+          "",
+          "tekrar:",
+          `ADD AX, ${k}`,
+          "LOOP tekrar",
+          "son:",
+        ],
         blanks: [1],
         answer: ["JCXZ son"],
         allowed: ["JCXZ", "JZ", "JE", "JNZ", "JMP", "CMP"],
-        tests: [0, 3, 1].map((c) => ({
+        tests: [...new Set([c0, 0, 3, 1])].map((c) => ({
           init: { CX: c },
-          expect: { AX: 5 * c },
+          expect: { AX: k * c },
         })),
         diagnose(lines) {
           const t = normalizeAsm(lines[0] ?? "");
@@ -776,18 +786,20 @@ const JX_HARD = generator("zor-jcxz-loopx", 1, "Zor", [
   },
   {
     name: "aramayı kapat",
-    make() {
+    make(r, first) {
       const cases: [number, number][] = [
         [10, 4],
         [3, 7],
         [5, 1],
       ];
+      if (!first) cases.unshift([int(r, 1, 12), int(r, 1, 12)]);
+      const [c0, b0] = cases[0] as [number, number];
       return {
         kind: "write",
         title: "Bulunca dur",
         prompt:
           "AX 1'den başlayarak artıyor; BX'e eşit olunca ya da CX tur bitince döngü durmalı. Boş satıra döngü komutunu yaz.",
-        init: { CX: 10, BX: 4 },
+        init: { CX: c0, BX: b0 },
         code: ["MOV AX, 0", "ara:", "INC AX", "CMP AX, BX", ""],
         blanks: [4],
         answer: ["LOOPNE ara"],
@@ -811,18 +823,21 @@ const JX_HARD = generator("zor-jcxz-loopx", 1, "Zor", [
   },
   {
     name: "korumalı toplam",
-    make() {
+    make(r, first) {
       const cases: [number, number][] = [
         [0, 7],
         [4, 3],
         [1, 100],
       ];
+      const c0 = first ? 4 : int(r, 0, 9);
+      const b0 = first ? 3 : int(r, 1, 50);
+      cases.unshift([c0, b0]);
       return {
         kind: "write",
         title: "Korumalı çarpım",
         prompt:
           "AX = CX × BX olsun; CX 0 olabilir. Boş iki satıra korumayı ve döngü komutunu yaz.",
-        init: { CX: 4, BX: 3 },
+        init: { CX: c0, BX: b0 },
         code: ["MOV AX, 0", "", "tekrar:", "ADD AX, BX", "", "son:"],
         blanks: [1, 4],
         answer: ["JCXZ son", "LOOP tekrar"],
@@ -1200,7 +1215,7 @@ const DK_MEDIUM = generator("orta-dongu-izle", 1, "Orta", [
 const DK_HARD = generator("zor-dongu-yaz", 1, "Zor", [
   {
     name: "çıkış koşulu",
-    make() {
+    make(r, first) {
       const cases: [number, number][] = [
         [5, 32],
         [12, 32],
@@ -1208,12 +1223,15 @@ const DK_HARD = generator("zor-dongu-yaz", 1, "Zor", [
         [0, 1],
         [31, 32],
       ];
+      const a0 = first ? 5 : int(r, 0, 60);
+      const b0 = first ? 32 : int(r, 1, 60);
+      cases.unshift([a0, b0]);
       return {
         kind: "write",
         title: "Başta sınanan döngü",
         prompt:
           "AX < BX (işaretsiz) olduğu sürece AX'e 10 ekle. Boş satıra döngüden çıkan atlamayı yaz.",
-        init: { AX: 5, BX: 32 },
+        init: { AX: a0, BX: b0 },
         code: ["bas:", "CMP AX, BX", "", "ADD AX, 10", "JMP bas", "son:"],
         blanks: [2],
         answer: ["JAE son"],
@@ -1252,19 +1270,22 @@ const DK_HARD = generator("zor-dongu-yaz", 1, "Zor", [
   },
   {
     name: "sonda sınama",
-    make() {
+    make(r, first) {
       const cases: [number, number][] = [
         [3, 50],
         [60, 50],
         [1, 2],
         [49, 50],
       ];
+      const a0 = first ? 3 : int(r, 1, 40);
+      const b0 = first ? 50 : int(r, 2, 200);
+      cases.unshift([a0, b0]);
       return {
         kind: "write",
         title: "Sonda sınanan döngü",
         prompt:
           "AX'i ikiye katla; AX hâlâ BX'ten küçükse (işaretsiz) yeniden katla. En az bir kez katlanmalı. Boş satıra geri atlamayı yaz.",
-        init: { AX: 3, BX: 50 },
+        init: { AX: a0, BX: b0 },
         code: ["tekrar:", "ADD AX, AX", "CMP AX, BX", ""],
         blanks: [3],
         answer: ["JB tekrar"],
@@ -1304,18 +1325,21 @@ const DK_HARD = generator("zor-dongu-yaz", 1, "Zor", [
   },
   {
     name: "DX sayaçlı",
-    make() {
+    make(r, first) {
       const cases: [number, number][] = [
         [3, 7],
         [1, 50],
         [5, 0],
       ];
+      const d0 = first ? 3 : int(r, 1, 9);
+      const b0 = first ? 7 : int(r, 0, 60);
+      cases.unshift([d0, b0]);
       return {
         kind: "write",
         title: "LOOP'suz sayaçlı döngü",
         prompt:
           "CX başka iş için kullanılıyor. AX = DX × BX olsun (DX en az 1); sayaç olarak DX'i kullan. Boş iki satırı yaz.",
-        init: { DX: 3, BX: 7, CX: 1234 },
+        init: { DX: d0, BX: b0, CX: 1234 },
         code: ["MOV AX, 0", "tekrar:", "ADD AX, BX", "", ""],
         blanks: [3, 4],
         answer: ["DEC DX", "JNZ tekrar"],
