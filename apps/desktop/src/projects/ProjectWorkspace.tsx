@@ -215,6 +215,8 @@ function Workspace({
   const [summary, setSummary] = useState(initial.summary);
   const [report, setReport] = useState<EvalReport | null>(null);
   const [running, setRunning] = useState<EvalMode | null>(null);
+  const [recording, setRecording] = useState(false);
+  const restoring = useRef<Promise<unknown> | null>(null);
   const [live, setLive] = useState<Problem[]>([]);
   const [problem, setProblem] = useState<Pending | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
@@ -284,6 +286,7 @@ function Workspace({
     () =>
       createAutosave(
         async () => {
+          if (restoring.current) await restoring.current;
           const code = readCode();
           if (code === cur.current.saved) return;
           const r = await saveProject(
@@ -463,10 +466,18 @@ function Workspace({
   };
 
   /** Geri yükleme ve sıfırlama: şimdiki kod kurtarma sürümü olarak saklanır (K41). */
-  const replaceSaved = (code: string, recovery: string) =>
-    transition(async () => {
-      const before = readCode();
-      const r = await saveProject(
+  const replaceSaved = (source: string | number, recovery: string) => {
+    const ticket = generation.current;
+    return transition(async () => {
+      const code =
+        typeof source === "string"
+          ? source
+          : await getVersion(session, meta.id, source);
+      if (ticket !== generation.current) {
+        setNotice("Yeni metin yazıldığı için geri yükleme durduruldu.");
+        return;
+      }
+      const write = saveProject(
         session,
         meta.id,
         content.version,
@@ -474,8 +485,15 @@ function Workspace({
         code,
         recovery,
       );
-      cur.current = { revision: r.revision, saved: code };
-      const changedDuringRestore = readCode() !== before;
+      restoring.current = write;
+      let r: Awaited<typeof write>;
+      try {
+        r = await write;
+        cur.current = { revision: r.revision, saved: code };
+      } finally {
+        restoring.current = null;
+      }
+      const changedDuringRestore = generation.current !== ticket;
       if (changedDuringRestore) {
         autosave.change();
         setNotice("Geri yükleme sırasında yazdığın yeni metin korundu.");
@@ -489,6 +507,7 @@ function Workspace({
             : "Kod değişmediği için kurtarma sürümü gerekmedi.",
         );
     });
+  };
 
   const evaluate = async (mode: EvalMode) => {
     const code = readCode();
@@ -504,6 +523,7 @@ function Workspace({
       showDiagnostics(r.problems);
       setBottomTab(r.problems.length ? "problems" : "cases");
       if (mode === "full" && r.status !== "timeout") {
+        setRecording(true);
         await autosave.flush();
         if (ticket !== generation.current || code !== cur.current.saved) return;
         const passed = r.status === "passed";
@@ -520,6 +540,8 @@ function Workspace({
     } catch {
       setError("Değerlendirme sonucu kaydedilemedi.");
       setRunning(null);
+    } finally {
+      setRecording(false);
     }
   };
 
@@ -747,7 +769,7 @@ function Workspace({
       <button
         type="button"
         className="pb-button"
-        disabled={!ready || !!running}
+        disabled={!ready || !!running || recording}
         onClick={() => void evaluate("syntax")}
       >
         Sözdizimi denetle
@@ -755,7 +777,7 @@ function Workspace({
       <button
         type="button"
         className="pb-button"
-        disabled={!ready || !!running}
+        disabled={!ready || !!running || recording}
         onClick={() => void evaluate("examples")}
       >
         Örnekleri dene
@@ -763,7 +785,7 @@ function Workspace({
       <button
         type="button"
         className="pb-button pb-button-primary"
-        disabled={!ready || !!running}
+        disabled={!ready || !!running || recording}
         onClick={() => void evaluate("full")}
       >
         Projeyi değerlendir
@@ -1016,13 +1038,9 @@ function Workspace({
                     starter,
                     `Başlangıca dönmeden önce · ${time(new Date().toISOString())}`,
                   );
-                void getVersion(session, meta.id, c.version.id).then(
-                  (code) =>
-                    replaceSaved(
-                      code,
-                      `Geri yüklemeden önce · ${time(new Date().toISOString())}`,
-                    ),
-                  () => setError("Sürüm okunamadı."),
+                void replaceSaved(
+                  c.version.id,
+                  `Geri yüklemeden önce · ${time(new Date().toISOString())}`,
                 );
               }}
             >
