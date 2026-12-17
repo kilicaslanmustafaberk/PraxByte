@@ -1449,7 +1449,9 @@ const LD_HARD = generator("zor-lds-les", 1, "Zor", [
             return "LEA işaretçinin kendi adresini verir; içindeki adresi yüklemez.";
           return null;
         },
-        hints: ["ES için LES."],
+        hints: [
+          "İşaretçinin ikinci sözcüğünü ek segmente yükleyen komutu düşün.",
+        ],
         solution: ["LES DI, [ekran]"],
       };
     },
@@ -1476,7 +1478,9 @@ const LD_HARD = generator("zor-lds-les", 1, "Zor", [
             return "MOV yalnız ofseti alır; segment de yüklenmeli.";
           return null;
         },
-        hints: ["DS için LDS."],
+        hints: [
+          "İşaretçinin ikinci sözcüğünü veri segmentine yükleyen komutu düşün.",
+        ],
         solution: ["LDS SI, [kaynak]"],
       };
     },

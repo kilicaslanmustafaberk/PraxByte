@@ -473,7 +473,7 @@ const L_GENEL: LessonContent = {
     {
       heading: "Neden AX, BX… ?",
       paragraphs: [
-        'Adlar görevlerden gelir: A accumulator (biriktirici), B base (taban), C count (sayaç), D data (veri). X "extended" (genişletilmiş) diye okunur: 8086\'dan önceki 8 bitlik işlemcilerde yalnız A, B, C, D gibi 8 bitlik yazmaçlar vardı.',
+        'Adlar görevlerden gelir: A accumulator (biriktirici), B base (taban), C count (sayaç), D data (veri). X "extended" (genişletilmiş) diye okunur. AX içinde iki ayrı bayta AH ve AL adlarıyla erişebilirsin.',
         "Örtük kullanım dışındaki işlemlerde dört yazmaç da birbirinin yerine kullanılabilir. Bu derslerde bir yazmacın görevine uygun kullanılması iyi alışkanlık olarak önerilir.",
       ],
     },
@@ -874,7 +874,9 @@ const PI_HARD = generator("zor-planla", 1, "Zor", [
           ask("src", "Kaynağın adresi", "SI"),
           ask("dst", "Hedefin adresi", "DI"),
         ],
-        hints: ["C count, SI source, DI destination."],
+        hints: [
+          "Önce sayacı (count) ayır. İki indis yazmacından biri kaynak (source), diğeri hedef (destination) içindir.",
+        ],
         solution: [
           "Sayı CX'te (sayaç), kaynak adresi SI'da, hedef adresi DI'da durur. Dizi komutları bunları örtük kullanır (Tablo 2-1).",
         ],
