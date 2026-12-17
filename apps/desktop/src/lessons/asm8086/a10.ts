@@ -40,7 +40,7 @@ const bytesOf = (w: number) => [w & 0xff, (w >> 8) & 0xff];
 // A10.bellek-duzeni
 // ---------------------------------------------------------------------------
 
-const BD_EASY = generator("kolay-bayt-sirasi", 1, "Kolay", [
+const BD_EASY = generator("kolay-bayt-sirasi", 2, "Kolay", [
   {
     name: "sözcükten baytlara",
     make(r, first) {
@@ -76,7 +76,8 @@ const BD_EASY = generator("kolay-bayt-sirasi", 1, "Kolay", [
     name: "baytlardan sözcüğe",
     make(r, first) {
       const lo = first ? 0x34 : int(r, 1, 255);
-      const hi = first ? 0x12 : int(r, 1, 255);
+      let hi = first ? 0x12 : int(r, 1, 255);
+      if (hi === lo) hi = (hi % 255) + 1;
       const a = first ? 0x200 : int(r, 0x100, 0x7fe);
       const w = lo | (hi << 8);
       const sw = hi | (lo << 8);
@@ -91,9 +92,7 @@ const BD_EASY = generator("kolay-bayt-sirasi", 1, "Kolay", [
               text: hex4(sw),
               why: "Dökümde baytlar adres sırasıyla görünür; sözcükte ise yüksek adresteki bayt yüksek anlamlıdır.",
             },
-            ...(lo !== hi
-              ? [{ text: hex2(lo), why: "Sözcük iki bayttan oluşur." }]
-              : []),
+            { text: hex2(lo), why: "Sözcük iki bayttan oluşur." },
           ]),
         ],
         hints: ["Dökümü sağdan sola, yüksek adresten başlayarak oku."],

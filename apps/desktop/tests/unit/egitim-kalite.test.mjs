@@ -357,3 +357,19 @@ test("proje denetimleri gerçek veride temiz, bozuk kopyada tetiklenir", async (
     /Başlangıç kodu projeyi geçiyor/,
   );
 });
+
+for (const [id, seed] of [
+  ["kolay-bayt-sirasi", 226],
+  ["makine-kodu-orta", 957],
+]) {
+  test(`Bayt sırası seçenekleri farklı olmalı: ${id}`, async () => {
+    for (const m of CATALOG) {
+      const g = (await m.load()).exercises.find((x) => x.id === id);
+      if (!g) continue;
+      const q = g.make(seed).questions[0];
+      assert.equal(new Set(q.options).size, q.options.length);
+      return;
+    }
+    assert.fail(id);
+  });
+}

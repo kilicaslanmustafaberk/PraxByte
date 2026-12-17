@@ -185,12 +185,13 @@ const MC_EASY = generator("makine-kodu-kolay", 1, "Kolay", [
   },
 ]);
 
-const MC_MEDIUM = generator("makine-kodu-orta", 1, "Orta", [
+const MC_MEDIUM = generator("makine-kodu-orta", 2, "Orta", [
   {
     name: "anlık yükle",
     make(r, first) {
       const i = first ? 0 : (pick(r, SAFE16) as number);
-      const v = first ? 0x1234 : int(r, 0x101, 0xfffe);
+      let v = first ? 0x1234 : int(r, 0x101, 0xfffe);
+      if ((v & 0xff) === v >> 8) v ^= 1;
       const lo = v & 0xff;
       const hi = v >> 8;
       const ans = hx([0xb8 + i, lo, hi]);
@@ -1412,7 +1413,7 @@ const PERF_EASY = generator("sure-kolay", 1, "Kolay", [
       return {
         kind: "choice",
         title: "Daha az saat",
-        prompt: `Aynı sonucu veren iki seçenek (Tablo 2-21'e göre): "${p.a}" ve "${p.b}". Hangisi daha az saat sürer?`,
+        prompt: `Yalnız ana işlem sonucunu karşılaştır. Bayraklar ve geçici yazmaçlar farklı olabilir. İki seçenek (Tablo 2-21'e göre): "${p.a}" ve "${p.b}". Hangisi daha az saat sürer?`,
         code: [],
         questions: [
           mcq(r, "a", "Daha hızlı", p.a, [
@@ -1750,7 +1751,7 @@ const PERF_HARD = generator("sure-zor", 1, "Zor", [
 export const L_SURE: LessonContent = {
   id: "asm8086.a17-sure",
   topic: "asm8086.A17.performans",
-  why: "Aynı sonucu veren komutların süreleri çok farklı olabilir: 16 bitlik MUL 118 saatten fazla, SHL yazmaç, 1 ise 2 saat sürer. Sık çalışan bir döngüde doğru komut seçimi programı birkaç kat hızlandırır.",
+  why: "Aynı sonucu veren komutların süreleri çok farklı olabilir: 16 bitlik MUL en az 118 saat, SHL yazmaç, 1 ise 2 saat sürer. Sık çalışan bir döngüde doğru komut seçimi programı birkaç kat hızlandırır.",
   use: "Sık çalışan döngüler, kesme yordamları, eski oyunlar ve gömülü sistemlerde zamanlama.",
   intro: [
     {
