@@ -218,3 +218,15 @@ test("XCHG bellek adresini yazmaç değişmeden hesaplar", () => {
 test("RET temizleme miktarı 16 bite sığmalı", () => {
   assert.equal(err(["ret 65536"]), "invalid");
 });
+
+test("veri yönergeleri 0200h başlangıcından segment sonunu aşamaz", () => {
+  for (const line of [
+    "times 33000 dw 0",
+    "times -1 db 0",
+    "resw 32513",
+    "resb -1",
+  ]) {
+    assert.equal(err([line]), "invalid", line);
+  }
+  assert.equal(check(["resb 65024"]), null);
+});

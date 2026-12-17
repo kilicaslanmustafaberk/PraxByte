@@ -377,7 +377,7 @@ export function checkWrite(ex: WriteExercise, inputs: string[]): Verdict {
   const fails: string[] = [];
   let firstOk = true;
   for (const [n, t] of ex.tests.entries()) {
-    const r = run(t.code ? fill(t.code) : program, t.init);
+    const r = run(t.code ? fill(t.code) : program, t.init, { trace: false });
     if (r.error) {
       // Çalışma hatasında (ör. adım sınırı) önce sorunun kavram iletisine bakılır.
       const hint = ex.diagnose?.(inputs);
@@ -394,7 +394,7 @@ export function checkWrite(ex: WriteExercise, inputs: string[]): Verdict {
   if (!fails.length)
     return {
       status: "ok",
-      message: "Doğru! Sonuç her başlangıç değerinde tutuyor.",
+      message: "Doğru! Sonuç denenen başlangıç değerlerinde tutuyor.",
     };
   const hint = ex.diagnose?.(inputs);
   if (hint) return { status: "wrong", message: hint };

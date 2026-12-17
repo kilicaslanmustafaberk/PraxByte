@@ -526,19 +526,41 @@ function assemble(lines: string[]): Program {
           kind = (tm[2] ?? "").toUpperCase();
           items = tm[3] ?? "";
         }
+        const reserve = (bytes: number) => {
+          need(
+            Number.isSafeInteger(bytes) && bytes >= 0 && off + bytes <= 0x10000,
+            "invalid",
+            "Veri boyutu negatif olamaz ve 0200h adresinden başlayan veri segment sonunu aşamaz.",
+          );
+        };
         if (kind === "RESB" || kind === "RESW") {
-          off += evalExpr(items, equ) * (kind === "RESW" ? 2 : 1);
+          const size = evalExpr(items, equ) * (kind === "RESW" ? 2 : 1);
+          reserve(size);
+          off += size;
           return;
         }
+        const args = splitArgs(items);
+        need(args.length > 0, "syntax", "Veri değeri eksik.");
+        const size = args.reduce((n, it) => {
+          const str = /^'(.*)'$|^"(.*)"$/.exec(it);
+          return (
+            n +
+            (kind === "DW"
+              ? 2
+              : Math.max(1, (str?.[1] ?? str?.[2] ?? "").length))
+          );
+        }, 0);
+        reserve(size * times);
+        const symbols = { ...equ, ...dataLabels };
         for (let k = 0; k < times; k++)
-          for (const it of splitArgs(items)) {
+          for (const it of args) {
             const sm = /^'(.*)'$|^"(.*)"$/.exec(it);
             if (sm && kind === "DB" && (sm[1] ?? sm[2] ?? "").length > 1) {
               for (const ch of sm[1] ?? sm[2] ?? "")
                 data.push({ off: off++, byte: ch.charCodeAt(0) & 0xff });
               continue;
             }
-            const v = evalExpr(it, { ...equ, ...dataLabels });
+            const v = evalExpr(it, symbols);
             data.push({ off: off++, byte: v & 0xff });
             if (kind === "DW") data.push({ off: off++, byte: (v >> 8) & 0xff });
           }
