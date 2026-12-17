@@ -283,7 +283,7 @@ const B6_MEDIUM = generator("birlesik-ileri-orta", 1, "Orta", [
 // Zor
 // ---------------------------------------------------------------------------
 
-const B6_HARD = generator("birlesik-ileri-zor", 1, "Zor", [
+const B6_HARD = generator("birlesik-ileri-zor", 2, "Zor", [
   {
     name: "sayım yordamı",
     make(r, first) {
@@ -308,22 +308,36 @@ const B6_HARD = generator("birlesik-ileri-zor", 1, "Zor", [
         kind: "write",
         title: "Kesme yordamında BCD sayaç",
         prompt:
-          "Her kesmede [0300h]'deki paketli BCD sayaç 1 artmalı (99'dan sonra 00). Yordamdaki boş iki satırı yaz.",
+          "Her kesmede [0300h]'deki paketli BCD sayaç 1 artmalı (99'dan sonra 00). Kesilen programın bayrakları, CF dahil, herhangi bir değerde olabilir. Yordamdaki boş iki satırı yaz.",
         init: { [mk("b", 0x300)]: bcd(s0) },
         code,
         blanks: [7, 8],
         answer: ["ADD AL, 1", "DAA"],
         allowed: ["ADD", "INC", "DAA", "AAA", "ADC", "MOV"],
-        tests: [s0, 9, 99, 59, 0].map((n) => ({
-          init: { [mk("b", 0x300)]: bcd(n), AX: 0x4242 },
+        // Kesme her an gelebilir: CF = 1 iken de sınanır (INC CF'yi değiştirmez, DAA CF'ye bakar).
+        tests: [
+          [s0, 0],
+          [9, 0],
+          [99, 0],
+          [59, 1],
+          [0, 1],
+          [s0, 1],
+        ].map(([n, cf]) => ({
+          init: {
+            [mk("b", 0x300)]: bcd(n as number),
+            AX: 0x4242,
+            CF: cf as number,
+          },
           expect: {
-            [mk("b", 0x300)]: bcd((n + 1) % 100),
+            [mk("b", 0x300)]: bcd(((n as number) + 1) % 100),
             AX: 0x4242,
             SP: 0xfffe,
           },
         })),
         diagnose(lines) {
           const t2 = lines.map((l) => normalizeAsm(l));
+          if (t2[0] === "INC AL" && t2[1] === "DAA")
+            return "INC CF'yi değiştirmez. Kesilen programda CF = 1 ise DAA bunu yüzler eldesi sanıp 60h ekler. Toplamayı CF'yi de belirleyen bir komutla yap.";
           if (t2[1] === "AAA")
             return "AAA paketsiz rakam içindir; sayaç paketli BCD.";
           if (t2[1] !== "DAA")
@@ -337,7 +351,7 @@ const B6_HARD = generator("birlesik-ileri-zor", 1, "Zor", [
         solution: [
           "ADD AL, 1",
           "DAA",
-          "INC AL ve DAA da doğru sonuç verir (INC AF'yi günceller; DAA eski AL'nin 99h'yi aşmasına da bakar). Yordam AX'i sakladığı için kesilen program etkilenmez.",
+          "ADD CF'yi de belirler; DAA hem AF'ye hem CF'ye bakar. INC AL CF'yi değiştirmediği için kesilen programdan kalan CF = 1, DAA'nın yanlışlıkla 60h eklemesine yol açar. Yordam AX'i sakladığı için kesilen program etkilenmez.",
         ],
       };
     },

@@ -440,3 +440,84 @@ test("yerel etiket en yakın üstteki normal etikete bağlıdır (NASM 3.9)", ()
   ];
   assert.deepEqual(go(code)(["AX", "BX", "CX"]), [2, 6, 0]);
 });
+
+// 0.6C.11: DAA başvurusu Intel SDM Cilt 2 DAA işlem tanımından (64 bit dışı kip) elle yazıldı;
+// denetleyici kodundan alınmadı. INC CF'yi değiştirmez, AF'yi değiştirir (Intel 9800722-03 Tablo 2-21 notları).
+const daaRef = (al, af, cf) => {
+  const oldAl = al;
+  const oldCf = cf;
+  let c = 0;
+  let a = 0;
+  if ((al & 0x0f) > 9 || af === 1) {
+    al = (al + 6) & 0xff;
+    c = oldCf || (oldAl + 6 > 0xff ? 1 : 0);
+    a = 1;
+  }
+  if (oldAl > 0x99 || oldCf === 1) {
+    al = (al + 0x60) & 0xff;
+    c = 1;
+  }
+  return { al, cf: c, af: a };
+};
+const bcdOf = (n) => Math.floor(n / 10) * 16 + (n % 10);
+
+test("INC + DAA: CF = 0 iken doğru, CF = 1 iken yanlış düzeltir (bütün paketli BCD değerleri)", () => {
+  let wrongWithCarry = 0;
+  for (const cf0 of [0, 1])
+    for (let n = 0; n <= 99; n++) {
+      const v = bcdOf(n);
+      const inc = (v + 1) & 0xff;
+      const ref = daaRef(inc, (v & 0x0f) === 0x0f ? 1 : 0, cf0);
+      const [al, cf] = go(["inc al", "daa"], { AL: v, CF: cf0 })(["AL", "CF"]);
+      assert.deepEqual([al, cf], [ref.al, ref.cf], `n=${n} CF=${cf0}`);
+      const right = al === bcdOf((n + 1) % 100) && cf === (n === 99 ? 1 : 0);
+      if (cf0 === 0) assert.ok(right, `CF=0 n=${n}`);
+      else if (!right) wrongWithCarry++;
+    }
+  // Başlangıçta CF = 1 ise 99 dışındaki her değerde 60h fazladan eklenir.
+  assert.equal(wrongWithCarry, 99);
+});
+
+test("ADD AL, 1 + DAA: başlangıç CF değerinden bağımsız doğru", () => {
+  for (const cf0 of [0, 1])
+    for (let n = 0; n <= 99; n++) {
+      const [al, cf] = go(["add al, 1", "daa"], { AL: bcdOf(n), CF: cf0 })([
+        "AL",
+        "CF",
+      ]);
+      assert.deepEqual([al, cf], [bcdOf((n + 1) % 100), n === 99 ? 1 : 0]);
+    }
+});
+
+test("proje seçenekleri: REP tekrarları adım sınırına sayılır, iz kapatılabilir, port okumaları sayılır", () => {
+  // 3 komut + 10 tekrar = 13 adım.
+  const ok = run(
+    ["mov cx, 10", "cld", "rep stosb"],
+    { DI: 0x300 },
+    {
+      stepLimit: 13,
+      trace: false,
+    },
+  );
+  assert.equal(ok.error, null);
+  assert.equal(ok.steps, 13);
+  assert.equal(ok.trace.length, 0);
+  const over = run(
+    ["mov cx, 10", "cld", "rep stosb"],
+    { DI: 0x300 },
+    {
+      stepLimit: 12,
+    },
+  );
+  assert.equal(over.error?.kind, "runtime");
+  const loop = run(["x:", "jmp x"], {}, { stepLimit: 1000, trace: false });
+  assert.match(loop.error?.message ?? "", /adım sınırı/);
+  const io = run(["in al, 60h", "in al, 60h", "in al, 61h"], {
+    "p:60h": 1,
+    "p:61h": 2,
+  });
+  assert.deepEqual(
+    ["in:60h", "in:61h", "in:62h"].map((k) => read(io.state, k)),
+    [2, 1, 0],
+  );
+});

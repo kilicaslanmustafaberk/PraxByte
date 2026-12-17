@@ -33,7 +33,12 @@ export interface CpuState {
   /** Fiziksel adres → bayt. Yazılmamış bayt 0 okunur. */
   mem: Map<number, number>;
   /** 0.6C.10 eğitim modeli: sanal portlar. `inp` okunacak değer kuyruğu, `out` yazılan değerler. */
-  io: { inp: Map<number, number[]>; out: Map<number, number[]> };
+  io: {
+    inp: Map<number, number[]>;
+    out: Map<number, number[]>;
+    /** 0.6C.11: porttan kaç kez okunduğu (gereksiz okuma denetimi). */
+    reads: Map<number, number>;
+  };
 }
 
 export interface SimError {
@@ -53,6 +58,16 @@ export interface RunResult {
   error: SimError | null;
   /** Veri etiketlerinin DS içindeki ofsetleri. */
   labels: Record<string, number>;
+  /** Yürütülen komut sayısı; REP tekrarları her yineleme için bir sayılır. */
+  steps?: number;
+}
+
+/** 0.6C.11 (K43): proje değerlendirmesi için sınırlar. Dersler varsayılanları kullanır. */
+export interface RunOptions {
+  /** Komut ve REP tekrarı toplamı için üst sınır (varsayılan 5000). */
+  stepLimit?: number;
+  /** Adım adım durum kopyası; projelerde bellek için kapatılır (varsayılan açık). */
+  trace?: boolean;
 }
 
 /** Başlangıç durumu: belirtilmeyen yazmaç 0, SP = FFFEh, bayraklar 0. Bellek anahtarı `b:ofset` veya `w:ofset` (DS içinde). */
@@ -835,7 +850,7 @@ export function emptyState(): CpuState {
     ) as CpuState["r"],
     f: Object.fromEntries(FLAGS.map((n) => [n, 0])) as CpuState["f"],
     mem: new Map(),
-    io: { inp: new Map(), out: new Map() },
+    io: { inp: new Map(), out: new Map(), reads: new Map() },
   };
 }
 
@@ -846,6 +861,7 @@ const clone = (s: CpuState): CpuState => ({
   io: {
     inp: new Map([...s.io.inp].map(([k, v]) => [k, [...v]])),
     out: new Map([...s.io.out].map(([k, v]) => [k, [...v]])),
+    reads: new Map(s.io.reads),
   },
 });
 const phys = (seg: number, off: number) =>
@@ -861,6 +877,9 @@ export function read(s: CpuState, key: string): number | null {
     const v = s.r[R16[i % 4] as Reg16];
     return i < 4 ? v & 0xff : v >> 8;
   }
+  const rd = /^IN:(.+)$/.exec(k);
+  if (rd)
+    return s.io.reads.get(parseNumber((rd[1] ?? "").toLowerCase()) ?? 0) ?? 0;
   const io = /^(O|ON):(.+?)(?:#(\d+))?$/.exec(k);
   if (io) {
     const port = parseNumber((io[2] ?? "").toLowerCase()) ?? 0;
@@ -965,9 +984,15 @@ function subFlags(
 class Machine {
   s: CpuState;
   p: Program;
-  constructor(s: CpuState, p: Program) {
+  /** REP tekrarları; ana döngüdeki adım sınırına eklenir (K43). */
+  extra = 0;
+  /** Ana döngünün saydığı komut sayısı; REP içinde toplam sınır için okunur. */
+  counted = 0;
+  limit: number;
+  constructor(s: CpuState, p: Program, limit = STEP_LIMIT) {
     this.s = s;
     this.p = p;
+    this.limit = limit;
   }
 
   ea(o: Extract<Op, { t: "mem" }>) {
@@ -1258,6 +1283,7 @@ class Machine {
             `Sanal port ${hex4(port)} için okunacak değer verilmedi. Bu eğitim modelinde portlar gerçek donanıma bağlı değildir; değerler sorunun başlangıç verisidir.`,
           );
         const v = q.length > 1 ? (q.shift() as number) : (q[0] as number);
+        s.io.reads.set(port, (s.io.reads.get(port) ?? 0) + 1);
         if (d?.t === "r8") setR8(s, "AL", v);
         else s.r.AX = v & 0xffff;
         break;
@@ -1466,8 +1492,12 @@ class Machine {
     while (s.r.CX !== 0) {
       once();
       s.r.CX = (s.r.CX - 1) & 0xffff;
-      if (++guard > STEP_LIMIT)
-        throw new AsmError("runtime", "Tekrar sınırı aşıldı.");
+      this.extra++;
+      if (++guard > this.limit || this.counted + this.extra > this.limit)
+        throw new AsmError(
+          "runtime",
+          "Tekrar sınırı aşıldı: REP çok fazla yinelendi. CX değeri beklenenden büyük olabilir.",
+        );
       if (compare && (prefix === "REPNE" || prefix === "REPNZ") && s.f.ZF === 1)
         break;
       if (compare && prefix !== "REPNE" && prefix !== "REPNZ" && s.f.ZF === 0)
@@ -1490,7 +1520,13 @@ export function makeState(init: Init = {}): CpuState {
 }
 
 /** Programı başlangıç durumundan sona kadar değerlendirir. Hata olursa o ana kadarki durum döner. */
-export function run(lines: string[], init: Init = {}): RunResult {
+export function run(
+  lines: string[],
+  init: Init = {},
+  opts: RunOptions = {},
+): RunResult {
+  const limit = opts.stepLimit ?? STEP_LIMIT;
+  const keepTrace = opts.trace ?? true;
   let p: Program;
   try {
     p = assemble(lines);
@@ -1510,13 +1546,13 @@ export function run(lines: string[], init: Init = {}): RunResult {
   const s = makeState(init);
   for (const d of p.data)
     if (!init[`b:${d.off}`]) s.mem.set(phys(s.r.DS, d.off), d.byte);
-  const m = new Machine(s, p);
+  const m = new Machine(s, p, limit);
   const trace: TraceStep[] = [];
   let i = 0;
   let steps = 0;
   try {
     while (i >= 0 && i < p.ins.length) {
-      if (++steps > STEP_LIMIT)
+      if (++steps + m.extra > limit)
         throw Object.assign(
           new AsmError(
             "runtime",
@@ -1527,12 +1563,13 @@ export function run(lines: string[], init: Init = {}): RunResult {
           },
         );
       const line = (p.ins[i] as Ins).line;
+      m.counted = steps;
       try {
         i = m.exec(i);
       } catch (e) {
         throw Object.assign(e as Error, { line });
       }
-      trace.push({ line, state: clone(s) });
+      if (keepTrace) trace.push({ line, state: clone(s) });
       if (s.f.TF === 1)
         throw Object.assign(
           new AsmError(
@@ -1553,9 +1590,16 @@ export function run(lines: string[], init: Init = {}): RunResult {
         message: err.message,
       },
       labels: p.dataLabels,
+      steps: steps + m.extra,
     };
   }
-  return { state: s, trace, error: null, labels: p.dataLabels };
+  return {
+    state: s,
+    trace,
+    error: null,
+    labels: p.dataLabels,
+    steps: steps + m.extra,
+  };
 }
 
 /** Programdaki ilk hatayı (sözdizimi, 8086 uyumu) döndürür; çalıştırmaz. */
