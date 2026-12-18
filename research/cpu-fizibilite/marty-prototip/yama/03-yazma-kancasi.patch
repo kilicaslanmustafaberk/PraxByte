@@ -1,0 +1,90 @@
+diff --git a/crates/lib/marty_core/src/bus/memory.rs b/crates/lib/marty_core/src/bus/memory.rs
+index c473449..f3d38cf 100644
+--- a/crates/lib/marty_core/src/bus/memory.rs
++++ b/crates/lib/marty_core/src/bus/memory.rs
+@@ -31,6 +31,7 @@ use crate::{
+     bus::{
+         BusInterface,
+         MemRangeDescriptor,
++        MemWrite,
+         MemoryMappedDevice,
+         MmioDeviceType,
+         DEFAULT_WAIT_STATES,
+@@ -389,6 +390,11 @@ impl BusInterface {
+             return if self.memory_mask[address] & (MEM_MMIO_BIT | MEM_ROM_BIT) == 0 {
+                 // Address is not mapped and not ROM, write to it if it is within conventional memory.
+                 if address < self.conventional_size {
++                    if let Some(log) = &mut self.write_log {
++                        let width = if log.width == 0 { log.seq += 1; 1 } else { log.width };
++                        let old = self.memory[address];
++                        log.entries.push(MemWrite { addr: address as u32, old, new: data, width, seq: log.seq });
++                    }
+                     self.memory[address] = data;
+                 }
+                 Ok(DEFAULT_WAIT_STATES)
+@@ -432,8 +438,17 @@ impl BusInterface {
+     }
+ 
+     pub fn write_u16(&mut self, address: usize, data: u16, cycles: u32) -> Result<u32, MemError> {
+-        self.write_u8(address, (data & 0xFF) as u8, cycles)?;
+-        self.write_u8(address + 1, (data >> 8) as u8, cycles)
++        if let Some(log) = &mut self.write_log {
++            log.seq += 1;
++            log.width = 2;
++        }
++        let r = self
++            .write_u8(address, (data & 0xFF) as u8, cycles)
++            .and_then(|_| self.write_u8(address + 1, (data >> 8) as u8, cycles));
++        if let Some(log) = &mut self.write_log {
++            log.width = 0;
++        }
++        r
+     }
+ 
+     // pub fn write_u16(&mut self, address: usize, data: u16, cycles: u32) -> Result<u32, MemError> {
+diff --git a/crates/lib/marty_core/src/bus/mod.rs b/crates/lib/marty_core/src/bus/mod.rs
+index 0257253..9a9a9ff 100644
+--- a/crates/lib/marty_core/src/bus/mod.rs
++++ b/crates/lib/marty_core/src/bus/mod.rs
+@@ -472,8 +472,17 @@ pub trait VirtualPorts: Send {
+     fn write_u8(&mut self, port: u16, data: u8) -> bool;
+ }
+ 
++/// Bellek yazma kancası kaydı: gerçekten belleğe yazılan her bayt (adres, eski, yeni,
++/// aktarım genişliği 1/2, aktarım sırası). Sözcük aktarımının iki baytı aynı sırayı taşır.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub struct MemWrite { pub addr: u32, pub old: u8, pub new: u8, pub width: u8, pub seq: u32 }
++
++#[derive(Default)]
++pub struct WriteLog { pub entries: Vec<MemWrite>, pub seq: u32, width: u8 }
++
+ pub struct BusInterface {
+     virtual_ports: Option<Box<dyn VirtualPorts>>,
++    write_log: Option<WriteLog>,
+     cpu_factor: ClockFactor,
+     timing_table: Box<[TimingTableEntry; TIMING_TABLE_LEN]>,
+     machine_desc: Option<MachineDescriptor>,
+@@ -566,6 +575,7 @@ impl Default for BusInterface {
+     fn default() -> Self {
+         BusInterface {
+             virtual_ports: None,
++            write_log: None,
+             cpu_factor: ClockFactor::Divisor(3),
+             timing_table: Box::new([TimingTableEntry { sys_ticks: 0, us: 0.0 }; TIMING_TABLE_LEN]),
+             machine_desc: None,
+@@ -641,6 +651,15 @@ impl BusInterface {
+         self.virtual_ports = ports;
+     }
+ 
++    /// Yazma kancasını açar (Some) ya da kapatır (None) ve önceki günlüğü verir.
++    pub fn set_write_log(&mut self, log: Option<WriteLog>) -> Option<WriteLog> {
++        std::mem::replace(&mut self.write_log, log)
++    }
++
++    pub fn write_log_mut(&mut self) -> Option<&mut WriteLog> {
++        self.write_log.as_mut()
++    }
++
+     // pub fn new(
+     //     cpu_factor: ClockFactor,
+     //     machine_desc: MachineDescriptor,

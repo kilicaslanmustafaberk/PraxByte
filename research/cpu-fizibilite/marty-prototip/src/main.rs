@@ -1,9 +1,12 @@
 //! Ölçüm aracı.
 //!   marty-prototip hiz    → komut yürütme hızı (LOOP döngüsü, tek adım API'siyle)
 //!   marty-prototip bosta  → CPU kurulu, program yüklü; Enter'a kadar bekler (bellek ölçümü için)
-use std::time::Instant;
+//!   marty-prototip olc A|B|C kisa|uzun → 0.6C.14B.3 geri adım karşılaştırması
+//!     A: günlük kapalı, B: 1 MiB karşılaştırmalı fark günlüğü (gunluk), C: yazma kancası (kanca)
+use std::time::{Duration, Instant};
 
-use marty_prototip::{Init, Machine};
+use marty_prototip::ports::SharedPorts;
+use marty_prototip::{gunluk, kanca, Init, Machine};
 
 const INIT: Init = Init {
     ds: 0x0200,
@@ -51,6 +54,146 @@ fn main() {
             drop(m);
             println!("kapandi");
         }
-        _ => eprintln!("kullanım: marty-prototip hiz|bosta"),
+        "olc" => {
+            let yol = std::env::args().nth(2).unwrap_or_default();
+            let boy = std::env::args().nth(3).unwrap_or_default();
+            olc(&yol, &boy);
+        }
+        _ => eprintln!("kullanım: marty-prototip hiz|bosta|olc A|B|C kisa|uzun"),
     }
+}
+
+/// CX kez: MOV [BX],AL ; INC BX ; INC AL ; PUSH AX ; POP DX ; LOOP. Adım = 1 + 6*n.
+fn loop_code(n: u16) -> Vec<u8> {
+    let [lo, hi] = n.to_le_bytes();
+    vec![0xB9, lo, hi, 0x88, 0x07, 0x43, 0xFE, 0xC0, 0x50, 0x5A, 0xE2, 0xF7]
+}
+
+/// Süreç bellek tepe değeri (Windows, bağımlılıksız). Diğer sistemlerde 0.
+#[cfg(windows)]
+fn peak_ws() -> usize {
+    #[repr(C)]
+    #[derive(Default)]
+    struct Pmc {
+        cb: u32,
+        page_fault_count: u32,
+        peak_working_set: usize,
+        working_set: usize,
+        a: usize,
+        b: usize,
+        c: usize,
+        d: usize,
+        pagefile: usize,
+        peak_pagefile: usize,
+    }
+    extern "system" {
+        fn GetCurrentProcess() -> isize;
+        fn K32GetProcessMemoryInfo(p: isize, c: *mut Pmc, cb: u32) -> i32;
+    }
+    let mut c = Pmc {
+        cb: std::mem::size_of::<Pmc>() as u32,
+        ..Default::default()
+    };
+    unsafe { K32GetProcessMemoryInfo(GetCurrentProcess(), &mut c, c.cb) };
+    c.peak_working_set
+}
+#[cfg(not(windows))]
+fn peak_ws() -> usize {
+    0
+}
+
+fn fresh(code: &[u8]) -> (Machine, SharedPorts) {
+    let p = SharedPorts::default();
+    let mut m = Machine::new_8086();
+    m.load(code, INIT);
+    m.attach_ports(Box::new(p.clone()));
+    (m, p)
+}
+
+fn us(d: Duration) -> f64 {
+    d.as_secs_f64() * 1e6
+}
+
+fn olc(yol: &str, boy: &str) {
+    let (n, tekrar) = match boy {
+        "kisa" => (10u16, 50),
+        "uzun" => (3000u16, 3),
+        _ => panic!("kisa|uzun"),
+    };
+    let code = loop_code(n);
+    let steps = 1 + 6 * n as usize;
+    let ws0 = peak_ws();
+    let mut ileri = Vec::new();
+    let mut geri1 = Vec::new();
+    let mut geri_orta = Vec::new();
+    let mut geri_bas = Vec::new();
+    let mut gunluk_bayt = 0usize;
+    for _ in 0..tekrar {
+        let (mut m, p) = fresh(&code);
+        match yol {
+            "A" => {
+                let t = Instant::now();
+                assert_eq!(m.run(usize::MAX), steps);
+                ileri.push(t.elapsed());
+            }
+            "B" => {
+                let t = Instant::now();
+                let mut j = gunluk::Journal::start(&mut m, &p);
+                while j.step(&mut m, &p) {}
+                ileri.push(t.elapsed());
+                assert_eq!(j.entries.len(), steps);
+                // Bellek: başlangıç kopyası + son kopya (2 MiB) + kayıtlar + fark baytları
+                // + her kayıttaki port durumu kopyası (burada boş).
+                gunluk_bayt = 2 * 0x10_0000
+                    + j.entries.len() * std::mem::size_of::<gunluk::Entry>()
+                    + j.diff_bytes() * std::mem::size_of::<(u32, u8, u8)>();
+                for (k, v) in [(steps - 1, &mut geri1), (steps / 2, &mut geri_orta), (0, &mut geri_bas)] {
+                    let t = Instant::now();
+                    j.rewind(&mut m, &p, k);
+                    v.push(t.elapsed());
+                }
+            }
+            "C" => {
+                let t = Instant::now();
+                let mut j = kanca::Journal::start(&mut m, kanca::Limits::default());
+                assert_eq!(j.run(&mut m, &p, usize::MAX), steps);
+                ileri.push(t.elapsed());
+                gunluk_bayt = j.bytes();
+                let t = Instant::now();
+                j.back(&mut m, &p).unwrap();
+                geri1.push(t.elapsed());
+                j.run(&mut m, &p, usize::MAX);
+                let t = Instant::now();
+                j.rewind_to(&mut m, &p, (steps / 2) as u64).unwrap();
+                geri_orta.push(t.elapsed());
+                j.run(&mut m, &p, usize::MAX);
+                let t = Instant::now();
+                j.rewind_to(&mut m, &p, 0).unwrap();
+                geri_bas.push(t.elapsed());
+                assert!(j.stats.reexecuted_steps <= 2);
+            }
+            _ => panic!("A|B|C"),
+        }
+    }
+    let med = |v: &mut Vec<Duration>| -> f64 {
+        if v.is_empty() {
+            return f64::NAN;
+        }
+        v.sort();
+        us(v[v.len() / 2])
+    };
+    let ileri_us = med(&mut ileri);
+    println!(
+        "yol={yol} program={boy} adim={steps} tekrar={tekrar} ileri_ms={:.3} adim_ns={:.0} \
+geri1_us={:.1} geri_orta_us={:.1} geri_bas_us={:.1} gunluk_kb={:.1} adim_basi_bayt={:.1} tepe_ws_mb={:.1} ws_artis_mb={:.1}",
+        ileri_us / 1e3,
+        ileri_us * 1e3 / steps as f64,
+        med(&mut geri1),
+        med(&mut geri_orta),
+        med(&mut geri_bas),
+        gunluk_bayt as f64 / 1024.0,
+        gunluk_bayt as f64 / steps as f64,
+        peak_ws() as f64 / 1048576.0,
+        (peak_ws() - ws0) as f64 / 1048576.0
+    );
 }

@@ -224,6 +224,13 @@ impl Runner {
         let fin = |k: usize| t.fina.regs[k].unwrap_or_else(|| ini(k));
         let target = linear(fin(4), fin(12));
         let mut out = Outcome::default();
+        // 0.6C.14B.3: SST_KANCA ayarlıysa bellek yazma kancası açık yürütülür ve kayıtlar
+        // başlangıç belleğine uygulanınca son bellek (1 MiB) aynen çıkmalı.
+        let hook = std::env::var("SST_KANCA").is_ok();
+        if hook {
+            cpu.bus_mut()
+                .set_write_log(Some(marty_core::bus::WriteLog::default()));
+        }
         loop {
             match cpu.step(false) {
                 Ok((StepResult::ProgramEnd, _)) => {
@@ -263,6 +270,29 @@ impl Runner {
             }
         }
 
+        if hook {
+            let log = cpu.bus_mut().set_write_log(None).expect("kanca");
+            let mut sim = self.zero.clone();
+            for &(a, v) in &t.init.ram {
+                sim[a as usize] = v;
+            }
+            for w in &log.entries {
+                if sim[w.addr as usize] != w.old {
+                    out.diffs.push(format!("kanca eski değer {:05X}", w.addr));
+                }
+                sim[w.addr as usize] = w.new;
+            }
+            let mut now = cpu.bus().peek_range(0, 0xF_FFFF).expect("bellek").to_vec();
+            now.push(cpu.bus().peek_u8(0xF_FFFF).expect("bellek"));
+            if std::env::var("SST_BOZ").as_deref() == Ok("kanca") {
+                if let Some(w) = log.entries.iter().rev().find(|w| w.old != w.new) {
+                    sim[w.addr as usize] = w.old;
+                }
+            }
+            if sim != now {
+                out.diffs.push("kanca: kayıtlar son belleği açıklamıyor".into());
+            }
+        }
         // Düzenek öz denetimi: SST_BOZ ayarlıysa sonucu bilerek boz (karşılaştırma yakalamalı).
         match std::env::var("SST_BOZ").as_deref() {
             Ok("yazmac") => {
