@@ -68,24 +68,30 @@ impl Machine {
 
     /// 0.6C.14C: kodu CODE_SEG:ip adresine yükler (NASM ORG değeri) ve oradan başlatır.
     pub fn load_at(&mut self, code: &[u8], init: Init, ip: u16) {
+        self.load_seg(code, init, CODE_SEG, ip);
+    }
+
+    /// 0.6C.14D.2: kodu cs:ip adresine yükler. Eğitim modeli karşılaştırmasında bütün
+    /// kesimler 0 olduğu için CS de 0 verilir.
+    pub fn load_seg(&mut self, code: &[u8], init: Init, cs: u16, ip: u16) {
         let bus = self.cpu.bus_mut();
         for a in 0..0x10_0000usize {
             let _ = bus.write_u8(a, 0, 0);
         }
-        bus.copy_from(code, reference::linear(CODE_SEG, ip), 0, false)
+        bus.copy_from(code, reference::linear(cs, ip), 0, false)
             .expect("kod yüklenemedi");
         self.cpu
-            .set_reset_vector(CpuAddress::Segmented(CODE_SEG, ip));
+            .set_reset_vector(CpuAddress::Segmented(cs, ip));
         self.cpu.reset();
         self.cpu.set_register16(Register16::DS, init.ds);
         self.cpu.set_register16(Register16::ES, init.ds);
         self.cpu.set_register16(Register16::SS, init.ss);
         self.cpu.set_register16(Register16::SP, init.sp);
         let end = ip.wrapping_add(code.len() as u16);
-        self.end = reference::linear(CODE_SEG, end);
+        self.end = reference::linear(cs, end);
         // Kodun hemen arkası: buraya gelince ProgramEnd döner.
         self.cpu
-            .set_end_address(CpuAddress::Segmented(CODE_SEG, end));
+            .set_end_address(CpuAddress::Segmented(cs, end));
     }
 
     /// Tek komut yürütür. ProgramEnd ise false.

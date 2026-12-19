@@ -1,6 +1,6 @@
 # marty-prototip · 0.6C.14B
 
-Üretim uygulamasından bağımsız fizibilite prototipi. MartyPC `marty_core` Intel 8086 çekirdeğini BIOS, ROM, disk ve aygıt olmadan, elle çevrilmiş makine kodu baytlarıyla sürer. Ayrıntılar: Raporlar/0024–0027, 0029 ve 0030-ClaudeCode.md (yerel).
+Üretim uygulamasından bağımsız fizibilite prototipi. MartyPC `marty_core` Intel 8086 çekirdeğini BIOS, ROM, disk ve aygıt olmadan, elle çevrilmiş makine kodu baytlarıyla sürer. Ayrıntılar: Raporlar/0024–0027 ve 0029–0031-ClaudeCode.md (yerel).
 
 - Kaynak: MartyPC `05c0d088e84ad6bbfac9b3f0d051e7eadefd9f44` (Cargo git bağımlılığı, sürümler Cargo.lock içinde sabit). Harici kaynak depoya kopyalanmaz.
 - Önce yamalı kopya: `powershell -NoProfile -ExecutionPolicy Bypass -File yama\hazirla.ps1` (sabit commit'i `ext\martypc` içine seyrek alır, `yama\*.patch` dosyalarını uygular).
@@ -12,3 +12,4 @@
 - Ölçüm: `cargo run --release -- hiz`, `cargo run --release -- bosta`, `cargo run --release -- olc A|B|C kisa|uzun` (A günlük kapalı, B 1 MiB karşılaştırma, C yazma kancası)
 - İlk derleme ağ ister (crates.io ve GitHub). Sonrası `--offline` çalışır.
 - Kısıtlı NASM (0.6C.14C): önce `powershell -NoProfile -ExecutionPolicy Bypass -File nasm\hazirla-nasm.ps1` (NASM 3.02, sabit SHA-256, `ext\nasm`). Katman `src/nasm.rs`: ön denetim kaynağı ayrıştırıp güvenli metne yeniden yazar; NASM `-a` (önişlemci kapalı), boş ortam, SHA-256 doğrulaması, işe özel AppContainer (`src/kum.rs`, yetenek yok) ve Windows iş nesnesi (tek süreç, bellek, CPU süresi, zaman aşımı, iptal) ile çalışır; liste ve sembol haritasından satır eşlemesi çıkarır. Sınama `tests/nasm.rs` ve `tests/kum.rs` (yalıtım yoklayıcısı `examples/kacak.rs`; `cargo test --release` örnekleri de derler). Müfredat uyumu: `node nasm/ders-kodlari.mts > ext/ders-kodlari.txt`, ardından `cargo test --release --test nasm_ders -- --ignored` (sonuç `ext/ders-uyum.txt`). Ölçüm: `cargo run --release -- nasm kucuk|orta|buyuk` ve `cargo run --release -- kum`.
+- Eğitim modeli karşılaştırması (0.6C.14D.2): `node nasm/egitim.mts > ext/egitim.txt` sim8086'yı ders örnekleri (`nasm/ornekler.mts`) ve komut kapsamı programları (`nasm/kapsam.mts`) üzerinde çalıştırır; `cargo test --release --test egitim -- --ignored --nocapture` aynı kaynakları NASM + MartyPC'de çalıştırıp sınıflandırır (sonuç `ext/egitim-sonuc.txt`). Açık işlemci riskleri için sınırlı doğrulama: `tests/riskler.rs`.
