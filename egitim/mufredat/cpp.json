@@ -1022,6 +1022,7 @@
          "baslik": "Girdi doğrulama döngüsü"
         }
        ],
+       "uygulamaDersi": "cpp.c05-while-dowhile",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -1070,6 +1071,7 @@
          "baslik": "Aralık tabanlı for (giriş)"
         }
        ],
+       "uygulamaDersi": "cpp.c05-for-dongusu",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -1110,6 +1112,7 @@
          "baslik": "Desen yazdırma"
         }
        ],
+       "uygulamaDersi": "cpp.c05-ic-ice-donguler",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -1157,6 +1160,7 @@
          "baslik": "Bayrak değişkeni"
         }
        ],
+       "uygulamaDersi": "cpp.c05-break-continue",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -1201,6 +1205,7 @@
          "baslik": "Arama ve erken çıkış"
         }
        ],
+       "uygulamaDersi": "cpp.c05-dongu-kaliplari",
        "ilgiliProje": "cpp.proje.market-fisi"
       }
      ]

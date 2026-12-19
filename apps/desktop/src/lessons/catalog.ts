@@ -55,6 +55,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C02: () => import("./cpp/c02.ts"),
   C03: () => import("./cpp/c03.ts"),
   C04: () => import("./cpp/c04.ts"),
+  C05: () => import("./cpp/c05.ts"),
 };
 
 function lesson(
@@ -773,6 +774,51 @@ export const CATALOG: LessonMeta[] = [
     "koşul ? a : b ile iki değerden birini seçmeyi, if ile farkını, cout içinde parantezi ve iki seçeneğin ortak türünü öğren.",
     CPP,
   ),
+  lesson(
+    "Temel",
+    "C05",
+    "Döngüler",
+    "cpp.c05-while-dowhile",
+    "while ve do-while",
+    "Koşul doğru oldukça tekrarlamayı; döngünün başlangıç, koşul, gövde ve güncelleme parçalarını, do-while ile en az bir turu ve sonsuz döngünün nedenlerini öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C05",
+    "Döngüler",
+    "cpp.c05-for-dongusu",
+    "for döngüsü",
+    "Sayaçlı döngüyü tek satırda yazmayı, geriye ve atlayarak saymayı, bir eksik/fazla hatasını ve aralık tabanlı for'a girişi öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C05",
+    "Döngüler",
+    "cpp.c05-ic-ice-donguler",
+    "İç içe döngüler",
+    "Bir döngünün içinde başka bir döngüyle satır ve sütun dolaşmayı, toplam tekrar sayısını, yıldız üçgeni ve piramit gibi desenleri öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C05",
+    "Döngüler",
+    "cpp.c05-break-continue",
+    "break ve continue",
+    "Döngüyü ortasında bitirmeyi (break), bir turu atlamayı (continue), gözcü değerle okumayı ve iç içe döngüden bayrakla çıkmayı öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C05",
+    "Döngüler",
+    "cpp.c05-dongu-kaliplari",
+    "Döngü kalıpları",
+    "Sayaç, toplayıcı, en büyük ve en küçük değer ile arama kalıplarını; doğru başlangıç değerini ve ortalama hesabını öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -788,19 +834,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Temel",
-    code: "C05",
-    title: "Döngüler",
-    topics: [
-      "while ve do-while",
-      "for döngüsü",
-      "İç içe döngüler",
-      "break ve continue",
-      "Döngü kalıpları",
-    ],
-  },
   {
     course: CPP,
     level: "Temel",

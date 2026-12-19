@@ -6,6 +6,9 @@
 import type { ChoiceQuestion, Source } from "../types.ts";
 import { shuffle } from "../types.ts";
 
+/** Sayılara okunuşa uygun Türkçe ek getirir: ek(5, "e") → "5'e". Assembly dersleriyle aynı kural. */
+export { ek } from "../asm8086/common.ts";
+
 export const ref = (path: string, title: string): Source => ({
   title: `cppreference: ${title}`,
   where: path,
