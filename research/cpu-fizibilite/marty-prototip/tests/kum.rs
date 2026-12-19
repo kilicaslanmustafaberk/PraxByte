@@ -38,7 +38,13 @@ impl Kok {
 
 impl Drop for Kok {
     fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
+        // Denetim çalıştırmasında (kum dışında) açılan alt süreç klasörü kısa süre tutabilir.
+        for _ in 0..40 {
+            if std::fs::remove_dir_all(&self.0).is_ok() || !self.0.exists() {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
     }
 }
 
@@ -319,4 +325,117 @@ fn derleyici_butunlugu() {
     let lim = Limits { temp_root: Some(kok.kum()), ..Default::default() };
     assert_eq!(nasm::assemble("mov ax, 1234h", &lim).unwrap().bytes, vec![0xB8, 0x34, 0x12]);
     assert!(kok.bos_mu());
+}
+
+#[test]
+fn disk_siniri() {
+    let kok = Kok::yeni("disk");
+    // 4 MiB sınır; çalışma klasörüne ve AppContainer geçici klasörüne 64 MiB yazma denemesi.
+    let s = Sinirlar { disk: 4 << 20, ..sinir(&kok) };
+    // Çalışma klasörü ve AppContainer geçici klasörü (TEMP) birlikte gözetilir.
+    for a in ["doldur:64", "tdoldur:64"] {
+        let t = Instant::now();
+        match kumda(&kok, &[a], &[], &s) {
+            // Gözetim periyodiktir: hızlı yazıcı sınırı aşabilir, ama iş başarısız sayılır.
+            Err(KumHata::DiskSiniri(m)) => println!("{a}: durduruldu ({m}), {:?}", t.elapsed()),
+            r => panic!("{a}: {r:?}"),
+        }
+    }
+    // Sınır altında normal çalışma ve ardışık iş.
+    let (_, r) = kumda(&kok, &["doldur:2"], &[], &s).unwrap();
+    assert!(r.contains("doldur:2=bitti"), "{r}");
+    assert!(kok.bos_mu());
+}
+
+#[test]
+fn nasm_calisma_alani_boyutu() {
+    // Varsayılan disk sınırının gerekçesi: izin verilen en büyük kaynağın ürettiği dosyalar.
+    let kok = Kok::yeni("nasmboyut");
+    let satir = "dongu: mov ax, [bx+si+1234h]   ; açıklama\n        times 8 db 0FFh\n";
+    let src = format!("org 100h\n{}", satir.repeat(2400));
+    let ik = nasm::nasm_ikili();
+    let kaynak = format!("[bits 16]\n[cpu 8086]\n[map symbols harita.txt]\n{}", src.replace("dongu:", "").replace("org 100h\n", ""));
+    let s = sinir(&kok);
+    let g = Gorev {
+        ikili: &ik,
+        argumanlar: &["-a", "-f", "bin", "-o", "cikti.bin", "-l", "liste.txt", "-Z", "tani.txt", "kaynak.asm"],
+        girdiler: &[("kaynak.asm", kaynak.as_bytes())],
+        ciktilar: &["cikti.bin", "liste.txt", "harita.txt", "tani.txt"],
+        ortam: &[],
+        sinir: &s,
+    };
+    let r = kum::calistir(&g, &AtomicBool::new(false)).unwrap();
+    let toplam: usize = kaynak.len() + r.dosyalar.iter().map(|d| d.1.as_ref().map(|v| v.len()).unwrap_or(0)).sum::<usize>();
+    println!("4800 satırlık kaynak: girdi + çıktı {toplam} bayt; dosyalar {:?}", r.dosyalar.iter().map(|d| (d.0.clone(), d.1.as_ref().map(|v| v.len()))).collect::<Vec<_>>());
+    assert!((toplam as u64) < Sinirlar::default().disk / 8, "varsayılan sınır en az 8 kat pay bırakmalı");
+    assert!(kok.bos_mu());
+}
+
+#[test]
+fn cokme_sonrasi_temizlik() {
+    let kok = Kok::yeni("cokme");
+    let ik = kacak();
+    let coku = ik.yol.with_file_name("kum_coku.exe");
+    let mut c = std::process::Command::new(&coku)
+        .args([kok.kum().to_str().unwrap(), ik.yol.to_str().unwrap(), &ik.sha256])
+        .spawn()
+        .unwrap();
+    let t = Instant::now();
+    let klasor = loop {
+        let d = std::fs::read_dir(kok.kum()).unwrap().flatten().map(|e| e.path()).next();
+        if let Some(d) = d.filter(|d| d.join("w/sir.txt").exists()) {
+            break d;
+        }
+        assert!(t.elapsed() < Duration::from_secs(10), "iş başlamadı");
+        std::thread::sleep(Duration::from_millis(10));
+    };
+    std::thread::sleep(Duration::from_millis(200));
+    c.kill().unwrap(); // TerminateProcess: Drop çalışmaz
+    c.wait().unwrap();
+    let ad = klasor.file_name().unwrap().to_string_lossy().into_owned();
+    let pkg = PathBuf::from(std::env::var("LOCALAPPDATA").unwrap()).join("Packages");
+    let profil_var = |p: &str| pkg.join(p).exists();
+    let profil = std::fs::read_to_string(klasor.join(".praxbyte-kum")).unwrap().lines().nth(2).unwrap().to_string();
+    assert!(klasor.exists() && profil_var(&profil), "çökme kalıntısı oluşmalı");
+
+    // Dokunulmaması gerekenler: yaşayan sahibin klasörü, işaretsiz klasör, yanlış işaretli
+    // klasör, PraxByte adlı yönlendirme (junction) ve hedefindeki kullanıcı benzeri dosya.
+    let biz = format!("praxbyte-kum-{}-{:016x}-999", std::process::id(), kum::surec_baslangici());
+    std::fs::create_dir(kok.kum().join(&biz)).unwrap();
+    std::fs::write(kok.kum().join(&biz).join(".praxbyte-kum"), format!("PraxByte kum havuzu çalışma alanı\n{biz}\nx\n")).unwrap();
+    let olu_pid = {
+        let mut x = std::process::Command::new("C:\\Windows\\System32\\cmd.exe").args(["/c", "exit"]).spawn().unwrap();
+        let p = x.id();
+        x.wait().unwrap();
+        p
+    };
+    let isaretsiz = format!("praxbyte-kum-{olu_pid}-0000000000000001-1");
+    std::fs::create_dir(kok.kum().join(&isaretsiz)).unwrap();
+    let yanlis = format!("praxbyte-kum-{olu_pid}-0000000000000001-2");
+    std::fs::create_dir(kok.kum().join(&yanlis)).unwrap();
+    std::fs::write(kok.kum().join(&yanlis).join(".praxbyte-kum"), "PraxByte kum havuzu çalışma alanı\nbaska-ad\n").unwrap();
+    let hedef = kok.0.join("kullanici-benzeri");
+    std::fs::create_dir(&hedef).unwrap();
+    std::fs::write(hedef.join("onemli.txt"), "dokunma").unwrap();
+    std::fs::write(hedef.join(".praxbyte-kum"), "x").unwrap();
+    let baglanti = format!("praxbyte-kum-{olu_pid}-0000000000000001-3");
+    let st = std::process::Command::new("C:\\Windows\\System32\\cmd.exe")
+        .args(["/c", "mklink", "/J", kok.kum().join(&baglanti).to_str().unwrap(), hedef.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(st.status.success(), "junction oluşturulamadı");
+    std::fs::create_dir(kok.kum().join("baska-uygulama")).unwrap();
+
+    let t = kum::artiklari_temizle(Some(&kok.kum()));
+    println!("temizlik: {t:#?}");
+    assert_eq!(t.silinen_klasor, vec![ad.clone()]);
+    assert!(t.silinen_profil.iter().any(|p| p.eq_ignore_ascii_case(&profil)));
+    assert!(!klasor.exists() && !profil_var(&profil));
+    for k in [&biz, &isaretsiz, &yanlis, &baglanti, &"baska-uygulama".to_string()] {
+        assert!(kok.kum().join(k).exists(), "{k} silinmemeli");
+    }
+    assert_eq!(std::fs::read_to_string(hedef.join("onemli.txt")).unwrap(), "dokunma");
+    // Junction yalnız bağlantı olarak kaldırılır (hedefi izlenmez).
+    std::fs::remove_dir(kok.kum().join(&baglanti)).unwrap();
+    assert!(hedef.join("onemli.txt").exists());
 }

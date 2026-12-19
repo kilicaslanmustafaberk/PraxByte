@@ -5,7 +5,7 @@
 //!
 //! Komutlar (her argüman bir deneme):
 //!   oku:<yol>  yaz:<yol>  listele:<klasör>  cocuk  tcp:<adres:port>  udp  udpgonder:<adres:port>  dns:<ad>
-//!   bellek:<MiB>  uyu:<ms>  dongu  cok  buyuk:<KiB>  ortam
+//!   bellek:<MiB>  uyu:<ms>  dongu  cok  buyuk:<KiB>  doldur:<MiB>  tdoldur:<MiB>  ortam
 
 use std::io::Write;
 
@@ -72,6 +72,23 @@ fn main() {
                 std::process::abort();
             }
             "buyuk" => sonuc(std::fs::write("buyuk.bin", vec![7u8; v.parse::<usize>().unwrap_or(1) << 10])),
+            // 1 MiB'lik parçalarla yazar; disk gözetimi sınamaları için (en çok verilen MiB).
+            "doldur" | "tdoldur" => {
+                let yol = if k == "doldur" {
+                    std::path::PathBuf::from("doldur.bin")
+                } else {
+                    std::env::temp_dir().join("doldur.bin")
+                };
+                yaz(format!("{arg}=basladi {}", yol.display()));
+                let parca = vec![0x5Au8; 1 << 20];
+                let mut f = std::fs::File::create(&yol).expect("dosya");
+                for i in 0..v.parse::<usize>().unwrap_or(1) {
+                    f.write_all(&parca).expect("yazma");
+                    f.flush().unwrap();
+                    yaz(format!("{arg}={} MiB", i + 1));
+                }
+                "bitti".into()
+            }
             "ortam" => std::env::vars().map(|(k, _)| k).collect::<Vec<_>>().join(","),
             _ => "bilinmeyen".into(),
         };

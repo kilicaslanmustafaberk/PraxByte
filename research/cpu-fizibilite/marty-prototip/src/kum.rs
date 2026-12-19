@@ -33,6 +33,9 @@ pub struct Sinirlar {
     /// Okunacak her çıktı dosyası için üst sınır.
     pub cikti_dosyasi: usize,
     pub kok: Option<PathBuf>,
+    /// 0.6C.14D.3: çalışma klasörü ve AppContainer profil klasörünün toplam üst sınırı (bayt).
+    /// Gerçek kota değil, periyodik boyut gözetimidir (`DISK_GOZETIM` aralığıyla).
+    pub disk: u64,
 }
 
 impl Default for Sinirlar {
@@ -42,6 +45,7 @@ impl Default for Sinirlar {
             bellek: 256 << 20,
             cikti_dosyasi: 4 << 20,
             kok: None,
+            disk: 16 << 20,
         }
     }
 }
@@ -65,6 +69,8 @@ pub enum KumHata {
     ZamanAsimi,
     Iptal,
     CiktiSiniri(String),
+    /// Çalışma alanının disk kullanımı sınırı aştı; süreç durduruldu.
+    DiskSiniri(String),
     Sistem(String),
 }
 
@@ -175,6 +181,9 @@ mod ffi {
         pub fn GetExitCodeProcess(h: isize, code: *mut u32) -> i32;
         pub fn CloseHandle(h: isize) -> i32;
         pub fn LocalFree(p: *mut c_void) -> *mut c_void;
+        pub fn OpenProcess(access: u32, inherit: i32, pid: u32) -> isize;
+        pub fn GetCurrentProcess() -> isize;
+        pub fn GetProcessTimes(h: isize, c: *mut u64, e: *mut u64, k: *mut u64, u: *mut u64) -> i32;
     }
     #[link(name = "userenv")]
     extern "system" {
@@ -428,21 +437,18 @@ pub fn calistir(g: &Gorev, iptal: &AtomicBool) -> Result<KumSonuc, KumHata> {
         )));
     }
     // 2. İşe özel SID ve kök
+    // Adlar sahip sürecin kimliğini (PID + başlangıç zamanı) taşır; çökme sonrası temizlik
+    // (`artiklari_temizle`) sahibin yaşayıp yaşamadığını buna göre anlar.
     let seq = SEQ.fetch_add(1, Ordering::Relaxed);
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.subsec_nanos())
-        .unwrap_or(0);
-    let ad = format!("PraxByte.Kum.{}.{seq}.{nanos:08x}", std::process::id());
-    let sid = AcSid::olustur(&ad).map_err(yal)?;
-    let kok_yol = g
-        .sinir
-        .kok
-        .clone()
-        .unwrap_or_else(std::env::temp_dir)
-        .join(format!("praxbyte-kum-{}-{seq}-{nanos:08x}", std::process::id()));
+    let (pid, bas) = (std::process::id(), surec_baslangici());
+    let ad = format!("{PROFIL_ONEKI}{pid}.{bas:016x}.{seq}");
+    let kok_ad = format!("{KOK_ONEKI}{pid}-{bas:016x}-{seq}");
+    let kok_yol = g.sinir.kok.clone().unwrap_or_else(std::env::temp_dir).join(&kok_ad);
     std::fs::create_dir(&kok_yol).map_err(sys)?;
     let kok = Kok(kok_yol);
+    std::fs::write(kok.0.join(ISARET), format!("{ISARET_BASI}\n{kok_ad}\n{ad}\n")).map_err(sys)?;
+    let sid = AcSid::olustur(&ad).map_err(yal)?;
+    let profil_dir = std::env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("Packages").join(&ad));
     let bin = kok.0.join("bin");
     let w = kok.0.join("w");
     std::fs::create_dir(&bin).map_err(sys)?;
@@ -572,10 +578,17 @@ pub fn calistir(g: &Gorev, iptal: &AtomicBool) -> Result<KumSonuc, KumHata> {
         if r == 0 {
             return Err(yal(format!("CreateProcessW {e}")));
         }
-        ffi::CloseHandle(pi.thread);
     }
     let proc_h = Handle(pi.process);
+    unsafe { ffi::CloseHandle(pi.thread) };
     // 5. Bekleme, iptal, zaman aşımı
+    let disk_tepe = std::cell::Cell::new(0u64);
+    let disk_asildi = || {
+        let n = klasor_boyutu(&w) + profil_dir.as_deref().map(klasor_boyutu).unwrap_or(0);
+        disk_tepe.set(disk_tepe.get().max(n));
+        (n > g.sinir.disk).then(|| format!("{n} bayt; sınır {} bayt", g.sinir.disk))
+    };
+    let mut son_gozetim = Instant::now();
     let cikis = loop {
         let r = unsafe { ffi::WaitForSingleObject(proc_h.0, 5) };
         if r == 0 {
@@ -597,7 +610,18 @@ pub fn calistir(g: &Gorev, iptal: &AtomicBool) -> Result<KumSonuc, KumHata> {
             unsafe { ffi::WaitForSingleObject(proc_h.0, 5000) };
             return Err(KumHata::ZamanAsimi);
         }
+        if son_gozetim.elapsed() >= DISK_GOZETIM {
+            son_gozetim = Instant::now();
+            if let Some(m) = disk_asildi() {
+                job.kill();
+                unsafe { ffi::WaitForSingleObject(proc_h.0, 5000) };
+                return Err(KumHata::DiskSiniri(m));
+            }
+        }
     };
+    if let Some(m) = disk_asildi() {
+        return Err(KumHata::DiskSiniri(m));
+    }
     let sure = start.elapsed();
     // İş nesnesinin CPU sınırı süreci öldürdüyse (ERROR_NOT_ENOUGH_QUOTA ya da süre dolduktan
     // sonra sıfırdan farklı çıkış) zaman aşımıdır.
@@ -632,6 +656,146 @@ pub fn calistir(g: &Gorev, iptal: &AtomicBool) -> Result<KumSonuc, KumHata> {
         sure,
         profil: ad,
     })
+}
+
+/// Disk gözetimi aralığı. Bu aralıkta yazılabilecek veri sınırın üstüne taşabilir (ölçüm: 0032).
+pub const DISK_GOZETIM: Duration = Duration::from_millis(5);
+pub const PROFIL_ONEKI: &str = "PraxByte.Kum.";
+pub const KOK_ONEKI: &str = "praxbyte-kum-";
+const ISARET: &str = ".praxbyte-kum";
+const ISARET_BASI: &str = "PraxByte kum havuzu çalışma alanı";
+
+/// Klasördeki dosyaların toplam boyutu; bağlantı ve yönlendirme noktaları (reparse) izlenmez.
+fn klasor_boyutu(p: &Path) -> u64 {
+    let Ok(rd) = std::fs::read_dir(p) else { return 0 };
+    let mut n = 0;
+    for e in rd.flatten() {
+        let Ok(md) = e.path().symlink_metadata() else { continue };
+        if yonlendirme(&md) {
+            continue;
+        }
+        // Açık ve büyüyen dosyada dizin girdisindeki boyut gecikir (ölçüldü: 40 MiB'a varan
+        // fark); gerçek boyut dosya açılıp tanıtıcıdan okunur. std paylaşım kipi yazana izin verir.
+        n += if md.is_dir() {
+            klasor_boyutu(&e.path())
+        } else {
+            std::fs::File::open(e.path()).and_then(|f| f.metadata()).map(|m| m.len()).unwrap_or(md.len())
+        };
+    }
+    n
+}
+
+fn yonlendirme(md: &std::fs::Metadata) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
+    md.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 || md.file_type().is_symlink()
+}
+
+/// Sürecin başlangıç zamanı (FILETIME). PID yeniden kullanımını ayırt etmek için.
+fn surec_baslangici_h(h: isize) -> Option<u64> {
+    let (mut c, mut e, mut k, mut u) = (0u64, 0u64, 0u64, 0u64);
+    (unsafe { ffi::GetProcessTimes(h, &mut c, &mut e, &mut k, &mut u) } != 0).then_some(c)
+}
+
+pub fn surec_baslangici() -> u64 {
+    surec_baslangici_h(unsafe { ffi::GetCurrentProcess() }).unwrap_or(0)
+}
+
+/// Sahip süreç yaşıyor mu? Emin olunamayan her durumda "yaşıyor" denir (silmeme yönünde).
+fn sahip_yasiyor(pid: u32, bas: u64) -> bool {
+    const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+    const STILL_ACTIVE: u32 = 259;
+    let h = unsafe { ffi::OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
+    if h == 0 {
+        // 87: böyle bir süreç yok. Erişim reddi gibi diğer hatalarda yaşıyor sayılır.
+        return std::io::Error::last_os_error().raw_os_error() != Some(87);
+    }
+    let h = Handle(h);
+    let mut kod = 0u32;
+    let calisiyor = unsafe { ffi::GetExitCodeProcess(h.0, &mut kod) } != 0 && kod == STILL_ACTIVE;
+    // Aynı PID başka bir sürece verilmişse başlangıç zamanı farklıdır.
+    calisiyor && surec_baslangici_h(h.0).map(|c| c == bas).unwrap_or(true)
+}
+
+/// `<önek><pid><ayraç><16 onaltılık><ayraç><sıra>` adını çözer.
+fn ad_coz(ad: &str, onek: &str, ayrac: char) -> Option<(u32, u64)> {
+    let r = ad.get(..onek.len()).filter(|o| o.eq_ignore_ascii_case(onek)).map(|_| &ad[onek.len()..])?;
+    let mut it = r.split(ayrac);
+    let pid = it.next()?.parse().ok()?;
+    let bas = it.next().filter(|b| b.len() == 16).and_then(|b| u64::from_str_radix(b, 16).ok())?;
+    it.next()?.parse::<u64>().ok()?;
+    it.next().is_none().then_some((pid, bas))
+}
+
+#[derive(Debug, Default)]
+pub struct Temizlik {
+    pub silinen_klasor: Vec<String>,
+    pub silinen_profil: Vec<String>,
+    /// Atlananlar ve nedenleri (sahibi yaşıyor, işaret yok, yönlendirme, ...).
+    pub atlanan: Vec<String>,
+}
+
+/// 0.6C.14D.3: ana süreç beklenmedik biçimde kapanınca kalan çalışma klasörlerini ve
+/// AppContainer profillerini temizler. Yalnız PraxByte adlandırmasına uyan, sahibi yaşamayan
+/// kaynaklara dokunur. Klasörlerde işaret dosyası ve içindeki adın eşleşmesi aranır; bağlantı
+/// ve yönlendirme noktaları izlenmez ve silinmez. Profiller yalnız `DeleteAppContainerProfile`
+/// ile silinir. `kok` yoksa sistem geçici klasörü taranır.
+pub fn artiklari_temizle(kok: Option<&Path>) -> Temizlik {
+    let mut t = Temizlik::default();
+    let kok = kok.map(Path::to_path_buf).unwrap_or_else(std::env::temp_dir);
+    if let Ok(rd) = std::fs::read_dir(&kok) {
+        for e in rd.flatten() {
+            let ad = e.file_name().to_string_lossy().into_owned();
+            let Some((pid, bas)) = ad_coz(&ad, KOK_ONEKI, '-') else { continue };
+            let p = e.path();
+            let Ok(md) = p.symlink_metadata() else { continue };
+            if yonlendirme(&md) || !md.is_dir() {
+                t.atlanan.push(format!("{ad}: klasör değil ya da yönlendirme"));
+                continue;
+            }
+            let isaret = p.join(ISARET);
+            let gecerli = isaret.symlink_metadata().map(|m| m.is_file() && !yonlendirme(&m)).unwrap_or(false)
+                && std::fs::read_to_string(&isaret)
+                    .map(|s| {
+                        let mut l = s.lines();
+                        l.next() == Some(ISARET_BASI) && l.next() == Some(ad.as_str())
+                    })
+                    .unwrap_or(false);
+            if !gecerli {
+                t.atlanan.push(format!("{ad}: işaret dosyası yok ya da uyuşmuyor"));
+                continue;
+            }
+            if sahip_yasiyor(pid, bas) {
+                t.atlanan.push(format!("{ad}: sahibi çalışıyor"));
+                continue;
+            }
+            drop(Kok(p)); // salt okunur bayrakları kaldırıp siler
+            if kok.join(&ad).exists() {
+                t.atlanan.push(format!("{ad}: silinemedi"));
+            } else {
+                t.silinen_klasor.push(ad);
+            }
+        }
+    }
+    if let Some(pkg) = std::env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("Packages")) {
+        if let Ok(rd) = std::fs::read_dir(pkg) {
+            for e in rd.flatten() {
+                let ad = e.file_name().to_string_lossy().into_owned();
+                let Some((pid, bas)) = ad_coz(&ad, PROFIL_ONEKI, '.') else { continue };
+                if sahip_yasiyor(pid, bas) {
+                    t.atlanan.push(format!("{ad}: sahibi çalışıyor"));
+                    continue;
+                }
+                let hr = unsafe { ffi::DeleteAppContainerProfile(wide(&ad).as_ptr()) };
+                if hr == 0 {
+                    t.silinen_profil.push(ad);
+                } else {
+                    t.atlanan.push(format!("{ad}: DeleteAppContainerProfile 0x{hr:08X}"));
+                }
+            }
+        }
+    }
+    t
 }
 
 struct Handle(isize);

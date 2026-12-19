@@ -963,6 +963,7 @@ pub fn assemble_cancel(src: &str, lim: &Limits, cancel: &AtomicBool) -> Result<P
         bellek: lim.memory,
         cikti_dosyasi: 4 << 20,
         kok: lim.temp_root.clone(),
+        ..Default::default()
     };
     let args = [
         "-a", // önişlemci kapalı
@@ -989,6 +990,7 @@ pub fn assemble_cancel(src: &str, lim: &Limits, cancel: &AtomicBool) -> Result<P
         K::ZamanAsimi => Failure::ZamanAsimi,
         K::Iptal => Failure::Iptal,
         K::CiktiSiniri(m) => Failure::Sinir(format!("NASM çıktısı çok büyük: {m}")),
+        K::DiskSiniri(m) => Failure::Sinir(format!("Derleme çalışma alanı disk sınırını aştı: {m}")),
         K::Butunluk(m) => Failure::Sistem(format!(
             "NASM ikilisi doğrulanamadı, derleme yapılmadı ({m}). nasm\\hazirla-nasm.ps1 ile yeniden kurun."
         )),
