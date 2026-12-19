@@ -31,6 +31,16 @@ export interface Diagnostic {
   message: string;
 }
 
+/** 8086 laboratuvarı hata ayıklama işaretleri (yalnız `debugGutter` açık editörde görünür). */
+export interface DebugMarkers {
+  /** Kesme noktası satırları (kırmızı nokta). */
+  breakpoints: readonly number[];
+  /** Sıradaki komutun satırı (yeşil ok). */
+  current: number | null;
+  /** Son yürütülen komutun satırı (ince işaret). */
+  previous: number | null;
+}
+
 export interface LineNote {
   line: number;
   text: string;
@@ -68,6 +78,8 @@ export interface EditorOptions {
   readOnly: boolean;
   /** Ekran okuyucu için editör adı. */
   ariaLabel: string;
+  /** Laboratuvar oluğu: kesme noktası ve sıradaki komut işaretleri. */
+  debugGutter?: boolean;
 }
 
 /** Editör değiştirilirken taşınan konum bilgisi. Geri alma geçmişi taşınamaz. */
@@ -83,6 +95,8 @@ export interface EditorEvents {
   onScroll?: () => void;
   onCursorChange?: (position: CursorPosition) => void;
   onFocusChange?: (focused: boolean) => void;
+  /** Laboratuvar oluğuna (ya da Monaco'da satır numarasına) tıklandı. */
+  onGutterClick?: (line: number) => void;
 }
 
 export interface CodeEditor {
@@ -109,6 +123,8 @@ export interface CodeEditor {
   /** Tek satırı eğitim vurgusuyla işaretler; null vurguyu kaldırır. */
   highlightLine(line: number | null): void;
   setDiagnostics(diagnostics: readonly Diagnostic[]): void;
+  /** Laboratuvar işaretleri; `debugGutter` kapalı editörde etkisizdir. */
+  setDebugMarkers(markers: DebugMarkers): void;
   setLineNotes(notes: readonly LineNote[]): void;
   setReadOnly(readOnly: boolean): void;
   isReadOnly(): boolean;

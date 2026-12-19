@@ -58,6 +58,7 @@ import type {
   CodeEditor,
   CreateEditor,
   CursorPosition,
+  DebugMarkers,
   Diagnostic,
   EditorModule,
   EditorViewOptions,
@@ -68,6 +69,7 @@ import type {
 } from "../types";
 import { asm8086Parser, indentFolding } from "./asm8086";
 import { bracketColors } from "./brackets";
+import { debugExtension, setDebugMarkers } from "./debug";
 import { educationDecorations, setNotes, setStepLine } from "./decorations";
 import { indentGuides } from "./indentGuides";
 import { TURKISH_PHRASES } from "./phrases";
@@ -199,6 +201,7 @@ const createEditor: CreateEditor = async (container, options, events) => {
   let step: number | null = null;
   let notes: readonly LineNote[] = [];
   let diagnostics: readonly Diagnostic[] = [];
+  let debug: DebugMarkers = { breakpoints: [], current: null, previous: null };
 
   const listener = EditorView.updateListener.of((update) => {
     if (update.docChanged) events.onChange?.();
@@ -241,6 +244,9 @@ const createEditor: CreateEditor = async (container, options, events) => {
         history(),
         search({ top: true }),
         educationDecorations,
+        ...(options.debugGutter
+          ? debugExtension((line) => events.onGutterClick?.(line))
+          : []),
         explainHover,
         indentUnit.of("    "),
         EditorState.phrases.of(TURKISH_PHRASES),
@@ -301,6 +307,7 @@ const createEditor: CreateEditor = async (container, options, events) => {
       effects: [
         setStepLine.of(step !== null && step <= lineCount() ? step : null),
         setNotes.of(notes.filter((n) => n.line >= 1 && n.line <= lineCount())),
+        ...(options.debugGutter ? [setDebugMarkers.of(debug)] : []),
       ],
     });
   };
@@ -395,6 +402,11 @@ const createEditor: CreateEditor = async (container, options, events) => {
     setDiagnostics(list) {
       diagnostics = [...list];
       pushDecorations();
+    },
+    setDebugMarkers(markers) {
+      debug = markers;
+      if (options.debugGutter)
+        view.dispatch({ effects: setDebugMarkers.of(markers) });
     },
     setLineNotes(list) {
       notes = [...list];

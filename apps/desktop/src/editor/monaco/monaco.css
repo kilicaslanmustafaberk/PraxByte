@@ -12,3 +12,37 @@
   color: var(--pb-note, #9aa79e);
   font-style: italic;
 }
+/* 8086 laboratuvarı: kesme noktası (kırmızı nokta), sıradaki komut (yeşil ok), son yürütülen. */
+.monaco-editor .pb-dbg-bp::before,
+.monaco-editor .pb-dbg-bpcur::before {
+  content: "●";
+  color: #f28b82;
+}
+.monaco-editor .pb-dbg-cur::before {
+  content: "▶";
+  color: #a6ee91;
+}
+.monaco-editor .pb-dbg-bpcur::after {
+  content: "▶";
+  color: #a6ee91;
+  font-size: 9px;
+}
+.monaco-editor .pb-dbg-bp,
+.monaco-editor .pb-dbg-cur,
+.monaco-editor .pb-dbg-bpcur {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+}
+.monaco-editor .pb-dbg-current {
+  background: #1f3320;
+  box-shadow: inset 3px 0 0 #a6ee91;
+}
+.monaco-editor .pb-dbg-previous {
+  box-shadow: inset 3px 0 0 #4d6e47;
+}
+.monaco-editor .pb-dbg-bpline {
+  background: #2a1b1a;
+}

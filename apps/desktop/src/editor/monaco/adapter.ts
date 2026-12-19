@@ -44,6 +44,7 @@ import {
   type CompletionSource,
   type CreateEditor,
   type CursorPosition,
+  type DebugMarkers,
   type Diagnostic,
   type EditorModule,
   type EditorViewOptions,
@@ -392,7 +393,8 @@ const createEditor: CreateEditor = async (container, options, events) => {
     scrollBeyondLastLine: false,
     smoothScrolling: false,
     cursorBlinking: "solid",
-    glyphMargin: false,
+    // Laboratuvar: kesme noktası ve sıradaki komut işaretleri için olukta yer açılır.
+    glyphMargin: options.debugGutter === true,
     lineNumbersMinChars: 3,
     fontLigatures: false,
     unicodeHighlight: {
@@ -451,6 +453,52 @@ const createEditor: CreateEditor = async (container, options, events) => {
           ],
     );
   };
+  let debug: DebugMarkers = { breakpoints: [], current: null, previous: null };
+  const debugDecorations = editor.createDecorationsCollection();
+  const applyDebug = () => {
+    if (!options.debugGutter) return;
+    const count = model.getLineCount();
+    const valid = (n: number | null): n is number =>
+      n !== null && n >= 1 && n <= count;
+    const bps = new Set(debug.breakpoints.filter(valid));
+    const lines = new Set<number>(bps);
+    if (valid(debug.current)) lines.add(debug.current);
+    if (valid(debug.previous)) lines.add(debug.previous);
+    debugDecorations.set(
+      [...lines].map((n) => {
+        const bp = bps.has(n);
+        const cur = n === debug.current;
+        const glyph =
+          bp && cur
+            ? "pb-dbg-bpcur"
+            : bp
+              ? "pb-dbg-bp"
+              : cur
+                ? "pb-dbg-cur"
+                : undefined;
+        const hover = [bp ? "Kesme noktası" : "", cur ? "Sıradaki komut" : ""]
+          .filter(Boolean)
+          .join(" · ");
+        return {
+          range: new monaco.Range(n, 1, n, 1),
+          options: {
+            isWholeLine: true,
+            className: cur
+              ? "pb-dbg-current"
+              : n === debug.previous
+                ? "pb-dbg-previous"
+                : "pb-dbg-bpline",
+            ...(glyph
+              ? {
+                  glyphMarginClassName: glyph,
+                  glyphMarginHoverMessage: { value: hover },
+                }
+              : {}),
+          },
+        };
+      }),
+    );
+  };
   const applyNotes = () => {
     noteDecorations.set(
       notes
@@ -502,6 +550,15 @@ const createEditor: CreateEditor = async (container, options, events) => {
     ),
     editor.onDidFocusEditorText(() => events.onFocusChange?.(true)),
     editor.onDidBlurEditorText(() => events.onFocusChange?.(false)),
+    editor.onMouseDown((e) => {
+      if (!options.debugGutter || !e.target.position) return;
+      const t = e.target.type;
+      if (
+        t === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN ||
+        t === monaco.editor.MouseTargetType.GUTTER_LINE_NUMBERS
+      )
+        events.onGutterClick?.(e.target.position.lineNumber);
+    }),
   ];
   let disposed = false;
 
@@ -511,6 +568,7 @@ const createEditor: CreateEditor = async (container, options, events) => {
     setValue(text) {
       model.setValue(text);
       applyHighlight();
+      applyDebug();
       applyNotes();
       applyDiagnostics();
     },
@@ -534,6 +592,7 @@ const createEditor: CreateEditor = async (container, options, events) => {
       syncActive();
       if (position) editor.setPosition(position);
       applyHighlight();
+      applyDebug();
       applyNotes();
       applyDiagnostics();
     },
@@ -614,10 +673,15 @@ const createEditor: CreateEditor = async (container, options, events) => {
     highlightLine(line) {
       highlighted = line;
       applyHighlight();
+      applyDebug();
     },
     setDiagnostics(list) {
       diagnostics = [...list];
       applyDiagnostics();
+    },
+    setDebugMarkers(markers) {
+      debug = markers;
+      applyDebug();
     },
     setLineNotes(list) {
       notes = [...list];

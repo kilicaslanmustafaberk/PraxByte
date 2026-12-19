@@ -466,6 +466,9 @@ fn nasm_kaynak_klasorunden_cozulur_yoksa_reddedilir() {
     assert!(LabState::default().nasm_yolu().is_file());
 }
 
+/// Örnek adı, kaynak ve beklenen yazmaç değerleri.
+type Ornek<'a> = (&'a str, &'a str, &'a [(&'a str, u64)]);
+
 /// 0.6C.14H hazır örnekler gerçekten derlenir, HLT'ye kadar çalışır ve beklenen sonucu verir.
 /// Kaynaklar ön yüzdeki dosyaların kendisidir (src/lab/ornekler).
 #[test]
@@ -479,7 +482,7 @@ fn hazir_ornekler_derlenir_ve_calisir() {
         };
     }
     // (ad, kaynak, beklenen yazmaçlar)
-    let ornekler: [(&str, &str, &[(&str, u64)]); 9] = [
+    let ornekler: [Ornek; 9] = [
         (
             ornek!("01-mov-yazmaclar").0,
             ornek!("01-mov-yazmaclar").1,

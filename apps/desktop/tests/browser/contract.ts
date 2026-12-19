@@ -289,6 +289,68 @@ async function editorSuite(kind: EditorKind) {
     host.innerHTML.slice(0, 120),
   );
 
+  // 0.6C.14H laboratuvar oluğu: kesme noktası, sıradaki komut ve oluk tıklaması.
+  {
+    let clicked = 0;
+    const dbg = await module.createEditor(
+      host,
+      {
+        value: "org 100h\nmov ax, 1\nmov bx, 2\nhlt",
+        language: "asm8086",
+        theme: "praxbyte-dark",
+        view: { ...DEFAULT_VIEW_OPTIONS },
+        readOnly: false,
+        ariaLabel: "Laboratuvar editörü",
+        debugGutter: true,
+      },
+      { onGutterClick: (line) => (clicked = line) },
+    );
+    dbg.setDebugMarkers({ breakpoints: [3], current: 2, previous: null });
+    await frames();
+    const sel =
+      kind === "monaco"
+        ? { bp: ".pb-dbg-bp", cur: ".pb-dbg-current", gutter: ".pb-dbg-bp" }
+        : {
+            bp: ".cm-pb-dbg-bp",
+            cur: ".cm-pb-dbg-current",
+            gutter: ".cm-pb-dbg-bp",
+          };
+    check(
+      "laboratuvar: kesme noktası ve sıradaki komut işareti",
+      !!host.querySelector(sel.bp) && !!host.querySelector(sel.cur),
+      host.innerHTML.length,
+    );
+    const g = host.querySelector(sel.gutter) as HTMLElement | null;
+    if (g) {
+      const r = g.getBoundingClientRect();
+      const opts = {
+        bubbles: true,
+        clientX: r.left + r.width / 2,
+        clientY: r.top + r.height / 2,
+        button: 0,
+      };
+      g.dispatchEvent(new PointerEvent("pointerdown", opts));
+      g.dispatchEvent(new MouseEvent("mousedown", opts));
+      g.dispatchEvent(new PointerEvent("pointerup", opts));
+      g.dispatchEvent(new MouseEvent("mouseup", opts));
+    }
+    await frames();
+    check(
+      "laboratuvar: oluk tıklaması satırı bildirir",
+      clicked === 3,
+      clicked,
+    );
+    dbg.setDebugMarkers({ breakpoints: [], current: null, previous: null });
+    await frames();
+    check(
+      "laboratuvar: işaretler kaldırılır",
+      !host.querySelector(sel.bp) && !host.querySelector(sel.cur),
+      "",
+    );
+    dbg.dispose();
+    await frames();
+  }
+
   // 30 açma/kapama sonrasında artık DOM kalmamalı.
   for (let i = 0; i < 30; i++) {
     const e = await module.createEditor(
