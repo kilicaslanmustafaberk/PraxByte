@@ -316,3 +316,22 @@
   font-size: 14px;
   color: var(--muted);
 }
+.pb-dialog.lesson-lab {
+  width: 720px;
+  padding: 20px;
+  line-height: 1.65;
+}
+.lesson-lab textarea {
+  width: 100%;
+  height: min(36vh, 320px);
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 12px;
+  font:
+    16px / 1.45 Consolas,
+    monospace;
+}
+.lesson-lab p {
+  margin: 10px 0;
+}

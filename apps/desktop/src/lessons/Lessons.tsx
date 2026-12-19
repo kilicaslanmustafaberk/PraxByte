@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { navigate } from "../app/navigation";
 import { IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
@@ -526,7 +526,13 @@ function LessonView(props: {
   );
 }
 
+import { labSource } from "./labSource";
+
+const LessonLab = lazy(() => import("./LessonLab"));
 function Demo({ lesson }: { lesson: LessonContent }) {
+  const [trying, openLab] = useState(false);
+  const { session } = useProfileState();
+  const source = labSource(lesson);
   const d = lesson.demo;
   const [i, setI] = useState(0);
   if (!d) return null;
@@ -537,6 +543,25 @@ function Demo({ lesson }: { lesson: LessonContent }) {
   return (
     <section className="pb-demo" aria-labelledby="pb-demo-title">
       <h2 id="pb-demo-title">Adım gösterimi</h2>
+      {source && session && (
+        <button
+          type="button"
+          className="pb-button pb-button-primary"
+          onClick={() => openLab(true)}
+        >
+          Laboratuvarda dene
+        </button>
+      )}
+      {trying && source && session && (
+        <Suspense fallback={<p>Laboratuvar açılıyor…</p>}>
+          <LessonLab
+            source={source}
+            session={session}
+            title={CATALOG.find((m) => m.id === lesson.id)?.title ?? lesson.id}
+            close={() => openLab(false)}
+          />
+        </Suspense>
+      )}
       <p className="pb-demo-note">
         Hazır örnek: kod ve değerler ders için önceden belirlendi. Bu ekran kod
         çalıştırmaz; satırları senin yerine izler.
