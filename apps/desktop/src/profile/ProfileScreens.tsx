@@ -121,7 +121,10 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
             onCancel={
               step.first ? undefined : () => setStep({ kind: "select" })
             }
-            onCreated={(p, importDevice) => void open(p.id, importDevice)}
+            onCreated={(p, importDevice) => {
+              localStorage.setItem("welcome-" + p.id, "1");
+              void open(p.id, importDevice);
+            }}
           />
         )}
         {step.kind === "select" && (

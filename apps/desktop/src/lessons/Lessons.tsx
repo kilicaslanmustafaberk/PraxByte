@@ -30,6 +30,7 @@ export default function Lessons(props: {
   onNavigate: (screen: Screen) => void;
   /** Açılışta gösterilecek ders (ör. projeden gelindiyse). */
   lesson?: string;
+  preview?: boolean;
   /** Dersten dönülecek proje (0.6C.11). */
   returnTo?: string;
 }) {
@@ -38,6 +39,10 @@ export default function Lessons(props: {
   const [open, setOpen] = useState<LessonMeta | null>(
     () => CATALOG.find((l) => l.id === props.lesson) ?? null,
   );
+  useEffect(() => {
+    if (open && profile.active && !props.preview)
+      localStorage.setItem("lesson-" + profile.active.id, open.id);
+  }, [open, profile.active, props.preview]);
   const [projects, setProjects] = useState<Record<string, ProjectSummary>>({});
   const returnProject = props.returnTo
     ? projectMeta(props.returnTo)

@@ -21,7 +21,15 @@ const SHORTCUTS: Array<[string, string]> = [
   ["Ok tuşları", "Odaklı panel ayırıcıyı taşı (Shift ile daha hızlı)"],
 ];
 
-export function HelpDialog({ onClose }: { onClose: () => void }) {
+export function HelpDialog({
+  onClose,
+  onTour,
+  onLab,
+}: {
+  onClose: () => void;
+  onTour?: () => void;
+  onLab: () => void;
+}) {
   return (
     <Dialog titleId="pb-help-title" className="pb-help" onClose={onClose}>
       <div className="pb-dialog-head">
@@ -36,6 +44,42 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
           <Icon name="close" size={18} />
         </button>
       </div>
+      {onTour ? (
+        <div className="pb-actions">
+          <button
+            type="button"
+            className="pb-button"
+            onClick={() => {
+              onClose();
+              onTour();
+            }}
+          >
+            Uygulama turunu yeniden başlat
+          </button>
+          <button
+            type="button"
+            className="pb-button"
+            onClick={() => {
+              sessionStorage.setItem("teachLab", "1");
+              onClose();
+              onLab();
+            }}
+          >
+            Assembly laboratuvarı öğreticisi
+          </button>
+        </div>
+      ) : (
+        <p>Öğreticileri ana sayfadaki Yardım menüsünden açabilirsin.</p>
+      )}
+      <details>
+        <summary>Temel kullanım ve sık karşılaşılan sorunlar</summary>
+        <p>
+          Eğitimler’den bir ders seç. Kodunu Assembly laboratuvarında F7 ile
+          derle, F8 ile ilerle. Derleme başarısızsa belirtilen satırı ve NASM
+          yazımını kontrol et. Kod değiştiyse yeniden derle. Kalıcı kayıt için
+          profil aç.
+        </p>
+      </details>
       <table className="pb-shortcuts">
         <caption className="pb-sr">Klavye kısayolları</caption>
         <tbody>

@@ -143,6 +143,7 @@ async function editorOturumu(editor) {
     await bekle(
       `!!document.querySelector(".pb-editor-host .cm-content, .pb-editor-host .monaco-editor") && /Derlenmedi|Hazır/.test(${durum})`,
     );
+    if (await d(`!!document.querySelector(".pb-guide")`)) await tikla('.pb-guide [aria-label="Kapat"]');
     kayit.acilisMs.push(Date.now() - t);
     if (!dosya) {
       // İlk çevrimde çalışma dosyası oluşturulur ve programla doldurulur.

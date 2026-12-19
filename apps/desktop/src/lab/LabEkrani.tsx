@@ -94,6 +94,9 @@ type Mesaj = { tur: "bilgi" | "hata"; metin: string };
 type Pencere = null | { tur: "yeni" } | { tur: "adlandir" } | { tur: "sil" };
 type Kayit = SaveStatus | "salt" | "bellekte";
 
+import { Guide } from "../Tour";
+import { LabGuide, tutorial } from "./LabGuide";
+
 const ILK_ORNEK = ORNEKLER[0]?.id ?? "ornek:mov";
 
 interface Dugme {
@@ -130,7 +133,22 @@ const hataMetni = (e: unknown) =>
   (e as LabHata)?.mesaj ?? (e instanceof Error ? e.message : String(e));
 
 export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
-  const { session } = useProfileState();
+  const { session, active } = useProfileState();
+  const key = "lab-guide-" + active?.id;
+  const [guide, setGuide] = useState(() =>
+    sessionStorage.getItem("teachLab")
+      ? "run"
+      : active && !localStorage.getItem(key)
+        ? "ask"
+        : "off",
+  );
+  useEffect(() => {
+    sessionStorage.removeItem("teachLab");
+  }, []);
+  function choose(run: boolean) {
+    localStorage.setItem(key, "seen");
+    setGuide(run ? "run" : "off");
+  }
   const { settings } = useSettings();
   const lab = settings.lab;
   const servis = useMemo(() => new LabServisi(), []);
@@ -293,7 +311,8 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
 
   const belgeYukle = useCallback(
     (id: string) => {
-      const ornek = ORNEKLER.find((o) => o.id === id);
+      const ornek =
+        id === tutorial.id ? tutorial : ORNEKLER.find((o) => o.id === id);
       const metin = ornek ? ornek.kaynak : (kodlar.current.get(id) ?? "");
       acikRef.current = id;
       setAcik(id);
@@ -369,11 +388,14 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
   // Editör ve dosyalar hazır olunca ilk belge: son açılan dosya, yoksa ilk dosya, yoksa ilk örnek.
   const ilkAcildi = useRef(false);
   useEffect(() => {
-    if (!yuklendi || !editorHazir || ilkAcildi.current) return;
+    if (guide === "ask" || !yuklendi || !editorHazir || ilkAcildi.current)
+      return;
     ilkAcildi.current = true;
     const son = getSettings().lab.recent.find((r) => kodlar.current.has(r));
-    belgeYukle(son ?? dosyalar[0] ?? ILK_ORNEK);
-  }, [yuklendi, editorHazir, dosyalar, belgeYukle]);
+    belgeYukle(
+      guide === "run" ? tutorial.id : (son ?? dosyalar[0] ?? ILK_ORNEK),
+    );
+  }, [guide, yuklendi, editorHazir, dosyalar, belgeYukle]);
 
   // ------------------------------------------------------------ Laboratuvar oturumu
   /**
@@ -1073,7 +1095,8 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
   );
 
   // ------------------------------------------------------------ Görünüm
-  const ornek = ORNEKLER.find((o) => o.id === acik);
+  const ornek =
+    acik === tutorial.id ? tutorial : ORNEKLER.find((o) => o.id === acik);
   const dosyaAdi = ornek ? `${ornek.ad} (örnek)` : `${labAdi(acik)}.asm`;
   const dm = durumMetni(oturum === "acik" ? asama : null, neden, derlemeHatasi);
   const gorunurAsama = oturum === "acik" ? asama : null;
@@ -1162,6 +1185,35 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
         </>
       }
     >
+      {guide === "ask" && (
+        <Guide
+          index={0}
+          count={1}
+          step={[
+            "",
+            "Assembly laboratuvarını tanı",
+            "Ayrı bir örnekte iki sayıyı topla. Kendi dosyaların değişmez.",
+          ]}
+          close={() => choose(false)}
+          next={() => choose(true)}
+          label="Başla"
+        />
+      )}
+      {guide === "run" && (
+        <LabGuide
+          view={gorunum}
+          error={
+            mesaj?.tur === "hata"
+              ? mesaj.metin
+              : derlemeHatasi
+                ? "Derleme başarısız. NASM dosyalarını denetle."
+                : ""
+          }
+          close={() => git("home")}
+          run={calistir}
+          ready={(k) => acik === tutorial.id && !bekliyor && durum[k].etkin}
+        />
+      )}
       <div
         className="lab-ekran"
         style={{ "--lab-olcek": lab.uiScale / 100 } as CSSProperties}

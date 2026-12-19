@@ -316,6 +316,8 @@ async function yiginOlc(a) {
 }
 async function labAc(a) {
   await tikla(a, '[aria-label="Assembly 8086 laboratuvarı"]');
+  await bekle(a, `document.querySelector(".lab-arac")`);
+  if(await d(a, `!!document.querySelector(".pb-guide")`)) await tikla(a, '.pb-guide [aria-label="Kapat"]');
   return bekle(
     a,
     `document.querySelector(".lab-arac") && document.querySelector(".pb-editor-host .cm-content, .pb-editor-host .monaco-editor") && /Derlenmedi|Hazır/.test(document.querySelector(".lab-durum")?.textContent ?? "")`,

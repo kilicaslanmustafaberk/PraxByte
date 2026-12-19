@@ -3,8 +3,11 @@ import { navigate } from "./app/navigation";
 import type { Screen } from "./app/Shell";
 import { getSettings } from "./app/settingsStore";
 import { ProfileGate } from "./profile/ProfileScreens";
+import { useProfileState } from "./profile/store";
 import { markOpenStarted, type View, writeView } from "./session";
 import { StartScreen } from "./start/StartScreen";
+import { firstLesson, Guide, steps } from "./Tour";
+import { Dialog } from "./ui/Dialog";
 
 // Editör ekranı ve editörler ayrı paketlerdedir; başlangıç ekranı bunları yüklemez.
 const EditorPrototype = lazy(() => import("./prototype/EditorPrototype"));
@@ -20,6 +23,55 @@ const LabEkrani = lazy(() => import("./lab/LabEkrani"));
 export function App({ initialView }: { initialView: View }) {
   const [view, setView] = useState<View>(initialView);
 
+  const id = useProfileState().active?.id;
+  const [welcome, setWelcome] = useState(
+    () => !!localStorage.getItem("welcome-" + id),
+  );
+  const [tour, setTour] = useState(-1);
+  function dismiss() {
+    localStorage.removeItem("welcome-" + id);
+    setWelcome(false);
+  }
+  function learn(lesson: string) {
+    dismiss();
+    const next = { screen: "lessons" as const, lesson };
+    writeView(next);
+    setView(next);
+  }
+  if (tour >= 0) {
+    const sample = tour === 4 || tour === 5;
+    return (
+      <>
+        {tour >= 3 && tour <= 5 ? (
+          <Suspense fallback={null}>
+            <Lessons
+              preview
+              key={String(sample)}
+              lesson={sample ? firstLesson : undefined}
+              onNavigate={() => {}}
+            />
+          </Suspense>
+        ) : (
+          <StartScreen
+            onOpenEditor={() => {}}
+            onOpenLab={() => {}}
+            onOpenLessons={() => {}}
+            onOpenNotes={() => {}}
+          />
+        )}
+        <Guide
+          key={tour}
+          index={tour}
+          count={steps.length}
+          step={steps[tour] ?? steps[0]}
+          close={() => setTour(-1)}
+          back={tour ? () => setTour(tour - 1) : undefined}
+          next={() => setTour(tour === 9 ? -1 : tour + 1)}
+          label={tour === 9 ? "Bitir" : "İleri"}
+        />
+      </>
+    );
+  }
   /** Ekran değişimi: CodeMirror ve diğer ekranlar bu belgede, Monaco kendi belgesinde açılır. */
   const go = (screen: Screen) => {
     if (screen === "editor" || screen === "lab") {
@@ -94,12 +146,44 @@ export function App({ initialView }: { initialView: View }) {
   }
 
   return (
-    <StartScreen
-      onOpenEditor={() => go("editor")}
-      onOpenNotes={() => go("notes")}
-      onOpenLessons={() => go("lessons")}
-      onOpenLab={() => go("lab")}
-    />
+    <>
+      {welcome && (
+        <Dialog titleId="welcome" className="pb-guide" onClose={dismiss}>
+          <h2 id="welcome">PraxByte'a hoş geldin!</h2>
+          <p>8086 derslerini adım adım çalış, örnekleri laboratuvarda dene.</p>
+          <div className="pb-actions">
+            <button
+              type="button"
+              className="pb-button pb-button-primary"
+              onClick={() => {
+                dismiss();
+                setTour(0);
+              }}
+            >
+              Bana uygulamayı öğret
+            </button>
+            <button
+              type="button"
+              className="pb-button"
+              onClick={() => learn(firstLesson)}
+            >
+              Hemen öğrenmeye başla
+            </button>
+            <button type="button" className="pb-button" onClick={dismiss}>
+              Şimdilik geç
+            </button>
+          </div>
+        </Dialog>
+      )}
+      <StartScreen
+        onTour={() => setTour(0)}
+        learn={learn}
+        onOpenEditor={() => go("editor")}
+        onOpenNotes={() => go("notes")}
+        onOpenLessons={() => go("lessons")}
+        onOpenLab={() => go("lab")}
+      />
+    </>
   );
 }
 

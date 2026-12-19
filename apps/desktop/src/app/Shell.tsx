@@ -50,6 +50,7 @@ interface ShellProps {
   onBack?: () => void;
   /** Geri düğmesinin erişilebilir adı; varsayılan "Geri: ana sayfa". */
   backLabel?: string;
+  onTour?: () => void;
   onNavigate: (screen: Screen) => void;
   /** Ayarlarda editör değişince çağrılır. */
   onEditorSwitch?: (kind: EditorKind) => void;
@@ -321,7 +322,13 @@ export function Shell(props: ShellProps) {
           onReopenEditor={props.onReopenEditor}
         />
       )}
-      {overlay === "help" && <HelpDialog onClose={() => setOverlay("none")} />}
+      {overlay === "help" && (
+        <HelpDialog
+          onTour={props.onTour}
+          onLab={() => props.onNavigate("lab")}
+          onClose={() => setOverlay("none")}
+        />
+      )}
       {overlay === "leave" && (
         <Dialog
           titleId="pb-leave-title"

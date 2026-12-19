@@ -913,3 +913,28 @@ select {
 .pb-statusbar > span:last-child {
   flex-shrink: 0;
 }
+.pb-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.pb-dialog.pb-guide {
+  width: 390px;
+  padding: 18px;
+  overflow: auto;
+}
+.pb-guide p {
+  line-height: 1.5;
+  margin: 10px 0 16px;
+}
+.pb-guide small {
+  color: var(--accent);
+}
+.pb-guide-mark {
+  position: fixed;
+  pointer-events: none;
+  outline: 3px solid var(--accent);
+  border-radius: 6px;
+  z-index: -1;
+}

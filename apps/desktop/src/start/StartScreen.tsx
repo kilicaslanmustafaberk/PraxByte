@@ -19,6 +19,8 @@ const messages = {
 
 interface StartScreenProps {
   /** Kod editörünü ayarlardaki editörle açar. */
+  learn?: (lesson: string) => void;
+  onTour?: () => void;
   onOpenEditor: () => void;
   onOpenNotes: () => void;
   onOpenLessons: () => void;
@@ -27,6 +29,8 @@ interface StartScreenProps {
 
 /** Ana sayfa. Editör kodu yüklenmez; bellek bütçesi başlangıç ekranı için ölçülür. */
 export function StartScreen({
+  learn,
+  onTour,
   onOpenEditor,
   onOpenNotes,
   onOpenLessons,
@@ -43,6 +47,7 @@ export function StartScreen({
   const [status, setStatus] = useState<keyof typeof messages>("idle");
   const { settings } = useSettings();
   const { active, lastDocument } = useProfileState();
+  const last = localStorage.getItem("lesson-" + active?.id);
   const unsaved = readUnsaved();
 
   useEffect(() => {
@@ -65,6 +70,7 @@ export function StartScreen({
   return (
     <Shell
       screen="home"
+      onTour={onTour}
       trail={["Ana sayfa"]}
       unsavedFiles={readUnsaved}
       onNavigate={(screen) => {
@@ -91,6 +97,24 @@ export function StartScreen({
             <p>Kişisel yazılım laboratuvarınıza hoş geldiniz.</p>
           </div>
         </section>
+        <div className="pb-actions">
+          <button
+            type="button"
+            className="pb-button pb-button-primary"
+            onClick={() => learn?.(last ?? "asm8086.a00-program-ve-islemci")}
+          >
+            {last ? "Kaldığım yerden devam et" : "Öğrenmeye başla"}
+          </button>
+          <button type="button" className="pb-button" onClick={onOpenLessons}>
+            Eğitimler
+          </button>
+          <button type="button" className="pb-button" onClick={onOpenLab}>
+            Assembly laboratuvarı
+          </button>
+          <button type="button" className="pb-button" onClick={onOpenNotes}>
+            Not defterim
+          </button>
+        </div>
         {!active && (
           <p className="pb-notice pb-notice-warn">
             Profilsiz kullanımda kodun kalıcı olarak kaydedilmez.
