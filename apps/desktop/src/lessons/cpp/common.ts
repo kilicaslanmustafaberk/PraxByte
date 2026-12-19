@@ -65,13 +65,15 @@ export function choice(
   wrong: Record<string, string>,
   _first = false,
 ): ChoiceQuestion {
-  const options = [answer, ...Object.keys(wrong)];
+  // Üretilen sayılar rastlantıyla doğru cevaba eşit olabilir (ör. 2 + 2 = 2 × 2); o yanlış seçenek atılır.
+  const why = Object.fromEntries(Object.entries(wrong).filter(([k]) => k !== answer));
+  const options = [answer, ...Object.keys(why)];
   return {
     id: "q",
     label,
     options: shuffle(r, options),
     answer,
-    why: wrong,
+    why,
   };
 }
 

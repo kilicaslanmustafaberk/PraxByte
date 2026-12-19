@@ -56,6 +56,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C03: () => import("./cpp/c03.ts"),
   C04: () => import("./cpp/c04.ts"),
   C05: () => import("./cpp/c05.ts"),
+  C06: () => import("./cpp/c06.ts"),
 };
 
 function lesson(
@@ -819,6 +820,51 @@ export const CATALOG: LessonMeta[] = [
     "Sayaç, toplayıcı, en büyük ve en küçük değer ile arama kalıplarını; doğru başlangıç değerini ve ortalama hesabını öğren.",
     CPP,
   ),
+  lesson(
+    "Temel",
+    "C06",
+    "Diziler ve metinler",
+    "cpp.c06-diziler",
+    "Diziler",
+    "Aynı türden değerleri indisle erişilen dizilerde tutmayı, döngüyle dolaşmayı, std::array'i ve sınır dışı erişimin neden tanımsız davranış olduğunu öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C06",
+    "Diziler ve metinler",
+    "cpp.c06-cok-boyutlu-diziler",
+    "Çok boyutlu diziler",
+    "Satır ve sütunla erişilen iki boyutlu dizileri, iç içe döngüyle satır ve sütun toplamlarını ve tablonun bellekte satır satır yerleşimini öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C06",
+    "Diziler ve metinler",
+    "cpp.c06-karakterler",
+    "Karakterler",
+    "char türünün bir sayı kodu olduğunu, karakter aritmetiğini, <cctype> fonksiyonlarını, kaçış dizilerini ve Türkçe karakterlerin kodlama sınırını öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C06",
+    "Diziler ve metinler",
+    "cpp.c06-string-temel",
+    "string ile metin",
+    "std::string ile metin tutmayı, birleştirmeyi, size ve indisle erişimi, sözlük sırasıyla karşılaştırmayı, find ve substr ile aramayı öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C06",
+    "Diziler ve metinler",
+    "cpp.c06-getline",
+    "getline ile satır okuma",
+    "Boşluk içeren satırları getline ile okumayı, >> sonrası kalan satır sonu sorununu std::ws ile çözmeyi ve girdiyi satır satır işlemeyi öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -834,19 +880,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Temel",
-    code: "C06",
-    title: "Diziler ve metinler",
-    topics: [
-      "Diziler",
-      "Çok boyutlu diziler",
-      "Karakterler",
-      "string ile metin",
-      "getline ile satır okuma",
-    ],
-  },
   {
     course: CPP,
     level: "Temel",

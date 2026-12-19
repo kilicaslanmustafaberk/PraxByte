@@ -1267,6 +1267,7 @@
          "baslik": "Sınır dışı erişim"
         }
        ],
+       "uygulamaDersi": "cpp.c06-diziler",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -1307,6 +1308,7 @@
          "baslik": "Bellekteki yerleşim"
         }
        ],
+       "uygulamaDersi": "cpp.c06-cok-boyutlu-diziler",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -1354,6 +1356,7 @@
          "baslik": "Türkçe karakterler ve kodlama sınırı"
         }
        ],
+       "uygulamaDersi": "cpp.c06-karakterler",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -1402,6 +1405,7 @@
          "baslik": "Alt metin ve arama"
         }
        ],
+       "uygulamaDersi": "cpp.c06-string-temel",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -1447,6 +1451,7 @@
          "baslik": "Satır satır işleme"
         }
        ],
+       "uygulamaDersi": "cpp.c06-getline",
        "ilgiliProje": "cpp.proje.market-fisi"
       }
      ]
