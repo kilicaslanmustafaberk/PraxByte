@@ -118,6 +118,7 @@
         }
        ],
        "not": "Genel programlama kavramı; dile özgü birincil kaynak gerekmez.",
+       "uygulamaDersi": "cpp.c00-problem-cozme",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {

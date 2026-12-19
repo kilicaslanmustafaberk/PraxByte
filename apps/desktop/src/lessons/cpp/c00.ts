@@ -1201,7 +1201,571 @@ const derleme: LessonContent = {
   ],
 };
 
+/* ---------------- Ders 3: Problem çözme ve akış ---------------- */
+
+const STRUCT: { line: string; kind: "Sıra" | "Karar" | "Tekrar" }[] = [
+  { line: "toplam ← fiyat * adet", kind: "Sıra" },
+  { line: "YAZ ortalama", kind: "Sıra" },
+  { line: "OKU bakiye", kind: "Sıra" },
+  { line: 'EĞER not >= 50 İSE YAZ "Geçti"', kind: "Karar" },
+  { line: 'EĞER bakiye < tutar İSE YAZ "Yetersiz bakiye"', kind: "Karar" },
+  { line: "EĞER saat > 1 İSE ücret ← ücret + 10", kind: "Karar" },
+  { line: "i ≤ 10 OLDUKÇA TEKRARLA", kind: "Tekrar" },
+  { line: "stok > 0 OLDUKÇA TEKRARLA", kind: "Tekrar" },
+  { line: "sayaç < öğrenciSayısı OLDUKÇA TEKRARLA", kind: "Tekrar" },
+];
+
+const STRUCT_WHY: Record<string, string> = {
+  Sıra: "Bu satır koşulsuz, bir kez ve yazıldığı yerde çalışır; sıralı bir adımdır.",
+  Karar:
+    "EĞER ... İSE bir koşula göre adımın yapılıp yapılmayacağını seçer; bu bir karardır.",
+  Tekrar:
+    "OLDUKÇA TEKRARLA, koşul doğru kaldıkça aynı adımları yineler; bu bir tekrardır.",
+};
+
+const SHAPES: { step: string; shape: string }[] = [
+  { step: "BAŞLA", shape: "Oval (başla / bitir)" },
+  { step: "BİTİR", shape: "Oval (başla / bitir)" },
+  { step: "OKU fiyat", shape: "Paralelkenar (girdi / çıktı)" },
+  { step: "YAZ toplam", shape: "Paralelkenar (girdi / çıktı)" },
+  { step: "toplam ← toplam + fiyat", shape: "Dikdörtgen (işlem)" },
+  { step: "ücret ← saat * 15", shape: "Dikdörtgen (işlem)" },
+  { step: "bakiye >= tutar ?", shape: "Eşkenar dörtgen (karar)" },
+  { step: "sayı < 0 ?", shape: "Eşkenar dörtgen (karar)" },
+];
+
+const SHAPE_WHY: Record<string, string> = {
+  "Oval (başla / bitir)":
+    "Oval yalnız akışın başladığı ve bittiği yeri gösterir.",
+  "Paralelkenar (girdi / çıktı)":
+    "Paralelkenar dışarıdan veri alma (OKU) ya da ekrana yazma (YAZ) içindir.",
+  "Dikdörtgen (işlem)": "Dikdörtgen bir hesaplama ya da atama işlemi içindir.",
+  "Eşkenar dörtgen (karar)":
+    "Eşkenar dörtgen evet/hayır cevabı olan bir soru içindir; iki çıkışı vardır.",
+};
+
+const PROBLEMS: { name: string; parts: string[] }[] = [
+  {
+    name: "Bankamatikten para çekme",
+    parts: [
+      "Şifrenin doğru olup olmadığını denetlemek",
+      "Bakiyenin istenen tutara yetip yetmediğine karar vermek",
+      "Para verildikten sonra bakiyeyi azaltmak",
+    ],
+  },
+  {
+    name: "Market sepetinin toplamını bulma",
+    parts: [
+      "Her ürün için fiyat ile adedi çarpmak",
+      "Ara tutarları toplayıp sepet toplamını bulmak",
+      "Toplam 500 TL'yi geçiyorsa indirimi uygulamak",
+    ],
+  },
+  {
+    name: "Otopark ücretini hesaplama",
+    parts: [
+      "Giriş ve çıkış saatinden kalış süresini bulmak",
+      "Süreyi başlayan saatlere yuvarlamak",
+      "Saat sayısını saatlik ücretle çarpmak",
+    ],
+  },
+  {
+    name: "Sınıfın not ortalamasını bulma",
+    parts: [
+      "Bütün notları tek tek okumak",
+      "Notları toplamak",
+      "Toplamı öğrenci sayısına bölmek",
+    ],
+  },
+];
+
+const problemCozme: LessonContent = {
+  id: "cpp.c00-problem-cozme",
+  topic: "cpp.C00.problem-cozme",
+  why: "Gerçek problemler tek adımda çözülmez. Problemi küçük parçalara bölmek, her parçanın akışını çizmek ve örnek veriyle elle sınamak, kod yazmadan önce hataların çoğunu yakalamanı sağlar.",
+  use: "Bankamatik, market kasası, otopark makinesi gibi her sistem önce parçalara ayrılır; her parça sıra, karar ve tekrar yapılarıyla tasarlanır, sonra koda dönüştürülür.",
+  intro: [
+    {
+      heading: "Problemi parçalara bölmek",
+      paragraphs: [
+        "Büyük bir problem karşısında ilk iş, onu daha küçük ve tek başına çözülebilir alt problemlere (subproblem) bölmektir. Buna ayrıştırma (decomposition) denir.",
+        'Örneğin "sınıfın not ortalamasını bul" problemi üç alt probleme ayrılır: notları okumak, notları toplamak ve toplamı öğrenci sayısına bölmek. Her parça kolaydır; birlikte asıl problemi çözerler.',
+      ],
+      table: {
+        head: ["Problem", "Alt problemler"],
+        rows: [
+          [
+            "Market sepeti toplamı",
+            "Fiyat × adet; ara tutarları topla; indirim varsa uygula",
+          ],
+          [
+            "Bankamatikten para çekme",
+            "Şifreyi denetle; bakiye yeterli mi karar ver; bakiyeyi azalt",
+          ],
+          [
+            "Otopark ücreti",
+            "Kalış süresini bul; saate yuvarla; saatlik ücretle çarp",
+          ],
+        ],
+      },
+    },
+    {
+      heading: "Sıra, karar, tekrar",
+      paragraphs: [
+        "Her alt problem üç temel yapıyla yazılır. Sıra (sequence): adımlar yazıldığı sırayla bir kez yapılır. Karar (selection): bir koşula göre farklı adım seçilir. Tekrar (iteration): koşul doğru kaldıkça adımlar yinelenir.",
+        "Aşağıdaki sözde kod üçünü birden kullanır: 1'den n'ye kadar sayıların toplamını bulur ve toplam 100'ü geçerse uyarı yazar.",
+      ],
+      code: [
+        "OKU n",
+        "toplam ← 0",
+        "i ← 1",
+        "i ≤ n OLDUKÇA TEKRARLA:",
+        "    toplam ← toplam + i",
+        "    i ← i + 1",
+        "YAZ toplam",
+        'EĞER toplam > 100 İSE YAZ "Büyük toplam"',
+      ],
+    },
+    {
+      heading: "Akış şeması",
+      paragraphs: [
+        "Akış şeması (flowchart), algoritmayı şekillerle ve oklarla çizer. Her şeklin bir anlamı vardır; oklar hangi adımdan sonra hangisine geçildiğini gösterir.",
+        "Karar şeklinden iki ok çıkar: biri koşul doğruysa (Evet), biri yanlışsa (Hayır). Tekrar, bir okun geriye, karar şekline dönmesiyle çizilir.",
+      ],
+      table: {
+        head: ["Şekil", "Anlamı", "Örnek"],
+        rows: [
+          ["Oval", "Başla / bitir", "BAŞLA"],
+          ["Paralelkenar", "Girdi / çıktı", "OKU fiyat, YAZ toplam"],
+          ["Dikdörtgen", "İşlem", "toplam ← toplam + fiyat"],
+          ["Eşkenar dörtgen", "Karar (Evet / Hayır)", "bakiye >= tutar ?"],
+        ],
+      },
+    },
+    {
+      heading: "Örnek veriyle elle sınama",
+      paragraphs: [
+        "Algoritma yazıldıktan sonra küçük bir örnek girdi seçilir ve her adım bir tabloya işlenir. Sonuç elle hesaplanan doğru cevapla karşılaştırılır.",
+        "Yukarıdaki toplam algoritması n = 4 ile şöyle ilerler. Her satır tekrarın bir turudur; koşul yanlış olunca tekrar biter.",
+      ],
+      table: {
+        head: [
+          "Tur",
+          "i (tur başı)",
+          "i ≤ n ?",
+          "toplam (tur sonu)",
+          "i (tur sonu)",
+        ],
+        rows: [
+          ["1", "1", "Evet", "1", "2"],
+          ["2", "2", "Evet", "3", "3"],
+          ["3", "3", "Evet", "6", "4"],
+          ["4", "4", "Evet", "10", "5"],
+          ["–", "5", "Hayır: tekrar biter", "10", "5"],
+        ],
+      },
+    },
+  ],
+  details: [
+    {
+      heading: "Sınır değerleriyle sınama",
+      paragraphs: [
+        'Bir algoritmayı yalnız "ortalama" bir girdiyle sınamak yetmez. Koşulun tam sınırındaki değerler (ör. geçme notu 50 ise 49, 50 ve 51) en çok hatanın çıktığı yerlerdir.',
+        'Ayrıca en küçük girdi (n = 0, boş liste) ve olağan dışı girdiler (bütün sayıların negatif olması) da denenir. "En büyüğü bul" algoritması en büyük değeri 0 ile başlatırsa, bütün sayılar negatif olduğunda yanlış olarak 0 yazar.',
+      ],
+      code: [
+        "enBüyük ← 0          // HATALI başlangıç",
+        "HER sayı İÇİN:",
+        "    EĞER sayı > enBüyük İSE enBüyük ← sayı",
+        "YAZ enBüyük",
+      ],
+    },
+    {
+      heading: "Önce plan, sonra kod",
+      paragraphs: [
+        "Sözde kod ve akış şeması dilden bağımsızdır. Aynı plan C++, Python ya da başka bir dille yazılabilir. Hata planda ise hangi dilde yazılırsa yazılsın program yanlış çalışır.",
+        "İlerleyen derslerde karar yapısı C++'ta if, tekrar yapısı while ve for olarak karşına çıkacak. Bu dersteki sözde kodlar o derslerin hazırlığıdır.",
+      ],
+    },
+  ],
+  terms: [
+    {
+      tr: "Ayrıştırma",
+      en: "decomposition",
+      meaning:
+        "Büyük bir problemi küçük, tek başına çözülebilir parçalara bölme.",
+    },
+    {
+      tr: "Akış şeması",
+      en: "flowchart",
+      meaning: "Algoritmayı şekiller ve oklarla gösteren çizim.",
+    },
+    {
+      tr: "Sıra",
+      en: "sequence",
+      meaning: "Adımların yazıldığı sırayla bir kez yapılması.",
+    },
+    {
+      tr: "Karar",
+      en: "selection, decision",
+      meaning: "Bir koşula göre farklı adımların seçilmesi.",
+    },
+    {
+      tr: "Tekrar",
+      en: "iteration, loop",
+      meaning: "Koşul doğru kaldıkça adımların yinelenmesi.",
+    },
+    {
+      tr: "Sınır değeri",
+      en: "boundary value",
+      meaning: "Bir koşulun doğrudan yanlışa döndüğü noktadaki girdi.",
+    },
+  ],
+  mistakes: [
+    {
+      mistake: "Problemi bölmeden tek parça çözmeye çalışmak",
+      why: "Bütün adımlar aynı anda düşünülünce bir adım kolayca unutulur ve hatanın yeri bulunamaz.",
+      fix: "Önce alt problemleri liste hâlinde yaz, sonra her birini ayrı ayrı çöz.",
+    },
+    {
+      mistake: "Tekrarın sayacını artırmayı unutmak",
+      why: "i ← i + 1 satırı yoksa i hep 1 kalır, i ≤ n koşulu hiç yanlış olmaz ve tekrar bitmez.",
+      fix: "Her tekrarda durma koşuluna yaklaştıran bir adım olduğunu elle izleyerek denetle.",
+    },
+    {
+      mistake: "Bir eksik ya da bir fazla tur",
+      why: "i < n ile i ≤ n arasındaki fark bir turdur. Yanlış seçilirse son sayı toplanmaz ya da fazladan bir sayı eklenir.",
+      fix: "Küçük bir n (ör. 3) ile tabloyu doldur ve son turda hangi i değerinin işlendiğine bak.",
+    },
+    {
+      mistake: "Yalnız kolay girdiyle sınamak",
+      why: "Hatalar çoğunlukla sınırda (50 notu, 0 adet, negatif sayılar) ortaya çıkar.",
+      fix: "Sınama listene sınır değerlerini ve olağan dışı girdileri de ekle.",
+    },
+  ],
+  realWorld: [
+    "Otopark makineleri ilk saat için sabit ücret alır, sonraki her saat için ek ücret ekler; bu bir karar ve bir işlemden oluşan küçük bir algoritmadır.",
+    "Fabrikalardaki üretim sayaçları her ürün geçtiğinde sayacı bir artırır ve hedefe ulaşınca uyarı verir; tekrar ve karar birlikte kullanılır.",
+    "Yazılım ekipleri yeni bir özelliği planlarken akış şeması çizer ve test uzmanları sınır değerlerini ayrıca dener.",
+  ],
+  exercises: [
+    generator("kolay-akis", 1, "Kolay", [
+      {
+        name: "yapı türü",
+        make: (r, first) => {
+          const s = first
+            ? (STRUCT[3] as (typeof STRUCT)[number])
+            : pick(r, STRUCT);
+          const wrong = Object.fromEntries(
+            (["Sıra", "Karar", "Tekrar"] as const)
+              .filter((k) => k !== s.kind)
+              .map((k) => [k, STRUCT_WHY[s.kind] as string]),
+          );
+          return {
+            kind: "choice",
+            title: "Yapıyı tanı",
+            prompt: "Aşağıdaki sözde kod satırı hangi temel yapıya örnektir?",
+            code: [s.line],
+            questions: [choice(r, "Yapı türü", s.kind, wrong)],
+            hints: [
+              "EĞER bir karar, OLDUKÇA TEKRARLA bir tekrar işaretidir; ikisi de yoksa adım sıralıdır.",
+            ],
+            solution: [`Cevap: ${s.kind}.`, STRUCT_WHY[s.kind] as string],
+          };
+        },
+      },
+      {
+        name: "akış şeması şekli",
+        make: (r) => {
+          const s = pick(r, SHAPES);
+          const wrong = Object.fromEntries(
+            Object.keys(SHAPE_WHY)
+              .filter((k) => k !== s.shape)
+              .map((k) => [k, SHAPE_WHY[k] as string]),
+          );
+          return {
+            kind: "choice",
+            title: "Doğru şekli seç",
+            prompt: `Akış şemasında "${s.step}" adımı hangi şekille çizilir?`,
+            code: [],
+            questions: [choice(r, "Şekil", s.shape, wrong)],
+            hints: [
+              "Adım bir başlangıç/bitiş mi, veri alma/yazma mı, hesaplama mı, yoksa evet/hayır sorusu mu?",
+            ],
+            solution: [`Cevap: ${s.shape}.`, SHAPE_WHY[s.shape] as string],
+          };
+        },
+      },
+      {
+        name: "alt problem",
+        make: (r) => {
+          const p = pick(r, PROBLEMS);
+          const answer = pick(r, p.parts);
+          const others = PROBLEMS.filter((q) => q !== p);
+          const wrong = Object.fromEntries(
+            pickDistinct(r, others, 2).map((q) => [
+              pick(r, q.parts),
+              `Bu adım "${q.name}" problemine ait; bu problemde böyle bir veri yok.`,
+            ]),
+          );
+          return {
+            kind: "choice",
+            title: "Alt problemi bul",
+            prompt: `"${p.name}" problemi alt problemlere bölünüyor. Aşağıdakilerden hangisi bu problemin bir alt problemidir?`,
+            code: [],
+            questions: [choice(r, "Alt problem", answer, wrong)],
+            hints: [
+              "Problemin girdisini ve çıktısını düşün; seçenek bu verilerle mi çalışıyor?",
+            ],
+            solution: [
+              `Cevap: "${answer}".`,
+              `"${p.name}" problemi şu parçalara ayrılır: ${p.parts.join("; ")}.`,
+            ],
+          };
+        },
+      },
+    ]),
+    generator("orta-sinama", 1, "Orta", [
+      {
+        name: "geçme kararı",
+        make: (r, first) => {
+          const limit = first ? 50 : pick(r, [45, 50, 60]);
+          const note = first
+            ? 50
+            : pick(r, [limit - 1, limit, limit + 1, int(r, 0, 100)]);
+          const pass = note >= limit;
+          const answer = pass ? "Geçti" : "Kaldı";
+          const other = pass ? "Kaldı" : "Geçti";
+          return {
+            kind: "choice",
+            title: "Kararı izle",
+            prompt: `not = ${note} girildiğinde algoritma ekrana ne yazar?`,
+            code: [
+              "OKU not",
+              `EĞER not >= ${limit} İSE`,
+              '    YAZ "Geçti"',
+              "DEĞİLSE",
+              '    YAZ "Kaldı"',
+            ],
+            questions: [
+              choice(r, "Ekrana yazılan", answer, {
+                [other]: `${note} >= ${limit} karşılaştırması ${pass ? "doğrudur" : "yanlıştır"}; >= işareti eşitliği de kapsar.`,
+                "Hiçbir şey yazmaz":
+                  "DEĞİLSE kolu sayesinde iki durumdan biri mutlaka yazılır.",
+              }),
+            ],
+            hints: [
+              `Önce ${note} >= ${limit} sorusunun cevabını bul; sonra hangi kolun çalıştığına bak.`,
+            ],
+            solution: [
+              `${note} >= ${limit} ${pass ? "doğrudur" : "yanlıştır"}, bu yüzden ${pass ? "EĞER" : "DEĞİLSE"} kolu çalışır ve "${answer}" yazılır.`,
+              "Sınırdaki değeri (ör. tam geçme notu) denemek, >= ile > arasındaki farkı yakalamanın en iyi yoludur.",
+            ],
+          };
+        },
+      },
+      {
+        name: "tekrarla toplam",
+        make: (r) => {
+          const n = int(r, 3, 7);
+          const total = (n * (n + 1)) / 2;
+          return {
+            kind: "predict",
+            title: "Tekrarı elle izle",
+            prompt: `n = ${n} için algoritmayı izle. Tekrar bittiğinde toplam ve i kaç olur?`,
+            code: [
+              `n ← ${n}`,
+              "toplam ← 0",
+              "i ← 1",
+              "i ≤ n OLDUKÇA TEKRARLA:",
+              "    toplam ← toplam + i",
+              "    i ← i + 1",
+            ],
+            fields: [
+              {
+                key: "toplam",
+                label: "toplam",
+                answer: total,
+                format: "signed",
+              },
+              { key: "i", label: "i", answer: n + 1, format: "signed" },
+            ],
+            traps: [
+              {
+                values: { toplam: total - n },
+                message: `Son tur da yapılır: i = ${n} iken i ≤ n doğrudur ve ${n} de toplama eklenir.`,
+              },
+              {
+                values: { i: n },
+                message: `Son turda i, ${n} değerinden ${n + 1} değerine artar; koşul ancak o zaman yanlış olur.`,
+              },
+            ],
+            hints: [
+              "Tur, i (tur başı), toplam ve i (tur sonu) sütunlarıyla bir tablo kur.",
+            ],
+            solution: [
+              `toplam sırasıyla ${Array.from({ length: n }, (_, k) => ((k + 1) * (k + 2)) / 2).join(", ")} olur.`,
+              `i = ${n + 1} olduğunda ${n + 1} ≤ ${n} yanlıştır ve tekrar biter. Sonuç: toplam = ${total}, i = ${n + 1}.`,
+            ],
+          };
+        },
+      },
+      {
+        name: "otopark ücreti",
+        make: (r) => {
+          const first = pick(r, [20, 25, 30]);
+          const extra = pick(r, [10, 15]);
+          const hours = int(r, 1, 6);
+          const fee = hours > 1 ? first + (hours - 1) * extra : first;
+          return {
+            kind: "predict",
+            title: "Otopark ücretini hesapla",
+            prompt: `Araç ${hours} saat kaldı. Algoritmanın yazdığı ücret kaç TL olur?`,
+            code: [
+              `saat ← ${hours}`,
+              `ücret ← ${first}`,
+              "EĞER saat > 1 İSE",
+              `    ücret ← ücret + (saat - 1) * ${extra}`,
+              "YAZ ücret",
+            ],
+            fields: [
+              { key: "ucret", label: "ücret", answer: fee, format: "signed" },
+            ],
+            traps: [
+              {
+                values: { ucret: first + hours * extra },
+                message: `İlk saat ${first} TL'ye dahildir; ek ücret yalnız sonraki ${hours - 1} saat için eklenir.`,
+              },
+            ],
+            hints: ["Önce koşulun (saat > 1) doğru olup olmadığına bak."],
+            solution:
+              hours > 1
+                ? [
+                    `${hours} > 1 doğrudur; ücret = ${first} + (${hours} - 1) × ${extra} = ${fee} TL.`,
+                  ]
+                : [
+                    `1 > 1 yanlıştır; ek ücret eklenmez ve ücret ${first} TL kalır.`,
+                  ],
+          };
+        },
+      },
+    ]),
+    generator("zor-tasarim", 1, "Zor", [
+      {
+        name: "adımları sırala",
+        make: (r) => {
+          const right =
+            "OKU notlar → toplam ← notların toplamı → ortalama ← toplam / adet → YAZ ortalama";
+          return {
+            kind: "choice",
+            title: "Doğru akışı seç",
+            prompt:
+              "Bir sınıfın not ortalamasını bulan algoritmanın adımları hangi sırada olmalıdır?",
+            code: [],
+            questions: [
+              choice(r, "Doğru sıra", right, {
+                "toplam ← notların toplamı → OKU notlar → ortalama ← toplam / adet → YAZ ortalama":
+                  "Notlar okunmadan toplanamaz; kullanılan veri daha önceki bir adımda üretilmiş olmalı.",
+                "OKU notlar → ortalama ← toplam / adet → toplam ← notların toplamı → YAZ ortalama":
+                  "Ortalama hesaplanırken toplam henüz bulunmamıştır.",
+                "OKU notlar → toplam ← notların toplamı → YAZ ortalama → ortalama ← toplam / adet":
+                  "Ortalama hesaplanmadan yazılırsa ekranda anlamlı bir değer olmaz.",
+              }),
+            ],
+            hints: [
+              "Her adım için şunu sor: bu adımın kullandığı değer daha önce üretildi mi?",
+            ],
+            solution: [
+              "Doğru sıra girdi → işlem → işlem → çıktıdır: önce notlar okunur, sonra toplanır, sonra adede bölünür, en sonda yazılır.",
+            ],
+          };
+        },
+      },
+      {
+        name: "hatayı yakalayan girdi",
+        make: (r) => {
+          const neg = Array.from({ length: 3 }, () => -int(r, 1, 30));
+          const mixA = [int(r, 1, 30), -int(r, 1, 30), int(r, 1, 30)];
+          const mixB = [int(r, 1, 30), int(r, 1, 30), int(r, 1, 30)];
+          const mixC = [0, int(r, 1, 30), -int(r, 1, 30)];
+          const fmt = (a: number[]) => a.join(", ");
+          const why =
+            "Listede en az bir pozitif sayı var; enBüyük 0'dan başlasa da doğru değere ulaşılır.";
+          const wrong: Record<string, string> = {};
+          for (const a of [mixA, mixB, mixC]) wrong[fmt(a)] = why;
+          return {
+            kind: "choice",
+            title: "Hatayı ortaya çıkaran girdi",
+            prompt:
+              'Aşağıdaki "en büyüğü bul" algoritmasında bir hata var. Hangi girdi listesi bu hatayı ortaya çıkarır (yanlış sonuç yazdırır)?',
+            code: [
+              "enBüyük ← 0",
+              "HER sayı İÇİN:",
+              "    EĞER sayı > enBüyük İSE enBüyük ← sayı",
+              "YAZ enBüyük",
+            ],
+            questions: [choice(r, "Hatayı gösteren girdi", fmt(neg), wrong)],
+            hints: [
+              "enBüyük'ün başlangıç değeri listede olmayan bir sayı. Hangi listede hiçbir sayı bu değeri geçemez?",
+            ],
+            solution: [
+              `Girdi ${fmt(neg)} iken hiçbir sayı 0'dan büyük değildir; algoritma listede olmayan 0 değerini yazar. Doğru cevap ${Math.max(...neg)} olmalıydı.`,
+              "Düzeltme: enBüyük, listenin ilk sayısıyla başlatılır.",
+            ],
+          };
+        },
+      },
+      {
+        name: "yarılama sayacı",
+        make: (r) => {
+          const x0 = int(r, 6, 100);
+          let x = x0;
+          let count = 0;
+          const seen: number[] = [];
+          while (x > 0) {
+            x = Math.floor(x / 2);
+            count += 1;
+            seen.push(x);
+          }
+          return {
+            kind: "predict",
+            title: "Kaç turda biter?",
+            prompt: `x = ${x0} için algoritmayı izle. "tam bölme" kalanı atar (ör. 7 / 2 = 3). Tekrar bittiğinde sayaç kaç olur?`,
+            code: [
+              `x ← ${x0}`,
+              "sayaç ← 0",
+              "x > 0 OLDUKÇA TEKRARLA:",
+              "    x ← x tam bölme 2",
+              "    sayaç ← sayaç + 1",
+              "YAZ sayaç",
+            ],
+            fields: [
+              { key: "sayac", label: "sayaç", answer: count, format: "signed" },
+            ],
+            traps: [
+              {
+                values: { sayac: count - 1 },
+                message: `x'in 1 olduğu tur da sayılır: 1 tam bölme 2 = 0 olur ve sayaç bir kez daha artar.`,
+              },
+            ],
+            hints: ["x'in her turdan sonraki değerlerini sırayla yaz."],
+            solution: [
+              `x sırasıyla ${seen.join(", ")} olur.`,
+              `x = 0 olduğunda x > 0 yanlıştır ve tekrar biter. Sayaç = ${count}.`,
+            ],
+          };
+        },
+      },
+    ]),
+  ],
+  sources: [
+    core("P.1", "Fikirleri doğrudan kodda ifade et (ilgili ilke)"),
+    core("P.3", "Amacı açıkça göster (ilgili ilke)"),
+  ],
+};
+
 export const LESSONS: Record<string, LessonContent> = {
   [programVeAlgoritma.id]: programVeAlgoritma,
+  [problemCozme.id]: problemCozme,
   [derleme.id]: derleme,
 };

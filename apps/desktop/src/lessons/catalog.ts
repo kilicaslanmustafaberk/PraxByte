@@ -632,6 +632,15 @@ export const CATALOG: LessonMeta[] = [
     "Temel",
     "C00",
     "Programlama mantığı",
+    "cpp.c00-problem-cozme",
+    "Problem çözme ve akış",
+    "Problemi alt problemlere bölmeyi, sıra-karar-tekrar yapılarını, akış şemasını ve örnek veriyle elle sınamayı öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C00",
+    "Programlama mantığı",
     "cpp.c00-derleme",
     "Kaynak koddan çalışan programa",
     "Ön işlemci, derleyici ve bağlayıcının görevini; derleme, bağlama, çalışma zamanı ve mantık hatalarının farkını öğren.",
@@ -742,13 +751,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Temel",
-    code: "C00",
-    title: "Programlama mantığı",
-    topics: ["Problem çözme ve akış"],
-  },
   {
     course: CPP,
     level: "Temel",

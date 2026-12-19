@@ -544,11 +544,12 @@
      "sonDegisiklik": "2026-12-19"
     },
     "cpp.C00.problem-cozme": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
      "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c00-problem-cozme",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C00.derleme": {
      "asama": "test-ediliyor",
