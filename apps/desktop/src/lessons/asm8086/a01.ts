@@ -1426,7 +1426,7 @@ const L_ISARET: LessonContent = {
       heading: "İkiye tümleyen",
       paragraphs: [
         "İşaretli (signed) yorumda 8086 ikiye tümleyen (two's complement) kullanır. En üst bit işaret bitidir: 0 ise sayı pozitif ya da sıfır, 1 ise negatiftir. Bayt −128…+127, sözcük −32.768…+32.767 tutar.",
-        "Bir sayının eksisini bulmak için bütün bitlerini ters çevirip 1 eklersin. Kısa yol: bayt için −n = 256 − n, sözcük için 65.536 − n.",
+        "Önce genişliği seç. 8 bitte +5 = 00000101. Bitleri ters çevirince 11111010, 1 ekleyince 11111011 elde edilir. Bu desen işaretsiz 251, işaretli 251 − 256 = −5 demektir. Kontrol için 5 ekle. Dokuzuncu biti atınca sekiz sıfır kalır. Aynı yöntemi 16 bitte uygularken 16 bitin tamamını ters çevir.",
       ],
     },
     {

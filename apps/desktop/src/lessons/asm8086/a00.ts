@@ -453,6 +453,21 @@ const L_PROGRAM: LessonContent = {
       },
     },
     {
+      heading: "Mikroişlemci ile mikrobilgisayar arasındaki fark",
+      paragraphs: [
+        "Mikroişlemci (microprocessor) komutları işler. Bir mikrobilgisayarda (microcomputer) işlemciye bellek ve giriş/çıkış birimleri eşlik eder. Örneğin bir sıcaklık ölçerde giriş birimi sensör değerini iletir, işlemci sınırı kontrol eder ve çıkış birimi uyarı ışığını yakar.",
+        "Bir bellek okumasını izle. İşlemci adres yolunda (address bus) hücreyi seçer. Kontrol hatlarında (control bus) okuma isteğini bildirir. Bellek, veri yolunda (data bus) o hücrenin içeriğini gönderir. Adres ‘nerede’, kontrol ‘hangi işlem’, veri ‘ne taşınıyor’ sorusunu yanıtlar.",
+      ],
+      table: {
+        head: ["Örnek adım", "Ne görürsün?"],
+        rows: [
+          ["Adres", "100 numaralı hücre seçilir."],
+          ["Kontrol", "Okuma istenir, hücreye yazılmaz."],
+          ["Veri", "Hücrede 7 varsa işlemciye 7 gelir. 100 yalnızca adrestir."],
+        ],
+      },
+    },
+    {
       heading: "Neden 8086?",
       paragraphs: [
         "Intel 8086, 1970'lerin sonunda çıkan 16 bitlik bir işlemcidir. Bugünkü kişisel bilgisayarlarda kullanılan x86 işlemci ailesi onun devamıdır. Az sayıda yazmacı ve sade komut kümesi, işlemcinin temel çalışma biçimini öğrenmek için uygundur.",
@@ -460,6 +475,13 @@ const L_PROGRAM: LessonContent = {
     },
   ],
   details: [
+    {
+      heading: "Adres sayısı ile aktarım genişliği",
+      paragraphs: [
+        "A01’de bit kavramını gördükten sonra buraya dön. 8086’nın 20 adres biti 2²⁰ = 1.048.576 ayrı bayt seçer. Veri yolu 16 bittir. Çift adresten başlayan iki baytlık sözcük bir veri aktarımında, tek adresten başlayan sözcük iki aktarımda okunur. 8088’in dış veri yolu 8 bittir.",
+        "Adres ve veri bazı fiziksel uçları farklı zamanlarda paylaşır. Bu yüzden 20 ile 16’yı toplayarak ayrı uç sayısını bulamazsın.",
+      ],
+    },
     {
       heading: "Makine kodu örneğinin açıklaması",
       paragraphs: [
@@ -536,7 +558,7 @@ const L_PROGRAM: LessonContent = {
   exercises: [P_EASY, P_MEDIUM, P_HARD],
   sources: [
     intel(
-      'Bölüm 2.1 "Processor Overview", s. 2-1 (PDF s. 24): 8086 ve 8088 merkezi işlem birimlerinin genel tanıtımı.',
+      'Bölüm 4, 8086/8088 veri ve adres yolları, ayrıca Bölüm 2.1 "Processor Overview", s. 2-1 (PDF s. 24): 8086 ve 8088 merkezi işlem birimlerinin genel tanıtımı.',
     ),
     intel(
       'Bölüm 2.2 "Processor Architecture", s. 2-3 (PDF s. 26): yürütme birimi ve veri yolu arabirim birimi.',
@@ -1544,11 +1566,11 @@ const E_EASY = generator("kolay-araclar", 1, "Kolay", [
           w: [
             {
               text: "Evet; gerçek bir 8086 emülatörüdür",
-              why: "Uygulamada şimdilik emülatör yok; adım gösterimi önceden belirlenmiş bir örneği izler.",
+              why: "Laboratuvardan farklı olarak adım gösterimi önceden belirlenmiş bir örneği izler.",
             },
             {
               text: "Evet; kodu bilgisayarın işlemcisinde çalıştırır",
-              why: "Uygulama kodunu işlemcide çalıştırmaz; örnek değerleri ders için hesaplanmıştır.",
+              why: "Ders gösterimi kendi yazdığın kodu çalıştırmaz; örnek değerleri ders için hesaplanmıştır.",
             },
           ],
         },
@@ -1857,8 +1879,8 @@ const L_ORTAM: LessonContent = {
     {
       heading: "Bu uygulamada neler var?",
       paragraphs: [
-        'Bu uygulamada şimdilik emülatör ya da gerçek bir hata ayıklayıcı yoktur. Derslerdeki "Adım gösterimi" ders için hazırlanmış bir örneği satır satır izler; senin kodunu çalıştırmaz.',
-        "Alıştırmalarda yazdığın satırlar metin olarak okunur ve sınırlı bir 8086 denetleyicisiyle sonucu hesaplanır. Bu yüzden aynı sonucu veren farklı doğru yazımlar kabul edilir. Denetleyici yalnız derslerde öğretilen komutları tanır; giriş/çıkış, kesme ve gerçek donanım yoktur.",
+        'Assembly laboratuvarında F7 ile NASM kodunu derler, F8 ile MartyPC emülatöründe bir komut yürütürsün. BIOS ve DOS hizmetleri hazır değildir. Derslerdeki "Adım gösterimi" ders için hazırlanmış bir örneği satır satır izler; senin kodunu çalıştırmaz.',
+        "Alıştırmalarda yazdığın satırlar metin olarak okunur ve sınırlı bir 8086 denetleyicisiyle sonucu hesaplanır. Bu yüzden aynı sonucu veren farklı doğru yazımlar kabul edilir. Denetleyici yalnız derslerde öğretilen komutları tanır; ileri derslerdeki port ve kesme örnekleri eğitim modeliyle sınırlıdır. Fiziksel aygıta erişilmez.",
       ],
     },
     {
@@ -1920,7 +1942,7 @@ const L_ORTAM: LessonContent = {
     {
       mistake: "Adım gösterimini gerçek kod yürütme sanmak",
       why: "Ekranda satırlar ve değişen değerler görünür.",
-      fix: "Adım gösterimi hazır bir örneği izler. Kendi kodunu denemek için alıştırmalardaki denetleyiciyi kullan.",
+      fix: "Adım gösterimi hazır bir örneği izler. Kendi programını Assembly laboratuvarında derle.",
     },
     {
       mistake: "Hatasız çevrilen programın doğru olduğunu sanmak",

@@ -926,6 +926,13 @@ export const L_BAYRAK: LessonContent = {
   },
   details: [
     {
+      heading: "Bir toplamanın altı bayrağını çıkar",
+      paragraphs: [
+        "AL = 7Fh iken 1 ekle. 01111111 + 00000001 = 10000000. Dokuzuncu bite elde gitmediği için CF = 0. İki pozitif sayıdan işaret biti 1 olan sonuç çıktığı için OF = 1. İşaret biti SF = 1, sonuç sıfır olmadığı için ZF = 0.",
+        "Alt dört bitte Fh + 1 = 10h olduğu için AF = 1. Sonuç baytında yalnız bir tane 1 var. Sayı tek olduğu için PF = 0. Burada sayılan, değerin içindeki 1 bitleridir. 80h sayısının kendisi çifttir.",
+      ],
+    },
+    {
       heading: "AF ve PF ne işe yarar?",
       paragraphs: [
         "AF (yardımcı elde) ondalık düzeltme komutları için vardır ve başka amaçla pek kullanılmaz. PF (eşlik) eski 8080/8085 işlemcileriyle uyum için vardır; iletişimde karakter denetimi için de kullanılabilir. İkisi de yalnız sonucun alt 8 bitine bakar.",

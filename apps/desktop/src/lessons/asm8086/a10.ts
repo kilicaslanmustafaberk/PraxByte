@@ -817,6 +817,13 @@ export const L_SEGMENT: LessonContent = {
   },
   details: [
     {
+      heading: "Aynı sözcüğü iki adresten oku",
+      paragraphs: [
+        "1234h:0022h için taban 12340h, toplam 12362h. Segmenti bir artırırsan taban 10h artar. Ofsetten 10h çıkar. 1235h:0012h de 12350h + 12h = 12362h verir.",
+        "Burada 34h ve sonraki adreste 12h varsa düşük bayt önce gelir. Sözcük 12h × 100h + 34h = 1234h olur. Bayt sırasını yalnız veriyi birleştirirken uygula. Adres hesabında segment ile ofseti ters çevirme.",
+      ],
+    },
+    {
       heading: "Başa sarma",
       paragraphs: [
         "Ofset 16 bittir; FFFFh'yi aşan ofset segmentin başına sarar (modulo 64 KB). Segment öneki (segment override) ile değişken başka bir segmentten okunabilir; bu, Adresleme modülünde gelecek.",
