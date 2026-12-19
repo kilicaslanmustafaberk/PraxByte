@@ -53,7 +53,50 @@ export interface Settings {
   layout: PanelLayout;
   /** 0.6C.4 not defteri: liste genişliği ve çöp kutusu otomatik temizleme süresi (0 = kapalı). */
   notebook: { listWidth: number; trashDays: TrashDays };
+  /** 0.6C.14H 8086 laboratuvarı: panel düzeni ve görünüm tercihleri (kod içermez). */
+  lab: LabSettings;
 }
+
+export type LabBottomTab =
+  "bellek" | "yigin" | "makine" | "port" | "sorunlar" | "gecmis";
+export const LAB_BOTTOM_TABS: readonly LabBottomTab[] = [
+  "bellek",
+  "yigin",
+  "makine",
+  "port",
+  "sorunlar",
+  "gecmis",
+];
+
+export interface LabSettings {
+  layout: PanelLayout;
+  /** Yazmaç ve bellek gösterim tabanı; varsayılan onaltılık. */
+  base: "hex" | "dec" | "bin";
+  /** Sağ paneldeki "Son işlem" açıklaması açık mı. */
+  explain: boolean;
+  bottomTab: LabBottomTab;
+  /** Son açılan laboratuvar dosyaları (en çok 5 kimlik, yalnız lab- kimlikleri). */
+  recent: string[];
+}
+
+export const DEFAULT_LAB_LAYOUT: PanelLayout = {
+  left: 220,
+  right: 340,
+  bottom: 230,
+  showLeft: true,
+  showRight: true,
+  showBottom: true,
+};
+
+export const DEFAULT_LAB: LabSettings = {
+  layout: { ...DEFAULT_LAB_LAYOUT },
+  base: "hex",
+  explain: true,
+  bottomTab: "bellek",
+  recent: [],
+};
+
+const LAB_ID = /^lab-[\p{L}\p{N}_-]{1,40}$/u;
 
 export type TrashDays = 0 | 30 | 60 | 90;
 export const DEFAULT_NOTEBOOK = { listWidth: 280, trashDays: 0 as TrashDays };
@@ -90,6 +133,7 @@ export const DEFAULT_SETTINGS: Settings = {
   explanations: { mode: "both" },
   layout: { ...DEFAULT_LAYOUT },
   notebook: { ...DEFAULT_NOTEBOOK },
+  lab: { ...DEFAULT_LAB, layout: { ...DEFAULT_LAB_LAYOUT }, recent: [] },
 };
 
 const THEMES: readonly ThemeId[] = [
@@ -125,6 +169,8 @@ export function normalizeSettings(input: unknown): Settings {
   const x = obj(root.explanations);
   const l = obj(root.layout);
   const nb = obj(root.notebook);
+  const lab = obj(root.lab);
+  const ll = obj(lab.layout);
   const monitor =
     typeof w.monitor === "string" && w.monitor && w.monitor.length <= 128
       ? w.monitor
@@ -191,6 +237,28 @@ export function normalizeSettings(input: unknown): Settings {
     notebook: {
       listWidth: num(nb.listWidth, 200, 560, d.notebook.listWidth),
       trashDays: oneOf(nb.trashDays, [0, 30, 60, 90] as const, 0),
+    },
+    lab: {
+      layout: {
+        left: num(ll.left, 160, 640, d.lab.layout.left),
+        right: num(ll.right, 200, 720, d.lab.layout.right),
+        bottom: num(ll.bottom, 72, 600, d.lab.layout.bottom),
+        showLeft: bool(ll.showLeft, d.lab.layout.showLeft),
+        showRight: bool(ll.showRight, d.lab.layout.showRight),
+        showBottom: bool(ll.showBottom, d.lab.layout.showBottom),
+      },
+      base: oneOf(lab.base, ["hex", "dec", "bin"] as const, d.lab.base),
+      explain: bool(lab.explain, d.lab.explain),
+      bottomTab: oneOf(lab.bottomTab, LAB_BOTTOM_TABS, d.lab.bottomTab),
+      recent: Array.isArray(lab.recent)
+        ? [
+            ...new Set(
+              lab.recent.filter(
+                (r): r is string => typeof r === "string" && LAB_ID.test(r),
+              ),
+            ),
+          ].slice(0, 5)
+        : [],
     },
   };
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { modalOpen } from "../app/escape";
 import { appFlagsSnapshot } from "../app/flags";
-import { navigate } from "../app/navigation";
+import { navigate, viewFor } from "../app/navigation";
 import { exitApp } from "../app/platform";
 import { Shell } from "../app/Shell";
 import {
@@ -983,9 +983,9 @@ function EditorWorkspace({
       onBack={goHome}
       onNavigate={(screen) => {
         if (screen === "home") goHome();
-        if (screen === "notes" || screen === "lessons")
+        if (screen === "notes" || screen === "lessons" || screen === "lab")
           void transition({
-            run: () => navigate({ screen }),
+            run: () => navigate(viewFor(screen)),
             depart: true,
           });
       }}

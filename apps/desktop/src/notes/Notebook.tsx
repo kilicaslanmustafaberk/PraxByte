@@ -38,6 +38,7 @@ interface Props {
   onHome: () => void;
   onOpenEditor: () => void;
   onOpenLessons: () => void;
+  onOpenLab: () => void;
 }
 
 /** Not defteri (0.6C.4). Profil yoksa kalıcı kayıt yapılmaz ve bu açıkça söylenir. */
@@ -55,6 +56,7 @@ export default function Notebook(props: Props) {
           if (s === "home") props.onHome();
           if (s === "editor") props.onOpenEditor();
           if (s === "lessons") props.onOpenLessons();
+          if (s === "lab") props.onOpenLab();
         }}
       >
         <div className="pb-notes-empty">
@@ -89,6 +91,7 @@ function Workspace({
   onHome,
   onOpenEditor,
   onOpenLessons,
+  onOpenLab,
 }: Props & { session: SessionKey }) {
   const { settings } = useSettings();
   const [mode, setMode] = useState<Mode>("notes");
@@ -318,6 +321,7 @@ function Workspace({
         if (s === "home") void transition(async () => onHome());
         if (s === "editor") void transition(async () => onOpenEditor());
         if (s === "lessons") void transition(async () => onOpenLessons());
+        if (s === "lab") void transition(async () => onOpenLab());
       }}
       status={
         <span className="pb-notes-status">

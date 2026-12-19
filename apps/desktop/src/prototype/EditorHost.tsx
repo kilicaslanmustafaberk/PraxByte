@@ -39,6 +39,7 @@ export function EditorHost(props: EditorHostProps) {
       onCursorChange: (pos) => latest.current.events.onCursorChange?.(pos),
       onFocusChange: (focused) =>
         latest.current.events.onFocusChange?.(focused),
+      onGutterClick: (line) => latest.current.events.onGutterClick?.(line),
     };
     module.createEditor(element, p.initialOptions(), events).then(
       (created) => {

@@ -4,7 +4,7 @@
  * yalnız son kodu yazar; sürüm geçmişi elle, geri yüklemede ve başarılı değerlendirmede oluşur.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { navigate } from "../app/navigation";
+import { navigate, viewFor } from "../app/navigation";
 import { exitApp, IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
 import { editorViewOptions, type Settings } from "../app/settings";
@@ -148,15 +148,7 @@ export default function ProjectWorkspace(props: {
   }, [meta, session]);
 
   const leave = (s: Screen) =>
-    void navigate(
-      s === "home"
-        ? { screen: "start" }
-        : s === "editor"
-          ? { screen: "editor", editor: getSettings().editor.kind }
-          : s === "notes"
-            ? { screen: "notes" }
-            : { screen: "lessons" },
-    );
+    void navigate(viewFor(s === "profile" ? "lessons" : s));
 
   if (!meta || !session || !content || !work)
     return (
@@ -356,15 +348,7 @@ function Workspace({
     (s: Screen) =>
       void transition(async () => {
         runner.dispose();
-        await navigate(
-          s === "home"
-            ? { screen: "start" }
-            : s === "editor"
-              ? { screen: "editor", editor: getSettings().editor.kind }
-              : s === "notes"
-                ? { screen: "notes" }
-                : { screen: "lessons" },
-        );
+        await navigate(viewFor(s === "profile" ? "lessons" : s));
       }),
     [transition, runner],
   );

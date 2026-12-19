@@ -14,19 +14,19 @@ const Notebook = lazy(() => import("./notes/Notebook"));
 const Lessons = lazy(() => import("./lessons/Lessons"));
 // Proje çalışma ekranı ayrı pakettir; değerlendirici işçisi yalnız burada açılır.
 const ProjectWorkspace = lazy(() => import("./projects/ProjectWorkspace"));
+// 8086 laboratuvarı ayrı pakettir; yalnız açılınca yüklenir.
+const LabEkrani = lazy(() => import("./lab/LabEkrani"));
 
 export function App({ initialView }: { initialView: View }) {
   const [view, setView] = useState<View>(initialView);
 
   /** Ekran değişimi: CodeMirror ve diğer ekranlar bu belgede, Monaco kendi belgesinde açılır. */
   const go = (screen: Screen) => {
-    if (screen === "editor") {
-      markOpenStarted();
-      const next: View = {
-        screen: "editor",
-        editor: getSettings().editor.kind,
-      };
-      if (next.editor === "codemirror") {
+    if (screen === "editor" || screen === "lab") {
+      if (screen === "editor") markOpenStarted();
+      const editor = getSettings().editor.kind;
+      const next: View = { screen, editor };
+      if (editor === "codemirror") {
         writeView(next);
         setView(next);
       } else void navigate(next);
@@ -52,6 +52,14 @@ export function App({ initialView }: { initialView: View }) {
     );
   }
 
+  if (view.screen === "lab") {
+    return (
+      <Suspense fallback={loading("Laboratuvar yükleniyor…")}>
+        <LabEkrani editor={view.editor} />
+      </Suspense>
+    );
+  }
+
   if (view.screen === "notes") {
     return (
       <Suspense fallback={loading("Not defteri yükleniyor…")}>
@@ -59,6 +67,7 @@ export function App({ initialView }: { initialView: View }) {
           onHome={() => go("home")}
           onOpenEditor={() => go("editor")}
           onOpenLessons={() => go("lessons")}
+          onOpenLab={() => go("lab")}
         />
       </Suspense>
     );
@@ -89,6 +98,7 @@ export function App({ initialView }: { initialView: View }) {
       onOpenEditor={() => go("editor")}
       onOpenNotes={() => go("notes")}
       onOpenLessons={() => go("lessons")}
+      onOpenLab={() => go("lab")}
     />
   );
 }

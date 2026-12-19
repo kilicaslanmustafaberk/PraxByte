@@ -46,6 +46,12 @@ export const saveDraft = (
   revision: number,
   draft: Draft,
 ) => call<number>("draft_save", { session, revision, draft });
+/** Laboratuvar dosyasını siler (yalnız `lab-` kimlikleri; sürüm denetimli). Yeni sürümü döner. */
+export const deleteDraft = (
+  session: SessionKey,
+  revision: number,
+  id: string,
+) => call<number>("draft_delete", { session, revision, id });
 export const recoveryCopy = (code: string) =>
   call<boolean>("recovery_copy", { code });
 

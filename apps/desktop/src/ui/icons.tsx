@@ -32,6 +32,18 @@ const paths = {
   check: "M5 12.5l4.5 4.5L19 7.5",
   warning: "M12 4 2.5 20h19zM12 10v4.5M12 17.5h.01",
   play: "M8 5v14l11-7z",
+  // 8086 laboratuvarı (0.6C.14H)
+  chip: "M7 7h10v10H7zM10 10h4v4h-4zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
+  pause: "M8 5v14M16 5v14",
+  stop: "M6 6h12v12H6z",
+  build: "M4 20l8-8M14 4l6 6-4 4-6-6zM12 6l6 6",
+  stepInto: "M12 3v11M7.5 9.5 12 14l4.5-4.5M12 20.5h.01",
+  stepOver: "M4 13a8 8 0 0 1 15.2-3.2M20 4.5v5.5h-5.5M12 19.5h.01",
+  stepBack: "M20 13A8 8 0 0 0 4.8 9.8M4 4.5v5.5h5.5M12 19.5h.01",
+  runToCursor: "M5 5v14l8-7zM17 5v14",
+  save: "M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6",
+  edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
+  copy: "M8 8h11v12H8zM5 16V4h11",
   lightbulb:
     "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z",
 } as const;

@@ -29,7 +29,8 @@ import { HelpDialog } from "./HelpDialog";
 import { onCloseRequested, toggleFullscreen, windowInfo } from "./platform";
 import { SettingsDialog } from "./SettingsDialog";
 
-export type Screen = "home" | "lessons" | "editor" | "notes" | "profile";
+export type Screen =
+  "home" | "lessons" | "editor" | "lab" | "notes" | "profile";
 
 interface ShellProps {
   screen: Screen;
@@ -186,7 +187,7 @@ export function Shell(props: ShellProps) {
   const rail = (
     screen: Screen,
     label: string,
-    icon: "home" | "book" | "code" | "note",
+    icon: "home" | "book" | "code" | "chip" | "note",
   ) => (
     <button
       type="button"
@@ -217,6 +218,8 @@ export function Shell(props: ShellProps) {
         {props.screen !== "profile" && rail("home", "Ana sayfa", "home")}
         {props.screen !== "profile" && rail("lessons", "Eğitimler", "book")}
         {props.screen !== "profile" && rail("editor", "Kod editörü", "code")}
+        {props.screen !== "profile" &&
+          rail("lab", "Assembly 8086 laboratuvarı", "chip")}
         {props.screen !== "profile" && rail("notes", "Not defterim", "note")}
         <div className="pb-rail-spacer" />
         <button

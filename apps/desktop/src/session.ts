@@ -12,7 +12,9 @@ export type View =
   /** lesson: açılacak ders; returnTo: dersten dönülecek proje (0.6C.11). */
   | { screen: "lessons"; lesson?: string; returnTo?: string }
   | { screen: "editor"; editor: EditorKind }
-  | { screen: "project"; projectId: string; editor: EditorKind };
+  | { screen: "project"; projectId: string; editor: EditorKind }
+  /** 0.6C.14H hibrit 8086 laboratuvarı (gerçek NASM ve MartyPC). */
+  | { screen: "lab"; editor: EditorKind };
 
 const VIEW_KEY = "praxbyte.gorunum";
 const OPENS_KEY = "praxbyte.acilislar";
@@ -48,6 +50,11 @@ export function readView(): View {
     return v;
   }
   if (v?.screen === "notes") return v;
+  if (
+    v?.screen === "lab" &&
+    (v.editor === "monaco" || v.editor === "codemirror")
+  )
+    return v;
   if (v?.screen === "lessons")
     return {
       screen: "lessons",

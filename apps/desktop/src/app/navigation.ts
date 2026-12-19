@@ -1,5 +1,6 @@
 import { type View, writeView } from "../session";
-import { flushSettings } from "./settingsStore";
+import type { Screen } from "./Shell";
+import { flushSettings, getSettings } from "./settingsStore";
 
 /**
  * İki belge (sayfa) vardır. index.html başlangıç ekranını ve CodeMirror'ı taşır; katı stil
@@ -18,10 +19,25 @@ const URL_OF: Record<DocumentKind, string> = {
 };
 
 export const documentFor = (view: View): DocumentKind =>
-  (view.screen === "editor" || view.screen === "project") &&
+  (view.screen === "editor" ||
+    view.screen === "project" ||
+    view.screen === "lab") &&
   view.editor === "monaco"
     ? "monaco"
     : "ana";
+
+/** Gezinme çubuğundaki ekranın görünümü; editörlü ekranlar profildeki editörü kullanır. */
+export function viewFor(screen: Exclude<Screen, "profile">): View {
+  switch (screen) {
+    case "home":
+      return { screen: "start" };
+    case "editor":
+    case "lab":
+      return { screen, editor: getSettings().editor.kind };
+    default:
+      return { screen };
+  }
+}
 
 /** Görünümü kaydeder, bekleyen ayarları yazar ve doğru belgeyi yeniden yükler. */
 export async function navigate(view: View): Promise<void> {

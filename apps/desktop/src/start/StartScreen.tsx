@@ -22,6 +22,7 @@ interface StartScreenProps {
   onOpenEditor: () => void;
   onOpenNotes: () => void;
   onOpenLessons: () => void;
+  onOpenLab: () => void;
 }
 
 /** Ana sayfa. Editör kodu yüklenmez; bellek bütçesi başlangıç ekranı için ölçülür. */
@@ -29,6 +30,7 @@ export function StartScreen({
   onOpenEditor,
   onOpenNotes,
   onOpenLessons,
+  onOpenLab,
 }: StartScreenProps) {
   const title = useRef<HTMLHeadingElement>(null);
   // Profil formu kaldırılınca odak belge gövdesinde kalabilir.
@@ -69,6 +71,7 @@ export function StartScreen({
         if (screen === "editor") onOpenEditor();
         if (screen === "notes") onOpenNotes();
         if (screen === "lessons") onOpenLessons();
+        if (screen === "lab") onOpenLab();
       }}
       status={
         <>

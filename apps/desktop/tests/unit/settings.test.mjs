@@ -43,12 +43,46 @@ test("bozuk veya eski belge açılışı engellemez", () => {
   assert.equal(s.layout.bottom, 600);
 });
 
+test("laboratuvar ayarı doğrulanır: sınırlar, sekme ve son dosyalar", () => {
+  const doc = toDocument(DEFAULT_SETTINGS);
+  const s = normalizeSettings({
+    ...doc,
+    lab: {
+      layout: { left: 5, right: 9999, bottom: 100, showLeft: false },
+      base: "oct",
+      explain: false,
+      bottomTab: "yigin",
+      recent: [
+        "lab-a",
+        "lab-a",
+        "ornek-asm",
+        "lab-../x",
+        7,
+        "lab-b",
+        "lab-c",
+        "lab-d",
+        "lab-e",
+        "lab-f",
+      ],
+    },
+  });
+  assert.equal(s.lab.layout.left, 160);
+  assert.equal(s.lab.layout.right, 720);
+  assert.equal(s.lab.layout.showLeft, false);
+  assert.equal(s.lab.layout.showRight, true);
+  assert.equal(s.lab.base, "hex");
+  assert.equal(s.lab.explain, false);
+  assert.equal(s.lab.bottomTab, "yigin");
+  assert.deepEqual(s.lab.recent, ["lab-a", "lab-b", "lab-c", "lab-d", "lab-e"]);
+});
+
 test("belge yalnız izinli üst düzey alanları taşır", () => {
   const doc = toDocument(DEFAULT_SETTINGS);
   assert.deepEqual(Object.keys(doc).sort(), [
     "completion",
     "editor",
     "explanations",
+    "lab",
     "layout",
     "notebook",
     "version",
