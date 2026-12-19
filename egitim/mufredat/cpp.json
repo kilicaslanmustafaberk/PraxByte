@@ -924,6 +924,7 @@
          "baslik": "switch mi if mi"
         }
        ],
+       "uygulamaDersi": "cpp.c04-switch-case",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -963,6 +964,7 @@
          "baslik": "Tür uyumu"
         }
        ],
+       "uygulamaDersi": "cpp.c04-kosul-ifadesi",
        "ilgiliProje": "cpp.proje.market-fisi"
       }
      ]

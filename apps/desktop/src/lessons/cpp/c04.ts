@@ -1143,7 +1143,1190 @@ const ifElse: LessonContent = {
   sources: [ref("language/if", "if deyimi"), iso("[stmt.if]", "if deyimi")],
 };
 
+/* ---------------- Ders: switch-case ---------------- */
+
+const SW_TRACE = prog([
+  "int secim = 2;",
+  "int fiyat = 0;",
+  "switch (secim) {",
+  "    case 1:",
+  "        fiyat = 15;",
+  "        break;",
+  "    case 2:",
+  "        fiyat = 20;",
+  "        break;",
+  "    case 3:",
+  "        fiyat = 25;",
+  "        break;",
+  "    default:",
+  "        fiyat = 0;",
+  "        break;",
+  "}",
+  'std::cout << "Fiyat: " << fiyat << " TL\\n";',
+]);
+
+const DAYS = [
+  "Pazartesi",
+  "Sali",
+  "Carsamba",
+  "Persembe",
+  "Cuma",
+  "Cumartesi",
+  "Pazar",
+];
+
+const MENUS: { ctx: string; v: string; items: [number, string][] }[] = [
+  {
+    ctx: "Çay ocağı otomatı",
+    v: "secim",
+    items: [
+      [1, "Cay"],
+      [2, "Kahve"],
+      [3, "Su"],
+    ],
+  },
+  {
+    ctx: "Asansör paneli",
+    v: "kat",
+    items: [
+      [0, "Zemin kat"],
+      [1, "Birinci kat"],
+      [2, "Ikinci kat"],
+    ],
+  },
+  {
+    ctx: "Otopark ödeme makinesi",
+    v: "islem",
+    items: [
+      [1, "Nakit"],
+      [2, "Kart"],
+      [3, "Iptal"],
+    ],
+  },
+];
+
+const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+const switchCase: LessonContent = {
+  id: "cpp.c04-switch-case",
+  topic: "cpp.C04.switch-case",
+  why: "Bir değişkenin birkaç sabit değerinden hangisine eşit olduğuna göre iş seçmek çok sık gerekir: menü seçimi, gün numarası, komut harfi. switch bu durumu uzun bir else if zincirinden daha düzenli yazar.",
+  use: "Otomat ve kiosk menüleri, hesap makinesinde işlem seçimi (+, -, *, /), oyunlarda tuş komutları ve durum makineleri switch ile yazılır.",
+  intro: [
+    {
+      heading: "switch nasıl çalışır?",
+      paragraphs: [
+        "switch (ifade) satırında parantez içindeki değer bir kez hesaplanır. Program, bu değere eşit olan case etiketine atlar ve oradan aşağı doğru çalışmaya başlar.",
+        "break deyimi switch bloğundan çıkarır. Hiçbir case eşleşmezse varsa default etiketine atlanır; default yoksa blok tümüyle atlanır.",
+        "case değerleri derleme sırasında bilinen sabitler olmalıdır (ör. 1, 'A'). İfade tamsayı, karakter, bool ya da enum türünden olmalıdır; double ve std::string ile switch yazılamaz.",
+      ],
+      code: prog([
+        "int gun = 3;",
+        "switch (gun) {",
+        "    case 1:",
+        '        std::cout << "Pazartesi\\n";',
+        "        break;",
+        "    case 2:",
+        '        std::cout << "Sali\\n";',
+        "        break;",
+        "    case 3:",
+        '        std::cout << "Carsamba\\n";',
+        "        break;",
+        "    default:",
+        '        std::cout << "Bilinmeyen gun\\n";',
+        "        break;",
+        "}",
+      ]),
+      output: ["Carsamba"],
+    },
+    {
+      heading: "break unutulursa: düşme",
+      paragraphs: [
+        "break olmayan bir case, bir sonraki case'in satırlarına geçer ve onları da çalıştırır. Buna düşme (fallthrough) denir. Etiketler yalnız giriş noktasıdır; kendi başlarına bir şeyi durdurmazlar.",
+        'Aşağıdaki örnekte case 1\'de break yok. secim = 1 olduğunda hem "Cay" hem "Kahve" yazılır.',
+      ],
+      code: prog([
+        "int secim = 1;",
+        "switch (secim) {",
+        "    case 1:",
+        '        std::cout << "Cay\\n";',
+        "    case 2:",
+        '        std::cout << "Kahve\\n";',
+        "        break;",
+        "    default:",
+        '        std::cout << "Su\\n";',
+        "}",
+      ]),
+      output: ["Cay", "Kahve"],
+    },
+    {
+      heading: "Birden çok değere aynı iş",
+      paragraphs: [
+        "Aynı işi yapması gereken değerler art arda case etiketi olarak yazılır. Etiketlerin arasında deyim olmadığı için bu bir hata değil, bilinçli bir gruplamadır.",
+      ],
+      code: prog([
+        "int gun = 7;",
+        "switch (gun) {",
+        "    case 6:",
+        "    case 7:",
+        '        std::cout << "Hafta sonu\\n";',
+        "        break;",
+        "    default:",
+        '        std::cout << "Hafta ici\\n";',
+        "        break;",
+        "}",
+      ]),
+      output: ["Hafta sonu"],
+    },
+  ],
+  details: [
+    {
+      heading: "[[fallthrough]]: bilinçli düşme",
+      paragraphs: [
+        "Bazen düşme istenir: örneğin üst seviyedeki bir üye alt seviyelerin bütün ödüllerini de alır. C++17'den beri bu niyet [[fallthrough]]; ile açıkça yazılır. Hem okuyan kişiye hem derleyiciye \"break'i unutmadım\" der; bazı derleyiciler işaretsiz düşmeyi uyarıyla bildirir.",
+      ],
+      code: prog([
+        "int seviye = 2;",
+        "int puan = 0;",
+        "switch (seviye) {",
+        "    case 3:",
+        "        puan += 30;",
+        "        [[fallthrough]];",
+        "    case 2:",
+        "        puan += 20;",
+        "        [[fallthrough]];",
+        "    case 1:",
+        "        puan += 10;",
+        "        break;",
+        "    default:",
+        "        break;",
+        "}",
+        'std::cout << puan << "\\n";',
+      ]),
+      output: ["30"],
+    },
+    {
+      heading: "switch mi, if mi?",
+      paragraphs: [
+        'switch yalnız eşitlik sorar: "secim 2 mi?" Aralık ("puan 85 ile 100 arasında mı?"), birden çok değişken ya da ondalıklı sayı gerektiren kararlar if ile yazılır.',
+        "Bir değişkenin birkaç sabit değeri arasında seçim yapılıyorsa switch daha okunurdur ve her değerin ayrı ele alındığı açıkça görünür.",
+      ],
+      table: {
+        head: ["Durum", "Uygun yapı"],
+        rows: [
+          ["Menü seçimi 1, 2, 3", "switch"],
+          ["İşlem karakteri '+', '-', '*'", "switch"],
+          ["Puan 85 ve üstü, 70 ve üstü...", "if / else if"],
+          ["Sıcaklık 18,5 ile 24 arası", "if"],
+        ],
+      },
+    },
+    {
+      heading: "case içinde değişken tanımlamak",
+      paragraphs: [
+        "Bir case altında yeni değişken tanımlanacaksa o case'in satırları süslü parantez içine alınmalıdır: case 1: { int x = 5; ... break; }. Aksi hâlde sonraki case'e atlanırken değişkenin başlatılması atlanmış olur ve derleyici hata verir.",
+      ],
+    },
+  ],
+  trace: {
+    code: SW_TRACE,
+    vars: ["secim", "fiyat"],
+    steps: [
+      {
+        line: null,
+        vars: {},
+        out: [],
+        note: "Bir içecek otomatında 2 numaralı seçimin fiyatı bulunacak.",
+      },
+      { line: 3, vars: { secim: "2" }, out: [], note: "secim = 2." },
+      {
+        line: 4,
+        vars: { secim: "2", fiyat: "0" },
+        out: [],
+        note: "fiyat = 0.",
+      },
+      {
+        line: 5,
+        vars: { secim: "2", fiyat: "0" },
+        out: [],
+        note: "switch (secim): değer 2. Program doğrudan case 2 etiketine atlar; case 1 satırları hiç çalışmaz.",
+      },
+      {
+        line: 9,
+        vars: { secim: "2", fiyat: "0" },
+        out: [],
+        note: "case 2 eşleşti; çalışma bu etiketten başlar.",
+      },
+      {
+        line: 10,
+        vars: { secim: "2", fiyat: "20" },
+        out: [],
+        note: "fiyat = 20.",
+      },
+      {
+        line: 11,
+        vars: { secim: "2", fiyat: "20" },
+        out: [],
+        note: "break: switch bloğundan çıkılır. case 3 ve default çalışmaz.",
+      },
+      {
+        line: 19,
+        vars: { secim: "2", fiyat: "20" },
+        out: ["Fiyat: 20 TL"],
+        note: "switch'ten sonraki satır çalışır.",
+      },
+    ],
+  },
+  terms: [
+    {
+      tr: "Seçim deyimi",
+      en: "switch statement",
+      meaning:
+        "Bir değeri sabit case etiketleriyle karşılaştırıp eşleşen etikete atlayan deyim.",
+    },
+    {
+      tr: "Durum etiketi",
+      en: "case label",
+      meaning:
+        "switch içinde bir giriş noktası; değeri derleme sırasında bilinmelidir.",
+    },
+    {
+      tr: "Varsayılan etiket",
+      en: "default label",
+      meaning: "Hiçbir case eşleşmediğinde atlanan etiket.",
+    },
+    {
+      tr: "Düşme",
+      en: "fallthrough",
+      meaning: "break olmadığı için çalışmanın sonraki case'e geçmesi.",
+    },
+  ],
+  mistakes: [
+    {
+      mistake: "break'i unutmak",
+      why: "Etiketler yalnız giriş noktasıdır; break yoksa alttaki case'lerin satırları da çalışır.",
+      fix: "Her case'i break ile bitir; bilinçli düşmeyi [[fallthrough]]; ile işaretle.",
+    },
+    {
+      mistake: "double ya da string ile switch yazmak",
+      why: "switch ifadesi tamsayı, karakter, bool ya da enum türünden olmalıdır; aksi hâlde derleme hatası oluşur.",
+      fix: "Ondalıklı ve metin karşılaştırmaları için if / else if kullan.",
+    },
+    {
+      mistake: "case ile aralık yazmaya çalışmak",
+      why: "case 50..100 ya da case puan >= 50 geçerli değildir; case yalnız tek bir sabit değeri karşılar.",
+      fix: "Aralık kararlarını if ile yaz.",
+    },
+    {
+      mistake: "default'u unutmak",
+      why: "Beklenmeyen bir değer geldiğinde hiçbir şey olmaz ve hata fark edilmez.",
+      fix: "Geçersiz değerler için default ekleyip bir uyarı yazdır.",
+    },
+  ],
+  realWorld: [
+    "İçecek ve bilet otomatları, seçilen düğme numarasına göre ürünü switch ile belirler.",
+    "Hesap makinesi uygulamaları kullanıcının girdiği işlem karakterine ('+', '-', '*', '/') göre işlemi switch ile seçer.",
+    "Trafik ışığı denetleyicisi gibi durum makineleri, o anki duruma göre bir sonraki durumu switch ile hesaplar.",
+  ],
+  exercises: [
+    generator("kolay-switch", 1, "Kolay", [
+      {
+        name: "gün adı",
+        make: (r, first) => {
+          const g = first ? 3 : int(r, 0, 8);
+          const ans = g >= 1 && g <= 7 ? (DAYS[g - 1] as string) : "Gecersiz";
+          return {
+            kind: "output",
+            title: "Gün numarasından ad",
+            prompt: "Program ekrana ne yazar?",
+            code: prog([
+              `int gun = ${g};`,
+              "switch (gun) {",
+              ...DAYS.flatMap((d, i) => [
+                `    case ${i + 1}:`,
+                `        std::cout << "${d}\\n";`,
+                "        break;",
+              ]),
+              "    default:",
+              '        std::cout << "Gecersiz\\n";',
+              "        break;",
+              "}",
+            ]),
+            expected: [ans],
+            traps: [],
+            hints: [`gun = ${g}; bu değere eşit bir case var mı?`],
+            solution: [
+              g >= 1 && g <= 7
+                ? `case ${g} eşleşir, "${ans}" yazılır ve break ile çıkılır.`
+                : `${g} için case yok; default çalışır ve "Gecersiz" yazılır.`,
+            ],
+          };
+        },
+      },
+      {
+        name: "uygun tür",
+        make: (r) => {
+          const bad = pick(r, [
+            "double sicaklik",
+            "std::string komut",
+            "float oran",
+          ]);
+          const good = [
+            "int secim",
+            "char harf",
+            "long kod",
+            "unsigned kat",
+            "short puan",
+          ];
+          const wrong = Object.fromEntries(
+            [good[int(r, 0, 1)], good[int(r, 2, 4)], "bool acik"].map((g) => [
+              g as string,
+              "Bu tür tamsayı ailesindendir (bool ve char dahil); switch ifadesi olarak kullanılabilir.",
+            ]),
+          );
+          return {
+            kind: "choice",
+            title: "switch'e uygun olmayan tür",
+            prompt:
+              "Aşağıdaki değişkenlerden hangisi switch (...) parantezi içinde kullanılamaz?",
+            code: [],
+            questions: [choice(r, "Kullanılamayan", bad, wrong)],
+            hints: [
+              "switch yalnız tam sayı gibi sayılabilir değerlerle çalışır.",
+            ],
+            solution: [
+              `${bad} kullanılamaz: switch ifadesi tamsayı, karakter, bool ya da enum türünden olmalıdır.`,
+              "Ondalıklı sayı ya da metinle karar vermek için if / else if kullanılır.",
+            ],
+          };
+        },
+      },
+      {
+        name: "not mesajı",
+        make: (r) => {
+          const h = pick(r, ["A", "B", "C", "D", "F", "X"]);
+          const msg: Record<string, string> = {
+            A: "Pekiyi",
+            B: "Iyi",
+            C: "Orta",
+            D: "Gecer",
+            F: "Basarisiz",
+          };
+          const ans = msg[h] ?? "Gecersiz not";
+          return {
+            kind: "output",
+            title: "Harf notunun anlamı",
+            prompt: "Program ekrana ne yazar?",
+            code: prog([
+              `char harf = '${h}';`,
+              "switch (harf) {",
+              ...Object.entries(msg).flatMap(([k, v]) => [
+                `    case '${k}':`,
+                `        std::cout << "${v}\\n";`,
+                "        break;",
+              ]),
+              "    default:",
+              '        std::cout << "Gecersiz not\\n";',
+              "        break;",
+              "}",
+            ]),
+            expected: [ans],
+            traps: [],
+            hints: ["case etiketleri tek tırnaklı karakter sabitleridir."],
+            solution: [
+              msg[h]
+                ? `harf = '${h}'; case '${h}' eşleşir: ${ans}.`
+                : `'${h}' için case yok; default çalışır.`,
+            ],
+          };
+        },
+      },
+    ]),
+    generator("orta-dusme", 1, "Orta", [
+      {
+        name: "break unutulmuş",
+        make: (r, first) => {
+          const s = first ? 1 : int(r, 1, 4);
+          const out =
+            s === 1
+              ? ["A", "B"]
+              : s === 2
+                ? ["B"]
+                : s === 3
+                  ? ["C", "D"]
+                  : ["D"];
+          const own = ["A", "B", "C", "D"][s - 1] as string;
+          return {
+            kind: "output",
+            title: "Eksik break",
+            prompt: "Bazı case'lerde break yok. Program ekrana ne yazar?",
+            code: prog([
+              `int secim = ${s};`,
+              "switch (secim) {",
+              "    case 1:",
+              '        std::cout << "A\\n";',
+              "        [[fallthrough]];",
+              "    case 2:",
+              '        std::cout << "B\\n";',
+              "        break;",
+              "    case 3:",
+              '        std::cout << "C\\n";',
+              "        [[fallthrough]];",
+              "    default:",
+              '        std::cout << "D\\n";',
+              "}",
+            ]),
+            expected: out,
+            traps:
+              out.length > 1
+                ? [
+                    {
+                      output: [own],
+                      message:
+                        "Bu case'te break yok; çalışma bir sonraki etiketin satırlarına geçer.",
+                    },
+                  ]
+                : [],
+            hints: [
+              "Eşleşen etiketten başla ve ilk break'e ya da switch'in sonuna kadar her satırı çalıştır.",
+            ],
+            solution: [
+              `secim = ${s}: ${out.join(", ")} yazılır.`,
+              "[[fallthrough]]; düşmenin bilinçli olduğunu belirtir; davranışı değiştirmez.",
+            ],
+          };
+        },
+      },
+      {
+        name: "hesap makinesi",
+        make: (r) => {
+          const op = pick(r, ["+", "-", "*", "/", "%"]);
+          const a = int(r, 10, 60);
+          const b = int(r, 2, 9);
+          const res =
+            op === "+"
+              ? `${a + b}`
+              : op === "-"
+                ? `${a - b}`
+                : op === "*"
+                  ? `${a * b}`
+                  : op === "/"
+                    ? `${Math.trunc(a / b)}`
+                    : "Bilinmeyen islem";
+          return {
+            kind: "output",
+            title: "İşlem seçimi",
+            prompt: "Program ekrana ne yazar?",
+            code: prog([
+              `char islem = '${op}';`,
+              `int a = ${a};`,
+              `int b = ${b};`,
+              "switch (islem) {",
+              "    case '+':",
+              '        std::cout << a + b << "\\n";',
+              "        break;",
+              "    case '-':",
+              '        std::cout << a - b << "\\n";',
+              "        break;",
+              "    case '*':",
+              '        std::cout << a * b << "\\n";',
+              "        break;",
+              "    case '/':",
+              '        std::cout << a / b << "\\n";',
+              "        break;",
+              "    default:",
+              '        std::cout << "Bilinmeyen islem\\n";',
+              "        break;",
+              "}",
+            ]),
+            expected: [res],
+            traps:
+              op === "/" && a % b !== 0
+                ? [
+                    {
+                      output: [`${(a / b).toFixed(2)}`],
+                      message:
+                        "a ve b int olduğu için a / b tamsayı bölmesidir; kesir atılır.",
+                    },
+                  ]
+                : [],
+            hints: ["islem karakteri hangi case ile eşleşiyor?"],
+            solution: [
+              op === "%"
+                ? "'%' için case yok; default çalışır."
+                : `case '${op}' eşleşir: ${a} ${op} ${b} = ${res}${op === "/" ? " (tamsayı bölmesi)" : ""}.`,
+            ],
+          };
+        },
+      },
+      {
+        name: "default etiketi",
+        make: (r) => {
+          const m = pick(r, MENUS);
+          const vals = m.items.map(([n]) => n);
+          const v = int(r, Math.max(...vals) + 1, Math.max(...vals) + 5);
+          return {
+            kind: "fill",
+            title: "Geçersiz seçimi yakala",
+            prompt: `${m.ctx}: tanımsız bir değer gelirse ekrana "Hatali" yazılmalı. Boşluğa uygun etiketi yaz.`,
+            code: prog([
+              `int ${m.v} = ${v};`,
+              `switch (${m.v}) {`,
+              ...m.items.flatMap(([n, s]) => [
+                `    case ${n}:`,
+                `        std::cout << "${s}\\n";`,
+                "        break;",
+              ]),
+              "    ___:",
+              '        std::cout << "Hatali\\n";',
+              "        break;",
+              "}",
+            ]),
+            accept: [["default"]],
+            answer: ["default"],
+            expected: ["Hatali"],
+            traps: [
+              {
+                blank: 0,
+                values: ["else", "case else"],
+                message:
+                  "switch içinde else yoktur; eşleşmeyen değerler için default etiketi kullanılır.",
+              },
+              {
+                blank: 0,
+                values: ["case default", "case _"],
+                message:
+                  "default kendi başına bir etikettir; önüne case yazılmaz.",
+              },
+            ],
+            hints: ["Hiçbir case eşleşmediğinde atlanan etiketin adı nedir?"],
+            solution: [
+              `default: ${m.v} = ${v} hiçbir case ile eşleşmediği için program default etiketine atlar ve "Hatali" yazar.`,
+            ],
+          };
+        },
+      },
+    ]),
+    generator("zor-switch", 1, "Zor", [
+      {
+        name: "ayın gün sayısı",
+        make: (r) => {
+          const ay = int(r, 0, 13);
+          const d = ay >= 1 && ay <= 12 ? (MONTH_DAYS[ay - 1] as number) : 0;
+          return {
+            kind: "output",
+            title: "Ay kaç gün?",
+            prompt: "Artık olmayan bir yıl için program ekrana ne yazar?",
+            code: prog([
+              `int ay = ${ay};`,
+              "int gunSayisi = 0;",
+              "switch (ay) {",
+              "    case 1: case 3: case 5: case 7: case 8: case 10: case 12:",
+              "        gunSayisi = 31;",
+              "        break;",
+              "    case 4: case 6: case 9: case 11:",
+              "        gunSayisi = 30;",
+              "        break;",
+              "    case 2:",
+              "        gunSayisi = 28;",
+              "        break;",
+              "    default:",
+              "        gunSayisi = 0;",
+              "        break;",
+              "}",
+              'std::cout << gunSayisi << "\\n";',
+            ]),
+            expected: [`${d}`],
+            traps: [],
+            hints: ["Aynı satırdaki case etiketleri aynı işe gider."],
+            solution: [
+              d
+                ? `ay = ${ay}, ${d} gün grubundaki etiketlerden biridir. Çıktı: ${d}.`
+                : `${ay} geçerli bir ay değil; default çalışır ve 0 yazılır.`,
+            ],
+          };
+        },
+      },
+      {
+        name: "switch mi if mi",
+        make: (r) => {
+          const ifCase = pick(r, [
+            "Puan 85 ve üstüyse A, 70 ve üstüyse B ver",
+            "Sıcaklık 18,5 derecenin altındaysa ısıtıcıyı aç",
+            "Sepet tutarı 500 TL'yi geçerse kargo ücretsiz olsun",
+          ]);
+          const wrong = Object.fromEntries(
+            [
+              "Menüde 1, 2, 3 numaralı seçenekler var",
+              "Kullanıcı '+', '-', '*' işlemlerinden birini girdi",
+              "Asansörde 0 ile 5 arasındaki kat düğmelerinden birine basıldı",
+              "Haftanın gün numarasına (1–7) göre ad yazılacak",
+            ]
+              .sort(() => r() - 0.5)
+              .slice(0, 3)
+              .map((s) => [
+                s,
+                "Bu durumda bir değişkenin birkaç sabit değeri karşılaştırılıyor; switch'e uygundur.",
+              ]),
+          );
+          return {
+            kind: "choice",
+            title: "Hangisi switch ile yazılamaz?",
+            prompt:
+              "Aşağıdaki durumlardan hangisi switch ile değil, if ile yazılmalıdır?",
+            code: [],
+            questions: [choice(r, "if gerektiren durum", ifCase, wrong)],
+            hints: [
+              "switch yalnız eşitliği sorar; aralık ya da ondalıklı karşılaştırmayı soramaz.",
+            ],
+            solution: [
+              `"${ifCase}": bir aralık ya da ondalıklı karşılaştırma gerekiyor. case yalnız tek bir sabit değeri karşıladığı için if kullanılır.`,
+            ],
+          };
+        },
+      },
+      {
+        name: "kademeli ödül",
+        make: (r) => {
+          const lvl = int(r, 0, 4);
+          const pts = [30, 20, 10];
+          const p = lvl === 3 ? 60 : lvl === 2 ? 30 : lvl === 1 ? 10 : 0;
+          return {
+            kind: "output",
+            title: "Üyelik ödülü",
+            prompt:
+              "Üst seviye üye alt seviyelerin puanını da alır. Program ekrana ne yazar?",
+            code: prog([
+              `int seviye = ${lvl};`,
+              "int puan = 0;",
+              "switch (seviye) {",
+              "    case 3:",
+              `        puan += ${pts[0]};`,
+              "        [[fallthrough]];",
+              "    case 2:",
+              `        puan += ${pts[1]};`,
+              "        [[fallthrough]];",
+              "    case 1:",
+              `        puan += ${pts[2]};`,
+              "        break;",
+              "    default:",
+              "        break;",
+              "}",
+              'std::cout << puan << "\\n";',
+            ]),
+            expected: [`${p}`],
+            traps:
+              lvl >= 2
+                ? [
+                    {
+                      output: [`${lvl === 3 ? 30 : 20}`],
+                      message:
+                        "[[fallthrough]] olan case'ten sonra alttaki case'lerin satırları da çalışır; puanlar birikir.",
+                    },
+                  ]
+                : [],
+            hints: [
+              "Eşleşen etiketten başlayıp ilk break'e kadar bütün += satırlarını topla.",
+            ],
+            solution: [
+              lvl >= 1 && lvl <= 3
+                ? `seviye = ${lvl}: ${[30, 20, 10].slice(3 - lvl).join(" + ")} = ${p}.`
+                : `seviye = ${lvl} için case yok; default çalışır, puan 0 kalır.`,
+            ],
+          };
+        },
+      },
+    ]),
+  ],
+  labLater: [
+    "Bir case'teki break'i silip /W4 ile derle; işaretsiz düşmenin uyarı verip vermediğini gözle.",
+  ],
+  sources: [
+    ref("language/switch", "switch deyimi"),
+    ref("language/attributes/fallthrough", "[[fallthrough]] özniteliği"),
+    iso("[stmt.switch]", "switch deyimi"),
+  ],
+};
+
+/* ---------------- Ders: Koşul işleci ?: ---------------- */
+
+const TER_HEAD = ["#include <iostream>", "#include <string>"];
+const TER_TRACE = prog(
+  [
+    "int a = 7;",
+    "int b = 12;",
+    "int buyuk = (a > b) ? a : b;",
+    'std::string durum = (buyuk % 2 == 0) ? "cift" : "tek";',
+    'std::cout << buyuk << " " << durum << "\\n";',
+  ],
+  TER_HEAD,
+);
+
+const kosulIfadesi: LessonContent = {
+  id: "cpp.c04-kosul-ifadesi",
+  topic: "cpp.C04.kosul-ifadesi",
+  why: "Bir değişkene iki değerden birini koşula göre vermek çok sık yapılır: büyük olanı al, uygunsa 0 TL değilse 40 TL kargo. ?: işleci bunu tek bir ifadede yazar.",
+  use: 'Kargo ve indirim hesapları, iki sayının büyüğü ya da küçüğü, ekranda "Var/Yok" gibi kısa durum yazıları ?: ile yazılır.',
+  intro: [
+    {
+      heading: "?: yazımı",
+      paragraphs: [
+        "koşul ? değer1 : değer2 ifadesi şöyle okunur: koşul doğruysa sonuç değer1, yanlışsa değer2. C++'taki tek üç işlenenli işleç olduğu için üçlü işleç (ternary operator) diye de anılır.",
+        "if bir deyimdir: işleri seçer. ?: ise bir ifadedir: bir değer üretir. Bu yüzden atamanın sağ tarafında ya da cout içinde doğrudan kullanılabilir.",
+      ],
+      code: prog([
+        "int a = 7;",
+        "int b = 12;",
+        "int buyuk = (a > b) ? a : b;",
+        'std::cout << buyuk << "\\n";',
+      ]),
+      output: ["12"],
+    },
+    {
+      heading: "if ile karşılaştırma",
+      paragraphs: [
+        "Aşağıdaki iki program aynı işi yapar. Koşula göre yalnız bir değer seçiliyorsa ?: daha kısadır; birden çok iş yapılıyorsa if daha okunurdur.",
+      ],
+      code: prog([
+        "int toplam = 420;",
+        "int kargo1;",
+        "if (toplam >= 500) {",
+        "    kargo1 = 0;",
+        "} else {",
+        "    kargo1 = 40;",
+        "}",
+        "int kargo2 = (toplam >= 500) ? 0 : 40;",
+        'std::cout << kargo1 << " " << kargo2 << "\\n";',
+      ]),
+      output: ["40 40"],
+    },
+    {
+      heading: "cout içinde kullanmak",
+      paragraphs: [
+        '?: işlecinin önceliği << işlecinden düşüktür. cout içinde kullanırken bütün ifadeyi parantez içine al: std::cout << (stok > 0 ? "Var" : "Yok");',
+      ],
+      code: prog([
+        "int stok = 0;",
+        'std::cout << "Stok: " << (stok > 0 ? "Var" : "Yok") << "\\n";',
+      ]),
+      output: ["Stok: Yok"],
+    },
+  ],
+  details: [
+    {
+      heading: "Tür uyumu",
+      paragraphs: [
+        "İki seçeneğin türü ortak bir türe çevrilebilmelidir. int ile double karşılaşırsa sonuç double olur: (kosul ? 7 : 2.5) ifadesinin türü double'dır ve koşul doğru olsa bile değer 7.0'dır.",
+        "Ortak türü olmayan seçenekler (ör. bir sayı ve bir metin) derleme hatası verir.",
+      ],
+      code: prog([
+        "bool kosul = true;",
+        "auto deger = kosul ? 7 : 2.5;",
+        'std::cout << deger / 2 << "\\n";',
+      ]),
+      output: ["3.5"],
+    },
+    {
+      heading: "İç içe ?: ve okunurluk",
+      paragraphs: [
+        "?: iç içe yazılabilir: (x > 0) ? 1 : (x < 0) ? -1 : 0 bir sayının işaretini verir. İç içe ifade sağdan gruplanır; okunması zorlaşırsa if / else if tercih edilmelidir.",
+      ],
+      code: prog([
+        "int x = -8;",
+        "int isaret = (x > 0) ? 1 : (x < 0) ? -1 : 0;",
+        'std::cout << isaret << "\\n";',
+      ]),
+      output: ["-1"],
+    },
+    {
+      heading: "Yalnız seçilen taraf hesaplanır",
+      paragraphs: [
+        "Koşul doğruysa yalnız değer1, yanlışsa yalnız değer2 hesaplanır. Bu yüzden (b != 0) ? a / b : 0 ifadesi b sıfırken bölme yapmaz; && işlecindeki kısa devreye benzer bir korumadır.",
+      ],
+    },
+  ],
+  trace: {
+    code: TER_TRACE,
+    vars: ["a", "b", "buyuk", "durum"],
+    steps: [
+      {
+        line: null,
+        vars: {},
+        out: [],
+        note: "İki sayının büyüğü bulunacak ve tek mi çift mi olduğu yazılacak.",
+      },
+      { line: 4, vars: { a: "7" }, out: [], note: "a = 7." },
+      { line: 5, vars: { a: "7", b: "12" }, out: [], note: "b = 12." },
+      {
+        line: 6,
+        vars: { a: "7", b: "12", buyuk: "12" },
+        out: [],
+        note: "a > b → 7 > 12 yanlış; bu yüzden : işaretinden sonraki değer (b) seçilir. buyuk = 12.",
+      },
+      {
+        line: 7,
+        vars: { a: "7", b: "12", buyuk: "12", durum: '"cift"' },
+        out: [],
+        note: '12 % 2 == 0 doğru; ? işaretinden sonraki değer seçilir: durum = "cift".',
+      },
+      {
+        line: 8,
+        vars: { a: "7", b: "12", buyuk: "12", durum: '"cift"' },
+        out: ["12 cift"],
+        note: "Sonuç yazılır.",
+      },
+    ],
+  },
+  terms: [
+    {
+      tr: "Koşul işleci",
+      en: "conditional operator, ternary operator",
+      meaning:
+        "koşul ? a : b biçiminde, koşula göre iki değerden birini veren işleç.",
+    },
+    {
+      tr: "İfade",
+      en: "expression",
+      meaning: "Bir değer üreten kod parçası (ör. a + b, x > 0 ? 1 : 0).",
+    },
+    {
+      tr: "Deyim",
+      en: "statement",
+      meaning:
+        "Bir iş yapan, noktalı virgülle ya da blokla biten kod birimi (ör. if, return).",
+    },
+    {
+      tr: "Ortak tür",
+      en: "common type",
+      meaning:
+        "İki seçeneğin birlikte çevrilebildiği tür; ?: sonucunun türüdür.",
+    },
+  ],
+  mistakes: [
+    {
+      mistake: "cout içinde parantez unutmak",
+      why: '<< işleci ?: işlecinden önce uygulanır; std::cout << x > 0 ? "A" : "B" beklenen biçimde çalışmaz ve derleme hatası verebilir.',
+      fix: "Bütün ?: ifadesini parantez içine al.",
+    },
+    {
+      mistake: "Uyumsuz türler",
+      why: "bir taraf int, diğer taraf metin olursa ortak tür bulunamaz ve derleme hatası oluşur.",
+      fix: "İki seçeneği aynı türde yaz (ör. ikisi de metin).",
+    },
+    {
+      mistake: "Sonucun türünü gözden kaçırmak",
+      why: "int ile double karışınca sonuç double olur; tamsayı bölmesi beklenirken ondalıklı sonuç çıkabilir.",
+      fix: "İki seçeneği bilinçli olarak aynı türde seç.",
+    },
+    {
+      mistake: "İş yapmak için ?: kullanmak",
+      why: "?: değer seçmek içindir; iki tarafa uzun işler yazmak okunurluğu bozar.",
+      fix: "Birden fazla iş yapılacaksa if / else kullan.",
+    },
+  ],
+  realWorld: [
+    'E-ticaret sepetinde kargo ücreti "tutar ≥ 500 ise 0, değilse 40" kuralıyla tek satırda hesaplanır.',
+    'Bir stok ekranında her ürün için "Var" ya da "Yok" yazısı ?: ile seçilir.',
+    "Oyunlarda can değeri sınırda tutulur: can = (can > 100) ? 100 : can.",
+  ],
+  exercises: [
+    generator("kolay-kosul", 1, "Kolay", [
+      {
+        name: "büyük olan",
+        make: (r, first) => {
+          const a = first ? 7 : int(r, 1, 50);
+          const b = first ? 12 : int(r, 1, 50);
+          const op = pick(r, [">", "<"]);
+          const res = op === ">" ? (a > b ? a : b) : a < b ? a : b;
+          return {
+            kind: "output",
+            title: "İki değerden biri",
+            prompt: "Program ekrana ne yazar?",
+            code: prog([
+              `int a = ${a};`,
+              `int b = ${b};`,
+              `int sonuc = (a ${op} b) ? a : b;`,
+              'std::cout << sonuc << "\\n";',
+            ]),
+            expected: [`${res}`],
+            traps:
+              a !== b
+                ? [
+                    {
+                      output: [`${res === a ? b : a}`],
+                      message:
+                        "Koşul doğruysa ? işaretinden sonraki değer (a), yanlışsa : işaretinden sonraki değer (b) seçilir.",
+                    },
+                  ]
+                : [],
+            hints: [`Önce a ${op} b koşulunu hesapla.`],
+            solution: [
+              `${a} ${op} ${b} → ${op === ">" ? a > b : a < b}. Seçilen: ${res}.`,
+            ],
+          };
+        },
+      },
+      {
+        name: "eşdeğer if",
+        make: (r) => {
+          const v = pick(r, ["sicaklik", "bakiye", "puan"]);
+          const n = int(r, 10, 90);
+          const right = `if (${v} > ${n}) { x = 1; } else { x = -1; }`;
+          return {
+            kind: "choice",
+            title: "Aynı işi yapan if",
+            prompt: `x = (${v} > ${n}) ? 1 : -1; satırıyla aynı işi yapan hangisidir?`,
+            code: [],
+            questions: [
+              choice(r, "Eşdeğer", right, {
+                [`if (${v} > ${n}) { x = -1; } else { x = 1; }`]:
+                  "Değerler yer değiştirmiş: koşul doğruyken ? işaretinden hemen sonraki değer (1) seçilmelidir.",
+                [`if (${v} < ${n}) { x = 1; } else { x = -1; }`]: `Koşul tersine çevrilmiş; ${v} = ${n} için de sonuç değişir.`,
+                [`if (${v} > ${n}) { x = 1; }`]:
+                  "else kolu eksik: koşul yanlışken x'e -1 verilmez.",
+              }),
+            ],
+            hints: [
+              "? işaretinden sonraki değer koşul doğruysa, : işaretinden sonraki değer yanlışsa seçilir.",
+            ],
+            solution: [`Cevap: ${right}`],
+          };
+        },
+      },
+      {
+        name: "tek mi çift mi",
+        make: (r) => {
+          const n = int(r, 1, 99);
+          const ans = n % 2 === 0 ? "cift" : "tek";
+          return {
+            kind: "output",
+            title: "Metin seçmek",
+            prompt: "Program ekrana ne yazar?",
+            code: prog([
+              `int sayi = ${n};`,
+              'std::cout << sayi << " " << (sayi % 2 == 0 ? "cift" : "tek") << "\\n";',
+            ]),
+            expected: [`${n} ${ans}`],
+            traps: [],
+            hints: [`${n} % 2 kaç?`],
+            solution: [
+              `${n} % 2 = ${n % 2}; koşul ${n % 2 === 0 ? "doğru" : "yanlış"}, "${ans}" seçilir.`,
+            ],
+          };
+        },
+      },
+    ]),
+    generator("orta-kosul", 1, "Orta", [
+      {
+        name: "işaret",
+        make: (r) => {
+          const x = pick(r, [0, int(r, 1, 50), -int(r, 1, 50)]);
+          const s = x > 0 ? 1 : x < 0 ? -1 : 0;
+          return {
+            kind: "output",
+            title: "İç içe ?:",
+            prompt: "Program ekrana ne yazar?",
+            code: prog([
+              `int x = ${x};`,
+              "int isaret = (x > 0) ? 1 : (x < 0) ? -1 : 0;",
+              'std::cout << isaret << "\\n";',
+            ]),
+            expected: [`${s}`],
+            traps: [],
+            hints: ["Önce x > 0'a bak; yanlışsa sağdaki ikinci ?: hesaplanır."],
+            solution: [
+              `x = ${x}. x > 0 → ${x > 0}${x > 0 ? "" : `; x < 0 → ${x < 0}`}. Sonuç: ${s}.`,
+            ],
+          };
+        },
+      },
+      {
+        name: "ortak tür",
+        make: (r) => {
+          const k = r() < 0.5;
+          const a = pick(r, [5, 7, 9]);
+          const b = pick(r, [1.5, 2.5]);
+          const v = k ? a : b;
+          const out = Number((v / 2).toPrecision(6));
+          return {
+            kind: "output",
+            title: "Sonucun türü",
+            prompt: "Program ekrana ne yazar?",
+            code: prog([
+              `bool kosul = ${k};`,
+              `auto deger = kosul ? ${a} : ${b};`,
+              'std::cout << deger / 2 << "\\n";',
+            ]),
+            expected: [`${out}`],
+            traps: k
+              ? [
+                  {
+                    output: [`${Math.trunc(a / 2)}`],
+                    message: `İkinci seçenek double (${b}) olduğu için ifadenin türü double'dır; ${a} de ${a}.0 olur ve bölme ondalıklı yapılır.`,
+                  },
+                ]
+              : [],
+            hints: ["?: ifadesinin türü iki seçeneğin ortak türüdür."],
+            solution: [
+              `Ortak tür double. kosul = ${k}: deger = ${v}; ${v} / 2 = ${out}.`,
+            ],
+          };
+        },
+      },
+      {
+        name: "kargo ücreti",
+        make: (r) => {
+          const lim = pick(r, [300, 500, 750]);
+          const fee = pick(r, [30, 40, 50]);
+          const t = pick(r, [lim, lim - int(r, 1, 60), lim + int(r, 1, 90)]);
+          return {
+            kind: "fill",
+            title: "Kargo ücretini seç",
+            prompt: `Sepet ${lim} TL ve üstündeyse kargo 0 TL, değilse ${fee} TL. Boşluğa ?: ile yazılmış ifadeyi yaz.`,
+            code: prog([
+              `int toplam = ${t};`,
+              "int kargo = ___;",
+              'std::cout << kargo << "\\n";',
+            ]),
+            accept: [
+              [
+                `toplam >= ${lim} ? 0 : ${fee}`,
+                `(toplam >= ${lim}) ? 0 : ${fee}`,
+                `toplam < ${lim} ? ${fee} : 0`,
+                `(toplam < ${lim}) ? ${fee} : 0`,
+              ],
+            ],
+            answer: [`toplam >= ${lim} ? 0 : ${fee}`],
+            expected: [`${t >= lim ? 0 : fee}`],
+            traps: [
+              {
+                blank: 0,
+                values: [
+                  `toplam >= ${lim} ? ${fee} : 0`,
+                  `(toplam >= ${lim}) ? ${fee} : 0`,
+                ],
+                message:
+                  "Değerler yer değiştirmiş: koşul doğruyken (tutar yeterliyken) kargo 0 olmalı.",
+              },
+              {
+                blank: 0,
+                values: [
+                  `toplam > ${lim} ? 0 : ${fee}`,
+                  `(toplam > ${lim}) ? 0 : ${fee}`,
+                ],
+                message: `"${lim} TL ve üstü" denildi; > tam ${lim} TL'yi dışarıda bırakır.`,
+              },
+            ],
+            hints: ["koşul ? doğruysa : yanlışsa"],
+            solution: [
+              `kargo = toplam >= ${lim} ? 0 : ${fee}; toplam = ${t} için sonuç ${t >= lim ? 0 : fee}.`,
+            ],
+          };
+        },
+      },
+    ]),
+    generator("zor-kosul", 1, "Zor", [
+      {
+        name: "üçün en küçüğü",
+        make: (r) => {
+          const [a, b, c] = [int(r, 1, 60), int(r, 1, 60), int(r, 1, 60)];
+          const m = Math.min(a, b, c);
+          return {
+            kind: "output",
+            title: "Üç sayının en küçüğü",
+            prompt: "Program ekrana ne yazar?",
+            code: prog([
+              `int a = ${a};`,
+              `int b = ${b};`,
+              `int c = ${c};`,
+              "int enKucuk = (a < b) ? ((a < c) ? a : c) : ((b < c) ? b : c);",
+              'std::cout << enKucuk << "\\n";',
+            ]),
+            expected: [`${m}`],
+            traps: [],
+            hints: [
+              "Önce dıştaki a < b koşulunu, sonra seçilen taraftaki iç koşulu hesapla.",
+            ],
+            solution: [
+              `a < b → ${a < b}. ${a < b ? `a < c → ${a < c}` : `b < c → ${b < c}`}. Sonuç: ${m}.`,
+            ],
+          };
+        },
+      },
+      {
+        name: "üye indirimi",
+        make: (r) => {
+          const uye = r() < 0.5;
+          const t = pick(r, [int(r, 2, 9) * 100, int(r, 10, 20) * 100]);
+          const ind = uye ? (t >= 1000 ? 20 : 10) : t >= 1000 ? 5 : 0;
+          const pay = t - Math.trunc((t * ind) / 100);
+          return {
+            kind: "output",
+            title: "Kademeli indirim",
+            prompt: "Program ekrana ne yazar?",
+            code: prog([
+              `int toplam = ${t};`,
+              `bool uye = ${uye};`,
+              "int indirim = uye ? (toplam >= 1000 ? 20 : 10) : (toplam >= 1000 ? 5 : 0);",
+              'std::cout << indirim << " " << toplam - toplam * indirim / 100 << "\\n";',
+            ]),
+            expected: [`${ind} ${pay}`],
+            traps: [],
+            hints: ["Önce uye değerine göre hangi parantezin seçildiğine bak."],
+            solution: [
+              `uye = ${uye} → ${uye ? "ilk" : "ikinci"} parantez. toplam >= 1000 → ${t >= 1000}. indirim = %${ind}.`,
+              `Ödenecek: ${t} - ${t} * ${ind} / 100 = ${pay}.`,
+            ],
+          };
+        },
+      },
+      {
+        name: "derlenmeyen satır",
+        make: (r) => {
+          const bad = pick(r, [
+            'int x = (n > 0) ? 5 : "bes";',
+            'auto y = hazir ? 1 : std::string("hayir");',
+          ]);
+          const ok = [
+            "double d = (n > 0) ? 1 : 0.5;",
+            'const char* s = hazir ? "evet" : "hayir";',
+            "int z = (n > 0) ? n : -n;",
+            "char c = hazir ? 'E' : 'H';",
+          ];
+          const wrong = Object.fromEntries(
+            ok
+              .sort(() => r() - 0.5)
+              .slice(0, 3)
+              .map((s) => [
+                s,
+                "İki seçeneğin ortak bir türü var; satır derlenir.",
+              ]),
+          );
+          return {
+            kind: "choice",
+            title: "Hangi satır derlenmez?",
+            prompt:
+              "n bir int, hazir bir bool değişkendir. Aşağıdaki satırlardan hangisi derleme hatası verir?",
+            code: [],
+            questions: [choice(r, "Derlenmeyen satır", bad, wrong)],
+            hints: ["İki seçenek ortak bir türe çevrilebiliyor mu?"],
+            solution: [
+              `${bad} derlenmez: bir taraf sayı, diğer taraf metin; ortak tür yoktur.`,
+            ],
+          };
+        },
+      },
+    ]),
+  ],
+  sources: [
+    ref("language/operator_other", "Koşul işleci"),
+    iso("[expr.cond]", "Koşul işleci"),
+  ],
+};
+
 export const LESSONS: Record<string, LessonContent> = {
   [karsilastirma.id]: karsilastirma,
+  [switchCase.id]: switchCase,
+  [kosulIfadesi.id]: kosulIfadesi,
   [ifElse.id]: ifElse,
 };

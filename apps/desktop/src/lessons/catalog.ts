@@ -755,6 +755,24 @@ export const CATALOG: LessonMeta[] = [
     "Koşula göre farklı satırları çalıştırmayı, else if zincirinin sırasını, iç içe koşulları ve = ile == karışıklığını öğren.",
     CPP,
   ),
+  lesson(
+    "Temel",
+    "C04",
+    "Karar yapıları",
+    "cpp.c04-switch-case",
+    "switch-case",
+    "Bir değişkenin sabit değerlerine göre seçim yapmayı, break ve düşmeyi, [[fallthrough]] işaretini, default etiketini ve switch ile if arasındaki farkı öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C04",
+    "Karar yapıları",
+    "cpp.c04-kosul-ifadesi",
+    "Koşul işleci ?:",
+    "koşul ? a : b ile iki değerden birini seçmeyi, if ile farkını, cout içinde parantezi ve iki seçeneğin ortak türünü öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -770,13 +788,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Temel",
-    code: "C04",
-    title: "Karar yapıları",
-    topics: ["switch-case", "Koşul işleci ?:"],
-  },
   {
     course: CPP,
     level: "Temel",

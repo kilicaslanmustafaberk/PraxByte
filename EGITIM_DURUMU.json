@@ -656,18 +656,20 @@
      "sonDegisiklik": "2026-12-20"
     },
     "cpp.C04.switch-case": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c04-switch-case",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C04.kosul-ifadesi": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c04-kosul-ifadesi",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C05.while-dowhile": {
      "asama": "planlandi",
