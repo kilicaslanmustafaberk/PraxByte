@@ -816,32 +816,36 @@
      "sonDegisiklik": "2026-12-20"
     },
     "cpp.C09.referanslar": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c09-referanslar",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C09.pointer-mantigi": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c09-pointer-mantigi",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C09.pointer-dizi": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c09-pointer-dizi",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C09.const-dogrulugu": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c09-const-dogrulugu",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C10.bellek-bolgeleri": {
      "asama": "planlandi",

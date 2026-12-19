@@ -1892,6 +1892,7 @@
          "baslik": "Sallanan referans"
         }
        ],
+       "uygulamaDersi": "cpp.c09-referanslar",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -1944,6 +1945,7 @@
          "baslik": "Pointer ile referans farkı"
         }
        ],
+       "uygulamaDersi": "cpp.c09-pointer-mantigi",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -1984,6 +1986,7 @@
          "baslik": "Sınırlar ve tanımsız davranış"
         }
        ],
+       "uygulamaDersi": "cpp.c09-pointer-dizi",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -2031,6 +2034,7 @@
          "baslik": "const referans parametre"
         }
        ],
+       "uygulamaDersi": "cpp.c09-const-dogrulugu",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       }
      ]

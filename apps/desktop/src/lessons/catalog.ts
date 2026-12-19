@@ -59,6 +59,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C06: () => import("./cpp/c06.ts"),
   C07: () => import("./cpp/c07.ts"),
   C08: () => import("./cpp/c08.ts"),
+  C09: () => import("./cpp/c09.ts"),
 };
 
 function lesson(
@@ -939,6 +940,42 @@ export const CATALOG: LessonMeta[] = [
     "assert ile varsayım denetlemeyi, beklenen ve gözlenen sonucu karşılaştıran sınamalar yazmayı ve sınır değerleriyle hata yakalamayı öğren.",
     CPP,
   ),
+  lesson(
+    "Orta",
+    "C09",
+    "Referans ve pointer",
+    "cpp.c09-referanslar",
+    "Referanslar",
+    "Referansın bir nesnenin ikinci adı olduğunu, referansla parametre aktarımını, const referansı ve sallanan referans tehlikesini öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C09",
+    "Referans ve pointer",
+    "cpp.c09-pointer-mantigi",
+    "Pointer mantığı",
+    "Adres kavramını, pointer tanımını, & ve * işleçlerini, nullptr denetimini ve pointer ile referans arasındaki farkı temsilî adreslerle adım adım öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C09",
+    "Referans ve pointer",
+    "cpp.c09-pointer-dizi",
+    "Pointer ve diziler",
+    "Dizi adının pointer'a dönüşmesini, pointer aritmetiğini, sonun bir ötesi kuralını ve sınır dışı erişimin tanımsız davranış olduğunu öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C09",
+    "Referans ve pointer",
+    "cpp.c09-const-dogrulugu",
+    "const doğruluğu",
+    "const nesneleri, const'a pointer ile const pointer farkını ve yalnız okuyan fonksiyonlarda const referans ve const pointer parametre kullanmayı öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -954,18 +991,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Orta",
-    code: "C09",
-    title: "Referans ve pointer",
-    topics: [
-      "Referanslar",
-      "Pointer mantığı",
-      "Pointer ve diziler",
-      "const doğruluğu",
-    ],
-  },
   {
     course: CPP,
     level: "Orta",
