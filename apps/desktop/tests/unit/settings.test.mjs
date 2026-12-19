@@ -76,6 +76,22 @@ test("laboratuvar ayarı doğrulanır: sınırlar, sekme ve son dosyalar", () =>
   assert.deepEqual(s.lab.recent, ["lab-a", "lab-b", "lab-c", "lab-d", "lab-e"]);
 });
 
+test("laboratuvar yazı ölçeği ve kod takibi doğrulanır", () => {
+  const doc = toDocument(DEFAULT_SETTINGS);
+  const gecerli = normalizeSettings({
+    ...doc,
+    lab: { ...doc.lab, uiScale: 125, followCode: false },
+  });
+  assert.equal(gecerli.lab.uiScale, 125);
+  assert.equal(gecerli.lab.followCode, false);
+  const bozuk = normalizeSettings({
+    ...doc,
+    lab: { ...doc.lab, uiScale: 300, followCode: "evet" },
+  });
+  assert.equal(bozuk.lab.uiScale, 100);
+  assert.equal(bozuk.lab.followCode, true);
+});
+
 test("belge yalnız izinli üst düzey alanları taşır", () => {
   const doc = toDocument(DEFAULT_SETTINGS);
   assert.deepEqual(Object.keys(doc).sort(), [

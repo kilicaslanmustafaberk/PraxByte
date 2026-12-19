@@ -77,7 +77,19 @@ export interface LabSettings {
   bottomTab: LabBottomTab;
   /** Son açılan laboratuvar dosyaları (en çok 5 kimlik, yalnız lab- kimlikleri). */
   recent: string[];
+  /**
+   * 0.6C.14H.1: laboratuvar panellerinin uygulama içi yazı ölçeği (yüzde). Windows
+   * ölçeklendirmesinden bağımsızdır; editör yazısı `editor.fontSize` ile ayrı ayarlanır.
+   */
+  uiScale: LabUiScale;
+  /** Makine kodu sekmesi sıradaki komutu görünür alanda tutar mı. */
+  followCode: boolean;
+  /** Bayraklar ayrıntılı tabloyla mı gösterilir (varsayılan kompakt görünüm). */
+  flagTable: boolean;
 }
+
+export const LAB_UI_SCALES = [90, 100, 110, 125, 140] as const;
+export type LabUiScale = (typeof LAB_UI_SCALES)[number];
 
 export const DEFAULT_LAB_LAYOUT: PanelLayout = {
   left: 220,
@@ -94,6 +106,9 @@ export const DEFAULT_LAB: LabSettings = {
   explain: true,
   bottomTab: "bellek",
   recent: [],
+  uiScale: 100,
+  followCode: true,
+  flagTable: false,
 };
 
 const LAB_ID = /^lab-[\p{L}\p{N}_-]{1,40}$/u;
@@ -259,6 +274,9 @@ export function normalizeSettings(input: unknown): Settings {
             ),
           ].slice(0, 5)
         : [],
+      uiScale: oneOf(lab.uiScale, LAB_UI_SCALES, d.lab.uiScale),
+      followCode: bool(lab.followCode, d.lab.followCode),
+      flagTable: bool(lab.flagTable, d.lab.flagTable),
     },
   };
 }
