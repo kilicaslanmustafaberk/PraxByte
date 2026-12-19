@@ -26,6 +26,36 @@ DEVIR.md ekip içi çalışma kaydıdır. Kişisel bilgi ekleme. Herkese açık 
 - [Codex proje talimatları](https://developers.openai.com/codex/guides/agents-md/) ve [Codex skills](https://developers.openai.com/codex/skills/)
 - [Claude Code proje belleği ve dosya içe aktarma](https://code.claude.com/docs/en/memory) ve [Claude Code skills](https://code.claude.com/docs/en/skills)
 
+## Geliştirme ortamını temiz klondan hazırlama
+
+Araç sürümleri ve kurulum kuralları BAGIMLILIKLAR.md içindedir. Aşağıdaki komutlar PowerShell'de, belirtilen klasörde çalıştırılır. Yönetici yetkisi ve PATH değişikliği gerekmez. İlk iki adım bir kez ağ bağlantısı ister. Sonrası çevrimdışı çalışır.
+
+1. **MartyPC hazırlığı ve yamalar** (`crates\lab8086` klasöründe):
+   `powershell -NoProfile -ExecutionPolicy Bypass -File yama\hazirla.ps1`
+   - MartyPC'nin sabit commit'ini `ext\martypc` içine alır.
+   - `yama\*.patch` dosyalarını sırayla uygular.
+   - Yeniden çalıştırılırsa kopyayı silip baştan kurar.
+2. **NASM hazırlığı ve bütünlük doğrulaması** (aynı klasörde):
+   `powershell -NoProfile -ExecutionPolicy Bypass -File nasm\hazirla-nasm.ps1`
+   - NASM 3.02 Windows x64 arşivini resmî siteden `ext\nasm` içine indirir.
+   - Arşivin ve `nasm.exe` dosyasının SHA-256 özetlerini sabit değerlerle karşılaştırır. Özet uyuşmazsa durur.
+3. **Ön yüz paketleri** (`apps\desktop` klasöründe): `npm ci`
+4. **Derleme** (`apps\desktop` klasöründe): `npm run desktop:build`
+   - Derleme betiği, paketlenecek `nasm.exe` dosyasının özetini yeniden denetler. Dosya eksik ya da farklıysa derleme durur.
+   - Çıktı `src-tauri\target\release\praxbyte.exe` ve yanındaki `nasm\` klasörüdür. Klasörde `nasm.exe`, `LICENSE.txt` ve `BENIOKU.txt` bulunur.
+   - Uygulama bu ikisi birlikte taşındığında çalışır. Başka bir klasöre kopyalamak yeterlidir.
+5. **Sınamalar:**
+   - Rust (`apps\desktop\src-tauri` klasöründe): `cargo test`
+   - Laboratuvar hata senaryolarıyla birlikte (aynı klasörde): `cargo test --features lab-hata-enjeksiyonu`. Bu özellik yalnız sınama içindir. Release derlemesinde açılırsa derleme hata verir.
+   - Ön yüz (`apps\desktop` klasöründe): `npm test`
+   - Araştırma prototipi (`research\cpu-fizibilite\marty-prototip` klasöründe): `cargo test --release`
+   - Masaüstü laboratuvar kabulü (proje kökünde):
+     `node tools/acceptance/lab-masaustu.mjs <exe> <geçici klasör>`
+   - Taşınabilirlik kabulü (proje kökünde):
+     `node tools/acceptance/lab-tasinabilirlik.mjs <release klasörü> <geçici klasör>`
+
+`ext\` klasörleri ve NASM ikilisi Git'e eklenmez. Uygulama NASM'i yalnız kendi klasöründeki `nasm\nasm.exe` dosyasından, sabit özetle doğrulayarak kullanır. Sistem PATH'indeki NASM kullanılmaz. Release derlemesi `PRAXBYTE_NASM` ortam değişkenini okumaz. Bu değişken yalnız debug derlemelerinde ve araştırma prototipinde geçerlidir.
+
 ## Görev bittiğinde
 
 Codex ve Claude Code aynı rapor düzenini kullanır. İlk raporla birlikte Raporlar/ klasörü oluşur. Araç, sohbet sonunda dosya adını söyler. Birlikte değerlendirmek için o dosyayı bu sohbete ekleyebilirsin. Dosya yazılamadıysa sohbet raporunu kopyalayabilirsin. Raporlar otomatik gönderilmez.
