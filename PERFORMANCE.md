@@ -31,3 +31,20 @@ K24 yalnız ilk açılıştaki oturmuş ana ekranda geçerli. Editörden dönü�
 
 - Boşta CPU: önde %0,03, arka planda %0,004, küçültülmüş %0. Uygulamanın iGPU/dGPU kullanımı %0.
 - Yeniden araştırma ölçütü: aynı senaryoda turlar boyunca sürekli büyüme, referansın belirgin üstünde dönüş belleği veya açılış süresi, ya da boşta CPU/GPU artışı.
+
+### Laboratuvardan dönüş (0040, K32 kapsamında ölçüm)
+
+19.12.2026, prizde, üretim EXE (15 532 544 bayt), `node tools/acceptance/lab-k32.mjs <exe> <geçici> <sonuç.json> [editör]`; ölçüm `tools/performance/Snapshot-PraxByte.ps1` (Measure-PraxByte ile aynı hesap). Her editör ayrı oturumda 5 tur: ana ekran → laboratuvar → derle → ~131 000 adım yürüt (100 000 adımlık geçmiş dolar) → ana ekran. K24 ve K32 kararları değişmedi.
+
+| Ölçüm (orantılı / özel MiB) | CodeMirror 6 | Monaco Editor |
+|---|---|---|
+| Ana ekran, tur öncesi | 129 / 85 | 171 / 126 (Monaco geçişi için laboratuvar bir kez açılmıştı) |
+| Laboratuvar, geçmiş dolu (1. tur) | 170 / 125 | 211 / 165 |
+| Dönüş 1. / 10. sn, turlar 1–4 | 159–181 / 112–135 | 184–220 / 137–174 |
+| Dönüş, 5. tur, 10 / 30 / 60 / 120. sn | 152 / 104 – 153 / 105 | 176 / 129 – 178 / 131 |
+| Uygulama süreci: geçmiş dolu → dönüş | 18,9 → 8,5–9,3 | 19,3 → 8,8–9,6 |
+| Laboratuvar açılışı | 338–447 ms | 332–437 ms |
+
+- Dönüşten 120 sn sonra değerler 0011 editör referansının altında (CodeMirror 178/138, Monaco 197–212/154–171).
+- Turlar boyunca sürekli büyüme yok; oluşturucu süreç turlar arasında çöp toplamaya göre iniş çıkış gösteriyor.
+- CPU dönüşte %0–0,065 (24 mantıksal işlemciye göre). WebView2 süreç sayısı 6, iş parçacığı 174–190, kalan NASM süreci 0, geçici klasör ve AppContainer kalıntısı 0.
