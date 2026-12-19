@@ -40,8 +40,11 @@ try {
 		uploadThroughput: 0,
 	});
 	await click('[aria-label="Eğitimler"]');
-	await wait('document.querySelectorAll("button.pb-lesson-card").length===67');
-	await d('document.querySelectorAll("button.pb-lesson-card")[14].click()');
+	// 0.7.1 sonrası C++ kartları da listede; Assembly dersleri kendi bölümünde sayılır.
+	const asmCards =
+		"document.querySelectorAll('section[aria-label=\"Assembly 8086\"] button.pb-lesson-card')";
+	await wait(asmCards + ".length===67");
+	await d(asmCards + "[14].click()");
 	await click(".pb-lesson-marks button");
 	await wait(q('.pb-lesson-marks button[aria-pressed="true"]'));
 	await wait(q(".pb-ex"));
