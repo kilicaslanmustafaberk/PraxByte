@@ -430,6 +430,7 @@ fn havuz_hatasi(e: impl std::fmt::Display) -> HataDto {
     HataDto::yeni("sistem", format!("Laboratuvar isteği tamamlanamadı: {e}"))
 }
 
+#[allow(clippy::result_large_err)] // HataDto IPC başına bir kez oluşur.
 #[tauri::command]
 async fn lab_open(
     app: AppHandle,
@@ -452,6 +453,7 @@ async fn lab_open(
     Ok(LabAcildi::yeni(id))
 }
 
+#[allow(clippy::result_large_err)] // HataDto IPC başına bir kez oluşur.
 #[tauri::command]
 async fn lab_close(lab: State<'_, LabState>, oturum: u64) -> Result<(), HataDto> {
     let st = lab.inner().clone();
@@ -460,6 +462,7 @@ async fn lab_close(lab: State<'_, LabState>, oturum: u64) -> Result<(), HataDto>
         .map_err(havuz_hatasi)?
 }
 
+#[allow(clippy::result_large_err)] // HataDto IPC başına bir kez oluşur.
 #[tauri::command]
 async fn lab_command(
     lab: State<'_, LabState>,

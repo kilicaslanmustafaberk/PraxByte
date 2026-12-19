@@ -16,6 +16,9 @@
 //! - Oturum iş parçacığı çökerse oturum kapatılır ve hata döner; uygulamanın geri kalanı
 //!   etkilenmez (üretim profilinde panic = "unwind" gerekir, bkz. `main.rs`).
 
+// HataDto her IPC çağrısında en çok bir kez oluşur ve JSON'a çevrilir; boyutu önemsizdir.
+#![allow(clippy::result_large_err)]
+
 use praxbyte_lab8086::bayrak::{self, Etki};
 use praxbyte_lab8086::lab::{
     Asama, Ayar, BELLEK_OKUMA, Bayraklar, Gorunum, KesmeKaynagi, Komut, Lab, LabHata, Neden,
