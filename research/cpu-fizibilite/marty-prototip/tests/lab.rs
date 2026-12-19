@@ -10,9 +10,9 @@ use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
 
 fn ac(ayar: Ayar) -> (Lab, u64, Receiver<Olay>) {
-    let (tx, rx) = mpsc::channel();
+    let (tx, rx) = mpsc::sync_channel(OLAY_KUYRUGU);
     let mut lab = Lab::default();
-    let id = lab.ac(ayar, Some(tx));
+    let id = lab.ac(ayar, Some(tx)).unwrap();
     (lab, id, rx)
 }
 
@@ -322,8 +322,8 @@ fn art_arda_oturum_ve_eski_sonuclarin_reddi() {
     let mut lab = Lab::default();
     let mut onceki = None;
     for i in 0..10 {
-        let (tx, _rx) = mpsc::channel();
-        let id = lab.ac(Ayar::default(), Some(tx));
+        let (tx, _rx) = mpsc::sync_channel(OLAY_KUYRUGU);
+        let id = lab.ac(Ayar::default(), Some(tx)).unwrap();
         if let Some(e) = onceki {
             // Eski oturuma istek reddedilir.
             match lab.komut(e, Komut::Registers) {

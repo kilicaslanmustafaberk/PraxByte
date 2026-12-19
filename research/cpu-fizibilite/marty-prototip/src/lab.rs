@@ -1,4 +1,4 @@
-//! 0.6C.14F.1 gerçek 8086 laboratuvarı arka uç prototipi (`research/cpu-fizibilite/lab-mimari.md`).
+//! 0.6C.14F gerçek 8086 laboratuvarı arka uç prototipi (`research/cpu-fizibilite/lab-mimari.md`).
 //!
 //! Ürüne bağlı değildir. Tauri komutlarının çağıracağı servis katmanını sınar:
 //! - `Lab`, en çok bir etkin oturum tutan kayıt defteridir. Eski oturuma gelen istek reddedilir.
@@ -12,28 +12,45 @@
 //! - Her yanıt ve olay `(oturum, nesil)` taşır. Nesil her başarılı derlemede ve sıfırlamada
 //!   artar; arayüz eski nesilden gelen olayları atar.
 //!
+//! 0.6C.14F.2 eklemeleri:
+//! - Boş kesme vektörü koruması (PraxByte eğitim tercihi, gerçek 8086 davranışı değildir): INT n,
+//!   INT 3, INTO, bölme hatası ya da tek adım (TF) kesmesi adresi 0000:0000 olan bir vektöre
+//!   geçerse adım geri alınır ve yürütme açıklamayla durdurulur. Program kendi vektörünü
+//!   tanımladıysa kesme olduğu gibi yürür.
+//! - Step Over yığın çerçevesini denetler (özyinelemede iç çerçevenin dönüşünde durmaz).
+//! - Bayrak etkisi (`bayrak.rs`): son komutun belirlediği ve tanımsız bıraktığı bayraklar ile
+//!   şu anda değeri tanımsız olan bayraklar görünüme eklenir.
+//! - Oturum iş parçacığındaki panic yakalanır: bekleyen her isteğe hata yanıtı gider, oturum
+//!   `Asama::Hata` olur ve kapatılmalıdır. Derleme iş parçacığındaki panic derleme hatası olur.
+//! - Olay kuyruğu sınırlıdır (`OLAY_KUYRUGU`); dolarsa olay atılır ve sayılır (`Olay::kayip`).
+//!
 //! Laboratuvarda BIOS, DOS ve aygıt yoktur; kesme vektör tablosu boştur. HLT, `Durum::Durdu`
 //! olarak açıklanır (0.6C.14D.3).
 
-use crate::kanca::{Journal, Limits as GecmisSiniri, Outcome, RewindError};
+use crate::bayrak::{self, Etki, Once};
+use crate::kanca::{Journal, Limits as GecmisSiniri, Outcome, Policy, RewindError};
 use crate::nasm::{self, Failure, Kind, Program};
 use crate::ports::{Event, SharedPorts};
 use crate::reference::linear;
-use crate::{Durum, Init, Machine, Snapshot};
-use std::collections::{BTreeSet, HashMap, HashSet};
+use crate::{flag, Durum, Init, Machine, Snapshot};
+use marty_core::cpu_common::Register16 as R;
+use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
-use std::sync::Arc;
+use std::sync::mpsc::{self, Receiver, Sender, SyncSender, TryRecvError, TrySendError};
+use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-/// Laboratuvar kod düzeni: .COM benzeri tek kesim (CS = DS = ES = SS). Açık karar (0033).
+/// Laboratuvar kod düzeni: .COM benzeri tek kesim (CS = DS = ES = SS), varsayılan ORG 100h (K46).
 pub const LAB_SEG: u16 = 0x0100;
 /// Bir dilimde en çok yürütülen komut sayısı.
 pub const DILIM_ADIM: usize = 4096;
 /// Bellek okuma isteğinin üst sınırı (bayt) ve yığın görünümünün üst sınırı (sözcük).
 pub const BELLEK_OKUMA: usize = 4096;
 pub const YIGIN_SOZCUK: usize = 64;
+/// Olay kanalı için önerilen kapasite (`std::sync::mpsc::sync_channel`).
+pub const OLAY_KUYRUGU: usize = 64;
 
 #[derive(Clone)]
 pub struct Ayar {
@@ -50,7 +67,9 @@ pub struct Ayar {
 impl Default for Ayar {
     fn default() -> Self {
         Ayar {
-            gecmis: GecmisSiniri::default(),
+            // K46: varsayılan 100 000 adım. Bellek kaydı sınırı (kayıt başına 4 bayt, en çok
+            // 1 MiB) adım başına yazımın yüksek olduğu programlarda geçmişi ayrıca sınırlar.
+            gecmis: GecmisSiniri { max_steps: 100_000, max_mem_records: 1 << 18, policy: Policy::DropOldest },
             adim_siniri: 50_000_000,
             dilim: Duration::from_millis(8),
             olay_araligi: Duration::from_millis(100),
@@ -67,6 +86,18 @@ pub enum Asama {
     Calisiyor,
     Duraklatildi,
     Bitti,
+    /// Oturum iş parçacığı beklenmedik bir hatayla durdu; oturum kapatılıp yenisi açılmalı.
+    Hata,
+}
+
+/// Boş vektöre geçmek üzere olan kesmenin kaynağı.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum KesmeKaynagi {
+    Int,
+    Int3,
+    Into,
+    BolmeHatasi,
+    TekAdim,
 }
 
 /// Duraklatma ya da bitiş nedeni.
@@ -81,6 +112,9 @@ pub enum Neden {
     /// `Durum::ProgramSonu` ya da `Durum::Durdu` (HLT).
     Islemci(Durum),
     AdimSiniri,
+    /// Tanımsız kesme vektörü. `geri_alindi` false ise geçmiş yetersiz olduğu için kesmeye
+    /// giriş geri alınamadı; işlemci vektör adresinde durduruldu, orada komut yürütülmedi.
+    BosKesme { vektor: u8, kaynak: KesmeKaynagi, geri_alindi: bool },
 }
 
 impl Neden {
@@ -96,8 +130,51 @@ impl Neden {
             Neden::AdimSiniri => "Tek çalıştırmadaki komut sınırına ulaşıldı. Program sonsuz \
                                   döngüde olabilir; devam edebilir ya da sıfırlayabilirsiniz."
                 .into(),
+            Neden::BosKesme { vektor, kaynak, geri_alindi } => {
+                let v = *vektor;
+                let bas = match kaynak {
+                    KesmeKaynagi::Int => format!("INT {v:02X}h komutu {v:02X}h numaralı kesme vektörünü kullanacaktı"),
+                    KesmeKaynagi::Int3 => "INT 3 komutu 3 numaralı kesme vektörünü kullanacaktı".into(),
+                    KesmeKaynagi::Into => "INTO komutu, OF = 1 olduğu için 4 numaralı kesme vektörünü kullanacaktı".into(),
+                    KesmeKaynagi::BolmeHatasi => "Bölme hatası oluşacaktı (bölen sıfır ya da bölüm hedefe sığmıyor); \
+                                                 8086 bu durumda 0 numaralı kesme vektörünü kullanır"
+                        .into(),
+                    KesmeKaynagi::TekAdim => "Tuzak bayrağı (TF) açık olduğu için bu komuttan sonra 1 numaralı \
+                                             tek adım kesmesi oluşacaktı"
+                        .into(),
+                };
+                let son = if *geri_alindi {
+                    "PraxByte denetimsiz yürütmeyi önlemek için komutu geri aldı ve programı durdurdu \
+                     (eğitim tercihi). Geri adım atabilir ya da sıfırlayabilirsiniz."
+                } else {
+                    "Geçmiş yetersiz olduğu için kesmeye giriş geri alınamadı; işlemci vektör adresinde \
+                     durduruldu ve oradaki baytlar yürütülmedi. Sıfırlayın."
+                };
+                format!(
+                    "{bas}, ancak bu vektör tanımlı değil (vektör tablosundaki adres 0000:0000). \
+                     Laboratuvarda BIOS, DOS ve aygıt yoktur; vektör tablosunu yalnız programınız doldurur. \
+                     Gerçek 8086 bu durumda 0000:0000 adresindeki baytları komut olarak yürütürdü. {son} \
+                     Kendi kesme yordamınızı kullanmak için yordamın adresini 0000:{:04X}h konumuna \
+                     (önce ofset, sonra kesim) yazın.",
+                    v as u16 * 4
+                )
+            }
         }
     }
+}
+
+/// Hata enjeksiyonu (yalnız `hata-enjeksiyonu` özelliğiyle, dayanıklılık sınamaları için).
+#[cfg(feature = "hata-enjeksiyonu")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Enjeksiyon {
+    /// Komut işlenirken oturum iş parçacığında panic.
+    IslemciPanik,
+    /// Sonraki çalıştırma diliminde panic.
+    CalisirkenPanik,
+    /// Sonraki derleme iş parçacığında panic.
+    DerlemePanik,
+    /// İş parçacığı yanıt vermeden sonlanır (kanal kopması).
+    YanitsizKapan,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -120,6 +197,8 @@ pub enum Komut {
     PortEvents { baslangic: usize },
     /// Sanal port giriş kuyruğu; Bos, Hazir ya da Bitti iken. Sonraki yüklemede uygulanır.
     PortInput { port: u16, baytlar: Vec<u8> },
+    #[cfg(feature = "hata-enjeksiyonu")]
+    Enjekte(Enjeksiyon),
 }
 
 impl Komut {
@@ -142,6 +221,8 @@ impl Komut {
             Komut::Flags => "Read Flags",
             Komut::PortEvents { .. } => "Read Port Events",
             Komut::PortInput { .. } => "Port Input",
+            #[cfg(feature = "hata-enjeksiyonu")]
+            Komut::Enjekte(_) => "Inject",
         }
     }
 }
@@ -157,12 +238,29 @@ pub struct Bayraklar {
     pub if_: bool,
     pub df: bool,
     pub of: bool,
+    /// Şu anda değeri tanımsız olan bayraklar (Intel belgesine göre). Arayüz bunların değerini
+    /// kesin doğru olarak göstermemelidir.
+    pub tanimsiz: Vec<&'static str>,
+    /// Son yürütülen komutun bayrak etkisi (geçmişin başında yok).
+    pub son_komut: Option<Etki>,
 }
 
 impl Bayraklar {
-    fn coz(f: u16) -> Self {
+    fn coz(f: u16, tanimsiz: u16, son_komut: Option<Etki>) -> Self {
         let b = |n: u16| f & (1 << n) != 0;
-        Bayraklar { cf: b(0), pf: b(2), af: b(4), zf: b(6), sf: b(7), tf: b(8), if_: b(9), df: b(10), of: b(11) }
+        Bayraklar {
+            cf: b(0),
+            pf: b(2),
+            af: b(4),
+            zf: b(6),
+            sf: b(7),
+            tf: b(8),
+            if_: b(9),
+            df: b(10),
+            of: b(11),
+            tanimsiz: bayrak::adlar(tanimsiz),
+            son_komut,
+        }
     }
 }
 
@@ -179,6 +277,10 @@ pub struct Gorunum {
     pub adim: u64,
     /// Son adımın değiştirdiği baytlar (fiziksel adres, eski, yeni); en çok 64.
     pub bellek_degisen: Vec<(u32, u8, u8)>,
+    /// Şu anda değeri tanımsız olan bayrakların maskesi (FLAGS düzeninde).
+    pub tanimsiz_bayrak: u16,
+    /// Son yürütülen komutun bayrak etkisi.
+    pub son_etki: Option<Etki>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -214,8 +316,10 @@ pub enum LabHata {
     GecmisSiniri { en_eski: Option<u64> },
     AralikHatasi(String),
     KomutDegil { satir: usize },
-    /// Oturum iş parçacığı beklenmedik biçimde sonlandı; oturum kapatıldı.
+    /// Oturum iş parçacığı beklenmedik biçimde sonlandı; oturum kullanılamaz.
     IslemciHatasi(String),
+    /// İşletim sistemi kaynağı (iş parçacığı) alınamadı.
+    Sistem(String),
 }
 
 /// Çalışırken yayımlanan durum olayı.
@@ -226,6 +330,9 @@ pub struct Olay {
     pub asama: Asama,
     pub neden: Option<Neden>,
     pub adim: u64,
+    /// Kuyruk dolu olduğu için bu oturumda şimdiye kadar atılan olay sayısı. Sıfırdan büyükse
+    /// arayüz durumu `Registers` ile yeniden okumalıdır.
+    pub kayip: u64,
 }
 
 enum Mesaj {
@@ -234,10 +341,13 @@ enum Mesaj {
     Kapat,
 }
 
+type HataYeri = Arc<Mutex<Option<String>>>;
+
 struct Oturum {
     id: u64,
     tx: Sender<Mesaj>,
     is: Option<JoinHandle<()>>,
+    hata: HataYeri,
 }
 
 /// Oturum kayıt defteri (Tauri durumunda tutulacak nesne).
@@ -247,9 +357,14 @@ pub struct Lab {
     etkin: Option<Oturum>,
 }
 
+fn hata_al(h: &HataYeri) -> Option<String> {
+    h.lock().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
 impl Lab {
     /// Yeni oturum açar; açık oturum varsa önce kapatılır. İşlemci ilk başarılı derlemede kurulur.
-    pub fn ac(&mut self, ayar: Ayar, olay: Option<Sender<Olay>>) -> u64 {
+    /// Olay kanalı sınırlı olmalıdır (`mpsc::sync_channel(OLAY_KUYRUGU)`).
+    pub fn ac(&mut self, ayar: Ayar, olay: Option<SyncSender<Olay>>) -> Result<u64, LabHata> {
         if let Some(o) = self.etkin.take() {
             kapat_oturum(o);
         }
@@ -257,37 +372,51 @@ impl Lab {
         let id = self.sayac;
         let (tx, rx) = mpsc::channel();
         let tx_ic = tx.clone();
+        let hata: HataYeri = Arc::default();
+        let h2 = hata.clone();
         let is = std::thread::Builder::new()
             .name(format!("praxbyte-lab-{id}"))
-            .spawn(move || Is::yeni(id, ayar, olay, tx_ic).dongu(rx))
-            .expect("laboratuvar iş parçacığı başlatılamadı");
-        self.etkin = Some(Oturum { id, tx, is: Some(is) });
-        id
+            .spawn(move || Is::yeni(id, ayar, olay, tx_ic, h2).dongu(rx))
+            .map_err(|e| LabHata::Sistem(format!("laboratuvar iş parçacığı başlatılamadı: {e}")))?;
+        self.etkin = Some(Oturum { id, tx, is: Some(is), hata });
+        Ok(id)
     }
 
     pub fn etkin(&self) -> Option<u64> {
         self.etkin.as_ref().map(|o| o.id)
     }
 
-    /// İsteği bırakır, yanıtı beklemez (Tauri'de eşzamansız komut). Yanıt kanaldan okunur.
+    /// İsteği bırakır, yanıtı beklemez (Tauri'de eşzamansız komut). Yanıt kanaldan okunur;
+    /// kanal yanıtsız kapanırsa oturum sonlanmıştır (`kapat` ile kapatılmalı).
     pub fn gonder(&self, oturum: u64, k: Komut) -> Result<Receiver<Result<Yanit, LabHata>>, LabHata> {
         let o = self.oturum(oturum)?;
         let (rtx, rrx) = mpsc::channel();
-        let _ = o.tx.send(Mesaj::Komut(k, rtx));
+        if o.tx.send(Mesaj::Komut(k, rtx)).is_err() {
+            return Err(LabHata::IslemciHatasi(
+                hata_al(&o.hata).unwrap_or_else(|| "oturum iş parçacığı sonlanmış".into()),
+            ));
+        }
         Ok(rrx)
     }
 
+    /// İsteği gönderir ve yanıtı bekler. Oturum iş parçacığı çöktüyse oturum kapatılır.
     pub fn komut(&mut self, oturum: u64, k: Komut) -> Result<Yanit, LabHata> {
-        let rrx = self.gonder(oturum, k)?;
+        let rrx = match self.gonder(oturum, k) {
+            Err(LabHata::IslemciHatasi(n)) => return Err(self.cokmus_kapat(n)),
+            r => r?,
+        };
         match rrx.recv() {
+            Ok(Err(LabHata::IslemciHatasi(n))) => Err(self.cokmus_kapat(n)),
             Ok(y) => y,
-            Err(_) => {
-                // İş parçacığı sonlanmış (panic): oturumu kapat, nedeni bildir.
-                let o = self.etkin.take().unwrap();
-                let neden = kapat_oturum(o).unwrap_or_else(|| "bilinmeyen neden".into());
-                Err(LabHata::IslemciHatasi(neden))
-            }
+            Err(_) => Err(self.cokmus_kapat("oturum iş parçacığı yanıt vermeden sonlandı".into())),
         }
+    }
+
+    fn cokmus_kapat(&mut self, varsayilan: String) -> LabHata {
+        let o = self.etkin.take().expect("etkin oturum");
+        let kayit = hata_al(&o.hata);
+        let join = kapat_oturum(o);
+        LabHata::IslemciHatasi(kayit.or(join).unwrap_or(varsayilan))
     }
 
     pub fn kapat(&mut self, oturum: u64) -> Result<(), LabHata> {
@@ -312,18 +441,29 @@ impl Drop for Lab {
     }
 }
 
-/// Kapatma iletisi gönderir ve iş parçacığını bekler. Panic olduysa iletisini döndürür.
+fn panik_iletisi(p: &(dyn std::any::Any + Send)) -> String {
+    p.downcast_ref::<String>()
+        .cloned()
+        .or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string()))
+        .unwrap_or_else(|| "panic".into())
+}
+
+/// Kapatma iletisi gönderir ve iş parçacığını bekler. Yakalanmamış panic olduysa iletisini döndürür.
 fn kapat_oturum(mut o: Oturum) -> Option<String> {
     let _ = o.tx.send(Mesaj::Kapat);
     match o.is.take().map(|h| h.join()) {
-        Some(Err(p)) => Some(
-            p.downcast_ref::<String>()
-                .cloned()
-                .or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string()))
-                .unwrap_or_else(|| "panic".into()),
-        ),
+        Some(Err(p)) => Some(panik_iletisi(&*p)),
         _ => None,
     }
+}
+
+#[derive(Clone, Copy)]
+struct Gecici {
+    adres: usize,
+    neden: Neden,
+    /// Step Over: çağrı anındaki (SS, SP). Dönüş adresinde ancak yığın bu düzeye (ya da üstüne)
+    /// dönmüşse durulur; özyinelemede iç çerçevenin dönüşü atlanır.
+    cerceve: Option<(u16, u16)>,
 }
 
 /// Oturum iş parçacığının durumu.
@@ -333,7 +473,9 @@ struct Is {
     asama: Asama,
     neden: Option<Neden>,
     ayar: Ayar,
-    olay: Option<Sender<Olay>>,
+    olay: Option<SyncSender<Olay>>,
+    kayip: u64,
+    hata: HataYeri,
     tx: Sender<Mesaj>,
     m: Option<Machine>,
     j: Option<Journal>,
@@ -346,23 +488,53 @@ struct Is {
     uzunluk: HashMap<u16, u16>,
     kesmeler: BTreeSet<usize>,
     kesme_adres: HashSet<usize>,
-    gecici: Option<(usize, Neden)>,
+    gecici: Option<Gecici>,
     calisma_adim: u64,
     ilk_atla: bool,
     son_olay: Instant,
     onceki: Option<Snapshot>,
     derleme: Option<Derleme>,
+    /// Geçmişle hizalı: her adımın bayrak etkisi ve adımdan sonraki tanımsız bayrak maskesi.
+    bayrak_iz: VecDeque<(Etki, u16)>,
+    /// Geçmişten düşen en yeni adımdan sonraki tanımsız maske.
+    bayrak_taban: u16,
+    enjekte_calisirken: bool,
+    enjekte_derleme: bool,
+    yanitsiz_kapan: bool,
 }
 
 struct Derleme {
     surum: u64,
     iptal: Arc<AtomicBool>,
     yanit: Sender<Result<Yanit, LabHata>>,
-    is: JoinHandle<()>,
+    is: Option<JoinHandle<()>>,
+}
+
+/// Komut öncesi CS:IP'deki baytlardan olası kesmeler (vektör, kaynak).
+fn kesme_adaylari(kod: &[u8; 8], flags: u16) -> [Option<(u8, KesmeKaynagi)>; 2] {
+    let mut i = 0;
+    while i < 7 && matches!(kod[i], 0x26 | 0x2E | 0x36 | 0x3E | 0xF0 | 0xF1 | 0xF2 | 0xF3) {
+        i += 1;
+    }
+    let reg = (kod[i + 1] >> 3) & 7;
+    let komut = match kod[i] {
+        0xCD => Some((kod[i + 1], KesmeKaynagi::Int)),
+        0xCC => Some((3, KesmeKaynagi::Int3)),
+        0xCE if flags & flag::OF != 0 => Some((4, KesmeKaynagi::Into)),
+        0xF6 | 0xF7 if reg >= 6 => Some((0, KesmeKaynagi::BolmeHatasi)),
+        0xD4 => Some((0, KesmeKaynagi::BolmeHatasi)),
+        _ => None,
+    };
+    let tuzak = (flags & flag::TF != 0).then_some((1, KesmeKaynagi::TekAdim));
+    [komut, tuzak]
+}
+
+fn sozcuk(m: &Machine, a: usize) -> u16 {
+    m.mem(a & 0xF_FFFF) as u16 | (m.mem((a + 1) & 0xF_FFFF) as u16) << 8
 }
 
 impl Is {
-    fn yeni(oturum: u64, ayar: Ayar, olay: Option<Sender<Olay>>, tx: Sender<Mesaj>) -> Is {
+    fn yeni(oturum: u64, ayar: Ayar, olay: Option<SyncSender<Olay>>, tx: Sender<Mesaj>, hata: HataYeri) -> Is {
         Is {
             oturum,
             nesil: 0,
@@ -370,6 +542,8 @@ impl Is {
             neden: None,
             ayar,
             olay,
+            kayip: 0,
+            hata,
             tx,
             m: None,
             j: None,
@@ -387,6 +561,11 @@ impl Is {
             son_olay: Instant::now(),
             onceki: None,
             derleme: None,
+            bayrak_iz: VecDeque::new(),
+            bayrak_taban: 0,
+            enjekte_calisirken: false,
+            enjekte_derleme: false,
+            yanitsiz_kapan: false,
         }
     }
 
@@ -404,26 +583,68 @@ impl Is {
                     Err(_) => break,
                 }
             };
+            // Panic, iş parçacığını değil yalnız bu oturumu sonlandırır (`coktu`).
             match msg {
                 Some(Mesaj::Kapat) => break,
-                Some(Mesaj::Komut(k, r)) => {
-                    let y = self.isle(k, &r);
-                    if let Some(y) = y {
+                Some(Mesaj::Komut(k, r)) => match catch_unwind(AssertUnwindSafe(|| self.isle(k, &r))) {
+                    Ok(Some(y)) => {
                         let _ = r.send(y);
                     }
+                    Ok(None) => {}
+                    Err(p) => return self.coktu(&*p, Some(&r), &rx),
+                },
+                Some(Mesaj::Derlendi { surum, sonuc }) => {
+                    if let Err(p) = catch_unwind(AssertUnwindSafe(|| self.derlendi(surum, sonuc))) {
+                        return self.coktu(&*p, None, &rx);
+                    }
                 }
-                Some(Mesaj::Derlendi { surum, sonuc }) => self.derlendi(surum, sonuc),
-                None => self.dilim(),
+                None => {
+                    if let Err(p) = catch_unwind(AssertUnwindSafe(|| self.dilim())) {
+                        return self.coktu(&*p, None, &rx);
+                    }
+                }
+            }
+            if self.yanitsiz_kapan {
+                break;
             }
         }
-        // Kapanış: süren derleme iptal edilir ve beklenir (NASM süreci öldürülür, kum temizlenir).
-        if let Some(d) = self.derleme.take() {
-            d.iptal.store(true, Ordering::Relaxed);
-            let _ = d.is.join();
-        }
+        self.derlemeyi_bitir(None);
         if let (Some(j), Some(m)) = (self.j.take(), self.m.as_mut()) {
             j.stop(m);
         }
+    }
+
+    /// Süren derleme iptal edilir ve beklenir (NASM süreci öldürülür, kum temizlenir).
+    fn derlemeyi_bitir(&mut self, hata: Option<&str>) {
+        if let Some(mut d) = self.derleme.take() {
+            d.iptal.store(true, Ordering::Relaxed);
+            if let Some(h) = hata {
+                let _ = d.yanit.send(Err(LabHata::IslemciHatasi(h.into())));
+            }
+            if let Some(is) = d.is.take() {
+                let _ = is.join();
+            }
+        }
+    }
+
+    /// Yakalanan panic: nedeni kaydeder, bekleyen her isteğe hata yanıtı verir, oturumu
+    /// `Asama::Hata` yapar ve iş parçacığını bitirir. Yeni istekler `Lab` katmanında reddedilir.
+    fn coktu(mut self, p: &(dyn std::any::Any + Send), r: Option<&Sender<Result<Yanit, LabHata>>>, rx: &Receiver<Mesaj>) {
+        let n = format!("Laboratuvar oturumunda beklenmeyen hata: {}", panik_iletisi(p));
+        *self.hata.lock().unwrap_or_else(|e| e.into_inner()) = Some(n.clone());
+        if let Some(r) = r {
+            let _ = r.send(Err(LabHata::IslemciHatasi(n.clone())));
+        }
+        self.derlemeyi_bitir(Some(&n));
+        self.asama = Asama::Hata;
+        self.neden = None;
+        self.olay_gonder();
+        while let Ok(m) = rx.try_recv() {
+            if let Mesaj::Komut(_, r) = m {
+                let _ = r.send(Err(LabHata::IslemciHatasi(n.clone())));
+            }
+        }
+        // Makine ve geçmiş tutarsız olabilir; kanca kapatılmadan bırakılır (bellek serbest kalır).
     }
 
     fn yanit(&self, veri: Veri) -> Result<Yanit, LabHata> {
@@ -440,6 +661,22 @@ impl Is {
         let a = self.asama;
         let yuklu = matches!(a, Hazir | Calisiyor | Duraklatildi | Bitti);
         Some(match k {
+            #[cfg(feature = "hata-enjeksiyonu")]
+            Komut::Enjekte(e) => match e {
+                Enjeksiyon::IslemciPanik => panic!("enjekte edilen hata (işlemci iş parçacığı)"),
+                Enjeksiyon::CalisirkenPanik => {
+                    self.enjekte_calisirken = true;
+                    self.yanit(Veri::Yok)
+                }
+                Enjeksiyon::DerlemePanik => {
+                    self.enjekte_derleme = true;
+                    self.yanit(Veri::Yok)
+                }
+                Enjeksiyon::YanitsizKapan => {
+                    self.yanitsiz_kapan = true;
+                    return None;
+                }
+            },
             Komut::Assemble { kaynak, surum } => {
                 if a == Calisiyor {
                     return Some(self.gecersiz(&Komut::Assemble { kaynak, surum }));
@@ -450,7 +687,11 @@ impl Is {
             Komut::Run if matches!(a, Hazir | Duraklatildi) => self.baslat(None),
             Komut::Continue if a == Duraklatildi => self.baslat(None),
             Komut::RunToCursor { satir } if matches!(a, Hazir | Duraklatildi) => match self.satir_adres.get(&satir) {
-                Some(&ofs) => self.baslat(Some((linear(LAB_SEG, ofs), Neden::Imlec { satir }))),
+                Some(&ofs) => self.baslat(Some(Gecici {
+                    adres: linear(LAB_SEG, ofs),
+                    neden: Neden::Imlec { satir },
+                    cerceve: None,
+                })),
                 None => Err(LabHata::KomutDegil { satir }),
             },
             Komut::Pause if a == Calisiyor => {
@@ -471,14 +712,14 @@ impl Is {
                 self.gorunum()
             }
             Komut::StepOver if matches!(a, Hazir | Duraklatildi) => match self.cagri_sonu() {
-                Some(hedef) => self.baslat(Some((hedef, Neden::AdimAtlandi))),
+                Some(g) => self.baslat(Some(g)),
                 None => {
                     self.tek_adim();
                     self.gorunum()
                 }
             },
             Komut::StepBack if matches!(a, Duraklatildi | Bitti) => self.geri(),
-            Komut::Breakpoint { satir, acik } if a != Bos && a != Derleniyor => {
+            Komut::Breakpoint { satir, acik } if yuklu => {
                 if !self.satir_adres.contains_key(&satir) {
                     Err(LabHata::KomutDegil { satir })
                 } else {
@@ -494,7 +735,8 @@ impl Is {
             Komut::Registers if yuklu => self.gorunum(),
             Komut::Flags if yuklu => {
                 let f = self.m.as_ref().unwrap().cpu_flags();
-                self.yanit(Veri::Bayraklar(Bayraklar::coz(f)))
+                let son = self.bayrak_iz.back().map(|x| x.0);
+                self.yanit(Veri::Bayraklar(Bayraklar::coz(f, self.tanimsiz(), son)))
             }
             Komut::Memory { segment, ofset, uzunluk } if yuklu => {
                 if uzunluk == 0 || uzunluk > BELLEK_OKUMA || ofset as usize + uzunluk > 0x1_0000 {
@@ -543,18 +785,40 @@ impl Is {
         self.neden = None;
         let iptal = Arc::new(AtomicBool::new(false));
         let (i2, tx, lim) = (iptal.clone(), self.tx.clone(), self.ayar.nasm.clone());
-        let is = std::thread::spawn(move || {
-            let sonuc = nasm::assemble_cancel(&kaynak, &lim, &i2);
-            let _ = tx.send(Mesaj::Derlendi { surum, sonuc });
-        });
-        self.derleme = Some(Derleme { surum, iptal, yanit, is });
+        let panik = std::mem::take(&mut self.enjekte_derleme);
+        let is = std::thread::Builder::new()
+            .name(format!("praxbyte-lab-{}-derleme", self.oturum))
+            .spawn(move || {
+                let sonuc = catch_unwind(AssertUnwindSafe(|| {
+                    if panik {
+                        panic!("enjekte edilen hata (derleme iş parçacığı)");
+                    }
+                    nasm::assemble_cancel(&kaynak, &lim, &i2)
+                }))
+                .unwrap_or_else(|p| {
+                    Err(Failure::Sistem(format!(
+                        "Derleme iş parçacığı beklenmedik biçimde sonlandı: {}",
+                        panik_iletisi(&*p)
+                    )))
+                });
+                let _ = tx.send(Mesaj::Derlendi { surum, sonuc });
+            });
+        match is {
+            Ok(is) => self.derleme = Some(Derleme { surum, iptal, yanit, is: Some(is) }),
+            Err(e) => {
+                self.asama = Asama::Bos;
+                let _ = yanit.send(Err(LabHata::Sistem(format!("derleme iş parçacığı başlatılamadı: {e}"))));
+            }
+        }
     }
 
     fn derlendi(&mut self, surum: u64, sonuc: Result<Program, Failure>) {
-        let Some(d) = self.derleme.take_if(|d| d.surum == surum) else {
+        let Some(mut d) = self.derleme.take_if(|d| d.surum == surum) else {
             return; // eski derlemenin gecikmiş sonucu
         };
-        let _ = d.is.join();
+        if let Some(is) = d.is.take() {
+            let _ = is.join();
+        }
         match sonuc {
             Ok(p) => {
                 self.adres_satir.clear();
@@ -600,6 +864,8 @@ impl Is {
         self.neden = None;
         self.gecici = None;
         self.onceki = None;
+        self.bayrak_iz.clear();
+        self.bayrak_taban = 0;
     }
 
     fn kesme_adreslerini_kur(&mut self) {
@@ -607,21 +873,91 @@ impl Is {
     }
 
     fn cs_ip(&mut self) -> (u16, u16) {
-        let s = self.m.as_mut().unwrap().snapshot();
-        (s.cs, s.ip)
+        let m = self.m.as_mut().unwrap();
+        (m.r16(R::CS), m.cpu_ip())
     }
 
-    /// Bir adım; işlemci durumu değiştiyse (HLT, program sonu) Bitti.
+    fn tanimsiz(&self) -> u16 {
+        self.bayrak_iz.back().map(|x| x.1).unwrap_or(self.bayrak_taban)
+    }
+
+    /// Bir adım. İşlemci durumu değiştiyse (HLT, program sonu) ya da boş kesme vektörüne
+    /// geçilecekse Bitti ve false.
     fn adim(&mut self) -> bool {
+        let onceki_tanimsiz = self.tanimsiz();
         let (m, j) = (self.m.as_mut().unwrap(), self.j.as_mut().unwrap());
+        let (cs, ip, sp) = (m.r16(R::CS), m.cpu_ip(), m.r16(R::SP));
+        let (flags, cx) = (m.cpu_flags(), m.r16(R::CX));
+        let lin = linear(cs, ip);
+        // Yalnız gereken baytlar okunur: önekler, işlem kodu ve bir bayt (ModRM ya da INT numarası).
+        let mut kod = [0u8; 8];
+        let mut k = 0;
+        loop {
+            kod[k] = m.mem((lin + k) & 0xF_FFFF);
+            if k == 6 || !matches!(kod[k], 0x26 | 0x2E | 0x36 | 0x3E | 0xF0 | 0xF1 | 0xF2 | 0xF3) {
+                kod[k + 1] = m.mem((lin + k + 1) & 0xF_FFFF);
+                break;
+            }
+            k += 1;
+        }
+        let mut etki = bayrak::etki(&kod, Once { flags, cx });
+        let adaylar = kesme_adaylari(&kod, flags);
+
         let r = j.step(m, &self.ports);
         let d = m.durum();
         if r != Outcome::Stepped || d != Durum::Hazir {
+            if r == Outcome::Stepped {
+                // HLT de bir komuttur; bayrak izi geçmişle hizalı kalmalı.
+                self.bayrak_iz_ekle(etki, onceki_tanimsiz);
+            }
             self.asama = Asama::Bitti;
             self.neden = Some(Neden::Islemci(d));
             return false;
         }
+
+        // Kesmeye geçildi mi? Yeni CS:IP vektörün gösterdiği adres olmalı ve yığında kesme
+        // çerçevesi bulunmalı (INT/INTO/bölme: SP 6 azalır; tek adım: yığındaki FLAGS'ta TF = 1).
+        if adaylar.iter().any(Option::is_some) {
+            let (cs2, ip2, ss2, sp2) = (m.r16(R::CS), m.cpu_ip(), m.r16(R::SS), m.r16(R::SP));
+            for (v, kaynak) in adaylar.into_iter().flatten() {
+                let hedef = (sozcuk(m, v as usize * 4 + 2), sozcuk(m, v as usize * 4));
+                if (cs2, ip2) != hedef {
+                    continue;
+                }
+                let alindi = match kaynak {
+                    KesmeKaynagi::TekAdim => {
+                        sozcuk(m, linear(ss2, sp2.wrapping_add(4))) & flag::TF != 0 && m.cpu_flags() & flag::TF == 0
+                    }
+                    _ => sp2 == sp.wrapping_sub(6),
+                };
+                if !alindi {
+                    continue;
+                }
+                if hedef == (0, 0) {
+                    let geri_alindi = j.back(m, &self.ports).is_ok();
+                    self.asama = Asama::Bitti;
+                    self.neden = Some(Neden::BosKesme { vektor: v, kaynak, geri_alindi });
+                    if !geri_alindi {
+                        self.bayrak_iz_ekle(etki.kesme_ile(), onceki_tanimsiz);
+                    }
+                    return false;
+                }
+                etki = etki.kesme_ile();
+                break;
+            }
+        }
+        self.bayrak_iz_ekle(etki, onceki_tanimsiz);
         true
+    }
+
+    fn bayrak_iz_ekle(&mut self, e: Etki, onceki: u16) {
+        self.bayrak_iz.push_back((e, (onceki & !e.belirlenen) | e.tanimsiz));
+        let saklanan = self.j.as_ref().map(|j| j.steps_stored()).unwrap_or(0);
+        while self.bayrak_iz.len() > saklanan {
+            if let Some((_, t)) = self.bayrak_iz.pop_front() {
+                self.bayrak_taban = t;
+            }
+        }
     }
 
     fn tek_adim(&mut self) {
@@ -640,6 +976,7 @@ impl Is {
         let once = m.snapshot();
         match j.back(m, &self.ports) {
             Ok(()) => {
+                self.bayrak_iz.pop_back();
                 self.onceki = Some(once);
                 self.asama = Asama::Duraklatildi;
                 self.neden = Some(Neden::GeriAdim);
@@ -650,8 +987,8 @@ impl Is {
         }
     }
 
-    /// Geçerli komut CALL ya da INT ise dönüş adresi (fiziksel).
-    fn cagri_sonu(&mut self) -> Option<usize> {
+    /// Geçerli komut CALL ya da INT ise dönüş noktası (fiziksel adres ve çağrı anındaki SS:SP).
+    fn cagri_sonu(&mut self) -> Option<Gecici> {
         let (cs, ip) = self.cs_ip();
         if cs != LAB_SEG {
             return None;
@@ -662,10 +999,11 @@ impl Is {
         let cagri = matches!(op, 0xE8 | 0x9A | 0xCC | 0xCD | 0xCE)
             || (op == 0xFF && matches!((modrm >> 3) & 7, 2 | 3));
         let uz = *self.uzunluk.get(&ip)?;
-        cagri.then(|| linear(cs, ip.wrapping_add(uz)))
+        let cerceve = Some((m.r16(R::SS), m.r16(R::SP)));
+        cagri.then(|| Gecici { adres: linear(cs, ip.wrapping_add(uz)), neden: Neden::AdimAtlandi, cerceve })
     }
 
-    fn baslat(&mut self, hedef: Option<(usize, Neden)>) -> Result<Yanit, LabHata> {
+    fn baslat(&mut self, hedef: Option<Gecici>) -> Result<Yanit, LabHata> {
         self.onceki = Some(self.m.as_mut().unwrap().snapshot());
         self.gecici = hedef;
         self.calisma_adim = 0;
@@ -685,6 +1023,9 @@ impl Is {
 
     /// Calisiyor iken bir dilim yürütür.
     fn dilim(&mut self) {
+        if std::mem::take(&mut self.enjekte_calisirken) {
+            panic!("enjekte edilen hata (çalışma dilimi)");
+        }
         let t = Instant::now();
         for i in 0..DILIM_ADIM {
             if !self.ilk_atla {
@@ -692,9 +1033,10 @@ impl Is {
                     let (cs, ip) = self.cs_ip();
                     linear(cs, ip)
                 };
-                if let Some((a, n)) = self.gecici {
-                    if a == lin {
-                        self.duraklat(n);
+                if let Some(g) = self.gecici {
+                    let m = self.m.as_ref().unwrap();
+                    if g.adres == lin && g.cerceve.is_none_or(|(ss, sp)| m.r16(R::SS) == ss && m.r16(R::SP) >= sp) {
+                        self.duraklat(g.neden);
                         break;
                     }
                 }
@@ -713,6 +1055,7 @@ impl Is {
             if self.calisma_adim >= self.ayar.adim_siniri {
                 self.asama = Asama::Bitti;
                 self.neden = Some(Neden::AdimSiniri);
+                self.gecici = None;
                 break;
             }
             if i % 256 == 255 && t.elapsed() >= self.ayar.dilim {
@@ -728,7 +1071,10 @@ impl Is {
         self.son_olay = Instant::now();
         let adim = self.j.as_ref().map(|j| j.pos()).unwrap_or(0);
         if let Some(o) = &self.olay {
-            let _ = o.send(Olay { oturum: self.oturum, nesil: self.nesil, asama: self.asama, neden: self.neden, adim });
+            let ol = Olay { oturum: self.oturum, nesil: self.nesil, asama: self.asama, neden: self.neden, adim, kayip: self.kayip };
+            if let Err(TrySendError::Full(_)) = o.try_send(ol) {
+                self.kayip += 1;
+            }
         }
     }
 
@@ -765,7 +1111,16 @@ impl Is {
             Vec::new()
         };
         let adim = self.j.as_ref().map(|j| j.pos()).unwrap_or(0);
-        let g = Gorunum { yazmaclar: s, degisen, onceki: self.onceki.clone(), satir, adim, bellek_degisen };
+        let g = Gorunum {
+            yazmaclar: s,
+            degisen,
+            onceki: self.onceki.clone(),
+            satir,
+            adim,
+            bellek_degisen,
+            tanimsiz_bayrak: self.tanimsiz(),
+            son_etki: self.bayrak_iz.back().map(|x| x.0),
+        };
         self.yanit(Veri::Gorunum(Box::new(g)))
     }
 
@@ -775,8 +1130,7 @@ impl Is {
         let v = (0..n)
             .map(|i| {
                 let ofs = s.sp.wrapping_add(2 * i as u16);
-                let a = linear(s.ss, ofs);
-                let w = m.mem(a & 0xF_FFFF) as u16 | (m.mem((a + 1) & 0xF_FFFF) as u16) << 8;
+                let w = sozcuk(m, linear(s.ss, ofs));
                 // Bir CALL'un hemen arkasını gösteren sözcük: dönüş adresi olabilir.
                 let donus = self
                     .uzunluk

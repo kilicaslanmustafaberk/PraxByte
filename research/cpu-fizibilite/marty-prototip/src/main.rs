@@ -147,11 +147,11 @@ fn lab_olc() {
     };
     let kisa = "org 100h\nmov cx, 3\nd: mov [bx], al\ninc bx\ninc al\nloop d\nhlt\n";
     let sonsuz = "org 100h\nd: mov [bx], al\ninc bx\ninc al\npush ax\npop dx\njmp d\n";
-    let (tx, rx) = mpsc::channel();
+    let (tx, rx) = mpsc::sync_channel(OLAY_KUYRUGU);
     yaz("lab_yok");
     let mut lab = Lab::default();
     let t = Instant::now();
-    let id = lab.ac(Ayar::default(), Some(tx));
+    let id = lab.ac(Ayar::default(), Some(tx)).unwrap();
     println!("lab oturum_acma_ms={:.3}", ms(t.elapsed()));
     yaz("oturum_acik_program_yok");
     let mut derleme = Vec::new();
@@ -185,37 +185,61 @@ fn lab_olc() {
     }
     let en = gecikme.iter().cloned().fold(0.0, f64::max);
     println!("lab duraklatma_ms_ortanca={:.3} duraklatma_ms_en_kotu={en:.3}", ortanca(gecikme));
-    // Geçmişi doldur (varsayılan sınır 1 048 576 adım; her adım belleğe yazar).
-    let nesil = lab.komut(id, Komut::Reset).unwrap().nesil;
+    // Hız: 3 milyon komut (geçmiş varsayılan 100 000 adımda dolar ve en eskiler atılır).
+    let calistir_bekle = |lab: &mut Lab, hedef: u64| -> (u64, f64) {
+        let nesil = lab.komut(id, Komut::Reset).unwrap().nesil;
+        rx.try_iter().count();
+        let t = Instant::now();
+        lab.komut(id, Komut::Run).unwrap();
+        let mut son = 0;
+        while let Ok(o) = rx.recv_timeout(Duration::from_secs(60)) {
+            if o.nesil == nesil {
+                son = o.adim;
+                if o.adim >= hedef {
+                    break;
+                }
+            }
+        }
+        lab.komut(id, Komut::Pause).unwrap();
+        (son, t.elapsed().as_secs_f64())
+    };
     yaz("gecmis_bos");
-    rx.try_iter().count();
-    let t = Instant::now();
-    lab.komut(id, Komut::Run).unwrap();
-    let mut son = 0;
-    while let Ok(o) = rx.recv_timeout(Duration::from_secs(60)) {
-        if o.nesil != nesil {
-            continue;
-        }
-        son = o.adim;
-        if o.adim >= 1_048_576 {
-            break;
-        }
+    let (son, sn) = calistir_bekle(&mut lab, 3_000_000);
+    println!("lab calistirma_milyon_komut_sn={:.2}", son as f64 / sn / 1e6);
+    yaz("gecmis_dolu_100k_adim_push_dongusu");
+    // REP STOSW: her adımda iki bayt değişir (geçmişte en yoğun bellek kaydı türlerinden biri).
+    let rep = "org 100h\n    mov ax, 0B800h\n    mov es, ax\nd:\n    inc dx\n    mov al, dl\n    mov ah, dl\n    xor di, di\n    mov cx, 8000h\n    rep stosw\n    jmp d\n";
+    lab.komut(id, Komut::Assemble { kaynak: rep.into(), surum: 200 }).unwrap();
+    yaz("rep_program_yuklu");
+    let (son, sn) = calistir_bekle(&mut lab, 400_000);
+    println!("lab rep_stosw_milyon_komut_sn={:.2}", son as f64 / sn / 1e6);
+    yaz("gecmis_dolu_100k_adim_rep_stosw");
+    // REP ortasında geri adım: en yakın temiz sınıra (REP başına) dönülüp yeniden yürütülür.
+    let mut rep_geri = Vec::new();
+    for _ in 0..20 {
+        let t = Instant::now();
+        lab.komut(id, Komut::StepBack).unwrap();
+        rep_geri.push(ms(t.elapsed()));
     }
-    let y = lab.komut(id, Komut::Pause).unwrap();
-    let hiz = son as f64 / t.elapsed().as_secs_f64() / 1e6;
-    println!("lab calistirma_milyon_komut_sn={hiz:.2} asama={:?}", y.asama);
-    yaz("gecmis_dolu_1M_adim");
+    let en = rep_geri.iter().cloned().fold(0.0, f64::max);
+    println!("lab rep_ortasinda_geri_adim_ms_ortanca={:.2} en_kotu={en:.2} (8000h tekrarlı REP)", ortanca(rep_geri));
     let t = Instant::now();
     lab.kapat(id).unwrap();
     println!("lab kapatma_ms={:.2}", ms(t.elapsed()));
     yaz("kapatildi");
+    let mut kapat = Vec::new();
     for i in 0..30 {
-        let (tx, _rx) = mpsc::channel();
-        let id = lab.ac(Ayar::default(), Some(tx));
-        lab.komut(id, Komut::Assemble { kaynak: kisa.into(), surum: i }).unwrap();
-        lab.komut(id, Komut::StepInto).unwrap();
+        let (tx, _rx) = mpsc::sync_channel(OLAY_KUYRUGU);
+        let id = lab.ac(Ayar::default(), Some(tx)).unwrap();
+        lab.komut(id, Komut::Assemble { kaynak: sonsuz.into(), surum: i }).unwrap();
+        lab.komut(id, Komut::Run).unwrap();
+        std::thread::sleep(Duration::from_millis(40));
+        let t = Instant::now();
         lab.kapat(id).unwrap();
+        kapat.push(ms(t.elapsed()));
     }
+    let en = kapat.iter().cloned().fold(0.0, f64::max);
+    println!("lab calisirken_kapatma_ms_ortanca={:.2} en_kotu={en:.2} (30 tekrar)", ortanca(kapat));
     yaz("30_ac_kapat_sonrasi");
 }
 #[cfg(not(windows))]
