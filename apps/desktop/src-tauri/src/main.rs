@@ -201,6 +201,19 @@ async fn draft_save(
         .map_err(|e| e.to_string())
 }
 
+/// Laboratuvar çalışma dosyasını siler (yalnız `lab-` kimlikleri).
+#[tauri::command]
+async fn draft_delete(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    revision: i64,
+    id: String,
+) -> Result<i64, String> {
+    profiles
+        .delete_draft(&session, revision, &id)
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 async fn note_list(
     profiles: State<'_, Profiles>,
@@ -619,6 +632,7 @@ fn main() {
             profile_close,
             workspace_load,
             draft_save,
+            draft_delete,
             note_list,
             note_open,
             note_create,

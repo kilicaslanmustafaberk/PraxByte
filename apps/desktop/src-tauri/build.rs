@@ -55,6 +55,7 @@ fn main() {
             "profile_close",
             "workspace_load",
             "draft_save",
+            "draft_delete",
             "note_list",
             "note_open",
             "note_create",

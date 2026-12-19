@@ -49,22 +49,44 @@ pub struct Workspace {
     pub drafts: Vec<Draft>,
 }
 
+/// Bir profilde tutulabilecek en çok laboratuvar dosyası.
+pub const LAB_FILE_LIMIT: usize = 64;
+
+/// 8086 laboratuvarı çalışma dosyası kimliği: `lab-` ve 1–40 harf, rakam, `-` ya da `_`.
+/// Kimlik dosya adının kendisidir (uzantısız); yol veya ayırıcı içeremez.
+pub fn is_lab_file(id: &str) -> bool {
+    id.strip_prefix("lab-").is_some_and(|name| {
+        let n = name.chars().count();
+        (1..=40).contains(&n)
+            && name
+                .chars()
+                .all(|c| c.is_alphanumeric() || c == '-' || c == '_')
+    })
+}
+
 impl Draft {
     fn validate(&self) -> Result<()> {
         let view = &self.context.view;
-        if !matches!(
-            self.id.as_str(),
-            "adim-asm"
-                | "ornek-cpp"
-                | "performans-cpp"
-                | "ornek-js"
-                | "ornek-py"
-                | "ornek-sql"
-                | "ornek-asm"
-        ) || !matches!(
-            self.context.language.as_str(),
-            "cpp" | "javascript" | "python" | "sql" | "asm8086"
-        ) || !view.scroll_top.is_finite()
+        let lab = is_lab_file(&self.id);
+        if lab && self.context.language != "asm8086" {
+            return Err(StorageError::InvalidDraft);
+        }
+        if !lab
+            && !matches!(
+                self.id.as_str(),
+                "adim-asm"
+                    | "ornek-cpp"
+                    | "performans-cpp"
+                    | "ornek-js"
+                    | "ornek-py"
+                    | "ornek-sql"
+                    | "ornek-asm"
+            )
+            || !matches!(
+                self.context.language.as_str(),
+                "cpp" | "javascript" | "python" | "sql" | "asm8086"
+            )
+            || !view.scroll_top.is_finite()
             || view.scroll_top < 0.0
             || [&view.anchor, &view.head]
                 .iter()
@@ -129,13 +151,53 @@ impl ProfileDb {
         {
             return Err(StorageError::StaleDraft);
         }
+        let lab = is_lab_file(&draft.id);
+        if lab {
+            let exists: bool = tx.query_row(
+                "SELECT EXISTS(SELECT 1 FROM drafts WHERE document_id=?1)",
+                [&draft.id],
+                |r| r.get(0),
+            )?;
+            let count: i64 = tx.query_row(
+                "SELECT COUNT(*) FROM drafts WHERE document_id LIKE 'lab-%'",
+                [],
+                |r| r.get(0),
+            )?;
+            if !exists && count as usize >= LAB_FILE_LIMIT {
+                return Err(StorageError::LabFileLimit);
+            }
+        }
         tx.execute("INSERT INTO drafts (document_id,code,view_json) VALUES (?1,?2,?3)
             ON CONFLICT(document_id) DO UPDATE SET code=excluded.code, view_json=excluded.view_json",
             params![draft.id, draft.code, view])?;
-        tx.execute(
-            "UPDATE workspace SET last_document=?1 WHERE singleton=1",
-            [&draft.id],
-        )?;
+        // Laboratuvar dosyaları kod editörünün son belgesini değiştirmez.
+        if !lab {
+            tx.execute(
+                "UPDATE workspace SET last_document=?1 WHERE singleton=1",
+                [&draft.id],
+            )?;
+        }
+        tx.commit()?;
+        Ok(revision + 1)
+    }
+
+    /// Laboratuvar dosyasını siler. Yalnız `lab-` kimlikleri silinebilir; örnek taslakları
+    /// silinemez. Sürüm denetimi kaydetmeyle aynıdır; kayıt yoksa sürüm yine ilerler.
+    pub(super) fn delete_draft(&mut self, revision: i64, id: &str) -> Result<i64> {
+        if !is_lab_file(id) {
+            return Err(StorageError::InvalidDraft);
+        }
+        let tx = self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        if tx.execute(
+            "UPDATE workspace SET revision=revision+1 WHERE singleton=1 AND revision=?1",
+            [revision],
+        )? != 1
+        {
+            return Err(StorageError::StaleDraft);
+        }
+        tx.execute("DELETE FROM drafts WHERE document_id=?1", [id])?;
         tx.commit()?;
         Ok(revision + 1)
     }

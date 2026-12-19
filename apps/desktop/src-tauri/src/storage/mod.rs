@@ -68,6 +68,8 @@ pub enum StorageError {
     InvalidLesson,
     NoteNotFound,
     InvalidDraft,
+    /// Laboratuvar dosyası sayısı üst sınırda; yeni dosya oluşturulmadı.
+    LabFileLimit,
     AutoOpenNeedsSingleProfile,
     NoActiveProfile,
     /// Kayıt açılamadı (bozuk, yeni sürüm veya erişim). Profil işlemleri yapılmaz.
@@ -110,6 +112,11 @@ impl fmt::Display for StorageError {
             ),
             Self::NoteNotFound => write!(f, "Not bulunamadı."),
             Self::InvalidDraft => write!(f, "Belge veya görünüm bilgisi geçersiz."),
+            Self::LabFileLimit => write!(
+                f,
+                "Laboratuvarda en çok {} dosya tutulabilir; yeni dosya oluşturulmadı.",
+                drafts::LAB_FILE_LIMIT
+            ),
             Self::InvalidId => write!(f, "Profil kimliği geçersiz."),
             Self::InvalidAvatar => write!(f, "Avatar seçimi geçersiz."),
             Self::AutoOpenNeedsSingleProfile => {

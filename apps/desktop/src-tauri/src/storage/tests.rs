@@ -1194,3 +1194,84 @@ fn project_success_is_atomic_and_survives_reopen() {
         "ilk"
     );
 }
+
+fn lab_draft(id: &str, code: &str) -> Draft {
+    serde_json::from_value(serde_json::json!({
+        "id":id,"code":code,"context":{"language":"asm8086","step":0,
+        "view":{"anchor":{"line":1,"column":1},"head":{"line":1,"column":1},"scrollTop":0.0}}
+    }))
+    .unwrap()
+}
+
+/// 0.6C.14H laboratuvar dosyaları: `lab-` kimlikleri, son belgeyi değiştirmez, silinebilir,
+/// sayısı sınırlı; örnek taslakları silinemez; eski oturum ve eski sürüm reddedilir.
+#[test]
+fn lab_files_save_delete_and_limits() {
+    for (id, ok) in [
+        ("lab-dongu", true),
+        ("lab-Çalışma_1", true),
+        ("lab-", false),
+        ("lab-a/b", false),
+        ("lab-..", false),
+        ("lab-a b", false),
+        (&*format!("lab-{}", "x".repeat(41)), false),
+        ("ornek-asm", false),
+    ] {
+        assert_eq!(super::drafts::is_lab_file(id), ok, "{id}");
+    }
+    let dir = TestDir::new("lab-dosya");
+    let s = Profiles::new(Some(dir.root()));
+    let a = s.create("Lab", 0).unwrap();
+    let k = s.open(a.id.as_str()).unwrap().session;
+    let mut rev = s.save_draft(&k, 0, &sample_draft(Some("x"))).unwrap();
+    rev = s
+        .save_draft(&k, rev, &lab_draft("lab-ilk", "org 100h\nhlt\n"))
+        .unwrap();
+    let w = s.workspace(&k).unwrap();
+    assert_eq!(
+        w.last_document.as_deref(),
+        Some("ornek-cpp"),
+        "son belge değişmez"
+    );
+    assert!(w.drafts.iter().any(|d| d.id == "lab-ilk"));
+    // Laboratuvar kimliği yalnız Assembly 8086 dilinde.
+    let mut cpp = lab_draft("lab-yanlis", "x");
+    cpp = serde_json::from_value({
+        let mut v = serde_json::to_value(&cpp).unwrap();
+        v["context"]["language"] = "cpp".into();
+        v
+    })
+    .unwrap();
+    assert_eq!(s.save_draft(&k, rev, &cpp), Err(StorageError::InvalidDraft));
+    // Silme: örnek taslağı silinemez; eski sürüm reddedilir; lab dosyası silinir.
+    assert_eq!(
+        s.delete_draft(&k, rev, "ornek-cpp"),
+        Err(StorageError::InvalidDraft)
+    );
+    assert_eq!(
+        s.delete_draft(&k, rev - 1, "lab-ilk"),
+        Err(StorageError::StaleDraft)
+    );
+    rev = s.delete_draft(&k, rev, "lab-ilk").unwrap();
+    assert!(
+        !s.workspace(&k)
+            .unwrap()
+            .drafts
+            .iter()
+            .any(|d| d.id == "lab-ilk")
+    );
+    // Sınır: 64 dosya; var olanın güncellenmesi sınırdan etkilenmez.
+    for i in 0..super::drafts::LAB_FILE_LIMIT {
+        rev = s
+            .save_draft(&k, rev, &lab_draft(&format!("lab-d{i}"), "hlt"))
+            .unwrap();
+    }
+    assert_eq!(
+        s.save_draft(&k, rev, &lab_draft("lab-fazla", "hlt")),
+        Err(StorageError::LabFileLimit)
+    );
+    rev = s.save_draft(&k, rev, &lab_draft("lab-d0", "nop")).unwrap();
+    // Eski profil oturumu silemez.
+    s.close_active().unwrap();
+    assert!(s.delete_draft(&k, rev, "lab-d0").is_err());
+}

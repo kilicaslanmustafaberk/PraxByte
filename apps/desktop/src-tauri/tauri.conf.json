@@ -56,6 +56,7 @@
             "allow-profile-close",
             "allow-workspace-load",
             "allow-draft-save",
+            "allow-draft-delete",
             "allow-note-list",
             "allow-note-open",
             "allow-note-create",

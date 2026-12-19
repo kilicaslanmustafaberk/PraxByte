@@ -466,6 +466,143 @@ fn nasm_kaynak_klasorunden_cozulur_yoksa_reddedilir() {
     assert!(LabState::default().nasm_yolu().is_file());
 }
 
+/// 0.6C.14H hazır örnekler gerçekten derlenir, HLT'ye kadar çalışır ve beklenen sonucu verir.
+/// Kaynaklar ön yüzdeki dosyaların kendisidir (src/lab/ornekler).
+#[test]
+fn hazir_ornekler_derlenir_ve_calisir() {
+    macro_rules! ornek {
+        ($ad:literal) => {
+            (
+                $ad,
+                include_str!(concat!("../../../src/lab/ornekler/", $ad, ".asm")),
+            )
+        };
+    }
+    // (ad, kaynak, beklenen yazmaçlar)
+    let ornekler: [(&str, &str, &[(&str, u64)]); 9] = [
+        (
+            ornek!("01-mov-yazmaclar").0,
+            ornek!("01-mov-yazmaclar").1,
+            &[
+                ("ax", 0x1234),
+                ("bx", 0x1234),
+                ("cx", 0x0207),
+                ("dx", 0x0207),
+                ("si", 10),
+                ("di", 10),
+            ],
+        ),
+        (
+            ornek!("02-toplama-cikarma").0,
+            ornek!("02-toplama-cikarma").1,
+            &[("ax", 12), ("bx", 5), ("cx", 0), ("dx", 0xFFFE)],
+        ),
+        (
+            ornek!("03-kosullu-dallanma").0,
+            ornek!("03-kosullu-dallanma").1,
+            &[("dx", 1), ("cx", 1)],
+        ),
+        (
+            ornek!("04-loop").0,
+            ornek!("04-loop").1,
+            &[("ax", 55), ("cx", 0)],
+        ),
+        (
+            ornek!("05-bellek").0,
+            ornek!("05-bellek").1,
+            &[("cx", 0x1234)],
+        ),
+        (
+            ornek!("06-push-pop").0,
+            ornek!("06-push-pop").1,
+            &[("ax", 0x2222), ("bx", 0x1111)],
+        ),
+        (
+            ornek!("07-call-ret").0,
+            ornek!("07-call-ret").1,
+            &[("ax", 16), ("bx", 9), ("dx", 0)],
+        ),
+        (ornek!("08-dizi").0, ornek!("08-dizi").1, &[]),
+        (ornek!("09-sanal-port").0, ornek!("09-sanal-port").1, &[]),
+    ];
+    let st = LabState::default();
+    let (id, _rx) = ac(&st);
+    for (i, (ad, kaynak, beklenen)) in ornekler.iter().enumerate() {
+        let y = tamam(
+            &st,
+            id,
+            json!({"tur": "assemble", "kaynak": kaynak, "surum": i + 1}),
+        );
+        let j = serde_json::to_value(&y.veri).unwrap();
+        assert_eq!(j["uyari"], 0, "{ad}: uyarı {j}");
+        tamam(&st, id, json!({"tur": "run"}));
+        let mut r = serde_json::Value::Null;
+        for _ in 0..200 {
+            let y = tamam(&st, id, json!({"tur": "registers"}));
+            r = serde_json::to_value(&y).unwrap();
+            if y.asama == "bitti" {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(r["asama"], "bitti", "{ad}: {r}");
+        assert_eq!(r["neden"]["durum"], "durdu", "{ad}: HLT ile bitmeli {r}");
+        let yz = &r["veri"]["yazmaclar"];
+        for (ad_y, deger) in beklenen.iter() {
+            assert_eq!(yz[ad_y].as_u64(), Some(*deger), "{ad}: {ad_y} {yz}");
+        }
+        match *ad {
+            "05-bellek" => {
+                assert_eq!(
+                    (
+                        yz["bx"].as_u64().unwrap() & 0xFF,
+                        yz["dx"].as_u64().unwrap() & 0xFF
+                    ),
+                    (0x41, 0x42),
+                    "{ad}"
+                );
+            }
+            "08-dizi" => {
+                assert_eq!(
+                    (
+                        yz["bx"].as_u64().unwrap() & 0xFF,
+                        yz["dx"].as_u64().unwrap() & 0xFF
+                    ),
+                    (9, 27),
+                    "{ad}"
+                );
+            }
+            "09-sanal-port" => {
+                assert_eq!(yz["bx"].as_u64().unwrap() & 0xFF, 0xFF, "{ad}");
+                let p = tamam(&st, id, json!({"tur": "portEvents", "baslangic": 0}));
+                let p = serde_json::to_value(&p.veri).unwrap();
+                let o = p["olaylar"].as_array().unwrap();
+                let ozet: Vec<_> = o
+                    .iter()
+                    .map(|e| {
+                        (
+                            e["yon"].as_str().unwrap().to_owned(),
+                            e["port"].as_u64().unwrap(),
+                            e["deger"].as_u64().unwrap(),
+                        )
+                    })
+                    .collect();
+                assert_eq!(
+                    ozet,
+                    vec![
+                        ("cikis".into(), 0x60, 0x41),
+                        ("giris".into(), 0x60, 0xFF),
+                        ("cikis".into(), 0x61, 5)
+                    ],
+                    "{ad}"
+                );
+            }
+            _ => {}
+        }
+    }
+    st.kapat(id).unwrap();
+}
+
 #[cfg(feature = "lab-hata-enjeksiyonu")]
 mod enjeksiyon {
     use super::*;

@@ -187,6 +187,10 @@ impl Profiles {
         self.with_active(key, |db| db.save_draft(revision, draft))
     }
 
+    pub fn delete_draft(&self, key: &SessionKey, revision: i64, id: &str) -> Result<i64> {
+        self.with_active(key, |db| db.delete_draft(revision, id))
+    }
+
     pub fn note_list(
         &self,
         key: &SessionKey,
