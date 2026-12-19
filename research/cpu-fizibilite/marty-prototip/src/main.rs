@@ -63,7 +63,9 @@ fn main() {
         }
         "nasm" => nasm_olc(&std::env::args().nth(2).unwrap_or_default()),
         "kum" => kum_olc(),
-        _ => eprintln!("kullanım: marty-prototip hiz|bosta|olc A|B|C kisa|uzun|nasm kucuk|orta|buyuk|kum"),
+        #[cfg(windows)]
+        "lab" => lab_olc(),
+        _ => eprintln!("kullanım: marty-prototip hiz|bosta|olc A|B|C kisa|uzun|nasm kucuk|orta|buyuk|kum|lab"),
     }
 }
 
@@ -100,6 +102,121 @@ fn peak_ws() -> usize {
     };
     unsafe { K32GetProcessMemoryInfo(GetCurrentProcess(), &mut c, c.cb) };
     c.peak_working_set
+}
+
+/// Anlık çalışma kümesi ve özel bayt (commit) — MiB.
+#[cfg(windows)]
+fn bellek_mib() -> (f64, f64) {
+    #[repr(C)]
+    #[derive(Default)]
+    struct Pmc {
+        cb: u32,
+        page_fault_count: u32,
+        peak_working_set: usize,
+        working_set: usize,
+        a: usize,
+        b: usize,
+        c: usize,
+        d: usize,
+        pagefile: usize,
+        peak_pagefile: usize,
+    }
+    extern "system" {
+        fn GetCurrentProcess() -> isize;
+        fn K32GetProcessMemoryInfo(p: isize, c: *mut Pmc, cb: u32) -> i32;
+    }
+    let mut c = Pmc { cb: std::mem::size_of::<Pmc>() as u32, ..Default::default() };
+    unsafe { K32GetProcessMemoryInfo(GetCurrentProcess(), &mut c, c.cb) };
+    let m = |x: usize| x as f64 / (1 << 20) as f64;
+    (m(c.working_set), m(c.pagefile))
+}
+
+/// 0.6C.14F.1 laboratuvar oturumu ölçümleri.
+#[cfg(windows)]
+fn lab_olc() {
+    use marty_prototip::lab::*;
+    use std::sync::mpsc;
+    fn ortanca(mut v: Vec<f64>) -> f64 {
+        v.sort_by(f64::total_cmp);
+        v[v.len() / 2]
+    }
+    let ms = |d: Duration| d.as_secs_f64() * 1e3;
+    let yaz = |ad: &str| {
+        let (ws, pr) = bellek_mib();
+        println!("lab bellek {ad}: calisma_kumesi_mib={ws:.1} ozel_mib={pr:.1}");
+    };
+    let kisa = "org 100h\nmov cx, 3\nd: mov [bx], al\ninc bx\ninc al\nloop d\nhlt\n";
+    let sonsuz = "org 100h\nd: mov [bx], al\ninc bx\ninc al\npush ax\npop dx\njmp d\n";
+    let (tx, rx) = mpsc::channel();
+    yaz("lab_yok");
+    let mut lab = Lab::default();
+    let t = Instant::now();
+    let id = lab.ac(Ayar::default(), Some(tx));
+    println!("lab oturum_acma_ms={:.3}", ms(t.elapsed()));
+    yaz("oturum_acik_program_yok");
+    let mut derleme = Vec::new();
+    for i in 0..11 {
+        let t = Instant::now();
+        lab.komut(id, Komut::Assemble { kaynak: kisa.into(), surum: i }).unwrap();
+        derleme.push(ms(t.elapsed()));
+    }
+    println!("lab derleme_ilk_ms={:.1} derleme_ortanca_ms={:.1}", derleme[0], ortanca(derleme[1..].to_vec()));
+    yaz("program_yuklu");
+    lab.komut(id, Komut::Assemble { kaynak: sonsuz.into(), surum: 99 }).unwrap();
+    let (mut ileri, mut geri) = (Vec::new(), Vec::new());
+    for _ in 0..2000 {
+        let t = Instant::now();
+        lab.komut(id, Komut::StepInto).unwrap();
+        ileri.push(ms(t.elapsed()) * 1e3);
+    }
+    for _ in 0..2000 {
+        let t = Instant::now();
+        lab.komut(id, Komut::StepBack).unwrap();
+        geri.push(ms(t.elapsed()) * 1e3);
+    }
+    println!("lab adim_us_ortanca={:.1} geri_adim_us_ortanca={:.1} (komut kanalı gidiş-dönüş dahil)", ortanca(ileri), ortanca(geri));
+    let mut gecikme = Vec::new();
+    for _ in 0..20 {
+        lab.komut(id, Komut::Run).unwrap();
+        std::thread::sleep(Duration::from_millis(30));
+        let t = Instant::now();
+        lab.komut(id, Komut::Pause).unwrap();
+        gecikme.push(ms(t.elapsed()));
+    }
+    let en = gecikme.iter().cloned().fold(0.0, f64::max);
+    println!("lab duraklatma_ms_ortanca={:.3} duraklatma_ms_en_kotu={en:.3}", ortanca(gecikme));
+    // Geçmişi doldur (varsayılan sınır 1 048 576 adım; her adım belleğe yazar).
+    let nesil = lab.komut(id, Komut::Reset).unwrap().nesil;
+    yaz("gecmis_bos");
+    rx.try_iter().count();
+    let t = Instant::now();
+    lab.komut(id, Komut::Run).unwrap();
+    let mut son = 0;
+    while let Ok(o) = rx.recv_timeout(Duration::from_secs(60)) {
+        if o.nesil != nesil {
+            continue;
+        }
+        son = o.adim;
+        if o.adim >= 1_048_576 {
+            break;
+        }
+    }
+    let y = lab.komut(id, Komut::Pause).unwrap();
+    let hiz = son as f64 / t.elapsed().as_secs_f64() / 1e6;
+    println!("lab calistirma_milyon_komut_sn={hiz:.2} asama={:?}", y.asama);
+    yaz("gecmis_dolu_1M_adim");
+    let t = Instant::now();
+    lab.kapat(id).unwrap();
+    println!("lab kapatma_ms={:.2}", ms(t.elapsed()));
+    yaz("kapatildi");
+    for i in 0..30 {
+        let (tx, _rx) = mpsc::channel();
+        let id = lab.ac(Ayar::default(), Some(tx));
+        lab.komut(id, Komut::Assemble { kaynak: kisa.into(), surum: i }).unwrap();
+        lab.komut(id, Komut::StepInto).unwrap();
+        lab.kapat(id).unwrap();
+    }
+    yaz("30_ac_kapat_sonrasi");
 }
 #[cfg(not(windows))]
 fn peak_ws() -> usize {

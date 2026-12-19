@@ -5,6 +5,8 @@
 pub mod nasm;
 #[cfg(windows)]
 pub mod kum;
+#[cfg(windows)]
+pub mod lab;
 
 use marty_core::cpu_common::{
     builder::CpuBuilder, Cpu, CpuAddress, CpuDispatch, CpuError, CpuType, Register16, Register8,
