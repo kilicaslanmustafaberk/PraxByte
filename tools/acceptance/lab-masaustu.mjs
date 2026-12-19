@@ -302,6 +302,38 @@ async function main() {
   let geri = 0;
   for (; geri < 50; geri++) if (!(await k({ tur: "stepBack" })).ok) break;
   bekle(geri === 50, "dolu geçmişte geri adım");
+  // Geçmiş API: dolu geçmişte yalnız istenen sayfa okunur; 200 üstü reddedilir.
+  const tg = performance.now();
+  const sonSayfa = await k({ tur: "history", baslangic: 0, adet: 200 });
+  const gs = sonSayfa.ok?.veri;
+  const ilk = gs ? Math.max(gs.enEski, gs.son - 199) : 0;
+  const sayfa = await k({ tur: "history", baslangic: ilk, adet: 200 });
+  const sureGecmis = Math.round(performance.now() - tg);
+  bekle(
+    sayfa.ok?.veri?.kayitlar?.length === 200 &&
+      sayfa.ok.veri.kayitlar.at(-1).adim === gs.son,
+    "geçmiş API: dolu geçmişin son 200 kaydı",
+  );
+  bekle(
+    (await k({ tur: "history", baslangic: ilk, adet: 201 })).hata?.tur ===
+      "aralik",
+    "geçmiş API: 201 kayıt isteği reddedilir",
+  );
+  const eski = await k({
+    tur: "history",
+    baslangic: gs?.enEski ?? 0,
+    adet: 50,
+  });
+  bekle(
+    eski.ok?.veri?.kayitlar?.[0]?.adim === gs?.enEski,
+    "geçmiş API: en eski kayıttan okuma",
+  );
+  log("5_gecmis_api", {
+    ...(await ortanca(a)),
+    enEski: gs?.enEski,
+    son: gs?.son,
+    ikiSayfaMs: sureGecmis,
+  });
 
   // ---- Laboratuvardan ayrılma ve tekrar girme.
   await k({ tur: "assemble", kaynak: SONSUZ, surum: 5 });
