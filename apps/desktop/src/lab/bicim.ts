@@ -200,11 +200,12 @@ export function dugmeler(b: Baglam): Record<Islem, DugmeDurumu> {
   const eski = "Kaynak değişti; önce derleyin (F7).";
   const program = "Önce programı derleyin (F7).";
   const calisiyor = "Program çalışıyor; önce duraklatın (F6).";
+  // Kaynak eskiyse eski makine kodu hiçbir yolla yürütülmez; neden her zaman "derleyin"dir.
   const yurut = (izin: boolean, neden: string): DugmeDurumu =>
-    !izin
-      ? kapali(neden)
-      : b.eskimis
-        ? kapali(eski)
+    b.eskimis && a !== "calisiyor"
+      ? kapali(eski)
+      : !izin
+        ? kapali(neden)
         : b.bekliyor
           ? kapali("Önceki işlem sürüyor.")
           : acik;
@@ -485,7 +486,11 @@ export function sonIslem(
       const satirlar = [
         `${a.ad}: ${okunur(x, bit)} → ${okunur(yeni, bit)}`,
         ...(b?.tur === "yazmac" && b.ad !== a.ad
-          ? [`${b.ad}: ${okunur(y, bit)} → ${okunur(oku(sonra, b.ad), b.bit)}`]
+          ? [
+              oku(sonra, b.ad) === y
+                ? `${b.ad}: ${okunur(y, bit)} (değişmedi)`
+                : `${b.ad}: ${okunur(y, bit)} → ${okunur(oku(sonra, b.ad), b.bit)}`,
+            ]
           : []),
         `İşlem: ${okunur(x, bit)} ${isaret} ${okunur(y, bit)} = ${okunur(beklenen, bit)}`,
       ];

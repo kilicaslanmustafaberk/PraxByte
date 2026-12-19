@@ -28,6 +28,8 @@ interface Props {
   servis: LabServisi;
   asama: LabAsama | null;
   gorunum: Gorunum | null;
+  /** Son yürütmeden önceki gerçek görünüm (yığın farkı için). */
+  onceki: Gorunum | null;
   /** Her yeni gerçek görünümde artar; açık sekme yalnız bu değişince yeniden okur. */
   tazele: number;
   sekme: LabBottomTab;
@@ -325,12 +327,8 @@ function Bellek(p: Props) {
 function Yigin(p: Props) {
   const [sozcukler, setSozcukler] = useState<YiginSozcugu[] | null>(null);
   const [hata, setHata] = useState<string | null>(null);
-  const onceki = useRef<{ sp: number; degerler: Map<number, number> } | null>(
-    null,
-  );
-  const [fark, setFark] = useState<{ sp: number; degisen: Set<number> } | null>(
-    null,
-  );
+  const onceki = useRef<Map<number, number> | null>(null);
+  const [degisen, setDegisen] = useState<Set<number>>(new Set());
   const g = p.gorunum;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: tazele yeni görünümde yeniden okuma tetikleyicisidir
@@ -342,15 +340,12 @@ function Yigin(p: Props) {
         if (!canli) return;
         const s = veri(y, "yigin").sozcukler;
         const eski = onceki.current;
-        const degisen = new Set<number>();
+        const yeni = new Set<number>();
         if (eski)
           for (const w of s)
-            if (eski.degerler.get(w.ofset) !== w.deger) degisen.add(w.ofset);
-        setFark(eski ? { sp: eski.sp, degisen } : null);
-        onceki.current = {
-          sp: g?.yazmaclar.sp ?? 0,
-          degerler: new Map(s.map((w) => [w.ofset, w.deger])),
-        };
+            if (eski.get(w.ofset) !== w.deger) yeni.add(w.ofset);
+        setDegisen(yeni);
+        onceki.current = new Map(s.map((w) => [w.ofset, w.deger]));
         setSozcukler(s);
         setHata(null);
       },
@@ -363,7 +358,8 @@ function Yigin(p: Props) {
 
   if (!g) return <p className="lab-soluk">Program derlenince yığın görünür.</p>;
   const sp = g.yazmaclar.sp;
-  const spFark = fark ? sp - fark.sp : 0;
+  // SP farkı son yürütmeden önceki gerçek görünümden gelir (sekme sonradan açılsa da).
+  const spFark = p.onceki ? sp - p.onceki.yazmaclar.sp : 0;
   return (
     <div className="lab-tablo-kutu">
       <p className="lab-not">
@@ -392,7 +388,9 @@ function Yigin(p: Props) {
               <tr
                 key={w.ofset}
                 className={
-                  fark?.degisen.has(w.ofset) ? "lab-degisti" : undefined
+                  degisen.has(w.ofset) || (spFark === -2 && w.ofset === sp)
+                    ? "lab-degisti"
+                    : undefined
                 }
               >
                 <td>
@@ -691,7 +689,7 @@ const GECMIS_TUR: Record<GecmisKaydi["tur"], string> = {
   adim: "Tek adım",
   uzerinden: "Üzerinden geç",
   geri: "Geri adım",
-  durdu: "Durdu",
+  durdu: "Çalışma durdu",
   sifir: "Başa alındı",
 };
 

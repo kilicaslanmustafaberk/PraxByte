@@ -54,10 +54,10 @@ export const LabIslemci = memo(function LabIslemci(p: Props) {
     );
   const y = g.yazmaclar;
   const o = p.onceki?.yazmaclar ?? null;
-  const degisen = new Set(g.degisen);
 
   const satir16 = (ad: Yazmac16, alt?: [Yazmac8, Yazmac8]) => {
-    const deg = degisen.has(ad) && o !== null && o[ad] !== y[ad];
+    // Vurgu son komuttan önceki gerçek değere göredir (çok adımlı çalıştırmada da).
+    const deg = o !== null && o[ad] !== y[ad];
     const genis = alt && acik[ad];
     return (
       <div key={ad} className="lab-yazmac-grup">
@@ -180,7 +180,9 @@ export const LabIslemci = memo(function LabIslemci(p: Props) {
               <th scope="col">Bayrak</th>
               <th scope="col">Değer</th>
               <th scope="col">Anlamı</th>
-              <th scope="col">Son komut</th>
+              <th scope="col" title="Son yürütülen komutun bu bayrağa etkisi">
+                Son komut
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -213,17 +215,17 @@ export const LabIslemci = memo(function LabIslemci(p: Props) {
                       bayrak(y.flags, b)
                     )}
                   </td>
-                  <td>
+                  <td className="lab-anlam">
                     {b.turkce}
-                    <span className="lab-ing"> · {b.ingilizce}</span>
+                    <span className="lab-ing">{b.ingilizce}</span>
                   </td>
                   <td className="lab-etki">
                     {d === "degisti"
                       ? "değişti"
                       : d === "belirlendi"
-                        ? "sonuca göre ayarlandı"
+                        ? "ayarlandı"
                         : d === "tanimsiz"
-                          ? "tanımsız bıraktı"
+                          ? "tanımsız"
                           : d === "etkilenmedi"
                             ? "etkilemedi"
                             : "—"}

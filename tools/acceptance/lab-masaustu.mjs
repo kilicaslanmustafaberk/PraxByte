@@ -266,15 +266,20 @@ async function main() {
     (o) => o.oturum === L && o.nesil === rr.ok.nesil && o.asama === "calisiyor",
   );
   const araliklar = ev.slice(1).map((o, i) => o.t - ev[i].t);
+  // Hız olay sayısından değil, ilk ve son olay arasındaki süreden hesaplanır: bellek ölçümü
+  // (ortanca) pencereyi uzattığında sayı eşiği yanıltıcı olur.
+  const hz =
+    ev.length > 1 ? ((ev.length - 1) * 1000) / (ev.at(-1).t - ev[0].t) : 0;
   log("4_olay", {
     sayi: ev.length,
+    hz: Math.round(hz * 10) / 10,
     surumHep3: ev.every((o) => o.surum === 3),
     enKisaAralikMs: Math.round(Math.min(...araliklar)),
     kayip: ev.at(-1)?.kayip,
     siraArtan: ev.every((o, i) => i === 0 || o.sira > ev[i - 1].sira),
   });
   bekle(
-    ev.length >= 25 && ev.length <= 60 && Math.min(...araliklar) >= 80,
+    ev.length >= 15 && hz >= 8 && hz <= 11 && Math.min(...araliklar) >= 80,
     "çalışırken olaylar yaklaşık 10 Hz",
   );
   const tp = performance.now();

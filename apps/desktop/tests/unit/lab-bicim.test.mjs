@@ -69,6 +69,8 @@ test("düğmeler duruma göre etkin ve nedenli", () => {
   assert.ok(!d.calistir.etkin);
   assert.match(d.calistir.neden, /derleyin/);
   assert.ok(d.derle.etkin, "eskimiş kaynakta derleme açık");
+  d = dugmeler({ ...b, asama: "bitti", eskimis: true, geriVar: true });
+  assert.match(d.geri.neden, /derleyin/, "eskimiş kaynakta neden önce derlemedir");
   d = dugmeler({ ...b, asama: "calisiyor" });
   assert.ok(
     d.duraklat.etkin && d.durdur.etkin && !d.derle.etkin && !d.adim.etkin,
