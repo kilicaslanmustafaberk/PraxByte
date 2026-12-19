@@ -3,7 +3,7 @@
  * geçti (egitim/kaynaklar.json). Örnek programlar MSVC 14.44 ve /std:c++20 ile sınanır
  * (tools/egitim/cpp-dogrula.mjs); öğrencinin kodu derlenmez ve çalıştırılmaz.
  */
-import type { ChoiceQuestion, Source } from "../types.ts";
+import type { ChoiceQuestion, Source, TraceStep } from "../types.ts";
 import { shuffle } from "../types.ts";
 
 /** Sayılara okunuşa uygun Türkçe ek getirir: ek(5, "e") → "5'e". Assembly dersleriyle aynı kural. */
@@ -82,3 +82,67 @@ export function choice(
 /** C++ metin sabiti içinde gösterilecek metin (tırnak ve ters bölü kaçırılır). */
 export const lit = (s: string) =>
   `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+
+/* 0.7.1D: C13 ve sonrası derslerin ortak küçük yardımcıları. */
+
+/** İzleme adımı kısaltması. */
+export const st = (
+  line: number | null,
+  vars: Record<string, string>,
+  out: string[],
+  note: string,
+): TraceStep => ({ line, vars, out, note });
+
+/** "Program ekrana ne yazar?" alıştırması; beklenenle aynı olan tuzak çıktılar elenir. */
+export const outEx = (
+  title: string,
+  code: string[],
+  expected: string[],
+  solution: string[],
+  hints: string[],
+  traps: { output: string[]; message: string }[] = [],
+) => ({
+  kind: "output" as const,
+  title,
+  prompt: "Program ekrana ne yazar?",
+  code,
+  expected,
+  traps: traps.filter((t) => t.output.join("\n") !== expected.join("\n")),
+  hints,
+  solution,
+});
+
+/** main'den önce sınıf ve fonksiyon tanımları olan tam program. */
+export const fprog = (funcs: string[], body: string[], inc = ["#include <iostream>"]) =>
+  prog(body, [...inc, "", ...funcs]);
+
+/** Koddaki n. eşleşen satırın indisi (izleme satırları için); bulunamazsa hata verir. */
+export const at = (code: string[], text: string, nth = 0): number => {
+  let seen = 0;
+  for (const [i, l] of code.entries()) if (l.trim() === text && seen++ === nth) return i;
+  throw new Error(`İzleme satırı bulunamadı: ${text}`);
+};
+
+/** Tek soruluk kavram sorusu verisi. */
+export type Q = { p: string; a: string; w: Record<string, string> };
+
+/** Q listesinden seçmeli kavram sorusu. */
+export const concept = (
+  r: () => number,
+  title: string,
+  qs: Q[],
+  hint: string,
+) => {
+  const q = qs[Math.floor(r() * qs.length)] as Q;
+  return {
+    kind: "choice" as const,
+    title,
+    prompt: q.p,
+    code: [] as string[],
+    questions: [choice(r, "Cevap", q.a, q.w)],
+    hints: [hint],
+    solution: [q.a],
+  };
+};
+
+export const STR = ["#include <iostream>", "#include <string>"];

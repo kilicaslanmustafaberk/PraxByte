@@ -63,6 +63,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C10: () => import("./cpp/c10.ts"),
   C11: () => import("./cpp/c11.ts"),
   C12: () => import("./cpp/c12.ts"),
+  C13: () => import("./cpp/c13.ts"),
 };
 
 function lesson(
@@ -1069,6 +1070,33 @@ export const CATALOG: LessonMeta[] = [
     "Sınıfa ait static veri üyelerini, inline static başlatmayı ve nesne olmadan çağrılan static üye fonksiyonları öğren.",
     CPP,
   ),
+  lesson(
+    "Orta",
+    "C13",
+    "Kalıtım ve çok biçimlilik",
+    "cpp.c13-kalitim",
+    "Kalıtım",
+    "Taban ve türetilmiş sınıfı, protected erişimi, kurulum ve yıkım sırasını ve kalıtım ile bileşim arasındaki farkı öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C13",
+    "Kalıtım ve çok biçimlilik",
+    "cpp.c13-cok-bicimlilik",
+    "Çok biçimlilik ve sanal fonksiyonlar",
+    "virtual ve override ile çok biçimliliği, sanal destructor gereksinimini ve nesne dilimlemeyi öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C13",
+    "Kalıtım ve çok biçimlilik",
+    "cpp.c13-soyut-sinif",
+    "Soyut sınıflar ve arayüzler",
+    "Saf sanal fonksiyonları, soyut sınıfları ve programı bir arayüze göre yazmayı öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -1084,17 +1112,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Orta",
-    code: "C13",
-    title: "Kalıtım ve çok biçimlilik",
-    topics: [
-      "Kalıtım",
-      "Çok biçimlilik ve sanal fonksiyonlar",
-      "Soyut sınıflar ve arayüzler",
-    ],
-  },
   {
     course: CPP,
     level: "Orta",

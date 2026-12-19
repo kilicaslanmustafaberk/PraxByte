@@ -928,25 +928,28 @@
      "sonDegisiklik": "2026-12-20"
     },
     "cpp.C13.kalitim": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c13-kalitim",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C13.cok-bicimlilik": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c13-cok-bicimlilik",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C13.soyut-sinif": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c13-soyut-sinif",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C14.operator-asiri-yukleme": {
      "asama": "planlandi",
