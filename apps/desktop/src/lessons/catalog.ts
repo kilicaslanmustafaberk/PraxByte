@@ -57,6 +57,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C04: () => import("./cpp/c04.ts"),
   C05: () => import("./cpp/c05.ts"),
   C06: () => import("./cpp/c06.ts"),
+  C07: () => import("./cpp/c07.ts"),
 };
 
 function lesson(
@@ -865,6 +866,51 @@ export const CATALOG: LessonMeta[] = [
     "Boşluk içeren satırları getline ile okumayı, >> sonrası kalan satır sonu sorununu std::ws ile çözmeyi ve girdiyi satır satır işlemeyi öğren.",
     CPP,
   ),
+  lesson(
+    "Temel",
+    "C07",
+    "Fonksiyonlar",
+    "cpp.c07-fonksiyon-temel",
+    "Fonksiyonlar",
+    "Fonksiyon tanımlayıp çağırmayı, void fonksiyonları, prototipin neden gerektiğini ve çağrıldıkça atlayıp dönen program akışını öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C07",
+    "Fonksiyonlar",
+    "cpp.c07-parametre-donus",
+    "Parametreler ve dönüş değerleri",
+    "Parametre ve argümanı, değerle aktarımın kopya oluşturduğunu, return ile sonuç döndürmeyi ve birden çok return kullanmayı öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C07",
+    "Fonksiyonlar",
+    "cpp.c07-kapsam-yasam-suresi",
+    "Kapsam ve yaşam süresi",
+    "Blok kapsamını, yerel ve genel değişkeni, gölgelemeyi ve static yerel değişkenin çağrılar arasında değerini korumasını öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C07",
+    "Fonksiyonlar",
+    "cpp.c07-asiri-yukleme",
+    "Fonksiyon aşırı yükleme ve varsayılan argüman",
+    "Aynı adlı fonksiyonlardan hangisinin seçildiğini, varsayılan argümanları ve belirsiz çağrının neden derlenmediğini öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C07",
+    "Fonksiyonlar",
+    "cpp.c07-ozyineleme",
+    "Özyineleme",
+    "Temel durum ve özyinelemeli adımı, çağrı yığınını adım adım, yığın taşmasını ve özyinelemenin döngüyle farkını öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -880,19 +926,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Temel",
-    code: "C07",
-    title: "Fonksiyonlar",
-    topics: [
-      "Fonksiyonlar",
-      "Parametreler ve dönüş değerleri",
-      "Kapsam ve yaşam süresi",
-      "Fonksiyon aşırı yükleme ve varsayılan argüman",
-      "Özyineleme",
-    ],
-  },
   {
     course: CPP,
     level: "Temel",

@@ -1508,6 +1508,7 @@
          "baslik": "Çağrı sırası"
         }
        ],
+       "uygulamaDersi": "cpp.c07-fonksiyon-temel",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -1552,6 +1553,7 @@
          "baslik": "Birden çok return"
         }
        ],
+       "uygulamaDersi": "cpp.c07-parametre-donus",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -1600,6 +1602,7 @@
          "baslik": "Otomatik ve statik yaşam süresi"
         }
        ],
+       "uygulamaDersi": "cpp.c07-kapsam-yasam-suresi",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -1647,6 +1650,7 @@
          "baslik": "Belirsiz çağrı"
         }
        ],
+       "uygulamaDersi": "cpp.c07-asiri-yukleme",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -1695,6 +1699,7 @@
          "baslik": "Döngüyle karşılaştırma"
         }
        ],
+       "uygulamaDersi": "cpp.c07-ozyineleme",
        "ilgiliProje": "cpp.proje.market-fisi"
       }
      ]
