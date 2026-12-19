@@ -500,6 +500,12 @@ export const L_KESME: LessonContent = {
         "    IRET                   ; IP, CS, bayraklar geri",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "INT 21h için vektör hangi dört bayttadır? Bu bilgi tek başına DOS hizmetini çalıştırır mı? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: withHandler(0x60, ["MOV AX, 5", "STI"], ["MOV DX, SP", "INC AX"]),
@@ -523,6 +529,12 @@ export const L_KESME: LessonContent = {
     expect: { AX: 6, DX: 0xfff8, SP: 0xfffe, IF: 1 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "21h × 4 = 84h. Fiziksel 00084h ve 00085h ofseti, sonraki iki bayt segmenti tutar. Tabloda yer bulunması yordamın kurulu olduğu anlamına gelmez. Laboratuvarda hazır DOS yoktur.",
+      ],
+    },
     {
       heading: "Dış kesmeler: INTR ve NMI",
       paragraphs: [
@@ -1104,6 +1116,12 @@ export const L_INT: LessonContent = {
         "POPF           ; artık her komuttan sonra tip 1",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AL = 7Fh değerine 1 ekleniyor. Ardından INTO ne yapar? 0FFh ile başlasaydın ne değişirdi? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -1137,6 +1155,12 @@ export const L_INT: LessonContent = {
     expect: { AL: 0x80, BL: 0xff, OF: 1, SP: 0xfffe },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "İlk toplam 80h. İşaretli 127 + 1 taşar, OF = 1 ve INTO tip 4 kesmesini ister. İkinci toplam 00h. CF = 1 ama −1 + 1 sığar, OF = 0. INTO normal akışı sürdürür. Tanımsız vektöre geçişi laboratuvar durdurur.",
+      ],
+    },
     {
       heading: "Denetleyicinin sınırı",
       paragraphs: [
@@ -1621,6 +1645,12 @@ export const L_PORT: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "03F8h portundan tek bayt okunacak. Neden doğrudan sabit port biçimi yetmez? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -1648,6 +1678,12 @@ export const L_PORT: LessonContent = {
     expect: { AL: 0x41, DX: 0x3f8, "o:61h": 0x33, "o:3f8h": 0x41 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Komut içindeki port numarası 8 bittir, en çok 0FFh olur. 03F8h için önce DX’e port numarası konur. IN AL, DX bir bayt alır. PraxByte sanal port kullanır, bilgisayarın seri aygıtına bağlanmaz.",
+      ],
+    },
     {
       heading: "Sanal portlar: bu uygulamada ne olur?",
       paragraphs: [
@@ -2148,6 +2184,12 @@ export const L_HIZMET: LessonContent = {
         "Ekran yerine sanal bir port (ör. E9h) kullanılır: OUT ile yazılan değerler kaydedilir ve sınamalarda okunur.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Bir eğitim hizmeti AH = 2 için BX’e 10 ekliyor. BX = 7 iken aynı hizmet iki kez çağrılırsa ne olur? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -2196,6 +2238,12 @@ export const L_HIZMET: LessonContent = {
     expect: { BX: 11, AH: 2, SP: 0xfffe },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Her çağrıdan önce hizmet numarasını 2 yap. İlk dönüşte 17, ikinci dönüşte 27 okunur. Bu davranışı dersteki yordam tanımlar. INT komutunun kendisi toplama yapmaz.",
+      ],
+    },
     {
       heading: "Neden DOS taklidi yok?",
       paragraphs: [

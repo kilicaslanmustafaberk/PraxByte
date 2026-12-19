@@ -477,6 +477,12 @@ export const L_MAKINE: LessonContent = {
         "ADD AL, 5       ; 04 05",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "B8 34 12 baytları 0100h adresinden başlıyor. Hedef, değer ve sonraki ofset nedir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV BX, 012Ch", "MOV AX, BX", "ADD AX, BX", "ADD AL, 5"],
@@ -495,6 +501,12 @@ export const L_MAKINE: LessonContent = {
     expect: { AX: 0x025d, BX: 0x012c },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "B8, AX’e 16 bit sabit yükleme kodudur. Düşük bayt 34h, yüksek bayt 12h olduğundan AX = 1234h. Üç bayt tüketilir ve sonraki ofset 0103h olur.",
+      ],
+    },
     {
       heading: "Bir komutun birden çok kodu",
       paragraphs: [
@@ -755,7 +767,11 @@ const LIM_HARD = generator("sinir-zor", 1, "Zor", [
           "8086'da 1'den büyük sayı CL ile verilir.",
           "Önce CL'ye sayıyı yükle.",
         ],
-        solution: [`MOV CL, ${n}`, "SHL AX, CL"],
+        solution: [
+          `MOV CL, ${n}`,
+          "SHL AX, CL",
+          "Sabit sayım 8086’da yalnız 1 olabilir. Diğer sayımları CL’ye koy. Kaydırma sonrası CL’nin eski değeri artık korunmaz.",
+        ],
       };
     },
   },
@@ -846,6 +862,12 @@ export const L_SINIR: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "8086 için MOVZX AX, BL yerine hangi iki aktarma kullanılabilir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -876,6 +898,12 @@ export const L_SINIR: LessonContent = {
     expect: { AX: 0xc8, CL: 3, DX: 0x1234, SP: 0xfffc },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Önce MOV AL, BL ile alt baytı kopyala. MOV AH, 0 ile üst baytı temizle. BL = 0FFh ise AX = 00FFh olur. Bu sıfırla genişletmedir. İki MOV da bayrakları korur.",
+      ],
+    },
     {
       heading: "CPU 8086 yönergesi",
       paragraphs: [
@@ -1173,7 +1201,10 @@ const DIR_HARD = generator("yonerge-zor", 1, "Zor", [
           return null;
         },
         hints: ["Yer ayırmadan ad veren yönerge.", "Biçim: AD EQU değer."],
-        solution: [`ADET EQU ${n}`],
+        solution: [
+          `ADET EQU ${n}`,
+          "İlk satırda ismi bir sabite bağla. Çevirici her kullanımda bu değeri yerleştirir. Sayaç için ayrıca bellek ayırmaz.",
+        ],
       };
     },
   },
@@ -1285,6 +1316,12 @@ export const L_YONERGE: LessonContent = {
         "NASM'de yordam yalnız bir etikettir; MASM'deki PROC/ENDP benzeri bir yönerge kullanılmaz (NASM belgesi, MASM kullanıcıları için farklar). Nokta ile başlayan etiket (.dongu) yereldir: en yakın üstteki normal etikete bağlanır. Böylece her yordam kendi .dongu etiketini kullanabilir.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "N EQU 3 ve ardından N adet DW varsa toplam kaç bayt ayrılır? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -1319,6 +1356,12 @@ export const L_YONERGE: LessonContent = {
     expect: { AX: 20, BX: 4, CX: 0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "EQU sabit tanımlar, bellekte hücre ayırmaz. Üç DW öğesi 3 × 2 = 6 bayt kaplar. N etiketini bellekte okunacak bir değişken sanma.",
+      ],
+    },
     {
       heading: "Bu uygulamada desteklenen yönergeler",
       paragraphs: [
@@ -1784,6 +1827,12 @@ export const L_SURE: LessonContent = {
         "2'nin kuvvetiyle çarpma: SHL ile; 10 gibi sayılar kaydırma ve toplamayla. Döngüde DEC CX + JNZ (2 + 16) yerine LOOP (17) bir saat kazandırır.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "CF sonraki ADC için gerekli. AX’i sıfırlamak için XOR AX, AX seçmek güvenli mi? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -1813,6 +1862,12 @@ export const L_SURE: LessonContent = {
     expect: { AX: 120, BX: 24, CX: 0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "XOR sonucu sıfırlar ama CF’yi de temizler. Bekleyen elde 1 ise ADC bir eksik toplar. MOV AX, 0 elde bilgisini korur. Önce davranışı, sonra süreyi karşılaştır.",
+      ],
+    },
     {
       heading: "Saat sayısı her şey değildir",
       paragraphs: [

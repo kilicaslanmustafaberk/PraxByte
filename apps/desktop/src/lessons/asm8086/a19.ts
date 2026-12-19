@@ -457,6 +457,12 @@ export const L_BAYRAK: LessonContent = {
         "AND AH, 0D5h   ; tanımsız 1, 3, 5. bitleri sil",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "LAHF ardından AH’de hiçbir değişiklik yapmadan SAHF uygularsan OF saklanmış olur mu? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -487,6 +493,12 @@ export const L_BAYRAK: LessonContent = {
     expect: { CF: 0, DF: 0, AL: 0, AH: 0x45 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "LAHF yalnız SF, ZF, AF, PF ve CF’yi kopyalar. OF bu kopyada yoktur. Arada OF değişmişse SAHF eski OF’yi geri getiremez.",
+      ],
+    },
     {
       heading: "TF için komut yok",
       paragraphs: [
@@ -830,12 +842,12 @@ const SYNC_HARD = generator("dis-esz-zor", 1, "Zor", [
           return null;
         },
         hints: [
-          "Bir yazmaca 1 koy.",
+          "Hazır satır AL’ye 1 yükledi. Eski kilit değerinin hangi yazmaca gelmesi gerektiğini düşün.",
           "O yazmacı kilitle takas et: eski değer yazmaca gelir.",
         ],
         solution: [
-          "MOV AL, 1",
           `XCHG AL, [${addr}]`,
+          "AL zaten 1. Takas belleğe 1 yazar. AL’ye 0 geldiyse kilit boştu, 1 geldiyse doluydu.",
           "Gerçek çok işlemcili sistemde LOCK XCHG yazılır.",
         ],
       };
@@ -942,6 +954,12 @@ export const L_ESZAMAN: LessonContent = {
         "MOV BYTE [kilit], 0     ; kilidi bırak",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "HLT sonrasındaki satır gerçek işlemcide hiçbir zaman yürütülmez demek doğru mu? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -970,6 +988,12 @@ export const L_ESZAMAN: LessonContent = {
     expect: { AL: 0, BL: 0, [mk("b", 0x200)]: 0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "HLT komut yürütmeyi durdurur. Örneğin IF = 1 iken kabul edilen bir dış kesme işlemciyi uyandırabilir. Yordam IRET ile dönerse sonraki komuta geçilebilir. Ders modelinde HLT çalışmanın sonudur.",
+      ],
+    },
     {
       heading: "Denetleyicinin sınırı",
       paragraphs: [

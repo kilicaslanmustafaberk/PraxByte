@@ -396,7 +396,13 @@ const B6_HARD = generator("birlesik-ileri-zor", 2, "Zor", [
           "Okuma IN, yazma OUT; veri AL'de.",
           "Paketli toplama: ADD sonra DAA.",
         ],
-        solution: ["IN AL, 70h", "ADD AL, BL", "DAA", "OUT 71h, AL"],
+        solution: [
+          "IN AL, 70h",
+          "ADD AL, BL",
+          "DAA",
+          "OUT 71h, AL",
+          "Sanal girişten bir bayt al. İkilik toplamı önce AL’ye yaz, bayraklar değişmeden BCD düzeltmesini uygula. Son iki rakamı çıkışa gönder.",
+        ],
       };
     },
   },
@@ -505,6 +511,12 @@ export const L_B6: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Paketli sayaç 99h ve kesilen kodun CF değeri bilinmiyor. Neden INC yerine ADD ve ardından DAA seçersin? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -535,6 +547,12 @@ export const L_B6: LessonContent = {
     expect: { AL: 1, AH: 1, CF: 0, "o:40h": 0, "o:50h": 1 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "ADD ile 99h + 1 = 9Ah elde edilir ve önceki CF’nin yerini bu toplamanın eldesi alır. DAA sonucu 00h yapar, CF = 1 yüzlüğü bildirir. INC eski CF’yi koruduğu için genel durumda düzeltmeyi yanıltabilir.",
+      ],
+    },
     {
       heading: "Bu uygulamaların sınırı",
       paragraphs: [

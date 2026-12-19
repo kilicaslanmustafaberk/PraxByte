@@ -462,6 +462,12 @@ export const L_BCD: LessonContent = {
         "OR AL, 30h     ; AL = 37h (yeniden '7')",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Paketli BCD olarak 58h ile ikilik sayı olarak 58h aynı onluk değeri mi gösterir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -486,6 +492,12 @@ export const L_BCD: LessonContent = {
     expect: { AX: 0x0407, CL: 4 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "BCD dörtlüleri 5 ve 8 rakamlarıdır. Sonuç 5 × 10 + 8 = 58. İkilik yorumda aynı bitler 5 × 16 + 8 = 88 eder.",
+      ],
+    },
     {
       heading: "Neden ikilik değil de BCD?",
       paragraphs: [
@@ -875,7 +887,7 @@ const ADJ_HARD = generator("duzeltme-zor", 1, "Zor", [
         solution: [
           "ADD AL, BL",
           "DAA",
-          "ADD ikilik toplar; DAA dörtlü 9'u aşınca 6, bayt 99'u aşınca 60h ekleyerek ondalık sonucu ve CF'yi verir.",
+          "ADD ikilik toplar. Geçerli paketli BCD girdilerinde düşük dörtlü 9’u aşıyorsa veya AF = 1 ise 06h düzeltmesi gerekir. İlk toplam 99h değerini aşıyorsa veya toplamada CF = 1 olduysa 60h düzeltmesi de gerekir. CF yüzlük eldeyi gösterir. OF tanımsızdır.",
         ],
       };
     },
@@ -917,7 +929,7 @@ const ADJ_HARD = generator("duzeltme-zor", 1, "Zor", [
         solution: [
           "ADD AL, BL",
           "AAA",
-          "AAA düşük dörtlü 9'u aşarsa AL'ye 6, AH'ye 1 ekler ve AL'nin üst dörtlüsünü siler. Ekrana yazmak için iki bayta OR 30h yapılır.",
+          "AAA düşük dörtlü 9’u aşarsa veya AF = 1 ise AL'ye 6, AH'ye 1 ekler ve AL'nin üst dörtlüsünü siler. Ekrana yazmak için iki bayta OR 30h yapılır.",
         ],
       };
     },
@@ -994,6 +1006,12 @@ export const L_DUZELTME: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Paketli 59 ve 41 toplanıyor. DAA öncesi ve sonrası AL ile CF ne olur? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -1022,6 +1040,12 @@ export const L_DUZELTME: LessonContent = {
     expect: { AX: 0x0107, BL: 0x14, CF: 1, AF: 1 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "59h + 41h = 9Ah. İkilik toplama bayttan taşmadığı için CF = 0. Alt dörtlü Ah olduğundan 06h eklenir ve A0h elde edilir. Üst düzeltmeyle 60h daha eklenir. AL = 00h ve CF = 1, yani onluk 100.",
+      ],
+    },
     {
       heading: "DAA ve DAS kuralı",
       paragraphs: [
