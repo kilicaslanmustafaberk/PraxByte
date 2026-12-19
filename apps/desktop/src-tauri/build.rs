@@ -1,4 +1,40 @@
+use sha2::{Digest, Sha256};
+use std::path::Path;
+
+/// Kaynak olarak paketlenecek NASM ikilisi (tauri.conf.json `bundle.resources` ile aynı).
+const NASM: &str = "../../../crates/lab8086/ext/nasm/acik/nasm-3.02/nasm.exe";
+/// Sabit özetin tek kaynağı: laboratuvar sandığındaki `NASM_SHA256`.
+const NASM_RS: &str = "../../../crates/lab8086/src/nasm.rs";
+
+/// Paketlenecek NASM ikilisi yoksa ya da özeti sandıktaki sabitle uyuşmuyorsa derleme durur.
+/// Böylece uygulamanın yanına çalışmayacak ya da değiştirilmiş bir NASM konmaz.
+fn nasm_denetle() {
+    println!("cargo:rerun-if-changed={NASM}");
+    println!("cargo:rerun-if-changed={NASM_RS}");
+    let kaynak = std::fs::read_to_string(NASM_RS).expect("crates/lab8086/src/nasm.rs okunamadı");
+    let beklenen = kaynak
+        .lines()
+        .find_map(|l| l.trim().strip_prefix("pub const NASM_SHA256: &str = \""))
+        .and_then(|l| l.split('"').next())
+        .expect("NASM_SHA256 sabiti bulunamadı");
+    let veri = std::fs::read(Path::new(NASM)).unwrap_or_else(|_| {
+        panic!(
+            "NASM 3.02 bulunamadı ({NASM}). Önce crates\\lab8086 klasöründe \
+             nasm\\hazirla-nasm.ps1 betiğini çalıştırın (BASLA.md)."
+        )
+    });
+    let ozet: String = Sha256::digest(&veri)
+        .iter()
+        .map(|b| format!("{b:02X}"))
+        .collect();
+    assert!(
+        ozet.eq_ignore_ascii_case(beklenen),
+        "NASM ikilisinin SHA-256 özeti uyuşmuyor ({ozet}); hazirla-nasm.ps1 ile yeniden kurun."
+    );
+}
+
 fn main() {
+    nasm_denetle();
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
             "system_check",

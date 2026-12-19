@@ -89,6 +89,11 @@
     "icon": [
       "icons/icon.ico",
       "icons/icon.png"
-    ]
+    ],
+    "resources": {
+      "../../../crates/lab8086/ext/nasm/acik/nasm-3.02/nasm.exe": "nasm/nasm.exe",
+      "../../../crates/lab8086/ext/nasm/acik/nasm-3.02/LICENSE": "nasm/LICENSE.txt",
+      "../../../crates/lab8086/nasm/BENIOKU-NASM.txt": "nasm/BENIOKU.txt"
+    }
   }
 }

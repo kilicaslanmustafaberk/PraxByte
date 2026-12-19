@@ -16,7 +16,7 @@
 //! düzeyinde de kısıtlıdır (rapor 0030).
 
 use std::fmt;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
@@ -688,13 +688,22 @@ fn join_tokens(t: &[Tok]) -> String {
 
 // ---------------------------------------------------------------- 2. Yalıtılmış çalıştırma
 
-/// NASM ikilisinin yolu: PRAXBYTE_NASM ya da ext/nasm/acik/nasm-3.02/nasm.exe.
+/// NASM ikilisinin varsayılan yolu (yalnız `gelistirme-nasm` özelliğiyle): PRAXBYTE_NASM ya da
+/// ext/nasm/acik/nasm-3.02/nasm.exe. Masaüstü uygulaması yolu `Limits::nasm` ile kendisi verir.
+#[cfg(feature = "gelistirme-nasm")]
 pub fn nasm_path() -> PathBuf {
     std::env::var_os("PRAXBYTE_NASM")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("ext/nasm/acik/nasm-3.02/nasm.exe")
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("ext/nasm/acik/nasm-3.02/nasm.exe")
         })
+}
+
+/// Özellik kapalıyken varsayılan yol yoktur: `Limits::nasm` verilmezse derleme `Butunluk`
+/// hatasıyla reddedilir (geliştirme klasörüne ya da ortam değişkenine düşülmez).
+#[cfg(not(feature = "gelistirme-nasm"))]
+pub fn nasm_path() -> PathBuf {
+    PathBuf::new()
 }
 
 #[cfg(windows)]
@@ -1031,7 +1040,7 @@ pub fn assemble_cancel(src: &str, lim: &Limits, cancel: &AtomicBool) -> Result<P
         K::CiktiSiniri(m) => Failure::Sinir(format!("NASM çıktısı çok büyük: {m}")),
         K::DiskSiniri(m) => Failure::Sinir(format!("Derleme çalışma alanı disk sınırını aştı: {m}")),
         K::Butunluk(m) => Failure::Butunluk(format!(
-            "NASM ikilisi doğrulanamadı, derleme yapılmadı ({m}). crates\\lab8086\\nasm\\hazirla-nasm.ps1 ile yeniden kurun."
+            "NASM ikilisi doğrulanamadı, derleme yapılmadı ({m}). Uygulamayı yeniden kurun; geliştirmede crates\\lab8086\\nasm\\hazirla-nasm.ps1 çalıştırın."
         )),
         K::Yalitim(m) => Failure::Yalitim(format!("Yalıtım kurulamadı, derleme yapılmadı ({m}).")),
         K::Sistem(m) => Failure::Sistem(m),

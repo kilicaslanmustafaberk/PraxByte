@@ -1,0 +1,16 @@
+PraxByte ile dağıtılan üçüncü taraf yazılımı: NASM (Netwide Assembler)
+
+Sürüm      : 3.02, Windows x64 (nasm-3.02-win64.zip içindeki nasm.exe)
+Kaynak     : https://www.nasm.us/pub/nasm/releasebuilds/3.02/
+Lisans     : 2 maddeli BSD lisansı (BSD-2-Clause). Tam metin aynı klasördeki LICENSE.txt dosyasındadır.
+Telif      : Copyright 1996-2025 the NASM Authors - All rights reserved.
+Değişiklik : Yok. İkili, resmî dağıtım arşivinden olduğu gibi alınmıştır.
+SHA-256    : 04EC2385879F7E1C45DBE76C4020970555DE48EEB97C23F59620EDE061328F51
+
+PraxByte, NASM'i yalnız 8086 laboratuvarında yazdığınız programları çevirmek için kullanır.
+NASM her çalıştırmada özet doğrulamasından sonra ağ, kullanıcı dosyası ve kayıt defteri
+erişimi olmayan yalıtılmış bir ortamda (AppContainer ve iş nesnesi) çalıştırılır. Bu klasördeki
+nasm.exe değiştirilir ya da silinirse laboratuvar derleme yapmaz; uygulamanın diğer bölümleri
+çalışmayı sürdürür.
+
+NASM ikilisi kod imzası taşımaz. Bütünlük yalnız yukarıdaki SHA-256 özetine dayanır.

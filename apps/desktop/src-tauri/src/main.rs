@@ -559,7 +559,10 @@ fn main() {
                 .map(WindowPrefs::from_document)
                 .unwrap_or_default();
             // Laboratuvar durumu boş başlar: işlemci ve iş parçacığı lab_open ile oluşur.
-            app.manage(LabState::default());
+            // NASM uygulamanın kaynak klasöründen çözülür (geliştirme klasörüne bağlı değil).
+            app.manage(LabState::yeni(lab::nasm_coz(
+                app.path().resource_dir().ok().as_deref(),
+            )));
             app.manage(Profiles::new(storage::resolve_root(
                 app.path().app_data_dir().ok(),
             )));
