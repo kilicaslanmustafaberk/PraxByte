@@ -1,12 +1,12 @@
 {
  "bicim": 1,
- "guncelleme": "2026-12-17",
+ "guncelleme": "2026-12-19",
  "aktifGorev": {
-  "asama": "0.6C.12",
+  "asama": "0.7.1",
   "durum": "test-ediliyor",
-  "dil": "asm8086",
-  "konu": "asm8086.projeler",
-  "aciklama": "0.6C.11 proje ortamı ve 0.6C.12 üç bitirme projesi (otopark, depo sayım, sensör tamponu) uygulamada; otomatik testler ve masaüstü kabulü geçti. İnsan incelemesi ve K44 Codex incelemesi bekliyor."
+  "dil": "cpp",
+  "konu": "cpp.C00-C03",
+  "aciklama": "0.7.0 C++ müfredatı (24 modül) ve 0.7.1 ilk 12 C++ dersi uygulamada; örnekler MSVC /std:c++20 ile sınandı. İnsan incelemesi bekliyor."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -20,7 +20,8 @@
  "dogrulamaDurumlari": {
   "yok": "Doğrulama yok",
   "kaynak-eslendi": "Kaynak bölümleri eşlendi, bağımsız inceleme yok",
-  "dogrulandi": "Bağımsız teknik inceleme yapıldı"
+  "dogrulandi": "Bağımsız teknik inceleme yapıldı",
+  "derleyici-sinandi": "Örnek kodlar gerçek derleyiciyle (C++20) sınandı ve kaynak bölümleri eşlendi; bağımsız insan incelemesi yok"
  },
  "alistirmaDurumlari": {
   "yok": "Yok",
@@ -528,6 +529,632 @@
      "alistirma": "hazir",
      "uygulamaDersi": "asm8086.a17-sure",
      "sonDegisiklik": "2026-12-17"
+    }
+   }
+  },
+  "cpp": {
+   "mufredat": "egitim/mufredat/cpp.json",
+   "konular": {
+    "cpp.C00.program-ve-algoritma": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c00-program-ve-algoritma",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C00.problem-cozme": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C00.derleme": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c00-derleme",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C01.ilk-program": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c01-ilk-program",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C01.cout-cikti": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c01-cout",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C01.calisma-sirasi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c01-calisma-sirasi",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C02.degiskenler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c02-degiskenler",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C02.veri-turleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c02-veri-turleri",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C02.sabitler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c02-sabitler",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C02.cin-girdi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c02-cin",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C03.aritmetik": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c03-aritmetik",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C03.tur-donusumleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c03-tur-donusumleri",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C03.oncelik": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c03-oncelik",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C04.karsilastirma-mantiksal": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C04.if-else": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C04.switch-case": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C04.kosul-ifadesi": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C05.while-dowhile": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C05.for-dongusu": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C05.ic-ice-donguler": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C05.break-continue": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C05.dongu-kaliplari": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C06.diziler": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C06.cok-boyutlu-diziler": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C06.karakterler": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C06.string-temel": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C06.getline": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C07.fonksiyon-temel": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C07.parametre-donus": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C07.kapsam-yasam-suresi": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C07.asiri-yukleme": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C07.ozyineleme": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C08.derleyici-iletileri": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C08.hata-ayiklayici": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C08.assert-ve-test": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C09.referanslar": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C09.pointer-mantigi": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C09.pointer-dizi": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C09.const-dogrulugu": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C10.bellek-bolgeleri": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C10.dinamik-bellek": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C10.bellek-hatalari": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C11.struct": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C11.enum": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C11.union-variant": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C12.sinif-nesne": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C12.constructor-destructor": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C12.kapsulleme": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C12.statik-uyeler": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C13.kalitim": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C13.cok-bicimlilik": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C13.soyut-sinif": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C14.operator-asiri-yukleme": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C14.karsilastirma-uzay-gemisi": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C15.dosya-islemleri": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C15.istisnalar": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C15.hata-stratejileri": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C16.vector": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C16.array-deque-list": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C16.map": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C16.set": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C17.iterator": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C17.algoritmalar": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C17.lambda": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C17.ranges": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C18.fonksiyon-sablonu": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C18.sinif-sablonu": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C18.concepts": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C19.raii": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C19.akilli-pointerlar": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C19.tasima": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C19.sifir-uc-bes": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C20.auto": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C20.structured-binding": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C20.constexpr-consteval": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C20.span-string-view": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C20.cpp23": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C21.bagli-liste": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C21.yigin-kuyruk": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C21.agac-temelleri": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C21.karma-tablo": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C22.arama": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C22.siralama": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C22.karmasiklik": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C23.coklu-dosya": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C23.tanimsiz-davranis": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
+    },
+    "cpp.C23.kod-duzeni": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "yok",
+     "sonDegisiklik": "2026-12-19"
     }
    }
   }

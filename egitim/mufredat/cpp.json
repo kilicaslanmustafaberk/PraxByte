@@ -1,0 +1,4420 @@
+{
+ "bicim": 1,
+ "dil": {
+  "id": "cpp",
+  "baslik": "C++",
+  "oncelikGrubu": 2
+ },
+ "kapsam": "Ana dil standardı C++20 (ISO/IEC 14882:2020). Eski standartlarla farklar gerektiğinde ayrıca açıklanır; C++23 özellikleri ayrı işaretlenir. Derslerde gösterilen örnekler MSVC ve /std:c++20 ile sınanır; öğrencinin kodu bu aşamada derlenmez veya çalıştırılmaz.",
+ "standart": {
+  "ana": "C++20",
+  "ek": "C++23 (ayrı işaretlenir)",
+  "derleyiciNotu": "Gerçek çevrimdışı derleyici ve güvenli çalışma ortamı sonraki aşamaya bırakıldı (K18, K17)."
+ },
+ "zorlukOlcegi": {
+  "1": "Giriş",
+  "2": "Kolay",
+  "3": "Orta",
+  "4": "Zor",
+  "5": "İleri"
+ },
+ "uygulamaTurleri": {
+  "cikti-tahmini": "Çıktıyı tahmin etme",
+  "hatali-kod": "Hatalı kodu bulma",
+  "eksik-kod": "Eksik kodu tamamlama",
+  "deger-hesaplama": "Değişken değerlerini hesaplama",
+  "akis-izleme": "Çalışma sırasını izleme",
+  "problem-cozme": "Küçük problem çözme",
+  "gunluk-senaryo": "Günlük hayattan senaryo",
+  "laboratuvar": "Gerçek derleyici gerektirir (laboratuvar aşaması)"
+ },
+ "seviyeler": [
+  {
+   "id": "cpp.temel",
+   "baslik": "Temel",
+   "sinir": "Tek dosyalık, girdi alan, karar ve döngü içeren, diziler, metinler ve fonksiyonlarla düzenlenmiş program yazar; hata iletisini okuyup düzeltir. Pointer, sınıf ve dinamik bellek bu seviyede yoktur.",
+   "moduller": [
+    {
+     "id": "cpp.C00",
+     "kod": "C00",
+     "baslik": "Programlama mantığı",
+     "amac": "Bilgisayarın talimatları nasıl izlediğini, algoritmayı ve kaynak kodun çalışan programa dönüşmesini kavramak.",
+     "modulUygulamasi": "Günlük bir işin (ör. market alışverişi) algoritmasını sözde kodla yaz.",
+     "konular": [
+      {
+       "id": "cpp.C00.program-ve-algoritma",
+       "baslik": "Programlama ve algoritma mantığı",
+       "hedefler": [
+        "Programın kesin ve sıralı talimatlardan oluştuğunu açıklar.",
+        "Bir algoritmanın girdi, işlem ve çıktısını ayırır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "deger-hesaplama",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "cpp.C00.program-ve-algoritma.01",
+         "baslik": "Program nedir"
+        },
+        {
+         "id": "cpp.C00.program-ve-algoritma.02",
+         "baslik": "Algoritma ve özellikleri"
+        },
+        {
+         "id": "cpp.C00.program-ve-algoritma.03",
+         "baslik": "Girdi, işlem, çıktı"
+        },
+        {
+         "id": "cpp.C00.program-ve-algoritma.04",
+         "baslik": "Sözde kod"
+        }
+       ],
+       "not": "Genel programlama kavramı; dile özgü birincil kaynak gerekmez.",
+       "uygulamaDersi": "cpp.c00-program-ve-algoritma",
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C00.problem-cozme",
+       "baslik": "Problem çözme ve akış",
+       "hedefler": [
+        "Problemi küçük adımlara böler.",
+        "Sıra, karar ve tekrar yapılarını sözde kodda tanır."
+       ],
+       "onBilgi": [
+        "cpp.C00.program-ve-algoritma"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "problem-cozme",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "cpp.C00.problem-cozme.01",
+         "baslik": "Problemi bölme"
+        },
+        {
+         "id": "cpp.C00.problem-cozme.02",
+         "baslik": "Akış şeması"
+        },
+        {
+         "id": "cpp.C00.problem-cozme.03",
+         "baslik": "Sıra, karar, tekrar"
+        },
+        {
+         "id": "cpp.C00.problem-cozme.04",
+         "baslik": "Örnek veriyle elle sınama"
+        }
+       ],
+       "not": "Genel programlama kavramı; dile özgü birincil kaynak gerekmez.",
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C00.derleme",
+       "baslik": "Kaynak koddan çalışan programa",
+       "hedefler": [
+        "Ön işlemci, derleyici ve bağlayıcının görevini ayırır.",
+        "Derleme, bağlama, çalışma zamanı ve mantık hatalarını sınıflandırır."
+       ],
+       "onBilgi": [
+        "cpp.C00.program-ve-algoritma"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "hatali-kod",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/translation_phases"
+        },
+        {
+         "kaynak": "iso-cpp20-n4861",
+         "bolum": "[lex.phases] Çeviri aşamaları"
+        },
+        {
+         "kaynak": "msvc-cpp-docs",
+         "bolum": "/std (Dil standardı sürümünü belirt)"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C00.derleme.01",
+         "baslik": "Kaynak kod ve dosya türleri"
+        },
+        {
+         "id": "cpp.C00.derleme.02",
+         "baslik": "Ön işlemci, derleyici, bağlayıcı"
+        },
+        {
+         "id": "cpp.C00.derleme.03",
+         "baslik": "Hata türleri"
+        },
+        {
+         "id": "cpp.C00.derleme.04",
+         "baslik": "C++ standartları ve C++20"
+        }
+       ],
+       "uygulamaDersi": "cpp.c00-derleme",
+       "ilgiliProje": "cpp.proje.market-fisi"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C01",
+     "kod": "C01",
+     "baslik": "İlk program",
+     "amac": "Bir C++ programının iskeletini, çıktı vermeyi ve satırların hangi sırayla çalıştığını öğrenmek.",
+     "modulUygulamasi": "Kendini tanıtan ve kısa bir menü yazdıran program.",
+     "konular": [
+      {
+       "id": "cpp.C01.ilk-program",
+       "baslik": "İlk C++ programı",
+       "hedefler": [
+        "#include, main, blok ve return 0 satırlarının görevini açıklar.",
+        "Ad alanı (namespace) ve std:: önekinin anlamını söyler."
+       ],
+       "onBilgi": [
+        "cpp.C00.derleme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "eksik-kod",
+        "hatali-kod",
+        "cikti-tahmini"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/main_function"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "preprocessor/include"
+        },
+        {
+         "kaynak": "iso-cpp20-n4861",
+         "bolum": "[basic.start.main] main fonksiyonu"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C01.ilk-program.01",
+         "baslik": "#include ve başlık dosyaları"
+        },
+        {
+         "id": "cpp.C01.ilk-program.02",
+         "baslik": "main fonksiyonu"
+        },
+        {
+         "id": "cpp.C01.ilk-program.03",
+         "baslik": "Süslü parantez ve blok"
+        },
+        {
+         "id": "cpp.C01.ilk-program.04",
+         "baslik": "std:: ve ad alanı"
+        },
+        {
+         "id": "cpp.C01.ilk-program.05",
+         "baslik": "return 0"
+        }
+       ],
+       "uygulamaDersi": "cpp.c01-ilk-program",
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C01.cout-cikti",
+       "baslik": "cout ile çıktı",
+       "hedefler": [
+        "<< ile birden çok değeri sırayla yazdırır.",
+        "\\n ile std::endl farkını ve kaçış dizilerini açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C01.ilk-program"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "io/cout"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "io/manip/endl"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/escape"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "SL.io.50 endl kullanmaktan kaçın"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C01.cout-cikti.01",
+         "baslik": "<< işleci"
+        },
+        {
+         "id": "cpp.C01.cout-cikti.02",
+         "baslik": "Metin ve sayı"
+        },
+        {
+         "id": "cpp.C01.cout-cikti.03",
+         "baslik": "Yeni satır: \\n ve std::endl"
+        },
+        {
+         "id": "cpp.C01.cout-cikti.04",
+         "baslik": "Kaçış dizileri"
+        }
+       ],
+       "uygulamaDersi": "cpp.c01-cout",
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C01.calisma-sirasi",
+       "baslik": "Programın çalışma sırası",
+       "hedefler": [
+        "Deyimlerin yukarıdan aşağı yürütüldüğünü izler.",
+        "Yorum satırlarının çalışmadığını gösterir."
+       ],
+       "onBilgi": [
+        "cpp.C01.cout-cikti"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "cikti-tahmini"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/statements"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "comment"
+        },
+        {
+         "kaynak": "iso-cpp20-n4861",
+         "bolum": "[intro.execution] Program yürütme"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C01.calisma-sirasi.01",
+         "baslik": "Deyim ve noktalı virgül"
+        },
+        {
+         "id": "cpp.C01.calisma-sirasi.02",
+         "baslik": "Yukarıdan aşağı yürütme"
+        },
+        {
+         "id": "cpp.C01.calisma-sirasi.03",
+         "baslik": "Yorumlar"
+        },
+        {
+         "id": "cpp.C01.calisma-sirasi.04",
+         "baslik": "Boşluk ve satır düzeni"
+        }
+       ],
+       "uygulamaDersi": "cpp.c01-calisma-sirasi",
+       "ilgiliProje": "cpp.proje.market-fisi"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C02",
+     "kod": "C02",
+     "baslik": "Değişkenler ve veri",
+     "amac": "Veriyi adlandırılmış bellek alanlarında tutmak, doğru türü seçmek ve kullanıcıdan veri almak.",
+     "modulUygulamasi": "Kullanıcıdan ad yaşı ve boyu alıp özet yazdıran kayıt formu.",
+     "konular": [
+      {
+       "id": "cpp.C02.degiskenler",
+       "baslik": "Değişkenler",
+       "hedefler": [
+        "Değişken tanımlar, başlatır ve değerini değiştirir.",
+        "Başlatılmamış değişken okumanın neden tehlikeli olduğunu açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C01.calisma-sirasi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "akis-izleme",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/initialization"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/default_initialization"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "ES.20 Her nesneyi başlat"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C02.degiskenler.01",
+         "baslik": "Tanımlama ve başlatma"
+        },
+        {
+         "id": "cpp.C02.degiskenler.02",
+         "baslik": "Atama"
+        },
+        {
+         "id": "cpp.C02.degiskenler.03",
+         "baslik": "Adlandırma kuralları"
+        },
+        {
+         "id": "cpp.C02.degiskenler.04",
+         "baslik": "Başlatılmamış değişken"
+        }
+       ],
+       "uygulamaDersi": "cpp.c02-degiskenler",
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C02.veri-turleri",
+       "baslik": "Temel veri türleri ve değer aralıkları",
+       "hedefler": [
+        "int, double, char ve bool türlerinden uygun olanı seçer.",
+        "Tür boyutlarının platforma bağlı olduğunu ve taşmanın sonuçlarını açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C02.degiskenler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "cikti-tahmini",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/types"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "types/numeric_limits"
+        },
+        {
+         "kaynak": "iso-cpp20-n4861",
+         "bolum": "[basic.fundamental] Temel türler"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C02.veri-turleri.01",
+         "baslik": "Tamsayı türleri"
+        },
+        {
+         "id": "cpp.C02.veri-turleri.02",
+         "baslik": "Kayan noktalı türler"
+        },
+        {
+         "id": "cpp.C02.veri-turleri.03",
+         "baslik": "char ve bool"
+        },
+        {
+         "id": "cpp.C02.veri-turleri.04",
+         "baslik": "sizeof ve numeric_limits"
+        },
+        {
+         "id": "cpp.C02.veri-turleri.05",
+         "baslik": "İşaretli ve işaretsiz"
+        },
+        {
+         "id": "cpp.C02.veri-turleri.06",
+         "baslik": "Taşma"
+        }
+       ],
+       "uygulamaDersi": "cpp.c02-veri-turleri",
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C02.sabitler",
+       "baslik": "Sabitler",
+       "hedefler": [
+        "const ve constexpr ile değişmeyen değer tanımlar.",
+        "Sihirli sayı yerine adlandırılmış sabit kullanır."
+       ],
+       "onBilgi": [
+        "cpp.C02.veri-turleri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "hatali-kod",
+        "eksik-kod",
+        "deger-hesaplama"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/constexpr"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/cv"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/integer_literal"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "Con.5 Derleme zamanında hesaplanabilen değerler için constexpr kullan"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C02.sabitler.01",
+         "baslik": "Sabit değerler (literal)"
+        },
+        {
+         "id": "cpp.C02.sabitler.02",
+         "baslik": "const"
+        },
+        {
+         "id": "cpp.C02.sabitler.03",
+         "baslik": "constexpr"
+        },
+        {
+         "id": "cpp.C02.sabitler.04",
+         "baslik": "Sihirli sayılar"
+        }
+       ],
+       "uygulamaDersi": "cpp.c02-sabitler",
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C02.cin-girdi",
+       "baslik": "cin ile kullanıcı girdisi",
+       "hedefler": [
+        "cin ve >> ile bir ya da birden çok değer okur.",
+        "Türle uyuşmayan girdinin etkisini açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C02.degiskenler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "deger-hesaplama",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "io/cin"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "io/basic_istream/operator_gtgt"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C02.cin-girdi.01",
+         "baslik": ">> işleci"
+        },
+        {
+         "id": "cpp.C02.cin-girdi.02",
+         "baslik": "Birden çok değer"
+        },
+        {
+         "id": "cpp.C02.cin-girdi.03",
+         "baslik": "Boşlukların atlanması"
+        },
+        {
+         "id": "cpp.C02.cin-girdi.04",
+         "baslik": "Hatalı girdi"
+        }
+       ],
+       "uygulamaDersi": "cpp.c02-cin",
+       "ilgiliProje": "cpp.proje.market-fisi"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C03",
+     "kod": "C03",
+     "baslik": "İşlemler",
+     "amac": "Aritmetik işlemleri, tür dönüşümlerini ve ifadelerin hesaplanma sırasını doğru kullanmak.",
+     "modulUygulamasi": "Fatura tutarını, KDV'yi ve kişi başı payı hesaplayan program.",
+     "konular": [
+      {
+       "id": "cpp.C03.aritmetik",
+       "baslik": "Aritmetik işlemler",
+       "hedefler": [
+        "+, -, *, / ve % işleçlerini kullanır.",
+        "Tamsayı bölmesini ve sıfıra bölmenin tanımsız olduğunu açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C02.veri-turleri",
+        "cpp.C02.cin-girdi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "cikti-tahmini",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/operator_arithmetic"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/operator_incdec"
+        },
+        {
+         "kaynak": "iso-cpp20-n4861",
+         "bolum": "[expr.mul] Çarpma işleçleri"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "ES.105 Tamsayıyı sıfıra bölme"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C03.aritmetik.01",
+         "baslik": "Dört işlem"
+        },
+        {
+         "id": "cpp.C03.aritmetik.02",
+         "baslik": "Tamsayı bölmesi ve kalan"
+        },
+        {
+         "id": "cpp.C03.aritmetik.03",
+         "baslik": "Bileşik atama"
+        },
+        {
+         "id": "cpp.C03.aritmetik.04",
+         "baslik": "Artırma ve azaltma"
+        },
+        {
+         "id": "cpp.C03.aritmetik.05",
+         "baslik": "Sıfıra bölme ve taşma"
+        }
+       ],
+       "uygulamaDersi": "cpp.c03-aritmetik",
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C03.tur-donusumleri",
+       "baslik": "Tür dönüşümleri",
+       "hedefler": [
+        "Örtük dönüşümün nerede gerçekleştiğini söyler.",
+        "static_cast ile açık dönüşüm yapar ve daraltmayı tanır."
+       ],
+       "onBilgi": [
+        "cpp.C03.aritmetik"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "hatali-kod",
+        "cikti-tahmini"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/implicit_conversion"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/static_cast"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/list_initialization"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "ES.46 Kayıplı aritmetik dönüşümlerden kaçın"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C03.tur-donusumleri.01",
+         "baslik": "Örtük dönüşüm"
+        },
+        {
+         "id": "cpp.C03.tur-donusumleri.02",
+         "baslik": "Karışık türlü işlemler"
+        },
+        {
+         "id": "cpp.C03.tur-donusumleri.03",
+         "baslik": "static_cast"
+        },
+        {
+         "id": "cpp.C03.tur-donusumleri.04",
+         "baslik": "Daraltma ve {} ile başlatma"
+        },
+        {
+         "id": "cpp.C03.tur-donusumleri.05",
+         "baslik": "İşaretli ve işaretsiz karşılaştırma"
+        }
+       ],
+       "uygulamaDersi": "cpp.c03-tur-donusumleri",
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C03.oncelik",
+       "baslik": "Operatör öncelikleri ve değerlendirme sırası",
+       "hedefler": [
+        "Öncelik ve birleşme yönüyle bir ifadenin sonucunu hesaplar.",
+        "Öncelik ile değerlendirme sırasının farkını açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C03.aritmetik"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "akis-izleme",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/operator_precedence"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/eval_order"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "ES.41 Öncelikten emin değilsen parantez kullan"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "ES.43 Değerlendirme sırası belirsiz ifadelerden kaçın"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C03.oncelik.01",
+         "baslik": "Öncelik tablosu"
+        },
+        {
+         "id": "cpp.C03.oncelik.02",
+         "baslik": "Birleşme yönü"
+        },
+        {
+         "id": "cpp.C03.oncelik.03",
+         "baslik": "Parantez"
+        },
+        {
+         "id": "cpp.C03.oncelik.04",
+         "baslik": "Değerlendirme sırası"
+        },
+        {
+         "id": "cpp.C03.oncelik.05",
+         "baslik": "Tanımsız ifadeler"
+        }
+       ],
+       "uygulamaDersi": "cpp.c03-oncelik",
+       "ilgiliProje": "cpp.proje.market-fisi"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C04",
+     "kod": "C04",
+     "baslik": "Karar yapıları",
+     "amac": "Koşullara göre farklı yollar izleyen programlar yazmak.",
+     "modulUygulamasi": "Not ortalamasından harf notu hesaplayan program.",
+     "konular": [
+      {
+       "id": "cpp.C04.karsilastirma-mantiksal",
+       "baslik": "Karşılaştırma ve mantıksal operatörler",
+       "hedefler": [
+        "Karşılaştırma sonucunun bool olduğunu açıklar.",
+        "&&, || ve ! ile birleşik koşul kurar; kısa devreyi açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C03.oncelik"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "cikti-tahmini",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/operator_comparison"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/operator_logical"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C04.karsilastirma-mantiksal.01",
+         "baslik": "Karşılaştırma işleçleri"
+        },
+        {
+         "id": "cpp.C04.karsilastirma-mantiksal.02",
+         "baslik": "bool sonuç"
+        },
+        {
+         "id": "cpp.C04.karsilastirma-mantiksal.03",
+         "baslik": "&&, ||, !"
+        },
+        {
+         "id": "cpp.C04.karsilastirma-mantiksal.04",
+         "baslik": "Kısa devre değerlendirme"
+        },
+        {
+         "id": "cpp.C04.karsilastirma-mantiksal.05",
+         "baslik": "Kayan noktada eşitlik"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C04.if-else",
+       "baslik": "if, else if ve else",
+       "hedefler": [
+        "Koşula göre bir bloğu çalıştırır.",
+        "else if zincirinde hangi dalın çalışacağını izler."
+       ],
+       "onBilgi": [
+        "cpp.C04.karsilastirma-mantiksal"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "cikti-tahmini",
+        "hatali-kod",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/if"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C04.if-else.01",
+         "baslik": "if"
+        },
+        {
+         "id": "cpp.C04.if-else.02",
+         "baslik": "else"
+        },
+        {
+         "id": "cpp.C04.if-else.03",
+         "baslik": "else if zinciri"
+        },
+        {
+         "id": "cpp.C04.if-else.04",
+         "baslik": "İç içe if"
+        },
+        {
+         "id": "cpp.C04.if-else.05",
+         "baslik": "= ile == karışıklığı"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C04.switch-case",
+       "baslik": "switch-case",
+       "hedefler": [
+        "Tamsayı ya da karakter değerine göre dal seçer.",
+        "break unutulmasının sonucunu açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C04.if-else"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "hatali-kod",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/switch"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C04.switch-case.01",
+         "baslik": "case ve default"
+        },
+        {
+         "id": "cpp.C04.switch-case.02",
+         "baslik": "break ve düşme (fallthrough)"
+        },
+        {
+         "id": "cpp.C04.switch-case.03",
+         "baslik": "[[fallthrough]]"
+        },
+        {
+         "id": "cpp.C04.switch-case.04",
+         "baslik": "switch mi if mi"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C04.kosul-ifadesi",
+       "baslik": "Koşul işleci ?:",
+       "hedefler": [
+        "?: ile iki değerden birini seçer.",
+        "Okunabilirliği bozan iç içe kullanımı tanır."
+       ],
+       "onBilgi": [
+        "cpp.C04.if-else"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "cikti-tahmini"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/operator_other"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C04.kosul-ifadesi.01",
+         "baslik": "?: yazımı"
+        },
+        {
+         "id": "cpp.C04.kosul-ifadesi.02",
+         "baslik": "if ile karşılaştırma"
+        },
+        {
+         "id": "cpp.C04.kosul-ifadesi.03",
+         "baslik": "Tür uyumu"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C05",
+     "kod": "C05",
+     "baslik": "Döngüler",
+     "amac": "Bir işi koşul sağlandıkça tekrarlamak ve tekrar kalıplarını kullanmak.",
+     "modulUygulamasi": "Kullanıcı 0 girene kadar sayıları toplayan ve ortalamayı veren program.",
+     "konular": [
+      {
+       "id": "cpp.C05.while-dowhile",
+       "baslik": "while ve do-while",
+       "hedefler": [
+        "Koşul doğru oldukça tekrarlayan döngü yazar.",
+        "do-while gövdesinin en az bir kez çalıştığını açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C04.if-else"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "cikti-tahmini",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/while"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/do"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C05.while-dowhile.01",
+         "baslik": "while"
+        },
+        {
+         "id": "cpp.C05.while-dowhile.02",
+         "baslik": "do-while"
+        },
+        {
+         "id": "cpp.C05.while-dowhile.03",
+         "baslik": "Sonsuz döngü"
+        },
+        {
+         "id": "cpp.C05.while-dowhile.04",
+         "baslik": "Girdi doğrulama döngüsü"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C05.for-dongusu",
+       "baslik": "for döngüsü",
+       "hedefler": [
+        "Sayaçlı tekrar için for kullanır.",
+        "Döngü değişkeninin kapsamını açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C05.while-dowhile"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "cikti-tahmini",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/for"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/range-for"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C05.for-dongusu.01",
+         "baslik": "Başlangıç, koşul, adım"
+        },
+        {
+         "id": "cpp.C05.for-dongusu.02",
+         "baslik": "Sayaçlı döngü"
+        },
+        {
+         "id": "cpp.C05.for-dongusu.03",
+         "baslik": "Bir eksik/fazla hatası"
+        },
+        {
+         "id": "cpp.C05.for-dongusu.04",
+         "baslik": "Aralık tabanlı for (giriş)"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C05.ic-ice-donguler",
+       "baslik": "İç içe döngüler",
+       "hedefler": [
+        "İç içe döngüde kaç tekrar olduğunu hesaplar.",
+        "Desen ve tablo yazdırır."
+       ],
+       "onBilgi": [
+        "cpp.C05.for-dongusu"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "cikti-tahmini",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/for"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C05.ic-ice-donguler.01",
+         "baslik": "Dış ve iç döngü"
+        },
+        {
+         "id": "cpp.C05.ic-ice-donguler.02",
+         "baslik": "Tekrar sayısı"
+        },
+        {
+         "id": "cpp.C05.ic-ice-donguler.03",
+         "baslik": "Desen yazdırma"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C05.break-continue",
+       "baslik": "break ve continue",
+       "hedefler": [
+        "break ile döngüden çıkar, continue ile sonraki tura geçer.",
+        "İç içe döngüde break'in yalnız içteki döngüyü bitirdiğini açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C05.for-dongusu"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "cikti-tahmini"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/break"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/continue"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C05.break-continue.01",
+         "baslik": "break"
+        },
+        {
+         "id": "cpp.C05.break-continue.02",
+         "baslik": "continue"
+        },
+        {
+         "id": "cpp.C05.break-continue.03",
+         "baslik": "İç içe döngüde break"
+        },
+        {
+         "id": "cpp.C05.break-continue.04",
+         "baslik": "Bayrak değişkeni"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C05.dongu-kaliplari",
+       "baslik": "Döngü kalıpları",
+       "hedefler": [
+        "Sayma, toplama, en büyük/en küçük bulma kalıplarını uygular.",
+        "Döngü sonunda sonucun doğruluğunu elle sınar."
+       ],
+       "onBilgi": [
+        "cpp.C05.break-continue"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "problem-cozme",
+        "gunluk-senaryo",
+        "akis-izleme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/while"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C05.dongu-kaliplari.01",
+         "baslik": "Sayaç"
+        },
+        {
+         "id": "cpp.C05.dongu-kaliplari.02",
+         "baslik": "Toplayıcı"
+        },
+        {
+         "id": "cpp.C05.dongu-kaliplari.03",
+         "baslik": "En büyük ve en küçük"
+        },
+        {
+         "id": "cpp.C05.dongu-kaliplari.04",
+         "baslik": "Arama ve erken çıkış"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C06",
+     "kod": "C06",
+     "baslik": "Diziler ve metinler",
+     "amac": "Birden çok değeri tek adla tutmak ve metinlerle çalışmak.",
+     "modulUygulamasi": "Haftalık sıcaklıkların ortalamasını ve en sıcak günü bulan program.",
+     "konular": [
+      {
+       "id": "cpp.C06.diziler",
+       "baslik": "Diziler",
+       "hedefler": [
+        "Sabit boyutlu dizi tanımlar ve indisle erişir.",
+        "Sınır dışı erişimin tanımsız davranış olduğunu açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C05.for-dongusu"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "cikti-tahmini",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/array"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/array"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C06.diziler.01",
+         "baslik": "C dizisi"
+        },
+        {
+         "id": "cpp.C06.diziler.02",
+         "baslik": "İndis ve sıfırdan başlama"
+        },
+        {
+         "id": "cpp.C06.diziler.03",
+         "baslik": "std::array"
+        },
+        {
+         "id": "cpp.C06.diziler.04",
+         "baslik": "Döngüyle dolaşma"
+        },
+        {
+         "id": "cpp.C06.diziler.05",
+         "baslik": "Sınır dışı erişim"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C06.cok-boyutlu-diziler",
+       "baslik": "Çok boyutlu diziler",
+       "hedefler": [
+        "İki boyutlu diziyi satır ve sütunla dolaşır.",
+        "Tablo verisini iki boyutlu dizide tutar."
+       ],
+       "onBilgi": [
+        "cpp.C06.diziler",
+        "cpp.C05.ic-ice-donguler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/array"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C06.cok-boyutlu-diziler.01",
+         "baslik": "Satır ve sütun"
+        },
+        {
+         "id": "cpp.C06.cok-boyutlu-diziler.02",
+         "baslik": "İç içe döngüyle dolaşma"
+        },
+        {
+         "id": "cpp.C06.cok-boyutlu-diziler.03",
+         "baslik": "Bellekteki yerleşim"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C06.karakterler",
+       "baslik": "Karakterler",
+       "hedefler": [
+        "char değerinin bir sayı kodu olduğunu açıklar.",
+        "<cctype> fonksiyonlarıyla karakter sınar ve dönüştürür."
+       ],
+       "onBilgi": [
+        "cpp.C06.diziler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "cikti-tahmini"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/character_literal"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "string/byte"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C06.karakterler.01",
+         "baslik": "char ve karakter kodu"
+        },
+        {
+         "id": "cpp.C06.karakterler.02",
+         "baslik": "Kaçış dizileri"
+        },
+        {
+         "id": "cpp.C06.karakterler.03",
+         "baslik": "<cctype>"
+        },
+        {
+         "id": "cpp.C06.karakterler.04",
+         "baslik": "Türkçe karakterler ve kodlama sınırı"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C06.string-temel",
+       "baslik": "string ile metin",
+       "hedefler": [
+        "std::string ile metin tutar, birleştirir ve uzunluğunu bulur.",
+        "Karakterlere indisle erişir."
+       ],
+       "onBilgi": [
+        "cpp.C06.karakterler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "problem-cozme",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "string/basic_string"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C06.string-temel.01",
+         "baslik": "std::string"
+        },
+        {
+         "id": "cpp.C06.string-temel.02",
+         "baslik": "Birleştirme"
+        },
+        {
+         "id": "cpp.C06.string-temel.03",
+         "baslik": "size ve indis"
+        },
+        {
+         "id": "cpp.C06.string-temel.04",
+         "baslik": "Karşılaştırma"
+        },
+        {
+         "id": "cpp.C06.string-temel.05",
+         "baslik": "Alt metin ve arama"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C06.getline",
+       "baslik": "getline ile satır okuma",
+       "hedefler": [
+        "getline ile boşluk içeren satır okur.",
+        ">> ile getline karışımındaki satır sonu sorununu çözer."
+       ],
+       "onBilgi": [
+        "cpp.C06.string-temel",
+        "cpp.C02.cin-girdi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "hatali-kod",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "string/basic_string/getline"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C06.getline.01",
+         "baslik": "getline"
+        },
+        {
+         "id": "cpp.C06.getline.02",
+         "baslik": ">> sonrası kalan satır sonu"
+        },
+        {
+         "id": "cpp.C06.getline.03",
+         "baslik": "std::ws"
+        },
+        {
+         "id": "cpp.C06.getline.04",
+         "baslik": "Satır satır işleme"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C07",
+     "kod": "C07",
+     "baslik": "Fonksiyonlar",
+     "amac": "Programı adlandırılmış, yeniden kullanılabilir parçalara bölmek.",
+     "modulUygulamasi": "Birim dönüştürme araçlarını fonksiyonlara ayıran program.",
+     "konular": [
+      {
+       "id": "cpp.C07.fonksiyon-temel",
+       "baslik": "Fonksiyonlar",
+       "hedefler": [
+        "Fonksiyon tanımlar ve çağırır.",
+        "Bildirim ile tanımın farkını açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C05.dongu-kaliplari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "cikti-tahmini"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/functions"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/function"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C07.fonksiyon-temel.01",
+         "baslik": "Tanım ve çağrı"
+        },
+        {
+         "id": "cpp.C07.fonksiyon-temel.02",
+         "baslik": "void fonksiyon"
+        },
+        {
+         "id": "cpp.C07.fonksiyon-temel.03",
+         "baslik": "Bildirim (prototip)"
+        },
+        {
+         "id": "cpp.C07.fonksiyon-temel.04",
+         "baslik": "Çağrı sırası"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C07.parametre-donus",
+       "baslik": "Parametreler ve dönüş değerleri",
+       "hedefler": [
+        "Değerle parametre aktarımının kopya oluşturduğunu açıklar.",
+        "return ile değer döndürür."
+       ],
+       "onBilgi": [
+        "cpp.C07.fonksiyon-temel"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "deger-hesaplama",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/return"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C07.parametre-donus.01",
+         "baslik": "Parametre ve argüman"
+        },
+        {
+         "id": "cpp.C07.parametre-donus.02",
+         "baslik": "Değerle aktarım"
+        },
+        {
+         "id": "cpp.C07.parametre-donus.03",
+         "baslik": "return"
+        },
+        {
+         "id": "cpp.C07.parametre-donus.04",
+         "baslik": "Birden çok return"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C07.kapsam-yasam-suresi",
+       "baslik": "Kapsam ve yaşam süresi",
+       "hedefler": [
+        "Yerel ve genel değişkenin kapsamını ayırır.",
+        "static yerel değişkenin yaşam süresini açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C07.parametre-donus"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "deger-hesaplama",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/scope"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/storage_duration"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C07.kapsam-yasam-suresi.01",
+         "baslik": "Blok kapsamı"
+        },
+        {
+         "id": "cpp.C07.kapsam-yasam-suresi.02",
+         "baslik": "Yerel ve genel"
+        },
+        {
+         "id": "cpp.C07.kapsam-yasam-suresi.03",
+         "baslik": "Gölgeleme"
+        },
+        {
+         "id": "cpp.C07.kapsam-yasam-suresi.04",
+         "baslik": "Otomatik ve statik yaşam süresi"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C07.asiri-yukleme",
+       "baslik": "Fonksiyon aşırı yükleme ve varsayılan argüman",
+       "hedefler": [
+        "Aynı adlı fonksiyonlardan hangisinin seçileceğini söyler.",
+        "Varsayılan argüman kullanır."
+       ],
+       "onBilgi": [
+        "cpp.C07.parametre-donus"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/overload_resolution"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/default_arguments"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C07.asiri-yukleme.01",
+         "baslik": "Aşırı yükleme"
+        },
+        {
+         "id": "cpp.C07.asiri-yukleme.02",
+         "baslik": "Seçim kuralları (giriş)"
+        },
+        {
+         "id": "cpp.C07.asiri-yukleme.03",
+         "baslik": "Varsayılan argüman"
+        },
+        {
+         "id": "cpp.C07.asiri-yukleme.04",
+         "baslik": "Belirsiz çağrı"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C07.ozyineleme",
+       "baslik": "Özyineleme",
+       "hedefler": [
+        "Temel durumu ve özyinelemeli adımı ayırır.",
+        "Çağrı yığınını adım adım izler."
+       ],
+       "onBilgi": [
+        "cpp.C07.kapsam-yasam-suresi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "deger-hesaplama",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/functions"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C07.ozyineleme.01",
+         "baslik": "Temel durum"
+        },
+        {
+         "id": "cpp.C07.ozyineleme.02",
+         "baslik": "Özyinelemeli adım"
+        },
+        {
+         "id": "cpp.C07.ozyineleme.03",
+         "baslik": "Çağrı yığını"
+        },
+        {
+         "id": "cpp.C07.ozyineleme.04",
+         "baslik": "Yığın taşması"
+        },
+        {
+         "id": "cpp.C07.ozyineleme.05",
+         "baslik": "Döngüyle karşılaştırma"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C08",
+     "kod": "C08",
+     "baslik": "Hata ayıklama temelleri",
+     "amac": "Hatayı belirtiden nedene kadar sistemli biçimde bulmak.",
+     "modulUygulamasi": "Bilerek hatalı verilmiş bir programı düzeltme görevi.",
+     "konular": [
+      {
+       "id": "cpp.C08.derleyici-iletileri",
+       "baslik": "Derleyici iletilerini okuma",
+       "hedefler": [
+        "Hata ve uyarı iletisinde dosya, satır ve nedeni bulur.",
+        "Uyarıları kapatmak yerine nedenini düzeltir."
+       ],
+       "onBilgi": [
+        "cpp.C07.fonksiyon-temel"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "hatali-kod",
+        "laboratuvar"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "msvc-cpp-docs",
+         "bolum": "/W (uyarı düzeyi) seçenekleri"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C08.derleyici-iletileri.01",
+         "baslik": "Hata ve uyarı"
+        },
+        {
+         "id": "cpp.C08.derleyici-iletileri.02",
+         "baslik": "İlk hatadan başlama"
+        },
+        {
+         "id": "cpp.C08.derleyici-iletileri.03",
+         "baslik": "Uyarı düzeyleri"
+        },
+        {
+         "id": "cpp.C08.derleyici-iletileri.04",
+         "baslik": "Sık iletiler"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C08.hata-ayiklayici",
+       "baslik": "Hata ayıklayıcı ile izleme",
+       "hedefler": [
+        "Kesme noktası koyar ve adım adım ilerler.",
+        "Değişken değerlerini izleyerek hatanın yerini daraltır."
+       ],
+       "onBilgi": [
+        "cpp.C08.derleyici-iletileri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "laboratuvar"
+       ],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "cpp.C08.hata-ayiklayici.01",
+         "baslik": "Kesme noktası"
+        },
+        {
+         "id": "cpp.C08.hata-ayiklayici.02",
+         "baslik": "Adım adım ilerleme"
+        },
+        {
+         "id": "cpp.C08.hata-ayiklayici.03",
+         "baslik": "Değişken izleme"
+        },
+        {
+         "id": "cpp.C08.hata-ayiklayici.04",
+         "baslik": "Çağrı yığını"
+        }
+       ],
+       "not": "Araç kullanımı; C++20 laboratuvarı hazır olunca uygulamalı işlenecek.",
+       "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C08.assert-ve-test",
+       "baslik": "assert ve basit sınama",
+       "hedefler": [
+        "assert ile varsayımı denetler.",
+        "Küçük sınama girdileriyle fonksiyonu dener."
+       ],
+       "onBilgi": [
+        "cpp.C08.hata-ayiklayici"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "problem-cozme",
+        "laboratuvar"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "error/assert"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C08.assert-ve-test.01",
+         "baslik": "assert"
+        },
+        {
+         "id": "cpp.C08.assert-ve-test.02",
+         "baslik": "Sınır değerleri"
+        },
+        {
+         "id": "cpp.C08.assert-ve-test.03",
+         "baslik": "Beklenen ve gözlenen"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.market-fisi"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cpp.orta",
+   "baslik": "Orta",
+   "sinir": "Kendi türlerini tanımlayan, STL kapsayıcıları ve algoritmalarıyla çalışan, dosya okuyup yazan ve hataları istisnalarla yöneten program yazar.",
+   "moduller": [
+    {
+     "id": "cpp.C09",
+     "kod": "C09",
+     "baslik": "Referans ve pointer",
+     "amac": "Bir nesneye başka bir adla ya da adresiyle erişmek.",
+     "modulUygulamasi": "İki değişkeni takas eden ve dizideki en büyüğü adresiyle bulan fonksiyonlar.",
+     "konular": [
+      {
+       "id": "cpp.C09.referanslar",
+       "baslik": "Referanslar",
+       "hedefler": [
+        "Referansın bir nesnenin ikinci adı olduğunu açıklar.",
+        "Referansla parametre aktarır."
+       ],
+       "onBilgi": [
+        "cpp.C07.parametre-donus"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "deger-hesaplama"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/reference"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C09.referanslar.01",
+         "baslik": "Referans tanımı"
+        },
+        {
+         "id": "cpp.C09.referanslar.02",
+         "baslik": "Referansla aktarım"
+        },
+        {
+         "id": "cpp.C09.referanslar.03",
+         "baslik": "const referans"
+        },
+        {
+         "id": "cpp.C09.referanslar.04",
+         "baslik": "Sallanan referans"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C09.pointer-mantigi",
+       "baslik": "Pointer mantığı",
+       "hedefler": [
+        "Adres ve pointer kavramını açıklar.",
+        "& ve * işleçleriyle adres alır ve değere erişir."
+       ],
+       "onBilgi": [
+        "cpp.C09.referanslar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 50,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "deger-hesaplama",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/pointer"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/nullptr"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C09.pointer-mantigi.01",
+         "baslik": "Adres"
+        },
+        {
+         "id": "cpp.C09.pointer-mantigi.02",
+         "baslik": "Pointer tanımı"
+        },
+        {
+         "id": "cpp.C09.pointer-mantigi.03",
+         "baslik": "& ve *"
+        },
+        {
+         "id": "cpp.C09.pointer-mantigi.04",
+         "baslik": "nullptr"
+        },
+        {
+         "id": "cpp.C09.pointer-mantigi.05",
+         "baslik": "Pointer ile referans farkı"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C09.pointer-dizi",
+       "baslik": "Pointer ve diziler",
+       "hedefler": [
+        "Dizinin pointer'a dönüşmesini açıklar.",
+        "Pointer aritmetiğinin sınırlarını tanır."
+       ],
+       "onBilgi": [
+        "cpp.C09.pointer-mantigi",
+        "cpp.C06.diziler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/operator_arithmetic"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C09.pointer-dizi.01",
+         "baslik": "Diziden pointer'a dönüşüm"
+        },
+        {
+         "id": "cpp.C09.pointer-dizi.02",
+         "baslik": "Pointer aritmetiği"
+        },
+        {
+         "id": "cpp.C09.pointer-dizi.03",
+         "baslik": "Sınırlar ve tanımsız davranış"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C09.const-dogrulugu",
+       "baslik": "const doğruluğu",
+       "hedefler": [
+        "const pointer ile const'a pointer farkını açıklar.",
+        "Değiştirmeyen parametreyi const yapar."
+       ],
+       "onBilgi": [
+        "cpp.C09.pointer-mantigi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "hatali-kod",
+        "deger-hesaplama"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/cv"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "Con.3 Varsayılan olarak pointer ve referansı const'a ver"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C09.const-dogrulugu.01",
+         "baslik": "const nesne"
+        },
+        {
+         "id": "cpp.C09.const-dogrulugu.02",
+         "baslik": "const'a pointer"
+        },
+        {
+         "id": "cpp.C09.const-dogrulugu.03",
+         "baslik": "const pointer"
+        },
+        {
+         "id": "cpp.C09.const-dogrulugu.04",
+         "baslik": "const referans parametre"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C10",
+     "kod": "C10",
+     "baslik": "Bellek yönetimi",
+     "amac": "Nesnelerin bellekte nerede ve ne kadar yaşadığını anlamak, bellek hatalarından kaçınmak.",
+     "modulUygulamasi": "Boyutu çalışırken belirlenen not listesi.",
+     "konular": [
+      {
+       "id": "cpp.C10.bellek-bolgeleri",
+       "baslik": "Bellek bölgeleri",
+       "hedefler": [
+        "Otomatik, statik ve dinamik yaşam süresini ayırır.",
+        "Yığın ve öbek kavramlarını açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C09.pointer-mantigi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "deger-hesaplama"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/storage_duration"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C10.bellek-bolgeleri.01",
+         "baslik": "Otomatik yaşam süresi"
+        },
+        {
+         "id": "cpp.C10.bellek-bolgeleri.02",
+         "baslik": "Statik yaşam süresi"
+        },
+        {
+         "id": "cpp.C10.bellek-bolgeleri.03",
+         "baslik": "Dinamik yaşam süresi"
+        },
+        {
+         "id": "cpp.C10.bellek-bolgeleri.04",
+         "baslik": "Yığın ve öbek"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C10.dinamik-bellek",
+       "baslik": "new ve delete",
+       "hedefler": [
+        "new ve delete ile nesne oluşturup yok eder.",
+        "Ham new/delete yerine modern araçların neden önerildiğini söyler."
+       ],
+       "onBilgi": [
+        "cpp.C10.bellek-bolgeleri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/new"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/delete"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "R.11 new ve delete'i açıkça çağırmaktan kaçın"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C10.dinamik-bellek.01",
+         "baslik": "new ve delete"
+        },
+        {
+         "id": "cpp.C10.dinamik-bellek.02",
+         "baslik": "new[] ve delete[]"
+        },
+        {
+         "id": "cpp.C10.dinamik-bellek.03",
+         "baslik": "Sahiplik"
+        },
+        {
+         "id": "cpp.C10.dinamik-bellek.04",
+         "baslik": "Neden kaçınılır"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C10.bellek-hatalari",
+       "baslik": "Bellek hataları ve tanımsız davranış",
+       "hedefler": [
+        "Sızıntı, sallanan pointer ve çift silmeyi tanır.",
+        "Tanımsız davranışın neden öngörülemez olduğunu açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C10.dinamik-bellek"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "hatali-kod",
+        "laboratuvar"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/ub"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C10.bellek-hatalari.01",
+         "baslik": "Bellek sızıntısı"
+        },
+        {
+         "id": "cpp.C10.bellek-hatalari.02",
+         "baslik": "Sallanan pointer"
+        },
+        {
+         "id": "cpp.C10.bellek-hatalari.03",
+         "baslik": "Çift silme"
+        },
+        {
+         "id": "cpp.C10.bellek-hatalari.04",
+         "baslik": "Sınır dışı erişim"
+        },
+        {
+         "id": "cpp.C10.bellek-hatalari.05",
+         "baslik": "Tanımsız davranış"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C11",
+     "kod": "C11",
+     "baslik": "Kullanıcı tanımlı türler",
+     "amac": "İlgili verileri tek türde toplamak ve adlandırılmış seçenekler tanımlamak.",
+     "modulUygulamasi": "Öğrenci kaydı ve ders durumunu tutan veri modeli.",
+     "konular": [
+      {
+       "id": "cpp.C11.struct",
+       "baslik": "struct",
+       "hedefler": [
+        "struct ile ilişkili verileri birleştirir.",
+        "Üyelere nokta ve ok işleciyle erişir."
+       ],
+       "onBilgi": [
+        "cpp.C06.diziler",
+        "cpp.C07.fonksiyon-temel"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/class"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C11.struct.01",
+         "baslik": "struct tanımı"
+        },
+        {
+         "id": "cpp.C11.struct.02",
+         "baslik": "Üye erişimi"
+        },
+        {
+         "id": "cpp.C11.struct.03",
+         "baslik": "Toplu başlatma"
+        },
+        {
+         "id": "cpp.C11.struct.04",
+         "baslik": "struct dizisi"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C11.enum",
+       "baslik": "enum ve enum class",
+       "hedefler": [
+        "enum class ile güvenli seçenek türü tanımlar.",
+        "enum ile enum class farkını açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C11.struct",
+        "cpp.C04.switch-case"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "hatali-kod",
+        "deger-hesaplama"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/enum"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "Enum.3 Düz enum yerine enum class kullan"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C11.enum.01",
+         "baslik": "Kapsamsız enum"
+        },
+        {
+         "id": "cpp.C11.enum.02",
+         "baslik": "enum class"
+        },
+        {
+         "id": "cpp.C11.enum.03",
+         "baslik": "Alttaki tür"
+        },
+        {
+         "id": "cpp.C11.enum.04",
+         "baslik": "switch ile kullanım"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C11.union-variant",
+       "baslik": "union ve std::variant",
+       "hedefler": [
+        "union'ın aynı belleği paylaştığını açıklar.",
+        "Güvenli seçenek için std::variant kullanır."
+       ],
+       "onBilgi": [
+        "cpp.C11.enum"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "hatali-kod",
+        "deger-hesaplama"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/union"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "utility/variant"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C11.union-variant.01",
+         "baslik": "union"
+        },
+        {
+         "id": "cpp.C11.union-variant.02",
+         "baslik": "Etkin üye kuralı"
+        },
+        {
+         "id": "cpp.C11.union-variant.03",
+         "baslik": "std::variant"
+        },
+        {
+         "id": "cpp.C11.union-variant.04",
+         "baslik": "std::visit (giriş)"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C12",
+     "kod": "C12",
+     "baslik": "Sınıflar ve nesneler",
+     "amac": "Veriyi ve onu işleyen davranışı bir arada tutan türler tasarlamak.",
+     "modulUygulamasi": "Bakiye kuralını koruyan banka hesabı sınıfı.",
+     "konular": [
+      {
+       "id": "cpp.C12.sinif-nesne",
+       "baslik": "Sınıflar ve nesneler",
+       "hedefler": [
+        "Sınıf ile nesne arasındaki farkı açıklar.",
+        "Üye değişken ve üye fonksiyon tanımlar."
+       ],
+       "onBilgi": [
+        "cpp.C11.struct"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/classes"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/member_functions"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C12.sinif-nesne.01",
+         "baslik": "Sınıf tanımı"
+        },
+        {
+         "id": "cpp.C12.sinif-nesne.02",
+         "baslik": "Nesne oluşturma"
+        },
+        {
+         "id": "cpp.C12.sinif-nesne.03",
+         "baslik": "Üye fonksiyon"
+        },
+        {
+         "id": "cpp.C12.sinif-nesne.04",
+         "baslik": "this"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C12.constructor-destructor",
+       "baslik": "Constructor ve destructor",
+       "hedefler": [
+        "Nesnenin kurulumunu ve yok edilmesini izler.",
+        "Üye başlatma listesini kullanır."
+       ],
+       "onBilgi": [
+        "cpp.C12.sinif-nesne"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "cikti-tahmini"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/constructor"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/destructor"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C12.constructor-destructor.01",
+         "baslik": "Constructor"
+        },
+        {
+         "id": "cpp.C12.constructor-destructor.02",
+         "baslik": "Üye başlatma listesi"
+        },
+        {
+         "id": "cpp.C12.constructor-destructor.03",
+         "baslik": "Varsayılan constructor"
+        },
+        {
+         "id": "cpp.C12.constructor-destructor.04",
+         "baslik": "Destructor"
+        },
+        {
+         "id": "cpp.C12.constructor-destructor.05",
+         "baslik": "Yaşam süresi sırası"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C12.kapsulleme",
+       "baslik": "Kapsülleme",
+       "hedefler": [
+        "private ve public erişimi ayırır.",
+        "Sınıf değişmezini (invariant) koruyan arayüz tasarlar."
+       ],
+       "onBilgi": [
+        "cpp.C12.constructor-destructor"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "hatali-kod",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/access"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "C.2 Değişmez kural varsa class kullan"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C12.kapsulleme.01",
+         "baslik": "public ve private"
+        },
+        {
+         "id": "cpp.C12.kapsulleme.02",
+         "baslik": "Erişim fonksiyonları"
+        },
+        {
+         "id": "cpp.C12.kapsulleme.03",
+         "baslik": "Değişmez kural"
+        },
+        {
+         "id": "cpp.C12.kapsulleme.04",
+         "baslik": "const üye fonksiyon"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C12.statik-uyeler",
+       "baslik": "static üyeler",
+       "hedefler": [
+        "Sınıfa ait ortak veriyi static üyeyle tutar.",
+        "Nesne üyesi ile sınıf üyesini ayırır."
+       ],
+       "onBilgi": [
+        "cpp.C12.kapsulleme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "deger-hesaplama"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/static"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C12.statik-uyeler.01",
+         "baslik": "static veri üyesi"
+        },
+        {
+         "id": "cpp.C12.statik-uyeler.02",
+         "baslik": "static üye fonksiyon"
+        },
+        {
+         "id": "cpp.C12.statik-uyeler.03",
+         "baslik": "inline static"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C13",
+     "kod": "C13",
+     "baslik": "Kalıtım ve çok biçimlilik",
+     "amac": "Ortak davranışı taban sınıfta toplamak ve çalışma anında doğru fonksiyonu seçmek.",
+     "modulUygulamasi": "Farklı şekillerin alanını tek listeden hesaplayan program.",
+     "konular": [
+      {
+       "id": "cpp.C13.kalitim",
+       "baslik": "Kalıtım",
+       "hedefler": [
+        "Türetilmiş sınıf tanımlar.",
+        "Kurulum ve yok etme sırasını izler."
+       ],
+       "onBilgi": [
+        "cpp.C12.kapsulleme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "deger-hesaplama"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/derived_class"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C13.kalitim.01",
+         "baslik": "Taban ve türetilmiş sınıf"
+        },
+        {
+         "id": "cpp.C13.kalitim.02",
+         "baslik": "protected"
+        },
+        {
+         "id": "cpp.C13.kalitim.03",
+         "baslik": "Kurulum sırası"
+        },
+        {
+         "id": "cpp.C13.kalitim.04",
+         "baslik": "Ne zaman kalıtım"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C13.cok-bicimlilik",
+       "baslik": "Çok biçimlilik ve sanal fonksiyonlar",
+       "hedefler": [
+        "virtual ile çalışma anı seçimini açıklar.",
+        "override ve sanal destructor kullanır."
+       ],
+       "onBilgi": [
+        "cpp.C13.kalitim"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "cikti-tahmini",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/virtual"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "C.35 Taban sınıf destructor'ı public virtual ya da protected olmalı"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C13.cok-bicimlilik.01",
+         "baslik": "virtual"
+        },
+        {
+         "id": "cpp.C13.cok-bicimlilik.02",
+         "baslik": "override"
+        },
+        {
+         "id": "cpp.C13.cok-bicimlilik.03",
+         "baslik": "Sanal destructor"
+        },
+        {
+         "id": "cpp.C13.cok-bicimlilik.04",
+         "baslik": "Dilimleme (slicing)"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C13.soyut-sinif",
+       "baslik": "Soyut sınıflar ve arayüzler",
+       "hedefler": [
+        "Saf sanal fonksiyonla arayüz tanımlar.",
+        "Soyut sınıftan nesne oluşturulamayacağını açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C13.cok-bicimlilik"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "problem-cozme",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/abstract_class"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C13.soyut-sinif.01",
+         "baslik": "Saf sanal fonksiyon"
+        },
+        {
+         "id": "cpp.C13.soyut-sinif.02",
+         "baslik": "Soyut sınıf"
+        },
+        {
+         "id": "cpp.C13.soyut-sinif.03",
+         "baslik": "Arayüz tasarımı"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C14",
+     "kod": "C14",
+     "baslik": "Operatör aşırı yükleme",
+     "amac": "Kendi türlerine doğal işleç davranışı kazandırmak.",
+     "modulUygulamasi": "Kesir sınıfı: toplama, karşılaştırma ve yazdırma.",
+     "konular": [
+      {
+       "id": "cpp.C14.operator-asiri-yukleme",
+       "baslik": "Operatör aşırı yükleme",
+       "hedefler": [
+        "Aritmetik ve << işlecini kendi türü için yazar.",
+        "Üye ve üye olmayan işleç seçimini açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C12.kapsulleme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/operators"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C14.operator-asiri-yukleme.01",
+         "baslik": "İşleç fonksiyonu"
+        },
+        {
+         "id": "cpp.C14.operator-asiri-yukleme.02",
+         "baslik": "Üye ve üye olmayan"
+        },
+        {
+         "id": "cpp.C14.operator-asiri-yukleme.03",
+         "baslik": "<< ile yazdırma"
+        },
+        {
+         "id": "cpp.C14.operator-asiri-yukleme.04",
+         "baslik": "Beklenen anlamı koruma"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C14.karsilastirma-uzay-gemisi",
+       "baslik": "Karşılaştırma ve <=> (C++20)",
+       "hedefler": [
+        "== ve <=> işleçlerini varsayılan olarak üretir.",
+        "Sıralama türlerini tanır."
+       ],
+       "onBilgi": [
+        "cpp.C14.operator-asiri-yukleme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "cikti-tahmini"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/default_comparisons"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C14.karsilastirma-uzay-gemisi.01",
+         "baslik": "== ve !="
+        },
+        {
+         "id": "cpp.C14.karsilastirma-uzay-gemisi.02",
+         "baslik": "<=> işleci"
+        },
+        {
+         "id": "cpp.C14.karsilastirma-uzay-gemisi.03",
+         "baslik": "= default karşılaştırma"
+        },
+        {
+         "id": "cpp.C14.karsilastirma-uzay-gemisi.04",
+         "baslik": "strong ve partial sıralama"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C15",
+     "kod": "C15",
+     "baslik": "Dosya ve hata yönetimi",
+     "amac": "Veriyi dosyada saklamak ve hatalı durumları güvenli biçimde ele almak.",
+     "modulUygulamasi": "Notları dosyaya kaydeden ve açılışta geri okuyan program.",
+     "konular": [
+      {
+       "id": "cpp.C15.dosya-islemleri",
+       "baslik": "Dosya işlemleri",
+       "hedefler": [
+        "ifstream ve ofstream ile dosya okur ve yazar.",
+        "Dosyanın açılıp açılmadığını denetler."
+       ],
+       "onBilgi": [
+        "cpp.C06.getline",
+        "cpp.C12.kapsulleme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "problem-cozme",
+        "laboratuvar"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "io/basic_fstream"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C15.dosya-islemleri.01",
+         "baslik": "ofstream ile yazma"
+        },
+        {
+         "id": "cpp.C15.dosya-islemleri.02",
+         "baslik": "ifstream ile okuma"
+        },
+        {
+         "id": "cpp.C15.dosya-islemleri.03",
+         "baslik": "Açılma denetimi"
+        },
+        {
+         "id": "cpp.C15.dosya-islemleri.04",
+         "baslik": "Satır satır okuma"
+        },
+        {
+         "id": "cpp.C15.dosya-islemleri.05",
+         "baslik": "Kapanış ve RAII"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C15.istisnalar",
+       "baslik": "Hata ve istisna yönetimi",
+       "hedefler": [
+        "throw, try ve catch akışını izler.",
+        "Standart istisna türlerini kullanır."
+       ],
+       "onBilgi": [
+        "cpp.C12.constructor-destructor"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/exceptions"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/try"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "error/exception"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C15.istisnalar.01",
+         "baslik": "throw"
+        },
+        {
+         "id": "cpp.C15.istisnalar.02",
+         "baslik": "try ve catch"
+        },
+        {
+         "id": "cpp.C15.istisnalar.03",
+         "baslik": "std::exception ailesi"
+        },
+        {
+         "id": "cpp.C15.istisnalar.04",
+         "baslik": "Yığının çözülmesi"
+        },
+        {
+         "id": "cpp.C15.istisnalar.05",
+         "baslik": "noexcept"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C15.hata-stratejileri",
+       "baslik": "Hata bildirme yolları",
+       "hedefler": [
+        "Dönüş değeri, std::optional ve istisna arasında seçim yapar.",
+        "C++23 std::expected'ı ayrı bir seçenek olarak tanır."
+       ],
+       "onBilgi": [
+        "cpp.C15.istisnalar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "problem-cozme",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "utility/optional"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "utility/expected"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C15.hata-stratejileri.01",
+         "baslik": "Dönüş kodu"
+        },
+        {
+         "id": "cpp.C15.hata-stratejileri.02",
+         "baslik": "std::optional"
+        },
+        {
+         "id": "cpp.C15.hata-stratejileri.03",
+         "baslik": "İstisna"
+        },
+        {
+         "id": "cpp.C15.hata-stratejileri.04",
+         "baslik": "C++23: std::expected"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C16",
+     "kod": "C16",
+     "baslik": "STL kapsayıcıları",
+     "amac": "Standart kütüphanenin hazır veri kaplarını doğru seçmek ve kullanmak.",
+     "modulUygulamasi": "Telefon rehberi: ekleme, arama, silme.",
+     "konular": [
+      {
+       "id": "cpp.C16.vector",
+       "baslik": "vector",
+       "hedefler": [
+        "std::vector ile büyüyebilen liste tutar.",
+        "size, push_back ve at farklarını açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C05.for-dongusu",
+        "cpp.C07.fonksiyon-temel"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "problem-cozme",
+        "cikti-tahmini"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/vector"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "SL.con.2 Başka nedenin yoksa vector kullan"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C16.vector.01",
+         "baslik": "Tanım ve başlatma"
+        },
+        {
+         "id": "cpp.C16.vector.02",
+         "baslik": "push_back ve size"
+        },
+        {
+         "id": "cpp.C16.vector.03",
+         "baslik": "[] ve at"
+        },
+        {
+         "id": "cpp.C16.vector.04",
+         "baslik": "Kapasite (giriş)"
+        },
+        {
+         "id": "cpp.C16.vector.05",
+         "baslik": "Geçersiz kalan referanslar"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C16.array-deque-list",
+       "baslik": "array, deque ve list",
+       "hedefler": [
+        "std::array, deque ve list'in kullanım yerini ayırır.",
+        "Ekleme ve erişim maliyetlerini karşılaştırır."
+       ],
+       "onBilgi": [
+        "cpp.C16.vector"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/array"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/deque"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/list"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C16.array-deque-list.01",
+         "baslik": "std::array"
+        },
+        {
+         "id": "cpp.C16.array-deque-list.02",
+         "baslik": "std::deque"
+        },
+        {
+         "id": "cpp.C16.array-deque-list.03",
+         "baslik": "std::list"
+        },
+        {
+         "id": "cpp.C16.array-deque-list.04",
+         "baslik": "Seçim ölçütleri"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C16.map",
+       "baslik": "map ve unordered_map",
+       "hedefler": [
+        "Anahtar-değer çiftlerini map ile tutar.",
+        "Sıralı ve sırasız eşleme farkını açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C16.vector"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "problem-cozme",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/map"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/unordered_map"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C16.map.01",
+         "baslik": "std::map"
+        },
+        {
+         "id": "cpp.C16.map.02",
+         "baslik": "Ekleme ve arama"
+        },
+        {
+         "id": "cpp.C16.map.03",
+         "baslik": "[] işlecinin yan etkisi"
+        },
+        {
+         "id": "cpp.C16.map.04",
+         "baslik": "std::unordered_map"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C16.set",
+       "baslik": "set ve diğer kapsayıcılar",
+       "hedefler": [
+        "std::set ile tekrarsız sıralı küme tutar.",
+        "stack ve queue bağdaştırıcılarını tanır."
+       ],
+       "onBilgi": [
+        "cpp.C16.map"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/set"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/stack"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/queue"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "container"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C16.set.01",
+         "baslik": "std::set"
+        },
+        {
+         "id": "cpp.C16.set.02",
+         "baslik": "unordered_set"
+        },
+        {
+         "id": "cpp.C16.set.03",
+         "baslik": "stack ve queue"
+        },
+        {
+         "id": "cpp.C16.set.04",
+         "baslik": "Kapsayıcı seçimi"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C17",
+     "kod": "C17",
+     "baslik": "Iterator, algoritmalar ve lambda",
+     "amac": "Kapsayıcıları standart algoritmalarla ve kısa fonksiyon nesneleriyle işlemek.",
+     "modulUygulamasi": "Satış kayıtlarını filtreleyen ve sıralayan rapor.",
+     "konular": [
+      {
+       "id": "cpp.C17.iterator",
+       "baslik": "Iterator",
+       "hedefler": [
+        "begin ve end ile kapsayıcı dolaşır.",
+        "Geçersiz kalan iterator'ı tanır."
+       ],
+       "onBilgi": [
+        "cpp.C16.vector"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "iterator"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C17.iterator.01",
+         "baslik": "begin ve end"
+        },
+        {
+         "id": "cpp.C17.iterator.02",
+         "baslik": "Iterator türleri"
+        },
+        {
+         "id": "cpp.C17.iterator.03",
+         "baslik": "Yarı açık aralık"
+        },
+        {
+         "id": "cpp.C17.iterator.04",
+         "baslik": "Geçersizleşme"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C17.algoritmalar",
+       "baslik": "Standart algoritmalar",
+       "hedefler": [
+        "sort, find, count ve accumulate kullanır.",
+        "Elle döngü yerine uygun algoritmayı seçer."
+       ],
+       "onBilgi": [
+        "cpp.C17.iterator"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "algorithm"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "algorithm/sort"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C17.algoritmalar.01",
+         "baslik": "<algorithm>"
+        },
+        {
+         "id": "cpp.C17.algoritmalar.02",
+         "baslik": "sort"
+        },
+        {
+         "id": "cpp.C17.algoritmalar.03",
+         "baslik": "find ve count"
+        },
+        {
+         "id": "cpp.C17.algoritmalar.04",
+         "baslik": "accumulate"
+        },
+        {
+         "id": "cpp.C17.algoritmalar.05",
+         "baslik": "Aralık sınırları"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C17.lambda",
+       "baslik": "Lambda ifadeleri",
+       "hedefler": [
+        "Yakalama listesiyle lambda yazar.",
+        "Algoritmaya ölçüt olarak lambda verir."
+       ],
+       "onBilgi": [
+        "cpp.C17.algoritmalar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "problem-cozme",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/lambda"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C17.lambda.01",
+         "baslik": "Lambda yazımı"
+        },
+        {
+         "id": "cpp.C17.lambda.02",
+         "baslik": "Değerle ve referansla yakalama"
+        },
+        {
+         "id": "cpp.C17.lambda.03",
+         "baslik": "Algoritmayla kullanım"
+        },
+        {
+         "id": "cpp.C17.lambda.04",
+         "baslik": "Sallanan yakalama"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C17.ranges",
+       "baslik": "Ranges (C++20)",
+       "hedefler": [
+        "std::ranges algoritmalarını kullanır.",
+        "Görünümlerle (views) filtreleme ve dönüştürme yapar."
+       ],
+       "onBilgi": [
+        "cpp.C17.lambda"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "ranges"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C17.ranges.01",
+         "baslik": "ranges algoritmaları"
+        },
+        {
+         "id": "cpp.C17.ranges.02",
+         "baslik": "views::filter ve transform"
+        },
+        {
+         "id": "cpp.C17.ranges.03",
+         "baslik": "Tembel değerlendirme"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cpp.ileri",
+   "baslik": "İleri",
+   "sinir": "Genel türlerle çalışan, kaynakları otomatik yöneten, taşıma anlamını bilen, veri yapısı ve algoritma seçip maliyetini açıklayan modern C++ programı yazar.",
+   "moduller": [
+    {
+     "id": "cpp.C18",
+     "kod": "C18",
+     "baslik": "Şablonlar",
+     "amac": "Türden bağımsız fonksiyon ve sınıf yazmak, gereksinimleri concepts ile belirtmek.",
+     "modulUygulamasi": "Her türle çalışan istatistik fonksiyonları.",
+     "konular": [
+      {
+       "id": "cpp.C18.fonksiyon-sablonu",
+       "baslik": "Fonksiyon şablonları (template)",
+       "hedefler": [
+        "Şablon fonksiyon yazar ve tür çıkarımını açıklar.",
+        "Şablon hata iletisini okur."
+       ],
+       "onBilgi": [
+        "cpp.C07.asiri-yukleme",
+        "cpp.C16.vector"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/function_template"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C18.fonksiyon-sablonu.01",
+         "baslik": "template yazımı"
+        },
+        {
+         "id": "cpp.C18.fonksiyon-sablonu.02",
+         "baslik": "Tür çıkarımı"
+        },
+        {
+         "id": "cpp.C18.fonksiyon-sablonu.03",
+         "baslik": "Açık tür belirtme"
+        },
+        {
+         "id": "cpp.C18.fonksiyon-sablonu.04",
+         "baslik": "Şablon hataları"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C18.sinif-sablonu",
+       "baslik": "Sınıf şablonları",
+       "hedefler": [
+        "Şablon sınıf tanımlar.",
+        "STL kapsayıcılarının şablon olduğunu açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C18.fonksiyon-sablonu",
+        "cpp.C12.sinif-nesne"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/class_template"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C18.sinif-sablonu.01",
+         "baslik": "Sınıf şablonu"
+        },
+        {
+         "id": "cpp.C18.sinif-sablonu.02",
+         "baslik": "Şablon parametreleri"
+        },
+        {
+         "id": "cpp.C18.sinif-sablonu.03",
+         "baslik": "CTAD (C++17)"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C18.concepts",
+       "baslik": "Concepts (C++20)",
+       "hedefler": [
+        "requires ve concept ile şablon gereksinimi yazar.",
+        "Daha okunur hata iletisinin nedenini açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C18.sinif-sablonu"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "hatali-kod",
+        "deger-hesaplama"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/constraints"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C18.concepts.01",
+         "baslik": "concept"
+        },
+        {
+         "id": "cpp.C18.concepts.02",
+         "baslik": "requires"
+        },
+        {
+         "id": "cpp.C18.concepts.03",
+         "baslik": "Standart concept'ler"
+        },
+        {
+         "id": "cpp.C18.concepts.04",
+         "baslik": "Kısaltılmış şablon"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C19",
+     "kod": "C19",
+     "baslik": "Kaynak yönetimi",
+     "amac": "Belleği ve diğer kaynakları sahiplik kurallarıyla, otomatik ve güvenli yönetmek.",
+     "modulUygulamasi": "Dosya ve bellek kaynağını sızdırmayan kayıt yöneticisi.",
+     "konular": [
+      {
+       "id": "cpp.C19.raii",
+       "baslik": "RAII",
+       "hedefler": [
+        "Kaynağı constructor'da alıp destructor'da bırakan tür yazar.",
+        "İstisna durumunda kaynağın güvenle bırakıldığını açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C15.istisnalar",
+        "cpp.C10.dinamik-bellek"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/raii"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "R.1 Kaynakları RAII ile otomatik yönet"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C19.raii.01",
+         "baslik": "Kaynak nedir"
+        },
+        {
+         "id": "cpp.C19.raii.02",
+         "baslik": "Edinim başlatmadır"
+        },
+        {
+         "id": "cpp.C19.raii.03",
+         "baslik": "Kapsam sonunda temizlik"
+        },
+        {
+         "id": "cpp.C19.raii.04",
+         "baslik": "İstisna güvenliği"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C19.akilli-pointerlar",
+       "baslik": "Akıllı pointer'lar",
+       "hedefler": [
+        "unique_ptr ile tek sahipliği uygular.",
+        "shared_ptr ve weak_ptr'ın kullanım yerini açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C19.raii"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "hatali-kod",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "memory/unique_ptr"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "memory/shared_ptr"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "R.20 Sahipliği akıllı pointer'la göster"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C19.akilli-pointerlar.01",
+         "baslik": "unique_ptr"
+        },
+        {
+         "id": "cpp.C19.akilli-pointerlar.02",
+         "baslik": "make_unique"
+        },
+        {
+         "id": "cpp.C19.akilli-pointerlar.03",
+         "baslik": "shared_ptr"
+        },
+        {
+         "id": "cpp.C19.akilli-pointerlar.04",
+         "baslik": "weak_ptr ve döngü"
+        },
+        {
+         "id": "cpp.C19.akilli-pointerlar.05",
+         "baslik": "Ham pointer'ın rolü"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C19.tasima",
+       "baslik": "Kopyalama ve taşıma (move semantics)",
+       "hedefler": [
+        "Kopya ve taşımanın farkını açıklar.",
+        "std::move'un yalnız tür dönüşümü olduğunu söyler."
+       ],
+       "onBilgi": [
+        "cpp.C19.akilli-pointerlar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 50,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "deger-hesaplama",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/move_constructor"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "utility/move"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C19.tasima.01",
+         "baslik": "Kopya constructor"
+        },
+        {
+         "id": "cpp.C19.tasima.02",
+         "baslik": "Taşıma constructor"
+        },
+        {
+         "id": "cpp.C19.tasima.03",
+         "baslik": "std::move"
+        },
+        {
+         "id": "cpp.C19.tasima.04",
+         "baslik": "Taşınmış nesnenin durumu"
+        },
+        {
+         "id": "cpp.C19.tasima.05",
+         "baslik": "Değer kategorileri (giriş)"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C19.sifir-uc-bes",
+       "baslik": "Sıfır, üç ve beş kuralı",
+       "hedefler": [
+        "Hangi özel üyelerin birlikte yazılması gerektiğini açıklar.",
+        "Sıfır kuralına uygun sınıf tasarlar."
+       ],
+       "onBilgi": [
+        "cpp.C19.tasima"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "hatali-kod",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/rule_of_three"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "C.20 Varsayılan işlemleri tanımlamaktan kaçınabiliyorsan kaçın"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C19.sifir-uc-bes.01",
+         "baslik": "Özel üye fonksiyonlar"
+        },
+        {
+         "id": "cpp.C19.sifir-uc-bes.02",
+         "baslik": "Üç kuralı"
+        },
+        {
+         "id": "cpp.C19.sifir-uc-bes.03",
+         "baslik": "Beş kuralı"
+        },
+        {
+         "id": "cpp.C19.sifir-uc-bes.04",
+         "baslik": "Sıfır kuralı"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C20",
+     "kod": "C20",
+     "baslik": "Modern C++ yaklaşımları",
+     "amac": "C++11–C++20 ile gelen ve kodu güvenli, kısa ve okunur yapan araçları kullanmak; C++23 eklerini ayrı tanımak.",
+     "modulUygulamasi": "Eski tarz yazılmış bir programı modern C++'a dönüştürme.",
+     "konular": [
+      {
+       "id": "cpp.C20.auto",
+       "baslik": "auto ve tür çıkarımı",
+       "hedefler": [
+        "auto'nun türü nasıl çıkardığını açıklar.",
+        "auto'nun okunurluğu bozduğu yeri tanır."
+       ],
+       "onBilgi": [
+        "cpp.C16.vector"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/auto"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C20.auto.01",
+         "baslik": "auto"
+        },
+        {
+         "id": "cpp.C20.auto.02",
+         "baslik": "auto ve referans"
+        },
+        {
+         "id": "cpp.C20.auto.03",
+         "baslik": "decltype (giriş)"
+        },
+        {
+         "id": "cpp.C20.auto.04",
+         "baslik": "Ne zaman kullanılır"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C20.structured-binding",
+       "baslik": "Yapısal bağlama (structured bindings)",
+       "hedefler": [
+        "pair, struct ve map öğelerini adlara ayırır.",
+        "Kopya ile referans bağlamayı ayırır."
+       ],
+       "onBilgi": [
+        "cpp.C16.map",
+        "cpp.C20.auto"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "deger-hesaplama"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/structured_binding"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C20.structured-binding.01",
+         "baslik": "Yazım"
+        },
+        {
+         "id": "cpp.C20.structured-binding.02",
+         "baslik": "map ile kullanım"
+        },
+        {
+         "id": "cpp.C20.structured-binding.03",
+         "baslik": "Referansla bağlama"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C20.constexpr-consteval",
+       "baslik": "constexpr ve consteval fonksiyonlar",
+       "hedefler": [
+        "Derleme zamanında hesaplanan fonksiyon yazar.",
+        "constexpr ile consteval farkını açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C02.sabitler",
+        "cpp.C07.parametre-donus"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/constexpr"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/consteval"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C20.constexpr-consteval.01",
+         "baslik": "constexpr fonksiyon"
+        },
+        {
+         "id": "cpp.C20.constexpr-consteval.02",
+         "baslik": "consteval (C++20)"
+        },
+        {
+         "id": "cpp.C20.constexpr-consteval.03",
+         "baslik": "constinit (C++20)"
+        },
+        {
+         "id": "cpp.C20.constexpr-consteval.04",
+         "baslik": "Derleme zamanı denetimi"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C20.span-string-view",
+       "baslik": "std::span ve std::string_view",
+       "hedefler": [
+        "Sahip olmayan görünüm türleriyle veri aktarır.",
+        "Görünümün kaynaktan uzun yaşamaması gerektiğini açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C06.string-temel",
+        "cpp.C16.vector"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "hatali-kod",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "string/basic_string_view"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/span"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C20.span-string-view.01",
+         "baslik": "std::string_view"
+        },
+        {
+         "id": "cpp.C20.span-string-view.02",
+         "baslik": "std::span (C++20)"
+        },
+        {
+         "id": "cpp.C20.span-string-view.03",
+         "baslik": "Sahiplik yok"
+        },
+        {
+         "id": "cpp.C20.span-string-view.04",
+         "baslik": "Sallanan görünüm"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C20.cpp23",
+       "baslik": "C++23 ile gelen faydalı özellikler",
+       "hedefler": [
+        "C++23 özelliklerini C++20'den ayırır.",
+        "std::print ve std::expected'ın ne zaman kullanılabileceğini söyler."
+       ],
+       "onBilgi": [
+        "cpp.C15.hata-stratejileri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "cikti-tahmini"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "io/print"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "utility/expected"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C20.cpp23.01",
+         "baslik": "std::print"
+        },
+        {
+         "id": "cpp.C20.cpp23.02",
+         "baslik": "std::expected"
+        },
+        {
+         "id": "cpp.C20.cpp23.03",
+         "baslik": "Derleyici desteğini denetleme"
+        },
+        {
+         "id": "cpp.C20.cpp23.04",
+         "baslik": "C++20 ile uyumlu yazım"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C21",
+     "kod": "C21",
+     "baslik": "Temel veri yapıları",
+     "amac": "Verinin düzenlenme biçimini işleme uygun seçmek ve basit veri yapılarını kendin kurmak.",
+     "modulUygulamasi": "Görev kuyruğu ve geri al (undo) yığını.",
+     "konular": [
+      {
+       "id": "cpp.C21.bagli-liste",
+       "baslik": "Bağlı liste",
+       "hedefler": [
+        "Düğüm ve bağlantı mantığıyla liste kurar.",
+        "Dizi ile bağlı listenin maliyetlerini karşılaştırır."
+       ],
+       "onBilgi": [
+        "cpp.C19.akilli-pointerlar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 50,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/list"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C21.bagli-liste.01",
+         "baslik": "Düğüm"
+        },
+        {
+         "id": "cpp.C21.bagli-liste.02",
+         "baslik": "Ekleme ve silme"
+        },
+        {
+         "id": "cpp.C21.bagli-liste.03",
+         "baslik": "Dolaşma"
+        },
+        {
+         "id": "cpp.C21.bagli-liste.04",
+         "baslik": "unique_ptr ile sahiplik"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C21.yigin-kuyruk",
+       "baslik": "Yığın ve kuyruk",
+       "hedefler": [
+        "LIFO ve FIFO davranışını açıklar.",
+        "std::stack ve std::queue ile problem çözer."
+       ],
+       "onBilgi": [
+        "cpp.C16.vector"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "problem-cozme",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/stack"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/queue"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C21.yigin-kuyruk.01",
+         "baslik": "Yığın (LIFO)"
+        },
+        {
+         "id": "cpp.C21.yigin-kuyruk.02",
+         "baslik": "Kuyruk (FIFO)"
+        },
+        {
+         "id": "cpp.C21.yigin-kuyruk.03",
+         "baslik": "Uygulama örnekleri"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C21.agac-temelleri",
+       "baslik": "Ağaç ve ikili arama ağacı",
+       "hedefler": [
+        "İkili arama ağacına ekleme ve aramayı izler.",
+        "Dengesiz ağacın maliyetini açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C21.bagli-liste",
+        "cpp.C07.ozyineleme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 50,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/map"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C21.agac-temelleri.01",
+         "baslik": "Kök, düğüm, yaprak"
+        },
+        {
+         "id": "cpp.C21.agac-temelleri.02",
+         "baslik": "İkili arama ağacı"
+        },
+        {
+         "id": "cpp.C21.agac-temelleri.03",
+         "baslik": "Gezinme sıraları"
+        },
+        {
+         "id": "cpp.C21.agac-temelleri.04",
+         "baslik": "std::map ile ilişkisi"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C21.karma-tablo",
+       "baslik": "Karma (hash) tablo mantığı",
+       "hedefler": [
+        "Karma fonksiyonu ve çakışma kavramını açıklar.",
+        "unordered_map'in ortalama maliyetini söyler."
+       ],
+       "onBilgi": [
+        "cpp.C16.map"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/unordered_map"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C21.karma-tablo.01",
+         "baslik": "Karma fonksiyonu"
+        },
+        {
+         "id": "cpp.C21.karma-tablo.02",
+         "baslik": "Çakışma"
+        },
+        {
+         "id": "cpp.C21.karma-tablo.03",
+         "baslik": "Yük oranı"
+        },
+        {
+         "id": "cpp.C21.karma-tablo.04",
+         "baslik": "unordered_map"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C22",
+     "kod": "C22",
+     "baslik": "Arama, sıralama ve karmaşıklık",
+     "amac": "Algoritmaları adım adım izlemek, karşılaştırmak ve maliyetlerini tahmin etmek.",
+     "modulUygulamasi": "Öğrenci listesini farklı ölçütlerle sıralayıp arayan program.",
+     "konular": [
+      {
+       "id": "cpp.C22.arama",
+       "baslik": "Arama algoritmaları",
+       "hedefler": [
+        "Doğrusal ve ikili aramayı izler.",
+        "İkili aramanın sıralı veri gerektirdiğini açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C05.dongu-kaliplari",
+        "cpp.C16.vector"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "deger-hesaplama",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "algorithm/binary_search"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C22.arama.01",
+         "baslik": "Doğrusal arama"
+        },
+        {
+         "id": "cpp.C22.arama.02",
+         "baslik": "İkili arama"
+        },
+        {
+         "id": "cpp.C22.arama.03",
+         "baslik": "std::binary_search ve lower_bound"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C22.siralama",
+       "baslik": "Sıralama algoritmaları",
+       "hedefler": [
+        "Seçmeli ve eklemeli sıralamayı adım adım uygular.",
+        "Birleştirmeli ve hızlı sıralamanın fikrini açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C22.arama",
+        "cpp.C07.ozyineleme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 55,
+       "uygulamaTurleri": [
+        "akis-izleme",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "algorithm/sort"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C22.siralama.01",
+         "baslik": "Seçmeli sıralama"
+        },
+        {
+         "id": "cpp.C22.siralama.02",
+         "baslik": "Eklemeli sıralama"
+        },
+        {
+         "id": "cpp.C22.siralama.03",
+         "baslik": "Birleştirmeli sıralama"
+        },
+        {
+         "id": "cpp.C22.siralama.04",
+         "baslik": "Hızlı sıralama"
+        },
+        {
+         "id": "cpp.C22.siralama.05",
+         "baslik": "std::sort"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C22.karmasiklik",
+       "baslik": "Temel karmaşıklık analizi",
+       "hedefler": [
+        "Büyük O gösterimiyle zaman maliyetini tahmin eder.",
+        "Kapsayıcı işlemlerinin maliyetlerini karşılaştırır."
+       ],
+       "onBilgi": [
+        "cpp.C22.siralama"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "problem-cozme"
+       ],
+       "kaynaklar": [],
+       "altBasliklar": [
+        {
+         "id": "cpp.C22.karmasiklik.01",
+         "baslik": "Büyük O"
+        },
+        {
+         "id": "cpp.C22.karmasiklik.02",
+         "baslik": "Sabit, doğrusal, karesel, logaritmik"
+        },
+        {
+         "id": "cpp.C22.karmasiklik.03",
+         "baslik": "En kötü ve ortalama durum"
+        },
+        {
+         "id": "cpp.C22.karmasiklik.04",
+         "baslik": "Bellek maliyeti"
+        }
+       ],
+       "not": "Algoritma analizi genel kavramdır; kapsayıcı maliyetleri ilgili cppreference sayfalarıyla eşlenecek.",
+       "ilgiliProje": "cpp.proje.envanter"
+      }
+     ]
+    },
+    {
+     "id": "cpp.C23",
+     "kod": "C23",
+     "baslik": "Gerçek programlama",
+     "amac": "Birden çok dosyalı, denetlenmiş ve okunur bir proje yürütmek.",
+     "modulUygulamasi": "Dil sonu projelerinden birini baştan sona tamamlama.",
+     "konular": [
+      {
+       "id": "cpp.C23.coklu-dosya",
+       "baslik": "Birden çok dosyalı program",
+       "hedefler": [
+        "Başlık ve kaynak dosyasına bölünmüş proje kurar.",
+        "Tek tanım kuralının (ODR) amacını açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C12.sinif-nesne"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "problem-cozme",
+        "laboratuvar"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "preprocessor/include"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/definition"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C23.coklu-dosya.01",
+         "baslik": "Başlık ve kaynak dosyası"
+        },
+        {
+         "id": "cpp.C23.coklu-dosya.02",
+         "baslik": "#include koruması ve #pragma once"
+        },
+        {
+         "id": "cpp.C23.coklu-dosya.03",
+         "baslik": "Derleme birimi"
+        },
+        {
+         "id": "cpp.C23.coklu-dosya.04",
+         "baslik": "Tek tanım kuralı"
+        },
+        {
+         "id": "cpp.C23.coklu-dosya.05",
+         "baslik": "Modüller (C++20, giriş)"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C23.tanimsiz-davranis",
+       "baslik": "Tanımsız davranış ve güvenli kod",
+       "hedefler": [
+        "Sık tanımsız davranış türlerini listeler.",
+        "Uyarı ve denetim araçlarıyla bunları yakalar."
+       ],
+       "onBilgi": [
+        "cpp.C10.bellek-hatalari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "hatali-kod",
+        "laboratuvar"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/ub"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "ES.65 Geçersiz pointer'ın içeriğine erişme"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C23.tanimsiz-davranis.01",
+         "baslik": "Tanımsız, belirtilmemiş, uygulamaya bağlı"
+        },
+        {
+         "id": "cpp.C23.tanimsiz-davranis.02",
+         "baslik": "Sık örnekler"
+        },
+        {
+         "id": "cpp.C23.tanimsiz-davranis.03",
+         "baslik": "Uyarılar ve denetleyiciler (sanitizer)"
+        },
+        {
+         "id": "cpp.C23.tanimsiz-davranis.04",
+         "baslik": "Güvenli alışkanlıklar"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      },
+      {
+       "id": "cpp.C23.kod-duzeni",
+       "baslik": "Kod düzeni ve C++ Core Guidelines",
+       "hedefler": [
+        "Okunur adlandırma ve fonksiyon boyutu kurallarını uygular.",
+        "Core Guidelines kuralını bulup gerekçesini okur."
+       ],
+       "onBilgi": [
+        "cpp.C23.coklu-dosya"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "hatali-kod",
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "NL Adlandırma ve düzen kuralları"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "F.3 Fonksiyonları kısa ve basit tut"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C23.kod-duzeni.01",
+         "baslik": "Adlandırma"
+        },
+        {
+         "id": "cpp.C23.kod-duzeni.02",
+         "baslik": "Küçük fonksiyonlar"
+        },
+        {
+         "id": "cpp.C23.kod-duzeni.03",
+         "baslik": "Yorum ne zaman"
+        },
+        {
+         "id": "cpp.C23.kod-duzeni.04",
+         "baslik": "Core Guidelines kullanımı"
+        }
+       ],
+       "ilgiliProje": "cpp.proje.envanter"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "birlesikUygulamalar": [],
+ "projeler": [
+  {
+   "id": "cpp.proje.market-fisi",
+   "baslik": "Market fişi hesaplayıcı",
+   "duzey": "Kolay",
+   "gorev": "Ürün adı, adet ve fiyatı okuyup ara toplam, indirim ve KDV'li toplamı yazdır.",
+   "kabul": "Tamsayı bölmesi ve yuvarlama hatası yok; geçersiz adet reddedilir.",
+   "gerekli": [
+    "cpp.C05.dongu-kaliplari",
+    "cpp.C03.tur-donusumleri"
+   ],
+   "durum": "planlandi",
+   "laboratuvar": true
+  },
+  {
+   "id": "cpp.proje.ogrenci-notlari",
+   "baslik": "Öğrenci not sistemi",
+   "duzey": "Orta",
+   "gorev": "Öğrenci kayıtlarını struct ve vector ile tut, ortalama ve harf notu hesapla, dosyaya kaydet ve geri oku.",
+   "kabul": "Dosya yoksa ya da bozuksa program anlaşılır ileti verir, veri kaybolmaz.",
+   "gerekli": [
+    "cpp.C11.struct",
+    "cpp.C16.vector",
+    "cpp.C15.dosya-islemleri"
+   ],
+   "durum": "planlandi",
+   "laboratuvar": true
+  },
+  {
+   "id": "cpp.proje.envanter",
+   "baslik": "Envanter yönetimi",
+   "duzey": "Zor",
+   "gorev": "Sınıf, map, istisna ve akıllı pointer kullanarak stok ekleme, çıkarma, arama ve raporlama yapan çok dosyalı program yaz.",
+   "kabul": "Stok eksiye düşmez, kaynak sızıntısı yok, uyarısız derlenir.",
+   "gerekli": [
+    "cpp.C19.raii",
+    "cpp.C16.map",
+    "cpp.C15.istisnalar",
+    "cpp.C23.coklu-dosya"
+   ],
+   "durum": "planlandi",
+   "laboratuvar": true
+  }
+ ],
+ "degisiklikler": [
+  {
+   "tarih": "2026-12-19",
+   "asama": "0.7.0",
+   "kayitlar": [
+    {
+     "tur": "mufredat-olusturuldu",
+     "id": "cpp",
+     "gerekce": "Kullanıcı kararı: C++20 ana standart, sıfırdan ileri seviyeye bağımsız ve modüler müfredat."
+    }
+   ]
+  }
+ ]
+}
