@@ -178,6 +178,17 @@ mod ffi {
             pi: *mut ProcessInformation,
         ) -> i32;
         pub fn WaitForSingleObject(h: isize, ms: u32) -> u32;
+        pub fn GetProcessIoCounters(h: isize, c: *mut [u64; 6]) -> i32;
+        pub fn WaitForMultipleObjects(n: u32, h: *const isize, all: i32, ms: u32) -> u32;
+        pub fn CreateWaitableTimerExW(attr: *mut c_void, name: *const u16, flags: u32, access: u32) -> isize;
+        pub fn SetWaitableTimer(
+            h: isize,
+            due: *const i64,
+            period_ms: i32,
+            f: *mut c_void,
+            arg: *mut c_void,
+            resume: i32,
+        ) -> i32;
         pub fn GetExitCodeProcess(h: isize, code: *mut u32) -> i32;
         pub fn CloseHandle(h: isize) -> i32;
         pub fn LocalFree(p: *mut c_void) -> *mut c_void;
@@ -589,8 +600,22 @@ pub fn calistir(g: &Gorev, iptal: &AtomicBool) -> Result<KumSonuc, KumHata> {
         (n > g.sinir.disk).then(|| format!("{n} bayt; sınır {} bayt", g.sinir.disk))
     };
     let mut son_gozetim = Instant::now();
+    // 0.6C.14F.2: WaitForSingleObject'in zaman aşımı sistem zamanlayıcı adımına (varsayılan
+    // 15,6 ms) yuvarlanır. Yüksek çözünürlüklü bekleme zamanlayıcısı (Windows 10 1803+) sistem
+    // ayarını değiştirmeden ~1 ms'lik döngü sağlar; yoksa eski bekleme kullanılır.
+    let zaman = yuksek_zamanlayici(BEKLEME_MS);
     let cikis = loop {
-        let r = unsafe { ffi::WaitForSingleObject(proc_h.0, 5) };
+        let r = match &zaman {
+            Some(t) => {
+                let h = [proc_h.0, t.0];
+                match unsafe { ffi::WaitForMultipleObjects(2, h.as_ptr(), 0, 50) } {
+                    0 => 0,
+                    1 | 0x102 => 0x102,
+                    x => x,
+                }
+            }
+            None => unsafe { ffi::WaitForSingleObject(proc_h.0, 5) },
+        };
         if r == 0 {
             let mut c = 0u32;
             unsafe { ffi::GetExitCodeProcess(proc_h.0, &mut c) };
@@ -599,6 +624,23 @@ pub fn calistir(g: &Gorev, iptal: &AtomicBool) -> Result<KumSonuc, KumHata> {
         if r != 0x102 {
             job.kill();
             return Err(KumHata::Sistem(format!("WaitForSingleObject {r}")));
+        }
+        // Ucuz ve her döngüde: iş nesnesinin toplam yazma sayacı (silinip yeniden yazılan veri de
+        // sayılır). Klasör taraması (gerçek kapladığı yer) DISK_GOZETIM aralığıyla sürer.
+        let yazilan = {
+            let mut c = [0u64; 6];
+            let ok = unsafe { ffi::GetProcessIoCounters(proc_h.0, &mut c) } != 0;
+            if ok { c[4].max(job.written_bytes()) } else { job.written_bytes() }
+        };
+        if yazilan > g.sinir.disk {
+            job.kill();
+            unsafe { ffi::WaitForSingleObject(proc_h.0, 5000) };
+            disk_asildi();
+            return Err(KumHata::DiskSiniri(format!(
+                "yazma hacmi {yazilan} bayt; sınır {} bayt (durdurulduktan sonra en çok {} bayt)",
+                g.sinir.disk,
+                disk_tepe.get()
+            )));
         }
         if iptal.load(Ordering::Relaxed) {
             job.kill();
@@ -615,7 +657,8 @@ pub fn calistir(g: &Gorev, iptal: &AtomicBool) -> Result<KumSonuc, KumHata> {
             if let Some(m) = disk_asildi() {
                 job.kill();
                 unsafe { ffi::WaitForSingleObject(proc_h.0, 5000) };
-                return Err(KumHata::DiskSiniri(m));
+                disk_asildi();
+                return Err(KumHata::DiskSiniri(format!("{m} (durdurulduktan sonra en çok {} bayt)", disk_tepe.get())));
             }
         }
     };
@@ -660,6 +703,29 @@ pub fn calistir(g: &Gorev, iptal: &AtomicBool) -> Result<KumSonuc, KumHata> {
 
 /// Disk gözetimi aralığı. Bu aralıkta yazılabilecek veri sınırın üstüne taşabilir (ölçüm: 0032).
 pub const DISK_GOZETIM: Duration = Duration::from_millis(5);
+/// Bekleme döngüsünün yüksek çözünürlüklü zamanlayıcı aralığı (0.6C.14F.2).
+const BEKLEME_MS: i32 = 1;
+
+/// Periyodik, yüksek çözünürlüklü bekleme zamanlayıcısı. Desteklenmezse None.
+fn yuksek_zamanlayici(ms: i32) -> Option<Handle> {
+    const CREATE_WAITABLE_TIMER_HIGH_RESOLUTION: u32 = 0x2;
+    const TIMER_ALL_ACCESS: u32 = 0x1F_0003;
+    let h = unsafe {
+        ffi::CreateWaitableTimerExW(
+            std::ptr::null_mut(),
+            std::ptr::null(),
+            CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+            TIMER_ALL_ACCESS,
+        )
+    };
+    if h == 0 {
+        return None;
+    }
+    let t = Handle(h);
+    let ilk: i64 = -(ms as i64) * 10_000;
+    let ok = unsafe { ffi::SetWaitableTimer(t.0, &ilk, ms, std::ptr::null_mut(), std::ptr::null_mut(), 0) };
+    (ok != 0).then_some(t)
+}
 pub const PROFIL_ONEKI: &str = "PraxByte.Kum.";
 pub const KOK_ONEKI: &str = "praxbyte-kum-";
 const ISARET: &str = ".praxbyte-kum";

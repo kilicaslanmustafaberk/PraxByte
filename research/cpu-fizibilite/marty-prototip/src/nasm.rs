@@ -734,6 +734,20 @@ pub(crate) mod job {
         fn CloseHandle(h: isize) -> i32;
     }
 
+    /// JOBOBJECT_BASIC_AND_IO_ACCOUNTING_INFORMATION
+    #[repr(C)]
+    #[derive(Default)]
+    struct Accounting {
+        times: [i64; 4],
+        page_faults: u32,
+        total_processes: u32,
+        active_processes: u32,
+        terminated_processes: u32,
+        /// IO_COUNTERS: okuma/yazma/diğer işlem sayısı, okuma/yazma/diğer aktarılan bayt.
+        io: [u64; 6],
+    }
+
+    const ACCOUNTING_IO: i32 = 8;
     const EXTENDED: i32 = 9;
     const UI: i32 = 4;
     const LIMIT_ACTIVE_PROCESS: u32 = 0x8;
@@ -786,6 +800,27 @@ pub(crate) mod job {
 
         pub fn kill(&self) {
             unsafe { TerminateJobObject(self.0, 1) };
+        }
+
+        /// 0.6C.14F.2: iş nesnesindeki süreçlerin şimdiye kadar yazdığı toplam bayt (G/Ç
+        /// sayacı; dosya, boru ve konsol yazımları). Bellek eşlemeli dosya yazımları sayılmaz.
+        pub fn written_bytes(&self) -> u64 {
+            let mut info = Accounting::default();
+            let mut ret = 0u32;
+            let ok = unsafe {
+                QueryInformationJobObject(
+                    self.0,
+                    ACCOUNTING_IO,
+                    &mut info as *mut _ as *mut c_void,
+                    std::mem::size_of::<Accounting>() as u32,
+                    &mut ret,
+                )
+            };
+            if ok == 0 {
+                0
+            } else {
+                info.io[4]
+            }
         }
 
         pub fn peak_memory(&self) -> usize {
