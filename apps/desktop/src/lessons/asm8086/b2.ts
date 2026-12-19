@@ -375,7 +375,11 @@ const B2_HARD = generator("birlesik-kd-yaz", 1, "Zor", [
           "AX bölenden küçükse çık.",
           "Değilse AX'ten böleni çıkar ve DX'i artır.",
         ],
-        solution: ["JB bitti", "SUB AX, BX"],
+        solution: [
+          "JB bitti",
+          "SUB AX, BX",
+          "Kalan bölenden küçükse CF = 1 olur ve çıkılır. Eşitlikte bir çıkarma daha gerekir. Her çıkarma bölümü bir artırmaya karşılık gelir.",
+        ],
       };
     },
   },
@@ -517,6 +521,12 @@ export const L_B2: LessonContent = {
         "LOOP döngüsünden erken çıkmak için CX'i 0 yapmak işe yaramaz: LOOP önce azaltır. Bunun yerine döngü sonrasındaki bir etikete koşullu atlama ya da LOOPE/LOOPNE kullanılır.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "23 parçayı beşerli kutulara ayır. Bölme kullanmadan kalan ve dolu kutu sayısını nasıl izlersin? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -558,6 +568,12 @@ export const L_B2: LessonContent = {
     expect: { AX: 2, BX: 3 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Kalan 23, sayaç 0. Her çıkarmadan sonra çiftler (18,1), (13,2), (8,3), (3,4) olur. 3 < 5 olduğunda çık. Kontrol 4 × 5 + 3 = 23. Kutu boyu sıfır olursa kalan azalmaz.",
+      ],
+    },
     {
       heading: "Çalışma önerisi",
       paragraphs: [

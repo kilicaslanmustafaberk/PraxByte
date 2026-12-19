@@ -301,7 +301,10 @@ const LOOP_HARD = generator("zor-loop-yaz", 1, "Zor", [
           return null;
         },
         hints: ["CX sayacını azaltıp sıfır değilse geri atlayan komut."],
-        solution: ["LOOP tekrar"],
+        solution: [
+          "LOOP tekrar",
+          "CX her tur sonunda bir azalır. Sıfır olana kadar aynı terimi toplarsın. LOOP son toplamanın bayraklarını korur.",
+        ],
       };
     },
   },
@@ -404,6 +407,12 @@ export const L_LOOP: LessonContent = {
         "CX 0 iken döngüye girilirse gövde bir kez çalışır, LOOP CX'i 0FFFFh yapar ve döngü 65.536 kez döner. Gövdede CX'i değiştirmek de tur sayısını bozar.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "CX = 3 ve AX = 1. Gövdede AX iki katına çıkıyor. Sonda LOOP var. Her tur sonunda AX ve CX nedir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV CX, 3", "MOV AX, 0", "tekrar:", "ADD AX, 2", "LOOP tekrar"],
@@ -424,6 +433,12 @@ export const L_LOOP: LessonContent = {
     expect: { CX: 0, AX: 6 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Önce gövde, sonra sayaç. Birinci tur (2, 2), ikinci (4, 1), üçüncü (8, 0). Son LOOP geri dönmez. LOOP bayrakları değiştirmez.",
+      ],
+    },
     {
       heading: "LOOP ile DEC CX + JNZ",
       paragraphs: [
@@ -782,7 +797,10 @@ const JX_HARD = generator("zor-jcxz-loopx", 1, "Zor", [
           "CX = 0 iken son etiketine atlamalısın.",
           "Bayraklara değil, doğrudan CX'e bakan atlama.",
         ],
-        solution: ["JCXZ son"],
+        solution: [
+          "JCXZ son",
+          "Önce CX sıfır mı diye bak. Sıfırsa gövdeyi atla. Aksi halde CX değişmeden ilk tura girer.",
+        ],
       };
     },
   },
@@ -890,6 +908,12 @@ export const L_JCXZ: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "CX = 4. Aranan değer ikinci karşılaştırmada bulundu. Her CMP sonrasında LOOPNE varsa çıkışta CX nedir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -917,6 +941,12 @@ export const L_JCXZ: LessonContent = {
     expect: { CX: 3, AX: 2, ZF: 1 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "İlk eşitsizlikte ZF = 0, CX 3 olur ve dönülür. İkinci karşılaştırmada ZF = 1. LOOPNE önce CX’i 2’ye indirir, sonra eşitlik yüzünden durur. JCXZ sayacı azaltmadan sınar.",
+      ],
+    },
     {
       heading: "Neden durdu?",
       paragraphs: [
@@ -1398,6 +1428,12 @@ export const L_DONGU: LessonContent = {
         "Sayaçlı döngü LOOP ile ya da başka bir yazmaçla (DEC sayaç + JNZ) kurulur. Gövde, döngü koşulunu etkileyen değeri değiştirmezse döngü hiç bitmez.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AX = 30, sınır da 30. AX sınırdan küçükken çalışan döngüde sınama başta ve sonda yapılırsa ne değişir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -1429,6 +1465,12 @@ export const L_DONGU: LessonContent = {
     expect: { AX: 40, CF: 0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Başta CMP ve işaretsiz JAE ile eşitliği görür, gövdeye girmezsin. Sonda sınarsan gövde bir kez çalışmıştır. Sıfır tekrar mümkünse önce koşulu denetle.",
+      ],
+    },
     {
       heading: "İsteğe bağlı: yüksek seviyeli dillerdeki karşılığı",
       paragraphs: [

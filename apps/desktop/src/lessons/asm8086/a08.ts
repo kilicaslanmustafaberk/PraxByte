@@ -280,7 +280,10 @@ const CMP_HARD = generator("zor-cmp-yaz", 1, "Zor", [
           "Fark 0 ise eşittir.",
           "Farkı hesaplayıp sonucu atan komut hangisi?",
         ],
-        solution: [`CMP ${a}, ${b}`],
+        solution: [
+          `CMP ${a}, ${b}`,
+          `Fark sıfırsa ZF = 1 olur. CMP farkı hedefe yazmadığı için iki giriş de korunur.`,
+        ],
       };
     },
   },
@@ -397,6 +400,12 @@ export const L_CMP: LessonContent = {
         "TEST iki işlenenin bit bit VE'sini (AND) alır, bayrakları ayarlar ve sonucu atar. Maskede 1 olan bitlerden en az biri hedefte de 1 ise sonuç 0 olmaz (ZF = 0). TEST AL, 1 bit 0'ı sınar: ZF = 1 ise sayı çifttir. TEST sonrası CF ve OF her zaman 0'dır.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AL = 6. CMP AL, 2 ve TEST AL, 2 ayrı ayrı uygulanırsa ne değişir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV AX, 5", "CMP AX, 5", "CMP AX, 7", "TEST AX, 1"],
@@ -414,6 +423,12 @@ export const L_CMP: LessonContent = {
     expect: { AX: 5, ZF: 0, CF: 0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "CMP farkı 4 bulur. TEST için 0110 VE 0010 = 0010. İki sonuç da sıfırdan farklı, ZF = 0 ve AL = 6 kalır. TEST sonrasında AF tanımsızdır.",
+      ],
+    },
     {
       heading: "İşaretli karşılaştırma",
       paragraphs: [
@@ -985,6 +1000,12 @@ export const L_JMP: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AL = 0FFh. CMP AL, 1 sonrasında JA ve JG koşullarını ayrı değerlendir. Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -1012,6 +1033,12 @@ export const L_JMP: LessonContent = {
     expect: { AL: 0xfe, BL: 9, CL: 0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Fark 0FEh. İşaretsiz 255 > 1 için CF = 0 ve ZF = 0, JA atlar. İşaretli −1 < 1 olduğundan JG atlamaz. SF = 1 ve OF = 0 eşit değildir.",
+      ],
+    },
     {
       heading: "Eş adlar",
       paragraphs: [
@@ -1518,6 +1545,12 @@ export const L_KARAR: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "İşaretli 8000h ile 1 karşılaştırıldığında yalnız SF yeter mi? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -1543,6 +1576,12 @@ export const L_KARAR: LessonContent = {
     expect: { AX: 7, BX: 4, CX: 7 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "−32768 − 1 taşar. Saklanan fark 7FFFh, SF = 0 ve OF = 1. JL koşulu SF ≠ OF sayesinde ilk sayının küçük olduğunu doğru bulur.",
+      ],
+    },
     {
       heading: "İsteğe bağlı: yüksek seviyeli dillerdeki karşılığı",
       paragraphs: [
