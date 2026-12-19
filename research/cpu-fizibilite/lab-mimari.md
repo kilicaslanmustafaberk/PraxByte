@@ -244,3 +244,5 @@ Kaynaklar: sabitlenmiş sürümlerin resmi dağıtımlarındaki lisans dosyalar�
 4. PraxByte'ın ana lisansı (bu belge seçmez).
 5. MartyPC yamalarının MartyPC'ye gönderilmesi.
 6. Laboratuvarın hangi derste ve hangi ilerleme noktasında açılacağı (müfredat kararı).
+
+**Güncelleme (0.6C.14F.2, 19.12.2026, K46).** 1. ve 2. kararlar verildi: tek kesimli .COM benzeri düzen, varsayılan ORG 100h; boş kesme vektöründe açıklamalı durdurma (PraxByte eğitim tercihi). Geri adım geçmişi varsayılanı 100 000 adım. 3–6 açık kalır. Uygulama ve ölçümler: Raporlar/0035.
