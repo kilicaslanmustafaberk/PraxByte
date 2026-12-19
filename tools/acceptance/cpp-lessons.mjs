@@ -132,7 +132,10 @@ try {
 	);
 
 	// Aritmetik dersi: adım adım izleme, işaret ve alıştırma.
-	await h.d(`${cards(CPP)}[9].click()`);
+	const aritmetik = CATALOG.filter((l) => l.course.id === "cpp").findIndex(
+		(l) => l.id === "cpp.c03-aritmetik",
+	);
+	await h.d(`${cards(CPP)}[${aritmetik}].click()`);
 	await h.wait(`document.body.innerText.includes("C++ · C03")`);
 	await h.button("Sonraki adım");
 	await h.button("Sonraki adım");
