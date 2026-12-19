@@ -6,7 +6,9 @@ import {
   bayrakDegisimi,
   dugmeler,
   durumMetni,
+  gecmisFarki,
   komutAyir,
+  portMetni,
   sayi,
   sonIslem,
 } from "../../src/lab/bicim.ts";
@@ -70,7 +72,11 @@ test("düğmeler duruma göre etkin ve nedenli", () => {
   assert.match(d.calistir.neden, /derleyin/);
   assert.ok(d.derle.etkin, "eskimiş kaynakta derleme açık");
   d = dugmeler({ ...b, asama: "bitti", eskimis: true, geriVar: true });
-  assert.match(d.geri.neden, /derleyin/, "eskimiş kaynakta neden önce derlemedir");
+  assert.match(
+    d.geri.neden,
+    /derleyin/,
+    "eskimiş kaynakta neden önce derlemedir",
+  );
   d = dugmeler({ ...b, asama: "calisiyor" });
   assert.ok(
     d.duraklat.etkin && d.durdur.etkin && !d.derle.etkin && !d.adim.etkin,
@@ -156,4 +162,132 @@ test("son işlem: LOOP ve koşullu atlama", () => {
   assert.ok(a.dogrulandi && a.satirlar[1].includes("çıkıldı"));
   a = sonIslem("jl kucuk", y({ ip: 0x108 }), y({ ip: 0x10a }), [], 2);
   assert.match(a.satirlar[0], /atlanmadı/);
+});
+
+test("son işlem akışı: MOV ve ADD gerçek değerlerle; değişmeyen kaynak belirtilir", () => {
+  let a = sonIslem("mov bx, ax", y({ ax: 10 }), y({ ax: 10, bx: 10 }), [], 2);
+  assert.deepEqual(a.akis.ust, [{ ad: "AX", bit: 16, deger: 10 }]);
+  assert.deepEqual(a.akis.alt, [{ ad: "BX", bit: 16, deger: 10, eski: 0 }]);
+  assert.ok(a.akis.notlar.includes("AX değişmedi."));
+  a = sonIslem("add ax, bx", y({ ax: 10, bx: 5 }), y({ ax: 15, bx: 5 }), [], 2);
+  assert.equal(a.akis.islec, "+");
+  assert.deepEqual(a.akis.alt, [{ ad: "AX", bit: 16, deger: 15, eski: 10 }]);
+  assert.ok(a.akis.notlar[0].startsWith("10 (000Ah) + 5 = 15"));
+  // Uyuşmayan sonuçta akış üretilmez.
+  a = sonIslem("add ax, bx", y({ ax: 10, bx: 5 }), y({ ax: 16, bx: 5 }), [], 2);
+  assert.equal(a.akis, null);
+});
+
+test("son işlem akışı: PUSH, CALL, RET yığın hücresiyle; SP tek kez", () => {
+  const ss = 0x1000;
+  const fz = (o) => ss * 16 + o;
+  let a = sonIslem(
+    "push ax",
+    y({ ax: 0x0f }),
+    y({ ax: 0x0f, sp: 0xfffc }),
+    [{ adres: fz(0xfffc), eski: 0, yeni: 0x0f }],
+    1,
+  );
+  assert.equal(a.akis.alt.filter((k) => k.ad === "SP").length, 1);
+  assert.equal(a.akis.alt[0].ad, "[SS:FFFCh]");
+  // Yığın kutusu fiziksel adresi taşır; ham bayt listesinde yinelenmez.
+  assert.equal(a.akis.alt[0].adres, fz(0xfffc));
+  a = sonIslem(
+    "call alt",
+    y({ ip: 0x10d }),
+    y({ ip: 0x118, sp: 0xfffc }),
+    [
+      { adres: fz(0xfffc), eski: 0, yeni: 0x10 },
+      { adres: fz(0xfffd), eski: 0, yeni: 0x01 },
+    ],
+    3,
+  );
+  assert.ok(a.dogrulandi);
+  assert.equal(a.akis.ust[0].deger, 0x110);
+  // Yığına yazılan değer dönüş adresiyle uyuşmazsa açıklama yok.
+  a = sonIslem(
+    "call alt",
+    y({ ip: 0x10d }),
+    y({ ip: 0x118, sp: 0xfffc }),
+    [
+      { adres: fz(0xfffc), eski: 0, yeni: 0x11 },
+      { adres: fz(0xfffd), eski: 0, yeni: 0x01 },
+    ],
+    3,
+  );
+  assert.equal(a.dogrulandi, false);
+  a = sonIslem("ret", y({ ip: 0x11a, sp: 0xfffc }), y({ ip: 0x110 }), [], 1);
+  assert.ok(a.dogrulandi);
+  assert.deepEqual(a.akis.alt[0], {
+    ad: "IP",
+    bit: 16,
+    deger: 0x110,
+    eski: 0x11a,
+  });
+});
+
+test("son işlem akışı: IN/OUT genişliği port kaydından, bellek yazma kancadan", () => {
+  const out16 = {
+    sira: 0,
+    adim: 3,
+    yon: "cikis",
+    port: 0x60,
+    deger: 0x1234,
+    genislik: 16,
+    tanimli: true,
+  };
+  let a = sonIslem(
+    "out dx, ax",
+    y({ ax: 0x1234, dx: 0x60 }),
+    y({ ax: 0x1234, dx: 0x60 }),
+    [],
+    1,
+    [out16],
+  );
+  assert.ok(a.dogrulandi);
+  assert.match(a.satirlar[0], /16 bit/);
+  // Genişlik bilinmiyorsa açıklama üretilmez.
+  a = sonIslem("out dx, al", y({ ax: 0x41 }), y({ ax: 0x41 }), [], 1, [
+    { ...out16, deger: 0x41, genislik: null },
+  ]);
+  assert.equal(a.dogrulandi, false);
+  const giris = {
+    sira: 1,
+    adim: 4,
+    yon: "giris",
+    port: 0x61,
+    deger: 0xff,
+    genislik: 8,
+    tanimli: false,
+  };
+  a = sonIslem("in al, 61h", y(), y({ ax: 0xff }), [], 2, [giris]);
+  assert.ok(a.dogrulandi && a.akis.notlar[0].includes("FFh"));
+  a = sonIslem(
+    "mov [di], ax",
+    y({ ax: 0x0f, di: 0x200 }),
+    y({ ax: 0x0f, di: 0x200 }),
+    [{ adres: 0x10200, eski: 0, yeni: 0x0f }],
+    2,
+  );
+  assert.ok(a.dogrulandi);
+  assert.equal(a.akis.alt[0].ad, "[DS:0200h]");
+  assert.equal(portMetni(out16), "OUT 0060h ← 1234h (16 bit)");
+  assert.match(portMetni({ ...giris, genislik: null }), /genişlik bilinmiyor/);
+});
+
+test("geçmiş farkı: yazmaç, bayrak (tanımsız ayrı) ve bellek", () => {
+  const f = gecmisFarki({
+    adim: 3,
+    once: y({ ax: 10, flags: 0x0002 }),
+    sonra: y({ ax: 15, flags: 0x0806 }),
+    satir: 4,
+    bellek: [{ adres: 0x1200, eski: 0, yeni: 0x11 }],
+    bellekToplam: 3,
+    portlar: [],
+    etki: null,
+    tanimsizBayraklar: ["OF"],
+  });
+  assert.deepEqual(f.yazmaclar, ["AX 000Ah→000Fh"]);
+  assert.deepEqual(f.bayraklar, ["PF 0→1", "OF tanımsız"]);
+  assert.deepEqual(f.bellek, ["01200h: 00→11", "+2 bayt"]);
 });

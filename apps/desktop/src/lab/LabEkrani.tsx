@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { modalOpen } from "../app/escape";
 import { navigate, viewFor } from "../app/navigation";
 import { exitApp } from "../app/platform";
@@ -46,6 +53,7 @@ import {
   durumMetni,
   hex,
   type Islem,
+  komutAyir,
   sonIslem,
 } from "./bicim";
 import {
@@ -57,11 +65,13 @@ import {
   labDosyasiMi,
   labKimligi,
 } from "./dosyalar";
-import { type GecmisKaydi, LabAlt } from "./LabAlt";
+import { LabAlt, type YurutmeTuru } from "./LabAlt";
 import { LabDosyalar } from "./LabDosyalar";
+import { LabGorunum } from "./LabGorunum";
 import { LabIslemci } from "./LabIslemci";
 import { BOS_DOSYA, ORNEKLER } from "./ornekler";
 import type {
+  GecmisAdimi,
   Gorunum,
   LabAsama,
   LabHata,
@@ -168,13 +178,13 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
   const [bekliyor, setBekliyor] = useState(false);
   const bekliyorRef = useRef(false);
   const [mesaj, setMesaj] = useState<Mesaj | null>(null);
-  const [gecmis, setGecmis] = useState<GecmisKaydi[]>([]);
-  const gecmisSira = useRef(0);
   const olaySayaci = useRef(0);
   const anahtarRef = useRef("");
+  /** Geri adımdan önce okunan, geri alınacak adımın geçmiş kaydı. */
+  const geriKaydi = useRef<GecmisAdimi | null>(null);
   const komutRef = useRef<{
     taban: Gorunum | null;
-    tur: GecmisKaydi["tur"];
+    tur: YurutmeTuru;
   } | null>(null);
 
   // ------------------------------------------------------------ Düzen
@@ -371,78 +381,121 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
    * oturum nesli + adım + IP anahtarıyla yinelenen görünüm açıklama ve geçmiş üretmez.
    * Açıklama her zaman kullanıcının son komutundan önceki görünüme göre hesaplanır.
    */
-  const uygula = useCallback((y: LabYanit, asamaAtla = false) => {
-    if (!asamaAtla) {
-      asamaRef.current = y.asama;
-      setAsama(y.asama);
-      setNeden(y.neden);
-    }
-    if (y.veri.tur !== "gorunum") return;
-    const g = y.veri;
-    const anahtar = `${y.nesil}:${g.adim}:${g.yazmaclar.ip}`;
-    const yeniDurum = anahtar !== anahtarRef.current;
-    anahtarRef.current = anahtar;
-    gorunumRef.current = g;
-    setGorunum(g);
-    setCanliAdim(null);
-    setTazele((t) => t + 1);
-    if (!yeniDurum) return;
-    const k = komutRef.current;
-    const once = k?.taban ?? null;
-    setOnceki(once);
-    if (!k || !once) {
-      setSonSatir(null);
-      return;
-    }
-    const tur = k.tur;
-    const metin = derlenenRef.current?.metin.split(/\r?\n/) ?? [];
-    const tekAdim =
-      (tur === "adim" || tur === "uzerinden") && g.adim === once.adim + 1;
-    if (tekAdim && once.satir) {
-      const uzunluk =
-        satirlarRef.current.find((s) => s.ofset === once.yazmaclar.ip)
-          ?.uzunluk ?? null;
-      setAciklama(
+  const uygula = useCallback(
+    (y: LabYanit, asamaAtla = false) => {
+      if (!asamaAtla) {
+        asamaRef.current = y.asama;
+        setAsama(y.asama);
+        setNeden(y.neden);
+      }
+      if (y.veri.tur !== "gorunum") return;
+      const g = y.veri;
+      const anahtar = `${y.nesil}:${g.adim}:${g.yazmaclar.ip}`;
+      const yeniDurum = anahtar !== anahtarRef.current;
+      anahtarRef.current = anahtar;
+      gorunumRef.current = g;
+      setGorunum(g);
+      setCanliAdim(null);
+      setTazele((t) => t + 1);
+      if (!yeniDurum) return;
+      const k = komutRef.current;
+      const once = k?.taban ?? null;
+      setOnceki(once);
+      if (!k || !once) {
+        setSonSatir(null);
+        return;
+      }
+      const tur = k.tur;
+      const metin = derlenenRef.current?.metin.split(/\r?\n/) ?? [];
+      const tekAdim =
+        (tur === "adim" || tur === "uzerinden") && g.adim === once.adim + 1;
+      // Arka uç geçmişinden bir adımın kendi açıklaması (yalnız gerçek önce/sonra verisi).
+      const kayitAcikla = (r: GecmisAdimi) =>
         sonIslem(
-          metin[once.satir - 1] ?? "",
+          r.satir ? (metin[r.satir - 1] ?? "") : "",
+          r.once,
+          r.sonra,
+          r.bellek,
+          satirlarRef.current.find((s) => s.ofset === r.once.ip)?.uzunluk ??
+            null,
+          r.portlar,
+        );
+      const kayitOku = (f: (r: GecmisAdimi) => void) => {
+        servis.gecmis(g.adim, 1).then(
+          (y2) => {
+            const r = veri(y2, "gecmis").kayitlar[0];
+            // Bu arada başka bir durum gösterildiyse sonuç atılır.
+            if (r && r.adim === g.adim && anahtarRef.current === anahtar) f(r);
+          },
+          () => {},
+        );
+      };
+      if (tekAdim && once.satir) {
+        const kaynak = metin[once.satir - 1] ?? "";
+        const uzunluk =
+          satirlarRef.current.find((s) => s.ofset === once.yazmaclar.ip)
+            ?.uzunluk ?? null;
+        setAciklama(
+          sonIslem(
+            kaynak,
+            once.yazmaclar,
+            g.yazmaclar,
+            g.bellekDegisen,
+            uzunluk,
+          ),
+        );
+        setSonSatir(once.satir);
+        // IN/OUT açıklaması port işlemini (genişlik dahil) gerektirir: geçmişten okunur.
+        const kmt = komutAyir(kaynak)?.komut;
+        if (kmt === "IN" || kmt === "OUT")
+          kayitOku((r) => setAciklama(kayitAcikla(r)));
+      } else if (tur === "geri") {
+        const ham = sonIslem("", once.yazmaclar, g.yazmaclar, [], null);
+        ham.tur = "geri";
+        const gk = geriKaydi.current;
+        const kayit = gk && gk.adim === once.adim ? gk : null;
+        const kaynak = kayit?.satir
+          ? (metin[kayit.satir - 1] ?? "").replace(/;.*$/, "").trim()
+          : "";
+        ham.komut = kaynak
+          ? `Geri alındı: ${kaynak} (${once.adim}. adım)`
+          : `Geri adım: ${once.adim}. adım geri alındı`;
+        // Geri yüklenen bellek: o adımın yazdığı baytlar eski değerlerine döner.
+        ham.bellek = (kayit?.bellek ?? []).map((d) => ({
+          adres: d.adres,
+          eski: d.yeni,
+          yeni: d.eski,
+        }));
+        setAciklama(ham);
+        setSonSatir(null);
+      } else {
+        const ham = sonIslem(
+          "",
           once.yazmaclar,
           g.yazmaclar,
           g.bellekDegisen,
-          uzunluk,
-        ),
-      );
-      setSonSatir(once.satir);
-    } else {
-      const ham = sonIslem(
-        "",
-        once.yazmaclar,
-        g.yazmaclar,
-        g.bellekDegisen,
-        null,
-      );
-      const fark = g.adim - once.adim;
-      ham.komut =
-        tur === "geri"
-          ? "Geri adım: önceki duruma dönüldü"
-          : tur === "sifir"
+          null,
+        );
+        const fark = g.adim - once.adim;
+        ham.tur = tur === "sifir" ? "sifir" : "toplam";
+        ham.bellek = [];
+        ham.komut =
+          tur === "sifir"
             ? "Program başa yüklendi"
             : `${Math.abs(fark)} komut yürütüldü`;
-      setAciklama(ham);
-      setSonSatir(null);
-    }
-    gecmisSira.current += 1;
-    const kayit: GecmisKaydi = {
-      sira: gecmisSira.current,
-      tur,
-      adim: g.adim,
-      satir: g.satir,
-      ip: g.yazmaclar.ip,
-      komut: g.satir
-        ? (metin[g.satir - 1] ?? "").replace(/;.*$/, "").trim()
-        : "",
-    };
-    setGecmis((h) => [...h.slice(-199), kayit]);
-  }, []);
+        setAciklama(ham);
+        setSonSatir(null);
+        // Toplam değişim ile son komutun etkisi ayrı gösterilir.
+        if (tur !== "sifir" && fark > 0)
+          kayitOku((r) =>
+            setAciklama((a) =>
+              a === ham ? { ...ham, sonKomut: kayitAcikla(r) } : a,
+            ),
+          );
+      }
+    },
+    [servis],
+  );
 
   const gorunumOku = useCallback(
     () =>
@@ -508,7 +561,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
   }, []);
 
   const yap = useCallback(
-    async (f: () => Promise<LabYanit>, tur: GecmisKaydi["tur"]) => {
+    async (f: () => Promise<LabYanit>, tur: YurutmeTuru) => {
       if (bekliyorRef.current) return;
       bekliyorRef.current = true;
       setBekliyor(true);
@@ -592,7 +645,6 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
       setOnceki(null);
       setAciklama(null);
       setSonSatir(null);
-      setGecmis([]);
       await gorunumOku();
       eskimeDenetle();
     } catch (e) {
@@ -710,8 +762,17 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
           return void yap(servis.stepInto, "adim");
         case "uzerinden":
           return void yap(servis.stepOver, "uzerinden");
-        case "geri":
-          return void yap(servis.stepBack, "geri");
+        case "geri": {
+          // Geri alınacak adımın kaydı önce okunur: hangi değerlerin geri yükleneceği.
+          const g0 = gorunumRef.current;
+          geriKaydi.current = null;
+          const devam = () => void yap(servis.stepBack, "geri");
+          if (!g0 || g0.adim === 0) return devam();
+          return void servis.gecmis(g0.adim, 1).then((y) => {
+            geriKaydi.current = veri(y, "gecmis").kayitlar[0] ?? null;
+            devam();
+          }, devam);
+        }
         case "imlec":
           return void yap(() => servis.imleceKadar(imlec), "durdu");
         case "sifirla":
@@ -837,6 +898,13 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
     }),
     [],
   );
+
+  // Editör yazı boyutu gibi görünüm ayarları değişince açık editöre uygulanır (belge korunur).
+  const editorAyari = settings.editor;
+  useEffect(() => {
+    if (editorHazir && editorAyari)
+      editorRef.current?.configure(editorViewOptions(getSettings()));
+  }, [editorHazir, editorAyari]);
 
   const satiraGit = useCallback((satir: number) => {
     const ed = editorRef.current;
@@ -1094,7 +1162,10 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
         </>
       }
     >
-      <div className="lab-ekran">
+      <div
+        className="lab-ekran"
+        style={{ "--lab-olcek": lab.uiScale / 100 } as CSSProperties}
+      >
         <div
           className="lab-arac"
           role="toolbar"
@@ -1165,6 +1236,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
               </button>
             );
           })}
+          <LabGorunum />
           <button
             type="button"
             className="pb-icon-button"
@@ -1320,7 +1392,8 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
                     kaynak={derlenen?.split(/\r?\n/) ?? []}
                     tanilar={tanilar}
                     derlemeOzeti={derlemeOzeti}
-                    gecmis={gecmis}
+                    takip={lab.followCode}
+                    onTakip={(t) => setLab(() => ({ followCode: t }))}
                     onSatiraGit={satiraGit}
                   />
                 </aside>
@@ -1353,6 +1426,8 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
                   aciklamaAcik={lab.explain}
                   onAciklama={(a) => setLab(() => ({ explain: a }))}
                   aciklama={aciklama}
+                  bayrakTablosu={lab.flagTable}
+                  onBayrakTablosu={(a) => setLab(() => ({ flagTable: a }))}
                 />
               </aside>
             </>

@@ -3,26 +3,20 @@ import type { LabBottomTab } from "../app/settings";
 import { Icon } from "../ui/icons";
 import type { LabServisi } from "./api";
 import { veri } from "./api";
-import { adresCoz, fiziksel, hex } from "./bicim";
+import { adresCoz, fiziksel, gecmisFarki, hex, portMetni, sayi } from "./bicim";
 import type {
+  GecmisAdimi,
   Gorunum,
   LabAsama,
   LabHata,
   NasmTanisi,
-  PortOlayi,
+  PortIslemi,
   SatirEslesmesi,
   YiginSozcugu,
 } from "./types";
 
-/** Ekranda gözlenen bir durum (arka uç geçmiş listesi sunmadığı için yalnız bu ekranın kaydı). */
-export interface GecmisKaydi {
-  sira: number;
-  tur: "adim" | "uzerinden" | "geri" | "durdu" | "sifir";
-  adim: number;
-  satir: number | null;
-  ip: number;
-  komut: string;
-}
+/** Kullanıcının son yürütme komutunun türü ("Son işlem" açıklaması için). */
+export type YurutmeTuru = "adim" | "uzerinden" | "geri" | "durdu" | "sifir";
 
 interface Props {
   servis: LabServisi;
@@ -38,7 +32,9 @@ interface Props {
   kaynak: string[];
   tanilar: NasmTanisi[];
   derlemeOzeti: string | null;
-  gecmis: GecmisKaydi[];
+  /** Makine kodu sekmesi sıradaki komutu görünür alanda tutar. */
+  takip: boolean;
+  onTakip: (t: boolean) => void;
   onSatiraGit: (satir: number) => void;
 }
 
@@ -237,6 +233,35 @@ function Bellek(p: Props) {
         )}
         {hata && <span className="lab-hata-metin">{hata}</span>}
       </form>
+      {(g?.bellekDegisen.length ?? 0) > 0 && (
+        <div className="lab-arac-satir lab-bellek-degisen">
+          <span className="lab-not">Son adımda değişen:</span>
+          {g?.bellekDegisen.slice(0, 8).map((d) => {
+            // Gösterilen kesimde kalıyorsa o kesimle, değilse fiziksel adresle gidilir.
+            const ofs = d.adres - seg * 16;
+            const [s2, o2] =
+              ofs >= 0 && ofs <= 0xffff
+                ? [seg, ofs]
+                : [d.adres >> 4, d.adres & 0xf];
+            return (
+              <button
+                key={d.adres}
+                type="button"
+                className="pb-button lab-kucuk lab-degisim"
+                data-degisim={hex(d.adres, 5)}
+                onClick={() => git(s2, o2)}
+              >
+                {hex(s2)}:{hex(o2)} {hex(d.eski, 2)}h → {hex(d.yeni, 2)}h
+              </button>
+            );
+          })}
+          {(g?.bellekDegisen.length ?? 0) > 8 && (
+            <span className="lab-not">
+              +{(g?.bellekDegisen.length ?? 0) - 8} bayt
+            </span>
+          )}
+        </div>
+      )}
       <div className="lab-bellek-bas" aria-hidden="true">
         <span className="lab-b-adr">Adres</span>
         <span className="lab-b-hex">
@@ -403,11 +428,12 @@ function Yigin(p: Props) {
                     <button
                       type="button"
                       className="lab-baglanti"
+                      title="Bu değer bir CALL komutunun hemen sonrasını gösteriyor. Yığında dönüş adresi olabilir; aynı değer başka bir veri de olabilir, kesin değildir."
                       onClick={() =>
                         w.donusSatiri && p.onSatiraGit(w.donusSatiri)
                       }
                     >
-                      CALL dönüş adresi → {w.donusSatiri}. satır
+                      olası dönüş adresi → {w.donusSatiri}. satır
                     </button>
                   )}
                 </td>
@@ -429,6 +455,24 @@ function Makine(p: Props) {
   const [hata, setHata] = useState<string | null>(null);
   const g = p.gorunum;
   const sat = p.satirlar;
+  const kutu = useRef<HTMLDivElement>(null);
+  /** Son otomatik kaydırmanın zamanı: ardından gelen kaydırma olayları elle sayılmaz. */
+  const otomatik = useRef(0);
+  const [elle, setElle] = useState(false);
+
+  // Sıradaki komut görünür alanda tutulur; kullanıcı elle kaydırdıysa zorla geri çekilmez.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: yeni görünümde ve tercih değişince çalışır
+  useEffect(() => {
+    if (!p.takip || elle) return;
+    const el = kutu.current?.querySelector<HTMLElement>("tr.lab-simdiki");
+    const k = kutu.current;
+    if (!el || !k) return;
+    const a = el.getBoundingClientRect();
+    const b = k.getBoundingClientRect();
+    if (a.top >= b.top + 24 && a.bottom <= b.bottom) return;
+    otomatik.current = performance.now();
+    el.scrollIntoView({ block: "center" });
+  }, [p.tazele, p.takip, elle, kod]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: tazele yeni görünümde yeniden okuma tetikleyicisidir
   useEffect(() => {
@@ -458,7 +502,36 @@ function Makine(p: Props) {
     );
   const ip = g.yazmaclar.ip;
   return (
-    <div className="lab-tablo-kutu">
+    <div
+      ref={kutu}
+      className="lab-tablo-kutu"
+      onScroll={() => {
+        if (performance.now() - otomatik.current > 400 && p.takip)
+          setElle(true);
+      }}
+    >
+      <div className="lab-arac-satir lab-makine-arac">
+        <label className="lab-onay">
+          <input
+            type="checkbox"
+            checked={p.takip}
+            onChange={(e) => {
+              p.onTakip(e.target.checked);
+              setElle(false);
+            }}
+          />
+          Sıradaki komutu takip et
+        </label>
+        {p.takip && elle && (
+          <button
+            type="button"
+            className="pb-button lab-kucuk"
+            onClick={() => setElle(false)}
+          >
+            Elle kaydırıldı · sıradakine dön
+          </button>
+        )}
+      </div>
       {hata && <p className="lab-hata-metin">{hata}</p>}
       <table className="lab-tablo lab-makine">
         <thead>
@@ -514,16 +587,16 @@ function Makine(p: Props) {
 // ------------------------------------------------------------------ Sanal portlar
 
 function Portlar(p: Props) {
-  const [olaylar, setOlaylar] = useState<PortOlayi[] | null>(null);
+  const [islemler, setIslemler] = useState<PortIslemi[] | null>(null);
   const [hata, setHata] = useState<string | null>(null);
   const [bilgi, setBilgi] = useState<string | null>(null);
   const [port, setPort] = useState("60");
   const [baytlar, setBaytlar] = useState("41");
 
   const oku = useCallback(() => {
-    p.servis.portOlaylari(0).then(
+    p.servis.portIslemleri(0).then(
       (y) => {
-        setOlaylar(veri(y, "portlar").olaylar);
+        setIslemler(veri(y, "portIslemleri").islemler);
         setHata(null);
       },
       (e) => setHata(hataMetni(e)),
@@ -567,8 +640,9 @@ function Portlar(p: Props) {
     <div className="lab-tablo-kutu">
       <p className="lab-not">
         Portlar yalnız laboratuvarın sanal kaydıdır; gerçek donanıma erişilmez.
-        IN komutu kuyrukta değer yoksa FFh okur. Erişim genişliği (8/16 bit)
-        arka uçtan gelmediği için gösterilmiyor.
+        IN komutu kuyrukta değer yoksa FFh okur. Genişlik yürütülen IN/OUT
+        komutunun işlem kodundan alınır; 16 bitlik işlem port ve port+1
+        baytlarını birlikte kullanır.
       </p>
       <form
         className="lab-arac-satir"
@@ -605,14 +679,15 @@ function Portlar(p: Props) {
         {bilgi && <span className="lab-not">{bilgi}</span>}
         {hata && <span className="lab-hata-metin">{hata}</span>}
       </form>
-      {olaylar && olaylar.length === 0 && (
+      {islemler && islemler.length === 0 && (
         <p className="lab-soluk">Henüz IN/OUT işlemi yok.</p>
       )}
-      {olaylar && olaylar.length > 0 && (
-        <table className="lab-tablo">
+      {islemler && islemler.length > 0 && (
+        <table className="lab-tablo lab-port-tablo">
           <thead>
             <tr>
               <th scope="col">Sıra</th>
+              <th scope="col">Adım</th>
               <th scope="col">Yön</th>
               <th scope="col">Port</th>
               <th scope="col">Değer</th>
@@ -620,18 +695,28 @@ function Portlar(p: Props) {
             </tr>
           </thead>
           <tbody>
-            {olaylar.map((o) => (
-              <tr key={o.sira}>
-                <td>{o.sira}</td>
+            {islemler.map((o, i) => (
+              <tr key={o.sira} data-port-sira={i + 1}>
+                <td>{i + 1}</td>
+                <td>{o.adim ?? "—"}</td>
                 <td>{o.yon === "cikis" ? "OUT (çıkış)" : "IN (giriş)"}</td>
-                <td>{hex(o.port)}h</td>
                 <td>
-                  {hex(o.deger, 2)}h
-                  {o.yon === "giris" && o.tanimli === false && (
+                  {hex(o.port)}h
+                  {o.genislik === 16 && (
+                    <span className="lab-soluk"> ve {hex(o.port + 1)}h</span>
+                  )}
+                </td>
+                <td>
+                  {sayi(o.deger, o.genislik === 16 ? 16 : 8, "hex")}
+                  {o.yon === "giris" && !o.tanimli && (
                     <span className="lab-soluk"> · kuyruk boştu</span>
                   )}
                 </td>
-                <td className="lab-soluk">bilinmiyor</td>
+                <td className={o.genislik ? undefined : "lab-soluk"}>
+                  {o.genislik
+                    ? `${o.genislik} bit`
+                    : "bilinmiyor (geçmişten düştü)"}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -685,53 +770,163 @@ function Sorunlar(p: Props) {
 
 // ------------------------------------------------------------------ Geçmiş
 
-const GECMIS_TUR: Record<GecmisKaydi["tur"], string> = {
-  adim: "Tek adım",
-  uzerinden: "Üzerinden geç",
-  geri: "Geri adım",
-  durdu: "Çalışma durdu",
-  sifir: "Başa alındı",
-};
+const GECMIS_SATIR_PX = 24;
+/** Görünen pencere için istenen kayıt sayısı (arka uç sınırı 200). */
+const GECMIS_PENCERE = 60;
 
+/** Arka uçtaki gerçek adım geçmişi; en yeni adım üstte, yalnız görünen pencere okunur. */
 function Gecmis(p: Props) {
+  const [bilgi, setBilgi] = useState<{ enEski: number; son: number } | null>(
+    null,
+  );
+  const [kayitlar, setKayitlar] = useState<Map<number, GecmisAdimi>>(new Map());
+  const [ilk, setIlk] = useState(0);
+  const [gorunen, setGorunen] = useState(10);
+  const [hata, setHata] = useState<string | null>(null);
+  const kutu = useRef<HTMLElement>(null);
+  const son = p.gorunum?.adim ?? 0;
+
+  useEffect(() => {
+    const el = kutu.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      if (e)
+        setGorunen(
+          Math.max(1, Math.ceil(e.contentRect.height / GECMIS_SATIR_PX) + 1),
+        );
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Görünen satırlar: r. satır = (son - r). adım. Yalnız bu pencere istenir (≤ 60 kayıt).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: tazele yeni görünümde yeniden okuma tetikleyicisidir
+  useEffect(() => {
+    if (!okunabilir(p.asama) || son === 0) {
+      setKayitlar(new Map());
+      setBilgi(null);
+      return;
+    }
+    const ust = son - ilk;
+    const adet = Math.min(GECMIS_PENCERE, Math.max(gorunen, 1));
+    const baslangic = Math.max(1, ust - adet + 1);
+    let canli = true;
+    const t = window.setTimeout(() => {
+      p.servis.gecmis(baslangic, ust - baslangic + 1).then(
+        (y) => {
+          if (!canli) return;
+          const v = veri(y, "gecmis");
+          setBilgi({ enEski: v.enEski, son: v.son });
+          setKayitlar(new Map(v.kayitlar.map((k) => [k.adim, k])));
+          setHata(null);
+        },
+        (e) => canli && setHata(hataMetni(e)),
+      );
+    }, 40);
+    return () => {
+      canli = false;
+      window.clearTimeout(t);
+    };
+  }, [p.servis, p.asama, p.tazele, son, ilk, gorunen]);
+
+  const enEski = bilgi?.enEski ?? 1;
+  const toplam = Math.max(0, son - enEski + 1);
+  const satirlar: number[] = [];
+  for (let r = ilk; r < ilk + gorunen && r < toplam; r++)
+    satirlar.push(son - r);
+
   return (
-    <div className="lab-tablo-kutu">
+    <div className="lab-gecmis">
       <p className="lab-not">
-        Arka uç geçmiş listesi sunmaz; burada yalnız bu ekranda gözlenen
-        durumlar gösterilir. Geri adım arka uçtaki gerçek geçmişi kullanır.
-        Yürütülen adım sayısı: {p.gorunum?.adim ?? 0}.
+        Arka uçtaki gerçek geçmiş: {toplam} adım
+        {enEski > 1 &&
+          ` (ilk ${enEski - 1} adım geçmiş sınırı nedeniyle düştü)`}
+        . En yeni adım üstte. Kayda tıklamak kaynak satırını gösterir; işlemci
+        durumu değişmez.
+        {p.asama === "calisiyor" &&
+          " Çalışırken okunmaz; duraklatınca güncellenir."}
       </p>
-      {p.gecmis.length === 0 ? (
-        <p className="lab-soluk">Henüz gözlenen adım yok.</p>
-      ) : (
-        <table className="lab-tablo">
-          <thead>
-            <tr>
-              <th scope="col">Adım</th>
-              <th scope="col">İşlem</th>
-              <th scope="col">Satır</th>
-              <th scope="col">IP</th>
-              <th scope="col">Sıradaki komut</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...p.gecmis].reverse().map((k) => (
-              <tr
-                key={k.sira}
-                onClick={() => k.satir && p.onSatiraGit(k.satir)}
-              >
-                <td>{k.adim}</td>
-                <td>{GECMIS_TUR[k.tur]}</td>
-                <td>{k.satir ?? "—"}</td>
-                <td>{hex(k.ip)}h</td>
-                <td>
-                  <code>{k.komut}</code>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      {hata && <p className="lab-hata-metin">{hata}</p>}
+      <div className="lab-gecmis-bas" aria-hidden="true">
+        <span>Adım</span>
+        <span>CS:IP</span>
+        <span>Satır</span>
+        <span>Komut</span>
+        <span>Değişenler</span>
+      </div>
+      <section
+        ref={kutu}
+        className="lab-gecmis-kutu"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: kaydırılabilir bölge klavyeyle de kaydırılabilmeli
+        tabIndex={0}
+        aria-label="İşlem geçmişi"
+        onScroll={(e) =>
+          setIlk(
+            Math.max(
+              0,
+              Math.floor(e.currentTarget.scrollTop / GECMIS_SATIR_PX),
+            ),
+          )
+        }
+      >
+        {toplam === 0 ? (
+          <p className="lab-soluk">Henüz yürütülen adım yok.</p>
+        ) : (
+          <div
+            style={{ height: toplam * GECMIS_SATIR_PX, position: "relative" }}
+          >
+            <div
+              style={{
+                position: "absolute",
+                top: ilk * GECMIS_SATIR_PX,
+                left: 0,
+                right: 0,
+              }}
+            >
+              {satirlar.map((adim) => {
+                const k = kayitlar.get(adim);
+                if (!k)
+                  return (
+                    <div key={adim} className="lab-gecmis-satir lab-soluk">
+                      <span>{adim}</span>
+                      <span>…</span>
+                    </div>
+                  );
+                const f = gecmisFarki(k);
+                const degisen = [
+                  ...f.yazmaclar,
+                  ...f.bayraklar,
+                  ...f.bellek.map((b) => `[${b}]`),
+                  ...k.portlar.map(portMetni),
+                ].join(" · ");
+                const komut = k.satir
+                  ? (p.kaynak[k.satir - 1] ?? "").replace(/;.*$/, "").trim()
+                  : "";
+                return (
+                  <button
+                    key={adim}
+                    type="button"
+                    className="lab-gecmis-satir"
+                    data-gecmis-adim={adim}
+                    title={degisen || "Görünür değişiklik yok"}
+                    onClick={() => k.satir && p.onSatiraGit(k.satir)}
+                  >
+                    <span>{adim}</span>
+                    <span>
+                      {hex(k.once.cs)}:{hex(k.once.ip)}
+                    </span>
+                    <span>{k.satir ?? "—"}</span>
+                    <code>{komut || "—"}</code>
+                    <span className="lab-gecmis-degisen">
+                      {degisen || "değişiklik yok"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

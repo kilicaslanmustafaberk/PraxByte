@@ -2,7 +2,11 @@ import { memo, useState } from "react";
 import { Icon } from "../ui/icons";
 import {
   type Aciklama,
+  type Akis,
+  type AkisKutu,
   BAYRAKLAR,
+  type BayrakDegisimi,
+  type BayrakTanimi,
   bayrak,
   bayrakDegisimi,
   GENEL,
@@ -12,6 +16,7 @@ import {
   sayi,
   type Taban,
   YAZMAC_ACIKLAMA,
+  YAZMAC_BILGI,
   type Yazmac8,
   type Yazmac16,
   yazmac8,
@@ -19,8 +24,9 @@ import {
 import type { Gorunum } from "./types";
 
 /**
- * Sağ panel: canlı işlemci durumu (0.6C.14H). Bütün değerler son gerçek görünümden gelir.
- * Çalışırken yazmaçlar sorgulanmaz; son okunan değerler "çalışıyor" notuyla gösterilir.
+ * Sağ panel: canlı işlemci durumu (0.6C.14H, 0.6C.14H.1). Bütün değerler son gerçek
+ * görünümden gelir. Çalışırken yazmaçlar sorgulanmaz; son okunan değerler "çalışıyor"
+ * notuyla gösterilir. Bit görünümü ve ayrıntılı bayrak tablosu yalnız istenince açılır.
  */
 interface Props {
   gorunum: Gorunum | null;
@@ -32,6 +38,8 @@ interface Props {
   aciklamaAcik: boolean;
   onAciklama: (acik: boolean) => void;
   aciklama: Aciklama | null;
+  bayrakTablosu: boolean;
+  onBayrakTablosu: (acik: boolean) => void;
 }
 
 const TABANLAR: { id: Taban; ad: string }[] = [
@@ -40,18 +48,61 @@ const TABANLAR: { id: Taban; ad: string }[] = [
   { id: "bin", ad: "BIN" },
 ];
 
+/** Program derlenmeden önce boş sağ panelde gösterilen kısa rehber. */
+function Rehber() {
+  return (
+    <div className="lab-sag lab-rehber">
+      <h2>Başlarken</h2>
+      <ol>
+        <li>Soldan bir örnek seç ya da kodunu yaz.</li>
+        <li>
+          <kbd>F7</kbd> ile derle.
+        </li>
+        <li>
+          <kbd>F8</kbd> ile adım adım ilerle.
+        </li>
+        <li>Yazmaçların ve bayrakların nasıl değiştiğini incele.</li>
+      </ol>
+      <dl className="lab-kisayollar">
+        <dt>
+          <kbd>F5</kbd>
+        </dt>
+        <dd>Çalıştır / devam et</dd>
+        <dt>
+          <kbd>F6</kbd>
+        </dt>
+        <dd>Duraklat</dd>
+        <dt>
+          <kbd>F10</kbd>
+        </dt>
+        <dd>Üzerinden geç</dd>
+        <dt>
+          <kbd>Shift+F8</kbd>
+        </dt>
+        <dd>Geri adım</dd>
+        <dt>
+          <kbd>F9</kbd>
+        </dt>
+        <dd>Kesme noktası</dd>
+        <dt>
+          <kbd>Shift+F5</kbd>
+        </dt>
+        <dd>Durdur</dd>
+      </dl>
+      <p className="lab-soluk">
+        Değerler gerçek 8086 benzetiminden (MartyPC) okunur. Derleme başarılı
+        olunca bu alan işlemci görünümüne dönüşür.
+      </p>
+    </div>
+  );
+}
+
 export const LabIslemci = memo(function LabIslemci(p: Props) {
   const [acik, setAcik] = useState<Record<string, boolean>>({});
+  const [bilgi, setBilgi] = useState<Yazmac16 | null>(null);
+  const [bitler, setBitler] = useState(false);
   const g = p.gorunum;
-  if (!g)
-    return (
-      <div className="lab-sag lab-bos">
-        <p>
-          İşlemci durumu, program derlendikten sonra burada görünür. Değerler
-          gerçek 8086 benzetiminden (MartyPC) okunur.
-        </p>
-      </div>
-    );
+  if (!g) return <Rehber />;
   const y = g.yazmaclar;
   const o = p.onceki?.yazmaclar ?? null;
 
@@ -59,11 +110,11 @@ export const LabIslemci = memo(function LabIslemci(p: Props) {
     // Vurgu son komuttan önceki gerçek değere göredir (çok adımlı çalıştırmada da).
     const deg = o !== null && o[ad] !== y[ad];
     const genis = alt && acik[ad];
+    const b = YAZMAC_BILGI[ad];
     return (
       <div key={ad} className="lab-yazmac-grup">
         <div
           className={`lab-yazmac${deg ? " lab-degisti" : ""}`}
-          title={YAZMAC_ACIKLAMA[ad]}
           data-yazmac={ad}
         >
           {alt ? (
@@ -79,7 +130,21 @@ export const LabIslemci = memo(function LabIslemci(p: Props) {
           ) : (
             <span className="lab-ac-bos" />
           )}
-          <span className="lab-ad">{ad.toUpperCase()}</span>
+          <button
+            type="button"
+            className="lab-ad lab-ad-dugme"
+            aria-expanded={bilgi === ad}
+            aria-describedby={`lab-ipucu-${ad}`}
+            onClick={() => {
+              setBilgi((x) => (x === ad ? null : ad));
+              setBitler(false);
+            }}
+          >
+            {ad.toUpperCase()}
+            <span id={`lab-ipucu-${ad}`} role="tooltip" className="lab-ipucu">
+              {ad.toUpperCase()} — {b.ing}. {YAZMAC_ACIKLAMA[ad]}
+            </span>
+          </button>
           <span className="lab-deger">{sayi(y[ad], 16, p.taban)}</span>
           {deg && o && (
             <span className="lab-eski">
@@ -115,6 +180,16 @@ export const LabIslemci = memo(function LabIslemci(p: Props) {
 
   const etki = g.sonEtki;
   const tanimsiz = new Set(g.tanimsizBayraklar);
+  const durumlar = BAYRAKLAR.map((b) => ({
+    b,
+    tan: tanimsiz.has(b.ad),
+    d: bayrakDegisimi(
+      b,
+      p.onceki ? p.onceki.yazmaclar.flags : null,
+      y.flags,
+      etki,
+    ),
+  }));
 
   return (
     <div className="lab-sag">
@@ -167,77 +242,22 @@ export const LabIslemci = memo(function LabIslemci(p: Props) {
             </div>
           </div>
         </div>
+        {bilgi && (
+          <YazmacBilgisi
+            ad={bilgi}
+            deger={y[bilgi]}
+            genel={GENEL.includes(bilgi)}
+            bitler={bitler}
+            onBitler={setBitler}
+            onKapat={() => setBilgi(null)}
+          />
+        )}
       </section>
 
-      <section className="lab-bolum" aria-labelledby="lab-bayrak-baslik">
-        <div className="lab-bolum-bas">
-          <h2 id="lab-bayrak-baslik">Bayraklar</h2>
-          <span className="lab-not">FLAGS {sayi(y.flags, 16, "hex")}</span>
-        </div>
-        <table className="lab-bayraklar">
-          <thead>
-            <tr>
-              <th scope="col">Bayrak</th>
-              <th scope="col">Değer</th>
-              <th scope="col">Anlamı</th>
-              <th scope="col" title="Son yürütülen komutun bu bayrağa etkisi">
-                Son komut
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {BAYRAKLAR.map((b) => {
-              const tan = tanimsiz.has(b.ad);
-              const d = bayrakDegisimi(
-                b,
-                p.onceki ? p.onceki.yazmaclar.flags : null,
-                y.flags,
-                etki,
-              );
-              return (
-                <tr
-                  key={b.ad}
-                  data-bayrak={b.ad}
-                  className={d === "degisti" ? "lab-degisti" : undefined}
-                >
-                  <th scope="row" title={`${b.ingilizce} (bit ${b.bit})`}>
-                    {b.ad}
-                  </th>
-                  <td className="lab-deger">
-                    {tan ? (
-                      <span
-                        className="lab-tanimsiz"
-                        title="Son komuttan sonra değeri tanımsız (Intel 8086 belgesi). Kesin 0 ya da 1 kabul edilmemeli."
-                      >
-                        ? tanımsız
-                      </span>
-                    ) : (
-                      bayrak(y.flags, b)
-                    )}
-                  </td>
-                  <td className="lab-anlam">
-                    {b.turkce}
-                    <span className="lab-ing">{b.ingilizce}</span>
-                  </td>
-                  <td className="lab-etki">
-                    {d === "degisti"
-                      ? "değişti"
-                      : d === "belirlendi"
-                        ? "ayarlandı"
-                        : d === "tanimsiz"
-                          ? "tanımsız"
-                          : d === "etkilenmedi"
-                            ? "etkilemedi"
-                            : "—"}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </section>
-
-      <section className="lab-bolum" aria-labelledby="lab-son-baslik">
+      <section
+        className="lab-bolum lab-son-bolum"
+        aria-labelledby="lab-son-baslik"
+      >
         <div className="lab-bolum-bas">
           <button
             type="button"
@@ -249,6 +269,9 @@ export const LabIslemci = memo(function LabIslemci(p: Props) {
             <Icon name={p.aciklamaAcik ? "chevronDown" : "next"} size={12} />
             <h2 id="lab-son-baslik">Son işlem</h2>
           </button>
+          {!p.aciklamaAcik && p.aciklama?.komut && (
+            <code className="lab-son-kisa">{p.aciklama.komut}</code>
+          )}
         </div>
         {p.aciklamaAcik && (
           <div id="lab-son-icerik" className="lab-son">
@@ -256,9 +279,293 @@ export const LabIslemci = memo(function LabIslemci(p: Props) {
           </div>
         )}
       </section>
+
+      <section className="lab-bolum" aria-labelledby="lab-bayrak-baslik">
+        <div className="lab-bolum-bas">
+          <h2 id="lab-bayrak-baslik">Bayraklar</h2>
+          <span className="lab-not">FLAGS {sayi(y.flags, 16, "hex")}</span>
+          <button
+            type="button"
+            className="lab-baglanti"
+            aria-pressed={p.bayrakTablosu}
+            onClick={() => p.onBayrakTablosu(!p.bayrakTablosu)}
+          >
+            {p.bayrakTablosu ? "Kompakt görünüm" : "Ayrıntılı tablo"}
+          </button>
+        </div>
+        {p.bayrakTablosu ? (
+          <BayrakTablosu durumlar={durumlar} flags={y.flags} />
+        ) : (
+          <KompaktBayraklar durumlar={durumlar} flags={y.flags} />
+        )}
+      </section>
     </div>
   );
 });
+
+// ------------------------------------------------------------------ Yazmaç bilgisi
+
+function YazmacBilgisi(p: {
+  ad: Yazmac16;
+  deger: number;
+  genel: boolean;
+  bitler: boolean;
+  onBitler: (a: boolean) => void;
+  onKapat: () => void;
+}) {
+  const B = p.ad.toUpperCase();
+  const b = YAZMAC_BILGI[p.ad];
+  const ust = p.genel ? `${B[0]}H` : "Üst bayt";
+  const alt = p.genel ? `${B[0]}L` : "Alt bayt";
+  return (
+    <div className="lab-yazmac-bilgi" data-yazmac-bilgi={p.ad}>
+      <p>
+        <strong>
+          {B} — {b.ing}
+        </strong>
+        <br />
+        {b.metin}
+        <br />
+        16 bit.{" "}
+        {p.genel
+          ? `${ust} (yüksek 8 bit) ve ${alt} (düşük 8 bit) olmak üzere iki bölüme ayrılır.`
+          : "8 bitlik adlandırılmış bölümleri yoktur."}
+      </p>
+      <p className="lab-coklu-taban">
+        {B} = {sayi(p.deger, 16, "hex")} = {p.deger}
+      </p>
+      <button
+        type="button"
+        className="lab-baglanti"
+        aria-expanded={p.bitler}
+        onClick={() => p.onBitler(!p.bitler)}
+      >
+        {p.bitler ? "Bitleri gizle" : "Bitleri göster"}
+      </button>
+      <button
+        type="button"
+        className="lab-baglanti lab-bilgi-kapat"
+        onClick={p.onKapat}
+      >
+        Kapat
+      </button>
+      {p.bitler && (
+        <div className="lab-bitler" data-bitler={p.ad}>
+          <code className="lab-bit-metin">{sayi(p.deger, 16, "bin")}</code>
+          <table className="lab-bit-tablo">
+            <caption className="pb-sr">{B} bitleri (15'ten 0'a)</caption>
+            <thead>
+              <tr>
+                <th scope="col" colSpan={8}>
+                  {ust}
+                </th>
+                <th scope="col" colSpan={8} className="lab-bit-sinir">
+                  {alt}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="lab-bit-no">
+                {Array.from({ length: 16 }, (_, i) => 15 - i).map((n) => (
+                  <td key={n} className={n === 7 ? "lab-bit-sinir" : undefined}>
+                    {n}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                {Array.from({ length: 16 }, (_, i) => 15 - i).map((n) => (
+                  <td
+                    key={n}
+                    className={`lab-bit${(p.deger >> n) & 1 ? " lab-bit-1" : ""}${n === 7 ? " lab-bit-sinir" : ""}`}
+                  >
+                    {(p.deger >> n) & 1}
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ Bayraklar
+
+interface BayrakDurumu {
+  b: BayrakTanimi;
+  tan: boolean;
+  d: BayrakDegisimi;
+}
+
+const ETKI_METNI: Record<Exclude<BayrakDegisimi, null>, string> = {
+  degisti: "son işlemde değişti",
+  belirlendi: "son işlemde ayarlandı (değeri aynı kaldı)",
+  tanimsiz: "son işlemden sonra tanımsız",
+  etkilenmedi: "son işlemden etkilenmedi",
+};
+const ETKI_IMI: Record<Exclude<BayrakDegisimi, null>, string> = {
+  degisti: "Δ",
+  belirlendi: "✓",
+  tanimsiz: "?",
+  etkilenmedi: "–",
+};
+
+function KompaktBayraklar(p: { durumlar: BayrakDurumu[]; flags: number }) {
+  return (
+    <>
+      <ul className="lab-bayrak-kompakt" aria-label="Bayraklar (kompakt)">
+        {p.durumlar.map(({ b, tan, d }) => {
+          const deger = tan ? "?" : String(bayrak(p.flags, b));
+          const etkiMetni = d ? ETKI_METNI[d] : "son işlem bilgisi yok";
+          return (
+            <li key={b.ad}>
+              <button
+                type="button"
+                className={`lab-bayrak-cip${d === "degisti" ? " lab-degisti" : ""}${tan ? " lab-tanimsiz" : ""}`}
+                data-bayrak-kompakt={b.ad}
+                aria-describedby={`lab-bayrak-ipucu-${b.ad}`}
+              >
+                <span className="lab-cip-ad">{b.ad}</span>
+                <span className="lab-cip-deger">{deger}</span>
+                <span className="lab-cip-im" aria-hidden="true">
+                  {d ? ETKI_IMI[d] : ""}
+                </span>
+                <span
+                  id={`lab-bayrak-ipucu-${b.ad}`}
+                  role="tooltip"
+                  className="lab-ipucu"
+                >
+                  {b.ad} — {b.turkce} ({b.ingilizce}).{" "}
+                  {tan ? "Değeri tanımsız." : `Değeri ${deger}.`} {etkiMetni}.
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="lab-not lab-bayrak-anahtar">
+        Δ değişti · ✓ ayarlandı, aynı kaldı · ? tanımsız · – etkilenmedi
+      </p>
+    </>
+  );
+}
+
+function BayrakTablosu(p: { durumlar: BayrakDurumu[]; flags: number }) {
+  return (
+    <table className="lab-bayraklar">
+      <thead>
+        <tr>
+          <th scope="col">Bayrak</th>
+          <th scope="col">Değer</th>
+          <th scope="col">Anlamı</th>
+          <th scope="col" title="Son yürütülen komutun bu bayrağa etkisi">
+            Son komut
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {p.durumlar.map(({ b, tan, d }) => (
+          <tr
+            key={b.ad}
+            data-bayrak={b.ad}
+            className={d === "degisti" ? "lab-degisti" : undefined}
+          >
+            <th scope="row" title={`${b.ingilizce} (bit ${b.bit})`}>
+              {b.ad}
+            </th>
+            <td className="lab-deger">
+              {tan ? (
+                <span
+                  className="lab-tanimsiz"
+                  title="Son komuttan sonra değeri tanımsız (Intel 8086 belgesi). Kesin 0 ya da 1 kabul edilmemeli."
+                >
+                  ? tanımsız
+                </span>
+              ) : (
+                bayrak(p.flags, b)
+              )}
+            </td>
+            <td className="lab-anlam">
+              {b.turkce}
+              <span className="lab-ing">{b.ingilizce}</span>
+            </td>
+            <td className="lab-etki">
+              {d === "degisti"
+                ? "değişti"
+                : d === "belirlendi"
+                  ? "ayarlandı"
+                  : d === "tanimsiz"
+                    ? "tanımsız"
+                    : d === "etkilenmedi"
+                      ? "etkilemedi"
+                      : "—"}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+// ------------------------------------------------------------------ Son işlem
+
+function Kutu({ k, taban }: { k: AkisKutu; taban: Taban }) {
+  return (
+    <span
+      className={`lab-akis-kutu${k.eski !== undefined ? " lab-degisti" : ""}`}
+    >
+      <span className="lab-akis-ad">{k.ad}</span>{" "}
+      <span className="lab-akis-deger">
+        [
+        {k.eski !== undefined && (
+          <>
+            {sayi(k.eski, k.bit, taban)}
+            <span aria-hidden="true"> → </span>
+            <span className="pb-sr"> yerine </span>
+          </>
+        )}
+        {sayi(k.deger, k.bit, taban)}]
+      </span>
+    </span>
+  );
+}
+
+function AkisCizimi({ akis, taban }: { akis: Akis; taban: Taban }) {
+  return (
+    <div className="lab-akis" data-akis="">
+      <div className="lab-akis-satir">
+        {akis.ust.map((k, i) => (
+          <span key={k.ad} className="lab-akis-parca">
+            {i > 0 && akis.islec && (
+              <span className="lab-akis-islec">{akis.islec}</span>
+            )}
+            <Kutu k={k} taban={taban} />
+          </span>
+        ))}
+        {akis.ust.length === 1 && akis.islec && (
+          <span className="lab-akis-islec">{akis.islec}</span>
+        )}
+      </div>
+      <div className="lab-akis-ok" aria-hidden="true">
+        ↓
+      </div>
+      <div className="lab-akis-satir">
+        {akis.alt.map((k) => (
+          <Kutu key={k.ad} k={k} taban={taban} />
+        ))}
+      </div>
+      {akis.notlar.map((n) => (
+        <p key={n} className="lab-akis-not">
+          {n}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** "X: a → b" biçimindeki satırlar akış çiziminde zaten gösterilir. */
+const DEGER_SATIRI = /^[A-Z]{2}: /;
 
 function SonIslem({ a, taban }: { a: Aciklama | null; taban: Taban }) {
   if (!a)
@@ -268,41 +575,87 @@ function SonIslem({ a, taban }: { a: Aciklama | null; taban: Taban }) {
         gerçek etkisi burada açıklanır.
       </p>
     );
+  const gosterilen = new Set(
+    a.akis ? [...a.akis.ust, ...a.akis.alt].map((k) => k.ad) : [],
+  );
+  const satirlar = a.akis
+    ? a.satirlar.filter((s) => !DEGER_SATIRI.test(s) && !s.startsWith("İşlem:"))
+    : a.satirlar;
+  const degisenler = a.degisenler.filter((d) => !gosterilen.has(d.ad));
+  // Akışta bellek kutusu olarak gösterilen baytlar ham listede yinelenmez.
+  const akisBaytlari = new Set(
+    (a.akis ? [...a.akis.ust, ...a.akis.alt] : []).flatMap((k) =>
+      k.adres === undefined
+        ? []
+        : k.bit === 16
+          ? [k.adres, (k.adres + 1) & 0xfffff]
+          : [k.adres],
+    ),
+  );
+  const bellek = a.bellek.filter((b) => !akisBaytlari.has(b.adres));
+  const hamBaslik =
+    a.tur === "geri"
+      ? "Geri yüklenen değerler"
+      : a.tur === "toplam"
+        ? "Toplam değişim (bütün yürütülen komutlar)"
+        : a.tur === "sifir"
+          ? "Başa alınınca değişen değerler"
+          : a.akis
+            ? "Diğer değişiklikler"
+            : "Gerçek değişiklikler";
   return (
     <>
       <p className="lab-son-komut">
         <code>{a.komut || "(komut metni yok)"}</code>
       </p>
-      {a.dogrulandi ? (
-        <ul className="lab-son-satirlar">
-          {a.satirlar.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ul>
-      ) : (
-        <p className="lab-soluk">
-          Bu komut için doğrulanmış açıklama yok; yalnız gerçek değişiklikler
-          gösteriliyor.
-        </p>
+      {a.akis && <AkisCizimi akis={a.akis} taban={taban} />}
+      {a.dogrulandi
+        ? satirlar.length > 0 && (
+            <ul className="lab-son-satirlar">
+              {satirlar.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          )
+        : a.tur === "tek" && (
+            <p className="lab-soluk">
+              Bu komut için doğrulanmış açıklama yok; yalnız gerçek
+              değişiklikler gösteriliyor.
+            </p>
+          )}
+      {(degisenler.length > 0 || bellek.length > 0) && (
+        <div className="lab-son-ham-kutu">
+          <h3>{hamBaslik}</h3>
+          {degisenler.length > 0 && (
+            <ul className="lab-son-ham" aria-label="Değişen yazmaçlar">
+              {degisenler.map((d) => (
+                <li key={d.ad}>
+                  {d.ad}: {sayi(d.eski, 16, taban)} → {sayi(d.yeni, 16, taban)}
+                </li>
+              ))}
+            </ul>
+          )}
+          {bellek.length > 0 && (
+            <ul className="lab-son-ham" aria-label="Değişen bellek baytları">
+              {bellek.slice(0, 8).map((b) => (
+                <li key={b.adres}>
+                  [{hex(b.adres, 5)}h]: {hex(b.eski, 2)}h → {hex(b.yeni, 2)}h
+                </li>
+              ))}
+              {bellek.length > 8 && <li>… {bellek.length - 8} bayt daha</li>}
+            </ul>
+          )}
+        </div>
       )}
-      {a.degisenler.length > 0 && (
-        <ul className="lab-son-ham" aria-label="Değişen yazmaçlar">
-          {a.degisenler.map((d) => (
-            <li key={d.ad}>
-              {d.ad}: {sayi(d.eski, 16, taban)} → {sayi(d.yeni, 16, taban)}
-            </li>
-          ))}
-        </ul>
-      )}
-      {a.bellek.length > 0 && (
-        <ul className="lab-son-ham" aria-label="Değişen bellek baytları">
-          {a.bellek.slice(0, 8).map((b) => (
-            <li key={b.adres}>
-              [{hex(b.adres, 5)}h]: {hex(b.eski, 2)}h → {hex(b.yeni, 2)}h
-            </li>
-          ))}
-          {a.bellek.length > 8 && <li>… {a.bellek.length - 8} bayt daha</li>}
-        </ul>
+      {a.tur === "toplam" && a.sonKomut !== undefined && (
+        <div className="lab-son-alt" data-son-komut="">
+          <h3>Son yürütülen komutun etkisi</h3>
+          {a.sonKomut ? (
+            <SonIslem a={a.sonKomut} taban={taban} />
+          ) : (
+            <p className="lab-soluk">Son komut okunamadı.</p>
+          )}
+        </div>
       )}
     </>
   );

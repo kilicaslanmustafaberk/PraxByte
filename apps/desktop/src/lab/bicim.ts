@@ -8,8 +8,10 @@ import type {
   BayrakAdi,
   BayrakEtkisi,
   BellekDegisimi,
+  GecmisAdimi,
   LabAsama,
   LabNeden,
+  PortIslemi,
   Yazmaclar,
 } from "./types.ts";
 
@@ -81,6 +83,70 @@ export const YAZMAC_ACIKLAMA: Record<Yazmac16, string> = {
   ip: "Komut işaretçisi (Instruction Pointer)",
 };
 
+/** 0.6C.14H.1: yazmaçların kısa teknik açıklaması (İngilizce adı ve görevi). */
+export const YAZMAC_BILGI: Record<Yazmac16, { ing: string; metin: string }> = {
+  ax: {
+    ing: "Accumulator",
+    metin:
+      "Akümülatör yazmacı. Aritmetik işlemlerde, MUL/DIV ve IN/OUT komutlarında öncelikli kullanılır.",
+  },
+  bx: {
+    ing: "Base",
+    metin:
+      "Taban yazmacı. Bellek adreslemede taban olarak kullanılabilir ([BX]).",
+  },
+  cx: {
+    ing: "Count",
+    metin:
+      "Sayaç yazmacı. LOOP ve REP önekli dizi komutları sayaç olarak CX'i kullanır.",
+  },
+  dx: {
+    ing: "Data",
+    metin:
+      "Veri yazmacı. 16 bit MUL/DIV'de AX ile birlikte kullanılır; IN/OUT'ta port numarasını tutabilir.",
+  },
+  sp: {
+    ing: "Stack Pointer",
+    metin:
+      "Yığının tepesinin SS içindeki ofseti. PUSH 2 azaltır, POP 2 artırır.",
+  },
+  bp: {
+    ing: "Base Pointer",
+    metin:
+      "Yığındaki verilere erişim için taban. [BP] varsayılan olarak SS kesimini kullanır.",
+  },
+  si: {
+    ing: "Source Index",
+    metin: "Kaynak indisi. Dizi komutlarında kaynak adresi DS:SI'dır.",
+  },
+  di: {
+    ing: "Destination Index",
+    metin: "Hedef indisi. Dizi komutlarında hedef adresi ES:DI'dır.",
+  },
+  cs: {
+    ing: "Code Segment",
+    metin:
+      "Kod kesimi. CS:IP yürütülecek komutun adresidir. Bu laboratuvarda CS = DS = ES = SS.",
+  },
+  ds: {
+    ing: "Data Segment",
+    metin: "Veri kesimi. Çoğu bellek erişiminin varsayılan kesimidir.",
+  },
+  es: {
+    ing: "Extra Segment",
+    metin: "Ek kesim. Dizi komutlarında hedef kesimidir (ES:DI).",
+  },
+  ss: {
+    ing: "Stack Segment",
+    metin: "Yığın kesimi. SS:SP yığının tepesini gösterir.",
+  },
+  ip: {
+    ing: "Instruction Pointer",
+    metin:
+      "Komut işaretçisi. CS içinde sıradaki komutun ofsetidir; MOV ile doğrudan yazılamaz.",
+  },
+};
+
 export function yazmac8(y: Yazmaclar, ad: Yazmac8): number {
   const v = y[`${ad[0]}x` as Yazmac16];
   return ad[1] === "h" ? (v >> 8) & 0xff : v & 0xff;
@@ -134,6 +200,42 @@ export function bayrakDegisimi(
   if (etki?.belirlenen.includes(b.ad)) return "belirlendi";
   if (etki?.degismeyen.includes(b.ad)) return "etkilenmedi";
   return null;
+}
+
+// ------------------------------------------------------------------ Geçmiş ve portlar
+
+/** 0.6C.14H.1: port işleminin kısa metni; genişlik yalnız arka uçtan gelir. */
+export function portMetni(p: PortIslemi): string {
+  const bit = p.genislik ?? 8;
+  const deger = sayi(p.deger, bit === 16 ? 16 : 8, "hex");
+  const gen = p.genislik ? `${p.genislik} bit` : "genişlik bilinmiyor";
+  return p.yon === "cikis"
+    ? `OUT ${hex(p.port)}h ← ${deger} (${gen})`
+    : `IN ${hex(p.port)}h → ${deger} (${gen}${p.tanimli ? "" : ", kuyruk boştu"})`;
+}
+
+/** Bir geçmiş adımının gerçek önce/sonra farkları (IP ve FLAGS ayrı tutulur). */
+export function gecmisFarki(k: GecmisAdimi): {
+  yazmaclar: string[];
+  bayraklar: string[];
+  bellek: string[];
+} {
+  const yazmaclar = [...GENEL, ...ISARETCI, ...SEGMENT]
+    .filter((a) => k.once[a] !== k.sonra[a])
+    .map((a) => `${a.toUpperCase()} ${hex(k.once[a])}h→${hex(k.sonra[a])}h`);
+  const bayraklar = BAYRAKLAR.filter(
+    (b) => bayrak(k.once.flags, b) !== bayrak(k.sonra.flags, b),
+  ).map((b) =>
+    k.tanimsizBayraklar?.includes(b.ad)
+      ? `${b.ad} tanımsız`
+      : `${b.ad} ${bayrak(k.once.flags, b)}→${bayrak(k.sonra.flags, b)}`,
+  );
+  const bellek = k.bellek.map(
+    (d) => `${hex(d.adres, 5)}h: ${hex(d.eski, 2)}→${hex(d.yeni, 2)}`,
+  );
+  if (k.bellekToplam > k.bellek.length)
+    bellek.push(`+${k.bellekToplam - k.bellek.length} bayt`);
+  return { yazmaclar, bayraklar, bellek };
 }
 
 // ------------------------------------------------------------------ Düğmeler
@@ -364,9 +466,31 @@ function oku(y: Yazmaclar, ad: string): number {
   return y[k as Yazmac16];
 }
 
+/** 0.6C.14H.1: veri akışı kutusu (yazmaç, bellek hücresi ya da port). */
+export interface AkisKutu {
+  ad: string;
+  bit: 8 | 16;
+  deger: number;
+  /** Değer değiştiyse önceki gerçek değer. */
+  eski?: number;
+  /** Bellek kutusunun fiziksel adresi (ham bayt listesinde yinelenmesin diye). */
+  adres?: number;
+}
+
+/** Görsel veri akışı: üstteki kaynaklardan (işleçle) alttaki hedeflere. */
+export interface Akis {
+  ust: AkisKutu[];
+  islec: string | null;
+  alt: AkisKutu[];
+  /** Değişmeden kalan kaynaklar ya da sonuç notu. */
+  notlar: string[];
+}
+
 export interface Aciklama {
   /** Yürütülen komut (kaynaktaki biçimiyle). */
   komut: string;
+  /** Doğrulanmış veri akışı (yalnız gerçek önce/sonra değerleriyle uyuşursa). */
+  akis: Akis | null;
   /** Doğrulanmış açıklama satırları; boşsa yalnız gerçek değişiklikler gösterilir. */
   satirlar: string[];
   /** Değişen yazmaçlar: ad, eski, yeni. */
@@ -374,6 +498,50 @@ export interface Aciklama {
   bellek: BellekDegisimi[];
   /** Açıklama gerçek değerlerle doğrulanabildi mi. */
   dogrulandi: boolean;
+  /** Açıklamanın türü: tek komut, birden çok komutun toplamı, geri adım ya da başa alma. */
+  tur: "tek" | "toplam" | "geri" | "sifir";
+  /** Birden çok komutta: son komutun kendi etkisi (arka uç geçmişinden), ayrı gösterilir. */
+  sonKomut?: Aciklama | null;
+}
+
+/** Bellek değişimlerinden ardışık iki baytı sözcük olarak okur (küçük uçlu). */
+function bellekSozcugu(
+  bellek: BellekDegisimi[],
+  adres: number,
+): { eski: number; yeni: number } | null {
+  const lo = bellek.find((d) => d.adres === adres);
+  const hi = bellek.find((d) => d.adres === ((adres + 1) & 0xfffff));
+  if (!lo || !hi) return null;
+  return { eski: lo.eski | (hi.eski << 8), yeni: lo.yeni | (hi.yeni << 8) };
+}
+
+/** Basit bellek işleneni: [bx], [si+4], [0200h], [bp-2] ve kesim öneki (DS/SS varsayılan). */
+function bellekAdresi(
+  metin: string,
+  y: Yazmaclar,
+): { seg: Yazmac16; ofset: number; bit: 8 | 16 | null } | null {
+  const u = metin.toUpperCase().replace(/\s+/g, "");
+  const m = /^(BYTE|WORD)?(?:([CDES]S):)?\[([^\]]+)\]$/.exec(u);
+  if (!m?.[3]) return null;
+  let ofset = 0;
+  let bp = false;
+  for (const parca of m[3].match(/[+-]?[^+-]+/g) ?? []) {
+    const isaret = parca.startsWith("-") ? -1 : 1;
+    const t = parca.replace(/^[+-]/, "");
+    if (["BX", "SI", "DI", "BP"].includes(t)) {
+      if (isaret < 0) return null;
+      if (t === "BP") bp = true;
+      ofset += y[t.toLowerCase() as Yazmac16];
+      continue;
+    }
+    const s = islenen(t);
+    if (s.tur !== "sabit") return null;
+    ofset += isaret * s.deger;
+  }
+  const seg =
+    (m[2]?.toLowerCase() as Yazmac16 | undefined) ?? (bp ? "ss" : "ds");
+  const bit = m[1] === "BYTE" ? 8 : m[1] === "WORD" ? 16 : null;
+  return { seg, ofset: ofset & 0xffff, bit };
 }
 
 /**
@@ -388,6 +556,7 @@ export function sonIslem(
   sonra: Yazmaclar,
   bellek: BellekDegisimi[],
   komutUzunlugu: number | null,
+  portlar: PortIslemi[] = [],
 ): Aciklama {
   const degisenler = (
     [
@@ -409,19 +578,36 @@ export function sonIslem(
     .map((k) => ({ ad: k.toUpperCase(), eski: once[k], yeni: sonra[k] }));
   const sonuc: Aciklama = {
     komut: kaynakSatiri.replace(/;.*$/, "").trim(),
+    akis: null,
     satirlar: [],
     degisenler,
     bellek,
     dogrulandi: false,
+    tur: "tek",
   };
   const k = komutAyir(kaynakSatiri);
   if (!k) return sonuc;
   const [a, b] = k.islenenler.map(islenen);
-  const yaz = (satirlar: string[]) => {
+  const yaz = (satirlar: string[], akis: Akis | null = null) => {
     sonuc.satirlar = satirlar;
+    // Bellek kutularına fiziksel adres eklenir: "[SS:FFFAh]" → SS * 16 + FFFAh.
+    for (const k of akis ? [...akis.ust, ...akis.alt] : []) {
+      const m = /^\[(CS|DS|ES|SS):([0-9A-F]+)h\]$/.exec(k.ad);
+      if (m?.[1] && m[2]) {
+        const seg = sonra[m[1].toLowerCase() as "cs" | "ds" | "es" | "ss"];
+        k.adres = (seg * 16 + Number.parseInt(m[2], 16)) & 0xfffff;
+      }
+    }
+    sonuc.akis = akis;
     sonuc.dogrulandi = true;
     return sonuc;
   };
+  const kutu = (ad: string, bt: 8 | 16, o: number, s2: number): AkisKutu =>
+    o === s2 ? { ad, bit: bt, deger: s2 } : { ad, bit: bt, deger: s2, eski: o };
+  const yk = (ad: string, bt: 8 | 16) =>
+    kutu(ad, bt, oku(once, ad), oku(sonra, ad));
+  const spKutu = () => kutu("SP", 16, once.sp, sonra.sp);
+  const yiginAdi = (ofs: number) => `[SS:${sayi(ofs, 16, "hex")}]`;
   const bit = a?.tur === "yazmac" ? a.bit : 16;
   const maske = bit === 16 ? 0xffff : 0xff;
   const deger = (x: Islenen | undefined, y: Yazmaclar): number | null =>
@@ -433,17 +619,95 @@ export function sonIslem(
 
   switch (k.komut) {
     case "MOV": {
+      // Belleğe yazma: MOV [adres], yazmaç — kanca kayıtlarıyla doğrulanır.
+      if (a?.tur === "diger" && b?.tur === "yazmac") {
+        const ad = bellekAdresi(a.metin, once);
+        if (!ad) break;
+        const fz = fiziksel(once[ad.seg], ad.ofset);
+        const v = oku(once, b.ad);
+        const hucre = `[${ad.seg.toUpperCase()}:${sayi(ad.ofset, 16, "hex")}]`;
+        if (b.bit === 16) {
+          const w = bellekSozcugu(bellek, fz);
+          const eski = w?.eski ?? null;
+          // Değişmeyen bayt kancada görünmez; o durumda değer zaten aynıydı.
+          if (w && w.yeni !== v) break;
+          return yaz(
+            [
+              `${ek(b.ad, "bulunma")} ${okunur(v, 16)} değeri belleğe (${hucre}, fiziksel ${hex(fz, 5)}h) yazıldı.`,
+            ],
+            {
+              ust: [{ ad: b.ad, bit: 16, deger: v }],
+              islec: null,
+              alt: [
+                eski === null
+                  ? { ad: hucre, bit: 16, deger: v }
+                  : { ad: hucre, bit: 16, deger: v, eski },
+              ],
+              notlar: [`${b.ad} değişmedi.`],
+            },
+          );
+        }
+        const d = bellek.find((x) => x.adres === fz);
+        if (d && d.yeni !== v) break;
+        return yaz(
+          [
+            `${ek(b.ad, "bulunma")} ${okunur(v, 8)} değeri belleğe (${hucre}, fiziksel ${hex(fz, 5)}h) yazıldı.`,
+          ],
+          {
+            ust: [{ ad: b.ad, bit: 8, deger: v }],
+            islec: null,
+            alt: [
+              d
+                ? { ad: hucre, bit: 8, deger: v, eski: d.eski }
+                : { ad: hucre, bit: 8, deger: v },
+            ],
+            notlar: [`${b.ad} değişmedi.`],
+          },
+        );
+      }
       if (a?.tur !== "yazmac") break;
+      // Bellekten okuma: MOV yazmaç, [adres]. Okunan değer yazmaçtaki yeni gerçek değerdir.
+      if (b?.tur === "diger") {
+        const ad = bellekAdresi(b.metin, once);
+        if (!ad) break;
+        const v = oku(sonra, a.ad);
+        const hucre = `[${ad.seg.toUpperCase()}:${sayi(ad.ofset, 16, "hex")}]`;
+        return yaz(
+          [
+            `Bellekten (${hucre}, fiziksel ${hex(fiziksel(once[ad.seg], ad.ofset), 5)}h) ${okunur(v, a.bit)} okundu ve ${ek(a.ad, "yonelme")} yazıldı.`,
+          ],
+          {
+            ust: [{ ad: hucre, bit: a.bit, deger: v }],
+            islec: null,
+            alt: [yk(a.ad, a.bit)],
+            notlar: ["Bellek değişmedi."],
+          },
+        );
+      }
       const kaynak = deger(b, once);
       if (kaynak === null || oku(sonra, a.ad) !== (kaynak & maske)) break;
       const kaynakAd = b?.tur === "yazmac" ? b.ad : "sabit değer";
-      return yaz([
-        `Kaynak: ${kaynakAd}`,
-        `Hedef: ${a.ad}`,
-        b?.tur === "yazmac"
-          ? `${ek(b.ad, "bulunma")} ${okunur(kaynak, bit)} değeri ${ek(a.ad, "yonelme")} kopyalandı. ${b.ad} değişmedi.`
-          : `${okunur(kaynak, bit)} değeri ${ek(a.ad, "yonelme")} yazıldı.`,
-      ]);
+      const akis: Akis = {
+        ust: [
+          b?.tur === "yazmac"
+            ? { ad: b.ad, bit: b.bit, deger: kaynak }
+            : { ad: "Sabit", bit, deger: kaynak & maske },
+        ],
+        islec: null,
+        alt: [yk(a.ad, bit)],
+        notlar:
+          b?.tur === "yazmac" && b.ad !== a.ad ? [`${b.ad} değişmedi.`] : [],
+      };
+      return yaz(
+        [
+          `Kaynak: ${kaynakAd}`,
+          `Hedef: ${a.ad}`,
+          b?.tur === "yazmac"
+            ? `${ek(b.ad, "bulunma")} ${okunur(kaynak, bit)} değeri ${ek(a.ad, "yonelme")} kopyalandı. ${b.ad} değişmedi.`
+            : `${okunur(kaynak, bit)} değeri ${ek(a.ad, "yonelme")} yazıldı.`,
+        ],
+        akis,
+      );
     }
     case "ADD":
     case "SUB":
@@ -475,12 +739,26 @@ export function sonIslem(
                 : x ^ y;
       const beklenen = ham & maske;
       const yeni = oku(sonra, a.ad);
+      const ustKutular: AkisKutu[] = [
+        { ad: a.ad, bit, deger: x },
+        b?.tur === "yazmac"
+          ? { ad: b.ad, bit: b.bit, deger: y }
+          : { ad: "Sabit", bit, deger: y },
+      ];
       if (k.komut === "CMP") {
         if (yeni !== x) break;
-        return yaz([
-          `${a.ad} ile ${b?.tur === "yazmac" ? b.ad : okunur(y, bit)} karşılaştırıldı.`,
-          `İşlem: ${okunur(x, bit)} ${isaret} ${okunur(y, bit)} = ${okunur(beklenen, bit)} (sonuç saklanmaz, yalnız bayraklar ayarlanır)`,
-        ]);
+        return yaz(
+          [
+            `${a.ad} ile ${b?.tur === "yazmac" ? b.ad : okunur(y, bit)} karşılaştırıldı.`,
+            `İşlem: ${okunur(x, bit)} ${isaret} ${okunur(y, bit)} = ${okunur(beklenen, bit)} (sonuç saklanmaz, yalnız bayraklar ayarlanır)`,
+          ],
+          {
+            ust: ustKutular,
+            islec: "−",
+            alt: [{ ad: "Sonuç (saklanmaz)", bit, deger: beklenen }],
+            notlar: [`${a.ad} değişmedi; yalnız bayraklar ayarlandı.`],
+          },
+        );
       }
       if (yeni !== beklenen) break;
       const satirlar = [
@@ -498,7 +776,17 @@ export function sonIslem(
         satirlar.push(
           `Sonuç ${bit} bite sığmadı; yalnız alt ${bit} bit saklandı.`,
         );
-      return yaz(satirlar);
+      const notlar = [
+        `${okunur(x, bit)} ${isaret} ${okunur(y, bit)} = ${okunur(beklenen, bit)}`,
+      ];
+      if (b?.tur === "yazmac" && b.ad !== a.ad && oku(sonra, b.ad) === y)
+        notlar.push(`${b.ad} değişmedi.`);
+      return yaz(satirlar, {
+        ust: ustKutular,
+        islec: isaret === "-" ? "−" : isaret,
+        alt: [yk(a.ad, bit)],
+        notlar,
+      });
     }
     case "INC":
     case "DEC": {
@@ -506,39 +794,154 @@ export function sonIslem(
       const x = oku(once, a.ad);
       const beklenen = (k.komut === "INC" ? x + 1 : x - 1) & maske;
       if (oku(sonra, a.ad) !== beklenen) break;
-      return yaz([
-        `${a.ad}: ${okunur(x, bit)} → ${okunur(beklenen, bit)}`,
-        `İşlem: ${okunur(x, bit)} ${k.komut === "INC" ? "+" : "-"} 1 = ${okunur(beklenen, bit)} (CF değişmez)`,
-      ]);
+      return yaz(
+        [
+          `${a.ad}: ${okunur(x, bit)} → ${okunur(beklenen, bit)}`,
+          `İşlem: ${okunur(x, bit)} ${k.komut === "INC" ? "+" : "-"} 1 = ${okunur(beklenen, bit)} (CF değişmez)`,
+        ],
+        {
+          ust: [{ ad: a.ad, bit, deger: x }],
+          islec: k.komut === "INC" ? "+ 1" : "− 1",
+          alt: [yk(a.ad, bit)],
+          notlar: ["CF değişmez."],
+        },
+      );
     }
     case "PUSH": {
       if (a?.tur !== "yazmac" || a.bit !== 16) break;
       const v = oku(once, a.ad);
       if (sonra.sp !== ((once.sp - 2) & 0xffff)) break;
-      return yaz([
-        `${ek(a.ad, "bulunma")} ${okunur(v, 16)} değeri yığına yazıldı.`,
-        `SP: ${sayi(once.sp, 16, "hex")} → ${sayi(sonra.sp, 16, "hex")} (2 azaldı)`,
-      ]);
+      const w = bellekSozcugu(bellek, fiziksel(once.ss, sonra.sp));
+      return yaz(
+        [
+          `${ek(a.ad, "bulunma")} ${okunur(v, 16)} değeri yığına yazıldı.`,
+          `SP: ${sayi(once.sp, 16, "hex")} → ${sayi(sonra.sp, 16, "hex")} (2 azaldı)`,
+        ],
+        {
+          ust: [{ ad: a.ad, bit: 16, deger: v }],
+          islec: null,
+          alt: [
+            w
+              ? { ad: yiginAdi(sonra.sp), bit: 16, deger: v, eski: w.eski }
+              : { ad: yiginAdi(sonra.sp), bit: 16, deger: v },
+            spKutu(),
+          ],
+          notlar: [`${a.ad} değişmedi; yığın aşağı doğru büyür.`],
+        },
+      );
     }
     case "POP": {
       if (a?.tur !== "yazmac" || a.bit !== 16) break;
       if (sonra.sp !== ((once.sp + 2) & 0xffff)) break;
-      return yaz([
-        `Yığının tepesindeki ${okunur(oku(sonra, a.ad), 16)} değeri ${ek(a.ad, "yonelme")} alındı.`,
-        `SP: ${sayi(once.sp, 16, "hex")} → ${sayi(sonra.sp, 16, "hex")} (2 arttı)`,
-      ]);
+      return yaz(
+        [
+          `Yığının tepesindeki ${okunur(oku(sonra, a.ad), 16)} değeri ${ek(a.ad, "yonelme")} alındı.`,
+          `SP: ${sayi(once.sp, 16, "hex")} → ${sayi(sonra.sp, 16, "hex")} (2 arttı)`,
+        ],
+        {
+          ust: [{ ad: yiginAdi(once.sp), bit: 16, deger: oku(sonra, a.ad) }],
+          islec: null,
+          alt: [yk(a.ad, 16), spKutu()],
+          notlar: ["Bellekteki değer silinmez; yalnız SP yukarı kayar."],
+        },
+      );
     }
     case "LOOP": {
       const cx = (once.cx - 1) & 0xffff;
       if (sonra.cx !== cx || komutUzunlugu === null) break;
       const atladi = sonra.ip !== ((once.ip + komutUzunlugu) & 0xffff);
       if (atladi === (cx === 0)) break;
-      return yaz([
-        `CX: ${okunur(once.cx, 16)} → ${okunur(cx, 16)}`,
-        atladi
-          ? "CX sıfır olmadığı için etikete dönüldü."
-          : "CX sıfır oldu; döngüden çıkıldı.",
-      ]);
+      return yaz(
+        [
+          `CX: ${okunur(once.cx, 16)} → ${okunur(cx, 16)}`,
+          atladi
+            ? "CX sıfır olmadığı için etikete dönüldü."
+            : "CX sıfır oldu; döngüden çıkıldı.",
+        ],
+        {
+          ust: [{ ad: "CX", bit: 16, deger: once.cx }],
+          islec: "− 1",
+          alt: [yk("CX", 16), kutu("IP", 16, once.ip, sonra.ip)],
+          notlar: [
+            atladi ? "CX ≠ 0: etikete dönüldü." : "CX = 0: döngü bitti.",
+          ],
+        },
+      );
+    }
+    case "CALL": {
+      if (komutUzunlugu === null) break;
+      const donus = (once.ip + komutUzunlugu) & 0xffff;
+      if (sonra.sp !== ((once.sp - 2) & 0xffff) || sonra.ip === donus) break;
+      const w = bellekSozcugu(bellek, fiziksel(once.ss, sonra.sp));
+      if (w && w.yeni !== donus) break;
+      return yaz(
+        [
+          `Dönüş adresi ${sayi(donus, 16, "hex")} yığına yazıldı; IP alt yordama (${sayi(sonra.ip, 16, "hex")}) geçti.`,
+          `SP: ${sayi(once.sp, 16, "hex")} → ${sayi(sonra.sp, 16, "hex")} (2 azaldı)`,
+        ],
+        {
+          ust: [{ ad: "Dönüş adresi", bit: 16, deger: donus }],
+          islec: null,
+          alt: [
+            w
+              ? { ad: yiginAdi(sonra.sp), bit: 16, deger: donus, eski: w.eski }
+              : { ad: yiginAdi(sonra.sp), bit: 16, deger: donus },
+            spKutu(),
+            kutu("IP", 16, once.ip, sonra.ip),
+          ],
+          notlar: ["Yığındaki bu değer değişmezse RET bu adrese döner."],
+        },
+      );
+    }
+    case "RET": {
+      if (k.islenenler.length > 0 || sonra.sp !== ((once.sp + 2) & 0xffff))
+        break;
+      return yaz(
+        [
+          `Yığından ${sayi(sonra.ip, 16, "hex")} dönüş adresi alındı; IP oraya döndü.`,
+          `SP: ${sayi(once.sp, 16, "hex")} → ${sayi(sonra.sp, 16, "hex")} (2 arttı)`,
+        ],
+        {
+          ust: [{ ad: yiginAdi(once.sp), bit: 16, deger: sonra.ip }],
+          islec: null,
+          alt: [kutu("IP", 16, once.ip, sonra.ip), spKutu()],
+          notlar: [],
+        },
+      );
+    }
+    case "IN":
+    case "OUT": {
+      const p0 = portlar[0];
+      if (!p0 || portlar.length !== 1 || p0.genislik === null) break;
+      const yaz16 = p0.genislik === 16;
+      const yad = yaz16 ? "AX" : "AL";
+      const pad = `Port ${sayi(p0.port, 16, "hex")}`;
+      if (k.komut === "OUT") {
+        if (p0.yon !== "cikis" || oku(once, yad) !== p0.deger) break;
+        return yaz(
+          [
+            `${ek(yad, "bulunma")} ${okunur(p0.deger, p0.genislik)} değeri ${pad} sanal portuna yazıldı (${p0.genislik} bit).`,
+          ],
+          {
+            ust: [{ ad: yad, bit: p0.genislik, deger: p0.deger }],
+            islec: null,
+            alt: [{ ad: pad, bit: p0.genislik, deger: p0.deger }],
+            notlar: [`${yad} değişmedi. Gerçek donanıma erişilmez.`],
+          },
+        );
+      }
+      if (p0.yon !== "giris" || oku(sonra, yad) !== p0.deger) break;
+      return yaz(
+        [
+          `${pad} sanal portundan ${okunur(p0.deger, p0.genislik)} okundu ve ${ek(yad, "yonelme")} yazıldı (${p0.genislik} bit).`,
+        ],
+        {
+          ust: [{ ad: pad, bit: p0.genislik, deger: p0.deger }],
+          islec: null,
+          alt: [yk(yad, p0.genislik)],
+          notlar: p0.tanimli ? [] : ["Giriş kuyruğu boştu; FFh okundu."],
+        },
+      );
     }
     default: {
       if (k.komut.startsWith("J") && komutUzunlugu !== null) {
