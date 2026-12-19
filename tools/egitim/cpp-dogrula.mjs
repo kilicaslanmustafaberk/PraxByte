@@ -13,10 +13,16 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { cpus, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { checkTrace, planTrace, readHits } from "./cpp-izleme.mjs";
+import { SELF_TEST } from "./cpp-oz-sinama.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
 const SEEDS = Number(args[args.indexOf("--seeds") + 1]) || 6;
+// --ders <metin>: yalnız kimliğinde bu metin geçen dersler (değişen dersleri hedefli doğrulamak için).
+const ONLY = args.includes("--ders") ? args[args.indexOf("--ders") + 1] : null;
+// --oz-sinama: kasıtlı hatalı izleme örneklerinin yakalandığını, doğru örneğin geçtiğini gösterir.
+const SELF = args.includes("--oz-sinama");
 const FLAGS = ["/nologo", "/std:c++20", "/EHsc", "/W4", "/permissive-", "/utf-8"];
 
 function findVcvars() {
@@ -95,7 +101,8 @@ async function main() {
   const add = (job) => jobs.push(job);
   let skipped = 0;
   const loadErrors = [];
-  for (const meta of CATALOG.filter((m) => m.course.id === "cpp")) {
+  const metas = SELF ? [] : CATALOG.filter((m) => m.course.id === "cpp" && (!ONLY || m.id.includes(ONLY)));
+  for (const meta of metas) {
     const l = await meta.load().catch(() => null);
     if (!l) {
       loadErrors.push(`Ders yüklenemedi: ${meta.id}`);
@@ -109,28 +116,15 @@ async function main() {
     }
     if (l.trace && hasMain(l.trace.code)) {
       const t = l.trace;
-      const probes = new Map();
-      const expectProbes = [];
-      // Aynı satırda art arda gelen adımların yalnız sonuncusu ölçülebilir (ölçüm satırdan sonra eklenir).
-      t.steps.forEach((st, k) => {
-        if (st.line === null || /^\s*return\b/.test(t.code[st.line] ?? "")) return;
-        const next = t.steps[k + 1];
-        if (next && next.line === st.line) return;
-        // Blok açan satırda (if/else if) koşul yanlışsa bloğa girilmez; satırdan sonraki ölçüm çalışmaz.
-        if (/\{\s*$/.test(t.code[st.line] ?? "") && next && next.line !== st.line + 1) return;
-        const names = Object.keys(st.vars).filter((n) => !/belirsiz|\?/.test(st.vars[n]));
-        if (!names.length) return;
-        const tag = `T${k}`;
-        probes.set(st.line, [...(probes.get(st.line) ?? []), probeLine(tag, names)]);
-        expectProbes.push({ tag, vars: Object.fromEntries(names.map((n) => [n, st.vars[n]])) });
-      });
+      // Ölçüm sırası denetlenir: tablodaki dal ve tur sayısı gerçek çalışmayla aynı olmalı (cpp-izleme.mjs).
+      const plan = planTrace(t);
       add({
         where: `${meta.id} / adım adım izleme`,
-        code: instrument(t.code, probes),
+        code: instrument(t.code, plan.probes),
         input: t.input,
         output: t.steps.at(-1).out,
         expect: "run",
-        probes: expectProbes,
+        path: plan.expected,
       });
     }
     for (const g of l.exercises)
@@ -168,16 +162,29 @@ async function main() {
         } else add({ where, code: e.code, input: e.input, expect: "compile" });
       }
   }
+  if (SELF)
+    for (const t of SELF_TEST) {
+      const plan = planTrace(t.trace);
+      add({
+        where: t.where,
+        code: instrument(t.trace.code, plan.probes),
+        output: t.trace.steps.at(-1).out,
+        expect: "run",
+        path: plan.expected,
+        mustFail: t.mustFail,
+      });
+    }
   // Aynı program ve girdi bir kez derlenir.
   const unique = new Map();
   for (const j of jobs) {
-    const key = JSON.stringify([j.code, j.input ?? null, j.expect, j.output ?? null, j.probes ?? null]);
+    const key = JSON.stringify([j.code, j.input ?? null, j.expect, j.output ?? null, j.probes ?? null, j.path ?? null]);
     if (!unique.has(key)) unique.set(key, j);
   }
   const list = [...unique.values()];
   const dir = mkdtempSync(join(tmpdir(), "praxbyte-cpp-"));
   const errors = [...loadErrors];
   const warned = [];
+  const caught = [];
   const exec = (file, argv, opts) =>
     new Promise((res) => {
       const p = execFile(file, argv, { ...opts, encoding: "utf8", maxBuffer: 1 << 20 }, (err, stdout, stderr) =>
@@ -190,17 +197,19 @@ async function main() {
     while (next < list.length) {
       const n = next++;
       const j = list[n];
+      const errs = [];
+      try {
       const base = join(dir, `p${n}`);
       writeFileSync(`${base}.cpp`, `${j.code.join("\n")}\n`, "utf8");
       const c = await exec("cl.exe", [...FLAGS, `p${n}.cpp`, `/Fe:p${n}.exe`, `/Fo:p${n}.obj`], { cwd: dir, env, input: "" });
       const ok = c.code === 0;
       if (j.expect === "fail") {
-        if (ok) errors.push(`Derlenmemesi gereken örnek derlendi: ${j.where}`);
+        if (ok) errs.push(`Derlenmemesi gereken örnek derlendi: ${j.where}`);
         continue;
       }
       if (!ok) {
         const msg = c.stdout.split(/\r?\n/).find((x) => /error/.test(x)) ?? c.stdout.slice(0, 300);
-        errors.push(`Derlenmedi: ${j.where}: ${msg.replace(dir, "").trim()}`);
+        errs.push(`Derlenmedi: ${j.where}: ${msg.replace(dir, "").trim()}`);
         continue;
       }
       if (/warning C\d+/.test(c.stdout)) warned.push(`${j.where}: ${c.stdout.split(/\r?\n/).find((x) => /warning C\d+/.test(x)).replace(/^.*?warning/, "warning")}`);
@@ -208,27 +217,36 @@ async function main() {
       const input = j.input ? `${j.input.join("\n")}\n` : "";
       const r = await exec(`${base}.exe`, [], { cwd: dir, env, input, timeout: 5000 });
       if (r.killed) {
-        errors.push(`Süre aşıldı: ${j.where}`);
+        errs.push(`Süre aşıldı: ${j.where}`);
         continue;
       }
       if (j.output) {
         const got = lines(r.stdout);
         const want = lines(j.output.join("\n"));
         if (JSON.stringify(got) !== JSON.stringify(want))
-          errors.push(`Çıktı farklı: ${j.where}\n  beklenen: ${JSON.stringify(want)}\n  gözlenen: ${JSON.stringify(got)}`);
+          errs.push(`Çıktı farklı: ${j.where}\n  beklenen: ${JSON.stringify(want)}\n  gözlenen: ${JSON.stringify(got)}`);
       }
+      if (j.path)
+        for (const e of checkTrace(j.path, readHits(r.stderr), sameValue)) errs.push(`${j.where}: ${e}`);
       if (j.probes) {
         const seen = readProbes(r.stderr);
         for (const p of j.probes) {
           const s = seen.find((x) => x.tag === p.tag);
           if (!s) {
-            errors.push(`Ölçüm alınamadı: ${j.where} ${p.tag}`);
+            errs.push(`Ölçüm alınamadı: ${j.where} ${p.tag}`);
             continue;
           }
           for (const [k, v] of Object.entries(p.vars))
             if (!sameValue(v, s.values[k] ?? ""))
-              errors.push(`Değer farklı: ${j.where} ${p.tag} ${k}: beklenen ${v}, gözlenen ${s.values[k]}`);
+              errs.push(`Değer farklı: ${j.where} ${p.tag} ${k}: beklenen ${v}, gözlenen ${s.values[k]}`);
         }
+      }
+      } finally {
+        // Öz-sınama: kasıtlı hatalı örnek bir hata üretmeli, doğru örnek hiç üretmemeli.
+        if (j.mustFail === true) {
+          if (errs.length) caught.push(errs[0]);
+          else errors.push(`Kasıtlı hata yakalanmadı: ${j.where}`);
+        } else errors.push(...errs);
       }
     }
   }
@@ -240,6 +258,10 @@ async function main() {
   console.log(`Sınanan program: ${list.length} (tekrarsız), atlanan bilerek hatalı/parça: ${skipped}, süre ${Math.round((Date.now() - started) / 1000)} sn`);
   console.log(`Uyarı veren program: ${warned.length}`);
   for (const w of warned) console.log(`  · ${w}`);
+  if (SELF) {
+    console.log(`Öz-sınama: ${SELF_TEST.length} örnek, yakalanan kasıtlı hata: ${caught.length}`);
+    for (const m of caught) console.log(`  ✓ yakalandı: ${m}`);
+  }
   if (errors.length) {
     console.log(`HATA: ${errors.length}`);
     for (const e of errors) console.log(`  ✗ ${e}`);
