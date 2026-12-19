@@ -1752,6 +1752,7 @@
          "baslik": "Sık iletiler"
         }
        ],
+       "uygulamaDersi": "cpp.c08-derleyici-iletileri",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -1791,6 +1792,7 @@
         }
        ],
        "not": "Araç kullanımı; C++20 laboratuvarı hazır olunca uygulamalı işlenecek.",
+       "uygulamaDersi": "cpp.c08-hata-ayiklayici",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
       {
@@ -1830,6 +1832,7 @@
          "baslik": "Beklenen ve gözlenen"
         }
        ],
+       "uygulamaDersi": "cpp.c08-assert-ve-test",
        "ilgiliProje": "cpp.proje.market-fisi"
       }
      ]

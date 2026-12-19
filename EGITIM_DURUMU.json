@@ -792,25 +792,28 @@
      "sonDegisiklik": "2026-12-20"
     },
     "cpp.C08.derleyici-iletileri": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c08-derleyici-iletileri",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C08.hata-ayiklayici": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c08-hata-ayiklayici",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C08.assert-ve-test": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c08-assert-ve-test",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C09.referanslar": {
      "asama": "planlandi",

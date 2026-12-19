@@ -58,6 +58,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C05: () => import("./cpp/c05.ts"),
   C06: () => import("./cpp/c06.ts"),
   C07: () => import("./cpp/c07.ts"),
+  C08: () => import("./cpp/c08.ts"),
 };
 
 function lesson(
@@ -911,6 +912,33 @@ export const CATALOG: LessonMeta[] = [
     "Temel durum ve özyinelemeli adımı, çağrı yığınını adım adım, yığın taşmasını ve özyinelemenin döngüyle farkını öğren.",
     CPP,
   ),
+  lesson(
+    "Temel",
+    "C08",
+    "Hata ayıklama temelleri",
+    "cpp.c08-derleyici-iletileri",
+    "Derleyici iletilerini okuma",
+    "Derleyici iletisinde dosya, satır, kod ve nedeni bulmayı; hata ile uyarıyı ayırmayı, ilk hatadan başlamayı ve uyarıların gösterdiği gizli hataları öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C08",
+    "Hata ayıklama temelleri",
+    "cpp.c08-hata-ayiklayici",
+    "Hata ayıklayıcı ile izleme",
+    "Kesme noktası koymayı, adım adım ilerlemeyi, değişken izlemeyi ve çağrı yığınını kullanarak hatanın yerini gözlemle daraltmayı öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C08",
+    "Hata ayıklama temelleri",
+    "cpp.c08-assert-ve-test",
+    "assert ve basit sınama",
+    "assert ile varsayım denetlemeyi, beklenen ve gözlenen sonucu karşılaştıran sınamalar yazmayı ve sınır değerleriyle hata yakalamayı öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -926,17 +954,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Temel",
-    code: "C08",
-    title: "Hata ayıklama temelleri",
-    topics: [
-      "Derleyici iletilerini okuma",
-      "Hata ayıklayıcı ile izleme",
-      "assert ve basit sınama",
-    ],
-  },
   {
     course: CPP,
     level: "Orta",
