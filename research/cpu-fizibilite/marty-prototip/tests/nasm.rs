@@ -176,6 +176,8 @@ fn hata_turleri_ve_satir_eslemesi() {
         ("dongu: jmp dongu\nmov:", 2, Origin::Denetim, "DENETIM:ETIKET_AD"),
         ("k1 dw 1, 7300, 1", 1, Origin::Denetim, "DENETIM:SOZCUK:k1"),
         ("nop\nk7: nop", 2, Origin::Denetim, "DENETIM:ETIKET_AD"),
+        ("a16: nop", 1, Origin::Denetim, "DENETIM:ETIKET_AD"),
+        ("call o32", 1, Origin::Denetim, "DENETIM:SOZCUK:o32"),
         ("mov ax, 'a", 1, Origin::Denetim, "DENETIM:TIRNAK"),
         ("times 100000 db 0", 1, Origin::Denetim, "DENETIM:TEKRAR"),
         ("resb 1+1", 1, Origin::Denetim, "DENETIM:TEKRAR"),

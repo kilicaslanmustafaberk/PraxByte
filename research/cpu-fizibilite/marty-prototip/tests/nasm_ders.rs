@@ -66,7 +66,7 @@ fn mufredat_ornekleri() {
         unique.len() - ok
     );
     let mut cv: Vec<_> = cats.into_iter().collect();
-    cv.sort_by(|a, b| b.1 .0.cmp(&a.1 .0));
+    cv.sort_by_key(|c| std::cmp::Reverse(c.1 .0));
     for (k, (n, ex)) in &cv {
         rep.push_str(&format!("{n:5}  {k}\n"));
         for e in ex {

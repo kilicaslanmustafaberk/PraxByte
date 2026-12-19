@@ -208,7 +208,8 @@ fn forbidden_word(w: &str) -> Option<&'static str> {
     // etiket olarak kullanılamaz (0.6C.14C müfredat ölçümü: `k1 dw ...`).
     let mask_reg = w.len() == 2 && w.starts_with('k') && (b'0'..=b'7').contains(&w.as_bytes()[1]);
     let bnd_reg = w.len() == 4 && w.starts_with("bnd") && (b'0'..=b'3').contains(&w.as_bytes()[3]);
-    if mask_reg || bnd_reg {
+    let size_prefix = matches!(w, "a16" | "a32" | "a64" | "o16" | "o32" | "o64" | "asp" | "osp");
+    if mask_reg || bnd_reg || size_prefix {
         return Some("Bu ad NASM'de sonraki işlemcilerin yazmacı olarak ayrılmıştır; etiket için başka bir ad seçin (örneğin `kayit1`).");
     }
     let st_reg = w.len() == 3 && w.starts_with("st") && w.as_bytes()[2].is_ascii_digit();
@@ -608,10 +609,9 @@ fn check_line(
     let w = body.first().and_then(|t| t.lower()).ok_or_else(|| {
         reject(n, "DENETIM:KOMUT", "Komut ya da veri tanımı bekleniyordu.")
     })?;
-    let kind;
-    if DATA.contains(&w.as_str()) {
+    let kind = if DATA.contains(&w.as_str()) {
         check_operands(&body[1..], n)?;
-        kind = Kind::Veri;
+        Kind::Veri
     } else if RESERVE.contains(&w.as_str()) {
         if j > 0 {
             return Err(reject(n, "DENETIM:TEKRAR", "TIMES ile RESB/RESW birlikte kullanılamaz."));
@@ -620,7 +620,7 @@ fn check_line(
         if body.len() != 2 {
             return Err(reject(n, "DENETIM:TEKRAR", "RESB/RESW yalnız bir sayı alır."));
         }
-        kind = Kind::Ayrilmis;
+        Kind::Ayrilmis
     } else if w == "equ" {
         if label.is_none() || j > 0 {
             return Err(reject(n, "DENETIM:EQU", "EQU için satır başında bir ad gerekir."));
@@ -651,8 +651,8 @@ fn check_line(
         }
         check_operands(&body[p + 1..], n)?;
         check_size(&m, &body[p + 1..], n)?;
-        kind = Kind::Komut;
-    }
+        Kind::Komut
+    };
     *emitted = true;
     let mut text = label_text;
     if !prefix.is_empty() {
@@ -1040,6 +1040,11 @@ fn parse_map(text: &str) -> Vec<(String, u16)> {
 }
 
 // ---------------------------------------------------------------- Ana arayüz
+
+/// Yalnız ön denetim (NASM çalıştırılmaz). Ölçüm ve anlık editör denetimi için.
+pub fn denetle(src: &str, lim: &Limits) -> Result<(), Vec<Diag>> {
+    sanitize(src, lim).map(|_| ())
+}
 
 pub fn assemble(src: &str, lim: &Limits) -> Result<Program, Failure> {
     assemble_cancel(src, lim, &AtomicBool::new(false))

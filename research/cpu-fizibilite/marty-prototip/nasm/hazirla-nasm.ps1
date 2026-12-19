@@ -1,4 +1,4 @@
-# NASM 3.02 Windows x64 ikilisini resmî siteden ext\nasm içine alır ve sabit SHA-256 değerleriyle doğrular.
+﻿# NASM 3.02 Windows x64 ikilisini resmî siteden ext\nasm içine alır ve sabit SHA-256 değerleriyle doğrular.
 # Kullanım (prototip klasöründe): powershell -NoProfile -ExecutionPolicy Bypass -File nasm\hazirla-nasm.ps1
 # ext\ Git'e girmez. NASM ikilisi imzasızdır; bütünlük yalnız aşağıdaki özetlere dayanır (rapor 0029).
 $ErrorActionPreference = 'Stop'

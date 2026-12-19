@@ -3,6 +3,7 @@
 //!   marty-prototip bosta  → CPU kurulu, program yüklü; Enter'a kadar bekler (bellek ölçümü için)
 //!   marty-prototip olc A|B|C kisa|uzun → 0.6C.14B.3 geri adım karşılaştırması
 //!     A: günlük kapalı, B: 1 MiB karşılaştırmalı fark günlüğü (gunluk), C: yazma kancası (kanca)
+//!   marty-prototip nasm kucuk|orta|buyuk → 0.6C.14C derleme ölçümü
 use std::time::{Duration, Instant};
 
 use marty_prototip::ports::SharedPorts;
@@ -59,7 +60,8 @@ fn main() {
             let boy = std::env::args().nth(3).unwrap_or_default();
             olc(&yol, &boy);
         }
-        _ => eprintln!("kullanım: marty-prototip hiz|bosta|olc A|B|C kisa|uzun"),
+        "nasm" => nasm_olc(&std::env::args().nth(2).unwrap_or_default()),
+        _ => eprintln!("kullanım: marty-prototip hiz|bosta|olc A|B|C kisa|uzun|nasm kucuk|orta|buyuk"),
     }
 }
 
@@ -195,5 +197,56 @@ geri1_us={:.1} geri_orta_us={:.1} geri_bas_us={:.1} gunluk_kb={:.1} adim_basi_ba
         gunluk_bayt as f64 / steps as f64,
         peak_ws() as f64 / 1048576.0,
         (peak_ws() - ws0) as f64 / 1048576.0
+    );
+}
+
+/// Ölçüm kaynağı: döngü, veri, CALL/RET ve bellek erişimi içeren bloklar.
+fn nasm_kaynak(blok: usize) -> String {
+    let mut s = String::from("; ölçüm programı\n        org 100h\n");
+    for i in 0..blok {
+        s.push_str(&format!(
+            "b{i}:     mov si, v{i}      ; blok {i}\n        mov cx, 4\nd{i}:     add al, [si]\n        inc si\n        loop d{i}\n        call alt{i}\n        jmp s{i}\nalt{i}:   shl word [t{i}], 1\n        ret\nv{i}      db 1, 2, 3, 4\nt{i}      dw 0\ns{i}:     nop\n\n"
+        ));
+    }
+    s
+}
+
+fn nasm_olc(boy: &str) {
+    use marty_prototip::nasm;
+    let blok = match boy {
+        "kucuk" => 1,
+        "orta" => 25,
+        "buyuk" => 250,
+        _ => panic!("kucuk|orta|buyuk"),
+    };
+    let src = nasm_kaynak(blok);
+    let lim = nasm::Limits::default();
+    let t = Instant::now();
+    let p = nasm::assemble(&src, &lim).expect("derleme");
+    let ilk = t.elapsed();
+    let mut tek = Vec::new();
+    let mut den = Vec::new();
+    for _ in 0..20 {
+        let t = Instant::now();
+        nasm::denetle(&src, &lim).unwrap();
+        den.push(t.elapsed());
+        let t = Instant::now();
+        let q = nasm::assemble(&src, &lim).unwrap();
+        tek.push(t.elapsed());
+        assert_eq!(q.bytes, p.bytes);
+    }
+    tek.sort();
+    den.sort();
+    println!(
+        "nasm program={boy} satir={} kaynak_bayt={} makine_kodu_bayt={} ilk_ms={:.1} tekrar_ms_ortanca={:.1} tekrar_ms_en_iyi={:.1} denetim_ms={:.2} nasm_tepe_bellek_mb={:.1} surec_tepe_mb={:.1}",
+        src.lines().count(),
+        src.len(),
+        p.bytes.len(),
+        ilk.as_secs_f64() * 1e3,
+        tek[10].as_secs_f64() * 1e3,
+        tek[0].as_secs_f64() * 1e3,
+        den[10].as_secs_f64() * 1e3,
+        p.nasm_tepe_bellek as f64 / 1048576.0,
+        peak_ws() as f64 / 1048576.0
     );
 }
