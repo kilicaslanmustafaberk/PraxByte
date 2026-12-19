@@ -54,6 +54,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C01: () => import("./cpp/c01.ts"),
   C02: () => import("./cpp/c02.ts"),
   C03: () => import("./cpp/c03.ts"),
+  C04: () => import("./cpp/c04.ts"),
 };
 
 function lesson(
@@ -736,6 +737,15 @@ export const CATALOG: LessonMeta[] = [
     "Bir ifadenin hangi sırayla hesaplandığını; öncelik, birleşme yönü ve tanımsız ifadeleri öğren.",
     CPP,
   ),
+  lesson(
+    "Temel",
+    "C04",
+    "Karar yapıları",
+    "cpp.c04-karsilastirma-mantiksal",
+    "Karşılaştırma ve mantıksal operatörler",
+    "<, ==, != gibi karşılaştırmaları, bool sonucu, &&, || ve ! işleçlerini, kısa devre değerlendirmeyi ve ondalıklı eşitlik tuzağını öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -756,12 +766,7 @@ export const PLANNED: PlannedModule[] = [
     level: "Temel",
     code: "C04",
     title: "Karar yapıları",
-    topics: [
-      "Karşılaştırma ve mantıksal operatörler",
-      "if, else if ve else",
-      "switch-case",
-      "Koşul işleci ?:",
-    ],
+    topics: ["if, else if ve else", "switch-case", "Koşul işleci ?:"],
   },
   {
     course: CPP,

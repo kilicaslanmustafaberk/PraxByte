@@ -640,11 +640,12 @@
      "sonDegisiklik": "2026-12-19"
     },
     "cpp.C04.karsilastirma-mantiksal": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c04-karsilastirma-mantiksal",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C04.if-else": {
      "asama": "planlandi",
