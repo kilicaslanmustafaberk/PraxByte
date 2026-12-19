@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+// Gerçek 8086 laboratuvarı (0.6C.14G). Windows öncelikli; çekirdek sandığı yalnız Windows'ta derlenir.
+mod lab;
 mod placement;
 #[cfg(windows)]
 mod recovery;
@@ -7,6 +9,7 @@ mod settings;
 mod storage;
 mod window;
 
+use lab::{HataDto, KomutDto, LabAcildi, LabState, YanitDto};
 use serde::Serialize;
 use serde_json::Value;
 use settings::{LoadResult, StartMode, WindowPrefs};
@@ -15,8 +18,22 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use storage::{OpenedProfile, ProfileInfo, ProfileList, Profiles};
-use tauri::{Emitter, Manager, State, WebviewWindow, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, RunEvent, State, WebviewWindow, WindowEvent};
 use window::WindowControl;
+
+// Laboratuvar oturumundaki bir panic yalnız o oturumu kapatır (catch_unwind). Bu, panic'in
+// çözülerek (unwind) yayılmasını gerektirir; panic = "abort" ile her panic uygulamayı kapatırdı.
+#[cfg(panic = "abort")]
+compile_error!(
+    "PraxByte panic = \"unwind\" ile derlenmelidir: laboratuvar hatası uygulamayı kapatmamalı (0.6C.14G)."
+);
+// Hata enjeksiyonu yalnız sınamalar içindir; ürün derlemesinde açılamaz.
+#[cfg(all(not(debug_assertions), feature = "lab-hata-enjeksiyonu"))]
+compile_error!("Laboratuvar hata enjeksiyonu release derlemesinde açılamaz.");
+const _: () = assert!(
+    cfg!(debug_assertions) || !praxbyte_lab8086::lab::HATA_ENJEKSIYONU,
+    "Laboratuvar hata enjeksiyonu release derlemesinde açılamaz."
+);
 
 /// Kapatma isteği (Alt+F4, görev çubuğu) arayüze bu olayla bildirilir.
 const CLOSE_EVENT: &str = "pb-kapatma-istegi";
@@ -133,7 +150,13 @@ fn profile_create(
 }
 
 #[tauri::command]
-fn profile_open(profiles: State<Profiles>, id: String) -> Result<OpenedProfile, String> {
+fn profile_open(
+    profiles: State<Profiles>,
+    lab: State<LabState>,
+    id: String,
+) -> Result<OpenedProfile, String> {
+    // Profil değişince laboratuvar oturumu kapanır; eski profilin sonuçları yeni profile ulaşmaz.
+    lab.profil_degisti();
     profiles.open(&id).map_err(|e| e.to_string())
 }
 
@@ -395,8 +418,61 @@ async fn note_cleanup(
 }
 
 #[tauri::command]
-fn profile_close(profiles: State<Profiles>) -> Result<(), String> {
+fn profile_close(profiles: State<Profiles>, lab: State<LabState>) -> Result<(), String> {
+    lab.profil_degisti();
     profiles.close_active().map_err(|e| e.to_string())
+}
+
+// Laboratuvar komutları (0.6C.14G). Yalnız tipli işlemler; yol, dosya veya süreç belirtilemez.
+// Engelleyen işler (iş parçacığı bekleme, yanıt bekleme) engelleyen iş havuzunda yapılır.
+
+fn havuz_hatasi(e: impl std::fmt::Display) -> HataDto {
+    HataDto::yeni("sistem", format!("Laboratuvar isteği tamamlanamadı: {e}"))
+}
+
+#[tauri::command]
+async fn lab_open(
+    app: AppHandle,
+    profiles: State<'_, Profiles>,
+    lab: State<'_, LabState>,
+    session: storage::SessionKey,
+) -> Result<LabAcildi, HataDto> {
+    let profil_hatasi = |e: storage::StorageError| HataDto::yeni("profil", e.to_string());
+    profiles.verify(&session).map_err(profil_hatasi)?;
+    let st = lab.inner().clone();
+    let key = (session.profile_id.clone(), session.epoch);
+    let id = tauri::async_runtime::spawn_blocking(move || st.ac(lab::pencereye(app), key))
+        .await
+        .map_err(havuz_hatasi)??;
+    // Açılış sırasında profil değiştiyse oturum hemen kapatılır.
+    if let Err(e) = profiles.verify(&session) {
+        lab.profil_degisti();
+        return Err(profil_hatasi(e));
+    }
+    Ok(LabAcildi::yeni(id))
+}
+
+#[tauri::command]
+async fn lab_close(lab: State<'_, LabState>, oturum: u64) -> Result<(), HataDto> {
+    let st = lab.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || st.kapat(oturum))
+        .await
+        .map_err(havuz_hatasi)?
+}
+
+#[tauri::command]
+async fn lab_command(
+    lab: State<'_, LabState>,
+    session: storage::SessionKey,
+    oturum: u64,
+    komut: KomutDto,
+) -> Result<YanitDto, HataDto> {
+    let k = komut.lab()?;
+    let st = lab.inner().clone();
+    let key = (session.profile_id, session.epoch);
+    tauri::async_runtime::spawn_blocking(move || st.komut(oturum, &key, k))
+        .await
+        .map_err(havuz_hatasi)?
 }
 
 #[tauri::command]
@@ -479,6 +555,8 @@ fn main() {
                 .as_ref()
                 .map(WindowPrefs::from_document)
                 .unwrap_or_default();
+            // Laboratuvar durumu boş başlar: işlemci ve iş parçacığı lab_open ile oluşur.
+            app.manage(LabState::default());
             app.manage(Profiles::new(storage::resolve_root(
                 app.path().app_data_dir().ok(),
             )));
@@ -554,10 +632,19 @@ fn main() {
             project_record,
             recovery_copy,
             profile_settings_save,
-            profile_auto_open_set
+            profile_auto_open_set,
+            lab_open,
+            lab_close,
+            lab_command
         ])
-        .run(tauri::generate_context!())
-        .expect("PraxByte penceresi başlatılamadı");
+        .build(tauri::generate_context!())
+        .expect("PraxByte penceresi başlatılamadı")
+        .run(|app, event| {
+            // Çıkışta laboratuvar oturumu kapatılır: süren NASM süreci sonlandırılır, kum klasörü silinir.
+            if let RunEvent::Exit = event {
+                app.state::<LabState>().kapanis();
+            }
+        });
 }
 
 #[cfg(test)]

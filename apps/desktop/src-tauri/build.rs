@@ -39,6 +39,9 @@ fn main() {
             "recovery_copy",
             "profile_settings_save",
             "profile_auto_open_set",
+            "lab_open",
+            "lab_close",
+            "lab_command",
         ]),
     ))
     .expect("Tauri yapılandırması hazırlanamadı");

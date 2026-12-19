@@ -174,6 +174,11 @@ impl Profiles {
         f(db)
     }
 
+    /// Profil oturum anahtarı hâlâ geçerli mi (laboratuvar oturumu açılırken).
+    pub fn verify(&self, key: &SessionKey) -> Result<()> {
+        self.with_active(key, |_| Ok(()))
+    }
+
     pub fn workspace(&self, key: &SessionKey) -> Result<Workspace> {
         self.with_active(key, |db| db.workspace())
     }

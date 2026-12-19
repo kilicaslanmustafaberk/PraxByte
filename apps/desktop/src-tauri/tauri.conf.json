@@ -75,7 +75,10 @@
             "allow-project-record",
             "allow-recovery-copy",
             "allow-profile-settings-save",
-            "allow-profile-auto-open-set"
+            "allow-profile-auto-open-set",
+            "allow-lab-open",
+            "allow-lab-close",
+            "allow-lab-command"
           ]
         }
       ]
