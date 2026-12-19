@@ -241,6 +241,16 @@ fn lab_olc() {
     let en = kapat.iter().cloned().fold(0.0, f64::max);
     println!("lab calisirken_kapatma_ms_ortanca={:.2} en_kotu={en:.2} (30 tekrar)", ortanca(kapat));
     yaz("30_ac_kapat_sonrasi");
+    // Birikme denetimi: 100 tekrar daha; bellek 30 tekrardaki düzeyde kalmalı.
+    for i in 0..100 {
+        let (tx, _rx) = mpsc::sync_channel(OLAY_KUYRUGU);
+        let id = lab.ac(Ayar::default(), Some(tx)).unwrap();
+        lab.komut(id, Komut::Assemble { kaynak: sonsuz.into(), surum: i }).unwrap();
+        lab.komut(id, Komut::Run).unwrap();
+        std::thread::sleep(Duration::from_millis(40));
+        lab.kapat(id).unwrap();
+    }
+    yaz("130_ac_kapat_sonrasi");
 }
 #[cfg(not(windows))]
 fn peak_ws() -> usize {
