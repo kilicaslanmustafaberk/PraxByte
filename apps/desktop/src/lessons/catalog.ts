@@ -60,6 +60,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C07: () => import("./cpp/c07.ts"),
   C08: () => import("./cpp/c08.ts"),
   C09: () => import("./cpp/c09.ts"),
+  C10: () => import("./cpp/c10.ts"),
 };
 
 function lesson(
@@ -976,6 +977,33 @@ export const CATALOG: LessonMeta[] = [
     "const nesneleri, const'a pointer ile const pointer farkını ve yalnız okuyan fonksiyonlarda const referans ve const pointer parametre kullanmayı öğren.",
     CPP,
   ),
+  lesson(
+    "Orta",
+    "C10",
+    "Bellek yönetimi",
+    "cpp.c10-bellek-bolgeleri",
+    "Bellek bölgeleri",
+    "Otomatik, statik ve dinamik yaşam sürelerini, yığın ile öbek farkını ve static yerel değişkenin çağrılar arasında değerini nasıl koruduğunu öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C10",
+    "Bellek yönetimi",
+    "cpp.c10-dinamik-bellek",
+    "new ve delete",
+    "new ve delete ile çalışırken bellek ayırmayı, new[] ve delete[] eşleşmesini, sahipliği ve neden std::vector ile std::unique_ptr'nin tercih edildiğini öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C10",
+    "Bellek yönetimi",
+    "cpp.c10-bellek-hatalari",
+    "Bellek hataları ve tanımsız davranış",
+    "Bellek sızıntısı, sallanan pointer, çift silme, sınır dışı erişim ve başlatılmamış değişken hatalarını tanımayı, tanımsız davranışı ve bu hatalardan korunmayı öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -991,17 +1019,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Orta",
-    code: "C10",
-    title: "Bellek yönetimi",
-    topics: [
-      "Bellek bölgeleri",
-      "new ve delete",
-      "Bellek hataları ve tanımsız davranış",
-    ],
-  },
   {
     course: CPP,
     level: "Orta",

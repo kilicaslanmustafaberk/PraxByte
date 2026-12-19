@@ -848,25 +848,28 @@
      "sonDegisiklik": "2026-12-20"
     },
     "cpp.C10.bellek-bolgeleri": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c10-bellek-bolgeleri",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C10.dinamik-bellek": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c10-dinamik-bellek",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C10.bellek-hatalari": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c10-bellek-hatalari",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C11.struct": {
      "asama": "planlandi",

@@ -2087,6 +2087,7 @@
          "baslik": "Yığın ve öbek"
         }
        ],
+       "uygulamaDersi": "cpp.c10-bellek-bolgeleri",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -2138,6 +2139,7 @@
          "baslik": "Neden kaçınılır"
         }
        ],
+       "uygulamaDersi": "cpp.c10-dinamik-bellek",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -2185,6 +2187,7 @@
          "baslik": "Tanımsız davranış"
         }
        ],
+       "uygulamaDersi": "cpp.c10-bellek-hatalari",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       }
      ]
