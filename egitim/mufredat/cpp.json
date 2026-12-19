@@ -2241,6 +2241,7 @@
          "baslik": "struct dizisi"
         }
        ],
+       "uygulamaDersi": "cpp.c11-struct",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -2289,6 +2290,7 @@
          "baslik": "switch ile kullanım"
         }
        ],
+       "uygulamaDersi": "cpp.c11-enum",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -2336,6 +2338,7 @@
          "baslik": "std::visit (giriş)"
         }
        ],
+       "uygulamaDersi": "cpp.c11-union-variant",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       }
      ]

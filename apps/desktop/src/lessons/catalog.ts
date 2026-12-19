@@ -61,6 +61,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C08: () => import("./cpp/c08.ts"),
   C09: () => import("./cpp/c09.ts"),
   C10: () => import("./cpp/c10.ts"),
+  C11: () => import("./cpp/c11.ts"),
 };
 
 function lesson(
@@ -1004,6 +1005,33 @@ export const CATALOG: LessonMeta[] = [
     "Bellek sızıntısı, sallanan pointer, çift silme, sınır dışı erişim ve başlatılmamış değişken hatalarını tanımayı, tanımsız davranışı ve bu hatalardan korunmayı öğren.",
     CPP,
   ),
+  lesson(
+    "Orta",
+    "C11",
+    "Kullanıcı tanımlı türler",
+    "cpp.c11-struct",
+    "struct",
+    "Birbirine ait verileri struct ile tek türde toplamayı, üyelere erişmeyi, toplu başlatmayı, struct dizilerini ve struct'ları fonksiyonlara doğru aktarmayı öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C11",
+    "Kullanıcı tanımlı türler",
+    "cpp.c11-enum",
+    "enum ve enum class",
+    "Kapsamsız enum ile enum class farkını, alttaki türü, değer atamayı ve enum değerlerini switch ile durum makinelerinde kullanmayı öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C11",
+    "Kullanıcı tanımlı türler",
+    "cpp.c11-union-variant",
+    "union ve std::variant",
+    "union'ın etkin üye kuralını, std::variant ile tür güvenli seçenekleri, index, holds_alternative, get ve std::visit'e girişi öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -1019,13 +1047,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Orta",
-    code: "C11",
-    title: "Kullanıcı tanımlı türler",
-    topics: ["struct", "enum ve enum class", "union ve std::variant"],
-  },
   {
     course: CPP,
     level: "Orta",
