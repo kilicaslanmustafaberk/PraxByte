@@ -62,6 +62,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C09: () => import("./cpp/c09.ts"),
   C10: () => import("./cpp/c10.ts"),
   C11: () => import("./cpp/c11.ts"),
+  C12: () => import("./cpp/c12.ts"),
 };
 
 function lesson(
@@ -1032,6 +1033,42 @@ export const CATALOG: LessonMeta[] = [
     "union'ın etkin üye kuralını, std::variant ile tür güvenli seçenekleri, index, holds_alternative, get ve std::visit'e girişi öğren.",
     CPP,
   ),
+  lesson(
+    "Orta",
+    "C12",
+    "Sınıflar ve nesneler",
+    "cpp.c12-sinif-nesne",
+    "Sınıflar ve nesneler",
+    "Sınıf ile nesne farkını, üye fonksiyonları, this pointer'ını ve aynı sınıftan üretilen nesnelerin kendi verilerini nasıl taşıdığını öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C12",
+    "Sınıflar ve nesneler",
+    "cpp.c12-constructor-destructor",
+    "Constructor ve destructor",
+    "Constructor ve destructor'ı, üye başlatma listesini, varsayılan constructor kuralını ve nesnelerin oluşma ve yok olma sırasını öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C12",
+    "Sınıflar ve nesneler",
+    "cpp.c12-kapsulleme",
+    "Kapsülleme",
+    "public ve private ile veriyi gizlemeyi, değişmez kuralı erişim fonksiyonlarıyla korumayı ve const üye fonksiyonları öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C12",
+    "Sınıflar ve nesneler",
+    "cpp.c12-statik-uyeler",
+    "static üyeler",
+    "Sınıfa ait static veri üyelerini, inline static başlatmayı ve nesne olmadan çağrılan static üye fonksiyonları öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -1047,18 +1084,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Orta",
-    code: "C12",
-    title: "Sınıflar ve nesneler",
-    topics: [
-      "Sınıflar ve nesneler",
-      "Constructor ve destructor",
-      "Kapsülleme",
-      "static üyeler",
-    ],
-  },
   {
     course: CPP,
     level: "Orta",

@@ -2395,6 +2395,7 @@
          "baslik": "this"
         }
        ],
+       "uygulamaDersi": "cpp.c12-sinif-nesne",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -2446,6 +2447,7 @@
          "baslik": "Yaşam süresi sırası"
         }
        ],
+       "uygulamaDersi": "cpp.c12-constructor-destructor",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -2493,6 +2495,7 @@
          "baslik": "const üye fonksiyon"
         }
        ],
+       "uygulamaDersi": "cpp.c12-kapsulleme",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -2531,6 +2534,7 @@
          "baslik": "inline static"
         }
        ],
+       "uygulamaDersi": "cpp.c12-statik-uyeler",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       }
      ]
