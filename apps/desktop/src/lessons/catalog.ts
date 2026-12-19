@@ -746,6 +746,15 @@ export const CATALOG: LessonMeta[] = [
     "<, ==, != gibi karşılaştırmaları, bool sonucu, &&, || ve ! işleçlerini, kısa devre değerlendirmeyi ve ondalıklı eşitlik tuzağını öğren.",
     CPP,
   ),
+  lesson(
+    "Temel",
+    "C04",
+    "Karar yapıları",
+    "cpp.c04-if-else",
+    "if, else if ve else",
+    "Koşula göre farklı satırları çalıştırmayı, else if zincirinin sırasını, iç içe koşulları ve = ile == karışıklığını öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -766,7 +775,7 @@ export const PLANNED: PlannedModule[] = [
     level: "Temel",
     code: "C04",
     title: "Karar yapıları",
-    topics: ["if, else if ve else", "switch-case", "Koşul işleci ?:"],
+    topics: ["switch-case", "Koşul işleci ?:"],
   },
   {
     course: CPP,

@@ -1,10 +1,10 @@
 /**
- * C04 Karar yapıları (0.7.1B): karşılaştırma ve mantıksal işleçler.
+ * C04 Karar yapıları (0.7.1B): karşılaştırma ve mantıksal işleçler, if, else if ve else.
  * Örnek programlar MSVC /std:c++20 ile sınanır (tools/egitim/cpp-dogrula.mjs).
  */
 import type { LessonContent } from "../types.ts";
 import { generator, int, pick } from "../types.ts";
-import { choice, core, prog, ref } from "./common.ts";
+import { choice, core, iso, prog, ref } from "./common.ts";
 
 /* ---------------- Ders: Karşılaştırma ve mantıksal operatörler ---------------- */
 
@@ -595,6 +595,555 @@ const karsilastirma: LessonContent = {
   ],
 };
 
+/* ---------------- Ders: if, else if ve else ---------------- */
+
+const IF_TRACE = prog([
+  "int puan = 72;",
+  "char harf = 'F';",
+  "if (puan >= 85) {",
+  "    harf = 'A';",
+  "} else if (puan >= 70) {",
+  "    harf = 'B';",
+  "} else if (puan >= 50) {",
+  "    harf = 'C';",
+  "}",
+  'std::cout << puan << " -> " << harf << "\\n";',
+]);
+
+const letter = (p: number) =>
+  p >= 85 ? "A" : p >= 70 ? "B" : p >= 50 ? "C" : "F";
+
+const EQ_VARS: { v: string; n: number; ctx: string }[] = [
+  { v: "kat", n: 3, ctx: "Asansör 3. katta mı?" },
+  { v: "kod", n: 1234, ctx: "Girilen kod 1234 mü?" },
+  { v: "adet", n: 0, ctx: "Stokta ürün kalmadı mı?" },
+];
+
+const LEAP = [1900, 2000, 2023, 2024, 2100, 1996, 2400, 2025];
+const isLeap = (y: number) =>
+  y % 400 === 0 ? 1 : y % 100 === 0 ? 0 : y % 4 === 0 ? 1 : 0;
+
+const ifElse: LessonContent = {
+  id: "cpp.c04-if-else",
+  topic: "cpp.C04.if-else",
+  why: "Şimdiye kadar yazdığın programlar her seferinde aynı satırları çalıştırdı. if deyimi programa seçim yapma gücü verir: bakiye yetiyorsa para ver, yetmiyorsa uyar.",
+  use: "Not harfi hesaplama, bankamatikte bakiye denetimi, otopark ücret dilimleri, şifre denetimi ve hatalı girdiyi yakalama gibi neredeyse her programda kullanılır.",
+  intro: [
+    {
+      heading: "if: koşul doğruysa çalıştır",
+      paragraphs: [
+        "if (koşul) { ... } yazımında koşul doğruysa süslü parantez içindeki deyimler çalışır, yanlışsa atlanır ve program bloktan sonraki satırdan devam eder.",
+        "Koşul parantez içine yazılır ve sonucu bool olan bir ifadedir: karşılaştırma ya da mantıksal işleçlerle kurulur.",
+      ],
+      code: prog([
+        "int bakiye = 300;",
+        "int tutar = 200;",
+        "if (tutar <= bakiye) {",
+        "    bakiye -= tutar;",
+        '    std::cout << "Para verildi\\n";',
+        "}",
+        'std::cout << "Kalan: " << bakiye << "\\n";',
+      ]),
+      output: ["Para verildi", "Kalan: 100"],
+    },
+    {
+      heading: "else: koşul yanlışsa",
+      paragraphs: [
+        "else bloğu, if koşulu yanlış olduğunda çalışır. İki bloktan her zaman yalnız biri çalışır; ikisi birden ya da hiçbiri çalışmaz.",
+      ],
+      code: prog([
+        "int sayi = 7;",
+        "if (sayi % 2 == 0) {",
+        '    std::cout << "cift\\n";',
+        "} else {",
+        '    std::cout << "tek\\n";',
+        "}",
+      ]),
+      output: ["tek"],
+    },
+    {
+      heading: "else if zinciri",
+      paragraphs: [
+        "İkiden fazla durum varsa else if ile zincir kurulur. Koşullar yukarıdan aşağı sırayla denenir; doğru çıkan ilk koşulun bloğu çalışır ve zincirin geri kalanı atlanır.",
+        "Bu yüzden sıra önemlidir: harf notunda önce en yüksek sınır (85) denenmelidir. Sonda koşulsuz bir else varsa, hiçbir koşul doğru çıkmadığında o çalışır.",
+      ],
+      code: prog([
+        "int puan = 64;",
+        "if (puan >= 85) {",
+        '    std::cout << "A\\n";',
+        "} else if (puan >= 70) {",
+        '    std::cout << "B\\n";',
+        "} else if (puan >= 50) {",
+        '    std::cout << "C\\n";',
+        "} else {",
+        '    std::cout << "F\\n";',
+        "}",
+      ]),
+      output: ["C"],
+    },
+  ],
+  details: [
+    {
+      heading: "İç içe if",
+      paragraphs: [
+        "Bir if bloğunun içine başka bir if yazılabilir. Dıştaki koşul doğru olmadan içteki hiç denenmez. Örneğin araç kullanma izni için önce yaş, sonra ehliyet denetlenir.",
+        "Çok derin iç içe yapı okumayı zorlaştırır. İki koşul aynı sonuca götürüyorsa && ile birleştirmek çoğu zaman daha okunurdur.",
+      ],
+      code: prog([
+        "int yas = 19;",
+        "bool ehliyet = false;",
+        "if (yas >= 18) {",
+        "    if (ehliyet) {",
+        '        std::cout << "Surebilir\\n";',
+        "    } else {",
+        '        std::cout << "Ehliyet gerekli\\n";',
+        "    }",
+        "} else {",
+        '    std::cout << "Yas kucuk\\n";',
+        "}",
+      ]),
+      output: ["Ehliyet gerekli"],
+    },
+    {
+      heading: "= ile == karışıklığı",
+      paragraphs: [
+        "if (x = 5) yazıldığında x'e 5 atanır ve koşulun değeri 5 olur; sıfır olmayan değer doğru sayıldığı için blok her zaman çalışır. Derleme hatası vermez, bu yüzden tehlikelidir.",
+        "MSVC /W4 ile bu durumu çoğu zaman uyarıyla bildirir. Uyarıları okumak ve kaldırmak iyi bir alışkanlıktır.",
+      ],
+    },
+    {
+      heading: "Süslü parantezleri her zaman yaz",
+      paragraphs: [
+        "Blokta tek deyim varsa süslü parantez yazılmayabilir; ama sonradan ikinci bir satır eklendiğinde o satır if'e bağlı olmaz ve her zaman çalışır. Bu derslerde her if ve else için süslü parantez kullanılır.",
+        "Ayrıca if (koşul); biçiminde koşuldan sonra noktalı virgül koymak boş bir deyim oluşturur; ardından gelen blok koşuldan bağımsız çalışır.",
+      ],
+    },
+  ],
+  trace: {
+    code: IF_TRACE,
+    vars: ["puan", "harf"],
+    steps: [
+      {
+        line: null,
+        vars: {},
+        out: [],
+        note: "Puan 72 olan öğrencinin harf notu bulunacak. harf, hiçbir koşul tutmazsa F kalacak şekilde başlatılıyor.",
+      },
+      { line: 3, vars: { puan: "72" }, out: [], note: "puan = 72." },
+      {
+        line: 4,
+        vars: { puan: "72", harf: "'F'" },
+        out: [],
+        note: "harf = 'F' (varsayılan değer).",
+      },
+      {
+        line: 5,
+        vars: { puan: "72", harf: "'F'" },
+        out: [],
+        note: "puan >= 85 → 72 >= 85 yanlış. A bloğu atlanır, sıradaki else if denenir.",
+      },
+      {
+        line: 7,
+        vars: { puan: "72", harf: "'F'" },
+        out: [],
+        note: "puan >= 70 → 72 >= 70 doğru. Bu bloğa girilir.",
+      },
+      {
+        line: 8,
+        vars: { puan: "72", harf: "'B'" },
+        out: [],
+        note: "harf = 'B'. Bir koşul doğru çıktığı için zincirin geri kalanı (puan >= 50) hiç denenmez.",
+      },
+      {
+        line: 12,
+        vars: { puan: "72", harf: "'B'" },
+        out: ["72 -> B"],
+        note: "Zincirden sonraki satır çalışır ve sonuç yazılır.",
+      },
+    ],
+  },
+  terms: [
+    {
+      tr: "Koşul deyimi",
+      en: "if statement",
+      meaning: "Koşul doğruysa bir bloğu çalıştıran deyim.",
+    },
+    {
+      tr: "Değilse kolu",
+      en: "else branch",
+      meaning: "if koşulu yanlış olduğunda çalışan blok.",
+    },
+    {
+      tr: "Blok",
+      en: "block, compound statement",
+      meaning: "Süslü parantez içindeki deyim grubu.",
+    },
+    {
+      tr: "İç içe koşul",
+      en: "nested if",
+      meaning: "Bir if bloğunun içinde yer alan başka bir if.",
+    },
+  ],
+  mistakes: [
+    {
+      mistake: "Koşulda = yazmak",
+      why: "Atama yapılır ve koşul atanan değere göre değerlendirilir; sıfır olmayan değer hep doğrudur.",
+      fix: "Eşitlik için == kullan ve /W4 uyarılarını oku.",
+    },
+    {
+      mistake: "else if zincirinde yanlış sıra",
+      why: "puan >= 50 önce denenirse 90 puan da bu koşula uyar; zincir orada durur ve A hiç verilmez.",
+      fix: "Sınırları en kısıtlayıcıdan en genişe doğru sırala (85, 70, 50).",
+    },
+    {
+      mistake: "Koşuldan sonra noktalı virgül",
+      why: "if (x > 0); boş bir deyimdir; sonraki blok koşula bağlı olmaz ve hep çalışır.",
+      fix: "if satırının sonuna noktalı virgül koyma; doğrudan { aç.",
+    },
+    {
+      mistake: "Süslü parantezsiz çok satırlı blok",
+      why: "Parantez yoksa yalnız ilk deyim if'e bağlıdır; ikinci satır her durumda çalışır.",
+      fix: "Tek satır olsa bile { } yaz.",
+    },
+  ],
+  realWorld: [
+    "Sınav sistemleri puanı else if zinciriyle harf notuna çevirir.",
+    "Bankamatik, istenen tutar bakiyeden büyükse parayı vermez ve uyarı gösterir.",
+    "Otopark makineleri kalış süresine göre farklı ücret dilimlerini else if ile seçer.",
+  ],
+  exercises: [
+    generator("kolay-if", 1, "Kolay", [
+      {
+        name: "tek mi çift mi",
+        make: (r, first) => {
+          const n = first ? 7 : int(r, 1, 99);
+          const ans = n % 2 === 0 ? "cift" : "tek";
+          return {
+            kind: "output",
+            title: "Tek mi, çift mi?",
+            prompt: "Program ekrana ne yazar?",
+            code: prog([
+              `int sayi = ${n};`,
+              "if (sayi % 2 == 0) {",
+              '    std::cout << "cift\\n";',
+              "} else {",
+              '    std::cout << "tek\\n";',
+              "}",
+            ]),
+            expected: [ans],
+            traps: [
+              {
+                output: [ans === "tek" ? "cift" : "tek"],
+                message: `${n} % 2 = ${n % 2}; koşul ${n % 2 === 0 ? "doğrudur" : "yanlıştır"}.`,
+              },
+            ],
+            hints: ["Önce sayi % 2 değerini hesapla."],
+            solution: [
+              `${n} % 2 = ${n % 2}. Koşul ${n % 2 === 0 ? "doğru, if bloğu" : "yanlış, else bloğu"} çalışır: ${ans}.`,
+            ],
+          };
+        },
+      },
+      {
+        name: "eşitlik denetimi",
+        make: (r) => {
+          const e = pick(r, EQ_VARS);
+          const right = `if (${e.v} == ${e.n})`;
+          return {
+            kind: "choice",
+            title: "Doğru koşul",
+            prompt: `${e.ctx} Bu soruyu doğru soran satır hangisi?`,
+            code: [],
+            questions: [
+              choice(r, "Doğru satır", right, {
+                [`if (${e.v} = ${e.n})`]: `Tek eşittir atamadır: ${e.v} değişkenine ${e.n} yazılır ve koşul bu değere göre değerlendirilir.`,
+                [`if (${e.v} != ${e.n})`]:
+                  "!= eşit değil demektir; sorunun tersini sorar.",
+                [`if (${e.v} == ${e.n});`]:
+                  "Sondaki noktalı virgül boş bir deyimdir; sonraki blok koşula bağlı olmaz.",
+              }),
+            ],
+            hints: [
+              "Eşitlik iki eşittirle sorulur ve if satırı noktalı virgülle bitmez.",
+            ],
+            solution: [`Cevap: ${right}.`],
+          };
+        },
+      },
+      {
+        name: "bankamatik",
+        make: (r) => {
+          const bakiye = int(r, 2, 10) * 100;
+          const tutar = pick(r, [
+            bakiye,
+            bakiye - 100,
+            bakiye + 100 * int(r, 1, 3),
+          ]);
+          const ok = tutar <= bakiye;
+          const out = ok
+            ? ["Verildi", `Kalan: ${bakiye - tutar}`]
+            : ["Yetersiz bakiye", `Kalan: ${bakiye}`];
+          return {
+            kind: "output",
+            title: "Para çekme",
+            prompt: "Program ekrana ne yazar?",
+            code: prog([
+              `int bakiye = ${bakiye};`,
+              `int tutar = ${tutar};`,
+              "if (tutar <= bakiye) {",
+              "    bakiye -= tutar;",
+              '    std::cout << "Verildi\\n";',
+              "} else {",
+              '    std::cout << "Yetersiz bakiye\\n";',
+              "}",
+              'std::cout << "Kalan: " << bakiye << "\\n";',
+            ]),
+            expected: out,
+            traps: ok
+              ? [
+                  {
+                    output: ["Verildi", `Kalan: ${bakiye}`],
+                    message:
+                      "if bloğundaki bakiye -= tutar; satırı bakiyeyi azaltır; son satır yeni değeri yazar.",
+                  },
+                ]
+              : [],
+            hints: [`${tutar} <= ${bakiye} doğru mu?`],
+            solution: [
+              `${tutar} <= ${bakiye} → ${ok}. ${ok ? `bakiye ${bakiye} - ${tutar} = ${bakiye - tutar} olur.` : "else bloğu çalışır, bakiye değişmez."}`,
+              "Son satır zincirin dışında olduğu için her durumda çalışır.",
+            ],
+          };
+        },
+      },
+    ]),
+    generator("orta-zincir", 1, "Orta", [
+      {
+        name: "harf notu",
+        make: (r, first) => {
+          const p = first ? 64 : pick(r, [85, 70, 50, 49, int(r, 0, 100)]);
+          const l = letter(p);
+          return {
+            kind: "output",
+            title: "Harf notu",
+            prompt: "Program ekrana ne yazar?",
+            code: prog([
+              `int puan = ${p};`,
+              "if (puan >= 85) {",
+              '    std::cout << "A\\n";',
+              "} else if (puan >= 70) {",
+              '    std::cout << "B\\n";',
+              "} else if (puan >= 50) {",
+              '    std::cout << "C\\n";',
+              "} else {",
+              '    std::cout << "F\\n";',
+              "}",
+            ]),
+            expected: [l],
+            traps: [],
+            hints: ["Koşulları yukarıdan aşağı dene; doğru çıkan ilkinde dur."],
+            solution: [
+              `puan = ${p}. İlk doğru koşul: ${l === "F" ? "hiçbiri, else çalışır" : `puan >= ${l === "A" ? 85 : l === "B" ? 70 : 50}`}. Çıktı: ${l}.`,
+            ],
+          };
+        },
+      },
+      {
+        name: "yanlış sıralı zincir",
+        make: (r) => {
+          const p = int(r, 70, 100);
+          return {
+            kind: "output",
+            title: "Sırası bozuk zincir",
+            prompt: "Zincirin sırası yanlış yazılmış. Program ekrana ne yazar?",
+            code: prog([
+              `int puan = ${p};`,
+              "if (puan >= 50) {",
+              '    std::cout << "C\\n";',
+              "} else if (puan >= 70) {",
+              '    std::cout << "B\\n";',
+              "} else if (puan >= 85) {",
+              '    std::cout << "A\\n";',
+              "}",
+            ]),
+            expected: ["C"],
+            traps: [
+              {
+                output: [letter(p)],
+                message: `Amaçlanan not ${letter(p)} olabilir ama program yazıldığı gibi çalışır: ${p} >= 50 ilk koşul olarak doğrudur ve zincir orada durur.`,
+              },
+            ],
+            hints: ["İlk koşulu dene: doğruysa diğerleri hiç denenmez."],
+            solution: [
+              `${p} >= 50 doğrudur; "C" yazılır ve zincirin geri kalanı atlanır.`,
+              "Düzeltme: sınırları büyükten küçüğe sırala (85, 70, 50).",
+            ],
+          };
+        },
+      },
+      {
+        name: "otopark dilimi",
+        make: (r) => {
+          const saat = int(r, 1, 6);
+          const ucret = saat <= 1 ? 20 : saat <= 3 ? 20 + (saat - 1) * 10 : 50;
+          return {
+            kind: "output",
+            title: "Otopark ücreti",
+            prompt: "Program ekrana ne yazar?",
+            code: prog([
+              `int saat = ${saat};`,
+              "int ucret = 0;",
+              "if (saat <= 1) {",
+              "    ucret = 20;",
+              "} else if (saat <= 3) {",
+              "    ucret = 20 + (saat - 1) * 10;",
+              "} else {",
+              "    ucret = 50;",
+              "}",
+              'std::cout << ucret << " TL\\n";',
+            ]),
+            expected: [`${ucret} TL`],
+            traps: [],
+            hints: ["Hangi koşul ilk doğru çıkıyor?"],
+            solution: [
+              saat <= 1
+                ? "saat <= 1 doğru; ucret = 20."
+                : saat <= 3
+                  ? `saat <= 1 yanlış, saat <= 3 doğru; ucret = 20 + (${saat} - 1) * 10 = ${ucret}.`
+                  : "İlk iki koşul yanlış; else çalışır ve günlük sabit ücret 50 uygulanır.",
+            ],
+          };
+        },
+      },
+    ]),
+    generator("zor-kosul", 1, "Zor", [
+      {
+        name: "iç içe izin",
+        make: (r) => {
+          const yas = pick(r, [16, 17, 18, 25]);
+          const ehliyet = r() < 0.5;
+          const ans =
+            yas >= 18
+              ? ehliyet
+                ? "Surebilir"
+                : "Ehliyet gerekli"
+              : "Yas kucuk";
+          return {
+            kind: "output",
+            title: "Araç kullanma izni",
+            prompt: "Program ekrana ne yazar?",
+            code: prog([
+              `int yas = ${yas};`,
+              `bool ehliyet = ${ehliyet};`,
+              "if (yas >= 18) {",
+              "    if (ehliyet) {",
+              '        std::cout << "Surebilir\\n";',
+              "    } else {",
+              '        std::cout << "Ehliyet gerekli\\n";',
+              "    }",
+              "} else {",
+              '    std::cout << "Yas kucuk\\n";',
+              "}",
+            ]),
+            expected: [ans],
+            traps: [],
+            hints: [
+              "Önce dıştaki koşulu dene; yanlışsa içteki if hiç çalışmaz.",
+            ],
+            solution: [
+              `yas >= 18 → ${yas >= 18}.`,
+              yas >= 18
+                ? `İçteki koşul ehliyet = ${ehliyet}; çıktı: ${ans}.`
+                : "Dıştaki else çalışır; ehliyet hiç denetlenmez.",
+            ],
+          };
+        },
+      },
+      {
+        name: "artık yıl",
+        make: (r) => {
+          const y = pick(r, LEAP);
+          const res = isLeap(y);
+          return {
+            kind: "output",
+            title: "Artık yıl mı?",
+            prompt: "Program ekrana ne yazar? (1 artık yıl, 0 değil.)",
+            code: prog([
+              `int yil = ${y};`,
+              "int artik = 0;",
+              "if (yil % 400 == 0) {",
+              "    artik = 1;",
+              "} else if (yil % 100 == 0) {",
+              "    artik = 0;",
+              "} else if (yil % 4 == 0) {",
+              "    artik = 1;",
+              "}",
+              'std::cout << artik << "\\n";',
+            ]),
+            expected: [`${res}`],
+            traps:
+              (y % 4 === 0 ? 1 : 0) !== res
+                ? [
+                    {
+                      output: [`${y % 4 === 0 ? 1 : 0}`],
+                      message: `${y} 4'e bölünür ama 100'e de bölünüp 400'e bölünmediği için zincirin ikinci kolu çalışır.`,
+                    },
+                  ]
+                : [],
+            hints: ["Koşulları sırayla dene: 400, sonra 100, sonra 4."],
+            solution: [
+              `${y} % 400 = ${y % 400}, ${y} % 100 = ${y % 100}, ${y} % 4 = ${y % 4}. Çıktı: ${res}.`,
+            ],
+          };
+        },
+      },
+      {
+        name: "kademeli indirim",
+        make: (r) => {
+          const toplam = pick(r, [
+            int(r, 100, 499),
+            int(r, 500, 999),
+            int(r, 1000, 2000),
+          ]);
+          const ind =
+            toplam >= 1000
+              ? Math.trunc(toplam / 5)
+              : toplam >= 500
+                ? Math.trunc(toplam / 10)
+                : 0;
+          return {
+            kind: "output",
+            title: "Market indirimi",
+            prompt:
+              "1000 TL ve üstüne %20, 500 TL ve üstüne %10 indirim var. Program ekrana ne yazar?",
+            code: prog([
+              `int toplam = ${toplam};`,
+              "int indirim = 0;",
+              "if (toplam >= 1000) {",
+              "    indirim = toplam / 5;",
+              "} else if (toplam >= 500) {",
+              "    indirim = toplam / 10;",
+              "}",
+              'std::cout << toplam - indirim << "\\n";',
+            ]),
+            expected: [`${toplam - ind}`],
+            traps: [],
+            hints: [
+              "%20 için toplam / 5, %10 için toplam / 10 hesaplanıyor (tamsayı bölmesi).",
+            ],
+            solution: [
+              `toplam = ${toplam}; indirim = ${ind}; ödenecek ${toplam} - ${ind} = ${toplam - ind}.`,
+            ],
+          };
+        },
+      },
+    ]),
+  ],
+  labLater: ["if (x = 5) yazıp /W4 ile derle; uyarı iletisini bul ve düzelt."],
+  sources: [ref("language/if", "if deyimi"), iso("[stmt.if]", "if deyimi")],
+};
+
 export const LESSONS: Record<string, LessonContent> = {
   [karsilastirma.id]: karsilastirma,
+  [ifElse.id]: ifElse,
 };

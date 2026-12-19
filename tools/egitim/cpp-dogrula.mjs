@@ -116,6 +116,8 @@ async function main() {
         if (st.line === null || /^\s*return\b/.test(t.code[st.line] ?? "")) return;
         const next = t.steps[k + 1];
         if (next && next.line === st.line) return;
+        // Blok açan satırda (if/else if) koşul yanlışsa bloğa girilmez; satırdan sonraki ölçüm çalışmaz.
+        if (/\{\s*$/.test(t.code[st.line] ?? "") && next && next.line !== st.line + 1) return;
         const names = Object.keys(st.vars).filter((n) => !/belirsiz|\?/.test(st.vars[n]));
         if (!names.length) return;
         const tag = `T${k}`;
