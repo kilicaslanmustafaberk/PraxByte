@@ -542,6 +542,104 @@ async function projectSuite() {
   return { projectMs: Math.round(performance.now() - t0) };
 }
 
+/** C++ alıştırma kartı (0.7.1): çıktı ve boşluk doldurma alıştırmaları gerçek DOM'da. */
+async function cppSuite() {
+  const { createElement } = await import("react");
+  const { createRoot } = await import("react-dom/client");
+  const { flushSync } = await import("react-dom");
+  const { ExerciseCard } = await import("../../src/lessons/Exercises");
+  const { CATALOG } = await import("../../src/lessons/catalog");
+  const host = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(host);
+  const load = async (id: string) => {
+    const meta = CATALOG.find((m) => m.id === id);
+    if (!meta) throw Error(`Ders yok: ${id}`);
+    return meta.load();
+  };
+  const press = (name: string) => {
+    const b = Array.from(host.querySelectorAll("button")).find(
+      (x) => x.textContent === name,
+    );
+    if (!b) throw Error(`Düğme yok: ${name}`);
+    flushSync(() => b.click());
+  };
+  // React denetimli alanına gerçek kullanıcı girişi gibi değer verir.
+  const setValue = (el: HTMLInputElement | HTMLTextAreaElement, v: string) => {
+    const proto = Object.getPrototypeOf(el);
+    Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(el, v);
+    flushSync(() => el.dispatchEvent(new Event("input", { bubbles: true })));
+  };
+  const status = () =>
+    host.querySelector<HTMLElement>("[role=status]")?.className ?? "";
+  const reviews: (number | null)[] = [];
+  const mount = (gen: unknown) =>
+    flushSync(() =>
+      root.render(
+        createElement(ExerciseCard, {
+          // biome-ignore lint/suspicious/noExplicitAny: test sayfası
+          gen: gen as any,
+          initialSeed: 0,
+          fromReview: false,
+          onReview: (s: number | null) => reviews.push(s),
+          key: Math.random(),
+        }),
+      ),
+    );
+  try {
+    // Çıktı alıştırması: saniye → dakika (Orta, tohum 0: 135 sn).
+    const arit = await load("cpp.c03-aritmetik");
+    const orta = arit.exercises[1];
+    mount(orta);
+    const ta = host.querySelector("textarea");
+    check("çıktı: metin alanı var", !!ta);
+    if (ta) {
+      setValue(ta, "2 dk 25 sn");
+      press("Kontrol et");
+      check("çıktı: yanlış cevap açıklanır", status().includes("pb-ex-wrong"));
+      check("çıktı: yanlış cevap tekrar listesine", reviews.at(-1) === 0);
+      setValue(ta, "2 dk 15 sn\n");
+      press("Kontrol et");
+      check("çıktı: doğru cevap kabul", status().includes("pb-ex-ok"));
+      check("çıktı: doğru cevap tekrardan çıkar", reviews.at(-1) === null);
+    }
+    press("Çözümü göster");
+    check(
+      "çözüm: açıklamalı çözüm görünür",
+      !!host.querySelector("[aria-label='Açıklamalı çözüm']"),
+    );
+    // Boşluk doldurma: öncelik dersi, ortalama parantezi (Zor, tohum 0).
+    const onc = await load("cpp.c03-oncelik");
+    mount(onc.exercises[2]);
+    const blank = host.querySelector<HTMLInputElement>("input.pb-code-blank");
+    check("boşluk: kod içinde giriş alanı", !!blank);
+    if (blank) {
+      setValue(blank, "a + b / 2");
+      press("Kontrol et");
+      const msg = host.querySelector("[role=status]")?.textContent ?? "";
+      check(
+        "boşluk: öncelik tuzağı açıklanır",
+        /Bölme toplamadan önce/.test(msg),
+        msg,
+      );
+      setValue(blank, "(a+b)/2");
+      press("Kontrol et");
+      check(
+        "boşluk: farklı boşluklu doğru yazım kabul",
+        status().includes("pb-ex-ok"),
+      );
+    }
+    press("Yeni örnek");
+    check(
+      "yeni örnek: kart yeniden çizilir",
+      !!host.querySelector("input.pb-code-blank"),
+    );
+  } finally {
+    root.unmount();
+    host.remove();
+  }
+  return {};
+}
+
 const suite = new URLSearchParams(location.search).get("suite") ?? "samples";
 const output = document.getElementById("result") as HTMLElement;
 (async () => {
@@ -554,7 +652,9 @@ const output = document.getElementById("result") as HTMLElement;
           ? await recoverySuite()
           : suite === "projects"
             ? await projectSuite()
-            : samplesSuite();
+            : suite === "cpp"
+              ? await cppSuite()
+              : samplesSuite();
   } catch (error) {
     check("beklenmeyen hata", false, String(error));
   }

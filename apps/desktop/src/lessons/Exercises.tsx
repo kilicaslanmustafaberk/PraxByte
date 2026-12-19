@@ -3,10 +3,13 @@ import { bin, hex2, hex4 } from "./sim8086";
 import {
   type ChoiceExercise,
   checkChoice,
+  checkFill,
+  checkOutput,
   checkPredict,
   checkWrite,
   type Exercise,
   type ExerciseGenerator,
+  type FillExercise,
   nextSeed,
   type PredictExercise,
   type Verdict,
@@ -95,6 +98,7 @@ function ExerciseBody(props: {
   const [showSolution, setShowSolution] = useState(false);
   const [given, setGiven] = useState<Record<string, string>>({});
   const [lines, setLines] = useState<string[]>([]);
+  const [outText, setOutText] = useState("");
 
   const check = () => {
     const v =
@@ -102,7 +106,11 @@ function ExerciseBody(props: {
         ? checkChoice(ex, given)
         : ex.kind === "predict"
           ? checkPredict(ex, given)
-          : checkWrite(ex, lines);
+          : ex.kind === "output"
+            ? checkOutput(ex, outText)
+            : ex.kind === "fill"
+              ? checkFill(ex, lines)
+              : checkWrite(ex, lines);
     if (v.status === "wrong") {
       const hint = ex.hints[Math.min(wrong, ex.hints.length - 1)];
       setWrong((w) => w + 1);
@@ -140,8 +148,37 @@ function ExerciseBody(props: {
       )}
       {ex.kind === "write" ? (
         <WriteInput ex={ex} value={lines} onChange={setLines} onEnter={check} />
+      ) : ex.kind === "fill" ? (
+        <FillInput ex={ex} value={lines} onChange={setLines} onEnter={check} />
       ) : (
         ex.code.length > 0 && <Code lines={ex.code} />
+      )}
+      {ex.input && ex.input.length > 0 && (
+        <div className="pb-ex-init">
+          <span>Klavyeden girilenler (her satırın sonunda Enter):</span>
+          <pre className="pb-io">{ex.input.join("\n")}</pre>
+        </div>
+      )}
+      {ex.kind === "output" && (
+        <label className="pb-ex-output">
+          {ex.input?.length
+            ? "Ekran çıktısı (her satırı ayrı satıra yaz; klavyeden girilenleri yazma, yalnız programın yazdıkları)"
+            : "Ekran çıktısı (her satırı ayrı satıra yaz)"}
+          <textarea
+            aria-label="Tahmin ettiğin çıktı"
+            spellCheck={false}
+            rows={Math.max(2, ex.expected.length + 1)}
+            value={outText}
+            onChange={(e) => setOutText(e.target.value)}
+          />
+        </label>
+      )}
+      {ex.kind === "fill" && (
+        <p className="pb-demo-note">
+          Sınırlı denetim: yazdığın kod derlenmez, bilinen doğru yazımlarla
+          karşılaştırılır. Doğru olduğundan emin olduğun farklı bir yazım
+          reddedilirse açıklamalı çözüme bak.
+        </p>
       )}
       {ex.kind === "choice" && (
         <ChoiceInputs ex={ex} value={given} onChange={setGiven} />
@@ -254,7 +291,7 @@ function PredictInputs(props: {
     <div className="pb-ex-fields">
       {props.ex.fields.map((f) => (
         <label key={f.key} className="pb-ex-reg">
-          {`${f.label}${f.format === "hex" ? " (onaltılık)" : f.format === "bin" ? " (ikilik)" : ""} =`}
+          {`${f.label}${f.format === "hex" ? " (onaltılık)" : f.format === "bin" ? " (ikilik)" : f.format === "real" ? " (ondalıklı olabilir)" : ""} =`}
           <input
             aria-label={`${f.label} değeri`}
             spellCheck={false}
@@ -307,6 +344,59 @@ function WriteInput(props: {
             ) : (
               <code>{l || " "}</code>
             )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** Eksik kod: koddaki her `___` yerine bir giriş kutusu açılır. */
+function FillInput(props: {
+  ex: FillExercise;
+  value: string[];
+  onChange: (v: string[]) => void;
+  onEnter: () => void;
+}) {
+  let k = 0;
+  const total = props.ex.accept.length;
+  return (
+    <ol className="pb-code" aria-label="Tamamlanacak kod">
+      {props.ex.code.map((l, i) => {
+        const parts = l.split("___");
+        return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: satırlar sabit sırada
+          <li key={i}>
+            {parts.map((p, j) => {
+              if (j === 0)
+                return (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: parçalar sabit sırada
+                  <code key={j}>{p || (parts.length > 1 ? "" : " ")}</code>
+                );
+              const n = k++;
+              return (
+                // biome-ignore lint/suspicious/noArrayIndexKey: parçalar sabit sırada
+                <span key={j}>
+                  <input
+                    className="pb-code-blank pb-code-inline"
+                    aria-label={total > 1 ? `Boşluk ${n + 1}` : "Boşluk"}
+                    spellCheck={false}
+                    maxLength={80}
+                    size={16}
+                    value={props.value[n] ?? ""}
+                    onChange={(e) => {
+                      const next = [...props.value];
+                      next[n] = e.target.value;
+                      props.onChange(next);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") props.onEnter();
+                    }}
+                  />
+                  <code>{p}</code>
+                </span>
+              );
+            })}
           </li>
         );
       })}

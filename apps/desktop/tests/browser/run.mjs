@@ -142,6 +142,7 @@ for (const suite of [
   "monaco",
   "recovery",
   "projects",
+  "cpp",
 ]) {
   try {
     const result = await runSuite(baseUrl, suite);

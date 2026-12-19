@@ -10,6 +10,12 @@ export interface Section {
   /** Gösterim amaçlı kod; çalıştırılmaz. */
   code?: string[];
   table?: { head: string[]; rows: string[][] };
+  /** C++ örneği için klavyeden verilen girdi (her öğe bir satır). */
+  input?: string[];
+  /** Tam programın beklenen çıktısı. Kalite aracı derleyici varsa programı derleyip bununla karşılaştırır. */
+  output?: string[];
+  /** Kod bilerek derlenmeyen bir örnektir (ör. hata gösterimi); kalite aracı derlemenin başarısız olduğunu denetler. */
+  compileError?: boolean;
 }
 
 export interface Source {
@@ -46,6 +52,28 @@ export interface Demo {
   expect: Record<string, number>;
 }
 
+/**
+ * C++ satır izleme tablosu (0.7.1). Değerler yazar tarafından hazırlanır; uygulama kodu çalıştırmaz.
+ * Kalite aracı derleyici bulursa programı derler, her adımda değişkenleri ve sondaki çıktıyı karşılaştırır.
+ */
+export interface TraceStep {
+  /** Az önce çalışan satır (0 tabanlı); null başlangıç durumudur. */
+  line: number | null;
+  /** Bu adımdan sonra kapsamdaki değişkenlerin değeri; tanımlanmamışsa yazılmaz. */
+  vars: Record<string, string>;
+  /** Bu adıma kadar oluşan ekran çıktısı. */
+  out: string[];
+  note: string;
+}
+
+export interface Trace {
+  code: string[];
+  input?: string[];
+  vars: string[];
+  steps: TraceStep[];
+  assumption?: string;
+}
+
 interface ExerciseBase {
   id: string;
   /** Bu örneği üreten tohum (seed); aynı tohum aynı soruyu verir. */
@@ -63,6 +91,10 @@ interface ExerciseBase {
   solution: string[];
   /** Gösterilen kod bilerek hatalı ya da NASM dışı (ör. "hatayı bul" soruları). */
   badCode?: boolean;
+  /** C++: bilerek hatalı kod derleme hatası vermeli (kalite aracı derleyiciyle denetler). */
+  compileError?: boolean;
+  /** C++: program çalışırken klavyeden girilen satırlar. */
+  input?: string[];
 }
 
 export interface ChoiceQuestion {
@@ -79,8 +111,8 @@ export interface ChoiceExercise extends ExerciseBase {
   questions: ChoiceQuestion[];
 }
 
-/** dec: sayı (onluk ya da NASM yazımı); signed: eksi olabilir; flag: 0/1; hex/bin: o tabanda yazılmalı. */
-export type FieldFormat = "dec" | "signed" | "flag" | "hex" | "bin";
+/** dec: sayı (onluk ya da NASM yazımı); signed: eksi olabilir; flag: 0/1; hex/bin: o tabanda yazılmalı; real: ondalıklı sayı. */
+export type FieldFormat = "dec" | "signed" | "flag" | "hex" | "bin" | "real";
 
 export interface PredictField {
   key: string;
@@ -110,7 +142,34 @@ export interface WriteExercise extends ExerciseBase {
   diagnose?: (lines: string[]) => string | null;
 }
 
-export type Exercise = ChoiceExercise | PredictExercise | WriteExercise;
+/** Çıktı tahmini (C++): öğrenci programın ekrana yazacağı satırları yazar. */
+export interface OutputExercise extends ExerciseBase {
+  kind: "output";
+  expected: string[];
+  /** Sık yanlış çıktı ve nedeni. */
+  traps?: { output: string[]; message: string }[];
+}
+
+/**
+ * Eksik kodu tamamlama (C++). Koddaki her `___` bir boşluktur. Yanıt derlenmez; bilinen doğru
+ * yazımlarla (boşluk farkı gözetmeden) karşılaştırılır. Kalite aracı her kabul edilen yazımı
+ * derleyip `expected` çıktısını verdiğini denetler.
+ */
+export interface FillExercise extends ExerciseBase {
+  kind: "fill";
+  accept: string[][];
+  /** Örnek doğru çözüm (her boşluk için ilk kabul edilen yazım). */
+  answer: string[];
+  expected?: string[];
+  traps?: { blank: number; values: string[]; message: string }[];
+}
+
+export type Exercise =
+  | ChoiceExercise
+  | PredictExercise
+  | WriteExercise
+  | OutputExercise
+  | FillExercise;
 
 /** Aynı beceriyi farklı verilerle soran üreteç. Sürüm değişirse eski tohumlar geçersiz sayılır. */
 export interface ExerciseGenerator {
@@ -133,7 +192,11 @@ export interface LessonContent {
   mistakes: Mistake[];
   realWorld: string[];
   demo?: Demo;
+  /** C++ satır izleme tablosu. */
+  trace?: Trace;
   exercises: ExerciseGenerator[];
+  /** Gerçek derleyici gerektirdiği için laboratuvar aşamasına bırakılan uygulamalar. */
+  labLater?: string[];
   sources: Source[];
 }
 
@@ -175,7 +238,9 @@ export const shuffle = <T>(r: () => number, list: readonly T[]): T[] =>
 type Body =
   | Omit<ChoiceExercise, "id" | "seed" | "level" | "family">
   | Omit<PredictExercise, "id" | "seed" | "level" | "family">
-  | Omit<WriteExercise, "id" | "seed" | "level" | "family">;
+  | Omit<WriteExercise, "id" | "seed" | "level" | "family">
+  | Omit<OutputExercise, "id" | "seed" | "level" | "family">
+  | Omit<FillExercise, "id" | "seed" | "level" | "family">;
 
 export interface Family {
   name: string;
@@ -245,6 +310,10 @@ export function parseAnswer(
   const t = text.trim().replace(/\s+/g, "");
   if (t === "") return null;
   if (format === "flag") return t === "0" || t === "1" ? Number(t) : null;
+  if (format === "real") {
+    const m = /^-?\d+(?:[.,]\d+)?$/.exec(t);
+    return m ? Number(t.replace(",", ".")) : null;
+  }
   if (format === "hex") {
     const m = /^(?:0x([0-9a-f]+)|([0-9a-f]+)h|([0-9a-f]+))$/i.exec(t);
     return m ? Number.parseInt(m[1] ?? m[2] ?? m[3] ?? "", 16) : null;
@@ -274,12 +343,15 @@ const FORMAT_NOTICE: Record<FieldFormat, (label: string) => string> = {
   bin: (l) =>
     `${l} için yalnız 0 ve 1 rakamlarıyla ikilik bir sayı yaz (ör. 0101_1010).`,
   signed: (l) => `${l} için bir tam sayı yaz (eksi olabilir).`,
+  real: (l) =>
+    `${l} için bir sayı yaz; ondalık ayırıcı olarak nokta ya da virgül kullanabilirsin (ör. 2.5).`,
   dec: (l) =>
     `${l} için bir sayı yaz (onluk; onaltılık için 1Fh ya da 0x1F, ikilik için 101b).`,
 };
 
 /** Doğru cevabı alanın istediği biçimde metne çevirir (testler ve çözüm gösterimi için). */
 export function answerText(f: PredictField): string {
+  if (f.format === "real") return String(f.answer);
   if (f.format === "hex") return `${f.answer.toString(16).toUpperCase()}h`;
   if (f.format === "bin") return f.answer.toString(2);
   return String(f.answer);
@@ -320,14 +392,23 @@ export function checkPredict(
         status: "notice",
         message: FORMAT_NOTICE[f.format ?? "dec"](f.label),
       };
-    if (f.format !== "signed" && f.format !== "flag" && v > 65535)
+    if (
+      f.format !== "signed" &&
+      f.format !== "flag" &&
+      f.format !== "real" &&
+      v > 65535
+    )
       return {
         status: "notice",
         message: `${f.label}: 16 bitlik bir değer en çok 65535 olabilir.`,
       };
     values[f.key] = v;
   }
-  const wrong = ex.fields.filter((f) => values[f.key] !== f.answer);
+  const same = (f: PredictField) =>
+    f.format === "real"
+      ? Math.abs((values[f.key] ?? Number.NaN) - f.answer) < 1e-9
+      : values[f.key] === f.answer;
+  const wrong = ex.fields.filter((f) => !same(f));
   if (!wrong.length)
     return { status: "ok", message: "Doğru! Değerleri doğru izledin." };
   const trap = ex.traps?.find((t) =>
@@ -337,6 +418,100 @@ export function checkPredict(
     status: "wrong",
     message: `${trap ? `${trap.message} ` : ""}Yeniden bakman gereken: ${wrong.map((f) => f.label).join(", ")}.`,
   };
+}
+
+/** Çıktı metnini satırlara böler; satır sonundaki görünmez boşluklar ve sondaki boş satırlar atılır. */
+export function outputLines(text: string | string[]): string[] {
+  const lines = (Array.isArray(text) ? text.join("\n") : text)
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((l) => l.replace(/[ \t]+$/, ""));
+  while (lines.length && lines.at(-1) === "") lines.pop();
+  return lines;
+}
+
+/** Çıktı tahmini denetimi. Yanlışta ilk farklı satır ve olası kavram karışıklığı söylenir. */
+export function checkOutput(ex: OutputExercise, text: string): Verdict {
+  const given = outputLines(text);
+  if (!given.length)
+    return {
+      status: "notice",
+      message:
+        "Programın ekrana yazacağı satırları yaz. Hiç çıktı yoksa bunu çözümden kontrol et.",
+    };
+  const want = outputLines(ex.expected);
+  const key = (l: string[]) => l.join("\n");
+  if (key(given) === key(want))
+    return {
+      status: "ok",
+      message: "Doğru! Çıktıyı satır satır doğru izledin.",
+    };
+  const trap = ex.traps?.find((t) => key(outputLines(t.output)) === key(given));
+  if (trap) return { status: "wrong", message: trap.message };
+  const squash = (l: string[]) => l.join("").replace(/\s+/g, "");
+  if (squash(given) === squash(want))
+    return {
+      status: "wrong",
+      message:
+        "Karakterler doğru, ama boşluk ya da satır sonu farklı. cout yalnız senin yazdığın boşlukları basar; yeni satıra yalnız \\n ya da std::endl geçirir.",
+    };
+  if (given.length !== want.length)
+    return {
+      status: "wrong",
+      message: `Satır sayısı farklı: sen ${given.length}, program ${want.length} satır yazar. Hangi komutların yeni satıra geçirdiğine bak.`,
+    };
+  const i = want.findIndex((l, n) => l !== given[n]);
+  return {
+    status: "wrong",
+    message: `${i + 1}. satır farklı. O satırı oluşturan ifadeyi yeniden hesapla.`,
+  };
+}
+
+/**
+ * Doldurulan kodu karşılaştırma için sadeleştirir: tırnak içi aynen kalır; dışarıda boşluklar,
+ * yalnız iki ad ya da sayı arasındaysa tek boşluk olarak korunur.
+ */
+export function normalizeCode(text: string): string {
+  let out = "";
+  let quote: string | null = null;
+  let pendingSpace = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i] as string;
+    if (quote) {
+      out += c;
+      if (c === "\\" && i + 1 < text.length) out += text[++i];
+      else if (c === quote) quote = null;
+      continue;
+    }
+    if (/\s/.test(c)) {
+      pendingSpace = true;
+      continue;
+    }
+    if (pendingSpace && /\w/.test(c) && /\w$/.test(out)) out += " ";
+    pendingSpace = false;
+    if (c === '"' || c === "'") quote = c;
+    out += c;
+  }
+  return out;
+}
+
+/** Eksik kod denetimi: derleme yapılmaz, bilinen doğru yazımlarla karşılaştırılır. */
+export function checkFill(ex: FillExercise, inputs: string[]): Verdict {
+  if (ex.accept.some((_, i) => !(inputs[i] ?? "").trim()))
+    return { status: "notice", message: "Her boşluğa bir şey yaz." };
+  const bad = ex.accept
+    .map((list, i) => ({ i, v: normalizeCode(inputs[i] ?? ""), list }))
+    .filter((b) => !b.list.some((a) => normalizeCode(a) === b.v));
+  if (!bad.length)
+    return { status: "ok", message: "Doğru! Bu yazım beklenen işi yapar." };
+  const msgs = bad.map((b) => {
+    const trap = ex.traps?.find(
+      (t) => t.blank === b.i && t.values.some((x) => normalizeCode(x) === b.v),
+    );
+    const where = ex.accept.length > 1 ? `${b.i + 1}. boşluk: ` : "";
+    return `${where}${trap ? trap.message : "Bu yazım beklenen işi yapmıyor ya da denetimin tanıdığı biçimlerden biri değil."}`;
+  });
+  return { status: "wrong", message: msgs.join(" ") };
 }
 
 /** Durum anahtarının okunur adı: `w:0x200` → "sözcük [0200h]". */

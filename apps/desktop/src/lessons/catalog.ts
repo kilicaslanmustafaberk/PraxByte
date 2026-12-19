@@ -17,6 +17,7 @@ export interface LessonMeta {
 
 type ModuleFile = { LESSONS: Record<string, LessonContent> };
 const ASM = { id: "asm8086", title: "Assembly 8086" };
+const CPP = { id: "cpp", title: "C++" };
 
 const MODULES: Record<string, () => Promise<ModuleFile>> = {
   A00: () => import("./asm8086/a00.ts"),
@@ -47,6 +48,14 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   B6: () => import("./asm8086/b6.ts"),
 };
 
+/** C++ modülleri (0.7.1). Kimlikler `cpp.` önekiyle Assembly kayıtlarından ayrılır. */
+const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
+  C00: () => import("./cpp/c00.ts"),
+  C01: () => import("./cpp/c01.ts"),
+  C02: () => import("./cpp/c02.ts"),
+  C03: () => import("./cpp/c03.ts"),
+};
+
 function lesson(
   level: LessonMeta["level"],
   code: string,
@@ -54,16 +63,18 @@ function lesson(
   id: string,
   title: string,
   summary: string,
+  course: LessonMeta["course"] = ASM,
 ): LessonMeta {
+  const modules = course === CPP ? CPP_MODULES : MODULES;
   return {
     id,
-    course: ASM,
+    course,
     level,
     module: { code, title: moduleTitle },
     title,
     summary,
     async load() {
-      const file = await (MODULES[code] as () => Promise<ModuleFile>)();
+      const file = await (modules[code] as () => Promise<ModuleFile>)();
       const content = file.LESSONS[id];
       if (!content) throw new Error(`Ders bulunamadı: ${id}`);
       return content;
@@ -608,4 +619,361 @@ export const CATALOG: LessonMeta[] = [
     "Kesme, G/Ç, BCD ve işlemci denetimi bir arada",
     "Port okuma ve yazma, BCD sayaçlar, kesme yordamları, kilit ve HLT ile küçük denetleyici programları: sayaç, kasa, tartı, gösterge.",
   ),
+  lesson(
+    "Temel",
+    "C00",
+    "Programlama mantığı",
+    "cpp.c00-program-ve-algoritma",
+    "Programlama ve algoritma mantığı",
+    "Bilgisayarın talimatları nasıl izlediğini, algoritmanın özelliklerini, sözde kodu ve adımları elle izlemeyi öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C00",
+    "Programlama mantığı",
+    "cpp.c00-derleme",
+    "Kaynak koddan çalışan programa",
+    "Ön işlemci, derleyici ve bağlayıcının görevini; derleme, bağlama, çalışma zamanı ve mantık hatalarının farkını öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C01",
+    "İlk program",
+    "cpp.c01-ilk-program",
+    "İlk C++ programı",
+    "#include, main, süslü parantez, std::cout ve return 0 satırlarının her birinin ne işe yaradığını öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C01",
+    "İlk program",
+    "cpp.c01-cout",
+    "cout ile çıktı",
+    "<< ile metin ve sayıları sırayla yazdırmayı, yeni satırı ve kaçış dizilerini öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C01",
+    "İlk program",
+    "cpp.c01-calisma-sirasi",
+    "Programın çalışma sırası",
+    "Deyimlerin yukarıdan aşağı yürütülmesini, noktalı virgülü ve yorum satırlarını izle.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C02",
+    "Değişkenler ve veri",
+    "cpp.c02-degiskenler",
+    "Değişkenler",
+    "Değişken tanımlamayı, başlatmayı, atamayı ve başlatılmamış değişkenin neden tehlikeli olduğunu öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C02",
+    "Değişkenler ve veri",
+    "cpp.c02-veri-turleri",
+    "Temel veri türleri ve değer aralıkları",
+    "int, double, char ve bool türlerini; boyutların platforma bağlılığını, işaretsiz sayıları ve taşmayı öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C02",
+    "Değişkenler ve veri",
+    "cpp.c02-sabitler",
+    "Sabitler",
+    "const ve constexpr ile değişmeyen değerler tanımla; sihirli sayılardan kaçın.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C02",
+    "Değişkenler ve veri",
+    "cpp.c02-cin",
+    "cin ile kullanıcı girdisi",
+    "cin ve >> ile klavyeden sayı ve karakter okumayı, boşlukların ve hatalı girdinin etkisini öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C03",
+    "İşlemler",
+    "cpp.c03-aritmetik",
+    "Aritmetik işlemler",
+    "Dört işlemi, tamsayı bölmesini, kalanı, bileşik atamayı; sıfıra bölme ve taşmanın tehlikesini öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C03",
+    "İşlemler",
+    "cpp.c03-tur-donusumleri",
+    "Tür dönüşümleri",
+    "Örtük dönüşümü, static_cast'i, daraltmayı ve işaretli-işaretsiz karşılaştırma tuzağını öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
+    "C03",
+    "İşlemler",
+    "cpp.c03-oncelik",
+    "Operatör öncelikleri ve değerlendirme sırası",
+    "Bir ifadenin hangi sırayla hesaplandığını; öncelik, birleşme yönü ve tanımsız ifadeleri öğren.",
+    CPP,
+  ),
+];
+
+/**
+ * Müfredatta olup içeriği henüz hazırlanmayan konular (egitim/mufredat/cpp.json). Listede açılmaz,
+ * "Hazırlanıyor" olarak gösterilir. Kalite aracı bu listenin müfredatla aynı olduğunu denetler.
+ */
+export interface PlannedModule {
+  course: LessonMeta["course"];
+  level: LessonMeta["level"];
+  code: string;
+  title: string;
+  topics: string[];
+}
+
+export const PLANNED: PlannedModule[] = [
+  {
+    course: CPP,
+    level: "Temel",
+    code: "C00",
+    title: "Programlama mantığı",
+    topics: ["Problem çözme ve akış"],
+  },
+  {
+    course: CPP,
+    level: "Temel",
+    code: "C04",
+    title: "Karar yapıları",
+    topics: [
+      "Karşılaştırma ve mantıksal operatörler",
+      "if, else if ve else",
+      "switch-case",
+      "Koşul işleci ?:",
+    ],
+  },
+  {
+    course: CPP,
+    level: "Temel",
+    code: "C05",
+    title: "Döngüler",
+    topics: [
+      "while ve do-while",
+      "for döngüsü",
+      "İç içe döngüler",
+      "break ve continue",
+      "Döngü kalıpları",
+    ],
+  },
+  {
+    course: CPP,
+    level: "Temel",
+    code: "C06",
+    title: "Diziler ve metinler",
+    topics: [
+      "Diziler",
+      "Çok boyutlu diziler",
+      "Karakterler",
+      "string ile metin",
+      "getline ile satır okuma",
+    ],
+  },
+  {
+    course: CPP,
+    level: "Temel",
+    code: "C07",
+    title: "Fonksiyonlar",
+    topics: [
+      "Fonksiyonlar",
+      "Parametreler ve dönüş değerleri",
+      "Kapsam ve yaşam süresi",
+      "Fonksiyon aşırı yükleme ve varsayılan argüman",
+      "Özyineleme",
+    ],
+  },
+  {
+    course: CPP,
+    level: "Temel",
+    code: "C08",
+    title: "Hata ayıklama temelleri",
+    topics: [
+      "Derleyici iletilerini okuma",
+      "Hata ayıklayıcı ile izleme",
+      "assert ve basit sınama",
+    ],
+  },
+  {
+    course: CPP,
+    level: "Orta",
+    code: "C09",
+    title: "Referans ve pointer",
+    topics: [
+      "Referanslar",
+      "Pointer mantığı",
+      "Pointer ve diziler",
+      "const doğruluğu",
+    ],
+  },
+  {
+    course: CPP,
+    level: "Orta",
+    code: "C10",
+    title: "Bellek yönetimi",
+    topics: [
+      "Bellek bölgeleri",
+      "new ve delete",
+      "Bellek hataları ve tanımsız davranış",
+    ],
+  },
+  {
+    course: CPP,
+    level: "Orta",
+    code: "C11",
+    title: "Kullanıcı tanımlı türler",
+    topics: ["struct", "enum ve enum class", "union ve std::variant"],
+  },
+  {
+    course: CPP,
+    level: "Orta",
+    code: "C12",
+    title: "Sınıflar ve nesneler",
+    topics: [
+      "Sınıflar ve nesneler",
+      "Constructor ve destructor",
+      "Kapsülleme",
+      "static üyeler",
+    ],
+  },
+  {
+    course: CPP,
+    level: "Orta",
+    code: "C13",
+    title: "Kalıtım ve çok biçimlilik",
+    topics: [
+      "Kalıtım",
+      "Çok biçimlilik ve sanal fonksiyonlar",
+      "Soyut sınıflar ve arayüzler",
+    ],
+  },
+  {
+    course: CPP,
+    level: "Orta",
+    code: "C14",
+    title: "Operatör aşırı yükleme",
+    topics: ["Operatör aşırı yükleme", "Karşılaştırma ve <=> (C++20)"],
+  },
+  {
+    course: CPP,
+    level: "Orta",
+    code: "C15",
+    title: "Dosya ve hata yönetimi",
+    topics: [
+      "Dosya işlemleri",
+      "Hata ve istisna yönetimi",
+      "Hata bildirme yolları",
+    ],
+  },
+  {
+    course: CPP,
+    level: "Orta",
+    code: "C16",
+    title: "STL kapsayıcıları",
+    topics: [
+      "vector",
+      "array, deque ve list",
+      "map ve unordered_map",
+      "set ve diğer kapsayıcılar",
+    ],
+  },
+  {
+    course: CPP,
+    level: "Orta",
+    code: "C17",
+    title: "Iterator, algoritmalar ve lambda",
+    topics: [
+      "Iterator",
+      "Standart algoritmalar",
+      "Lambda ifadeleri",
+      "Ranges (C++20)",
+    ],
+  },
+  {
+    course: CPP,
+    level: "İleri",
+    code: "C18",
+    title: "Şablonlar",
+    topics: [
+      "Fonksiyon şablonları (template)",
+      "Sınıf şablonları",
+      "Concepts (C++20)",
+    ],
+  },
+  {
+    course: CPP,
+    level: "İleri",
+    code: "C19",
+    title: "Kaynak yönetimi",
+    topics: [
+      "RAII",
+      "Akıllı pointer'lar",
+      "Kopyalama ve taşıma (move semantics)",
+      "Sıfır, üç ve beş kuralı",
+    ],
+  },
+  {
+    course: CPP,
+    level: "İleri",
+    code: "C20",
+    title: "Modern C++ yaklaşımları",
+    topics: [
+      "auto ve tür çıkarımı",
+      "Yapısal bağlama (structured bindings)",
+      "constexpr ve consteval fonksiyonlar",
+      "std::span ve std::string_view",
+      "C++23 ile gelen faydalı özellikler",
+    ],
+  },
+  {
+    course: CPP,
+    level: "İleri",
+    code: "C21",
+    title: "Temel veri yapıları",
+    topics: [
+      "Bağlı liste",
+      "Yığın ve kuyruk",
+      "Ağaç ve ikili arama ağacı",
+      "Karma (hash) tablo mantığı",
+    ],
+  },
+  {
+    course: CPP,
+    level: "İleri",
+    code: "C22",
+    title: "Arama, sıralama ve karmaşıklık",
+    topics: [
+      "Arama algoritmaları",
+      "Sıralama algoritmaları",
+      "Temel karmaşıklık analizi",
+    ],
+  },
+  {
+    course: CPP,
+    level: "İleri",
+    code: "C23",
+    title: "Gerçek programlama",
+    topics: [
+      "Birden çok dosyalı program",
+      "Tanımsız davranış ve güvenli kod",
+      "Kod düzeni ve C++ Core Guidelines",
+    ],
+  },
 ];

@@ -6,6 +6,8 @@ import { check } from "../../src/lessons/sim8086.ts";
 import {
   answerText,
   checkChoice,
+  checkFill,
+  checkOutput,
   checkPredict,
   checkWrite,
   demoSteps,
@@ -80,14 +82,20 @@ test("üreteçler belirlenimci; tohum 0 sabit örnek; bütün aileler üretiliyo
     }
 });
 
-test(`${SEEDS} tohumda doğru cevap kabul ediliyor, kod 8086 için geçerli`, () => {
+test(`${SEEDS} tohumda doğru cevap kabul ediliyor, 8086 kodu geçerli`, () => {
   for (const [m, l] of lessons)
     for (const g of l.exercises)
       for (let s = 0; s < SEEDS; s++) {
         const e = g.make(s);
         const where = `${m.id}/${g.id}/${s}`;
         assert.ok(e.hints.length && e.solution.length, where);
-        if (!e.badCode && e.kind !== "write" && e.code.length)
+        // C++ örnekleri burada çalıştırılmaz; derleyiciyle sınama tools/egitim/cpp-dogrula.mjs ile yapılır.
+        if (
+          m.course.id !== "cpp" &&
+          !e.badCode &&
+          e.kind !== "write" &&
+          e.code.length
+        )
           assert.equal(
             check(e.code),
             null,
@@ -123,6 +131,27 @@ test(`${SEEDS} tohumda doğru cevap kabul ediliyor, kod 8086 için geçerli`, ()
             assert.ok(!same, `${where}: tuzak doğru cevapla aynı`);
           }
         }
+        if (e.kind === "output") {
+          assert.equal(
+            checkOutput(e, e.expected.join("\n")).status,
+            "ok",
+            where,
+          );
+          for (const t of e.traps ?? [])
+            assert.notEqual(
+              checkOutput(e, t.output.join("\n")).status,
+              "ok",
+              `${where}: tuzak çıktı doğru sayılıyor`,
+            );
+        }
+        if (e.kind === "fill") {
+          assert.equal(checkFill(e, e.answer).status, "ok", where);
+          assert.equal(
+            e.code.join("\n").split("___").length - 1,
+            e.accept.length,
+            `${where}: boşluk sayısı`,
+          );
+        }
         if (e.kind === "write") {
           const v = checkWrite(e, e.answer);
           assert.equal(v.status, "ok", `${where}: ${v.message}`);
@@ -139,6 +168,10 @@ test("boş ve okunamayan giriş yanlış sayılmaz", () => {
         assert.equal(checkChoice(e, {}).status, "notice");
       if (e.kind === "predict")
         assert.equal(checkPredict(e, {}).status, "notice");
+      if (e.kind === "output")
+        assert.equal(checkOutput(e, "  ").status, "notice");
+      if (e.kind === "fill")
+        assert.equal(checkFill(e, []).status, "notice");
       if (e.kind === "write") {
         assert.equal(checkWrite(e, []).status, "notice");
         assert.equal(checkWrite(e, ["%%%"]).status, "notice");

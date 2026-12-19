@@ -167,6 +167,9 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
       err(`Ders içeriği yüklenemedi: ${meta.id}`);
       continue;
     }
+    // 8086 dersleri simülatörle, C++ dersleri bu araçta yalnız yapısal olarak denetlenir;
+    // C++ örneklerinin derleyiciyle sınanması tools/egitim/cpp-dogrula.mjs ile yapılır (0.7.1).
+    const asm = meta.course?.id !== "cpp";
     const topic = byLesson.get(meta.id);
     if (!topic) err(`Müfredatta karşılığı olmayan ders: ${meta.id}`);
     else if (l.topic !== topic.id)
@@ -184,6 +187,20 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
           );
         else paragraphs.set(p, meta.id);
       }
+    if (l.trace) {
+      const t = l.trace;
+      if (!t.steps.length) err(`Adım adım izlemede adım yok: ${meta.id}`);
+      for (const st of t.steps) {
+        if (!st.note) err(`İzleme adımında açıklama yok: ${meta.id}`);
+        if (st.line !== null && (st.line < 1 || st.line > t.code.length))
+          err(`İzleme adımı kodun dışında: ${meta.id} satır ${st.line}`);
+        for (const k of Object.keys(st.vars))
+          if (!t.vars.includes(k))
+            err(`İzlemede tanımsız değişken: ${meta.id}: ${k}`);
+      }
+    }
+    if (!asm && !l.sources.every((s) => /^https:\/\//.test(s.url)))
+      err(`Kaynak bağlantısı geçersiz: ${meta.id}`);
     if (l.demo) {
       const d = api.demoSteps(l.demo);
       if (d.error)
@@ -213,7 +230,7 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
           err(`Üreteç kimliği/tohumu tutarsız: ${where}`);
         if (!e.hints.length || !e.solution.length)
           err(`İpucu veya çözüm yok: ${where}`);
-        const code = e.kind === "write" ? [] : e.code;
+        const code = e.kind === "write" || !asm ? [] : e.code;
         const bad = code.length && !e.badCode ? api.check(code) : null;
         if (bad)
           err(
@@ -236,7 +253,7 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
           if (api.checkPredict(e, right).status !== "ok")
             err(`Geçersiz cevap: ${where} tohum ${seed}`);
           // Kod yürütülebiliyorsa cevaplar denetleyicinin sonucuyla bağımsız karşılaştırılır.
-          if (e.code.length && !e.badCode) {
+          if (asm && e.code.length && !e.badCode) {
             const res = api.run(e.code, e.init ?? {});
             for (const f of e.fields) {
               let v;
@@ -254,6 +271,29 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
             }
           }
         }
+        if (e.kind === "output") {
+          if (!e.expected.length) err(`Beklenen çıktı yok: ${where} tohum ${seed}`);
+          if (api.checkOutput(e, e.expected.join("\n")).status !== "ok")
+            err(`Beklenen çıktı kabul edilmiyor: ${where} tohum ${seed}`);
+          for (const t of e.traps ?? [])
+            if (api.checkOutput(e, t.output.join("\n")).status === "ok")
+              err(`Tuzak çıktı doğru kabul ediliyor: ${where} tohum ${seed}`);
+        }
+        if (e.kind === "fill") {
+          const blanks = e.code.join("\n").split("___").length - 1;
+          if (blanks !== e.accept.length || blanks !== e.answer.length)
+            err(`Boşluk sayısı tutarsız: ${where} tohum ${seed}`);
+          if (api.checkFill(e, e.answer).status !== "ok")
+            err(`Örnek cevap kabul edilmiyor: ${where} tohum ${seed}`);
+          for (const t of e.traps ?? [])
+            for (const v of t.values)
+              if (e.accept[t.blank]?.some((a) => api.normalizeCode(a) === api.normalizeCode(v)))
+                err(`Tuzak cevap doğru listesinde: ${where} tohum ${seed}: ${v}`);
+        }
+        if (e.kind === "predict")
+          for (const t of e.traps ?? [])
+            if (e.fields.every((f) => (f.key in t.values ? t.values[f.key] === f.answer : true)) && Object.keys(t.values).length)
+              err(`Tuzak değeri doğru cevapla aynı: ${where} tohum ${seed}`);
         if (e.kind === "write") {
           const v = api.checkWrite(e, e.answer);
           if (v.status !== "ok")
@@ -350,8 +390,8 @@ export function checkProjects(projects, docProjects, lessonIds, api) {
     )
       err(`Başlangıç kodu projeyi geçiyor: ${where}`);
   }
-  for (const id of byId.keys())
-    if (!projects.some((p) => p.meta.id === id))
+  for (const [id, d] of byId)
+    if (d.durum !== "planlandi" && !projects.some((p) => p.meta.id === id))
       err(`Müfredatta olup uygulamada olmayan proje: ${id}`);
   return { errors };
 }

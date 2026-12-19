@@ -15,9 +15,9 @@ import {
   markReview,
   type ReviewItem,
 } from "./api";
-import { CATALOG, type LessonMeta } from "./catalog";
+import { CATALOG, type LessonMeta, PLANNED } from "./catalog";
 import { Code, ExerciseCard, formatValue } from "./Exercises";
-import type { LessonContent } from "./types";
+import type { LessonContent, Trace } from "./types";
 import { demoSteps, keyLabel } from "./types";
 import "./lessons.css";
 import "../projects/projects.css";
@@ -217,7 +217,12 @@ function Catalog(props: {
       </p>
       {courses.map((c) => {
         const list = CATALOG.filter((l) => l.course.title === c);
-        const levels = [...new Set(list.map((l) => l.level))];
+        const planned = PLANNED.filter((p) => p.course.title === c);
+        const levels = (["Temel", "Orta", "İleri"] as const).filter(
+          (lv) =>
+            list.some((l) => l.level === lv) ||
+            planned.some((p) => p.level === lv),
+        );
         return (
           <section key={c} aria-label={c}>
             <h2>{c}</h2>
@@ -256,9 +261,35 @@ function Catalog(props: {
                               </button>
                             </li>
                           ))}
+                        <PlannedTopics
+                          topics={
+                            planned.find(
+                              (p) =>
+                                p.level === lv &&
+                                `${p.code} · ${p.title}` === m,
+                            )?.topics ?? []
+                          }
+                        />
                       </ul>
                     </details>
                   ))}
+                  {planned
+                    .filter(
+                      (p) =>
+                        p.level === lv &&
+                        !mods.includes(`${p.code} · ${p.title}`),
+                    )
+                    .map((p) => (
+                      <details
+                        key={p.code}
+                        className="pb-lesson-module pb-lesson-planned"
+                      >
+                        <summary>{`${p.code} · ${p.title} · Hazırlanıyor`}</summary>
+                        <ul className="pb-lesson-list">
+                          <PlannedTopics topics={p.topics} />
+                        </ul>
+                      </details>
+                    ))}
                 </section>
               );
             })}
@@ -273,6 +304,24 @@ function Catalog(props: {
       })}
     </div>
   );
+}
+
+/** Müfredatta olan ama içeriği henüz hazırlanmayan konular: açılmaz, açıkça ayrılır. */
+function PlannedTopics({ topics }: { topics: string[] }) {
+  return topics.map((t) => (
+    <li key={t}>
+      <div
+        className="pb-lesson-card pb-lesson-card-planned"
+        aria-disabled="true"
+      >
+        <span className="pb-lesson-num">Hazırlanıyor</span>
+        <strong>{t}</strong>
+        <span className="pb-lesson-summary">
+          Bu konunun dersi henüz hazır değil; müfredattaki yeri gösteriliyor.
+        </span>
+      </div>
+    </li>
+  ));
 }
 
 const PROJECT_STATUS = {
@@ -367,6 +416,23 @@ function SectionView({
         <p key={t}>{t}</p>
       ))}
       {s.code && <Code lines={s.code} />}
+      {s.input && (
+        <div className="pb-io-block">
+          <span>Klavyeden girilenler</span>
+          <pre className="pb-io">{s.input.join("\n")}</pre>
+        </div>
+      )}
+      {s.output && (
+        <div className="pb-io-block">
+          <span>Ekran çıktısı</span>
+          <pre className="pb-io">{s.output.join("\n")}</pre>
+        </div>
+      )}
+      {s.compileError && (
+        <p className="pb-demo-note">
+          Bu kod bilerek hatalıdır; derleyici bu programı derlemez.
+        </p>
+      )}
       {s.table && (
         <table className="pb-lesson-table">
           <thead>
@@ -423,6 +489,7 @@ function LessonView(props: {
         <SectionView key={s.heading} s={s} />
       ))}
       {l.demo && <Demo lesson={l} />}
+      {l.trace && <TraceView trace={l.trace} />}
       {l.terms.length > 0 && (
         <details className="pb-lesson-details">
           <summary>Terimler</summary>
@@ -465,6 +532,14 @@ function LessonView(props: {
         </details>
       )}
       <h2>Uygulamalar</h2>
+      {m.course.id === "cpp" && (
+        <p className="pb-demo-note">
+          Bu derslerde kod çalıştırılmaz. Çıktı ve değer soruları yazarın
+          hazırladığı ve derleyiciyle sınanmış cevaplarla, eksik kod soruları
+          bilinen doğru yazımlarla karşılaştırılır. Kendi yazdığın serbest
+          programlar C++ laboratuvarı geldiğinde gerçek derleyiciyle çalışacak.
+        </p>
+      )}
       {pending.length > 0 && (
         <p className="pb-ex-review" role="note">
           {`Tekrar bekleyen örnek: ${pending.length}. Yanlış yanıtladığın örnekler aşağıda yeniden açıldı.`}
@@ -485,6 +560,21 @@ function LessonView(props: {
             />
           );
         })
+      )}
+      {l.labLater && l.labLater.length > 0 && (
+        <details className="pb-lesson-details">
+          <summary>Laboratuvar için bekleyen uygulamalar</summary>
+          <p className="pb-lesson-summary">
+            Bunlar gerçek derleyici ve çalıştırma ortamı gerektirir. C++
+            laboratuvarı eklendiğinde burada açılacak; şimdilik kâğıt üzerinde
+            planlayabilirsin.
+          </p>
+          <ul>
+            {l.labLater.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </details>
       )}
       <section className="pb-lesson-marks" aria-label="Ders işaretleri">
         <button
@@ -610,6 +700,99 @@ function Demo({ lesson }: { lesson: LessonContent }) {
           type="button"
           className="pb-button pb-button-primary"
           disabled={i === steps.length - 1}
+          onClick={() => setI(i + 1)}
+        >
+          Sonraki adım
+        </button>
+        <button
+          type="button"
+          className="pb-button"
+          disabled={i === 0}
+          onClick={() => setI(0)}
+        >
+          Baştan
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** C++ satır izleme: hazır değerler adım adım gösterilir; kod çalıştırılmaz. */
+function TraceView({ trace }: { trace: Trace }) {
+  const [i, setI] = useState(0);
+  const step = trace.steps[i];
+  if (!step) return null;
+  const prev = trace.steps[Math.max(0, i - 1)] ?? step;
+  return (
+    <section className="pb-demo" aria-labelledby="pb-trace-title">
+      <h2 id="pb-trace-title">Adım adım izleme</h2>
+      <p className="pb-demo-note">
+        Hazır örnek: değerler ders için önceden hazırlandı ve derleyiciyle
+        sınandı. Bu ekran kod çalıştırmaz; satırları senin yerine izler.
+      </p>
+      {trace.assumption && <p className="pb-demo-note">{trace.assumption}</p>}
+      <div className="pb-demo-grid">
+        <Code lines={trace.code} active={step.line} />
+        <div>
+          {trace.vars.length > 0 && (
+            <table className="pb-demo-regs">
+              <caption>{`Adım ${i} / ${trace.steps.length - 1}`}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Değişken</th>
+                  <th scope="col">Önce</th>
+                  <th scope="col">Sonra</th>
+                </tr>
+              </thead>
+              <tbody>
+                {trace.vars.map((k) => {
+                  const a = i === 0 ? undefined : prev.vars[k];
+                  const b = step.vars[k];
+                  const changed = i > 0 && a !== b;
+                  return (
+                    <tr key={k} data-changed={changed || undefined}>
+                      <th scope="row">{k}</th>
+                      <td>{i === 0 ? "–" : (a ?? "henüz yok")}</td>
+                      <td>{`${b ?? "henüz yok"}${changed ? " · değişti" : ""}`}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+          {trace.vars.length === 0 && (
+            <p className="pb-demo-note">{`Adım ${i} / ${trace.steps.length - 1}`}</p>
+          )}
+          {trace.input && (
+            <div className="pb-io-block">
+              <span>Klavyeden girilenler</span>
+              <pre className="pb-io">{trace.input.join("\n")}</pre>
+            </div>
+          )}
+          <div className="pb-io-block">
+            <span>Ekran çıktısı (bu adıma kadar)</span>
+            <pre className="pb-io">
+              {step.out.length ? step.out.join("\n") : " "}
+            </pre>
+          </div>
+        </div>
+      </div>
+      <p role="status" className="pb-demo-text">
+        {step.note}
+      </p>
+      <div className="pb-ex-actions">
+        <button
+          type="button"
+          className="pb-button"
+          disabled={i === 0}
+          onClick={() => setI(i - 1)}
+        >
+          Önceki adım
+        </button>
+        <button
+          type="button"
+          className="pb-button pb-button-primary"
+          disabled={i === trace.steps.length - 1}
           onClick={() => setI(i + 1)}
         >
           Sonraki adım

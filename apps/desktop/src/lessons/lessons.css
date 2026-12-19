@@ -335,3 +335,46 @@
 .lesson-lab p {
   margin: 10px 0;
 }
+/* C++ dersleri (0.7.1): girdi/çıktı kutuları, satır içi boşluk ve hazırlanan konular. */
+.pb-io-block {
+  margin: 8px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.pb-io {
+  margin: 4px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg, transparent);
+  color: var(--text);
+  font-family: "Cascadia Mono", Consolas, monospace;
+  white-space: pre-wrap;
+}
+.pb-code-inline {
+  flex: 0 1 auto;
+  width: auto;
+  margin: 0 2px;
+}
+.pb-ex-output {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0;
+}
+.pb-ex-output textarea {
+  max-width: 520px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 14px;
+}
+.pb-lesson-card-planned,
+.pb-lesson-card-planned:hover {
+  cursor: default;
+  opacity: 0.6;
+  border-style: dashed;
+}
