@@ -1,10 +1,33 @@
 // C++ dersleri masaüstü kabulü (0.7.1): üretim EXE, geçici profil, ağsız kip.
 // Kullanım: node tools/acceptance/cpp-lessons.mjs <praxbyte.exe yolu>
 // Gerçek kullanıcı profillerine dokunmaz; bütün veriler geçici klasörde tutulur.
-import { mkdtempSync } from "node:fs";
+// Beklenen kart sayıları elle yazılmaz: ders kataloğundan hesaplanır ve EGITIM_DURUMU.json
+// ile karşılaştırılır (0.7.1C). Katalog ile durum kaydı ayrışırsa kabul baştan durur.
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { CATALOG, PLANNED } from "../../apps/desktop/src/lessons/catalog.ts";
 import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
+
+const durum = JSON.parse(
+	readFileSync(new URL("../../EGITIM_DURUMU.json", import.meta.url), "utf8"),
+);
+const say = (course) => CATALOG.filter((l) => l.course.id === course).length;
+const CPP_DERS = say("cpp");
+const ASM_DERS = say("asm8086");
+const CPP_PLANLI = PLANNED.filter((m) => m.course.id === "cpp").reduce(
+	(n, m) => n + m.topics.length,
+	0,
+);
+{
+	const konular = Object.values(durum.diller.cpp.konular);
+	const hazir = new Set(konular.map((k) => k.uygulamaDersi).filter(Boolean));
+	const eksik = konular.filter((k) => !k.uygulamaDersi).length;
+	if (hazir.size !== CPP_DERS || eksik !== CPP_PLANLI)
+		throw Error(
+			`Katalog (${CPP_DERS} ders, ${CPP_PLANLI} planlı) ile EGITIM_DURUMU (${hazir.size} ders, ${eksik} planlı) uyuşmuyor`,
+		);
+}
 
 const exe = resolve(process.argv[2]);
 const work = mkdtempSync(join(tmpdir(), "pb-cpp-"));
@@ -55,7 +78,7 @@ function helpers(a) {
 	}
 	async function catalog() {
 		await click('[aria-label="Eğitimler"]');
-		await wait(`${cards(CPP)}.length===12`);
+		await wait(`${cards(CPP)}.length===${CPP_DERS}`);
 	}
 	const badges = (sec) =>
 		d(
@@ -97,14 +120,15 @@ try {
 	await h.click("#welcome + p + div button:last-child");
 	await h.offline();
 	await h.catalog();
-	if (!(await h.d(`${cards(ASM)}.length===67`)))
-		throw Error("Assembly ders sayısı 67 değil");
+	if (!(await h.d(`${cards(ASM)}.length===${ASM_DERS}`)))
+		throw Error(`Assembly ders sayısı ${ASM_DERS} değil`);
 	const planned = await h.d(
 		`document.querySelectorAll(${JSON.stringify(`${CPP} .pb-lesson-card-planned[aria-disabled="true"]`)}).length`,
 	);
-	if (!(planned > 50)) throw Error(`Planlı konu kartı az: ${planned}`);
+	if (planned !== CPP_PLANLI)
+		throw Error(`Planlı konu kartı ${planned}, beklenen ${CPP_PLANLI}`);
 	console.log(
-		`C++ 12 ders, ${planned} hazırlanıyor kartı, Assembly 67 ders OK (ağsız)`,
+		`C++ ${CPP_DERS} ders, ${planned} hazırlanıyor kartı, Assembly ${ASM_DERS} ders OK (ağsız)`,
 	);
 
 	// Aritmetik dersi: adım adım izleme, işaret ve alıştırma.

@@ -2037,7 +2037,7 @@ const kosulIfadesi: LessonContent = {
           const a = first ? 7 : int(r, 1, 50);
           const b = first ? 12 : int(r, 1, 50);
           const op = pick(r, [">", "<"]);
-          const res = op === ">" ? (a > b ? a : b) : a < b ? a : b;
+          const res = op === ">" ? Math.max(a, b) : Math.min(a, b);
           return {
             kind: "output",
             title: "İki değerden biri",

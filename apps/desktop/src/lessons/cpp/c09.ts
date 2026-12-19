@@ -1964,7 +1964,7 @@ const constDogrulugu: LessonContent = {
               p: `const int x = ${v}; tanımından sonra hangi satır derlenmez?`,
               a: "x = x + 1;",
               w: {
-                [`int y = x + 1;`]: "x yalnız okunuyor; geçerli.",
+                "int y = x + 1;": "x yalnız okunuyor; geçerli.",
                 "std::cout << x;": "Okumak serbesttir.",
                 "const int z = x;": "Kopyalamak serbesttir.",
               },

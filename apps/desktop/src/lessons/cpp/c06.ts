@@ -358,7 +358,7 @@ const diziler: LessonContent = {
           return {
             kind: "predict",
             title: "Hangi kutu?",
-            prompt: "Program bittiğinde x ve a[" + j + "] kaç olur?",
+            prompt: `Program bittiğinde x ve a[${j}] kaç olur?`,
             code: prog([
               `int a[5] = {${list(a)}};`,
               `int x = a[${k}];`,

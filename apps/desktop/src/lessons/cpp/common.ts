@@ -66,7 +66,9 @@ export function choice(
   _first = false,
 ): ChoiceQuestion {
   // Üretilen sayılar rastlantıyla doğru cevaba eşit olabilir (ör. 2 + 2 = 2 × 2); o yanlış seçenek atılır.
-  const why = Object.fromEntries(Object.entries(wrong).filter(([k]) => k !== answer));
+  const why = Object.fromEntries(
+    Object.entries(wrong).filter(([k]) => k !== answer),
+  );
   const options = [answer, ...Object.keys(why)];
   return {
     id: "q",
