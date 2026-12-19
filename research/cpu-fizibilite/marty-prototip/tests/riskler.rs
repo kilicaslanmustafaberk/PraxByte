@@ -9,7 +9,7 @@ use marty_prototip::geri::capture;
 use marty_prototip::kanca::{Journal, Limits as KLimits, Outcome};
 use marty_prototip::nasm::{self, Limits, Program};
 use marty_prototip::ports::SharedPorts;
-use marty_prototip::{Init, Machine};
+use marty_prototip::{Durum, Init, Machine};
 
 fn derle(src: &str) -> Program {
     nasm::assemble(src, &Limits::default()).unwrap_or_else(|e| panic!("{e:?}\n{src}"))
@@ -29,21 +29,41 @@ fn w(m: &Machine, a: usize) -> u16 {
 
 #[test]
 fn hlt_davranisi() {
-    // sim8086 HLT'de programı bitirir. MartyPC sarmalayıcısında HLT'den sonraki adım ne olur?
-    let p = derle("org 1000h\nmov ax, 1\nhlt\nmov ax, 2\n");
-    let (mut m, _) = makine(&p);
-    assert!(m.step());
-    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+    // 0.6C.14D.3: HLT panic değil, açıklamalı durumdur. IF = 0 (MartyPC CpuHaltedError) ve
+    // IF = 1 (MartyPC sessiz bekleme) ikisi de sınanır.
+    for (sti, kesme) in [("", false), ("sti\n", true)] {
+        let p = derle(&format!("org 1000h\n{sti}mov ax, 1\nhlt\nmov ax, 2\n"));
+        let hlt_ip = 0x1000 + sti.len() as u16 / 4 + 3; // sti 1 bayt, mov ax 3 bayt
+        let (mut m, ports) = makine(&p);
+        let mut j = Journal::start(&mut m, KLimits::default());
         let mut n = 0;
-        while n < 5 && m.step() {
+        while matches!(j.step(&mut m, &ports), Outcome::Stepped) {
             n += 1;
+            assert!(n < 10);
         }
-        n
-    }));
-    let ip = m.cpu_ip();
-    println!("HLT sonrası: {:?}, IP {ip:04X}, AX {:04X}", r.as_ref().map_err(|e| e.downcast_ref::<String>().cloned()), m.r16(R::AX));
-    // HLT'yi izleyen komut yürütülmemeli (kesme gelmediği için işlemci durur).
-    assert_eq!(m.r16(R::AX), 1, "HLT'den sonra komut yürütüldü");
+        assert_eq!(m.durum(), Durum::Durdu { kesmeler_acik: kesme });
+        assert_eq!(m.cpu_ip(), hlt_ip + 1, "IP HLT'nin arkasında");
+        assert_eq!(m.r16(R::AX), 1, "HLT'den sonraki komut yürütülmedi");
+        assert!(!m.step() && m.r16(R::AX) == 1, "durmuşken adım komut yürütmez");
+        println!("HLT (IF={}): {n} adım, durum: {}", kesme as u8, m.durum().aciklama());
+        // Geri adım: HLT'den önceki duruma dönülür, tekrar ilerleyince yine durur.
+        j.rewind_to(&mut m, &ports, n as u64 - 1).unwrap();
+        assert_eq!(m.durum(), Durum::Hazir);
+        assert_eq!(m.cpu_ip(), hlt_ip);
+        assert!(matches!(j.step(&mut m, &ports), Outcome::Stepped));
+        assert_eq!(m.durum(), Durum::Durdu { kesmeler_acik: kesme });
+        // Durmuş duruma doğrudan geri dönüş (son adım) da durmuş olarak gelir.
+        j.rewind_to(&mut m, &ports, 0).unwrap();
+        while matches!(j.step(&mut m, &ports), Outcome::Stepped) {}
+        assert_eq!(m.durum(), Durum::Durdu { kesmeler_acik: kesme });
+        j.stop(&mut m);
+        // Sıfırlama: yeniden yükleme durumu temizler.
+        m.load_seg(&p.bytes, Init { ds: 0, ss: 0, sp: 0xFFFE }, 0, p.org);
+        assert_eq!(m.durum(), Durum::Hazir);
+        assert_eq!(m.cpu_ip(), 0x1000);
+        m.run(10);
+        assert_eq!(m.durum(), Durum::Durdu { kesmeler_acik: kesme });
+    }
 }
 
 #[test]

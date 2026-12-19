@@ -7,7 +7,8 @@ pub mod nasm;
 pub mod kum;
 
 use marty_core::cpu_common::{
-    builder::CpuBuilder, Cpu, CpuAddress, CpuDispatch, CpuType, Register16, Register8, StepResult,
+    builder::CpuBuilder, Cpu, CpuAddress, CpuDispatch, CpuError, CpuType, Register16, Register8,
+    StepResult,
 };
 
 /// Kod ve verinin konduğu varsayılan yer: 0100:0000 (doğrusal 01000h).
@@ -31,6 +32,38 @@ pub struct Snapshot {
     pub ip: u16,
     pub flags: u16,
     pub instructions: u64,
+    /// 0.6C.14D.3: HLT ile durmuş mu (Some(IF)). Geri adımda durum bununla geri gelir.
+    pub durdu: Option<bool>,
+}
+
+/// 0.6C.14D.3: işlemcinin sarmalayıcı düzeyindeki durumu. Arayüzde gösterilebilir.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Durum {
+    /// Sonraki komut yürütülebilir.
+    Hazir,
+    /// IP programın son baytının arkasına ulaştı.
+    ProgramSonu,
+    /// HLT yürütüldü. `kesmeler_acik` HLT anındaki IF bayrağıdır.
+    Durdu { kesmeler_acik: bool },
+}
+
+impl Durum {
+    /// Türkçe açıklama. Gerçekte olmayan kesme kaynağı varmış gibi anlatılmaz.
+    pub fn aciklama(&self) -> &'static str {
+        match self {
+            Durum::Hazir => "İşlemci sonraki komutu yürütmeye hazır.",
+            Durum::ProgramSonu => "Program sona erdi: IP programın son komutunun arkasına ulaştı.",
+            Durum::Durdu { kesmeler_acik: false } => {
+                "HLT yürütüldü ve kesmeler kapalı (IF = 0). Gerçek 8086 bu durumdan yalnız NMI ya da \
+                 sıfırlamayla çıkar; bu laboratuvarda NMI kaynağı yoktur. Sıfırlayın ya da geri adım atın."
+            }
+            Durum::Durdu { kesmeler_acik: true } => {
+                "HLT yürütüldü (IF = 1). Gerçek 8086 bir donanım kesmesi gelene kadar bekler; bu \
+                 laboratuvarda donanım kesmesi üreten aygıt (PIC, zamanlayıcı) yoktur, bu yüzden \
+                 işlemci kendiliğinden devam etmez. Sıfırlayın ya da geri adım atın."
+            }
+        }
+    }
 }
 
 pub struct Machine {
@@ -38,6 +71,8 @@ pub struct Machine {
     /// Program sonunun doğrusal adresi. Denetim bizde: MartyPC'nin end_address
     /// denetimi reset sonrasındaki ilk adımda çalışmıyor (0025, geri adım denemesi).
     end: usize,
+    /// HLT sonrası: Some(HLT anındaki IF). Ayarlıyken `step` komut yürütmez.
+    durdu: Option<bool>,
 }
 
 /// Başlangıç yazmaçları (CS:IP yükleyici belirler).
@@ -58,6 +93,7 @@ impl Machine {
         Machine {
             cpu,
             end: usize::MAX,
+            durdu: None,
         }
     }
 
@@ -83,6 +119,7 @@ impl Machine {
         self.cpu
             .set_reset_vector(CpuAddress::Segmented(cs, ip));
         self.cpu.reset();
+        self.durdu = None;
         self.cpu.set_register16(Register16::DS, init.ds);
         self.cpu.set_register16(Register16::ES, init.ds);
         self.cpu.set_register16(Register16::SS, init.ss);
@@ -94,22 +131,52 @@ impl Machine {
             .set_end_address(CpuAddress::Segmented(cs, end));
     }
 
-    /// Tek komut yürütür. ProgramEnd ise false.
+    /// Tek komut yürütür. Program sonunda ya da HLT ile durmuşken false (durum: `durum()`).
+    /// HLT komutunun kendisi yürütülür (IP arkasına geçer) ve true döner; sonraki çağrılar
+    /// komut yürütmez. MartyPC HLT'yi IF = 0 iken `CpuHaltedError` ile bildirir, IF = 1 iken
+    /// sessizce bekleme durumuna geçer; ikisi de burada aynı biçimde durum olarak tutulur.
     pub fn step(&mut self) -> bool {
+        if self.durdu.is_some() {
+            return false;
+        }
+        let mut hlt = false;
         if !self.cpu.in_rep() {
             let ip = self.cpu.get_ip();
             let cs = self.cpu.get_register16(Register16::CS);
-            if reference::linear(cs, ip) == self.end {
+            let lin = reference::linear(cs, ip);
+            if lin == self.end {
                 return false;
             }
+            hlt = self.mem(lin) == 0xF4;
         }
+        let if_bayragi = self.cpu.get_flags() & flag::IF != 0;
         match self.cpu.step(false) {
             Ok((StepResult::ProgramEnd, _)) => false,
             Ok(_) => {
                 self.cpu.step_finish(None).expect("step_finish");
+                if hlt {
+                    self.durdu = Some(if_bayragi);
+                }
+                true
+            }
+            Err(CpuError::CpuHaltedError(_)) if hlt => {
+                self.durdu = Some(if_bayragi);
                 true
             }
             Err(e) => panic!("CPU hatası: {e:?}"),
+        }
+    }
+
+    /// 0.6C.14D.3: sarmalayıcı düzeyindeki durum.
+    pub fn durum(&mut self) -> Durum {
+        if let Some(k) = self.durdu {
+            return Durum::Durdu { kesmeler_acik: k };
+        }
+        let lin = reference::linear(self.cpu.get_register16(Register16::CS), self.cpu.get_ip());
+        if !self.cpu.in_rep() && lin == self.end {
+            Durum::ProgramSonu
+        } else {
+            Durum::Hazir
         }
     }
 
@@ -166,6 +233,7 @@ impl Machine {
             ip: self.cpu.get_ip(),
             flags: self.cpu.get_flags(),
             instructions: self.cpu.get_instruction_ct(),
+            durdu: self.durdu,
         }
     }
 
@@ -192,6 +260,8 @@ pub mod flag {
     pub const ZF: u16 = 1 << 6;
     pub const SF: u16 = 1 << 7;
     pub const OF: u16 = 1 << 11;
+    pub const TF: u16 = 1 << 8;
+    pub const IF: u16 = 1 << 9;
     pub const ARITH: u16 = CF | PF | AF | ZF | SF | OF;
 }
 
@@ -406,6 +476,7 @@ pub mod geri {
             m.cpu.set_register16(reg, v);
         }
         m.cpu.set_flags(r.flags);
+        m.durdu = r.durdu;
         p.restore(cp.ports.clone());
     }
 
@@ -616,6 +687,7 @@ pub mod kanca {
             m.cpu.set_register16(reg, v);
         }
         m.cpu.set_flags(r.flags);
+        m.durdu = r.durdu;
     }
 
     impl Journal {
