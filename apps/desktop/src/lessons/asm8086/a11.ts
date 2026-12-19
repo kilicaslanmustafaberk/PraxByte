@@ -331,8 +331,8 @@ const AM_HARD = generator("zor-adresleme-yaz", 1, "Zor", [
         init: { BX: 0x200 },
         code: [
           "",
-          `k1 dw 1, ${k1[0]}, ${k1[1]}`,
-          `k2 dw 2, ${k2[0]}, ${k2[1]}`,
+          `kayit1 dw 1, ${k1[0]}, ${k1[1]}`,
+          `kayit2 dw 2, ${k2[0]}, ${k2[1]}`,
         ],
         blanks: [0],
         answer: [`MOV DX, [BX+${field}]`],
@@ -347,7 +347,7 @@ const AM_HARD = generator("zor-adresleme-yaz", 1, "Zor", [
           const t = normalizeAsm(lines[0] ?? "");
           if (t === `MOV DX, [BX+${field / 2}]`)
             return "Uzaklık bayt cinsindendir: her alan 2 bayt.";
-          if (/MOV DX, \[(K1|K2)/.test(t))
+          if (/MOV DX, \[(KAYIT1|KAYIT2)/.test(t))
             return "Hangi kaydın okunacağını BX belirler; etiket yerine BX kullan.";
           if (/^MOV DX, \[BX\+\d+\]$/.test(t))
             return "Alanların bayt uzaklıkları: no 0, maaş 2, bölüm 4.";
