@@ -1,0 +1,98 @@
+// Laboratuvar masaüstü kabul düzeneklerinin ortak parçası: üretim EXE'sini verilen ortamla açar ve
+// WebView2 uzak hata ayıklama bağlantısı (CDP) üzerinden sayfanın kendi Tauri köprüsünü
+// (window.__TAURI_INTERNALS__.invoke) çağırır. Arayüze düğme eklenmez; komutlar gerçek IPC, izin
+// ve Rust zincirinden geçer. Yeni paket gerekmez (Node 22+ WebSocket ve fetch).
+import { spawn } from "node:child_process";
+
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let port = 9333;
+
+/// `env` sürecin ortamının tamamıdır (birleştirme çağıranda yapılır). `cwd` verilmezse
+/// Node'un çalışma klasörü kullanılır. `udf` WebView2 kullanıcı verisi klasörüdür.
+export async function cdpBaslat(exe, { env, cwd, udf }) {
+  port += 1;
+  const tam = {
+    ...env,
+    WEBVIEW2_USER_DATA_FOLDER: `${udf}-${port}`,
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+  };
+  const t0 = performance.now();
+  const proc = spawn(exe, [], { env: tam, cwd, stdio: "ignore" });
+  let cikti = null;
+  proc.on("exit", (c) => {
+    cikti = { kod: c, t: performance.now() };
+  });
+  let ws = null;
+  for (let i = 0; i < 200 && !ws; i++) {
+    await sleep(100);
+    try {
+      const l = await (
+        await fetch(`http://127.0.0.1:${port}/json/list`)
+      ).json();
+      const s = l.find((x) => x.type === "page" && x.webSocketDebuggerUrl);
+      if (s) ws = new WebSocket(s.webSocketDebuggerUrl);
+    } catch {}
+  }
+  if (!ws) throw new Error("WebView2 hata ayıklama bağlantısı kurulamadı");
+  await new Promise((r, j) => {
+    ws.onopen = r;
+    ws.onerror = j;
+  });
+  let id = 0;
+  const bekleyen = new Map();
+  ws.onmessage = (m) => {
+    const d = JSON.parse(m.data);
+    if (d.id && bekleyen.has(d.id)) {
+      bekleyen.get(d.id)(d);
+      bekleyen.delete(d.id);
+    }
+  };
+  const gonder = (method, params) =>
+    new Promise((r) => {
+      id += 1;
+      bekleyen.set(id, r);
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+  const deger = async (ifade) => {
+    const d = await gonder("Runtime.evaluate", {
+      expression: `(async () => { try { return { ok: await (${ifade}) }; } catch (e) { return { hata: e }; } })()`,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    if (d.exceptionDetails) throw new Error(JSON.stringify(d.exceptionDetails));
+    return d.result.result.value;
+  };
+  for (let i = 0; i < 200; i++) {
+    const v = await deger(
+      "typeof window.__TAURI_INTERNALS__?.invoke === 'function' && document.readyState",
+    );
+    if (v.ok === "complete") break;
+    await sleep(100);
+  }
+  const hazirMs = Math.round(performance.now() - t0);
+  const inv = (komut, args = {}) =>
+    deger(
+      `window.__TAURI_INTERNALS__.invoke(${JSON.stringify(komut)}, ${JSON.stringify(args)})`,
+    );
+  return {
+    proc,
+    pid: proc.pid,
+    hazirMs,
+    deger,
+    inv,
+    cikti: () => cikti,
+    kapat: () => ws.close(),
+  };
+}
+
+/// Uygulamadan çıkar; kapanma süresini (ms) ya da kapanmadıysa null döner.
+export async function cdpCikis(a) {
+  const t = performance.now();
+  // Süreç kapanırken yanıt gelmeyebilir; bekleme süreyle sınırlanır (yoksa Node olay döngüsü
+  // boşalır ve betik sessizce biter).
+  await Promise.race([a.inv("app_exit").catch(() => {}), sleep(3000)]);
+  for (let i = 0; i < 100 && !a.cikti(); i++) await sleep(50);
+  a.kapat();
+  return a.cikti() ? Math.round(a.cikti().t - t) : null;
+}
