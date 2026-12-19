@@ -44,3 +44,13 @@ Fiziksel kartlar, yeni işletim sistemleri ve sertifika sınavlarına hazırlık
 - Geçmiş ve dışa aktarma: son 10 sürüm geçmişi; PDF, DOCX, Markdown ve TXT dışa aktarma; bir dersin notlarını toplu dışa aktarma.
 
 Altyapı notu: `notes.format` sütunu bugün yalnız `text` kabul eder. Yeni biçim, şema yükseltmesi ve dönüştürme sınamasıyla eklenir.
+
+## Güncel öncelik · 19.12.2026 · K47
+Önce kullanılabilirlik, eğitim kalitesi, teknik doğruluk ve uygulamalı öğrenme gelir. Planlı eğitimler ek özelliklerden önce tamamlanacak. Yukarıdaki diğer işler ve yayın riskleri korunur.
+1. 0.6C.15 — Başlangıç ve gerçek Assembly turu, yardım, günlük erişim.
+2. 0.6C.16 — Mikrobilgisayar ve Assembly final hazırlığı, 67 dersin öğrenci açısından denetimi. Sınav kapsamı bilinmiyor.
+3. 0.6C.17 — Doğrulanan ders örneklerini ayrı çalışma alanında gerçek laboratuvara bağla.
+4. 0.6C.18 — Ayrı yerel Windows sürümü, çevrimdışı masaüstü kabulü ve duruş. İmza, kurulum ve genel yayın açık kalır.
+
+## Gelecek işler · Kodu Tahmin Et · K48
+Beş zorluk seviyesi, performansa göre zorluk önerisi, değişken soru şablonları, gerçek emülatör doğrulaması. Yazmaç, bayrak, bellek, yığın ve port tahmini. Açıklamalı çözüm, yanlışları tekrar çözme, benzer soru üretimi, konu bazlı başarı ve zayıf konu analizi. Serbest alıştırma, süreli sınav, özel çalışma oturumu ve kendi kodundan tahmin. Diğer programlama dillerine genişleyebilir altyapı. Uygulama ertelendi.
