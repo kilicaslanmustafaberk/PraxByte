@@ -480,6 +480,46 @@ pub mod kanca {
         pre_clean: bool,
         events_len: usize,
         mem_count: u32,
+        /// Komut bir IN/OUT ise işlem genişliği (8 ya da 16 bit), değilse 0. İşlem kodundan
+        /// (E4–E7, EC–EF) alınır; değerden tahmin edilmez.
+        io: u8,
+    }
+
+    /// 0.6C.14H.1: geçmişteki bir adımın okunabilir kaydı. Yalnız günlükte zaten tutulan
+    /// verilerden üretilir; yeniden yürütme yapılmaz.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct StepRecord {
+        /// Adım numarası: bu adımdan sonra `pos()` bu değeri alır (1'den başlar).
+        pub step: u64,
+        /// Adım öncesi durum (CS:IP yürütülen komutun adresidir).
+        pub pre: Snapshot,
+        /// Adım sonrası durum.
+        pub post: Snapshot,
+        /// Değişen baytlar (fiziksel adres, eski, yeni), en çok `MEM_PER_RECORD`.
+        pub mem: Vec<(u32, u8, u8)>,
+        /// Bu adımda değişen bayt sayısı (listeden fazla olabilir).
+        pub mem_total: u32,
+        /// Bu adımın port olaylarının aralığı (`PortState::events` dizinleri).
+        pub events: std::ops::Range<usize>,
+        /// IN/OUT genişliği (8, 16) ya da 0.
+        pub io: u8,
+    }
+
+    /// Bir kayıtta listelenen değişen bayt üst sınırı.
+    pub const MEM_PER_RECORD: usize = 16;
+
+    /// CS:IP'deki komut IN/OUT ise genişliği (önekler atlanır).
+    fn io_width(m: &Machine, cs: u16, ip: u16) -> u8 {
+        let lin = linear(cs, ip);
+        for k in 0..7 {
+            match m.mem((lin + k) & 0xF_FFFF) {
+                0x26 | 0x2E | 0x36 | 0x3E | 0xF0 | 0xF1 | 0xF2 | 0xF3 => continue,
+                0xE4 | 0xE6 | 0xEC | 0xEE => return 8,
+                0xE5 | 0xE7 | 0xED | 0xEF => return 16,
+                _ => return 0,
+            }
+        }
+        0
     }
 
     #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -619,6 +659,7 @@ pub mod kanca {
                 self.stats.unclean_boundaries += 1;
             }
             let events_len = p.0.lock().unwrap().events.len();
+            let io = io_width(m, pre.cs, pre.ip);
             m.cpu.bus_mut().write_log_mut().expect("kanca kapalı").entries.clear();
             if !m.step() {
                 return Outcome::End;
@@ -639,6 +680,7 @@ pub mod kanca {
                 pre_clean,
                 events_len,
                 mem_count: count,
+                io,
             });
             self.pos += 1;
             Outcome::Stepped
@@ -733,6 +775,97 @@ pub mod kanca {
                 return Err(RewindError::BeforeHistory { earliest: Some(0) });
             }
             self.rewind_to(m, p, self.pos - 1)
+        }
+
+        /// `first` adım numarasından başlayarak en çok `count` adımın kaydı (eskiden yeniye).
+        /// Geçmişten düşmüş ya da henüz yürütülmemiş adımlar atlanır. `events_total` şu anki
+        /// port olay sayısıdır (son adımın olay aralığını kapatır). Bellek yeni değerleri, aynı
+        /// adrese sonraki ilk yazımın eski değerinden ya da şu anki bellekten bulunur; bunun
+        /// için sayfanın sonundan bugüne kadar olan kayıtlar bir kez geriye doğru taranır.
+        pub fn records(&self, m: &mut Machine, first: u64, count: usize, events_total: usize) -> Vec<StepRecord> {
+            let base = self.oldest();
+            let lo = first.max(base + 1);
+            let hi = (first.saturating_add(count as u64)).min(self.pos + 1);
+            if lo >= hi {
+                return Vec::new();
+            }
+            let (i0, i1) = ((lo - 1 - base) as usize, (hi - 1 - base) as usize);
+            // Her kaydın bellek kayıtları başlangıcı.
+            let mut start = 0usize;
+            for e in self.entries.iter().take(i0) {
+                start += e.mem_count as usize;
+            }
+            let mut offs = Vec::with_capacity(i1 - i0);
+            let mut o = start;
+            for e in self.entries.range(i0..i1) {
+                offs.push(o);
+                o += e.mem_count as usize;
+            }
+            let page_end = o;
+            // Sayfadaki adresler için "sonraki değer" çözümlemesi: sondan geriye tek tarama.
+            let wanted: std::collections::HashSet<u32> =
+                self.mem.range(start..page_end).map(|&pk| pk >> 8).collect();
+            let mut next: std::collections::HashMap<u32, u8> = std::collections::HashMap::new();
+            for &pk in self.mem.range(page_end..).rev() {
+                if wanted.contains(&(pk >> 8)) {
+                    next.insert(pk >> 8, pk as u8);
+                }
+            }
+            let now = m.snapshot();
+            let mut out: Vec<StepRecord> = Vec::with_capacity(i1 - i0);
+            // Sayfa içinde de geriye doğru: her kaydın yeni değeri, aynı adrese sonraki yazımdır.
+            for (k, i) in (i0..i1).enumerate().rev() {
+                let e = &self.entries[i];
+                let recs: Vec<u32> = self.mem.range(offs[k]..offs[k] + e.mem_count as usize).copied().collect();
+                let mut mem = Vec::new();
+                // Aynı adrese aynı adımda birden çok yazım: en eski "eski" değer kullanılır.
+                let mut seen = std::collections::HashSet::new();
+                for &pk in &recs {
+                    let a = pk >> 8;
+                    if seen.insert(a) && mem.len() < MEM_PER_RECORD {
+                        let yeni = next.get(&a).copied().unwrap_or_else(|| m.mem(a as usize));
+                        mem.push((a, pk as u8, yeni));
+                    }
+                }
+                for &pk in recs.iter().rev() {
+                    next.insert(pk >> 8, pk as u8);
+                }
+                let post = match self.entries.get(i + 1) {
+                    Some(n) => n.pre.clone(),
+                    None => now.clone(),
+                };
+                let ev_end = self.entries.get(i + 1).map(|n| n.events_len).unwrap_or(events_total);
+                out.push(StepRecord {
+                    step: base + i as u64 + 1,
+                    pre: e.pre.clone(),
+                    post,
+                    mem,
+                    mem_total: seen.len() as u32,
+                    events: e.events_len..ev_end,
+                    io: e.io,
+                });
+            }
+            out.reverse();
+            out
+        }
+
+        /// Port olayı içeren adımlar: (olay aralığı, adım numarası, IN/OUT genişliği).
+        /// Geçmişten düşmüş adımların olayları listede yoktur.
+        pub fn event_steps(&self, events_total: usize) -> Vec<(std::ops::Range<usize>, u64, u8)> {
+            let base = self.oldest();
+            let n = self.entries.len();
+            (0..n)
+                .filter_map(|i| {
+                    let a = self.entries[i].events_len;
+                    let b = if i + 1 < n { self.entries[i + 1].events_len } else { events_total };
+                    (b > a).then(|| (a..b, base + i as u64 + 1, self.entries[i].io))
+                })
+                .collect()
+        }
+
+        /// Bir günlük kaydının bayt cinsinden boyutu (ölçüm için).
+        pub fn entry_size() -> usize {
+            std::mem::size_of::<Entry>()
         }
 
         pub fn steps_stored(&self) -> usize {

@@ -22,8 +22,8 @@
 use praxbyte_lab8086::bayrak::{self, Etki};
 use praxbyte_lab8086::kum::Ikili;
 use praxbyte_lab8086::lab::{
-    Asama, Ayar, BELLEK_OKUMA, Bayraklar, Gorunum, KesmeKaynagi, Komut, Lab, LabHata, Neden,
-    OLAY_KUYRUGU, Olay, Veri, YIGIN_SOZCUK, Yanit,
+    Asama, Ayar, BELLEK_OKUMA, Bayraklar, GecmisKaydi, Gorunum, KesmeKaynagi, Komut, Lab, LabHata,
+    Neden, OLAY_KUYRUGU, Olay, PortIslem, Veri, YIGIN_SOZCUK, Yanit,
 };
 use praxbyte_lab8086::nasm::{Diag, Failure, NASM_SHA256, Origin};
 use praxbyte_lab8086::ports::Event;
@@ -299,6 +299,13 @@ pub enum KomutDto {
     PortEvents {
         baslangic: usize,
     },
+    PortOps {
+        baslangic: usize,
+    },
+    History {
+        baslangic: u64,
+        adet: usize,
+    },
     PortInput {
         port: u16,
         baytlar: Vec<u8>,
@@ -338,6 +345,8 @@ impl KomutDto {
             },
             KomutDto::Stack { sozcuk } => Komut::Stack { sozcuk },
             KomutDto::PortEvents { baslangic } => Komut::PortEvents { baslangic },
+            KomutDto::PortOps { baslangic } => Komut::PortOps { baslangic },
+            KomutDto::History { baslangic, adet } => Komut::History { baslangic, adet },
             KomutDto::PortInput { port, baytlar } => {
                 if baytlar.len() > PORT_GIRDI_EN_COK {
                     return Err(HataDto::yeni("aralik", "Port girdisi çok uzun.".into()));
@@ -594,6 +603,70 @@ pub struct PortOlayDto {
     pub tanimli: Option<bool>,
 }
 
+/// 0.6C.14H.1: IN/OUT komutu başına port işlemi.
+#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PortIslemDto {
+    pub sira: usize,
+    pub adim: Option<u64>,
+    pub yon: &'static str,
+    pub port: u16,
+    pub deger: u16,
+    /// 8 ya da 16 (işlem kodundan); adım geçmişten düştüyse yok.
+    pub genislik: Option<u8>,
+    pub tanimli: bool,
+}
+
+impl From<PortIslem> for PortIslemDto {
+    fn from(p: PortIslem) -> Self {
+        PortIslemDto {
+            sira: p.sira,
+            adim: p.adim,
+            yon: if p.giris { "giris" } else { "cikis" },
+            port: p.port,
+            deger: p.deger,
+            genislik: p.genislik,
+            tanimli: p.tanimli,
+        }
+    }
+}
+
+/// 0.6C.14H.1: geçmişteki bir adım.
+#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct GecmisKaydiDto {
+    pub adim: u64,
+    pub once: YazmacDto,
+    pub sonra: YazmacDto,
+    pub satir: Option<usize>,
+    pub bellek: Vec<BellekDegisimDto>,
+    pub bellek_toplam: u32,
+    pub portlar: Vec<PortIslemDto>,
+    pub etki: Option<EtkiDto>,
+    /// Adımdan sonra tanımsız olan bayraklar (iz yoksa yok).
+    pub tanimsiz_bayraklar: Option<Vec<&'static str>>,
+}
+
+impl From<GecmisKaydi> for GecmisKaydiDto {
+    fn from(k: GecmisKaydi) -> Self {
+        GecmisKaydiDto {
+            adim: k.adim,
+            once: (&k.once).into(),
+            sonra: (&k.sonra).into(),
+            satir: k.satir,
+            bellek: k
+                .bellek
+                .iter()
+                .map(|&(adres, eski, yeni)| BellekDegisimDto { adres, eski, yeni })
+                .collect(),
+            bellek_toplam: k.bellek_toplam,
+            portlar: k.portlar.into_iter().map(Into::into).collect(),
+            etki: k.etki.map(|(e, _)| e.into()),
+            tanimsiz_bayraklar: k.etki.map(|(_, t)| bayrak::adlar(t)),
+        }
+    }
+}
+
 #[derive(Serialize, Debug, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct SatirDto {
@@ -626,6 +699,15 @@ pub enum VeriDto {
     Bayraklar(BayraklarDto),
     Portlar {
         olaylar: Vec<PortOlayDto>,
+    },
+    PortIslemleri {
+        islemler: Vec<PortIslemDto>,
+    },
+    #[serde(rename_all = "camelCase")]
+    Gecmis {
+        en_eski: u64,
+        son: u64,
+        kayitlar: Vec<GecmisKaydiDto>,
     },
     KesmeNoktalari {
         satirlar: Vec<usize>,
@@ -687,6 +769,18 @@ impl From<Veri> for VeriDto {
                         },
                     })
                     .collect(),
+            },
+            Veri::PortIslemleri(v) => VeriDto::PortIslemleri {
+                islemler: v.into_iter().map(Into::into).collect(),
+            },
+            Veri::Gecmis {
+                en_eski,
+                son,
+                kayitlar,
+            } => VeriDto::Gecmis {
+                en_eski,
+                son,
+                kayitlar: kayitlar.into_iter().map(Into::into).collect(),
             },
             Veri::KesmeNoktalari(satirlar) => VeriDto::KesmeNoktalari { satirlar },
             Veri::Satirlar(v) => VeriDto::Satirlar {

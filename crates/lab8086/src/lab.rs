@@ -50,6 +50,8 @@ pub const DILIM_ADIM: usize = 4096;
 /// Bellek okuma isteğinin üst sınırı (bayt) ve yığın görünümünün üst sınırı (sözcük).
 pub const BELLEK_OKUMA: usize = 4096;
 pub const YIGIN_SOZCUK: usize = 64;
+/// 0.6C.14H.1: bir geçmiş isteğinde en çok bu kadar adım kaydı gönderilir.
+pub const GECMIS_SAYFA: usize = 200;
 /// Olay kanalı için önerilen kapasite (`std::sync::mpsc::sync_channel`).
 pub const OLAY_KUYRUGU: usize = 64;
 /// Hata enjeksiyonu bu derlemede açık mı. Ürün derlemesi bunun kapalı olduğunu denetler.
@@ -198,6 +200,10 @@ pub enum Komut {
     Stack { sozcuk: usize },
     Flags,
     PortEvents { baslangic: usize },
+    /// 0.6C.14H.1: port işlemleri (IN/OUT komutu başına bir kayıt, genişlik işlem kodundan).
+    PortOps { baslangic: usize },
+    /// 0.6C.14H.1: geçmiş kayıtları; `baslangic` adım numarasından en çok `adet` kayıt.
+    History { baslangic: u64, adet: usize },
     /// Sanal port giriş kuyruğu; Bos, Hazir ya da Bitti iken. Sonraki yüklemede uygulanır.
     PortInput { port: u16, baytlar: Vec<u8> },
     /// Yüklü programın komut satırları ve adresleri (kaynak satırı eşleştirmesi).
@@ -225,6 +231,8 @@ impl Komut {
             Komut::Stack { .. } => "Read Stack",
             Komut::Flags => "Read Flags",
             Komut::PortEvents { .. } => "Read Port Events",
+            Komut::PortOps { .. } => "Read Port Operations",
+            Komut::History { .. } => "Read History",
             Komut::PortInput { .. } => "Port Input",
             Komut::SourceMap => "Source Map",
             #[cfg(feature = "hata-enjeksiyonu")]
@@ -270,6 +278,38 @@ impl Bayraklar {
     }
 }
 
+/// 0.6C.14H.1: bir IN ya da OUT komutunun port işlemi. 16 bitlik işlem iki bayt olayından
+/// (port ve port+1) oluşur ve tek kayıt olarak verilir.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PortIslem {
+    /// İlk bayt olayının sıra numarası (`PortEvents` dizini).
+    pub sira: usize,
+    /// İşlemi yapan adım (geçmişten düşmüşse yok).
+    pub adim: Option<u64>,
+    pub giris: bool,
+    pub port: u16,
+    pub deger: u16,
+    /// 8 ya da 16; işlemin adımı geçmişten düştüyse bilinmez (yok).
+    pub genislik: Option<u8>,
+    /// Girişte bütün baytlar kuyruktan mı geldi (yoksa FFh okundu).
+    pub tanimli: bool,
+}
+
+/// 0.6C.14H.1: geçmişteki bir adım.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GecmisKaydi {
+    pub adim: u64,
+    pub once: Snapshot,
+    pub sonra: Snapshot,
+    /// Yürütülen komutun kaynak satırı (kod kesimi dışındaysa yok).
+    pub satir: Option<usize>,
+    pub bellek: Vec<(u32, u8, u8)>,
+    pub bellek_toplam: u32,
+    pub portlar: Vec<PortIslem>,
+    /// Adımın bayrak etkisi ve sonrasındaki tanımsız maske (izde varsa).
+    pub etki: Option<(Etki, u16)>,
+}
+
 /// Komut sınırındaki görünüm. Bellek toplu gönderilmez.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Gorunum {
@@ -300,6 +340,9 @@ pub enum Veri {
     Yigin(Vec<(u16, u16, Option<usize>)>),
     Bayraklar(Bayraklar),
     Portlar(Vec<(usize, Event)>),
+    PortIslemleri(Vec<PortIslem>),
+    /// `en_eski`: geçmişte okunabilen ilk adım numarası; `son`: şu anki adım.
+    Gecmis { en_eski: u64, son: u64, kayitlar: Vec<GecmisKaydi> },
     KesmeNoktalari(Vec<usize>),
     /// Komut satırları: (satır, kod kesimindeki ofset, bayt uzunluğu), satır sırasıyla.
     Satirlar(Vec<(usize, u16, u16)>),
@@ -571,6 +614,48 @@ fn kesme_adaylari(kod: &[u8; 8], flags: u16) -> [Option<(u8, KesmeKaynagi)>; 2] 
     [komut, tuzak]
 }
 
+/// Bayt olaylarını port işlemlerine çevirir. `araliklar`: (olay aralığı, adım, genişlik).
+/// 16 bitlik bir işlemin iki bayt olayı (port, port+1; aynı yön) tek kayıtta birleşir.
+/// Hiçbir adıma bağlanamayan olayların genişliği bilinmez ve tek tek verilir.
+fn port_islemleri(ev: &[Event], araliklar: &[(std::ops::Range<usize>, u64, u8)], kapsam: std::ops::Range<usize>) -> Vec<PortIslem> {
+    let tek = |i: usize, adim: Option<u64>, genislik: Option<u8>| match ev[i] {
+        Event::In { port, value, defined } => PortIslem { sira: i, adim, giris: true, port, deger: value as u16, genislik, tanimli: defined },
+        Event::Out { port, value } => PortIslem { sira: i, adim, giris: false, port, deger: value as u16, genislik, tanimli: true },
+    };
+    let mut adimi: HashMap<usize, (u64, u8, usize)> = HashMap::new();
+    for (r, adim, io) in araliklar {
+        for i in r.clone() {
+            adimi.insert(i, (*adim, *io, r.end));
+        }
+    }
+    let mut out = Vec::new();
+    let mut i = kapsam.start;
+    while i < kapsam.end.min(ev.len()) {
+        match adimi.get(&i) {
+            Some(&(adim, 16, son)) if i + 1 < son => {
+                let (a, b) = (tek(i, None, None), tek(i + 1, None, None));
+                if a.giris == b.giris && b.port == a.port.wrapping_add(1) {
+                    out.push(PortIslem {
+                        deger: a.deger | (b.deger << 8),
+                        adim: Some(adim),
+                        genislik: Some(16),
+                        tanimli: a.tanimli && b.tanimli,
+                        ..a
+                    });
+                    i += 2;
+                    continue;
+                }
+                out.push(tek(i, Some(adim), None));
+            }
+            Some(&(adim, 8, _)) => out.push(tek(i, Some(adim), Some(8))),
+            Some(&(adim, _, _)) => out.push(tek(i, Some(adim), None)),
+            None => out.push(tek(i, None, None)),
+        }
+        i += 1;
+    }
+    out
+}
+
 fn sozcuk(m: &Machine, a: usize) -> u16 {
     m.mem(a & 0xF_FFFF) as u16 | (m.mem((a + 1) & 0xF_FFFF) as u16) << 8
 }
@@ -807,6 +892,19 @@ impl Is {
             Komut::PortEvents { baslangic } if yuklu => {
                 let ev = self.ports.state().events;
                 self.yanit(Veri::Portlar(ev.into_iter().enumerate().skip(baslangic).collect()))
+            }
+            Komut::PortOps { baslangic } if yuklu => {
+                let ev = self.ports.state().events;
+                let araliklar = self.j.as_ref().unwrap().event_steps(ev.len());
+                let v = port_islemleri(&ev, &araliklar, 0..ev.len()).into_iter().filter(|p| p.sira >= baslangic).collect();
+                self.yanit(Veri::PortIslemleri(v))
+            }
+            Komut::History { baslangic, adet } if yuklu => {
+                if adet == 0 || adet > GECMIS_SAYFA {
+                    Err(LabHata::AralikHatasi(format!("kayıt sayısı 1..={GECMIS_SAYFA} olmalı")))
+                } else {
+                    self.gecmis(baslangic, adet)
+                }
             }
             Komut::PortInput { port, baytlar } if matches!(a, Bos | Hazir | Bitti) => {
                 self.port_girdi.retain(|(p, _)| *p != port);
@@ -1192,6 +1290,36 @@ impl Is {
             son_etki: self.bayrak_iz.back().map(|x| x.0),
         };
         self.yanit(Veri::Gorunum(Box::new(g)))
+    }
+
+    fn gecmis(&mut self, baslangic: u64, adet: usize) -> Result<Yanit, LabHata> {
+        let ev = self.ports.state().events;
+        let (m, j) = (self.m.as_mut().unwrap(), self.j.as_ref().unwrap());
+        let (en_eski, son) = (j.oldest() + 1, j.pos());
+        let kayitlar = j.records(m, baslangic, adet, ev.len());
+        let iz = self.bayrak_iz.len() as u64;
+        let kayitlar = kayitlar
+            .into_iter()
+            .map(|k| {
+                let araliklar = [(k.events.clone(), k.step, k.io)];
+                let portlar = port_islemleri(&ev, &araliklar, k.events.clone());
+                // Bayrak izi en yeni adımlarla hizalıdır.
+                let geri = son - k.step;
+                let etki = (geri < iz).then(|| self.bayrak_iz[(iz - 1 - geri) as usize]);
+                let satir = (k.pre.cs == LAB_SEG).then(|| self.adres_satir.get(&k.pre.ip).copied()).flatten();
+                GecmisKaydi {
+                    adim: k.step,
+                    once: k.pre,
+                    sonra: k.post,
+                    satir,
+                    bellek: k.mem,
+                    bellek_toplam: k.mem_total,
+                    portlar,
+                    etki,
+                }
+            })
+            .collect();
+        self.yanit(Veri::Gecmis { en_eski, son, kayitlar })
     }
 
     fn yigin(&mut self, n: usize) -> Result<Yanit, LabHata> {

@@ -717,3 +717,157 @@ fn derleme_surerken_kapatma_iptal_doner() {
     // Olağan kapanış çökme olarak bildirilmez.
     assert!(matches!(e.tur, "iptal" | "eskiOturum"), "{e:?}");
 }
+
+/// 0.6C.14H.1: geçmiş kayıtları ve port işlem genişliği gerçek yürütmeden gelir; geri adım
+/// gelecekteki kayıtları ve port işlemlerini geçersiz kılar.
+#[test]
+fn gecmis_kayitlari_ve_port_genisligi() {
+    let st = LabState::default();
+    let (id, rx) = ac(&st);
+    tamam(
+        &st,
+        id,
+        json!({"tur": "portInput", "port": 0x70, "baytlar": [0x11]}),
+    );
+    tamam(
+        &st,
+        id,
+        json!({"tur": "portInput", "port": 0x71, "baytlar": [0x22]}),
+    );
+    let kaynak = "org 100h
+    mov dx, 60h
+    mov ax, 1234h
+    out dx, ax
+    out 61h, al
+    in ax, 70h
+    mov di, 200h
+    stosw
+    mov [di-2], ah
+    hlt
+";
+    tamam(
+        &st,
+        id,
+        json!({"tur": "assemble", "kaynak": kaynak, "surum": 1}),
+    );
+    let y = tamam(&st, id, json!({"tur": "run"}));
+    bekle(&rx, y.nesil);
+
+    let VeriDto::PortIslemleri { islemler } =
+        tamam(&st, id, json!({"tur": "portOps", "baslangic": 0})).veri
+    else {
+        panic!()
+    };
+    let ozet: Vec<_> = islemler
+        .iter()
+        .map(|p| (p.yon, p.port, p.deger, p.genislik, p.adim))
+        .collect();
+    assert_eq!(
+        ozet,
+        vec![
+            ("cikis", 0x60, 0x1234, Some(16), Some(3)),
+            ("cikis", 0x61, 0x34, Some(8), Some(4)),
+            ("giris", 0x70, 0x2211, Some(16), Some(5)),
+        ]
+    );
+    assert!(islemler[2].tanimli);
+
+    let VeriDto::Gecmis {
+        en_eski,
+        son,
+        kayitlar,
+    } = tamam(
+        &st,
+        id,
+        json!({"tur": "history", "baslangic": 1, "adet": 200}),
+    )
+    .veri
+    else {
+        panic!()
+    };
+    assert_eq!((en_eski, son, kayitlar.len()), (1, 9, 9));
+    let k2 = &kayitlar[1];
+    assert_eq!(
+        (k2.adim, k2.satir, k2.once.ax, k2.sonra.ax),
+        (2, Some(3), 0, 0x1234)
+    );
+    // STOSW: 1200h sonra yeniden yazıldı; bu kaydın "yeni" değeri kendi yazdığıdır (11h).
+    let stosw = &kayitlar[6];
+    assert_eq!(stosw.satir, Some(8));
+    let b: Vec<_> = stosw
+        .bellek
+        .iter()
+        .map(|d| (d.adres, d.eski, d.yeni))
+        .collect();
+    assert_eq!(b, vec![(0x1200, 0, 0x11), (0x1201, 0, 0x22)]);
+    let son_yazim: Vec<_> = kayitlar[7]
+        .bellek
+        .iter()
+        .map(|d| (d.adres, d.eski, d.yeni))
+        .collect();
+    assert_eq!(son_yazim, vec![(0x1200, 0x11, 0x22)]);
+    assert_eq!(kayitlar[2].portlar.len(), 1);
+    assert!(kayitlar[0].etki.is_some() && kayitlar[0].tanimsiz_bayraklar.is_some());
+
+    // Sayfalama ve sınırlar.
+    let VeriDto::Gecmis { kayitlar, .. } = tamam(
+        &st,
+        id,
+        json!({"tur": "history", "baslangic": 8, "adet": 5}),
+    )
+    .veri
+    else {
+        panic!()
+    };
+    assert_eq!(
+        kayitlar.iter().map(|k| k.adim).collect::<Vec<_>>(),
+        vec![8, 9]
+    );
+    let e = komut(
+        &st,
+        id,
+        json!({"tur": "history", "baslangic": 1, "adet": 201}),
+    )
+    .unwrap_err();
+    assert_eq!(e.tur, "aralik");
+
+    // Geri adım: IN ve sonrası geri alınınca gelecek kayıtlar ve port işlemi kalkar.
+    for _ in 0..5 {
+        tamam(&st, id, json!({"tur": "stepBack"}));
+    }
+    let VeriDto::Gecmis { son, kayitlar, .. } = tamam(
+        &st,
+        id,
+        json!({"tur": "history", "baslangic": 1, "adet": 200}),
+    )
+    .veri
+    else {
+        panic!()
+    };
+    assert_eq!((son, kayitlar.len()), (4, 4));
+    let VeriDto::PortIslemleri { islemler } =
+        tamam(&st, id, json!({"tur": "portOps", "baslangic": 0})).veri
+    else {
+        panic!()
+    };
+    assert_eq!(islemler.len(), 2);
+    // Yeniden ileri: giriş kuyruğu geri verildiği için aynı değer okunur.
+    tamam(&st, id, json!({"tur": "stepInto"}));
+    let VeriDto::PortIslemleri { islemler } =
+        tamam(&st, id, json!({"tur": "portOps", "baslangic": 0})).veri
+    else {
+        panic!()
+    };
+    assert_eq!(
+        (islemler.len(), islemler[2].deger, islemler[2].genislik),
+        (3, 0x2211, Some(16))
+    );
+}
+
+/// 0.6C.14H.1: genişlik alanı günlük kaydını büyütmez (hizalama boşluğuna sığar).
+#[test]
+fn gecmis_kaydi_boyutu() {
+    let n = praxbyte_lab8086::kanca::Journal::entry_size();
+    println!("günlük kaydı {n} bayt");
+    assert!(n <= 64, "{n}");
+}

@@ -184,6 +184,10 @@ export class LabServisi {
   yigin = (sozcuk: number) => this.komut({ tur: "stack", sozcuk });
   portOlaylari = (baslangic = 0) =>
     this.komut({ tur: "portEvents", baslangic });
+  portIslemleri = (baslangic = 0) => this.komut({ tur: "portOps", baslangic });
+  /** Geçmişten `baslangic` adım numarasından en çok `adet` (≤ 200) kayıt. */
+  gecmis = (baslangic: number, adet: number) =>
+    this.komut({ tur: "history", baslangic, adet });
   portGirdisi = (port: number, baytlar: number[]) =>
     this.komut({ tur: "portInput", port, baytlar });
   satirEslesmesi = () => this.komut({ tur: "sourceMap" });

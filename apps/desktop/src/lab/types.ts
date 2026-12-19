@@ -122,6 +122,37 @@ export interface PortOlayi {
   tanimli?: boolean;
 }
 
+/** 0.6C.14H.1: IN/OUT komutu başına port işlemi; genişlik işlem kodundan gelir. */
+export interface PortIslemi {
+  /** İlk bayt olayının sıra numarası. */
+  sira: number;
+  /** İşlemi yapan adım (geçmişten düşmüşse yok). */
+  adim: number | null;
+  yon: "giris" | "cikis";
+  port: number;
+  deger: number;
+  /** 8 ya da 16; adım geçmişten düştüyse bilinmez. */
+  genislik: 8 | 16 | null;
+  /** Girişte bütün baytlar kuyruktan mı geldi (yoksa FFh okundu). */
+  tanimli: boolean;
+}
+
+/** 0.6C.14H.1: arka uç geçmişindeki bir adım (yalnız günlükteki gerçek veriden). */
+export interface GecmisAdimi {
+  adim: number;
+  once: Yazmaclar;
+  sonra: Yazmaclar;
+  /** Yürütülen komutun kaynak satırı. */
+  satir: number | null;
+  bellek: BellekDegisimi[];
+  /** Bu adımda değişen bayt sayısı (liste en çok 16). */
+  bellekToplam: number;
+  portlar: PortIslemi[];
+  etki: BayrakEtkisi | null;
+  /** Adımdan sonra tanımsız bayraklar (iz yoksa yok). */
+  tanimsizBayraklar: BayrakAdi[] | null;
+}
+
 /** Kaynak satırı eşleştirmesi: yalnız komut satırları. */
 export interface SatirEslesmesi {
   satir: number;
@@ -153,6 +184,8 @@ export type LabVeri =
   | { tur: "yigin"; sozcukler: YiginSozcugu[] }
   | ({ tur: "bayraklar" } & Bayraklar)
   | { tur: "portlar"; olaylar: PortOlayi[] }
+  | { tur: "portIslemleri"; islemler: PortIslemi[] }
+  | { tur: "gecmis"; enEski: number; son: number; kayitlar: GecmisAdimi[] }
   | { tur: "kesmeNoktalari"; satirlar: number[] }
   | { tur: "satirlar"; satirlar: SatirEslesmesi[] };
 
@@ -248,5 +281,7 @@ export type LabKomut =
   | ({ tur: "memory" } & BellekAraligi)
   | { tur: "stack"; sozcuk: number }
   | { tur: "portEvents"; baslangic: number }
+  | { tur: "portOps"; baslangic: number }
+  | { tur: "history"; baslangic: number; adet: number }
   | { tur: "portInput"; port: number; baytlar: number[] }
   | { tur: "sourceMap" };
