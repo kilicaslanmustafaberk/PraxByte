@@ -2,6 +2,8 @@
 //! olmadan (BIOS, ROM, disk, aygıt yok) sabit makine kodu baytlarıyla sürer.
 //! Üretim uygulamasının parçası değildir.
 
+pub mod nasm;
+
 use marty_core::cpu_common::{
     builder::CpuBuilder, Cpu, CpuAddress, CpuDispatch, CpuType, Register16, Register8, StepResult,
 };
@@ -59,23 +61,29 @@ impl Machine {
 
     /// Belleği sıfırlar, kodu CODE_SEG:0000'a yükler, CPU'yu oradan başlatır.
     pub fn load(&mut self, code: &[u8], init: Init) {
+        self.load_at(code, init, 0);
+    }
+
+    /// 0.6C.14C: kodu CODE_SEG:ip adresine yükler (NASM ORG değeri) ve oradan başlatır.
+    pub fn load_at(&mut self, code: &[u8], init: Init, ip: u16) {
         let bus = self.cpu.bus_mut();
         for a in 0..0x10_0000usize {
             let _ = bus.write_u8(a, 0, 0);
         }
-        bus.copy_from(code, (CODE_SEG as usize) << 4, 0, false)
+        bus.copy_from(code, reference::linear(CODE_SEG, ip), 0, false)
             .expect("kod yüklenemedi");
         self.cpu
-            .set_reset_vector(CpuAddress::Segmented(CODE_SEG, 0));
+            .set_reset_vector(CpuAddress::Segmented(CODE_SEG, ip));
         self.cpu.reset();
         self.cpu.set_register16(Register16::DS, init.ds);
         self.cpu.set_register16(Register16::ES, init.ds);
         self.cpu.set_register16(Register16::SS, init.ss);
         self.cpu.set_register16(Register16::SP, init.sp);
-        self.end = reference::linear(CODE_SEG, code.len() as u16);
+        let end = ip.wrapping_add(code.len() as u16);
+        self.end = reference::linear(CODE_SEG, end);
         // Kodun hemen arkası: buraya gelince ProgramEnd döner.
         self.cpu
-            .set_end_address(CpuAddress::Segmented(CODE_SEG, code.len() as u16));
+            .set_end_address(CpuAddress::Segmented(CODE_SEG, end));
     }
 
     /// Tek komut yürütür. ProgramEnd ise false.
