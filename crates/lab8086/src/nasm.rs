@@ -94,6 +94,10 @@ pub enum Failure {
     Iptal,
     /// Çıktı ya da süreç sınırı aşıldı.
     Sinir(String),
+    /// NASM ikilisi yok, okunamıyor ya da SHA-256 özeti uyuşmuyor; çalıştırılmadı.
+    Butunluk(String),
+    /// AppContainer, iş nesnesi ya da ACL kurulamadı; NASM yalıtımsız çalıştırılmadı.
+    Yalitim(String),
     Sistem(String),
 }
 
@@ -1026,10 +1030,10 @@ pub fn assemble_cancel(src: &str, lim: &Limits, cancel: &AtomicBool) -> Result<P
         K::Iptal => Failure::Iptal,
         K::CiktiSiniri(m) => Failure::Sinir(format!("NASM çıktısı çok büyük: {m}")),
         K::DiskSiniri(m) => Failure::Sinir(format!("Derleme çalışma alanı disk sınırını aştı: {m}")),
-        K::Butunluk(m) => Failure::Sistem(format!(
-            "NASM ikilisi doğrulanamadı, derleme yapılmadı ({m}). nasm\\hazirla-nasm.ps1 ile yeniden kurun."
+        K::Butunluk(m) => Failure::Butunluk(format!(
+            "NASM ikilisi doğrulanamadı, derleme yapılmadı ({m}). crates\\lab8086\\nasm\\hazirla-nasm.ps1 ile yeniden kurun."
         )),
-        K::Yalitim(m) => Failure::Sistem(format!("Yalıtım kurulamadı, derleme yapılmadı ({m}).")),
+        K::Yalitim(m) => Failure::Yalitim(format!("Yalıtım kurulamadı, derleme yapılmadı ({m}).")),
         K::Sistem(m) => Failure::Sistem(m),
     })?;
     let dosya = |ad: &str| -> Option<Vec<u8>> {

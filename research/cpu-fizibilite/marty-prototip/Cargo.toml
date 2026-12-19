@@ -8,13 +8,15 @@ publish = false
 license = "UNLICENSED"
 
 [dependencies]
+# 0.6C.14G: üretim laboratuvar sandığı (çekirdek, günlük, NASM, kum, lab); burada yeniden dışa aktarılır.
+praxbyte-lab8086 = { path = "../../../crates/lab8086" }
 # MartyPC main, 05c0d088e84ad6bbfac9b3f0d051e7eadefd9f44 (07.09.2026). Varsayılan EGA/VGA kapalı.
 marty_core = { git = "https://github.com/dbalsom/martypc", rev = "05c0d088e84ad6bbfac9b3f0d051e7eadefd9f44", default-features = false }
 
 [features]
 # 0.6C.14F.2: laboratuvar dayanıklılık sınamaları için hata enjeksiyonu. Ürün derlemesinde
 # açılmaz; sınamalarda aşağıdaki kendine bağımlılıkla otomatik açılır.
-hata-enjeksiyonu = []
+hata-enjeksiyonu = ["praxbyte-lab8086/hata-enjeksiyonu"]
 
 [dev-dependencies]
 marty-prototip = { path = ".", features = ["hata-enjeksiyonu"] }
@@ -24,11 +26,12 @@ flate2 = "=1.1.11"
 [profile.release]
 debug = false
 
-# 0.6C.14B.1: aynı commit'in yamalı yerel kopyası (yama/hazirla.ps1 oluşturur; ext/ Git'e girmez).
+# 0.6C.14B.1: aynı commit'in yamalı yerel kopyası (0.6C.14G'den beri crates/lab8086/yama/hazirla.ps1
+# oluşturur; ext/ Git'e girmez).
 # Yamasız çekirdeği denemek için bu bölümü kaldırın.
 [patch."https://github.com/dbalsom/martypc"]
-marty_core = { path = "ext/martypc/crates/lib/marty_core" }
-marty_common = { path = "ext/martypc/crates/lib/marty_common" }
+marty_core = { path = "../../../crates/lab8086/ext/martypc/crates/lib/marty_core" }
+marty_common = { path = "../../../crates/lab8086/ext/martypc/crates/lib/marty_common" }
 
 # Üst klasördeki herhangi bir çalışma alanına (workspace) katılmaz.
 [workspace]

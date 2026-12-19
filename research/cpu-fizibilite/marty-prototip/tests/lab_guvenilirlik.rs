@@ -762,3 +762,28 @@ hedef2:
     // kuyruğun geri adımdaki güvenli dönüş varsayımı bu sınamayla kanıtlanmış sayılmaz.
     println!("kendini değiştiren kod: CL={} (42 yazıldı; 0 ise eski bayt kuyruktan yürüdü)", calistirma.cx & 0xFF);
 }
+
+// ---------------------------------------------------------------------------------------------
+// 0.6C.14G: kaynak sürümü, olay sırası ve kaynak satırı eşleştirmesi
+// ---------------------------------------------------------------------------------------------
+
+#[test]
+fn kaynak_surumu_olay_sirasi_ve_satir_eslestirmesi() {
+    let (mut lab, id, rx) = ac(Ayar::default());
+    let src = "org 100h\n    mov cx, 3      ; @bas\nd:  dec cx\n    jnz d\n    db 90h\n    hlt\n";
+    let y = lab.komut(id, Komut::Assemble { kaynak: src.into(), surum: 7 }).unwrap();
+    assert_eq!(y.surum, 7);
+    let Veri::Satirlar(v) = kom(&mut lab, id, Komut::SourceMap).veri else { panic!() };
+    // Veri satırı (db) komut olarak eşlenmez; adresler artan, uzunluklar doğru.
+    assert_eq!(v, vec![(2, 0x100, 3), (3, 0x103, 1), (4, 0x104, 2), (6, 0x107, 1)]);
+    let o1 = calistir(&mut lab, id, &rx, Komut::Run);
+    assert_eq!((o1.surum, o1.kayip), (7, 0));
+    // Hatalı yeni derleme programı ve sürümü siler.
+    assert!(lab.komut(id, Komut::Assemble { kaynak: "org 100h\n mov ax,\n".into(), surum: 8 }).is_err());
+    assert!(matches!(lab.komut(id, Komut::SourceMap), Err(LabHata::GecersizDurum { .. })));
+    let y = lab.komut(id, Komut::Assemble { kaynak: src.into(), surum: 9 }).unwrap();
+    assert_eq!(y.surum, 9);
+    let o2 = calistir(&mut lab, id, &rx, Komut::Run);
+    assert_eq!(o2.surum, 9);
+    assert!(o2.sira > o1.sira, "olay sırası artmalı");
+}

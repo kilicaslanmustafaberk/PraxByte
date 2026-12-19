@@ -1,0 +1,29 @@
+# PraxByte gerçek 8086 laboratuvarı çekirdeği (0.6C.14G). Masaüstü uygulaması ve araştırma
+# prototipi yol bağımlılığıyla kullanır. Kendi başına derlenirken yamalı MartyPC kopyası için
+# önce: powershell -NoProfile -ExecutionPolicy Bypass -File yama\hazirla.ps1
+[package]
+name = "praxbyte-lab8086"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "UNLICENSED"
+
+[lib]
+name = "praxbyte_lab8086"
+
+[features]
+# Laboratuvar dayanıklılık sınamaları için hata enjeksiyonu. Ürün derlemesinde açılmaz;
+# masaüstü uygulamasının derleme betiği bu özelliğin açılmadığını denetler.
+hata-enjeksiyonu = []
+
+[dependencies]
+# MartyPC main, 05c0d088e84ad6bbfac9b3f0d051e7eadefd9f44 (07.09.2026). Varsayılan EGA/VGA kapalı.
+# Kullanan her kök paket [patch] ile ext/martypc içindeki yamalı kopyayı göstermelidir.
+marty_core = { git = "https://github.com/dbalsom/martypc", rev = "05c0d088e84ad6bbfac9b3f0d051e7eadefd9f44", default-features = false }
+
+[patch."https://github.com/dbalsom/martypc"]
+marty_core = { path = "ext/martypc/crates/lib/marty_core" }
+marty_common = { path = "ext/martypc/crates/lib/marty_common" }
+
+[workspace]
+exclude = ["ext"]

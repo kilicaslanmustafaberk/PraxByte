@@ -296,7 +296,7 @@ fn appcontainer_profilleri_silinir() {
 fn derleyici_butunlugu() {
     let kok = Kok::yeni("butunluk");
     let gercek = nasm::nasm_path();
-    let veri = std::fs::read(&gercek).expect("nasm\\hazirla-nasm.ps1 çalıştırın");
+    let veri = std::fs::read(&gercek).expect("crates\\lab8086\\nasm\\hazirla-nasm.ps1 çalıştırın");
     assert_eq!(kum::sha256(&veri).unwrap(), nasm::NASM_SHA256);
     let degisik = kok.0.join("nasm.exe");
     let mut v = veri.clone();
@@ -315,7 +315,7 @@ fn derleyici_butunlugu() {
             ..Default::default()
         };
         match nasm::assemble("nop", &lim) {
-            Err(Failure::Sistem(m)) => {
+            Err(Failure::Butunluk(m)) => {
                 assert!(m.contains("doğrulanamadı"), "{ad}: {m}");
                 println!("{ad}: {m}");
             }

@@ -1,4 +1,4 @@
-//! 0.6C.14C kısıtlı NASM sınamaları. NASM 3.02 gerekir: nasm\hazirla-nasm.ps1.
+//! 0.6C.14C kısıtlı NASM sınamaları. NASM 3.02 gerekir: crates\lab8086\nasm\hazirla-nasm.ps1.
 //! Bilinen kodlamalar Intel 8086 Family User's Manual, Tablo 4-12 ile elle çözüldü.
 
 use std::sync::atomic::AtomicBool;
@@ -248,7 +248,9 @@ fn zaman_asimi_iptal_ve_bellek_siniri() {
         ..base.clone()
     };
     match nasm::assemble(&src, &lim) {
-        Err(Failure::Sinir(_)) | Err(Failure::Sistem(_)) => {}
+        // Süreç bu sınırla hiç başlayamazsa yalıtım/süreç kurulumu hatası döner (0.6C.14G'den
+        // beri Sistem yerine ayrı tür).
+        Err(Failure::Sinir(_)) | Err(Failure::Yalitim(_)) | Err(Failure::Sistem(_)) => {}
         r => panic!("64 KiB sınırında beklenmeyen sonuç: {:?}", r.map(|p| p.bytes.len())),
     }
     // Sınırlardan sonra normal derleme sürer; hiçbir iş klasörü kalmaz.

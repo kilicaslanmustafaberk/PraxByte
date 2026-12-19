@@ -1,5 +1,5 @@
 ﻿# MartyPC sabit kaynağını ext\martypc içine seyrek olarak alır ve yama\*.patch dosyalarını sırayla uygular.
-# Kullanım (prototip klasöründe): powershell -NoProfile -ExecutionPolicy Bypass -File yama\hazirla.ps1
+# Kullanım (crates\lab8086 klasöründe): powershell -NoProfile -ExecutionPolicy Bypass -File yama\hazirla.ps1
 # ext\ Git'e girmez. Yeniden çalıştırınca kopyayı silip baştan kurar.
 $ErrorActionPreference = 'Stop'
 $rev = '05c0d088e84ad6bbfac9b3f0d051e7eadefd9f44'

@@ -1,6 +1,7 @@
-//! 0.6C.14F gerçek 8086 laboratuvarı arka uç prototipi (`research/cpu-fizibilite/lab-mimari.md`).
+//! Gerçek 8086 laboratuvarı oturum katmanı (`research/cpu-fizibilite/lab-mimari.md`).
 //!
-//! Ürüne bağlı değildir. Tauri komutlarının çağıracağı servis katmanını sınar:
+//! 0.6C.14F'de prototipte geliştirildi, 0.6C.14G'de bu sandığa taşındı; masaüstü uygulaması
+//! (`apps/desktop/src-tauri/src/lab.rs`) Tauri komutlarından bu katmanı çağırır:
 //! - `Lab`, en çok bir etkin oturum tutan kayıt defteridir. Eski oturuma gelen istek reddedilir.
 //! - Her oturumun kendi işletim sistemi iş parçacığı vardır. `Machine`, `Journal` ve portlar o
 //!   iş parçacığında yaşar. Çağıran taraf (Tauri komutu) yalnız kanala ileti bırakır ve yanıt
@@ -51,6 +52,8 @@ pub const BELLEK_OKUMA: usize = 4096;
 pub const YIGIN_SOZCUK: usize = 64;
 /// Olay kanalı için önerilen kapasite (`std::sync::mpsc::sync_channel`).
 pub const OLAY_KUYRUGU: usize = 64;
+/// Hata enjeksiyonu bu derlemede açık mı. Ürün derlemesi bunun kapalı olduğunu denetler.
+pub const HATA_ENJEKSIYONU: bool = cfg!(feature = "hata-enjeksiyonu");
 
 #[derive(Clone)]
 pub struct Ayar {
@@ -197,6 +200,8 @@ pub enum Komut {
     PortEvents { baslangic: usize },
     /// Sanal port giriş kuyruğu; Bos, Hazir ya da Bitti iken. Sonraki yüklemede uygulanır.
     PortInput { port: u16, baytlar: Vec<u8> },
+    /// Yüklü programın komut satırları ve adresleri (kaynak satırı eşleştirmesi).
+    SourceMap,
     #[cfg(feature = "hata-enjeksiyonu")]
     Enjekte(Enjeksiyon),
 }
@@ -221,6 +226,7 @@ impl Komut {
             Komut::Flags => "Read Flags",
             Komut::PortEvents { .. } => "Read Port Events",
             Komut::PortInput { .. } => "Port Input",
+            Komut::SourceMap => "Source Map",
             #[cfg(feature = "hata-enjeksiyonu")]
             Komut::Enjekte(_) => "Inject",
         }
@@ -294,12 +300,16 @@ pub enum Veri {
     Bayraklar(Bayraklar),
     Portlar(Vec<(usize, Event)>),
     KesmeNoktalari(Vec<usize>),
+    /// Komut satırları: (satır, kod kesimindeki ofset, bayt uzunluğu), satır sırasıyla.
+    Satirlar(Vec<(usize, u16, u16)>),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Yanit {
     pub oturum: u64,
     pub nesil: u32,
+    /// Yüklü programın kaynak sürümü (`Komut::Assemble::surum`); program yoksa 0.
+    pub surum: u64,
     pub asama: Asama,
     pub neden: Option<Neden>,
     pub veri: Veri,
@@ -327,6 +337,11 @@ pub enum LabHata {
 pub struct Olay {
     pub oturum: u64,
     pub nesil: u32,
+    /// Yüklü programın kaynak sürümü; program yoksa 0.
+    pub surum: u64,
+    /// Oturumdaki olay sıra numarası (1'den başlar; atılan olaylar da numara alır). Arayüz
+    /// sırası geriye giden olayı atar; aradaki boşluk kayıp olay demektir.
+    pub sira: u64,
     pub asama: Asama,
     pub neden: Option<Neden>,
     pub adim: u64,
@@ -412,11 +427,34 @@ impl Lab {
         }
     }
 
+    /// `gonder` ile bırakılan isteğin yanıt kanalı yanıtsız koptuysa ya da `IslemciHatasi`
+    /// geldiyse çağrılır: çökmüş oturumu kapatır ve kaydedilen nedeni döndürür. Oturum artık
+    /// etkin değilse yalnız verilen neden döner.
+    pub fn cokmus_oturumu_kapat(&mut self, oturum: u64, varsayilan: String) -> LabHata {
+        if self.etkin() != Some(oturum) {
+            return LabHata::IslemciHatasi(varsayilan);
+        }
+        self.cokmus_kapat(varsayilan)
+    }
+
     fn cokmus_kapat(&mut self, varsayilan: String) -> LabHata {
         let o = self.etkin.take().expect("etkin oturum");
         let kayit = hata_al(&o.hata);
         let join = kapat_oturum(o);
         LabHata::IslemciHatasi(kayit.or(join).unwrap_or(varsayilan))
+    }
+
+    /// Etkin oturumu kayıttan hemen çıkarır; kapatma (iş parçacığını bekleme) ayrı bir iş
+    /// parçacığında yapılır, çağıran beklemez. O iş parçacığı başlatılamazsa kanal düşer ve
+    /// oturum iş parçacığı yine kendiliğinden sonlanır. Oturum yoksa None.
+    pub fn birak(&mut self) -> Option<JoinHandle<()>> {
+        let o = self.etkin.take()?;
+        std::thread::Builder::new()
+            .name(format!("praxbyte-lab-{}-kapanis", o.id))
+            .spawn(move || {
+                kapat_oturum(o);
+            })
+            .ok()
     }
 
     pub fn kapat(&mut self, oturum: u64) -> Result<(), LabHata> {
@@ -475,6 +513,9 @@ struct Is {
     ayar: Ayar,
     olay: Option<SyncSender<Olay>>,
     kayip: u64,
+    sira: u64,
+    /// Yüklü programın kaynak sürümü.
+    surum: u64,
     hata: HataYeri,
     tx: Sender<Mesaj>,
     m: Option<Machine>,
@@ -543,6 +584,8 @@ impl Is {
             ayar,
             olay,
             kayip: 0,
+            sira: 0,
+            surum: 0,
             hata,
             tx,
             m: None,
@@ -648,7 +691,7 @@ impl Is {
     }
 
     fn yanit(&self, veri: Veri) -> Result<Yanit, LabHata> {
-        Ok(Yanit { oturum: self.oturum, nesil: self.nesil, asama: self.asama, neden: self.neden, veri })
+        Ok(Yanit { oturum: self.oturum, nesil: self.nesil, surum: self.surum, asama: self.asama, neden: self.neden, veri })
     }
 
     fn gecersiz(&self, k: &Komut) -> Result<Yanit, LabHata> {
@@ -769,6 +812,12 @@ impl Is {
                 }
                 self.yanit(Veri::Yok)
             }
+            Komut::SourceMap if yuklu => {
+                let mut v: Vec<(usize, u16, u16)> =
+                    self.satir_adres.iter().map(|(&s, &a)| (s, a, self.uzunluk[&a])).collect();
+                v.sort_unstable();
+                self.yanit(Veri::Satirlar(v))
+            }
             k => self.gecersiz(&k),
         })
     }
@@ -781,6 +830,7 @@ impl Is {
         }
         // Eski program geçersiz: başarısız derleme sonrası yanlışlıkla çalıştırılamaz.
         self.program = None;
+        self.surum = 0;
         self.asama = Asama::Derleniyor;
         self.neden = None;
         let iptal = Arc::new(AtomicBool::new(false));
@@ -833,6 +883,7 @@ impl Is {
                 self.kesmeler.retain(|s| self.satir_adres.contains_key(s));
                 let veri = Veri::Derlendi { bayt: p.bytes.len(), satir: p.satirlar.len(), uyari: p.uyarilar.len() };
                 self.program = Some(p);
+                self.surum = surum;
                 if self.m.is_none() {
                     self.m = Some(Machine::new_8086());
                 }
@@ -1071,7 +1122,17 @@ impl Is {
         self.son_olay = Instant::now();
         let adim = self.j.as_ref().map(|j| j.pos()).unwrap_or(0);
         if let Some(o) = &self.olay {
-            let ol = Olay { oturum: self.oturum, nesil: self.nesil, asama: self.asama, neden: self.neden, adim, kayip: self.kayip };
+            self.sira += 1;
+            let ol = Olay {
+                oturum: self.oturum,
+                nesil: self.nesil,
+                surum: self.surum,
+                sira: self.sira,
+                asama: self.asama,
+                neden: self.neden,
+                adim,
+                kayip: self.kayip,
+            };
             if let Err(TrySendError::Full(_)) = o.try_send(ol) {
                 self.kayip += 1;
             }
