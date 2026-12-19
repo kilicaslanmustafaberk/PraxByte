@@ -2,6 +2,7 @@
 //! olmadan (BIOS, ROM, disk, aygıt yok) sabit makine kodu baytlarıyla sürer.
 //! Üretim uygulamasının parçası değildir.
 
+pub mod bayrak;
 pub mod nasm;
 #[cfg(windows)]
 pub mod kum;
