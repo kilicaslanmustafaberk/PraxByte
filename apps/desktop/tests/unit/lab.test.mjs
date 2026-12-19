@@ -34,7 +34,10 @@ test("oturum yokken ya da başka oturumun olayı atılır", () => {
 test("sırası geriye giden, tekrar eden ve eski nesilden olay atılır", () => {
   const t = new LabTutarlilik();
   t.oturumAyarla(1);
-  assert.deepEqual(t.olay(olay({ sira: 1, nesil: 2 })), { kabul: true, yenidenOku: false });
+  assert.deepEqual(t.olay(olay({ sira: 1, nesil: 2 })), {
+    kabul: true,
+    yenidenOku: false,
+  });
   assert.equal(t.olay(olay({ sira: 1, nesil: 2 })).kabul, false);
   assert.equal(t.olay(olay({ sira: 2, nesil: 1 })).kabul, false);
   assert.equal(t.olay(olay({ sira: 3, nesil: 2 })).kabul, true);
@@ -44,10 +47,22 @@ test("kayıp sayısı artınca ya da sıra boşluğunda yeniden okuma istenir", 
   const t = new LabTutarlilik();
   t.oturumAyarla(1);
   t.olay(olay({ sira: 1 }));
-  assert.deepEqual(t.olay(olay({ sira: 2 })), { kabul: true, yenidenOku: false });
-  assert.deepEqual(t.olay(olay({ sira: 5 })), { kabul: true, yenidenOku: true });
-  assert.deepEqual(t.olay(olay({ sira: 6, kayip: 3 })), { kabul: true, yenidenOku: true });
-  assert.deepEqual(t.olay(olay({ sira: 7, kayip: 3 })), { kabul: true, yenidenOku: false });
+  assert.deepEqual(t.olay(olay({ sira: 2 })), {
+    kabul: true,
+    yenidenOku: false,
+  });
+  assert.deepEqual(t.olay(olay({ sira: 5 })), {
+    kabul: true,
+    yenidenOku: true,
+  });
+  assert.deepEqual(t.olay(olay({ sira: 6, kayip: 3 })), {
+    kabul: true,
+    yenidenOku: true,
+  });
+  assert.deepEqual(t.olay(olay({ sira: 7, kayip: 3 })), {
+    kabul: true,
+    yenidenOku: false,
+  });
 });
 
 test("eski kaynak sürümünün derleme yanıtı ve eski oturum yanıtı reddedilir", () => {

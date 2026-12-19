@@ -438,3 +438,23 @@ mod enjeksiyon {
         st.kapat(id).unwrap();
     }
 }
+
+#[test]
+fn derleme_surerken_kapatma_iptal_doner() {
+    let st = LabState::default();
+    let (id, _rx) = ac(&st);
+    let buyuk: String = (0..4000).map(|i| format!("    mov ax, {i}\n")).collect();
+    let st2 = st.clone();
+    let bekleyen = std::thread::spawn(move || {
+        komut(
+            &st2,
+            id,
+            json!({"tur": "assemble", "kaynak": format!("org 100h\n{buyuk}"), "surum": 1}),
+        )
+    });
+    std::thread::sleep(Duration::from_millis(30));
+    st.kapat(id).unwrap();
+    let e = bekleyen.join().unwrap().unwrap_err();
+    // Olağan kapanış çökme olarak bildirilmez.
+    assert!(matches!(e.tur, "iptal" | "eskiOturum"), "{e:?}");
+}

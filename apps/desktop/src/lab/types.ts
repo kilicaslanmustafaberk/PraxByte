@@ -209,6 +209,8 @@ export interface LabHata {
   asama?: LabAsama;
   satir?: number;
   enEski?: number;
+  /** Teknik ayrıntı (tanılama için). */
+  ayrinti?: string;
 }
 
 export interface LabAcildi {

@@ -657,13 +657,16 @@ impl Is {
         }
     }
 
-    /// Süren derleme iptal edilir ve beklenir (NASM süreci öldürülür, kum temizlenir).
+    /// Süren derleme iptal edilir ve beklenir (NASM süreci öldürülür, kum temizlenir). Bekleyen
+    /// derleme isteği çökmede `IslemciHatasi`, olağan kapanışta `DerlemeIptal` alır (0.6C.14G;
+    /// önceden yanıtsız kalıp kanal kopması olarak görünüyordu).
     fn derlemeyi_bitir(&mut self, hata: Option<&str>) {
         if let Some(mut d) = self.derleme.take() {
             d.iptal.store(true, Ordering::Relaxed);
-            if let Some(h) = hata {
-                let _ = d.yanit.send(Err(LabHata::IslemciHatasi(h.into())));
-            }
+            let _ = d.yanit.send(Err(match hata {
+                Some(h) => LabHata::IslemciHatasi(h.into()),
+                None => LabHata::DerlemeIptal,
+            }));
             if let Some(is) = d.is.take() {
                 let _ = is.join();
             }

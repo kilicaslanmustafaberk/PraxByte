@@ -199,6 +199,14 @@ impl LabState {
                 ),
             )),
             Err(RecvTimeoutError::Disconnected) => {
+                // Oturum bu arada kapatıldıysa (lab_close, profil değişimi) bu bir çökme değildir.
+                if self.kilit().lab.etkin() != Some(oturum) {
+                    return Err(LabHata::EskiOturum {
+                        istenen: oturum,
+                        etkin: None,
+                    }
+                    .into());
+                }
                 Err(self.coktu(oturum, "oturum iş parçacığı yanıt vermeden sonlandı".into()))
             }
         }
@@ -741,6 +749,9 @@ pub struct HataDto {
     /// Geçmiş sınırında: geri dönülebilecek en eski adım.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub en_eski: Option<u64>,
+    /// Teknik ayrıntı (tanılama için; arayüzde ikincil olarak gösterilebilir).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ayrinti: Option<String>,
 }
 
 impl HataDto {
@@ -752,6 +763,7 @@ impl HataDto {
             asama: None,
             satir: None,
             en_eski: None,
+            ayrinti: None,
         }
     }
 }
@@ -782,13 +794,26 @@ impl From<LabHata> for HataDto {
                 }
                 Failure::Iptal => HataDto::yeni("iptal", "Derleme iptal edildi.".into()),
                 Failure::Sinir(m) => HataDto::yeni("sinir", m),
-                Failure::Butunluk(m) => HataDto::yeni(
-                    "nasmYok",
-                    format!(
-                        "Derleyici (NASM) bulunamadı ya da doğrulanamadı; derleme yapılmadı. {m}"
-                    ),
-                ),
-                Failure::Yalitim(m) => HataDto::yeni("yalitim", m),
+                Failure::Butunluk(m) => {
+                    let mut h = HataDto::yeni(
+                        "nasmYok",
+                        "Laboratuvar derleyicisi (NASM) bulunamadı ya da doğrulanamadı; güvenlik \
+                         için derleme yapılmadı."
+                            .into(),
+                    );
+                    h.ayrinti = Some(m);
+                    h
+                }
+                Failure::Yalitim(m) => {
+                    let mut h = HataDto::yeni(
+                        "yalitim",
+                        "Derleyici yalıtılmış ortamda başlatılamadı; güvenlik için yalıtımsız \
+                         çalıştırılmadı ve derleme yapılmadı."
+                            .into(),
+                    );
+                    h.ayrinti = Some(m);
+                    h
+                }
                 Failure::Sistem(m) => HataDto::yeni("sistem", m),
             },
             LabHata::DerlemeIptal => HataDto::yeni(
