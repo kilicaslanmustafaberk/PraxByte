@@ -430,6 +430,12 @@ export const L_MANTIK: LessonContent = {
         "AND, OR ve XOR, CF ve OF'yi her zaman 0 yapar; ZF, SF ve PF sonuca göre kurulur (AF tanımsız kalır). NOT hiçbir bayrağa dokunmaz. TEST (A08) AND gibi hesaplar ama sonucu yazmaz.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AL = 0B6h. Yalnız alt dört biti nasıl alırsın? Sonucun sıfır olmadığını hangi bayrak gösterir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -454,6 +460,12 @@ export const L_MANTIK: LessonContent = {
     expect: { AL: 0x2d },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "10110110 VE 00001111 = 00000110. AND ile AL = 6 ve ZF = 0 olur. TEST aynı maskeyle AL’yi değiştirmeden sınar. Her ikisinde AF tanımsızdır.",
+      ],
+    },
     {
       heading: "XOR AX, AX ile sıfırlama",
       paragraphs: [
@@ -842,6 +854,12 @@ export const L_KAYDIRMA: LessonContent = {
         "8086'da ikinci işlenen yalnız sabit 1 ya da CL olabilir. 4 bit kaydırmak için MOV CL, 4 ve SHL AX, CL yazılır. SHL AX, 4 biçimi 80186 ile geldi; 8086 için derlenince hata verir.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "0FDh baytını sağa bir bit kaydır. SHR ve SAR neden farklı sonuç verir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -866,6 +884,12 @@ export const L_KAYDIRMA: LessonContent = {
     expect: { AL: 0xda, CF: 1 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "11111101 sağa kayarken bit 0 her ikisinde CF = 1 yapar. SHR soldan 0 alır, 7Eh kalır. SAR işaret bitini kopyalar, 0FEh yani −2 kalır. −3 bölü 2 için IDIV sıfıra doğru kesip −1 verir.",
+      ],
+    },
     {
       heading: "OF ve yuvarlama",
       paragraphs: [
@@ -1292,6 +1316,12 @@ export const L_DONDURME: LessonContent = {
         "Döndürmeler yalnız CF ve OF'yi değiştirir; ZF, SF ve PF önceki komuttan kalır.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AL = 80h ve CF = 0. Bir bit ROL ile RCL arasındaki farkı bul. Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV AL, 81h", "ROL AL, 1", "CLC", "RCL AL, 1", "STC", "RCR AL, 1"],
@@ -1311,6 +1341,12 @@ export const L_DONDURME: LessonContent = {
     expect: { AL: 0x83, CF: 0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "İkisinde de eski bit 7 dışarı çıkar, CF = 1 olur. ROL bu biti sağdan geri alır ve 01h üretir. RCL eski CF’yi sağdan alır ve 00h üretir. ZF değişmediği için sıfır sonucu ondan okuyamazsın.",
+      ],
+    },
     {
       heading: "OF ve uzun sayılar",
       paragraphs: [

@@ -397,7 +397,11 @@ const ADC_HARD = generator("adc-zor", 1, "Zor", [
           return null;
         },
         hints: ["Alt sözcükler eldesiz.", "Üst sözcükler elde ile."],
-        solution: ["ADD AX, CX", "ADC DX, BX"],
+        solution: [
+          "ADD AX, CX",
+          "ADC DX, BX",
+          "Önce düşük sözcükler toplanır. Taşan bit CF’de bekler. ADC üst iki sözcüğe bu biti de ekler.",
+        ],
       };
     },
   },
@@ -453,7 +457,11 @@ const ADC_HARD = generator("adc-zor", 1, "Zor", [
           return null;
         },
         hints: ["SUB, sonra SBB."],
-        solution: ["SUB AX, CX", "SBB DX, BX"],
+        solution: [
+          "SUB AX, CX",
+          "SBB DX, BX",
+          "Alt sözcükte ödünç gerekirse SUB, CF’yi 1 yapar. SBB üst sözcükten hem BX’i hem ödüncü çıkarır.",
+        ],
       };
     },
   },
@@ -538,6 +546,12 @@ export const L_ADC: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "0002h:0000h çiftinden 1 çıkar. Alt ve üst sözcük nasıl değişir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV DX, 0001h", "MOV AX, 0FFFFh", "ADD AX, 1", "ADC DX, 0"],
@@ -555,6 +569,12 @@ export const L_ADC: LessonContent = {
     expect: { DX: 2, AX: 0, CF: 0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Alt sözcük 0000h − 1 = FFFFh, ödünç CF = 1. Üstte SBB ile 0002h − 0 − 1 = 0001h. Sonuç 0001h:FFFFh. Araya CF’yi değiştiren bir komut koyarsan ödünç kaybolur.",
+      ],
+    },
     {
       heading: "Elde yolda kaybolmasın",
       paragraphs: [
@@ -855,7 +875,11 @@ const MUL_HARD = generator("carpma-zor", 1, "Zor", [
           );
         },
         hints: ["Çarpanlardan biri AL'de olmalı.", "Öbürü MUL'un işleneni."],
-        solution: ["MOV AL, BL", "MUL BH"],
+        solution: [
+          "MOV AL, BL",
+          "MUL BH",
+          "Bayt çarpımının örtük girdisi AL’dir. Eni buraya kopyala. BH ile çarpınca alan AX’e sığar ve BX yalnız okunur.",
+        ],
       };
     },
   },
@@ -960,6 +984,12 @@ export const L_CARPMA: LessonContent = {
         "Üst yarı (AH ya da DX) anlamlıysa CF = OF = 1 olur: MUL'da üst yarı sıfır değilse, IMUL'da üst yarı alt yarının işaret uzantısı değilse. AF, PF, SF ve ZF tanımsızdır; çarpımdan sonra ZF'ye güvenme.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AL = 200 ve BL = 3. MUL BL sonrası 600 hangi yazmaçlara dağılır? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -986,6 +1016,12 @@ export const L_CARPMA: LessonContent = {
     expect: { DX: 0x000f, AX: 0xfff4, CF: 0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "200 × 3 = 600 = 2 × 256 + 88. AX = 0258h, AH = 02h ve AL = 58h. Üst bayt sıfır olmadığı için CF = OF = 1. ZF’ye güvenme. Sözcük çarpımında aynı ayrım DX:AX üzerinde yapılır.",
+      ],
+    },
     {
       heading: "Neden 8086'da tek işlenen?",
       paragraphs: [
@@ -1410,7 +1446,7 @@ export const L_BOLME: LessonContent = {
       heading: "Bölünen iki kat geniş",
       paragraphs: [
         "DIV (divide) işaretsiz, IDIV (integer divide) işaretli böler; tek işlenen bölendir. Bayt bölende bölünen AX'tir: bölüm AL'ye, kalan AH'ye. Sözcük bölende bölünen DX:AX'tir: bölüm AX'e, kalan DX'e.",
-        "Bu yüzden sözcük bölmeden önce DX hazırlanır: işaretsizde DX = 0, işaretlide CWD (convert word to doubleword) AX'in işaretini DX'e yayar. Bayt IDIV öncesi CBW (convert byte to word) AL'nin işaretini AH'ye yayar. İkisi de bayrağa dokunmaz.",
+        "Yalnız AX’teki 16 bitlik sayıyı sözcük bölenle böleceksen önce DX’i hazırla. İşaretsiz sayı için DX = 0 yap. DX:AX zaten 32 bitlik bölüneni taşıyorsa üst yarıyı silme. AX’teki işaretli sayı için CWD (convert word to doubleword) AX'in işaretini DX'e yayar. Bayt IDIV öncesi CBW (convert byte to word) AL'nin işaretini AH'ye yayar. İkisi de bayrağa dokunmaz.",
       ],
       table: {
         head: ["Bölen", "Bölünen", "Bölüm", "Kalan", "Hazırlık"],
@@ -1425,6 +1461,12 @@ export const L_BOLME: LessonContent = {
       paragraphs: [
         "Bölen sıfırsa ya da bölüm hedefe sığmazsa (bayt DIV'de 255'ten büyük) işlemci bölmeyi yapmaz, tip 0 kesmesi (divide error interrupt) oluşturur: normal akış kesilir. Kesmeler ileride işlenecek; şimdilik kural: bölmeden önce bölenin sıfır olmadığını ve bölümün sığacağını güvenceye al.",
         "IDIV sonucu sıfıra doğru keser (−17 ÷ 5 = −3, kalan −2). 8086 belgesine göre bayt IDIV'de bölüm −127…+127, sözcükte −32767…+32767 aralığında olmalı; −128 ya da −32768 de bölme hatası verir.",
+      ],
+    },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AX = 0258h ve BL = 7. DIV BL sonrası AX kaçtır? Bölen BX olsaydı ne değişirdi? Çözümü Ayrıntılar bölümünde bulabilirsin.",
       ],
     },
   ],
@@ -1453,6 +1495,12 @@ export const L_BOLME: LessonContent = {
     expect: { AX: 0xfefd },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "600 = 7 × 85 + 5. Bayt bölenle AL = 55h bölüm, AH = 05h kalan, AX = 0555h. Aynı 600 sayısını DX:AX = 0000h:0258h ve BX = 7 ile bölersen AX = 0055h, DX = 0005h. DIV ve IDIV sonrasında altı durum bayrağı tanımsızdır.",
+      ],
+    },
     {
       heading: "SAR ile fark",
       paragraphs: [

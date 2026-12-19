@@ -349,7 +349,11 @@ const B4_HARD = generator("birlesik-bg-zor", 1, "Zor", [
           return null;
         },
         hints: ["Dört bit sağa kaydır; soldan 0 girsin.", "Sayaç CL'de."],
-        solution: ["MOV CL, 4", "SHR AL, CL"],
+        solution: [
+          "MOV CL, 4",
+          "SHR AL, CL",
+          "8086 doğrudan yalnız bir bitlik sabit kaydırma yapar. Sayıyı CL’ye yükleyip dört bit sağa kaydırınca üst rakam alt dört bite gelir.",
+        ],
       };
     },
   },
@@ -494,6 +498,12 @@ export const L_B4: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "123 sayısının basamaklarını sağdan sola nasıl ayırırsın? Her turda DX neden yeniden hazırlanır? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -539,6 +549,12 @@ export const L_B4: LessonContent = {
     expect: { AX: 0, BX: 19 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Bölen sözcük olarak 10. DX’i sıfırlayıp 123’ü böl, AX = 12 ve DX = 3. Kalanı sakla. DX’i temizle ve 12’yi böl, bölüm 1 ve kalan 2. Son turda 1 bölünür, bölüm 0 ve kalan 1. Eski kalan DX’te kalsaydı yeni bölünen 65536 katları kadar büyürdü.",
+      ],
+    },
     {
       heading: "Çalışma önerisi",
       paragraphs: [
