@@ -4,9 +4,25 @@
 
 use super::*;
 use serde_json::json;
+use std::path::PathBuf;
 use std::sync::mpsc::Receiver;
 
 const PROFIL: (&str, u64) = ("p1", 1);
+
+/// Sınamalarda geliştirme kopyası kullanılır (uygulama kaynak klasörü yok).
+const GELISTIRME_NASM: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../../crates/lab8086/ext/nasm/acik/nasm-3.02/nasm.exe"
+);
+
+impl Default for LabState {
+    fn default() -> Self {
+        LabState::yeni(Ikili {
+            yol: GELISTIRME_NASM.into(),
+            sha256: NASM_SHA256.into(),
+        })
+    }
+}
 
 fn profil() -> (String, u64) {
     (PROFIL.0.into(), PROFIL.1)
@@ -345,6 +361,109 @@ fn tekrarli_ac_kapat() {
         st.kapat(id).unwrap();
     }
     assert_eq!(st.etkin_oturum(), None);
+}
+
+/// Derleme uyarıları metin, satır ve Türkçe açıklamayla gelir; özgün ileti ayrı alandadır.
+#[test]
+fn derleme_uyarilari_satir_ve_metinle() {
+    let st = LabState::default();
+    let (id, _rx) = ac(&st);
+    // 3. satırdaki değer bayta sığmıyor: NASM "byte data exceeds bounds" uyarısı.
+    let y = tamam(
+        &st,
+        id,
+        json!({"tur": "assemble", "kaynak": "org 100h\nhlt\ndb 300\n", "surum": 1}),
+    );
+    let j = serde_json::to_value(&y.veri).unwrap();
+    assert_eq!(j["uyari"], 1, "{j}");
+    let u = &j["uyarilar"][0];
+    assert_eq!(
+        (u["satir"].as_u64(), u["uyari"].as_bool()),
+        (Some(3), Some(true)),
+        "{u}"
+    );
+    assert_eq!(u["kaynak"], "nasm");
+    assert_eq!(u["mesaj"], "Değer bu veri boyutuna sığmıyor.");
+    let ozgun = u["ozgun"].as_str().unwrap();
+    assert!(ozgun.contains("exceeds bounds"), "{ozgun}");
+    assert!(
+        !ozgun.contains(":\\"),
+        "özgün iletide yerel yol var: {ozgun}"
+    );
+    // Uyarısız program: liste boş, alan yine var.
+    let y = tamam(
+        &st,
+        id,
+        json!({"tur": "assemble", "kaynak": "org 100h\nhlt\n", "surum": 2}),
+    );
+    let j = serde_json::to_value(&y.veri).unwrap();
+    assert_eq!(
+        (j["uyari"].as_u64(), j["uyarilar"].as_array().map(Vec::len)),
+        (Some(0), Some(0))
+    );
+    st.kapat(id).unwrap();
+}
+
+#[test]
+fn yerel_yollar_gizlenir() {
+    for (girdi, beklenen) in [
+        ("C:\\Users\\Ali\\x.asm:3: error: y", "<yol>:3: error: y"),
+        (
+            "açılamadı: C:\\Users\\Ali Veli\\Masaüstü\\a b\\nasm.exe (5)",
+            "açılamadı: <yol> (5)",
+        ),
+        ("\\\\sunucu\\pay\\nasm.exe bozuk", "<yol> bozuk"),
+        (
+            "doğrulanamadı (\\\\?\\C:\\Users\\Ali\\Uygulama Klasörü\\nasm\\nasm.exe: bulunamadı)",
+            "doğrulanamadı (<yol>: bulunamadı)",
+        ),
+        ("d:/kum/x.bin", "<yol>"),
+        (
+            "kaynak.asm:4: warning: ax:bx",
+            "kaynak.asm:4: warning: ax:bx",
+        ),
+        ("mov ax, [bx+si]", "mov ax, [bx+si]"),
+    ] {
+        assert_eq!(yollari_gizle(girdi), beklenen, "{girdi}");
+    }
+}
+
+/// NASM yolu kaynak klasöründen çözülür; çözülemezse ya da ikili yoksa derleme yapılmaz.
+#[test]
+fn nasm_kaynak_klasorunden_cozulur_yoksa_reddedilir() {
+    if std::env::var_os("PRAXBYTE_NASM").is_none() {
+        let k = std::path::Path::new("D:\\Uygulama Klasörü");
+        assert_eq!(nasm_coz(Some(k)).yol, k.join("nasm").join("nasm.exe"));
+        assert_eq!(nasm_coz(None).yol, PathBuf::new());
+    }
+    assert_eq!(nasm_coz(None).sha256, NASM_SHA256);
+
+    let gecici = std::env::temp_dir().join(format!("pb-lab-nasm-yok-{}", std::process::id()));
+    for yol in [PathBuf::new(), gecici.join("nasm").join("nasm.exe")] {
+        let st = LabState::yeni(Ikili {
+            yol,
+            sha256: NASM_SHA256.into(),
+        });
+        let (id, _rx) = ac(&st);
+        let e = komut(
+            &st,
+            id,
+            json!({"tur": "assemble", "kaynak": "org 100h\nhlt\n", "surum": 1}),
+        )
+        .unwrap_err();
+        assert_eq!(e.tur, "nasmYok", "{e:?}");
+        let ayrinti = e.ayrinti.clone().unwrap_or_default();
+        assert!(
+            !e.mesaj.contains(":\\") && !ayrinti.contains(":\\"),
+            "{e:?}"
+        );
+        // Laboratuvar oturumu sağlam kalır: istek eski oturum ya da çökme değil, durum hatası alır.
+        let e = komut(&st, id, json!({"tur": "registers"})).unwrap_err();
+        assert_eq!((e.tur, e.asama), ("gecersizDurum", Some("bos")));
+        st.kapat(id).unwrap();
+    }
+    // Geliştirme kopyası (sınama varsayılanı) sabit özetle doğrulanır ve çalışır.
+    assert!(LabState::default().nasm_yolu().is_file());
 }
 
 #[cfg(feature = "lab-hata-enjeksiyonu")]

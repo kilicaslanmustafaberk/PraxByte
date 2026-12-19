@@ -20,14 +20,16 @@
 #![allow(clippy::result_large_err)]
 
 use praxbyte_lab8086::bayrak::{self, Etki};
+use praxbyte_lab8086::kum::Ikili;
 use praxbyte_lab8086::lab::{
     Asama, Ayar, BELLEK_OKUMA, Bayraklar, Gorunum, KesmeKaynagi, Komut, Lab, LabHata, Neden,
     OLAY_KUYRUGU, Olay, Veri, YIGIN_SOZCUK, Yanit,
 };
-use praxbyte_lab8086::nasm::{Diag, Failure, Origin};
+use praxbyte_lab8086::nasm::{Diag, Failure, NASM_SHA256, Origin};
 use praxbyte_lab8086::ports::Event;
 use praxbyte_lab8086::{Durum, Snapshot};
 use serde::{Deserialize, Serialize};
+use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -51,6 +53,31 @@ const DERLEME_SURESI: Duration = Duration::from_secs(30);
 const KAYNAK_EN_COK: usize = 256 * 1024;
 const PORT_GIRDI_EN_COK: usize = 4096;
 
+/// Uygulama kaynak klasöründe NASM ikilisinin yeri (`tauri.conf.json` `bundle.resources`).
+pub const NASM_KAYNAGI: &str = "nasm/nasm.exe";
+
+/// Çalışma anında kullanılacak NASM ikilisi: uygulamanın kaynak klasöründeki (Windows'ta EXE'nin
+/// bulunduğu klasör) `nasm/nasm.exe`, sabit SHA-256 özetiyle. Sistem PATH'i kullanılmaz; kaynak
+/// klasörü çözülemezse yol boş kalır ve derleme `nasmYok` ile reddedilir.
+///
+/// Yalnız geliştirme (debug) derlemesinde `PRAXBYTE_NASM` yolu değiştirebilir. Release
+/// derlemesinde bu değişken okunmaz; özet her durumda sabittir.
+pub fn nasm_coz(kaynak_klasoru: Option<&Path>) -> Ikili {
+    #[cfg(debug_assertions)]
+    if let Some(yol) = std::env::var_os("PRAXBYTE_NASM") {
+        return Ikili {
+            yol: yol.into(),
+            sha256: NASM_SHA256.into(),
+        };
+    }
+    Ikili {
+        yol: kaynak_klasoru
+            .map(|k| k.join(NASM_KAYNAGI))
+            .unwrap_or_default(),
+        sha256: NASM_SHA256.into(),
+    }
+}
+
 // ------------------------------------------------------------------------------ Durum
 
 struct Ic {
@@ -65,21 +92,29 @@ pub struct LabState {
     ic: Arc<Mutex<Ic>>,
     /// Olay aktarıcısının denetlediği etkin oturum (0: yok).
     etkin: Arc<AtomicU64>,
+    /// Derlemede kullanılacak NASM ikilisi (yol ve sabit özet); ön yüz değiştiremez.
+    nasm: Arc<Ikili>,
 }
 
-impl Default for LabState {
-    fn default() -> Self {
+impl LabState {
+    /// Boş laboratuvar durumu: işlemci ve iş parçacığı `ac` ile oluşur.
+    pub fn yeni(nasm: Ikili) -> Self {
         LabState {
             ic: Arc::new(Mutex::new(Ic {
                 lab: Lab::default(),
                 profil: None,
             })),
             etkin: Arc::new(AtomicU64::new(0)),
+            nasm: Arc::new(nasm),
         }
     }
-}
 
-impl LabState {
+    /// Kullanılan NASM ikilisinin yolu. Sınamalar için.
+    #[cfg(test)]
+    pub fn nasm_yolu(&self) -> std::path::PathBuf {
+        self.nasm.yol.clone()
+    }
+
     fn kilit(&self) -> MutexGuard<'_, Ic> {
         // Kilit altında panic olmaz; olursa durum yine tutarlıdır (yalnız Lab çağrıları).
         self.ic.lock().unwrap_or_else(|e| e.into_inner())
@@ -121,10 +156,9 @@ impl LabState {
         let mut ic = self.kilit();
         let (tx, rx) = mpsc::sync_channel::<Olay>(OLAY_KUYRUGU);
         self.etkin.store(0, Ordering::SeqCst);
-        let id = ic
-            .lab
-            .ac(Ayar::default(), Some(tx))
-            .map_err(HataDto::from)?;
+        let mut ayar = Ayar::default();
+        ayar.nasm.nasm = Some((*self.nasm).clone());
+        let id = ic.lab.ac(ayar, Some(tx)).map_err(HataDto::from)?;
         ic.profil = Some(profil);
         self.etkin.store(id, Ordering::SeqCst);
         let etkin = self.etkin.clone();
@@ -577,6 +611,8 @@ pub enum VeriDto {
         bayt: usize,
         satir: usize,
         uyari: usize,
+        /// NASM uyarıları: Türkçe açıklama (`mesaj`) ve özgün ileti (`ozgun`) ayrı.
+        uyarilar: Vec<TaniDto>,
     },
     Gorunum(GorunumDto),
     #[serde(rename_all = "camelCase")]
@@ -603,7 +639,17 @@ impl From<Veri> for VeriDto {
     fn from(v: Veri) -> Self {
         match v {
             Veri::Yok => VeriDto::Yok,
-            Veri::Derlendi { bayt, satir, uyari } => VeriDto::Derlendi { bayt, satir, uyari },
+            Veri::Derlendi {
+                bayt,
+                satir,
+                uyari,
+                uyarilar,
+            } => VeriDto::Derlendi {
+                bayt,
+                satir,
+                uyari,
+                uyarilar: uyarilar.into_iter().map(TaniDto::from).collect(),
+            },
             Veri::Gorunum(g) => VeriDto::Gorunum((&*g).into()),
             Veri::Bellek { fiziksel, baytlar } => VeriDto::Bellek { fiziksel, baytlar },
             Veri::Yigin(v) => VeriDto::Yigin {
@@ -731,10 +777,62 @@ impl From<Diag> for TaniDto {
                 Origin::Denetim => "denetim",
                 Origin::Nasm => "nasm",
             },
-            mesaj: d.mesaj,
-            ozgun: d.ozgun,
+            mesaj: yollari_gizle(&d.mesaj),
+            ozgun: yollari_gizle(&d.ozgun),
         }
     }
+}
+
+/// Tanı metnindeki mutlak Windows yollarını (`C:\...`, `\\sunucu\...`) `<yol>` ile değiştirir.
+/// NASM göreli dosya adlarıyla çalıştırılır; bu, beklenmedik bir iletide yerel yolun kullanıcı
+/// mesajına taşınmamasını sağlayan ek önlemdir.
+pub(crate) fn yollari_gizle(s: &str) -> String {
+    let b: Vec<char> = s.chars().collect();
+    let mut o = String::with_capacity(s.len());
+    let mut i = 0;
+    while i < b.len() {
+        let surucu = i + 2 < b.len()
+            && b[i].is_ascii_alphabetic()
+            && b[i + 1] == ':'
+            && (b[i + 2] == '\\' || b[i + 2] == '/')
+            && (i == 0 || !b[i - 1].is_alphanumeric());
+        let unc = i + 1 < b.len() && b[i] == '\\' && b[i + 1] == '\\';
+        if surucu || unc {
+            let sinir =
+                |c: char| matches!(c, ' ' | '\t' | '"' | '\'' | ',' | ';' | ')' | ']' | ':');
+            i += 2; // sürücü harfi ve ':' ya da '\\'
+            while i < b.len() {
+                let c = b[i];
+                if c == ' ' || c == '\t' {
+                    // Boşluklu klasör adı: sonraki parça da yol ayırıcısı içeriyorsa yol sürer.
+                    let son = (i + 1..b.len()).find(|&j| sinir(b[j])).unwrap_or(b.len());
+                    if b[i + 1..son].iter().any(|&c| c == '\\' || c == '/') {
+                        i = son;
+                        continue;
+                    }
+                    break;
+                }
+                // ':' yalnız ardından rakam, boşluk ya da metin sonu gelirse yolu bitirir
+                // ("C:\a\b.asm:12:" gibi satır ekleri); "\\?\C:\..." önekinde yol sürer.
+                if c == ':'
+                    && b.get(i + 1)
+                        .is_some_and(|n| !n.is_ascii_digit() && *n != ' ')
+                {
+                    i += 1;
+                    continue;
+                }
+                if sinir(c) {
+                    break;
+                }
+                i += 1;
+            }
+            o.push_str("<yol>");
+        } else {
+            o.push(b[i]);
+            i += 1;
+        }
+    }
+    o
 }
 
 /// Komut hatası. `tur` makine için, `mesaj` kullanıcı için (Türkçe).
@@ -804,7 +902,7 @@ impl From<LabHata> for HataDto {
                          için derleme yapılmadı."
                             .into(),
                     );
-                    h.ayrinti = Some(m);
+                    h.ayrinti = Some(yollari_gizle(&m));
                     h
                 }
                 Failure::Yalitim(m) => {
@@ -814,7 +912,7 @@ impl From<LabHata> for HataDto {
                          çalıştırılmadı ve derleme yapılmadı."
                             .into(),
                     );
-                    h.ayrinti = Some(m);
+                    h.ayrinti = Some(yollari_gizle(&m));
                     h
                 }
                 Failure::Sistem(m) => HataDto::yeni("sistem", m),

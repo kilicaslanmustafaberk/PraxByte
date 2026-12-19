@@ -139,7 +139,15 @@ export interface BellekAraligi {
 
 export type LabVeri =
   | { tur: "yok" }
-  | { tur: "derlendi"; bayt: number; satir: number; uyari: number }
+  | {
+      tur: "derlendi";
+      bayt: number;
+      satir: number;
+      /** Uyarı sayısı (`uyarilar.length`). */
+      uyari: number;
+      /** NASM uyarıları; her biri satıra bağlı, Türkçe açıklama ve özgün ileti ayrı. */
+      uyarilar: NasmTanisi[];
+    }
   | ({ tur: "gorunum" } & Gorunum)
   | { tur: "bellek"; fiziksel: number; baytlar: number[] }
   | { tur: "yigin"; sozcukler: YiginSozcugu[] }
@@ -178,7 +186,9 @@ export interface NasmTanisi {
   uyari: boolean;
   /** "denetim": PraxByte ön denetimi (NASM çalışmadı); "nasm": NASM iletisi. */
   kaynak: "denetim" | "nasm";
+  /** Kullanıcıya gösterilecek Türkçe açıklama. */
   mesaj: string;
+  /** Özgün NASM iletisi ya da denetim kodu (İngilizce; yerel yollar `<yol>` ile gizlenir). */
   ozgun: string;
 }
 

@@ -30,7 +30,7 @@
 
 use crate::bayrak::{self, Etki, Once};
 use crate::kanca::{Journal, Limits as GecmisSiniri, Outcome, Policy, RewindError};
-use crate::nasm::{self, Failure, Kind, Program};
+use crate::nasm::{self, Diag, Failure, Kind, Program};
 use crate::ports::{Event, SharedPorts};
 use crate::reference::linear;
 use crate::{flag, Durum, Init, Machine, Snapshot};
@@ -292,7 +292,8 @@ pub struct Gorunum {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Veri {
     Yok,
-    Derlendi { bayt: usize, satir: usize, uyari: usize },
+    /// `uyarilar`: NASM uyarıları (Türkçe açıklama ve özgün ileti ayrı, satıra bağlı).
+    Derlendi { bayt: usize, satir: usize, uyari: usize, uyarilar: Vec<Diag> },
     Gorunum(Box<Gorunum>),
     Bellek { fiziksel: u32, baytlar: Vec<u8> },
     /// (SS içindeki ofset, sözcük, CALL dönüş adresiyse hedef satır)
@@ -884,7 +885,12 @@ impl Is {
                 }
                 // Var olmayan satırlardaki kesme noktaları düşer.
                 self.kesmeler.retain(|s| self.satir_adres.contains_key(s));
-                let veri = Veri::Derlendi { bayt: p.bytes.len(), satir: p.satirlar.len(), uyari: p.uyarilar.len() };
+                let veri = Veri::Derlendi {
+                    bayt: p.bytes.len(),
+                    satir: p.satirlar.len(),
+                    uyari: p.uyarilar.len(),
+                    uyarilar: p.uyarilar.clone(),
+                };
                 self.program = Some(p);
                 self.surum = surum;
                 if self.m.is_none() {
