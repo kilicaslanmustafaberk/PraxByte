@@ -331,7 +331,11 @@ const YON_HARD = generator("yon-zor", 1, "Zor", [
           return null;
         },
         hints: ["Yön bayrağını temizle.", "Önekle tekrarla."],
-        solution: ["CLD", "REP MOVSB"],
+        solution: [
+          "CLD",
+          "REP MOVSB",
+          "Yönü ileriye sabitle. Her kopyada SI ve DI bir artarken CX bir azalır. Sayaç sıfırda durur.",
+        ],
       };
     },
   },
@@ -436,7 +440,7 @@ export const L_YON: LessonContent = {
     {
       heading: "Ortak düzen",
       paragraphs: [
-        "Bütün dizi komutları aynı yazmaçları kullanır: kaynak öğe DS:SI'da, hedef öğe ES:DI'dadır (hedef her zaman ES segmentinde). Her adımdan sonra SI ve/veya DI öğe boyu kadar (bayt 1, sözcük 2) değişir.",
+        "Dizi komutunda bellek kaynağı varsa varsayılan konumu DS:SI, bellek hedefi varsa konumu ES:DI’dır (hedef her zaman ES segmentinde). Her adımdan sonra SI ve/veya DI öğe boyu kadar (bayt 1, sözcük 2) değişir.",
         "Yönü DF (direction flag) belirler: DF = 0 ise artar, DF = 1 ise azalır. CLD (clear direction) DF = 0, STD (set direction) DF = 1 yapar; başka bayrağa dokunmazlar. Önceki kodun DF'yi ne bıraktığı bilinmiyorsa önce CLD yazılır.",
         "REP öneki komutu CX kez tekrarlar: her tekrardan önce CX = 0 mı diye bakar, değilse komutu yapar ve CX'i 1 azaltır. CX = 0 ile başlarsa hiç çalışmaz (LOOP'tan farkı).",
       ],
@@ -450,6 +454,12 @@ export const L_YON: LessonContent = {
           ["AL/AX", "LODS, STOS, SCAS'ın değeri"],
         ],
       },
+    },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "SI = 0200h, DI = 0300h, CX = 3. CLD ardından REP MOVSW hangi adreslerde biter? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
     },
   ],
   demo: {
@@ -477,6 +487,12 @@ export const L_YON: LessonContent = {
     expect: { SI: 0x203, DI: 0x206, CX: 0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "CLD yön bayrağını sıfırlar. Her sözcükte iki indis de 2 artar. Üç öğede 6 bayt taşınır. SI = 0206h, DI = 0306h, CX = 0. İlk CX sıfır olsaydı aktarım yapılmazdı.",
+      ],
+    },
     {
       heading: "Neden önek?",
       paragraphs: [
@@ -934,6 +950,12 @@ export const L_MOVS: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "DF = 0 iken LODSB ardından STOSB uygulanıyor. Kaynak bayt 61h. AL ve indisler nasıl değişir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -971,6 +993,12 @@ export const L_MOVS: LessonContent = {
     expect: { AL: 0x4b, SI: 0x202, DI: 0x204 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "LODSB kaynaktan AL’ye 61h alır ve SI’yı 1 artırır. STOSB aynı değeri ES:DI konumuna yazar ve DI’yı 1 artırır. STOSB, SI’yı ikinci kez ilerletmez.",
+      ],
+    },
     {
       heading: "Yazım",
       paragraphs: [
@@ -1466,6 +1494,12 @@ export const L_CMPS: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "İleri yönde üç bayt aranıyor. Eşleşme son baytta gerçekleşirse CX sıfır olur. Bu başarısızlık mı? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -1491,6 +1525,12 @@ export const L_CMPS: LessonContent = {
     expect: { DI: 0x203, CX: 1, ZF: 1 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Üç karşılaştırma da yapıldı, CX = 0. Son karşılaştırma eşitse ZF = 1. DI bulunan baytın bir sonrasını gösterir. Başlangıç CX = 0 ise karşılaştırma yapılmaz ve eski ZF yanıltabilir. Önce boş diziyi ayır.",
+      ],
+    },
     {
       heading: "Sıralama karşılaştırması",
       paragraphs: [

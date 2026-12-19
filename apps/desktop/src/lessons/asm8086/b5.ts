@@ -381,7 +381,12 @@ const B5_HARD = generator("birlesik-yd-zor", 1, "Zor", [
           return null;
         },
         hints: ["Yön, tekrar, dönüş."],
-        solution: ["CLD", "REP MOVSB", "RET"],
+        solution: [
+          "CLD",
+          "REP MOVSB",
+          "RET",
+          "Önce yönü belirle, sonra CX kadar baytı taşı. REP bittiğinde dönüş adresi hâlâ yığının tepesindedir. RET çağırana döner.",
+        ],
       };
     },
   },
@@ -539,6 +544,12 @@ export const L_B5: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Bir kopyalama yordamı CX’i korumalı. CLD ve REP MOVSB öncesine ve sonrasına hangi işlemleri koyarsın? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -570,6 +581,12 @@ export const L_B5: LessonContent = {
     expect: { AX: 3, CX: 3, DI: 0x204, SP: 0xfffe },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Girişte PUSH CX ile sayıyı sakla. REP tamamlandığında CX = 0 olur. POP CX eski sayıyı geri getirir. Artık yığının tepesinde dönüş adresi kaldığı için RET güvenle döner. SI ve DI ilerlemiş, DF sıfırlanmıştır.",
+      ],
+    },
     {
       heading: "Neden JCXZ?",
       paragraphs: [

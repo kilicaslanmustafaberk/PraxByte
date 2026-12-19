@@ -394,7 +394,11 @@ const PARAM_HARD = generator("parametre-zor", 1, "Zor", [
           return null;
         },
         hints: ["[BP] eski BP, [BP+2] dönüş adresi.", "Bir sözcük = 2 bayt."],
-        solution: ["MOV AX, [BP+4]", "RET 2"],
+        solution: [
+          "MOV AX, [BP+4]",
+          "RET 2",
+          "Eski BP ile dönüş ofseti toplam dört bayttır. Parametre onların ardından okunur. RET 2 dönerken bir sözcüklük parametreyi de kaldırır.",
+        ],
       };
     },
   },
@@ -533,6 +537,12 @@ export const L_PARAM: LessonContent = {
         "Yordam, sonuç döndürmediği halde kullandığı yazmaçları başta PUSH ile saklayıp sonda ters sırada POP ile geri vermelidir; çağıran yazmaçlarının bozulmamasını bekler.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Çağıran bir sözcük itiyor. Yakın CALL sonrasında yordam PUSH BP ve MOV BP, SP yapıyor. Parametre neden [BP+4] konumunda? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -567,6 +577,12 @@ export const L_PARAM: LessonContent = {
     expect: { BX: 7, SP: SP0, BP: 0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "BP eski BP’nin saklandığı sözcüğü gösterir. İki bayt ileride dönüş IP’si, dört bayt ileride parametre vardır. POP BP sonrasında RET 2 önce IP’yi alır, ardından parametrenin iki baytını atlar. Çağıran aynı parametreyi ikinci kez temizlememeli.",
+      ],
+    },
     {
       heading: "Kim temizler?",
       paragraphs: [
@@ -1078,6 +1094,12 @@ export const L_OZY: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "3! hesabında her çağrı için dönüş adresi itiliyor. 3 ve 2 değerleri ayrıca birer sözcük olarak saklanıyor. En derinde kaç bayt kullanılır? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV CX, 3", "CALL fakt", "JMP son", ...FACT, "son:"],
@@ -1114,6 +1136,12 @@ export const L_OZY: LessonContent = {
     expect: { AX: 6, CX: 3, SP: SP0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Ana programdan yapılan çağrı dahil üç dönüş adresi 6 bayt, iki çarpan 4 bayt tutar. Toplam 10 bayt. İlk dönüşte sonuç 1, sonra 2 × 1 = 2 ve 3 × 2 = 6 olur.",
+      ],
+    },
     {
       heading: "Derinlik ve sınır",
       paragraphs: [

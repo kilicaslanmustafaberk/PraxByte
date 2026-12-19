@@ -401,6 +401,12 @@ export const L_YIGIN: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "SP = 0100h, AX = 1234h, BX = 5678h. PUSH AX, PUSH BX ve POP CX sonrası tepe nerede? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -427,6 +433,12 @@ export const L_YIGIN: LessonContent = {
     expect: { AX: 0x2222, BX: 0x1111, SP: SP0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Önce SP = 00FEh olur. SS:00FEh konumunda 34h, sonraki baytta 12h vardır. İkinci itmede SP = 00FCh ve tepede 5678h bulunur. POP CX önce 5678h okur, sonra SP = 00FEh olur. Tepede yine 1234h vardır. POP bellek hücrelerini silmez.",
+      ],
+    },
     {
       heading: "Yığının sınırı",
       paragraphs: [
@@ -773,7 +785,11 @@ const CALL_HARD = generator("call-zor", 1, "Zor", [
           "Çağırma komutu dönüş adresini saklar.",
           "Dönüş komutu onu yığından alır.",
         ],
-        solution: ["CALL kare", "RET"],
+        solution: [
+          "CALL kare",
+          "RET",
+          "CALL sonraki komutun yerini saklar. Kare hesaplanınca RET bu konumu geri alır. JMP tek başına dönüş bilgisi bırakmaz.",
+        ],
       };
     },
   },
@@ -897,6 +913,12 @@ export const L_CALL: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "0100h ofsetinde üç baytlık yakın CALL var. SP = FFFEh. Yordam AX’i saklayıp geri yükledikten sonra RET yapıyor. Dönüş nereye olur? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -925,6 +947,12 @@ export const L_CALL: LessonContent = {
     expect: { AX: 16, SP: SP0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Sonraki komut 0103h. CALL bunu FFFCh konumuna iter. PUSH AX ile SP = FFFAh, POP AX ile FFFCh olur. RET dönüş ofsetini alır ve SP = FFFEh olur. sim8086 ders modelinde yığındaki dönüş değeri komut sırasını temsil eder.",
+      ],
+    },
     {
       heading: "Denetleyici hakkında not",
       paragraphs: [
