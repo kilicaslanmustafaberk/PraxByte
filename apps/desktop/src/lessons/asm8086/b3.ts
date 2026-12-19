@@ -331,7 +331,11 @@ const B3_HARD = generator("birlesik-ba-zor", 1, "Zor", [
           return null;
         },
         hints: ["Bayt ekle, indisi 1 ilerlet."],
-        solution: ["ADD AL, [veri+SI]", "INC SI"],
+        solution: [
+          "ADD AL, [veri+SI]",
+          "INC SI",
+          "Önce mevcut baytı ekle. Ardından SI bir artar ve sıradaki baytı gösterir. Tekrar sayısını LOOP yönetir.",
+        ],
       };
     },
   },
@@ -478,6 +482,12 @@ export const L_B3: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Üç sözcük 7, 9 ve 4. SI her turda bir artırılırsa toplama neden yanlış olur? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -518,6 +528,12 @@ export const L_B3: LessonContent = {
     expect: { SI: 2, AL: 0x33, "b:0x212": 0x42, "b:0x213": 0x33 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "İlk baytlar 07 00 09 00 04 00. SI = 1 ikinci okumayı 00 09 çiftinden başlatır, 0900h gelir. İkişer ilerleyerek 0, 2 ve 4 ofsetlerinde oku. Ara toplamlar 7, 16 ve 20 olur.",
+      ],
+    },
     {
       heading: "Çalışma önerisi",
       paragraphs: [

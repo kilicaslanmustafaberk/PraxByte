@@ -330,6 +330,12 @@ export const L_XCHG: LessonContent = {
         "XCHG olmadan takas için geçici bir yazmaç gerekir: MOV DX, AX / MOV AX, BX / MOV BX, DX. MOV AX, BX ile başlamak AX'i kaybettirir.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AX = 1234h. XCHG AL, AH iki defa yapılırsa sonuç nedir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV AX, 1234h", "MOV BX, 0ABCDh", "XCHG AX, BX", "XCHG AL, AH"],
@@ -347,6 +353,12 @@ export const L_XCHG: LessonContent = {
     expect: { AX: 0xcdab, BX: 0x1234 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "İlk takasta düşük bayt 12h, yüksek bayt 34h olur. AX = 3412h. İkinci takas ilk değeri geri getirir. XCHG aritmetik bayrakları değiştirmez.",
+      ],
+    },
     {
       heading: "LOCK ile XCHG",
       paragraphs: [
@@ -634,7 +646,11 @@ const DZ_HARD = generator("zor-dizi", 1, "Zor", [
           return null;
         },
         hints: ["Öğeyi ekle, indisi bir öğe ilerlet."],
-        solution: ["ADD AX, [dizi+SI]", "ADD SI, 2"],
+        solution: [
+          "ADD AX, [dizi+SI]",
+          "ADD SI, 2",
+          "İlk satır o anki sözcüğü toplama katar. İkinci satır iki bayt ilerler. Bir bayt ilerlemek sözcükleri üst üste bindirir.",
+        ],
       };
     },
   },
@@ -760,6 +776,12 @@ export const L_DIZI: LessonContent = {
         "CX'e öğe sayısı, SI'ya 0 konur; gövdede [dizi+SI] işlenir ve SI öğe boyu kadar artırılır; LOOP ile tekrar edilir.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Dizi 0200h adresinde başlıyor. Üçüncü sözcüğün baytları 34h ve 12h. Ofseti ve değeri bul. Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -793,6 +815,12 @@ export const L_DIZI: LessonContent = {
     expect: { CX: 0, SI: 6, AX: 60 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Üçüncü öğenin indisi 2. Bayt uzaklığı 2 × 2 = 4, ofset 0204h. 0204h ve 0205h birlikte 1234h eder. sim8086 başlangıcı 0200h kabul eder. Gerçek laboratuvarda etiketin yerini derlenmiş kod belirler.",
+      ],
+    },
     {
       heading: "Taban mı indis mi?",
       paragraphs: [
@@ -1182,6 +1210,12 @@ export const L_XLAT: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "BX = 0300h, AL = 2 ve tablonun baytları 41h, 42h, 43h. XLAT ne okur? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -1203,6 +1237,12 @@ export const L_XLAT: LessonContent = {
     expect: { BX: 0x200, AL: 0x43 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Önce eski AL ile 0300h + 2 = 0302h hesaplanır. Üçüncü bayt AL’ye gelir. AL artık 43h olduğundan sonraki XLAT için indis yeniden hazırlanmalıdır.",
+      ],
+    },
     {
       heading: "Neden [BX+AL] yazılamaz?",
       paragraphs: [
@@ -1538,6 +1578,12 @@ export const L_LDS: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Bir uzak işaretçinin dört baytı 34h, 12h, 78h, 56h. LES DI sonrasında ES ve DI nedir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["LES DI, [ekran]", "MOV AX, ES", "ekran dw 00A0h, 0B800h"],
@@ -1553,6 +1599,12 @@ export const L_LDS: LessonContent = {
     expect: { DI: 0xa0, ES: 0xb800, AX: 0xb800 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "İlk iki bayt düşükten yükseğe 1234h ofsetini verir. Son iki bayt 5678h segmentini verir. Sonuç ES:DI = 5678h:1234h. İşaretçinin bulunduğu yer ile gösterdiği yer farklı olabilir.",
+      ],
+    },
     {
       heading: "Dikkat",
       paragraphs: [

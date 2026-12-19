@@ -276,7 +276,10 @@ const BD_HARD = generator("zor-bellek-yaz", 1, "Zor", [
           "DW sayıyı küçük uçlu yazar.",
           "Sözcüğün yüksek baytı 0201h'deki bayttır.",
         ],
-        solution: [`sayi dw ${hex4(w)}`],
+        solution: [
+          `sayi dw ${hex4(w)}`,
+          "İkinci adresteki baytı üst iki haneye, ilk adresteki baytı alt iki haneye yerleştir. DW bunları belleğe düşük bayttan başlayarak yazar.",
+        ],
       };
     },
   },
@@ -385,8 +388,20 @@ export const L_BELLEK: LessonContent = {
         "8086 bir sözcüğü her adrese yazabilir; hizalama (alignment) zorunlu değildir. Ama 16 bitlik veri yolu bir seferde çift adresten başlayan iki baytı taşır; tek adresteki sözcük iki aktarım gerektirir ve daha yavaştır.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "0101h adresinde 78h, 0102h adresinde 56h var. İlk adresten okunan sözcük kaçtır? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Küçük uçlu düzende (little-endian) düşük adreste düşük bayt bulunur. 56h × 100h + 78h = 5678h. Tek adresten başlamak değeri değiştirmez, 8086 iki aktarım yapar.",
+      ],
+    },
     {
       heading: "Bu derslerde veri nerede?",
       paragraphs: [
@@ -700,7 +715,11 @@ const SO_HARD = generator("zor-segment-yaz", 1, "Zor", [
           `Segment × 16 = ${hex5(p)} − 0200h.`,
           "Önce AX'e, sonra AX'ten DS'ye.",
         ],
-        solution: [`MOV AX, ${hex4(seg)}`, "MOV DS, AX"],
+        solution: [
+          `MOV AX, ${hex4(seg)}`,
+          "MOV DS, AX",
+          "Fiziksel adresten ofseti çıkar, kalan tabanı 16’ya böl. DS doğrudan sabit alamadığı için AX üzerinden aktar.",
+        ],
       };
     },
   },
@@ -798,6 +817,12 @@ export const L_SEGMENT: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Fiziksel adres 24690h ve ofset 0090h ise segment nedir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV AX, 0B80h", "MOV DS, AX", "MOV BX, DS", "INC BX", "MOV ES, BX"],
@@ -816,6 +841,12 @@ export const L_SEGMENT: LessonContent = {
     expect: { AX: 0x0b80, BX: 0x0b81, DS: 0x0b80, ES: 0x0b81 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Önce ofseti çıkar. 24690h − 0090h = 24600h. Tabanı 10h değerine böl ve 2460h bul. Kontrol 2460h × 10h + 0090h = 24690h.",
+      ],
+    },
     {
       heading: "Aynı sözcüğü iki adresten oku",
       paragraphs: [
@@ -1233,8 +1264,20 @@ export const L_VERI: LessonContent = {
         "Tanımlar yazıldıkları sırayla art arda yerleşir; aralarında boşluk bırakılmaz. Bir değişkenin adresi, öncekilerin bayt sayıları toplanarak bulunur.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "0200h ofsetinde bir DB, ardından üç DW var. Sonraki boş ofseti bul. Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "DB bir bayt, üç sözcük altı bayt yer kaplar. İlk sözcük 0201h adresinde başlar. Son bayt 0206h, ilk boş yer 0207h olur. Araya hizalama yönergesi konmadığını varsaydık.",
+      ],
+    },
     {
       heading: "Bu derslerde",
       paragraphs: [

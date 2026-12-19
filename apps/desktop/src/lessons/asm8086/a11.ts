@@ -414,6 +414,12 @@ export const L_ADRES: LessonContent = {
         "Adreste yalnız BX, BP, SI, DI kullanılabilir; en çok bir taban ve en çok bir indis. [CX], [BX+BP], [SI+DI] geçersizdir. BP içeren adresler varsayılan olarak SS'den, diğerleri DS'den okunur.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "BP = 0100h, SI = 4. [BP+SI+2] hangi segmentte, hangi ofsettedir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -438,6 +444,12 @@ export const L_ADRES: LessonContent = {
     expect: { BX: 0x200, SI: 4, AX: 100, CX: 300, DX: 400 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "BP bulunan bu adresleme varsayılan olarak SS kullanır. 0100h + 4 + 2 = 0106h. BP yerine aynı değerde BX kullanırsan varsayılan segment DS olur.",
+      ],
+    },
     {
       heading: "Segment öneki",
       paragraphs: [
@@ -836,6 +848,12 @@ export const L_BMOV: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "İki sözcük için MOV [hedef], [kaynak] satırını düzelt. AX boşta. Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -860,6 +878,12 @@ export const L_BMOV: LessonContent = {
     expect: { AX: 0x107, "w:0x200": 0x100, "w:0x202": 0x107 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "MOV AX, [kaynak] ile iki baytı oku. MOV [hedef], AX ile yaz. AX genişliği belirler. Kaynak ve bayraklar korunur, AX’in eski değeri kaybolur.",
+      ],
+    },
     {
       heading: "Neden bellekten belleğe yok?",
       paragraphs: [
@@ -1221,6 +1245,12 @@ export const L_LEA: LessonContent = {
         "MOV BX, [tablo] tablodaki değeri, LEA BX, [tablo] tablonun adresini yükler. Basit etiketlerde LEA BX, [tablo] ile MOV BX, tablo aynı sonucu verir; LEA, yazmaçlı adreslerde ([BX+SI+4]) asıl farkını gösterir.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "BX = 0200h, SI = 2. 0202h adresindeki sözcük 9876h. LEA ile MOV arasındaki fark nedir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: [
@@ -1244,6 +1274,12 @@ export const L_LEA: LessonContent = {
     expect: { BX: 0x200, AX: 0x1234, SI: 2, DI: 0x203 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "LEA AX, [BX+SI] toplamı hesaplar ve AX = 0202h olur. MOV AX, [BX+SI] aynı ofsette belleği okur ve AX = 9876h olur. İkisi de bayrakları korur.",
+      ],
+    },
     {
       heading: "XCHG, XLAT, LDS ve LES",
       paragraphs: [
