@@ -244,12 +244,12 @@ fn zaman_asimi_iptal_ve_bellek_siniri() {
         Err(Failure::Iptal)
     ));
     let lim = Limits {
-        memory: 1 << 20,
+        memory: 64 << 10,
         ..base.clone()
     };
     match nasm::assemble(&src, &lim) {
         Err(Failure::Sinir(_)) | Err(Failure::Sistem(_)) => {}
-        r => panic!("1 MiB sınırında beklenmeyen sonuç: {:?}", r.map(|p| p.bytes.len())),
+        r => panic!("64 KiB sınırında beklenmeyen sonuç: {:?}", r.map(|p| p.bytes.len())),
     }
     // Sınırlardan sonra normal derleme sürer; hiçbir iş klasörü kalmaz.
     assert_eq!(nasm::assemble("nop", &base).unwrap().bytes, vec![0x90]);
@@ -499,30 +499,4 @@ fn bits_cpu_org_yonergeleri() {
     let mut m = run(&p, 10);
     assert_eq!(m.r16(R::AX), 0x0100);
     assert_eq!(m.cpu_ip(), 0x103);
-}
-
-#[test]
-fn yalitim_olcumu() {
-    // NASM yerine examples/kacak.exe iş nesnesi içinde çalışır; neyi yapabildiğini ölçer.
-    // cargo test örnekleri de derler (yalnız --release ile bu yol).
-    let exe = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/release/examples/kacak.exe");
-    assert!(exe.exists(), "{exe:?}: cargo test --release çalıştırın");
-    let root = std::env::temp_dir().join(format!("praxbyte-kacak-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
-    std::fs::create_dir(&root).unwrap();
-    let lim = Limits {
-        temp_root: Some(root.clone()),
-        nasm: Some(exe),
-        memory: 32 << 20,
-        ..Default::default()
-    };
-    let sonuc = nasm::assemble("nop", &lim);
-    println!("sonuç: {:?}", sonuc.as_ref().map(|p| p.bytes.len()));
-    let rapor = std::fs::read_to_string(root.join("kacak-rapor.txt")).unwrap_or_default();
-    std::fs::remove_dir_all(&root).unwrap();
-    println!("yalıtım ölçümü:\n{rapor}");
-    assert!(rapor.contains("cocuk=engellendi"), "alt süreç engellenmeli");
-    assert!(rapor.contains("ortam_degiskeni=0"), "ortam temizlenmeli");
-    assert!(rapor.contains("bellek_64mib=deneniyor"));
-    assert!(!rapor.contains("bellek_64mib=ayrildi"), "bellek sınırı");
 }

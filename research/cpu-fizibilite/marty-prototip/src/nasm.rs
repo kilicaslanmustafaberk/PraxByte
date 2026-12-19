@@ -4,19 +4,21 @@
 //! 1. Denetim: kaynak satır satır sözcüklere ayrılır ve izinli 8086 alt diline göre
 //!    ayrıştırılır. Yalnız izinli öğelerden yeni, güvenli bir metin yazılır (0023, madde 89).
 //!    Önişlemci, dosya yönergeleri, INCBIN, 32 bit yazmaçlar ve MASM/AT&T biçimleri reddedilir.
-//! 2. Çevirme: NASM ayrı süreçte, önişlemcisi kapalı (`-a`), ortam değişkenleri temizlenmiş,
-//!    yalnız işe özel geçici klasörde ve Windows iş nesnesi (Job Object) sınırlarıyla çalışır.
+//! 2. Çevirme: NASM, SHA-256 doğrulamasından sonra `kum` modülüyle işe özel AppContainer ve
+//!    Windows iş nesnesi (Job Object) içinde, önişlemcisi kapalı (`-a`) ve ortam değişkenleri
+//!    temizlenmiş olarak çalışır (0.6C.14D.1).
 //! 3. Eşleme: NASM listesi (`-l`) ve sembol haritası (`[map symbols]`) okunur; her kaynak
 //!    satırının adresi, baytları ve türü (komut, veri, ayrılmış alan) çıkarılır.
 //!
 //! Güvenlik sınırı yalnız düzenli ifade (regex) değildir: sözcük ayrıştırma ve beyaz liste,
 //! NASM'in kendi önişlemci kapatması, 8086 CPU kısıtı, süreç sınırları ve çıktı denetimi
-//! birlikte çalışır. Ağ erişimi işletim sistemi düzeyinde engellenmez (rapor 0029).
+//! birlikte çalışır. 0.6C.14D.1'den beri dosya ve ağ erişimi AppContainer ile işletim sistemi
+//! düzeyinde de kısıtlıdır (rapor 0030).
 
 use std::fmt;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::time::{Duration, Instant};
+use std::sync::atomic::AtomicBool;
+use std::time::Duration;
 
 /// Sabit başlık satır sayısı; NASM satır numarasından çıkarılır.
 const HEADER_LINES: usize = 4;
@@ -35,8 +37,8 @@ pub struct Limits {
     pub memory: usize,
     /// İş klasörlerinin üst klasörü; yoksa sistem geçici klasörü.
     pub temp_root: Option<PathBuf>,
-    /// NASM yolu; yoksa `nasm_path()`. Yalıtım sınamasında başka program verilir.
-    pub nasm: Option<PathBuf>,
+    /// NASM ikilisi ve sabit SHA-256 değeri; yoksa `nasm_ikili()`.
+    pub nasm: Option<crate::kum::Ikili>,
 }
 
 impl Default for Limits {
@@ -691,38 +693,9 @@ pub fn nasm_path() -> PathBuf {
         })
 }
 
-static JOB_SEQ: AtomicU64 = AtomicU64::new(0);
-
-/// İşe özel geçici klasör; düşünce (Drop) içeriğiyle silinir.
-struct WorkDir(PathBuf);
-
-impl WorkDir {
-    fn new(root: Option<&Path>) -> std::io::Result<WorkDir> {
-        let nanos = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.subsec_nanos())
-            .unwrap_or(0);
-        let root = root.map(Path::to_path_buf).unwrap_or_else(std::env::temp_dir);
-        let p = root.join(format!(
-            "praxbyte-nasm-{}-{}-{nanos:08x}",
-            std::process::id(),
-            JOB_SEQ.fetch_add(1, Ordering::Relaxed)
-        ));
-        std::fs::create_dir(&p)?; // var olan klasörü kullanmaz
-        Ok(WorkDir(p))
-    }
-}
-
-impl Drop for WorkDir {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
-
 #[cfg(windows)]
-mod job {
+pub(crate) mod job {
     use std::ffi::c_void;
-    use std::os::windows::io::AsRawHandle;
 
     #[repr(C)]
     #[derive(Default)]
@@ -757,13 +730,8 @@ mod job {
             len: u32,
             ret: *mut u32,
         ) -> i32;
-        fn AssignProcessToJobObject(job: isize, process: isize) -> i32;
-        fn TerminateJobObject(job: isize, code: u32) -> i32;
+            fn TerminateJobObject(job: isize, code: u32) -> i32;
         fn CloseHandle(h: isize) -> i32;
-    }
-    #[link(name = "ntdll")]
-    extern "system" {
-        fn NtResumeProcess(process: isize) -> i32;
     }
 
     const EXTENDED: i32 = 9;
@@ -811,16 +779,9 @@ mod job {
             Ok(job)
         }
 
-        /// Askıda başlatılmış süreci işe bağlar ve sürdürür.
-        pub fn adopt_and_resume(&self, child: &std::process::Child) -> std::io::Result<()> {
-            let ph = child.as_raw_handle() as isize;
-            if unsafe { AssignProcessToJobObject(self.0, ph) } == 0 {
-                return Err(std::io::Error::last_os_error());
-            }
-            if unsafe { NtResumeProcess(ph) } < 0 {
-                return Err(std::io::Error::other("NtResumeProcess"));
-            }
-            Ok(())
+        /// Süreç oluşturulurken iş listesine (PROC_THREAD_ATTRIBUTE_JOB_LIST) verilir.
+        pub fn handle(&self) -> isize {
+            self.0
         }
 
         pub fn kill(&self) {
@@ -850,76 +811,14 @@ mod job {
     }
 }
 
-struct RunOut {
-    exit: Option<i32>,
-    peak: usize,
-}
+/// Sabitlenmiş NASM 3.02 win64 nasm.exe özeti (rapor 0029, `nasm/hazirla-nasm.ps1`).
+pub const NASM_SHA256: &str = "04EC2385879F7E1C45DBE76C4020970555DE48EEB97C23F59620EDE061328F51";
 
-#[cfg(windows)]
-fn run_nasm(dir: &Path, lim: &Limits, cancel: &AtomicBool) -> Result<RunOut, Failure> {
-    use std::os::windows::process::CommandExt;
-    use std::process::{Command, Stdio};
-    const CREATE_SUSPENDED: u32 = 0x4;
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    let sys = |e: std::io::Error| Failure::Sistem(e.to_string());
-    // 100 ns birimi; Windows sıfır süreyi kabul etmez (hata 87), en az 1 ms.
-    let cpu = ((lim.timeout.as_nanos() / 100) as i64).max(10_000);
-    let job = job::Job::new(lim.memory, cpu).map_err(sys)?;
-    let exe = lim.nasm.clone().unwrap_or_else(nasm_path);
-    let mut child = Command::new(exe)
-        .args([
-            "-a", // önişlemci kapalı
-            "-f", "bin",
-            "-o", "cikti.bin",
-            "-l", "liste.txt",
-            "-Z", "tani.txt",
-            "--limit-passes", "50",
-            "--limit-stalled-passes", "20",
-            "--limit-eval", "64",
-            "--limit-lines", "20000",
-            "kaynak.asm",
-        ])
-        .current_dir(dir)
-        .env_clear() // NASMENV ve diğer ortam değişkenleri aktarılmaz
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .creation_flags(CREATE_SUSPENDED | CREATE_NO_WINDOW)
-        .spawn()
-        .map_err(sys)?;
-    if let Err(e) = job.adopt_and_resume(&child) {
-        let _ = child.kill();
-        return Err(sys(e));
+pub fn nasm_ikili() -> crate::kum::Ikili {
+    crate::kum::Ikili {
+        yol: nasm_path(),
+        sha256: NASM_SHA256.into(),
     }
-    let start = Instant::now();
-    loop {
-        if let Some(st) = child.try_wait().map_err(sys)? {
-            // İş nesnesinin CPU süresi sınırı süreci öldürdüyse bu da zaman aşımıdır.
-            if st.code() != Some(0) && start.elapsed() >= lim.timeout {
-                return Err(Failure::ZamanAsimi);
-            }
-            return Ok(RunOut {
-                exit: st.code(),
-                peak: job.peak_memory(),
-            });
-        }
-        if cancel.load(Ordering::Relaxed) {
-            job.kill();
-            let _ = child.wait();
-            return Err(Failure::Iptal);
-        }
-        if start.elapsed() >= lim.timeout {
-            job.kill();
-            let _ = child.wait();
-            return Err(Failure::ZamanAsimi);
-        }
-        std::thread::sleep(Duration::from_millis(1));
-    }
-}
-
-#[cfg(not(windows))]
-fn run_nasm(_: &Path, _: &Limits, _: &AtomicBool) -> Result<RunOut, Failure> {
-    Err(Failure::Sistem("Bu prototip yalnız Windows'ta yalıtım sağlar.".into()))
 }
 
 // ---------------------------------------------------------------- 3. Tanı ve eşleme
@@ -1052,38 +951,76 @@ pub fn assemble(src: &str, lim: &Limits) -> Result<Program, Failure> {
 
 pub fn assemble_cancel(src: &str, lim: &Limits, cancel: &AtomicBool) -> Result<Program, Failure> {
     let ck = sanitize(src, lim).map_err(Failure::Reddedildi)?;
-    let sys = |e: std::io::Error| Failure::Sistem(e.to_string());
-    let dir = WorkDir::new(lim.temp_root.as_deref()).map_err(sys)?;
     let header = format!(
         "[bits 16]\n[cpu 8086]\n[org {}]\n[map symbols harita.txt]\n",
         ck.org
     );
     debug_assert_eq!(header.lines().count(), HEADER_LINES);
-    std::fs::write(dir.0.join("kaynak.asm"), format!("{header}{}\n", ck.text)).map_err(sys)?;
-    let run = run_nasm(&dir.0, lim, cancel)?;
-    let tani = std::fs::read_to_string(dir.0.join("tani.txt")).unwrap_or_default();
+    let kaynak = format!("{header}{}\n", ck.text);
+    let ikili = lim.nasm.clone().unwrap_or_else(nasm_ikili);
+    let sinir = crate::kum::Sinirlar {
+        sure: lim.timeout,
+        bellek: lim.memory,
+        cikti_dosyasi: 4 << 20,
+        kok: lim.temp_root.clone(),
+    };
+    let args = [
+        "-a", // önişlemci kapalı
+        "-f", "bin",
+        "-o", "cikti.bin",
+        "-l", "liste.txt",
+        "-Z", "tani.txt",
+        "--limit-passes", "50",
+        "--limit-stalled-passes", "20",
+        "--limit-eval", "64",
+        "--limit-lines", "20000",
+        "kaynak.asm",
+    ];
+    let gorev = crate::kum::Gorev {
+        ikili: &ikili,
+        argumanlar: &args,
+        girdiler: &[("kaynak.asm", kaynak.as_bytes())],
+        ciktilar: &["cikti.bin", "liste.txt", "harita.txt", "tani.txt"],
+        ortam: &[], // NASMENV ve diğer ortam değişkenleri aktarılmaz
+        sinir: &sinir,
+    };
+    use crate::kum::KumHata as K;
+    let run = crate::kum::calistir(&gorev, cancel).map_err(|e| match e {
+        K::ZamanAsimi => Failure::ZamanAsimi,
+        K::Iptal => Failure::Iptal,
+        K::CiktiSiniri(m) => Failure::Sinir(format!("NASM çıktısı çok büyük: {m}")),
+        K::Butunluk(m) => Failure::Sistem(format!(
+            "NASM ikilisi doğrulanamadı, derleme yapılmadı ({m}). nasm\\hazirla-nasm.ps1 ile yeniden kurun."
+        )),
+        K::Yalitim(m) => Failure::Sistem(format!("Yalıtım kurulamadı, derleme yapılmadı ({m}).")),
+        K::Sistem(m) => Failure::Sistem(m),
+    })?;
+    let dosya = |ad: &str| -> Option<Vec<u8>> {
+        run.dosyalar.iter().find(|d| d.0 == ad).and_then(|d| d.1.clone())
+    };
+    let tani = String::from_utf8_lossy(&dosya("tani.txt").unwrap_or_default()).into_owned();
     let diags = parse_diags(&tani);
     let (errors, warnings): (Vec<Diag>, Vec<Diag>) = diags.into_iter().partition(|d| !d.uyari);
-    if run.exit != Some(0) || !errors.is_empty() {
+    if run.cikis != 0 || !errors.is_empty() {
         if errors.is_empty() {
             return Err(Failure::Sinir(format!(
-                "NASM beklenmedik biçimde sonlandı (çıkış {:?}); bellek ya da süre sınırı olabilir.",
-                run.exit
+                "NASM beklenmedik biçimde sonlandı (çıkış 0x{:X}); bellek ya da süre sınırı olabilir.",
+                run.cikis
             )));
         }
         return Err(Failure::Hatalar(errors));
     }
-    let out = dir.0.join("cikti.bin");
-    let size = std::fs::metadata(&out).map_err(sys)?.len() as usize;
+    let eksik = |ad: &str| Failure::Sistem(format!("NASM {ad} dosyasını üretmedi"));
+    let bytes = dosya("cikti.bin").ok_or_else(|| eksik("cikti.bin"))?;
+    let size = bytes.len();
     if size + ck.org as usize > lim.max_output {
         return Err(Failure::Sinir(format!(
             "Makine kodu {size} bayt; ORG ile birlikte en çok {} bayt olabilir.",
             lim.max_output
         )));
     }
-    let bytes = std::fs::read(&out).map_err(sys)?;
-    let listing = std::fs::read_to_string(dir.0.join("liste.txt")).map_err(sys)?;
-    let map = std::fs::read_to_string(dir.0.join("harita.txt")).map_err(sys)?;
+    let listing = String::from_utf8_lossy(&dosya("liste.txt").ok_or_else(|| eksik("liste.txt"))?).into_owned();
+    let map = String::from_utf8_lossy(&dosya("harita.txt").ok_or_else(|| eksik("harita.txt"))?).into_owned();
     let end = ck.org as u32 + bytes.len() as u32;
     let mut rows: Vec<(usize, u32)> = parse_listing(&listing)
         .into_iter()
@@ -1115,7 +1052,7 @@ pub fn assemble_cancel(src: &str, lim: &Limits, cancel: &AtomicBool) -> Result<P
         satirlar,
         etiketler: parse_map(&map),
         uyarilar: warnings,
-        nasm_tepe_bellek: run.peak,
+        nasm_tepe_bellek: run.tepe_bellek,
     })
 }
 

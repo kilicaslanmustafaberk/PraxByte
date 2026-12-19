@@ -3,6 +3,8 @@
 //! Üretim uygulamasının parçası değildir.
 
 pub mod nasm;
+#[cfg(windows)]
+pub mod kum;
 
 use marty_core::cpu_common::{
     builder::CpuBuilder, Cpu, CpuAddress, CpuDispatch, CpuType, Register16, Register8, StepResult,

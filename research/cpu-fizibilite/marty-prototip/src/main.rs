@@ -3,7 +3,8 @@
 //!   marty-prototip bosta  → CPU kurulu, program yüklü; Enter'a kadar bekler (bellek ölçümü için)
 //!   marty-prototip olc A|B|C kisa|uzun → 0.6C.14B.3 geri adım karşılaştırması
 //!     A: günlük kapalı, B: 1 MiB karşılaştırmalı fark günlüğü (gunluk), C: yazma kancası (kanca)
-//!   marty-prototip nasm kucuk|orta|buyuk → 0.6C.14C derleme ölçümü
+//!   marty-prototip nasm kucuk|orta|buyuk → 0.6C.14C/14D derleme ölçümü
+//!   marty-prototip kum → 0.6C.14D.1 yalıtım maliyeti dökümü
 use std::time::{Duration, Instant};
 
 use marty_prototip::ports::SharedPorts;
@@ -61,7 +62,8 @@ fn main() {
             olc(&yol, &boy);
         }
         "nasm" => nasm_olc(&std::env::args().nth(2).unwrap_or_default()),
-        _ => eprintln!("kullanım: marty-prototip hiz|bosta|olc A|B|C kisa|uzun|nasm kucuk|orta|buyuk"),
+        "kum" => kum_olc(),
+        _ => eprintln!("kullanım: marty-prototip hiz|bosta|olc A|B|C kisa|uzun|nasm kucuk|orta|buyuk|kum"),
     }
 }
 
@@ -248,5 +250,51 @@ fn nasm_olc(boy: &str) {
         den[10].as_secs_f64() * 1e3,
         p.nasm_tepe_bellek as f64 / 1048576.0,
         peak_ws() as f64 / 1048576.0
+    );
+}
+
+/// Yalıtım maliyetinin parçaları: AppContainer profili, ACL ve yalıtımsız ham NASM başlatma.
+fn kum_olc() {
+    use marty_prototip::{kum, nasm};
+    let orta = |mut v: Vec<f64>| {
+        v.sort_by(f64::total_cmp);
+        v[v.len() / 2]
+    };
+    let mut profil = Vec::new();
+    let mut acl = Vec::new();
+    let dir = std::env::temp_dir().join(format!("praxbyte-kum-olc-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for i in 0..20 {
+        let t = Instant::now();
+        let sid = kum::AcSid::olustur(&format!("PraxByte.Kum.Olcum.{}.{i}", std::process::id())).unwrap();
+        let p = t.elapsed();
+        let t = Instant::now();
+        sid.izin_ver(&dir, true).unwrap();
+        acl.push(t.elapsed().as_secs_f64() * 1e3);
+        let t = Instant::now();
+        drop(sid);
+        profil.push((p + t.elapsed()).as_secs_f64() * 1e3);
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+    let mut ham = Vec::new();
+    let w = std::env::temp_dir().join(format!("praxbyte-kum-ham-{}", std::process::id()));
+    std::fs::create_dir_all(&w).unwrap();
+    std::fs::write(w.join("k.asm"), "[bits 16]\nnop\n").unwrap();
+    for _ in 0..20 {
+        let t = Instant::now();
+        let st = std::process::Command::new(nasm::nasm_path())
+            .args(["-a", "-f", "bin", "-o", "k.bin", "k.asm"])
+            .current_dir(&w)
+            .status()
+            .unwrap();
+        assert!(st.success());
+        ham.push(t.elapsed().as_secs_f64() * 1e3);
+    }
+    std::fs::remove_dir_all(&w).unwrap();
+    println!(
+        "kum profil_olustur_sil_ms={:.1} acl_ms={:.2} ham_nasm_ms={:.1}",
+        orta(profil),
+        orta(acl),
+        orta(ham)
     );
 }
