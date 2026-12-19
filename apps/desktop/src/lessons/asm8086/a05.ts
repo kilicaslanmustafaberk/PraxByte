@@ -296,7 +296,11 @@ const SUB_HARD = generator("zor-sub-yaz", 1, "Zor", [
           `Sonuç ${ek(c, "de")} olmalı: önce ${ek(c, "e")} bir başlangıç değeri koy.`,
           "Hedef − kaynak: hangisi hangisinden çıkarılmalı?",
         ],
-        solution: [`MOV ${c}, ${a}`, `SUB ${c}, ${b}`],
+        solution: [
+          `MOV ${c}, ${a}`,
+          `SUB ${c}, ${b}`,
+          `Önce stoğu ${c} içine kopyala. Satışı bu kopyadan çıkar. İki kaynak da yalnız okunduğu için korunur.`,
+        ],
       };
     },
   },
@@ -397,6 +401,12 @@ export const L_SUB: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "8 bitte 03h − 05h sonucunu iki yorumla kontrol et. Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV AL, 9", "SUB AL, 4", "SUB AL, 5", "SUB AL, 1"],
@@ -414,6 +424,12 @@ export const L_SUB: LessonContent = {
     expect: { AL: 0xff, CF: 1, ZF: 0, SF: 1 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "3 küçüktür 5, ödünç gerekir ve CF = 1. −2 için 256 − 2 = 254, yani 0FEh saklanır. −2 işaretli aralığa sığdığı için OF = 0.",
+      ],
+    },
     {
       heading: "Karşılaştırma ilişkisi",
       paragraphs: [
@@ -807,6 +823,12 @@ export const L_NEG: LessonContent = {
         "Özel durum: −128 (80h) baytının ya da −32.768 (8000h) sözcüğünün eksisi hedefe sığmaz. Değer değişmeden kalır ve OF = 1 olur.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Sekiz bitte 80h değerinin negatifi neden yine 80h olur? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV AL, 5", "NEG AL", "NEG AL", "MOV AL, 80h", "NEG AL"],
@@ -825,6 +847,12 @@ export const L_NEG: LessonContent = {
     expect: { AL: 0x80, CF: 1, SF: 1, OF: 1 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "10000000 ters çevrilince 01111111 olur. Bir ekleyince 10000000 geri gelir. +128 işaretli bayta sığmadığı için OF = 1. Sıfırdan sıfır olmayan değer çıkarıldığı için CF = 1.",
+      ],
+    },
     {
       heading: "Neden 0'dan çıkarma?",
       paragraphs: [

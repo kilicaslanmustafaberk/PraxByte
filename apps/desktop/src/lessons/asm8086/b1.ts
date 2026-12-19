@@ -280,7 +280,12 @@ const B1_HARD = generator("birlesik-aa-yaz", 1, "Zor", [
           `Önce ay başı bakiyesini ${ek(d, "e")} kopyala.`,
           "Sonra geliri ekle, gideri çıkar.",
         ],
-        solution: [`MOV ${d}, ${a}`, `ADD ${d}, ${b}`, `SUB ${d}, ${c}`],
+        solution: [
+          `MOV ${d}, ${a}`,
+          `ADD ${d}, ${b}`,
+          `SUB ${d}, ${c}`,
+          `İlk satır bakiyeyi kopyalar. İkinci satır geliri bu kopyaya ekler. Üçüncü satır gideri düşer. Yalnız ${d} hedef olduğundan girdiler korunur.`,
+        ],
       };
     },
   },
@@ -403,6 +408,12 @@ export const L_B1: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AL = 0FEh. Önce 2 ekle, ardından bir azalt. Son CF ve ZF hangi satırdan gelir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV AX, 10", "SUB AX, 10", "DEC AX", "INC AX", "ADD AX, 0FFFFh"],
@@ -421,6 +432,12 @@ export const L_B1: LessonContent = {
     expect: { AX: 0xffff, CF: 0, ZF: 0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Toplam 100h, AL = 00h, CF = 1 ve ZF = 1. DEC sonucu 0FFh yapar ve ZF’yi 0’a indirir. CF’ye dokunmadığından son CF hâlâ toplamanın eldesidir.",
+      ],
+    },
     {
       heading: "Çalışma önerisi",
       paragraphs: [

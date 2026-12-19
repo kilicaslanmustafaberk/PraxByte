@@ -473,8 +473,20 @@ const L_PROGRAM: LessonContent = {
         "Intel 8086, 1970'lerin sonunda çıkan 16 bitlik bir işlemcidir. Bugünkü kişisel bilgisayarlarda kullanılan x86 işlemci ailesi onun devamıdır. Az sayıda yazmacı ve sade komut kümesi, işlemcinin temel çalışma biçimini öğrenmek için uygundur.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "İşlemci bellekten 42 numaralı hücreyi okuyor ve 9 geliyor. Hangi bilgi hangi yoldan geçer? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Önce 42 adres yoluyla hücreyi seçer. Okuma isteği kontrol hatlarına gider. Bellekten gelen 9 veri yolundadır. Yazmada verinin yönü tersine döner.",
+      ],
+    },
     {
       heading: "Adres sayısı ile aktarım genişliği",
       paragraphs: [
@@ -918,11 +930,23 @@ const L_YURUTME: LessonContent = {
     {
       heading: "IP: komut göstergesi",
       paragraphs: [
-        "IP (instruction pointer) yazmacı getirilecek sonraki komutun adresini tutar. Bir komut getirildikçe IP o komutun bayt sayısı kadar ilerler. Atlama olmadığı sürece komutlar bellekteki sırayla, yani yazıldıkları sırayla yürütülür.",
+        "IP (instruction pointer) kod segmenti içindeki ofseti tutar. Bellekteki konum için CS ile birlikte kullanılır. Bir komut getirildikçe IP o komutun bayt sayısı kadar ilerler. Atlama olmadığı sürece komutlar bellekteki sırayla, yani yazıldıkları sırayla yürütülür.",
+      ],
+    },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Bir komut 100 numaralı baytta başlıyor ve üç bayt kaplıyor. Atlama yoksa sonraki komut nerede başlar? Çözümü Ayrıntılar bölümünde bulabilirsin.",
       ],
     },
   ],
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "100, 101 ve 102 doludur. Sıradaki başlangıç 103 olur. Komutları saymak yetmez, uzunluklarını bayt olarak toplarsın. BIU önceden getirebildiği için veri yolunda o anda görünen adres farklı olabilir.",
+      ],
+    },
     {
       heading: "8086'nın iki birimi",
       paragraphs: [
@@ -1416,8 +1440,20 @@ const L_SATIR: LessonContent = {
         "MOV AX, 5       ; işlemci komutu",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "basla: MOV AX, 7 satırında etiket hangi işi yapar? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "basla konuma ad verir. İki noktadan sonraki MOV işlemci komutudur. AX hedef, 7 kaynaktır. Etiket ayrı bir yürütme adımı eklemez.",
+      ],
+    },
     {
       heading: "NASM yazım kuralları",
       paragraphs: [
@@ -1896,8 +1932,20 @@ const L_ORTAM: LessonContent = {
         "MOV AX, 5",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "NASM’de bir veri etiketinin adresi ile içeriği nasıl ayırt edilir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "tablo bir sözcüğün etiketi olsun. MOV AX, tablo ofseti, MOV AX, [tablo] iki baytlık içeriği alır. MASM ve emu8086 derslerinde görebileceğin OFFSET tablo adresi belirtir. NASM’de adres için OFFSET ekleme.",
+      ],
+    },
     {
       heading: "Kendi bilgisayarında denemek istersen",
       paragraphs: [

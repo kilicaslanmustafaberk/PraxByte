@@ -468,8 +468,20 @@ const L_GENEL: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AX = 34FEh. AL’ye 02h, ardından AH’ye 01h yazılırsa AX kaç olur? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "AX iki bağımsız baytı birlikte gösterir. Önce AH = 34h korunur, AX = 3402h olur. Sonra AL = 02h korunur, AX = 0102h olur. Onluk kontrolü 1 × 256 + 2 = 258.",
+      ],
+    },
     {
       heading: "Neden AX, BX… ?",
       paragraphs: [
@@ -971,8 +983,20 @@ const L_ISARETCI: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Bir dizinin ilk baytının ofseti 0100h. SI iki bayt ilerlerse hangi konumu seçer? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Ofset segment başlangıcına göre uzaklıktır. 0100h + 2 = 0102h. SI bir bayt dizisinde üçüncü, sözcük dizisinde ikinci öğeye gelmiştir.",
+      ],
+    },
     {
       heading: "Hesaplarda da kullanılırlar",
       paragraphs: [
@@ -1532,8 +1556,20 @@ const L_SEGMENT: LessonContent = {
         rows: FLAGS.map((f) => [String(f.bit), f.n, f.tr, f.kind]),
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Komutun, yığın tepesinin ve son hesabın sıfır olup olmadığının bilgisini nerede ararsın? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Komut için CS ile IP’yi birlikte oku. Yığın tepesi için SS ve SP gerekir. Sıfır sonucunu FLAGS içindeki ZF gösterir. Önce son komutun ZF’yi gerçekten güncellediğinden emin ol.",
+      ],
+    },
     {
       heading: "Neden segment?",
       paragraphs: [

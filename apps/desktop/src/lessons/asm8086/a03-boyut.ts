@@ -506,6 +506,12 @@ export const L_BOYUT: LessonContent = {
         "8 bitlik MOV yalnız kendi yarısını yazar; öteki yarı olduğu gibi kalır. 16 bitlik MOV ise iki yarıyı birden yazar: MOV AX, 7 satırından sonra AH = 0 olur, çünkü 7 sayısı 16 bit olarak 0007h'dir.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AX = 12FFh iken AL’ye 0 yazmakla AX’e 0 yazmak aynı mı? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV AX, 1234h", "MOV AL, 0FFh", "MOV AH, 0", "MOV AX, 7"],
@@ -523,6 +529,12 @@ export const L_BOYUT: LessonContent = {
     expect: { AX: 7, AH: 0, AL: 7 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Sekiz bitlik yazma AH’yi korur ve 1200h bırakır. On altı bitlik yazma iki yarıyı da sıfırlar. İki durumda da MOV, ZF’yi güncellemez.",
+      ],
+    },
     {
       heading: "Eksi sayılar",
       paragraphs: [
@@ -1074,6 +1086,12 @@ export const L_GECERSIZ: LessonContent = {
         "CS hedef olarak kullanılmaz: CS değişirse işlemci sonraki komutu başka bir segmentten getirir. CS segmentler arası (uzak) atlama, çağrı ve dönüş komutlarıyla değişir. IP ise hiçbir komutta işlenen olarak yazılamaz.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "MOV AX, BL neden reddedilir? AH korunacaksa hangi hedef seçilmeli? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV AX, 1000h", "MOV DS, AX", "MOV BX, DS"],
@@ -1090,6 +1108,12 @@ export const L_GECERSIZ: LessonContent = {
     expect: { AX: 0x1000, DS: 0x1000, BX: 0x1000 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "AX 16, BL 8 bittir. MOV boyut genişletmez. MOV AL, BL iki baytı eşler. AH’nin eski değeri kalır. Amaç sıfırla genişletmekse ayrıca AH’ye 0 yazılır.",
+      ],
+    },
     {
       heading: "Neden böyle?",
       paragraphs: [

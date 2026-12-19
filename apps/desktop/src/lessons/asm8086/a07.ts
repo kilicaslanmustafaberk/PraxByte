@@ -267,7 +267,10 @@ const DEC_HARD = generator("zor-dec-yaz", 1, "Zor", [
           return null;
         },
         hints: ["SUB ile DEC aynı sonucu yazar; fark CF'de."],
-        solution: [`DEC ${h}`],
+        solution: [
+          `DEC ${h}`,
+          `Sayaç bir azalmalı. SUB ödüncü CF’ye yazardı. DEC önceki CF’yi korur, sıfıra ulaşırsan ZF’yi 1 yapar.`,
+        ],
       };
     },
   },
@@ -380,6 +383,12 @@ export const L_DEC: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AL = 80h ve CF = 1 iken DEC AL ile SUB AL, 1 arasındaki fark nedir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV CX, 2", "DEC CX", "DEC CX", "DEC CX"],
@@ -397,6 +406,12 @@ export const L_DEC: LessonContent = {
     expect: { CX: 0xffff, ZF: 0, SF: 1, CF: 0 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "İkisinde de 7Fh kalır. −128 − 1 sığmaz, OF = 1. DEC eski CF = 1 değerini taşır. SUB için 128’den 1 çıkarmak ödünç gerektirmez, CF = 0 olur.",
+      ],
+    },
     {
       heading: "İşaretli sınır",
       paragraphs: [

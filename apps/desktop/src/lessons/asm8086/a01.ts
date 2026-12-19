@@ -481,8 +481,20 @@ const L_BIT: LessonContent = {
         "Bir değer birimin en büyük değerini aşarsa sığmaz. Bu durumda taşan bit kaybolur; buna taşma denir.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "0 ile 255 arasında 256 olasılık varsa neden 256 tek bayta sığmaz? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Sekiz bit 2⁸ desen verir. İlk desen 0 için ayrılır. Son desen 11111111, yani 255 olur. 256 için dokuzuncu bit gerekir.",
+      ],
+    },
     {
       heading: "Neden 8 ve 16?",
       paragraphs: [
@@ -915,8 +927,20 @@ const L_TABAN: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "10110110 ikilik sayısını hem onaltılık hem onluk yaz. İki yoldan kontrol et. Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Sağdan dörder bit ayır. 1011 = 11 = B ve 0110 = 6. NASM yazımı 0B6h olur. 11 × 16 + 6 = 182. Açık bitleri toplarsan 128 + 32 + 16 + 4 + 2 yine 182 verir.",
+      ],
+    },
     {
       heading: "Onluktan ikiliğe bölerek geçme",
       paragraphs: [
@@ -1444,8 +1468,20 @@ const L_ISARET: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "0F6h baytını işaretli ve işaretsiz oku. Hangi adımda yorum değişir? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "15 × 16 + 6 = 246. Üst bit 1 olduğu için işaretli yorumda 256 çıkar ve −10 bul. Kontrol için 11110110 bitlerini ters çevir, 00001001 üzerine 1 ekle. Büyüklük 10 çıkar.",
+      ],
+    },
     {
       heading: "Neden ikiye tümleyen?",
       paragraphs: [
@@ -1997,8 +2033,20 @@ const L_MANTIK: LessonContent = {
         "Örnek: 1011 0110 VE 0000 1111 = 0000 0110. Üst dört bit temizlendi, alt dört bit korundu.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "Bitler sağdan 0 ile numaralanıyor. 00101010 içindeki 3. biti diğerlerini bozmadan nasıl temizlersin? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "3 numaralı bitin ağırlığı 8. O konuma 0, diğerlerine 1 koy. 00101010 VE 11110111 = 00100010. Sayı 42’den 34’e iner.",
+      ],
+    },
     {
       heading: "Kullanışlı kurallar",
       paragraphs: [

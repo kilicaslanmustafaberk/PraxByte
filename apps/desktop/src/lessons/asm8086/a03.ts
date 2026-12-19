@@ -432,8 +432,20 @@ export const L_MOV: LessonContent = {
         "Bu derste iki tür kaynak kullanıyoruz: bir yazmaç (AX gibi) ya da komutun içine yazılmış bir sayı. Komutun içindeki sayıya anlık değer (immediate) denir. Anlık değer yalnız kaynak olabilir; MOV 10, AX geçersizdir.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AX = 9 ve BX = 4. MOV BX, AX ardından MOV AX, BX takas yapar mı? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "İlk kopyada BX’in eski 4 değeri kaybolur. İkinci satır AX’e yine 9 yazar. İki yazmaç da 9 olur. MOV bayrakları değiştirmez.",
+      ],
+    },
     {
       heading: "Sıra neden önemli?",
       paragraphs: [

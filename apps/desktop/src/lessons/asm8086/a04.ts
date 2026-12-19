@@ -457,6 +457,12 @@ export const L_ADD: LessonContent = {
         "Sonuç hedefe sığmazsa hedefte yalnız alt bitler kalır: 8 bitlik AL'de 200 + 100 = 300 değil, 300 − 256 = 44 olur. Taşan bir kaybolmaz; elde bayrağına (CF) yazılır. Bayrakları sonraki derste göreceksin.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "250 + 10 işlemini 8 ve 16 bit genişlikte karşılaştır. Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV AX, 5", "MOV BX, 7", "ADD AX, BX", "ADD AX, 10"],
@@ -473,6 +479,12 @@ export const L_ADD: LessonContent = {
     expect: { AX: 22, BX: 7 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "260 = 0104h. Sekiz bitte yalnız 04h kalır ve dışarı elde çıktığından CF = 1. On altı bitte 0104h bütünüyle sığar ve CF = 0. Genişliği toplamadan önce belirle.",
+      ],
+    },
     {
       heading: "İşaretli sayılar",
       paragraphs: [
@@ -908,6 +920,12 @@ export const L_BAYRAK: LessonContent = {
         "Kısa kural: iki aynı işaretli sayı toplanıp sonuç ters işaretli çıkarsa OF = 1. Bir eksi ile bir pozitif toplanırsa OF her zaman 0'dır.",
       ],
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "0FFh + 1 işlemini 8 bitte yap. CF, OF, ZF, SF, PF ve AF neden bu değerleri alır? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV AL, 0FFh", "ADD AL, 1", "MOV AL, 7Fh", "ADD AL, 1"],
@@ -925,6 +943,13 @@ export const L_BAYRAK: LessonContent = {
     expect: { AL: 0x80, CF: 0, ZF: 0, SF: 1, OF: 1 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "Toplam 100h. Dışarıdaki 1 nedeniyle CF = 1. Saklanan 00h için ZF = 1 ve SF = 0. İşaretli −1 + 1 = 0 sığar, OF = 0.",
+        "Düşük dört bitte 0Fh + 1 = 10h, dolayısıyla AF = 1. Sonuç baytında sıfır tane 1 vardır. Sıfır çift olduğundan PF = 1.",
+      ],
+    },
     {
       heading: "Bir toplamanın altı bayrağını çıkar",
       paragraphs: [

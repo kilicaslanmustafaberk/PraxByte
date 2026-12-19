@@ -407,6 +407,12 @@ export const L_INC: LessonContent = {
         ],
       },
     },
+    {
+      heading: "Kendini dene",
+      paragraphs: [
+        "AL = 0FFh ve CF = 0 iken INC AL sonrasında hangi bilgiyi ZF’den, hangisini CF’den okuyabilirsin? Çözümü Ayrıntılar bölümünde bulabilirsin.",
+      ],
+    },
   ],
   demo: {
     code: ["MOV AL, 0FEh", "INC AL", "INC AL", "MOV AL, 0FFh", "ADD AL, 1"],
@@ -425,6 +431,12 @@ export const L_INC: LessonContent = {
     expect: { AL: 0, CF: 1, ZF: 1 },
   },
   details: [
+    {
+      heading: "Çözümü kontrol et",
+      paragraphs: [
+        "255 + 1 alt baytta 00h bırakır, ZF = 1. INC elde bayrağına yazmaz, CF = 0 kalır. Başlangıç CF = 1 olsaydı yine aynı 00h elde edilir ama CF = 1 kalırdı.",
+      ],
+    },
     {
       heading: "Neden CF'ye dokunmaz?",
       paragraphs: [

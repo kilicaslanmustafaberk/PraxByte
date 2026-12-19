@@ -296,3 +296,23 @@ test("tek–çift sorusunda yanlış maske kabul edilmez", () => {
     }
   }
 });
+
+test("A03 ve B1 eşdeğer çözümler ve korunması gereken kaynaklar", () => {
+  const hard = (id) =>
+    lessons.find(([m]) => m.id === "asm8086." + id)[1].exercises[2].make(0);
+  const seg = hard("a03-gecersiz-bicimler");
+  for (const reg of ["BX", "CX", "DX"])
+    assert.equal(
+      checkWrite(seg, ["MOV " + reg + ", 2000h", "MOV DS, " + reg]).status,
+      "ok",
+    );
+  const budget = hard("birlesik-aktarim-aritmetik");
+  assert.equal(
+    checkWrite(budget, ["MOV DX,BX", "ADD DX,AX", "SUB DX,CX"]).status,
+    "ok",
+  );
+  assert.equal(
+    checkWrite(budget, ["MOV DX,BX", "ADD DX,AX", "ADD DX,CX"]).status,
+    "wrong",
+  );
+});
