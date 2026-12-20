@@ -68,6 +68,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C15: () => import("./cpp/c15.ts"),
   C16: () => import("./cpp/c16.ts"),
   C17: () => import("./cpp/c17.ts"),
+  C19: () => import("./cpp/c19.ts"),
   C18: () => import("./cpp/c18.ts"),
 };
 
@@ -1246,6 +1247,42 @@ export const CATALOG: LessonMeta[] = [
     "C++20 concept'leriyle şablonları kısıtlamayı, requires yazımını, standart concept'leri ve kısaltılmış şablonları öğren.",
     CPP,
   ),
+  lesson(
+    "İleri",
+    "C19",
+    "Kaynak yönetimi",
+    "cpp.c19-raii",
+    "RAII",
+    "Dosya kapatma ya da kilit bırakma işini her çıkışa elle yazarsan erken dönüşte bir yolu unutabilirsin. Temizliği nesnenin ömrüne bağla.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C19",
+    "Kaynak yönetimi",
+    "cpp.c19-akilli-pointerlar",
+    "Akıllı pointer'lar",
+    "Bir nesneyi kimin yok edeceğini türle göster. Tek sorumlu yeterliyse unique_ptr seç.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C19",
+    "Kaynak yönetimi",
+    "cpp.c19-tasima",
+    "Kopyalama ve taşıma (move semantics)",
+    "Büyük bir tamponu başka bir nesneye verirken ikinci bir depoya ihtiyacın olup olmadığını belirle.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C19",
+    "Kaynak yönetimi",
+    "cpp.c19-sifir-uc-bes",
+    "Sıfır, üç ve beş kuralı",
+    "Bir sınıfa özel yıkıcı eklemeden önce kopya ve taşımanın kaynağa ne yapacağını kararlaştır.",
+    CPP,
+  ),
 ];
 
 /**
@@ -1261,18 +1298,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "İleri",
-    code: "C19",
-    title: "Kaynak yönetimi",
-    topics: [
-      "RAII",
-      "Akıllı pointer'lar",
-      "Kopyalama ve taşıma (move semantics)",
-      "Sıfır, üç ve beş kuralı",
-    ],
-  },
   {
     course: CPP,
     level: "İleri",

@@ -3547,6 +3547,7 @@
          "baslik": "İstisna güvenliği"
         }
        ],
+       "uygulamaDersi": "cpp.c19-raii",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -3603,6 +3604,7 @@
          "baslik": "Ham pointer'ın rolü"
         }
        ],
+       "uygulamaDersi": "cpp.c19-akilli-pointerlar",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -3655,6 +3657,7 @@
          "baslik": "Değer kategorileri (giriş)"
         }
        ],
+       "uygulamaDersi": "cpp.c19-tasima",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -3702,6 +3705,7 @@
          "baslik": "Sıfır kuralı"
         }
        ],
+       "uygulamaDersi": "cpp.c19-sifir-uc-bes",
        "ilgiliProje": "cpp.proje.envanter"
       }
      ]
