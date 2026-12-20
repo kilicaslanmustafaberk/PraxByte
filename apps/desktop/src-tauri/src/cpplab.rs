@@ -1,0 +1,256 @@
+//! C++ laboratuvarı arka ucunun Tauri bağlantısı (0.7.3A). Kullanıcıya açık arayüz yoktur.
+//!
+//! Kurallar `crates/cpplab` sandığındadır (`oturum::CppLab`); bu modül yalnız şunları yapar:
+//! - `CppState` Tauri durumunda tutulur. Oturum açılmadıkça iş parçacığı, süreç veya klasör
+//!   oluşmaz (K24). Açılışta yalnız önceki çalışmalardan kalan iş klasörleri temizlenir.
+//! - Komutlar: `cpp_durum`, `cpp_ac`, `cpp_derle`, `cpp_calistir`, `cpp_iptal`, `cpp_kapat`.
+//!   Ön yüz yol, seçenek, ortam değişkeni veya çalıştırılabilir dosya belirleyemez.
+//! - Engelleyen işler engelleyen iş havuzunda yapılır.
+//! - Oturum profil oturumuna (kimlik + dönem) bağlıdır; profil değişince kapanır.
+//! - Durum olayları `pb-cpp-olay` adıyla yalnız ana pencereye gönderilir; etkin olmayan
+//!   oturumun olayları atılır.
+//! - Güvenlik kabulü tamamlanana kadar öğrenci kodu derlenmez: `KULLANICI_KODU` kapalıdır ve
+//!   yalnız `sabit` modülündeki incelenmiş örnekler kabul edilir (kullanıcı kararı, 20.12.2026).
+
+use praxbyte_cpplab::oturum::{
+    Ayar, CalismaSonucu, CppHata, CppLab, DerlemeSonucu, Olay, PaketDurumu,
+};
+use praxbyte_cpplab::sabit;
+use praxbyte_cpplab::tani::Tani;
+use serde::Serialize;
+use std::sync::Arc;
+use tauri::{AppHandle, Emitter, Runtime};
+
+/// C++ olaylarının Tauri olay adı.
+pub const OLAY: &str = "pb-cpp-olay";
+
+/// Öğrenci kodunun derlenip çalıştırılmasına izin. Güvenlik kabulüne kadar kapalı kalır;
+/// açılması ayrı kullanıcı kararıdır.
+pub const KULLANICI_KODU: bool = false;
+
+/// Tauri durumunda tutulan C++ laboratuvarı. Ürün ayarı kurulamazsa (Program Files
+/// çözülemedi) her istek bu hatayla reddedilir.
+#[derive(Clone)]
+pub struct CppState {
+    lab: Result<Arc<CppLab>, CppHataDto>,
+}
+
+impl CppState {
+    pub fn urun() -> CppState {
+        match Ayar::urun() {
+            Ok(a) => CppState::yeni(a),
+            Err(e) => CppState {
+                lab: Err(CppHataDto {
+                    tur: "paketYok".into(),
+                    mesaj: format!("C++ dil paketinin yeri çözülemedi: {e}."),
+                }),
+            },
+        }
+    }
+
+    pub fn yeni(ayar: Ayar) -> CppState {
+        CppState {
+            lab: Ok(Arc::new(CppLab::yeni(ayar))),
+        }
+    }
+
+    pub fn lab(&self) -> Result<&Arc<CppLab>, CppHataDto> {
+        self.lab.as_ref().map_err(Clone::clone)
+    }
+
+    /// Profil değişti ya da kapandı: oturum kapanır, süren iş iptal edilir (beklenmez).
+    pub fn profil_degisti(&self) {
+        if let Ok(l) = &self.lab {
+            l.profil_degisti();
+        }
+    }
+
+    /// Uygulama kapanıyor: süren iş durdurulur ve beklenir, iş klasörü silinir.
+    pub fn kapanis(&self) {
+        if let Ok(l) = &self.lab {
+            l.kapanis();
+        }
+    }
+}
+
+/// Kaynağın bu aşamada derlenebilir olup olmadığı.
+pub fn kaynak_izinli(kaynak: &str) -> Result<(), CppHataDto> {
+    if KULLANICI_KODU || sabit::izinli(kaynak) {
+        Ok(())
+    } else {
+        Err(CppHataDto {
+            tur: "kapali".into(),
+            mesaj: "C++ kod çalıştırma henüz açılmadı: güvenlik kabulü tamamlanana kadar yalnız \
+                    PraxByte'ın sabit örnekleri derlenir."
+                .into(),
+        })
+    }
+}
+
+/// Olayı yalnız ana pencereye, yalnız etkin oturum için gönderen yayımcı.
+pub fn pencereye<R: Runtime>(app: AppHandle<R>, lab: Arc<CppLab>) -> impl Fn(Olay) + Send {
+    move |o| {
+        if lab.etkin_oturum() == Some(o.oturum) {
+            let _ = app.emit_to("main", OLAY, OlayDto::from(o));
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------ DTO
+
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct CppHataDto {
+    pub tur: String,
+    pub mesaj: String,
+}
+
+impl From<CppHata> for CppHataDto {
+    fn from(e: CppHata) -> Self {
+        CppHataDto {
+            tur: e.kod.into(),
+            mesaj: e.ileti,
+        }
+    }
+}
+
+#[derive(Serialize, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct PaketDurumuDto {
+    pub hazir: bool,
+    pub surum: Option<String>,
+    pub llvm: Option<String>,
+    pub dosya: Option<usize>,
+    pub bayt: Option<u64>,
+    pub hata: Option<CppHataDto>,
+    /// Öğrenci kodu derlenebilir mi (güvenlik kabulüne kadar false).
+    pub kullanici_kodu: bool,
+}
+
+impl From<PaketDurumu> for PaketDurumuDto {
+    fn from(d: PaketDurumu) -> Self {
+        match d {
+            PaketDurumu::Hazir {
+                surum,
+                llvm,
+                dosya,
+                bayt,
+            } => PaketDurumuDto {
+                hazir: true,
+                surum: Some(surum),
+                llvm: Some(llvm),
+                dosya: Some(dosya),
+                bayt: Some(bayt),
+                hata: None,
+                kullanici_kodu: KULLANICI_KODU,
+            },
+            PaketDurumu::Sorunlu(h) => PaketDurumuDto {
+                hazir: false,
+                surum: None,
+                llvm: None,
+                dosya: None,
+                bayt: None,
+                hata: Some(h.into()),
+                kullanici_kodu: KULLANICI_KODU,
+            },
+        }
+    }
+}
+
+#[derive(Serialize, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct TaniDto {
+    pub tur: &'static str,
+    pub satir: Option<u32>,
+    /// UTF-16 sütunu (editör için), 1 tabanlı.
+    pub sutun: Option<u32>,
+    pub ileti: String,
+    pub secenek: Option<String>,
+    pub kaynak: &'static str,
+}
+
+impl From<&Tani> for TaniDto {
+    fn from(t: &Tani) -> Self {
+        TaniDto {
+            tur: t.tur.ad(),
+            satir: t.satir,
+            sutun: t.sutun,
+            ileti: t.ileti.clone(),
+            secenek: t.secenek.clone(),
+            kaynak: t.kaynak,
+        }
+    }
+}
+
+#[derive(Serialize, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct DerlemeDto {
+    pub oturum: u64,
+    pub istek: u64,
+    pub basarili: bool,
+    pub durum: &'static str,
+    pub tanilar: Vec<TaniDto>,
+    pub ham_tani: String,
+    pub sure_ms: u64,
+}
+
+impl From<DerlemeSonucu> for DerlemeDto {
+    fn from(d: DerlemeSonucu) -> Self {
+        DerlemeDto {
+            oturum: d.oturum,
+            istek: d.istek,
+            basarili: d.basarili,
+            durum: d.durum,
+            tanilar: d.tanilar.iter().map(TaniDto::from).collect(),
+            ham_tani: d.ham_tani,
+            sure_ms: d.sure_ms,
+        }
+    }
+}
+
+#[derive(Serialize, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct CalismaDto {
+    pub oturum: u64,
+    pub istek: u64,
+    pub durum: &'static str,
+    pub cikis: u32,
+    pub stdout: String,
+    pub stderr: String,
+    pub sure_ms: u64,
+    pub tepe_bellek: usize,
+}
+
+impl From<CalismaSonucu> for CalismaDto {
+    fn from(c: CalismaSonucu) -> Self {
+        CalismaDto {
+            oturum: c.oturum,
+            istek: c.istek,
+            durum: c.durum,
+            cikis: c.cikis,
+            stdout: c.stdout,
+            stderr: c.stderr,
+            sure_ms: c.sure_ms,
+            tepe_bellek: c.tepe_bellek,
+        }
+    }
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct OlayDto {
+    pub oturum: u64,
+    pub istek: u64,
+    pub tur: &'static str,
+}
+
+impl From<Olay> for OlayDto {
+    fn from(o: Olay) -> Self {
+        OlayDto {
+            oturum: o.oturum,
+            istek: o.istek,
+            tur: o.tur,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

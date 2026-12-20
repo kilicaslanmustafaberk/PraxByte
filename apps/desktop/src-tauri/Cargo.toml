@@ -23,6 +23,9 @@ rusqlite = { version = "=0.44.0", default-features = false, features = ["bundled
 # Hata enjeksiyonu yalnız sınamalarda açılır (aşağıdaki özellik); ürün derlemesi bunu reddeder.
 # Varsayılan özellik (geliştirme NASM yolu) kapalı: NASM kaynak klasöründen verilir.
 praxbyte-lab8086 = { path = "../../../crates/lab8086", default-features = false }
+# C++ laboratuvarı arka ucu (0.7.3A): LLVM-MinGW dil paketi, AppContainer + iş nesnesi yalıtımı.
+# Dış bağımlılığı yok. Kontrol koşusu (yalıtımsız karşılaştırma) özelliği açılmaz.
+praxbyte-cpplab = { path = "../../../crates/cpplab" }
 
 [features]
 # Yalnız `cargo test --features lab-hata-enjeksiyonu` için. Release derlemesinde derleme hatası verir.

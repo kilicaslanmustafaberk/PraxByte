@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+// C++ laboratuvarı arka ucu (0.7.3A). Kullanıcıya açık arayüz yok; öğrenci kodu kapalı.
+mod cpplab;
 // Gerçek 8086 laboratuvarı (0.6C.14G). Windows öncelikli; çekirdek sandığı yalnız Windows'ta derlenir.
 mod lab;
 mod placement;
@@ -9,6 +11,7 @@ mod settings;
 mod storage;
 mod window;
 
+use cpplab::{CalismaDto, CppHataDto, CppState, DerlemeDto, PaketDurumuDto};
 use lab::{HataDto, KomutDto, LabAcildi, LabState, YanitDto};
 use serde::Serialize;
 use serde_json::Value;
@@ -33,6 +36,11 @@ compile_error!("Laboratuvar hata enjeksiyonu release derlemesinde açılamaz.");
 const _: () = assert!(
     cfg!(debug_assertions) || !praxbyte_lab8086::lab::HATA_ENJEKSIYONU,
     "Laboratuvar hata enjeksiyonu release derlemesinde açılamaz."
+);
+// C++ yalıtımsız kontrol koşusu yalnız geliştirme aracı içindir; uygulamada hiç açılmaz.
+const _: () = assert!(
+    !praxbyte_cpplab::KONTROL_KOSUSU,
+    "C++ kontrol koşusu (yalıtımsız çalıştırma) uygulamada açılamaz."
 );
 
 /// Kapatma isteği (Alt+F4, görev çubuğu) arayüze bu olayla bildirilir.
@@ -153,10 +161,12 @@ fn profile_create(
 fn profile_open(
     profiles: State<Profiles>,
     lab: State<LabState>,
+    cpp: State<CppState>,
     id: String,
 ) -> Result<OpenedProfile, String> {
     // Profil değişince laboratuvar oturumu kapanır; eski profilin sonuçları yeni profile ulaşmaz.
     lab.profil_degisti();
+    cpp.profil_degisti();
     profiles.open(&id).map_err(|e| e.to_string())
 }
 
@@ -431,8 +441,13 @@ async fn note_cleanup(
 }
 
 #[tauri::command]
-fn profile_close(profiles: State<Profiles>, lab: State<LabState>) -> Result<(), String> {
+fn profile_close(
+    profiles: State<Profiles>,
+    lab: State<LabState>,
+    cpp: State<CppState>,
+) -> Result<(), String> {
     lab.profil_degisti();
+    cpp.profil_degisti();
     profiles.close_active().map_err(|e| e.to_string())
 }
 
@@ -489,6 +504,105 @@ async fn lab_command(
     tauri::async_runtime::spawn_blocking(move || st.komut(oturum, &key, k))
         .await
         .map_err(havuz_hatasi)?
+}
+
+// C++ laboratuvarı komutları (0.7.3A). Ön yüz yalnız kaynak metni, standart girdi ve kimlik
+// gönderir; yol, seçenek veya süreç belirleyemez. Engelleyen işler iş havuzunda yapılır.
+
+fn cpp_havuz_hatasi(e: impl std::fmt::Display) -> CppHataDto {
+    CppHataDto {
+        tur: "sistem".into(),
+        mesaj: format!("C++ isteği tamamlanamadı: {e}"),
+    }
+}
+
+#[tauri::command]
+async fn cpp_durum(cpp: State<'_, CppState>) -> Result<PaketDurumuDto, CppHataDto> {
+    let lab = cpp.lab()?.clone();
+    tauri::async_runtime::spawn_blocking(move || PaketDurumuDto::from(lab.paket_durumu()))
+        .await
+        .map_err(cpp_havuz_hatasi)
+}
+
+#[tauri::command]
+async fn cpp_ac(
+    profiles: State<'_, Profiles>,
+    cpp: State<'_, CppState>,
+    session: storage::SessionKey,
+) -> Result<u64, CppHataDto> {
+    let profil_hatasi = |e: storage::StorageError| CppHataDto {
+        tur: "profil".into(),
+        mesaj: e.to_string(),
+    };
+    profiles.verify(&session).map_err(profil_hatasi)?;
+    let lab = cpp.lab()?.clone();
+    let key = (session.profile_id.clone(), session.epoch);
+    let id = tauri::async_runtime::spawn_blocking(move || lab.ac(key))
+        .await
+        .map_err(cpp_havuz_hatasi)?
+        .map_err(CppHataDto::from)?;
+    // Açılış sırasında profil değiştiyse oturum hemen kapatılır.
+    if let Err(e) = profiles.verify(&session) {
+        cpp.profil_degisti();
+        return Err(profil_hatasi(e));
+    }
+    Ok(id)
+}
+
+#[tauri::command]
+async fn cpp_derle(
+    app: AppHandle,
+    cpp: State<'_, CppState>,
+    session: storage::SessionKey,
+    oturum: u64,
+    kaynak: String,
+) -> Result<DerlemeDto, CppHataDto> {
+    cpplab::kaynak_izinli(&kaynak)?;
+    let lab = cpp.lab()?.clone();
+    let key = (session.profile_id, session.epoch);
+    tauri::async_runtime::spawn_blocking(move || {
+        let yay = cpplab::pencereye(app, lab.clone());
+        lab.derle(oturum, &key, &kaynak, &yay)
+    })
+    .await
+    .map_err(cpp_havuz_hatasi)?
+    .map(DerlemeDto::from)
+    .map_err(CppHataDto::from)
+}
+
+#[tauri::command]
+async fn cpp_calistir(
+    app: AppHandle,
+    cpp: State<'_, CppState>,
+    session: storage::SessionKey,
+    oturum: u64,
+    derleme: u64,
+    girdi: String,
+) -> Result<CalismaDto, CppHataDto> {
+    let lab = cpp.lab()?.clone();
+    let key = (session.profile_id, session.epoch);
+    tauri::async_runtime::spawn_blocking(move || {
+        let yay = cpplab::pencereye(app, lab.clone());
+        lab.calistir(oturum, &key, derleme, &girdi, &yay)
+    })
+    .await
+    .map_err(cpp_havuz_hatasi)?
+    .map(CalismaDto::from)
+    .map_err(CppHataDto::from)
+}
+
+#[tauri::command]
+fn cpp_iptal(cpp: State<'_, CppState>, oturum: u64, istek: u64) -> Result<bool, CppHataDto> {
+    cpp.lab()?.iptal(oturum, istek).map_err(CppHataDto::from)
+}
+
+#[tauri::command]
+async fn cpp_kapat(cpp: State<'_, CppState>, oturum: u64) -> Result<(), CppHataDto> {
+    let lab = cpp.lab()?.clone();
+    tauri::async_runtime::spawn_blocking(move || lab.kapat(oturum))
+        .await
+        .map_err(cpp_havuz_hatasi)?
+        .map_err(CppHataDto::from)
 }
 
 #[tauri::command]
@@ -576,6 +690,8 @@ fn main() {
             app.manage(LabState::yeni(lab::nasm_coz(
                 app.path().resource_dir().ok().as_deref(),
             )));
+            // C++ laboratuvarı boş başlar: iş parçacığı ve süreç cpp_ac/cpp_derle ile oluşur.
+            app.manage(CppState::urun());
             app.manage(Profiles::new(storage::resolve_root(
                 app.path().app_data_dir().ok(),
             )));
@@ -655,7 +771,13 @@ fn main() {
             profile_auto_open_set,
             lab_open,
             lab_close,
-            lab_command
+            lab_command,
+            cpp_durum,
+            cpp_ac,
+            cpp_derle,
+            cpp_calistir,
+            cpp_iptal,
+            cpp_kapat
         ])
         .build(tauri::generate_context!())
         .expect("PraxByte penceresi başlatılamadı")
@@ -663,6 +785,8 @@ fn main() {
             // Çıkışta laboratuvar oturumu kapatılır: süren NASM süreci sonlandırılır, kum klasörü silinir.
             if let RunEvent::Exit = event {
                 app.state::<LabState>().kapanis();
+                // C++: süren derleme ya da program durdurulur, iş klasörü silinir.
+                app.state::<CppState>().kapanis();
             }
         });
 }
