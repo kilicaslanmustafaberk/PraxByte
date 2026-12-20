@@ -2831,6 +2831,7 @@
          "baslik": "Kapanış ve RAII"
         }
        ],
+       "uygulamaDersi": "cpp.c15-dosya-islemleri",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -2886,6 +2887,7 @@
          "baslik": "noexcept"
         }
        ],
+       "uygulamaDersi": "cpp.c15-istisnalar",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -2933,6 +2935,7 @@
          "baslik": "C++23: std::expected"
         }
        ],
+       "uygulamaDersi": "cpp.c15-hata-stratejileri",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       }
      ]

@@ -65,6 +65,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C12: () => import("./cpp/c12.ts"),
   C13: () => import("./cpp/c13.ts"),
   C14: () => import("./cpp/c14.ts"),
+  C15: () => import("./cpp/c15.ts"),
 };
 
 function lesson(
@@ -1116,6 +1117,33 @@ export const CATALOG: LessonMeta[] = [
     "C++20'deki == kuralını, <=> işlecini, = default karşılaştırmaları ve strong ile partial sıralama farkını öğren.",
     CPP,
   ),
+  lesson(
+    "Orta",
+    "C15",
+    "Dosya ve hata yönetimi",
+    "cpp.c15-dosya-islemleri",
+    "Dosya işlemleri",
+    "ofstream ile yazmayı, ifstream ile okumayı, açılma denetimini, satır satır okumayı ve dosyanın RAII ile kapanmasını öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C15",
+    "Dosya ve hata yönetimi",
+    "cpp.c15-istisnalar",
+    "Hata ve istisna yönetimi",
+    "throw, try ve catch ile hata yönetimini, std::exception ailesini, yığının çözülmesini ve noexcept sözünü öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C15",
+    "Dosya ve hata yönetimi",
+    "cpp.c15-hata-stratejileri",
+    "Hata bildirme yolları",
+    "Dönüş kodu, std::optional ve istisna arasında seçim yapmayı, C++23'teki std::expected'ın ne getirdiğini öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -1131,17 +1159,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Orta",
-    code: "C15",
-    title: "Dosya ve hata yönetimi",
-    topics: [
-      "Dosya işlemleri",
-      "Hata ve istisna yönetimi",
-      "Hata bildirme yolları",
-    ],
-  },
   {
     course: CPP,
     level: "Orta",

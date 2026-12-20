@@ -968,25 +968,28 @@
      "sonDegisiklik": "2026-12-20"
     },
     "cpp.C15.dosya-islemleri": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c15-dosya-islemleri",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C15.istisnalar": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c15-istisnalar",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C15.hata-stratejileri": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c15-hata-stratejileri",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C16.vector": {
      "asama": "planlandi",
