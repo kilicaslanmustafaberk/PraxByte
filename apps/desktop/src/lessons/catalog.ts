@@ -72,6 +72,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C20: () => import("./cpp/c20.ts"),
   C21: () => import("./cpp/c21.ts"),
   C22: () => import("./cpp/c22.ts"),
+  C23: () => import("./cpp/c23.ts"),
   C18: () => import("./cpp/c18.ts"),
 };
 
@@ -1394,6 +1395,33 @@ export const CATALOG: LessonMeta[] = [
     "Veri iki katına çıktığında işlem sayısının nasıl büyüdüğünü hesapla.",
     CPP,
   ),
+  lesson(
+    "İleri",
+    "C23",
+    "Gerçek programlama",
+    "cpp.c23-coklu-dosya",
+    "Birden çok dosyalı program",
+    "Bir işlevin nasıl çağrıldığını gövdesinden ayır. Böylece farklı kaynak dosyaları aynı bildirimi kullanabilir.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C23",
+    "Gerçek programlama",
+    "cpp.c23-tanimsiz-davranis",
+    "Tanımsız davranış ve güvenli kod",
+    "Bir programın bir kez beklenen sonucu vermesiyle standart tarafından tanımlanmış olmasını ayır.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C23",
+    "Gerçek programlama",
+    "cpp.c23-kod-duzeni",
+    "Kod düzeni ve C++ Core Guidelines",
+    "İş kuralını adıyla anlat. Bir okuyucu hesapla ilgili kararı tek bir yerde bulabilsin.",
+    CPP,
+  ),
 ];
 
 /**
@@ -1408,16 +1436,4 @@ export interface PlannedModule {
   topics: string[];
 }
 
-export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "İleri",
-    code: "C23",
-    title: "Gerçek programlama",
-    topics: [
-      "Birden çok dosyalı program",
-      "Tanımsız davranış ve güvenli kod",
-      "Kod düzeni ve C++ Core Guidelines",
-    ],
-  },
-];
+export const PLANNED: PlannedModule[] = [];

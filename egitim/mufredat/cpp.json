@@ -4330,6 +4330,7 @@
          "baslik": "Modüller (C++20, giriş)"
         }
        ],
+       "uygulamaDersi": "cpp.c23-coklu-dosya",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -4377,6 +4378,7 @@
          "baslik": "Güvenli alışkanlıklar"
         }
        ],
+       "uygulamaDersi": "cpp.c23-tanimsiz-davranis",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -4424,6 +4426,7 @@
          "baslik": "Core Guidelines kullanımı"
         }
        ],
+       "uygulamaDersi": "cpp.c23-kod-duzeni",
        "ilgiliProje": "cpp.proje.envanter"
       }
      ]
