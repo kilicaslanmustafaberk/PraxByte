@@ -37,6 +37,17 @@
   padding: 12px 10px;
   overflow: auto;
 }
+.cpp-yeni {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.cpp-yeni label {
+  font-size: 13px;
+}
+.cpp-dosya {
+  overflow-wrap: anywhere;
+}
 .cpp-sol h2 {
   margin: 0 4px 2px;
 }

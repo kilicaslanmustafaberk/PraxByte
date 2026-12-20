@@ -1203,6 +1203,41 @@ fn lab_draft(id: &str, code: &str) -> Draft {
     .unwrap()
 }
 
+#[test]
+fn cpp_dosyasi_profil_dil_ve_surume_bagli() {
+    let dir = TestDir::new("cpp-dosya");
+    let s = Profiles::new(Some(dir.root()));
+    let a = s.create("Bir", 0).unwrap();
+    let b = s.create("İki", 1).unwrap();
+    let k = s.open(a.id.as_str()).unwrap().session;
+    let mut d = sample_draft(Some("ilk"));
+    for ad in ["cpp-", "cpp-../x", "cpp-a.b"] {
+        d.id = ad.into();
+        assert_eq!(s.save_draft(&k, 0, &d), Err(StorageError::InvalidDraft));
+    }
+    assert_eq!(
+        s.save_draft(&k, 0, &lab_draft("cpp-test", "x")),
+        Err(StorageError::InvalidDraft)
+    );
+    d.id = "cpp-Çalışma".into();
+    let rev = s.save_draft(&k, 0, &d).unwrap();
+    assert_eq!(s.save_draft(&k, 0, &d), Err(StorageError::StaleDraft));
+    d.code = Some("ikinci".into());
+    s.save_draft(&k, rev, &d).unwrap();
+    let son = s.workspace(&k).unwrap().last_document;
+    assert!(son.is_none());
+    s.close_active().unwrap();
+    let k2 = s.open(b.id.as_str()).unwrap().session;
+    assert!(s.workspace(&k2).unwrap().drafts.is_empty());
+    assert!(s.save_draft(&k, 2, &d).is_err());
+    s.close_active().unwrap();
+    let k3 = s.open(a.id.as_str()).unwrap().session;
+    assert_eq!(
+        s.workspace(&k3).unwrap().drafts[0].code.as_deref(),
+        Some("ikinci")
+    );
+}
+
 /// 0.6C.14H laboratuvar dosyaları: `lab-` kimlikleri, son belgeyi değiştirmez, silinebilir,
 /// sayısı sınırlı; örnek taslakları silinemez; eski oturum ve eski sürüm reddedilir.
 #[test]

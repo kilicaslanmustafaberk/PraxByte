@@ -584,8 +584,10 @@ async function cppSuite() {
       await new Promise((r) => setTimeout(r, 50));
     const durum = {
       uyari: host.querySelector(".cpp-serit")?.textContent ?? "",
-      dugmeler: Array.from(host.querySelectorAll(".lab-dugme")).map((b) =>
-        b.getAttribute("aria-disabled"),
+      dugmeler: ["derle", "calistir", "durdur"].map((islem) =>
+        host
+          .querySelector(`[data-islem="${islem}"]`)
+          ?.getAttribute("aria-disabled"),
       ),
       cikti: host.querySelector(".cpp-stdout, .cpp-stderr") !== null,
       ornek: host.querySelectorAll(".cpp-ornek").length,
@@ -594,7 +596,6 @@ async function cppSuite() {
     check(
       "C++ laboratuvarı Tauri dışında çalışıyormuş gibi görünmez",
       durum.uyari.includes("Derleme ve çalıştırma şu an yapılamaz") &&
-        durum.dugmeler.length === 3 &&
         durum.dugmeler.every((d) => d === "true") &&
         !durum.cikti &&
         durum.ornek === 0 &&

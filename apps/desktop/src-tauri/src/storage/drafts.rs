@@ -1,5 +1,5 @@
 use super::{ProfileDb, Result, StorageError};
-use rusqlite::{TransactionBehavior, params};
+use rusqlite::{params, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -55,7 +55,13 @@ pub const LAB_FILE_LIMIT: usize = 64;
 /// 8086 laboratuvarı çalışma dosyası kimliği: `lab-` ve 1–40 harf, rakam, `-` ya da `_`.
 /// Kimlik dosya adının kendisidir (uzantısız); yol veya ayırıcı içeremez.
 pub fn is_lab_file(id: &str) -> bool {
-    id.strip_prefix("lab-").is_some_and(|name| {
+    dosya_adi(id, "lab-")
+}
+fn cpp_dosyasi(id: &str) -> bool {
+    dosya_adi(id, "cpp-")
+}
+fn dosya_adi(id: &str, onek: &str) -> bool {
+    id.strip_prefix(onek).is_some_and(|name| {
         let n = name.chars().count();
         (1..=40).contains(&n)
             && name
@@ -67,11 +73,16 @@ pub fn is_lab_file(id: &str) -> bool {
 impl Draft {
     fn validate(&self) -> Result<()> {
         let view = &self.context.view;
+        let cpp = cpp_dosyasi(&self.id);
+        if cpp && (self.context.language != "cpp" || self.code.is_none()) {
+            return Err(StorageError::InvalidDraft);
+        }
         let lab = is_lab_file(&self.id);
         if lab && self.context.language != "asm8086" {
             return Err(StorageError::InvalidDraft);
         }
         if !lab
+            && !cpp
             && !matches!(
                 self.id.as_str(),
                 "adim-asm"
@@ -151,7 +162,8 @@ impl ProfileDb {
         {
             return Err(StorageError::StaleDraft);
         }
-        let lab = is_lab_file(&draft.id);
+        let cpp = cpp_dosyasi(&draft.id);
+        let lab = is_lab_file(&draft.id) || cpp;
         if lab {
             let exists: bool = tx.query_row(
                 "SELECT EXISTS(SELECT 1 FROM drafts WHERE document_id=?1)",
@@ -159,8 +171,8 @@ impl ProfileDb {
                 |r| r.get(0),
             )?;
             let count: i64 = tx.query_row(
-                "SELECT COUNT(*) FROM drafts WHERE document_id LIKE 'lab-%'",
-                [],
+                "SELECT COUNT(*) FROM drafts WHERE document_id LIKE ?1",
+                [if cpp { "cpp-%" } else { "lab-%" }],
                 |r| r.get(0),
             )?;
             if !exists && count as usize >= LAB_FILE_LIMIT {
