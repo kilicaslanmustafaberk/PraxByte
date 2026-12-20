@@ -99,3 +99,25 @@ fn ornek_listesi_yalniz_izinli_kaynaklari_verir() {
     assert_eq!(ilk["ad"], "merhaba");
     assert!(ilk.get("kaynak").is_some());
 }
+
+/// 0.7.3B: C++ komutları uygulama izin listesinde (ACL) yoktu; arayüz "not allowed by ACL"
+/// hatası aldı. Kayıtlı her komut derleme bildiriminde ve tauri.conf.json izinlerinde olmalı.
+#[test]
+fn kayitli_her_komut_izin_listesinde() {
+    let main = include_str!("../main.rs");
+    let build = include_str!("../../build.rs");
+    let conf = include_str!("../../tauri.conf.json");
+    let bas = main.find("generate_handler![").expect("generate_handler yok") + 18;
+    let son = bas + main[bas..].find(']').unwrap();
+    let komutlar: Vec<&str> = main[bas..son]
+        .split(',')
+        .map(str::trim)
+        .filter(|k| !k.is_empty())
+        .collect();
+    assert!(komutlar.contains(&"cpp_ac"));
+    for k in komutlar {
+        assert!(build.contains(&format!("\"{k}\"")), "build.rs: {k}");
+        let izin = format!("\"allow-{}\"", k.replace('_', "-"));
+        assert!(conf.contains(&izin), "tauri.conf.json: {izin}");
+    }
+}

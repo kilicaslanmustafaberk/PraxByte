@@ -401,7 +401,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
 
   return (
     <Shell
-      screen="lab"
+      screen="cpplab"
       trail={["C++ laboratuvarı", ad]}
       unsavedFiles={() => []}
       onLeave={(k) =>

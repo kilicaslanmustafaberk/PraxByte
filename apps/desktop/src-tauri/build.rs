@@ -79,6 +79,13 @@ fn main() {
             "lab_open",
             "lab_close",
             "lab_command",
+            "cpp_durum",
+            "cpp_ornekler",
+            "cpp_ac",
+            "cpp_derle",
+            "cpp_calistir",
+            "cpp_iptal",
+            "cpp_kapat",
         ]),
     ))
     .expect("Tauri yapılandırması hazırlanamadı");

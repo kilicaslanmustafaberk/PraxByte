@@ -79,7 +79,14 @@
             "allow-profile-auto-open-set",
             "allow-lab-open",
             "allow-lab-close",
-            "allow-lab-command"
+            "allow-lab-command",
+            "allow-cpp-durum",
+            "allow-cpp-ornekler",
+            "allow-cpp-ac",
+            "allow-cpp-derle",
+            "allow-cpp-calistir",
+            "allow-cpp-iptal",
+            "allow-cpp-kapat"
           ]
         }
       ]
