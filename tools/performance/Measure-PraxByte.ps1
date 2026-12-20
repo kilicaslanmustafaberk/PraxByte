@@ -650,6 +650,32 @@ function Read-AppMeasurement($app) {
     return (Read-UiaValue $app 'Ölçüm sonucu' | ConvertFrom-Json)
 }
 
+# 0.6C.15'ten beri yeni profil oluşturulunca kip (modal) karşılama penceresi açılır. showModal arka
+# planı etkisiz (inert) yapar; Chromium etkisiz öğeleri erişilebilirlik ağacından çıkardığı için
+# profil menüsü pencere kapanana kadar bulunamaz. Pencere görünen metinle değil, başlığının sabit
+# kimliğiyle (AutomationId 'welcome') aranır ve ESC ile kapatılır. Pencere hiç açılmazsa profil
+# menüsünün görünmesi yeterlidir.
+function Close-WelcomeDialog($app, [string]$menuName, [int]$timeoutMs = 15000) {
+    $root = [Windows.Automation.AutomationElement]::FromHandle($app.Hwnd)
+    $welcome = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::AutomationIdProperty, 'welcome')
+    $menu = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, $menuName)
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.ElapsedMilliseconds -lt $timeoutMs) {
+        if ($root.FindFirst([Windows.Automation.TreeScope]::Descendants, $welcome)) {
+            Assert-Foreground $app
+            Send-AppKey $app $VK.Escape
+            while ($sw.ElapsedMilliseconds -lt $timeoutMs) {
+                Start-Sleep -Milliseconds 200
+                if (-not $root.FindFirst([Windows.Automation.TreeScope]::Descendants, $welcome)) { return }
+            }
+            throw 'Karşılama penceresi kapanmadı.'
+        }
+        if ($root.FindFirst([Windows.Automation.TreeScope]::Descendants, $menu)) { return }
+        Start-Sleep -Milliseconds 200
+    }
+    throw "Ne karşılama penceresi ne de profil menüsü göründü: $menuName"
+}
+
 # İlk oluşturma ve erişilebilirlik ağacı ölçüm sürecinin dışında kalır.
 function Initialize-MeasurementProfile {
     Assert-NoRunningApp
@@ -662,6 +688,7 @@ function Initialize-MeasurementProfile {
         if (-not [PraxPerf.Native]::SendUnicodeChar($app.Hwnd, $c)) { throw 'Ölçüm profili yazılamadı.' }
     }
     Send-AppKey $app $VK.Enter
+    Close-WelcomeDialog $app 'Profil: Olcum'
     $menu = Find-UiaElement $app 'Profil: Olcum'
     $menu.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
     $item = Find-UiaElement $app 'Açılışta bu profille otomatik gir'
