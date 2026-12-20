@@ -113,13 +113,17 @@ export const outEx = (
 });
 
 /** main'den önce sınıf ve fonksiyon tanımları olan tam program. */
-export const fprog = (funcs: string[], body: string[], inc = ["#include <iostream>"]) =>
-  prog(body, [...inc, "", ...funcs]);
+export const fprog = (
+  funcs: string[],
+  body: string[],
+  inc = ["#include <iostream>"],
+) => prog(body, [...inc, "", ...funcs]);
 
 /** Koddaki n. eşleşen satırın indisi (izleme satırları için); bulunamazsa hata verir. */
 export const at = (code: string[], text: string, nth = 0): number => {
   let seen = 0;
-  for (const [i, l] of code.entries()) if (l.trim() === text && seen++ === nth) return i;
+  for (const [i, l] of code.entries())
+    if (l.trim() === text && seen++ === nth) return i;
   throw new Error(`İzleme satırı bulunamadı: ${text}`);
 };
 
