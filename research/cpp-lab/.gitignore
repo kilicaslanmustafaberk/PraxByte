@@ -1,0 +1,3 @@
+# Araç zinciri ikilileri ve indirilen arşivler Git dışında tutulur.
+/arac/
+/kum-cpp/target/

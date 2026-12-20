@@ -1,0 +1,23 @@
+# PraxByte 0.7.2C/D C++ yalıtım ve dil paketi araştırma prototipi. Ürüne bağlı değildir.
+# Yalnız bu klasördeki sabit, incelenmiş sınama programlarını derler ve çalıştırır.
+# Assembly laboratuvarının kum.rs tasarımı örnek alındı; o dosya değiştirilmedi.
+[package]
+name = "praxbyte-kum-cpp"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "UNLICENSED"
+
+[lib]
+name = "kum_cpp"
+
+[[bin]]
+name = "kum-cpp"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+debug = false
+
+[workspace]

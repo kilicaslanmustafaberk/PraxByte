@@ -1,0 +1,277 @@
+//! 0.7.2D: isteğe bağlı C++ dil paketi bildirimi (manifest) ve bütünlük denetimi.
+//!
+//! Bildirim düz metindir (UTF-8, satır başına bir kayıt):
+//! ```text
+//! praxbyte-dil-paketi 1
+//! paket cpp-llvm-mingw-ucrt-x64
+//! surum 20261215
+//! llvm 23.1.8
+//! hedef x86_64-w64-mingw32
+//! derleyici bin/clang-23.exe
+//! baglayici bin/ld.lld.exe
+//! dosya <SHA-256> <bayt> <göreli/yol>
+//! ```
+//! Yollar pakete göredir; paket taşınabilir. Güven kökü uygulamanın içindeki sabit bildirim
+//! özetidir: bildirim o özetle, her dosya bildirimle doğrulanır. Aynı Windows kullanıcısıyla
+//! çalışan zararlı yazılım paketi doğrulamadan sonra değiştirebilir (denetim zamanı ile kullanım
+//! zamanı farkı); bu sınır, kullanıcı hesabının kendisinin güvenilir olduğu varsayımına dayanır.
+
+use crate::kum::{sha256, yonlendirme};
+use std::path::{Path, PathBuf};
+
+pub const BICIM: &str = "praxbyte-dil-paketi 1";
+pub const BILDIRIM: &str = "praxbyte-paket.txt";
+
+#[derive(Debug, Clone)]
+pub struct Dosya {
+    pub yol: String,
+    pub boyut: u64,
+    pub sha256: String,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct Bildirim {
+    pub alanlar: Vec<(String, String)>,
+    pub dosyalar: Vec<Dosya>,
+}
+
+impl Bildirim {
+    pub fn alan(&self, k: &str) -> Option<&str> {
+        self.alanlar
+            .iter()
+            .find(|(a, _)| a == k)
+            .map(|(_, v)| v.as_str())
+    }
+
+    pub fn metin(&self) -> String {
+        let mut s = format!("{BICIM}\n");
+        for (k, v) in &self.alanlar {
+            s += &format!("{k} {v}\n");
+        }
+        for d in &self.dosyalar {
+            s += &format!("dosya {} {} {}\n", d.sha256, d.boyut, d.yol);
+        }
+        s
+    }
+
+    pub fn coz(metin: &str) -> Result<Bildirim, String> {
+        let mut it = metin.lines();
+        if it.next() != Some(BICIM) {
+            return Err("bilinmeyen bildirim biçimi".into());
+        }
+        let mut b = Bildirim::default();
+        for l in it {
+            let (k, v) = l
+                .split_once(' ')
+                .ok_or_else(|| format!("bozuk satır: {l}"))?;
+            if k == "dosya" {
+                let mut p = v.splitn(3, ' ');
+                let (h, n, y) = (
+                    p.next().unwrap_or(""),
+                    p.next().unwrap_or(""),
+                    p.next().unwrap_or(""),
+                );
+                if h.len() != 64 || !h.chars().all(|c| c.is_ascii_hexdigit()) {
+                    return Err(format!("bozuk özet: {l}"));
+                }
+                guvenli_goreli(y)?;
+                b.dosyalar.push(Dosya {
+                    yol: y.into(),
+                    boyut: n.parse().map_err(|_| format!("bozuk boyut: {l}"))?,
+                    sha256: h.into(),
+                });
+            } else {
+                b.alanlar.push((k.into(), v.into()));
+            }
+        }
+        Ok(b)
+    }
+}
+
+/// Göreli yol pakette kalmalı: mutlak yol, sürücü, `..`, alternatif veri akışı yok.
+fn guvenli_goreli(y: &str) -> Result<(), String> {
+    if y.is_empty()
+        || y.starts_with('/')
+        || y.starts_with('\\')
+        || y.contains(':')
+        || y.split(['/', '\\'])
+            .any(|p| p == ".." || p == "." || p.is_empty())
+    {
+        return Err(format!("pakette olmayan yol: {y}"));
+    }
+    Ok(())
+}
+
+#[derive(Debug)]
+pub enum PaketHata {
+    Yok(String),
+    Bildirim(String),
+    Surum { beklenen: String, bulunan: String },
+    Eksik(Vec<String>),
+    Degismis(Vec<String>),
+    Fazla(Vec<String>),
+    Yonlendirme(String),
+}
+
+impl std::fmt::Display for PaketHata {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            PaketHata::Yok(s) => write!(f, "C++ dil paketi bulunamadı: {s}"),
+            PaketHata::Bildirim(s) => write!(f, "paket bildirimi geçersiz: {s}"),
+            PaketHata::Surum { beklenen, bulunan } => {
+                write!(f, "paket sürümü {bulunan}; beklenen {beklenen}")
+            }
+            PaketHata::Eksik(v) => write!(f, "{} dosya eksik (ilk: {})", v.len(), v[0]),
+            PaketHata::Degismis(v) => write!(f, "{} dosya değişmiş (ilk: {})", v.len(), v[0]),
+            PaketHata::Fazla(v) => write!(
+                f,
+                "bildirimde olmayan {} çalıştırılabilir dosya (ilk: {})",
+                v.len(),
+                v[0]
+            ),
+            PaketHata::Yonlendirme(s) => {
+                write!(f, "pakette bağlantı ya da yönlendirme noktası: {s}")
+            }
+        }
+    }
+}
+
+/// Paketteki bütün dosyalar (göreli, `/` ayraçlı), bildirim hariç. Yönlendirme bulunursa hata.
+pub fn dosyalari_listele(kok: &Path) -> Result<Vec<String>, PaketHata> {
+    fn gez(kok: &Path, p: &Path, v: &mut Vec<String>) -> Result<(), PaketHata> {
+        let rd =
+            std::fs::read_dir(p).map_err(|e| PaketHata::Yok(format!("{}: {e}", p.display())))?;
+        for e in rd.flatten() {
+            let md = e
+                .path()
+                .symlink_metadata()
+                .map_err(|e2| PaketHata::Yok(e2.to_string()))?;
+            let rel = e
+                .path()
+                .strip_prefix(kok)
+                .unwrap_or(&e.path())
+                .to_string_lossy()
+                .replace('\\', "/");
+            if yonlendirme(&md) {
+                return Err(PaketHata::Yonlendirme(rel));
+            }
+            if md.is_dir() {
+                gez(kok, &e.path(), v)?;
+            } else if rel != BILDIRIM {
+                v.push(rel);
+            }
+        }
+        Ok(())
+    }
+    let mut v = Vec::new();
+    gez(kok, kok, &mut v)?;
+    v.sort();
+    Ok(v)
+}
+
+/// Klasörden bildirim üretir (paket hazırlama aracı; uygulamanın parçası değil).
+pub fn bildirim_uret(kok: &Path, alanlar: Vec<(String, String)>) -> Result<Bildirim, String> {
+    let mut b = Bildirim {
+        alanlar,
+        dosyalar: vec![],
+    };
+    for rel in dosyalari_listele(kok).map_err(|e| e.to_string())? {
+        let veri = std::fs::read(kok.join(&rel)).map_err(|e| format!("{rel}: {e}"))?;
+        b.dosyalar.push(Dosya {
+            yol: rel,
+            boyut: veri.len() as u64,
+            sha256: sha256(&veri)?,
+        });
+    }
+    Ok(b)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Derinlik {
+    /// Yalnız varlık, boyut ve fazla çalıştırılabilir dosya.
+    Hizli,
+    /// Her dosyanın SHA-256 özeti.
+    Tam,
+}
+
+#[derive(Debug)]
+pub struct Dogrulama {
+    pub bildirim: Bildirim,
+    pub kok: PathBuf,
+    pub dosya: usize,
+    pub bayt: u64,
+}
+
+/// Paketi doğrular. `bildirim_ozeti`: uygulamanın içinde sabit tutulan bildirim SHA-256 değeri.
+pub fn dogrula(
+    kok: &Path,
+    bildirim_ozeti: &str,
+    surum: &str,
+    derinlik: Derinlik,
+) -> Result<Dogrulama, PaketHata> {
+    let bp = kok.join(BILDIRIM);
+    let ham = std::fs::read(&bp).map_err(|e| PaketHata::Yok(format!("{}: {e}", BILDIRIM)))?;
+    let ozet = sha256(&ham).map_err(PaketHata::Bildirim)?;
+    if !ozet.eq_ignore_ascii_case(bildirim_ozeti) {
+        return Err(PaketHata::Bildirim(format!("bildirim özeti {ozet}")));
+    }
+    let b = Bildirim::coz(
+        std::str::from_utf8(&ham).map_err(|_| PaketHata::Bildirim("UTF-8 değil".into()))?,
+    )
+    .map_err(PaketHata::Bildirim)?;
+    let bulunan = b.alan("surum").unwrap_or("").to_string();
+    if bulunan != surum {
+        return Err(PaketHata::Surum {
+            beklenen: surum.into(),
+            bulunan,
+        });
+    }
+    let mevcut = dosyalari_listele(kok)?;
+    let set: std::collections::HashSet<&str> = b.dosyalar.iter().map(|d| d.yol.as_str()).collect();
+    // DLL yerleştirme (DLL planting): bildirimde olmayan .exe/.dll kabul edilmez.
+    let fazla: Vec<String> = mevcut
+        .iter()
+        .filter(|r| !set.contains(r.as_str()))
+        .filter(|r| {
+            let k = r.to_ascii_lowercase();
+            k.ends_with(".exe") || k.ends_with(".dll") || k.ends_with(".cfg")
+        })
+        .cloned()
+        .collect();
+    if !fazla.is_empty() {
+        return Err(PaketHata::Fazla(fazla));
+    }
+    let (mut eksik, mut degismis) = (Vec::new(), Vec::new());
+    let mut bayt = 0;
+    for d in &b.dosyalar {
+        let p = kok.join(&d.yol);
+        match p.symlink_metadata() {
+            Err(_) => eksik.push(d.yol.clone()),
+            Ok(md) if md.len() != d.boyut => degismis.push(d.yol.clone()),
+            Ok(_) if derinlik == Derinlik::Tam => {
+                let ok = std::fs::read(&p)
+                    .ok()
+                    .and_then(|v| sha256(&v).ok())
+                    .map(|h| h.eq_ignore_ascii_case(&d.sha256))
+                    .unwrap_or(false);
+                if !ok {
+                    degismis.push(d.yol.clone());
+                }
+            }
+            Ok(_) => {}
+        }
+        bayt += d.boyut;
+    }
+    if !eksik.is_empty() {
+        return Err(PaketHata::Eksik(eksik));
+    }
+    if !degismis.is_empty() {
+        return Err(PaketHata::Degismis(degismis));
+    }
+    Ok(Dogrulama {
+        dosya: b.dosyalar.len(),
+        bildirim: b,
+        kok: kok.to_path_buf(),
+        bayt,
+    })
+}
