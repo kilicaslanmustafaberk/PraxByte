@@ -1084,7 +1084,12 @@ pub fn calistir(g: &Istek, iptal: &AtomicBool) -> Result<Sonuc, KumHata> {
             job.kill();
             return Err(KumHata::Sistem(format!("WaitForMultipleObjects {r}")));
         }
-        if durdurma_basi.is_some() {
+        if let Some(t) = durdurma_basi {
+            // Sonlandırılan iş 5 sn içinde kapanmazsa (beklenmez) bekleme bırakılır; iş nesnesi
+            // tanıtıcısı düşünce KILL_ON_JOB_CLOSE yine uygulanır.
+            if t.elapsed() > Duration::from_secs(5) {
+                return Err(KumHata::Sistem("sonlandırılan süreç kapanmadı".into()));
+            }
             continue;
         }
         let mut dur = |d: Durum| {

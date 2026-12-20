@@ -44,7 +44,7 @@ pub const LLVM_SECENEK: &[&str] = &[
     "-stdlib=libc++",
     "-Wall",
     "-Wextra",
-    "-pedantic",
+    "-pedantic-errors",
     "-finput-charset=UTF-8",
     "-fexec-charset=UTF-8",
     "-fno-color-diagnostics",
@@ -90,7 +90,7 @@ impl Arac {
             .filter(|s| **s != "-c")
             .map(|s| s.to_string())
             .collect();
-        a.retain(|s| !s.starts_with("-W") && s != "-pedantic" && !s.starts_with("-f"));
+        a.retain(|s| !s.starts_with("-W") && !s.starts_with("-pedantic") && !s.starts_with("-f"));
         for s in [
             "-rtlib=compiler-rt",
             "-unwindlib=libunwind",

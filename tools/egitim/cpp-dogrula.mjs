@@ -1,4 +1,6 @@
 // C++ ders örneklerini gerçek derleyiciyle sınar (0.7.1). Çalıştırma: node tools/egitim/cpp-dogrula.mjs [--seeds 6]
+// 0.7.2C: --derleyici llvm ile LLVM-MinGW (research/cpp-lab/Hazirla-LLVM.ps1 ile hazırlanan paket ya da
+// PRAXBYTE_LLVM_MINGW / --llvm <klasör>) kullanılır. Varsayılan MSVC'dir; ikisi aynı denetimleri uygular.
 //
 // Yalnız uygulamayla gelen, yazarların hazırladığı sabit ders örnekleri derlenir ve çalıştırılır; öğrencinin
 // kodu hiçbir zaman buraya gelmez. Derleyici kurulmaz: bilgisayarda MSVC (Visual Studio Build Tools) yoksa
@@ -23,6 +25,34 @@ const SEEDS = Number(args[args.indexOf("--seeds") + 1]) || 6;
 const ONLY = args.includes("--ders") ? args[args.indexOf("--ders") + 1] : null;
 // --oz-sinama: kasıtlı hatalı izleme örneklerinin yakalandığını, doğru örneğin geçtiğini gösterir.
 const SELF = args.includes("--oz-sinama");
+const LLVM = args.includes("--derleyici") && args[args.indexOf("--derleyici") + 1] === "llvm";
+const LLVM_DIR =
+	(args.includes("--llvm") && args[args.indexOf("--llvm") + 1]) ||
+	process.env.PRAXBYTE_LLVM_MINGW ||
+	join(
+		dirname(fileURLToPath(import.meta.url)),
+		"../../research/cpp-lab/arac/llvm-mingw-20261215-ucrt-x86_64",
+	);
+// MSVC /W4 /permissive- karşılığı: -Wall -Wextra -pedantic-errors. Statik bağlama: EXE yalnız Windows UCRT'ye bağlı.
+const LLVM_FLAGS = [
+	"--no-default-config",
+	"--driver-mode=g++",
+	"--target=x86_64-w64-mingw32",
+	"-rtlib=compiler-rt",
+	"-unwindlib=libunwind",
+	"-stdlib=libc++",
+	"-fuse-ld=lld",
+	"-static",
+	"-std=c++20",
+	"-Wall",
+	"-Wextra",
+	// Standart dışı uzantılar (ör. değişken boyutlu dizi) hata olsun; MSVC /permissive- ile ve
+	// derslerdeki "derlenmez" anlatımıyla uyumlu (0053).
+	"-pedantic-errors",
+	"-finput-charset=UTF-8",
+	"-fexec-charset=UTF-8",
+	"-fno-color-diagnostics",
+];
 const FLAGS = [
 	"/nologo",
 	"/std:c++20",
@@ -120,14 +150,24 @@ const readProbes = (err) =>
 		});
 
 async function main() {
-	const bat = findVcvars();
-	if (!bat) {
+	const clang = join(LLVM_DIR, "bin/clang-23.exe");
+	const bat = LLVM ? null : findVcvars();
+	if (LLVM && !existsSync(clang)) {
+		console.log(
+			`C++ doğrulaması yapılmadı: LLVM-MinGW bulunamadı (${clang}). Derleyici kurulmadı.`,
+		);
+		process.exit(3);
+	}
+	if (!LLVM && !bat) {
 		console.log(
 			"C++ doğrulaması yapılmadı: MSVC bulunamadı (PRAXBYTE_VCVARS ile vcvars64.bat yolu verilebilir). Derleyici kurulmadı.",
 		);
 		process.exit(3);
 	}
-	const env = msvcEnv(bat);
+	// LLVM için asgari ortam: PATH ve kullanıcı değişkenleri verilmez, derleyici mutlak yoldan çağrılır.
+	const env = LLVM
+		? { SystemRoot: process.env.SystemRoot, TEMP: tmpdir(), TMP: tmpdir() }
+		: msvcEnv(bat);
 	const url = (p) =>
 		pathToFileURL(join(ROOT, "apps/desktop/src/lessons", p)).href;
 	const { CATALOG } = await import(url("catalog.ts"));
@@ -300,11 +340,18 @@ async function main() {
 			try {
 				const base = join(dir, `p${n}`);
 				writeFileSync(`${base}.cpp`, `${j.code.join("\n")}\n`, "utf8");
-				const c = await exec(
-					"cl.exe",
-					[...FLAGS, `p${n}.cpp`, `/Fe:p${n}.exe`, `/Fo:p${n}.obj`],
-					{ cwd: dir, env, input: "" },
-				);
+				const c = LLVM
+					? await exec(clang, [...LLVM_FLAGS, `p${n}.cpp`, "-o", `p${n}.exe`], {
+							cwd: dir,
+							env,
+							input: "",
+						})
+					: await exec(
+							"cl.exe",
+							[...FLAGS, `p${n}.cpp`, `/Fe:p${n}.exe`, `/Fo:p${n}.obj`],
+							{ cwd: dir, env, input: "" },
+						);
+				if (LLVM) c.stdout += c.stderr;
 				const ok = c.code === 0;
 				if (j.expect === "fail") {
 					if (ok) errs.push(`Derlenmemesi gereken örnek derlendi: ${j.where}`);
@@ -317,11 +364,12 @@ async function main() {
 					errs.push(`Derlenmedi: ${j.where}: ${msg.replace(dir, "").trim()}`);
 					continue;
 				}
-				if (/warning C\d+/.test(c.stdout))
+				const WARN = LLVM ? /warning:/ : /warning C\d+/;
+				if (WARN.test(c.stdout))
 					warned.push(
 						`${j.where}: ${c.stdout
 							.split(/\r?\n/)
-							.find((x) => /warning C\d+/.test(x))
+							.find((x) => WARN.test(x))
 							.replace(/^.*?warning/, "warning")}`,
 					);
 				if (j.expect !== "run") continue;
@@ -377,11 +425,17 @@ async function main() {
 		Array.from({ length: Math.max(1, Math.min(8, cpus().length - 1)) }, worker),
 	);
 	rmSync(dir, { recursive: true, force: true });
-	const cl = execFileSync("cmd.exe", ["/d", "/c", "cl.exe 2>&1"], {
-		env,
-		encoding: "utf8",
-	}).split(/\r?\n/)[0];
-	console.log(`Derleyici: ${cl.trim()} · ${FLAGS.join(" ")}`);
+	const cl = LLVM
+		? execFileSync(clang, ["--version"], { env, encoding: "utf8" }).split(
+				/\r?\n/,
+			)[0]
+		: execFileSync("cmd.exe", ["/d", "/c", "cl.exe 2>&1"], {
+				env,
+				encoding: "utf8",
+			}).split(/\r?\n/)[0];
+	console.log(
+		`Derleyici: ${cl.trim()} · ${(LLVM ? LLVM_FLAGS : FLAGS).join(" ")}`,
+	);
 	console.log(
 		`Sınanan program: ${list.length} (tekrarsız), atlanan bilerek hatalı/parça: ${skipped}, süre ${Math.round((Date.now() - started) / 1000)} sn`,
 	);
