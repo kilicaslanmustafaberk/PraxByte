@@ -98,13 +98,13 @@ export function practice(
         `ilke-${id}`,
         1,
         "Kolay",
-        cases.map(([name, , , right, wrong]) => ({
+        cases.map(([name, , , right, wrong], i) => ({
           name,
           make: (r) => ({
             kind: "choice",
             title: name,
-            prompt: "Hangi açıklama doğru?",
-            code: [],
+            prompt: "Bu program için hangi açıklama doğru?",
+            code: sample(i, 5).code,
             questions: [choice(r, tr, right, { [wrong]: right })],
             hints: [meaning],
             solution: [right],

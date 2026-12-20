@@ -25,12 +25,37 @@ const topics = cppDoc.seviyeler.flatMap((s) =>
   s.moduller.flatMap((m) => m.konular),
 );
 
-test("en az 10 C++ dersi var ve kimlikleri 8086 derslerinden ayrı", () => {
-  assert.ok(cpp.length >= 10, `C++ dersi: ${cpp.length}`);
+test("87 C++ dersi müfredat sırasında ve kimlikleri 8086 derslerinden ayrı", () => {
+  assert.equal(cpp.length, 87);
+  assert.deepEqual(
+    cpp.map((m) => m.id),
+    topics.map((t) => t.uygulamaDersi),
+  );
+  assert.equal(new Set(cpp.map((m) => m.id)).size, cpp.length);
   for (const m of cpp) assert.match(m.id, /^cpp\.c\d\d-[a-z0-9-]+$/);
   for (const m of CATALOG.filter((x) => x.course.id !== "cpp"))
     assert.match(m.id, /^asm8086\./);
   assert.ok(CATALOG.some((m) => m.id === "asm8086.01-mov"));
+});
+
+test("C++ soruları boş kalmaz ve seçeneklerin tek cevap anahtarı vardır", async () => {
+  for (const m of cpp) {
+    for (const g of (await m.load()).exercises) {
+      for (let seed = 0; seed < 512; seed++) {
+        const e = g.make(seed);
+        const key = `${m.id}/${g.id}/${seed}`;
+        assert.ok(e.prompt.trim() && e.solution.join("").trim(), key);
+        if (e.kind !== "choice") continue;
+        assert.ok(e.questions.length, key);
+        for (const q of e.questions) {
+          const options = q.options.map((v) => v.trim());
+          assert.ok(options.length >= 2 && !options.includes(""), key);
+          assert.equal(new Set(options).size, options.length, key);
+          assert.equal(options.filter((o) => o === q.answer).length, 1, key);
+        }
+      }
+    }
+  }
 });
 
 test("her C++ dersi müfredattaki bir konuya bağlı ve durum kaydı tutarlı", async () => {

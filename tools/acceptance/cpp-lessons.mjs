@@ -131,6 +131,35 @@ try {
 		`C++ ${CPP_DERS} ders, ${planned} hazırlanıyor kartı, Assembly ${ASM_DERS} ders OK (ağsız)`,
 	);
 
+	const cpp = CATALOG.filter((l) => l.course.id === "cpp");
+	for (const module of ["c12", "c19", "c23"]) {
+		const i =
+			module === "c23"
+				? cpp.length - 1
+				: cpp.findIndex((l) => l.id.startsWith(`cpp.${module}-`));
+		await h.d(`${cards(CPP)}[${i}].click()`);
+		await h.wait(
+			`document.body.innerText.includes("C++ · ${module.toUpperCase()}") && document.querySelectorAll(".pb-ex").length===3`,
+		);
+		if (module !== "c12") {
+			const exercise = (await cpp[i].load()).exercises[1].make(0);
+			const scope = 'document.querySelectorAll(".pb-ex")[1]';
+			await h.button("Sonraki adım");
+			for (const [answer, state] of [
+				["-999", "wrong"],
+				[exercise.expected.join("\n"), "ok"],
+			]) {
+				await h.d(`${scope}.querySelector("textarea").select()`);
+				await a.gonder("Input.insertText", { text: answer });
+				await h.button("Kontrol et", scope);
+				await h.wait(`${scope}.querySelector(".pb-ex-${state}")`);
+			}
+			await h.button("Çözümü göster", scope);
+			await h.wait(`${scope}.querySelector(".pb-ex-solution")`);
+		}
+		console.log(cpp[i].id, "OK");
+		await h.catalog();
+	}
 	// Aritmetik dersi: adım adım izleme, işaret ve alıştırma.
 	const aritmetik = CATALOG.filter((l) => l.course.id === "cpp").findIndex(
 		(l) => l.id === "cpp.c03-aritmetik",

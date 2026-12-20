@@ -68,7 +68,8 @@ const dosyaIslemleri: LessonContent = {
     {
       heading: "Satır satır okuma",
       paragraphs: [
-        "Boşluk içeren satırlar için std::getline(akış, metin) kullanılır; dosya bitince false döner.",
+        "std::getline(akış, metin) boşlukları korur ve akışı döndürür. Koşulda başarısız okuma false sayılır. Son satırda satır sonu yoksa çıkarılan metin yine işlenir. Akış zaten başarısızsa yeni okuma başlamaz ve metin korunur. Okuma başlar ama hemen dosya sonuna ulaşılırsa metin temizlenmiş olur. Döngüden sonra metnin boş olduğunu varsayma.",
+        "Örnekler yazılabilir, boş bir çalışma klasörü ve başarılı dosya işlemleri varsayar. Gerçek programda açma, yazma ve kapatma sonuçlarını denetle. Metin kipinde satır sonlarının diskteki gösterimi işletim sistemine göre değişebilir.",
       ],
       code: prog(
         [
