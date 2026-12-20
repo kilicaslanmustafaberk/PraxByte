@@ -544,6 +544,32 @@ async function projectSuite() {
 
 /** C++ alıştırma kartı (0.7.1): çıktı ve boşluk doldurma alıştırmaları gerçek DOM'da. */
 async function cppSuite() {
+  // C++ laboratuvarı servisi (0.7.3A): tarayıcıda Tauri yoktur; her istek açıkça reddedilir.
+  {
+    const { CppServisi } = await import("../../src/cpplab/api");
+    const s = new CppServisi();
+    const tur = (p: Promise<unknown>) =>
+      p.then(
+        () => "basarili",
+        (e: { tur?: string }) => e?.tur ?? "bilinmeyen",
+      );
+    const sonuc = {
+      durum: await tur(s.durum()),
+      ac: await tur(s.ac({ profileId: "p", epoch: 1 })),
+      derle: await tur(s.derle("int main() {}\n")),
+      calistir: await tur(s.calistir()),
+      oturum: s.oturum,
+    };
+    check(
+      "C++ servisi Tauri dışında başarılıymış gibi davranmaz",
+      sonuc.durum === "kullanilamaz" &&
+        sonuc.ac === "kullanilamaz" &&
+        sonuc.derle === "eskiOturum" &&
+        sonuc.calistir === "eskiOturum" &&
+        sonuc.oturum === null,
+      sonuc,
+    );
+  }
   const { createElement } = await import("react");
   const { createRoot } = await import("react-dom/client");
   const { flushSync } = await import("react-dom");

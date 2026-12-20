@@ -1,0 +1,164 @@
+import { IN_TAURI } from "../app/platform";
+import type { SessionKey } from "../profile/api";
+import { CppTutarlilik } from "./tutarlilik.ts";
+import type {
+  CalismaSonucu,
+  CppHata,
+  CppOlay,
+  DerlemeSonucu,
+  PaketDurumu,
+} from "./types.ts";
+
+export type * from "./types.ts";
+
+/**
+ * C++ laboratuvarı servis katmanı (0.7.3A). Bu aşamada kullanıcıya açık arayüz yoktur ve
+ * güvenlik kabulüne kadar Rust yalnız PraxByte'ın sabit örneklerini derler; başka kaynak
+ * `kapali` hatasıyla reddedilir.
+ *
+ * Tauri dışında (tarayıcı önizlemesi, sınamalar) C++ laboratuvarı yoktur: her istek
+ * `kullanilamaz` hatasıyla reddedilir, başarılıymış gibi davranılmaz.
+ */
+
+const OLAY_ADI = "pb-cpp-olay";
+
+function kullanilamaz(): CppHata {
+  return {
+    tur: "kullanilamaz",
+    mesaj: "C++ laboratuvarı yalnız masaüstü uygulamasında kullanılabilir.",
+  };
+}
+
+function hataya(e: unknown): CppHata {
+  if (e && typeof e === "object" && "tur" in e && "mesaj" in e)
+    return e as CppHata;
+  return { tur: "sistem", mesaj: String(e) };
+}
+
+async function cagir<T>(
+  komut: string,
+  args: Record<string, unknown> = {},
+): Promise<T> {
+  if (!IN_TAURI) throw kullanilamaz();
+  const { invoke } = await import("@tauri-apps/api/core");
+  try {
+    return await invoke<T>(komut, args);
+  } catch (e) {
+    throw hataya(e);
+  }
+}
+
+function eskiSonuc(): CppHata {
+  return {
+    tur: "eskiSonuc",
+    mesaj: "Yanıt eski bir oturuma ya da daha eski bir isteğe ait; atıldı.",
+  };
+}
+
+export class CppServisi {
+  private readonly t = new CppTutarlilik();
+  private profil: SessionKey | null = null;
+  private dinlemeBitir: (() => void) | null = null;
+  private sonDerleme: number | null = null;
+
+  get oturum(): number | null {
+    return this.t.oturum;
+  }
+
+  /** Paket durumu; oturum açmaz, süreç başlatmaz. */
+  durum(): Promise<PaketDurumu> {
+    return cagir<PaketDurumu>("cpp_durum");
+  }
+
+  /** Oturum açar (paket tam doğrulanır) ve olaylara abone olur. */
+  async ac(profil: SessionKey, olay?: (o: CppOlay) => void): Promise<number> {
+    await this.dinlemeyiBitir();
+    if (!IN_TAURI) throw kullanilamaz();
+    const { listen } = await import("@tauri-apps/api/event");
+    // Abonelik açılıştan önce kurulur; oturum bilinmeden gelen olaylar atılır.
+    const bitir = await listen<CppOlay>(OLAY_ADI, (e) => {
+      if (this.t.olay(e.payload)) olay?.(e.payload);
+    });
+    try {
+      const id = await cagir<number>("cpp_ac", { session: profil });
+      this.profil = profil;
+      this.sonDerleme = null;
+      this.t.oturumAyarla(id);
+      this.dinlemeBitir = bitir;
+      return id;
+    } catch (e) {
+      bitir();
+      throw e;
+    }
+  }
+
+  async kapat(): Promise<void> {
+    const id = this.t.oturum;
+    this.t.oturumAyarla(null);
+    this.profil = null;
+    this.sonDerleme = null;
+    await this.dinlemeyiBitir();
+    if (id !== null) {
+      try {
+        await cagir<void>("cpp_kapat", { oturum: id });
+      } catch (e) {
+        // Oturum zaten kapanmışsa (profil değişimi) sorun yok.
+        if ((e as CppHata).tur !== "eskiOturum") throw e;
+      }
+    }
+  }
+
+  private async dinlemeyiBitir() {
+    const b = this.dinlemeBitir;
+    this.dinlemeBitir = null;
+    b?.();
+  }
+
+  private acik(): { id: number; profil: SessionKey } {
+    const id = this.t.oturum;
+    if (id === null || this.profil === null) {
+      throw {
+        tur: "eskiOturum",
+        mesaj: "C++ laboratuvarı açık değil.",
+      } satisfies CppHata;
+    }
+    return { id, profil: this.profil };
+  }
+
+  async derle(kaynak: string): Promise<DerlemeSonucu> {
+    const { id, profil } = this.acik();
+    const s = await cagir<DerlemeSonucu>("cpp_derle", {
+      session: profil,
+      oturum: id,
+      kaynak,
+    });
+    if (!this.t.yanit(s)) throw eskiSonuc();
+    this.sonDerleme = s.basarili ? s.istek : null;
+    return s;
+  }
+
+  /** Son başarılı derlemenin programını tüm standart girdiyle bir kez çalıştırır. */
+  async calistir(girdi = ""): Promise<CalismaSonucu> {
+    const { id, profil } = this.acik();
+    if (this.sonDerleme === null) {
+      throw {
+        tur: "derlemeYok",
+        mesaj: "Çalıştırmadan önce kod başarıyla derlenmelidir.",
+      } satisfies CppHata;
+    }
+    const s = await cagir<CalismaSonucu>("cpp_calistir", {
+      session: profil,
+      oturum: id,
+      derleme: this.sonDerleme,
+      girdi,
+    });
+    if (!this.t.yanit(s)) throw eskiSonuc();
+    return s;
+  }
+
+  /** Süren işi durdurur; iş zaten bittiyse false döner. */
+  async iptal(istek: number): Promise<boolean> {
+    const { id } = this.acik();
+    return cagir<boolean>("cpp_iptal", { oturum: id, istek });
+  }
+}

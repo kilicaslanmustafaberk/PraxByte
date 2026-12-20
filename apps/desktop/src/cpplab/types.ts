@@ -1,0 +1,76 @@
+/**
+ * C++ laboratuvarı servis sözleşmesi (0.7.3A). Alan adları Rust tarafındaki
+ * `apps/desktop/src-tauri/src/cpplab.rs` DTO'larıyla birebir aynıdır.
+ */
+
+/** Rust'tan gelen hata türleri. */
+export type CppHataTuru =
+  | "kullanilamaz"
+  | "kapali"
+  | "paketYok"
+  | "paketSurum"
+  | "paketBozuk"
+  | "yalitim"
+  | "istek"
+  | "sistem"
+  | "profil"
+  | "eskiOturum"
+  | "eskiIstek"
+  | "derlemeYok"
+  | "mesgul"
+  | "eskiSonuc";
+
+export interface CppHata {
+  tur: CppHataTuru | string;
+  mesaj: string;
+}
+
+export interface PaketDurumu {
+  hazir: boolean;
+  surum: string | null;
+  llvm: string | null;
+  dosya: number | null;
+  bayt: number | null;
+  hata: CppHata | null;
+  /** Öğrenci kodu derlenebilir mi. Güvenlik kabulüne kadar false. */
+  kullaniciKodu: boolean;
+}
+
+export interface Tani {
+  tur: "hata" | "uyari" | "not";
+  satir: number | null;
+  /** Editör için UTF-16 sütunu, 1 tabanlı. */
+  sutun: number | null;
+  ileti: string;
+  secenek: string | null;
+  kaynak: "derleyici" | "baglayici";
+}
+
+export interface DerlemeSonucu {
+  oturum: number;
+  istek: number;
+  basarili: boolean;
+  durum: string;
+  tanilar: Tani[];
+  hamTani: string;
+  sureMs: number;
+}
+
+export interface CalismaSonucu {
+  oturum: number;
+  istek: number;
+  /** Bitti, ZamanAsimi, CpuSiniri, BellekSiniri, CiktiSiniri, DiskSiniri, Iptal ... */
+  durum: string;
+  cikis: number;
+  stdout: string;
+  stderr: string;
+  sureMs: number;
+  tepeBellek: number;
+}
+
+export interface CppOlay {
+  oturum: number;
+  istek: number;
+  /** derleniyor, calisiyor, bitti */
+  tur: string;
+}
