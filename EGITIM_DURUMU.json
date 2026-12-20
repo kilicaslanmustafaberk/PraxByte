@@ -1184,25 +1184,28 @@
      "sonDegisiklik": "2026-12-20"
     },
     "cpp.C22.arama": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c22-arama",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C22.siralama": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c22-siralama",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C22.karmasiklik": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c22-karmasiklik",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C23.coklu-dosya": {
      "asama": "planlandi",

@@ -1,0 +1,165 @@
+import { ref } from "./common.ts";
+import { practice } from "./practice.ts";
+
+const lessons = [
+  practice(
+    "cpp.C22.arama",
+    "Tek sorgu ile sık tekrarlanan sorgular için arama maliyetlerini karşılaştır.",
+    "Sırasız kısa bir fişte satır tara. Sık aranan sıralı bir fiyat listesinde alt sınırı bul.",
+    [
+      "Alt sınır",
+      "lower bound",
+      "Artan sırada lower_bound hedeften küçük olmayan ilk öğeyi, yoksa bitişi verir. binary_search yalnız eşdeğer öğenin varlığını bildirir.",
+    ],
+    "Doğrusal arama baştan tek tek ilerler. İkili aramada 2 5 8 9 dizisinde 5 ararken önce 8 ile karşılaştırıp sağ yarıyı ele, sonra 5 ile eşleş. Aynı karşılaştırıcıyla sıralama gerekli bölünmeyi her hedef için sağlar. Dizide karşılaştırma sayısı logaritmiktir. İleri iterator ile ilerleme sayısı doğrusal olabilir.",
+    ["algorithm", "array"],
+    [],
+    [
+      [
+        "Tarama",
+        [
+          "int a[]{1,x,7};",
+          "int i = 0;",
+          "while (i < 3 && a[i] != x) ++i;",
+          "return i;",
+        ],
+        (x) => (x === 1 ? 0 : 1),
+        "İlk eşleşmede tarama durur. İndis sıfırdan başlar.",
+        "Doğrusal arama yalnız sıralı dizide çalışır.",
+      ],
+      [
+        "Üyelik",
+        [
+          "std::array<int,3> a{x,x+2,x+4};",
+          "bool var = std::binary_search(a.begin(),a.end(),x+1);",
+          "return var ? 1 : 0;",
+        ],
+        () => 0,
+        "Aranan sayı ilk iki kayıt arasındadır. Yakınlık eşleşme sağlamaz.",
+        "binary_search en yakın elemanın indisini döndürür.",
+      ],
+      [
+        "Ekleme noktası",
+        [
+          "std::array<int,3> a{x,x+2,x+4};",
+          "auto p = std::lower_bound(a.begin(),a.end(),x+1);",
+          "return p == a.end() ? 0 : *p;",
+        ],
+        (x) => x + 2,
+        "Hedeften küçük olmayan ilk değer ikinci öğedir. Bitiş denetimi erişimden önce yapılır.",
+        "lower_bound tam eşleşme yoksa daima bitiş verir.",
+      ],
+    ],
+    [ref("algorithm/binary_search", "Arama algoritmaları")],
+  ),
+  practice(
+    "cpp.C22.siralama",
+    "Karışık kayıtları düzenlerken her turda hangi bölümün sıralı kaldığını izle.",
+    "Bir puan tablosunda eşit puanlıların önceki sırasını korumak gerekiyorsa stable_sort seç.",
+    [
+      "Sıralı ön bölüm",
+      "sorted prefix",
+      "Seçmeli sıralama kalan en küçüğü başa alır. Eklemeli sıralama sıradaki değeri soldaki sıralı bölüme yerleştirir.",
+    ],
+    "3 1 2 üzerinde seçim ilk turda 1 3 2, ikinci turda 1 2 3 üretir. Eklemede önce 3 sağa kayar ve 1 başa gelir. Sonra 2 için yine 3 kayar. Birleştirmeli sıralama iki yarıyı sıralayıp küçük başları sırayla alır. Hızlı sıralama pivot çevresinde bölüp parçaları işler. Dengesiz bölünmeler karesel maliyete çıkabilir. std::sort belirli bir yöntemi dayatmaz ve eşdeğerlerin sırasını garanti etmez.",
+    ["algorithm", "utility"],
+    [],
+    [
+      [
+        "Seçim",
+        [
+          "int a[]{x+3,x,x+1};",
+          "for (int i=0; i<2; ++i) {",
+          "    int k=i;",
+          "    for (int j=i+1; j<3; ++j)",
+          "        if (a[j]<a[k]) k=j;",
+          "    std::swap(a[i],a[k]);",
+          "}",
+          "return a[0];",
+        ],
+        (x) => x,
+        "Her turda kalan en küçük değer sıradaki yere taşınır.",
+        "Seçmeli sıralamada yalnız komşu öğeler karşılaştırılabilir.",
+      ],
+      [
+        "Ekleme",
+        [
+          "int a[]{x+3,x,x+1};",
+          "for (int i=1; i<3; ++i) {",
+          "    int t=a[i], j=i;",
+          "    while (j>0 && a[j-1]>t) {",
+          "        a[j]=a[j-1];",
+          "        --j;",
+          "    }",
+          "    a[j]=t;",
+          "}",
+          "return a[1];",
+        ],
+        (x) => x + 1,
+        "Büyükler sağa kaydırılır. Geçici değerin yazılmasıyla orta konum doldurulur.",
+        "Eklemede sağa kaydırmadan önce sıradaki değeri saklamak gereksizdir.",
+      ],
+      [
+        "Kitaplık",
+        ["int a[]{x+3,x,x+1};", "std::sort(a,a+3);", "return a[2];"],
+        (x) => x + 3,
+        "Bitiş sınırı dahil edilmez. Üç elemanın en büyüğü son konumdadır.",
+        "std::sort her zaman kararlı sıralama yapar.",
+      ],
+    ],
+    [ref("algorithm/sort", "Sıralama algoritmaları")],
+  ),
+  practice(
+    "cpp.C22.karmasiklik",
+    "Veri iki katına çıktığında işlem sayısının nasıl büyüdüğünü hesapla.",
+    "Kayıt çiftlerinin tamamını sınayan bir raporun süresini tek tarama yapan raporla karşılaştır.",
+    [
+      "Asimptotik üst sınır",
+      "Big O",
+      "Büyük O girdinin boyutu büyürken maliyete üst sınır verir. 3n + 2 doğrusal büyür. Bu gösterim saniye ölçmez.",
+    ],
+    "vector indis erişimi O(1), tarama O(n), her çift için işlem O(n²), yarıya indirme O(log n) maliyetlidir. Sona ekleme yeniden ayırmada doğrusal olsa da uzun dizide işlem başına amorti edilmiş maliyet sabittir. Ortalama durum bir girdi dağılımına bağlıdır. En kötü durum aynı boyuttaki en pahalı girdiyi alır. Tek sayaç sabit ek alan isterken n öğelik kopya doğrusal alan ister.",
+    [],
+    [],
+    [
+      [
+        "Tek geçiş",
+        ["int say = 0;", "for (int i=0; i<x; ++i) ++say;", "return say;"],
+        (x) => x,
+        "Her turda bir işlem sayılır. Üst sınır dışarıda kalır.",
+        "Tek sayaç kullanmak her zaman sabit süre demektir.",
+      ],
+      [
+        "Çiftler",
+        [
+          "int say = 0;",
+          "for (int i=0; i<x; ++i)",
+          "    for (int j=0; j<x; ++j) ++say;",
+          "return say;",
+        ],
+        (x) => x * x,
+        "Dış döngünün her turunda iç döngü baştan sona yürür. Tur sayıları çarpılır.",
+        "İki iç içe tam tarama her zaman iki ardışık taramayla aynı maliyettedir.",
+      ],
+      [
+        "Yarıya indirme",
+        [
+          "int say = 0;",
+          "while (x>1) {",
+          "    x /= 2;",
+          "    ++say;",
+          "}",
+          "return say;",
+        ],
+        (x) => Math.floor(Math.log2(x)),
+        "Pozitif tam sayı bölmesi kesri atar. Bir kalınca durulur. Örneğin 9, 4, 2, 1 dizisi üç bölme içerir.",
+        "Yarıya indirmede tur sayısı her zaman başlangıç değerinin yarısıdır.",
+      ],
+    ],
+    [
+      ref("container/vector", "Erişim ve ekleme"),
+      ref("algorithm/sort", "Karşılaştırma sayısı"),
+    ],
+  ),
+];
+export const LESSONS = Object.fromEntries(lessons.map((l) => [l.id, l]));

@@ -71,6 +71,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C19: () => import("./cpp/c19.ts"),
   C20: () => import("./cpp/c20.ts"),
   C21: () => import("./cpp/c21.ts"),
+  C22: () => import("./cpp/c22.ts"),
   C18: () => import("./cpp/c18.ts"),
 };
 
@@ -1366,6 +1367,33 @@ export const CATALOG: LessonMeta[] = [
     "Bir ürün kodunu dizide tek tek aramadan stok kaydına eriş. Aynı kovaya düşen iki kodu ayırt et.",
     CPP,
   ),
+  lesson(
+    "İleri",
+    "C22",
+    "Arama, sıralama ve karmaşıklık",
+    "cpp.c22-arama",
+    "Arama algoritmaları",
+    "Tek sorgu ile sık tekrarlanan sorgular için arama maliyetlerini karşılaştır.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C22",
+    "Arama, sıralama ve karmaşıklık",
+    "cpp.c22-siralama",
+    "Sıralama algoritmaları",
+    "Karışık kayıtları düzenlerken her turda hangi bölümün sıralı kaldığını izle.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C22",
+    "Arama, sıralama ve karmaşıklık",
+    "cpp.c22-karmasiklik",
+    "Temel karmaşıklık analizi",
+    "Veri iki katına çıktığında işlem sayısının nasıl büyüdüğünü hesapla.",
+    CPP,
+  ),
 ];
 
 /**
@@ -1381,17 +1409,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "İleri",
-    code: "C22",
-    title: "Arama, sıralama ve karmaşıklık",
-    topics: [
-      "Arama algoritmaları",
-      "Sıralama algoritmaları",
-      "Temel karmaşıklık analizi",
-    ],
-  },
   {
     course: CPP,
     level: "İleri",

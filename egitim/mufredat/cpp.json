@@ -4180,6 +4180,7 @@
          "baslik": "std::binary_search ve lower_bound"
         }
        ],
+       "uygulamaDersi": "cpp.c22-arama",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -4228,6 +4229,7 @@
          "baslik": "std::sort"
         }
        ],
+       "uygulamaDersi": "cpp.c22-siralama",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -4267,6 +4269,7 @@
         }
        ],
        "not": "Algoritma analizi genel kavramdır; kapsayıcı maliyetleri ilgili cppreference sayfalarıyla eşlenecek.",
+       "uygulamaDersi": "cpp.c22-karmasiklik",
        "ilgiliProje": "cpp.proje.envanter"
       }
      ]
