@@ -68,6 +68,12 @@ export interface CalismaSonucu {
   tepeBellek: number;
 }
 
+/** Rust'taki izinli sabit örnek (0.7.3B). `kaynak` derlemeye birebir gönderilir. */
+export interface SabitOrnek {
+  ad: string;
+  kaynak: string;
+}
+
 export interface CppOlay {
   oturum: number;
   istek: number;

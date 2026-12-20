@@ -7,14 +7,14 @@ import type {
   CppOlay,
   DerlemeSonucu,
   PaketDurumu,
+  SabitOrnek,
 } from "./types.ts";
 
 export type * from "./types.ts";
 
 /**
- * C++ laboratuvarı servis katmanı (0.7.3A). Bu aşamada kullanıcıya açık arayüz yoktur ve
- * güvenlik kabulüne kadar Rust yalnız PraxByte'ın sabit örneklerini derler; başka kaynak
- * `kapali` hatasıyla reddedilir.
+ * C++ laboratuvarı servis katmanı (0.7.3A; arayüz 0.7.3B). Güvenlik kabulüne kadar Rust
+ * yalnız PraxByte'ın sabit örneklerini derler; başka kaynak `kapali` hatasıyla reddedilir.
  *
  * Tauri dışında (tarayıcı önizlemesi, sınamalar) C++ laboratuvarı yoktur: her istek
  * `kullanilamaz` hatasıyla reddedilir, başarılıymış gibi davranılmaz.
@@ -68,6 +68,11 @@ export class CppServisi {
   /** Paket durumu; oturum açmaz, süreç başlatmaz. */
   durum(): Promise<PaketDurumu> {
     return cagir<PaketDurumu>("cpp_durum");
+  }
+
+  /** İzinli sabit örnekler; oturum açmaz, süreç başlatmaz (0.7.3B). */
+  ornekler(): Promise<SabitOrnek[]> {
+    return cagir<SabitOrnek[]>("cpp_ornekler");
   }
 
   /** Oturum açar (paket tam doğrulanır) ve olaylara abone olur. */

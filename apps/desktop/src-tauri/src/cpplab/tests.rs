@@ -89,3 +89,13 @@ fn dto_alanlari_on_yuz_sozlesmesiyle_ayni() {
     .unwrap();
     assert!(c.get("sureMs").is_some() && c.get("tepeBellek").is_some());
 }
+
+#[test]
+fn ornek_listesi_yalniz_izinli_kaynaklari_verir() {
+    let o = ornekler();
+    assert_eq!(o.len(), sabit::ORNEKLER.len());
+    assert!(o.iter().all(|x| kaynak_izinli(&x.kaynak).is_ok()));
+    let ilk = serde_json::to_value(&o[0]).unwrap();
+    assert_eq!(ilk["ad"], "merhaba");
+    assert!(ilk.get("kaynak").is_some());
+}

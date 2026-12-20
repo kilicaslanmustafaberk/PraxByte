@@ -1,0 +1,785 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { modalOpen } from "../app/escape";
+import { navigate, viewFor } from "../app/navigation";
+import { exitApp } from "../app/platform";
+import { type Screen, Shell } from "../app/Shell";
+import { editorViewOptions } from "../app/settings";
+import { flushSettings, getSettings, useSettings } from "../app/settingsStore";
+import { loadEditorModule } from "../editor/loadEditor";
+import {
+  type CodeEditor,
+  type CursorPosition,
+  EDITOR_LABELS,
+  type EditorEvents,
+  type EditorKind,
+  type EditorModule,
+  type EditorOptions,
+} from "../editor/types";
+import { leaveProfile, useProfileState } from "../profile/store";
+import { EditorHost } from "../prototype/EditorHost";
+import { Splitter } from "../prototype/Splitter";
+import { Icon, type IconName } from "../ui/icons";
+import { CppServisi } from "./api.ts";
+import {
+  type Asama,
+  calismaDurumu,
+  derlemeDurumu,
+  eskiYanitMi,
+  hataBasligi,
+  hataya,
+  ORNEK_BILGI,
+  ornekAdi,
+  sureMetni,
+} from "./bicim.ts";
+import type {
+  CalismaSonucu,
+  CppHata,
+  DerlemeSonucu,
+  PaketDurumu,
+  SabitOrnek,
+} from "./types.ts";
+import "../prototype/prototype.css";
+import "../lab/lab.css";
+import "./cpplab.css";
+
+/**
+ * C++ laboratuvarı ekranı (0.7.3B). Yalnız Rust'taki üç sabit örnek gerçek LLVM-MinGW ile
+ * derlenip yalıtılmış süreçte çalıştırılır. Derlemeye gönderilen metin editörden değil,
+ * `cpp_ornekler` listesinden gelir; Rust da her kaynağı ayrıca birebir karşılaştırır. Editör
+ * yalnız gösterim içindir ve salt okunurdur. Sağ panel (değişkenler, bellek, çağrı yığını)
+ * hata ayıklayıcı aşamasında eklenecek; şimdilik boş panel gösterilmez.
+ */
+
+type Sekme = "konsol" | "sorunlar" | "derleme";
+type Islem = "derle" | "calistir" | "durdur";
+
+const SEKMELER: { id: Sekme; ad: string }[] = [
+  { id: "konsol", ad: "Konsol" },
+  { id: "sorunlar", ad: "Sorunlar" },
+  { id: "derleme", ad: "Derleme çıktısı" },
+];
+
+const DUGMELER: {
+  islem: Islem;
+  ad: string;
+  kisayol: string;
+  simge: IconName;
+}[] = [
+  { islem: "derle", ad: "Derle", kisayol: "F7", simge: "build" },
+  { islem: "calistir", ad: "Çalıştır", kisayol: "F5", simge: "play" },
+  { islem: "durdur", ad: "Durdur", kisayol: "Shift+F5", simge: "stop" },
+];
+
+const GIRDI_EN_COK = 16 * 1024;
+const ALT_EN_AZ = 120;
+
+export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
+  const { session } = useProfileState();
+  const { settings } = useSettings();
+  const servis = useMemo(() => new CppServisi(), []);
+
+  const [paket, setPaket] = useState<PaketDurumu | null>(null);
+  const [ornekler, setOrnekler] = useState<SabitOrnek[] | CppHata | null>(null);
+  const [secili, setSecili] = useState<string | null>(null);
+  const [oturum, setOturum] = useState<"aciliyor" | "acik" | CppHata>(
+    "aciliyor",
+  );
+  const [asama, setAsama] = useState<Asama>("bos");
+  const [durum, setDurum] = useState("Hazır");
+  const [derleme, setDerleme] = useState<DerlemeSonucu | null>(null);
+  const [calisma, setCalisma] = useState<CalismaSonucu | null>(null);
+  const [hata, setHata] = useState<CppHata | null>(null);
+  const [durdurulabilir, setDurdurulabilir] = useState(false);
+  const [sekme, setSekme] = useState<Sekme>("konsol");
+  const [girdi, setGirdi] = useState("Dünya");
+  const [solAcik, setSolAcik] = useState(true);
+  const [altAcik, setAltAcik] = useState(true);
+  const [altBoy, setAltBoy] = useState(260);
+  const [alanBoyu, setAlanBoyu] = useState(800);
+  const [imlec, setImlec] = useState<CursorPosition>({ line: 1, column: 1 });
+  const [module, setModule] = useState<EditorModule | null>(null);
+  const [editorHatasi, setEditorHatasi] = useState<string | null>(null);
+  const [editorHazir, setEditorHazir] = useState(false);
+
+  const editorRef = useRef<CodeEditor | null>(null);
+  const alan = useRef<HTMLDivElement>(null);
+  /** Her kullanıcı işlemi yeni numara alır; daha eski işlemin yanıtı ekrana yazılmaz. */
+  const isNo = useRef(0);
+  /** Rust'ta süren isteğin numarası (olaylardan); Durdur bunu iptal eder. */
+  const etkinIstek = useRef<number | null>(null);
+  /** Son başarılı derlemenin örnek adı; aynı örnek yeniden derlenmeden çalıştırılır. */
+  const derlenen = useRef<string | null>(null);
+  const gecis = useRef(false);
+
+  const liste = Array.isArray(ornekler) ? ornekler : [];
+  const ornek = liste.find((o) => o.ad === secili) ?? null;
+  const mesgul = asama === "derleniyor" || asama === "calisiyor";
+
+  // ------------------------------------------------------------ Oturum
+  useEffect(() => {
+    let canli = true;
+    servis.durum().then(
+      (d) => canli && setPaket(d),
+      () => {},
+    );
+    servis.ornekler().then(
+      (o) => {
+        if (!canli) return;
+        setOrnekler(o);
+        setSecili((s) => s ?? o[0]?.ad ?? null);
+      },
+      (e) => canli && setOrnekler(hataya(e)),
+    );
+    if (!session) {
+      setOturum({
+        tur: "profil",
+        mesaj: "C++ laboratuvarı için bir profille giriş yapın.",
+      });
+      return () => {
+        canli = false;
+      };
+    }
+    setOturum("aciliyor");
+    servis
+      .ac(session, (o) => {
+        if (o.tur === "derleniyor" || o.tur === "calisiyor") {
+          etkinIstek.current = o.istek;
+          setDurdurulabilir(true);
+          setAsama(o.tur);
+          setDurum(o.tur === "derleniyor" ? "Derleniyor…" : "Çalışıyor…");
+        } else if (o.tur === "bitti") {
+          etkinIstek.current = null;
+          setDurdurulabilir(false);
+        }
+      })
+      .then(
+        () => canli && setOturum("acik"),
+        (e) => canli && setOturum(hataya(e)),
+      );
+    return () => {
+      canli = false;
+      isNo.current += 1;
+      // Laboratuvardan çıkınca oturum kapanır; süren iş Rust'ta iptal edilir.
+      void servis.kapat().catch(() => {});
+    };
+  }, [servis, session]);
+
+  // ------------------------------------------------------------ Editör
+  useEffect(() => {
+    let canli = true;
+    loadEditorModule(kind).then(
+      (m) => canli && setModule(m),
+      (e: unknown) =>
+        canli && setEditorHatasi(`Editör yüklenemedi: ${String(e)}`),
+    );
+    return () => {
+      canli = false;
+    };
+  }, [kind]);
+
+  const initialOptions = useCallback(
+    (): EditorOptions => ({
+      value: "",
+      language: "cpp",
+      theme: getSettings().editor.theme,
+      view: editorViewOptions(getSettings()),
+      readOnly: true,
+      ariaLabel: "C++ laboratuvarı kod editörü",
+    }),
+    [],
+  );
+
+  const events = useMemo<EditorEvents>(
+    () => ({ onCursorChange: (p) => setImlec(p) }),
+    [],
+  );
+
+  // Seçili örnek editöre yüklenir; önceki tanılar ve işaretler kalkar.
+  useEffect(() => {
+    const ed = editorRef.current;
+    if (!editorHazir || !ed || !ornek) return;
+    ed.setValue(ornek.kaynak);
+    ed.setDiagnostics([]);
+    ed.setCursor({ line: 1, column: 1 });
+  }, [editorHazir, ornek]);
+
+  const editorAyari = settings.editor;
+  useEffect(() => {
+    if (editorHazir && editorAyari)
+      editorRef.current?.configure(editorViewOptions(getSettings()));
+  }, [editorHazir, editorAyari]);
+
+  // Derleyici tanıları editörde satır ve sütunuyla işaretlenir.
+  useEffect(() => {
+    if (!editorHazir) return;
+    editorRef.current?.setDiagnostics(
+      (derleme?.tanilar ?? [])
+        .filter((t) => t.satir !== null)
+        .map((t) => ({
+          line: t.satir ?? 1,
+          ...(t.sutun !== null
+            ? { startColumn: t.sutun, endColumn: t.sutun + 1 }
+            : {}),
+          severity:
+            t.tur === "hata" ? "error" : t.tur === "uyari" ? "warning" : "info",
+          message: t.ileti,
+        })),
+    );
+  }, [editorHazir, derleme]);
+
+  useEffect(() => {
+    const el = alan.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      if (e) setAlanBoyu(e.contentRect.height);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // ------------------------------------------------------------ İşlemler
+  const temizle = useCallback(() => {
+    setDerleme(null);
+    setCalisma(null);
+    setHata(null);
+  }, []);
+
+  const hataGoster = useCallback((no: number, e: unknown) => {
+    if (no !== isNo.current) return;
+    const h = hataya(e);
+    if (eskiYanitMi(h)) return;
+    setHata(h);
+    setAsama("hata");
+    setDurum(hataBasligi(h));
+  }, []);
+
+  /** Derler; başarılıysa true. Eski işlemin sonucu yazılmaz. */
+  const derleAdim = useCallback(
+    async (no: number, o: SabitOrnek): Promise<boolean> => {
+      setAsama("derleniyor");
+      setDurum("Derleniyor…");
+      derlenen.current = null;
+      const d = await servis.derle(o.kaynak);
+      if (no !== isNo.current) return false;
+      setDerleme(d);
+      const dm = derlemeDurumu(d);
+      setAsama(dm.asama);
+      setDurum(dm.metin);
+      if (!d.basarili) {
+        setSekme(d.tanilar.length > 0 ? "sorunlar" : "derleme");
+        return false;
+      }
+      derlenen.current = o.ad;
+      return true;
+    },
+    [servis],
+  );
+
+  const derle = useCallback(async () => {
+    if (oturum !== "acik" || !ornek || mesgul) return;
+    const no = ++isNo.current;
+    temizle();
+    try {
+      await derleAdim(no, ornek);
+    } catch (e) {
+      hataGoster(no, e);
+    }
+  }, [oturum, ornek, mesgul, temizle, derleAdim, hataGoster]);
+
+  const calistir = useCallback(async () => {
+    if (oturum !== "acik" || !ornek || mesgul) return;
+    const no = ++isNo.current;
+    temizle();
+    setSekme("konsol");
+    try {
+      if (derlenen.current !== ornek.ad && !(await derleAdim(no, ornek)))
+        return;
+      if (no !== isNo.current) return;
+      setAsama("calisiyor");
+      setDurum("Çalışıyor…");
+      const c = await servis.calistir(girdi);
+      if (no !== isNo.current) return;
+      setCalisma(c);
+      const cm = calismaDurumu(c);
+      setAsama(cm.asama);
+      setDurum(cm.metin);
+    } catch (e) {
+      hataGoster(no, e);
+    }
+  }, [oturum, ornek, mesgul, temizle, derleAdim, hataGoster, servis, girdi]);
+
+  const durdur = useCallback(() => {
+    const istek = etkinIstek.current;
+    if (istek === null) return;
+    servis.iptal(istek).catch(() => {});
+  }, [servis]);
+
+  const ornekSec = useCallback(
+    (ad: string) => {
+      if (ad === secili) return;
+      // Süren iş iptal edilir; gecikmiş yanıtı işlem numarası sayesinde ekrana yazılmaz.
+      isNo.current += 1;
+      durdur();
+      setSecili(ad);
+      temizle();
+      setAsama("bos");
+      setDurum("Hazır");
+      setDurdurulabilir(false);
+    },
+    [secili, durdur, temizle],
+  );
+
+  const etkin: Record<Islem, boolean> = {
+    derle: oturum === "acik" && !!ornek && !mesgul,
+    calistir: oturum === "acik" && !!ornek && !mesgul,
+    durdur: mesgul && durdurulabilir,
+  };
+  const islemYap = (i: Islem) => {
+    if (!etkin[i]) return;
+    if (i === "derle") void derle();
+    else if (i === "calistir") void calistir();
+    else durdur();
+  };
+  const islemRef = useRef(islemYap);
+  islemRef.current = islemYap;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (modalOpen() || e.ctrlKey || e.altKey || e.metaKey) return;
+      const i: Islem | null =
+        e.key === "F7" && !e.shiftKey
+          ? "derle"
+          : e.key === "F5"
+            ? e.shiftKey
+              ? "durdur"
+              : "calistir"
+            : null;
+      if (!i) return;
+      e.preventDefault();
+      islemRef.current(i);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, []);
+
+  // ------------------------------------------------------------ Gezinme
+  const ayril = useCallback(
+    async (is: () => Promise<void>) => {
+      if (gecis.current) return;
+      gecis.current = true;
+      isNo.current += 1;
+      await servis.kapat().catch(() => {});
+      await is();
+    },
+    [servis],
+  );
+  const git = (s: Screen) => {
+    if (s === "profile") return;
+    void ayril(() => navigate(viewFor(s)));
+  };
+
+  const satiraGit = (satir: number, sutun: number | null) => {
+    const ed = editorRef.current;
+    if (!ed) return;
+    ed.setCursor({ line: satir, column: sutun ?? 1 });
+    ed.revealLine(satir);
+    ed.focus();
+  };
+
+  // ------------------------------------------------------------ Görünüm
+  const ad = ornek ? ornekAdi(ornek.ad) : "C++";
+  const sorunSayisi = derleme?.tanilar.length ?? 0;
+  const oturumHatasi = typeof oturum === "object" ? oturum : null;
+  const ornekHatasi =
+    ornekler && !Array.isArray(ornekler) ? (ornekler as CppHata) : null;
+  const serit = oturumHatasi ?? ornekHatasi;
+  const altEnCok = Math.max(ALT_EN_AZ, Math.round(alanBoyu * 0.7));
+  const altGercek = Math.min(Math.max(altBoy, ALT_EN_AZ), altEnCok);
+  const derleyici = paket?.hazir
+    ? `LLVM-MinGW ${paket.surum ?? ""} · Clang ${paket.llvm ?? ""}`.trim()
+    : "LLVM-MinGW";
+
+  return (
+    <Shell
+      screen="lab"
+      trail={["C++ laboratuvarı", ad]}
+      unsavedFiles={() => []}
+      onLeave={(k) =>
+        void ayril(async () => {
+          if (k !== "exit") return leaveProfile();
+          await flushSettings();
+          await exitApp();
+        })
+      }
+      onBack={() => git("home")}
+      onNavigate={git}
+      onEditorSwitch={(yeni) => {
+        if (yeni !== kind)
+          void ayril(() => navigate({ screen: "cpplab", editor: yeni }));
+      }}
+      actions={
+        <span
+          className="lab-kimlik"
+          title="Gerçek derleme: kod LLVM-MinGW ile derlenir ve yalıtılmış bir süreçte çalışır. Bu aşamada yalnız hazır örnekler çalıştırılabilir."
+        >
+          Gerçek derleyici · C++20
+        </span>
+      }
+      status={
+        <>
+          <span className={`lab-durum cpp-durum-${asama}`} role="status">
+            {durum}
+          </span>
+          <span>C++20</span>
+          <span>{derleyici}</span>
+          {derleme && <span>Derleme {sureMetni(derleme.sureMs)}</span>}
+          {calisma && <span>Çalışma {sureMetni(calisma.sureMs)}</span>}
+          <span className="pb-status-push" />
+          <span>
+            Satır {imlec.line}, Sütun {imlec.column}
+          </span>
+          <span>{EDITOR_LABELS[kind]}</span>
+        </>
+      }
+    >
+      <div className="lab-ekran cpp-ekran">
+        <div
+          className="lab-arac"
+          role="toolbar"
+          aria-label="C++ laboratuvarı komutları"
+        >
+          {DUGMELER.map((d) => (
+            <button
+              key={d.islem}
+              type="button"
+              className="lab-dugme"
+              aria-disabled={!etkin[d.islem]}
+              aria-keyshortcuts={d.kisayol}
+              title={`${d.ad} (${d.kisayol})`}
+              data-islem={d.islem}
+              onClick={() => islemYap(d.islem)}
+            >
+              <Icon name={d.simge} size={16} />
+              <span className="lab-dugme-ad">{d.ad}</span>
+            </button>
+          ))}
+          <span className="lab-arac-bosluk" />
+          <button
+            type="button"
+            className="pb-icon-button"
+            aria-pressed={solAcik}
+            aria-label={`Örnekler paneli ${solAcik ? "gizle" : "göster"}`}
+            title={`Örnekler paneli ${solAcik ? "gizle" : "göster"}`}
+            onClick={() => setSolAcik((v) => !v)}
+          >
+            <Icon name="panelLeft" size={17} />
+          </button>
+          <button
+            type="button"
+            className="pb-icon-button"
+            aria-pressed={altAcik}
+            aria-label={`Alt panel ${altAcik ? "gizle" : "göster"}`}
+            title={`Alt panel ${altAcik ? "gizle" : "göster"}`}
+            onClick={() => setAltAcik((v) => !v)}
+          >
+            <Icon name="panelBottom" size={17} />
+          </button>
+        </div>
+        {serit && (
+          <div className="lab-uyari-serit cpp-serit" role="alert">
+            <Icon name="warning" size={16} />
+            <div>
+              <span>
+                {hataBasligi(serit)} Derleme ve çalıştırma şu an yapılamaz;
+                diğer bölümler etkilenmez.
+              </span>
+              <details className="cpp-ayrinti">
+                <summary>Teknik ayrıntı</summary>
+                <pre>{serit.mesaj}</pre>
+              </details>
+            </div>
+          </div>
+        )}
+        {oturum === "aciliyor" && (
+          <output className="cpp-bilgi-serit">Dil paketi doğrulanıyor…</output>
+        )}
+        <div
+          ref={alan}
+          className="pb-workspace lab-alan"
+          style={{
+            gridTemplateColumns: solAcik
+              ? "240px 6px minmax(0, 1fr)"
+              : "minmax(0, 1fr)",
+          }}
+        >
+          {solAcik && (
+            <>
+              <aside
+                id="cpp-sol"
+                className="pb-panel cpp-sol"
+                aria-label="Hazır C++ örnekleri"
+              >
+                <h2>Hazır örnekler</h2>
+                <ul className="cpp-ornekler">
+                  {liste.map((o) => (
+                    <li key={o.ad}>
+                      <button
+                        type="button"
+                        className="cpp-ornek"
+                        aria-current={o.ad === secili ? "true" : undefined}
+                        onClick={() => ornekSec(o.ad)}
+                      >
+                        <Icon name="book" size={15} />
+                        <span>{ornekAdi(o.ad)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {ornek && ORNEK_BILGI[ornek.ad] && (
+                  <p className="cpp-aciklama">
+                    {ORNEK_BILGI[ornek.ad]?.aciklama}
+                  </p>
+                )}
+                <p className="cpp-not">
+                  Bu aşamada yalnız hazır örnekler çalışır; kod düzenlenemez.
+                </p>
+              </aside>
+              <div className="pb-splitter-yer" aria-hidden="true" />
+            </>
+          )}
+          <div
+            className="pb-center"
+            style={{
+              gridTemplateRows: altAcik
+                ? `minmax(0, 1fr) 6px ${altGercek}px`
+                : "minmax(0, 1fr)",
+            }}
+          >
+            <section
+              className="pb-editor"
+              aria-label={`${ad} · ${EDITOR_LABELS[kind]}`}
+            >
+              <div className="pb-editor-tabs">
+                <div className="pb-editor-tab" title={`${ad} (örnek)`}>
+                  <Icon name="book" size={15} />
+                  <span className="lab-sekme-ad">{ad} · ornek.cpp</span>
+                </div>
+                <div className="lab-editor-bilgi">
+                  <span className="lab-not">Salt okunur örnek</span>
+                </div>
+              </div>
+              {module ? (
+                <EditorHost
+                  module={module}
+                  generation={0}
+                  initialOptions={initialOptions}
+                  events={events}
+                  onReady={(ed) => {
+                    editorRef.current = ed;
+                    setEditorHazir(true);
+                  }}
+                  onDisposed={() => {
+                    editorRef.current = null;
+                    setEditorHazir(false);
+                  }}
+                  onError={(m) => setEditorHatasi(`Editör açılamadı: ${m}`)}
+                />
+              ) : (
+                <div className="pb-editor-loading" role="status">
+                  {editorHatasi ?? `${EDITOR_LABELS[kind]} yükleniyor…`}
+                </div>
+              )}
+            </section>
+            {altAcik && (
+              <>
+                <Splitter
+                  orientation="horizontal"
+                  label="Alt panel yüksekliği"
+                  controls="cpp-alt"
+                  value={altGercek}
+                  min={ALT_EN_AZ}
+                  max={altEnCok}
+                  panelSide="after"
+                  onChange={(v) =>
+                    setAltBoy(Math.min(Math.max(v, ALT_EN_AZ), altEnCok))
+                  }
+                />
+                <section
+                  id="cpp-alt"
+                  className="pb-panel"
+                  aria-label="Alt panel"
+                >
+                  <div className="lab-alt">
+                    <div
+                      className="pb-tabs lab-sekmeler"
+                      role="tablist"
+                      aria-label="Alt panel"
+                    >
+                      {SEKMELER.map((s) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          role="tab"
+                          id={`cpp-sekme-${s.id}`}
+                          aria-selected={sekme === s.id}
+                          aria-controls="cpp-sekme-icerik"
+                          className="pb-tab"
+                          onClick={() => setSekme(s.id)}
+                        >
+                          {s.ad}
+                          {s.id === "sorunlar" && sorunSayisi > 0 && (
+                            <span className="lab-sayac">{sorunSayisi}</span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                    <div
+                      id="cpp-sekme-icerik"
+                      role="tabpanel"
+                      aria-labelledby={`cpp-sekme-${sekme}`}
+                      className="lab-sekme-icerik cpp-icerik"
+                    >
+                      {sekme === "konsol" && (
+                        <Konsol
+                          girdi={girdi}
+                          setGirdi={setGirdi}
+                          kilitli={mesgul}
+                          calisma={calisma}
+                          hata={hata}
+                          asama={asama}
+                          durum={durum}
+                        />
+                      )}
+                      {sekme === "sorunlar" && (
+                        <Sorunlar derleme={derleme} satiraGit={satiraGit} />
+                      )}
+                      {sekme === "derleme" && <DerlemeCiktisi d={derleme} />}
+                    </div>
+                  </div>
+                </section>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
+function Konsol(p: {
+  girdi: string;
+  setGirdi: (s: string) => void;
+  kilitli: boolean;
+  calisma: CalismaSonucu | null;
+  hata: CppHata | null;
+  asama: Asama;
+  durum: string;
+}) {
+  const c = p.calisma;
+  return (
+    <div className="cpp-konsol">
+      <div className="cpp-girdi">
+        <label htmlFor="cpp-girdi">Program girdisi</label>
+        <textarea
+          id="cpp-girdi"
+          className="pb-input"
+          rows={2}
+          spellCheck={false}
+          maxLength={GIRDI_EN_COK}
+          value={p.girdi}
+          readOnly={p.kilitli}
+          aria-describedby="cpp-girdi-not"
+          onChange={(e) => p.setGirdi(e.target.value)}
+        />
+        <p id="cpp-girdi-not" className="cpp-not">
+          Program çalışmadan önce verilir; çalışırken yazılamaz.
+        </p>
+      </div>
+      <div className="cpp-cikti" aria-live="polite">
+        {p.hata && (
+          <div className="cpp-hata">
+            <strong>{hataBasligi(p.hata)}</strong>
+            <details className="cpp-ayrinti">
+              <summary>Teknik ayrıntı</summary>
+              <pre>{p.hata.mesaj}</pre>
+            </details>
+          </div>
+        )}
+        {!c && !p.hata && (
+          <p className="cpp-bos">
+            {p.asama === "bos"
+              ? "Programın çıktısı burada görünecek. Çalıştır'a bas (F5)."
+              : p.durum}
+          </p>
+        )}
+        {c && (
+          <>
+            {c.stdout && <pre className="cpp-stdout">{c.stdout}</pre>}
+            {c.stderr && <pre className="cpp-stderr">{c.stderr}</pre>}
+            {!c.stdout && !c.stderr && (
+              <p className="cpp-bos">Program çıktı üretmedi.</p>
+            )}
+            <p className={`cpp-son cpp-durum-${calismaDurumu(c).asama}`}>
+              {calismaDurumu(c).metin} Çıkış kodu {c.cikis} ·{" "}
+              {sureMetni(c.sureMs)}
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Sorunlar(p: {
+  derleme: DerlemeSonucu | null;
+  satiraGit: (satir: number, sutun: number | null) => void;
+}) {
+  const t = p.derleme?.tanilar ?? [];
+  if (!p.derleme) return <p className="cpp-bos">Henüz derleme yapılmadı.</p>;
+  if (t.length === 0)
+    return <p className="cpp-bos">Derleyici sorun bildirmedi.</p>;
+  return (
+    <ul className="cpp-sorunlar">
+      {t.map((s, i) => (
+        // Liste bir derlemenin değişmeyen anlık kopyasıdır; aynı satırda aynı ileti yinelenebilir.
+        // biome-ignore lint/suspicious/noArrayIndexKey: sıra değişmez, sıra numarası kimliktir
+        <li key={`${i}-${s.satir}-${s.sutun}`}>
+          <button
+            type="button"
+            className={`cpp-sorun cpp-sorun-${s.tur}`}
+            disabled={s.satir === null}
+            onClick={() => s.satir !== null && p.satiraGit(s.satir, s.sutun)}
+          >
+            <span className="cpp-sorun-tur">
+              {s.tur === "hata" ? "Hata" : s.tur === "uyari" ? "Uyarı" : "Not"}
+            </span>
+            {s.satir !== null && (
+              <span className="cpp-sorun-yer">
+                Satır {s.satir}
+                {s.sutun !== null ? `, Sütun ${s.sutun}` : ""}
+              </span>
+            )}
+            <span className="cpp-sorun-ileti">{s.ileti}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function DerlemeCiktisi({ d }: { d: DerlemeSonucu | null }) {
+  if (!d) return <p className="cpp-bos">Henüz derleme yapılmadı.</p>;
+  const dm = derlemeDurumu(d);
+  return (
+    <div className="cpp-derleme">
+      <p className={`cpp-son cpp-durum-${dm.asama}`}>
+        {dm.metin} Süre {sureMetni(d.sureMs)}.
+      </p>
+      {d.hamTani ? (
+        <pre className="cpp-ham">{d.hamTani}</pre>
+      ) : (
+        <p className="cpp-bos">Derleyici ileti yazmadı.</p>
+      )}
+    </div>
+  );
+}

@@ -87,6 +87,24 @@ pub fn kaynak_izinli(kaynak: &str) -> Result<(), CppHataDto> {
     }
 }
 
+/// Arayüze gönderilen sabit örnek (0.7.3B).
+#[derive(Serialize, Clone, Debug)]
+pub struct OrnekDto {
+    pub ad: String,
+    pub kaynak: String,
+}
+
+/// `sabit::ORNEKLER` listesinin kopyası; sıra korunur.
+pub fn ornekler() -> Vec<OrnekDto> {
+    sabit::ORNEKLER
+        .iter()
+        .map(|(ad, kaynak)| OrnekDto {
+            ad: (*ad).into(),
+            kaynak: (*kaynak).into(),
+        })
+        .collect()
+}
+
 /// Olayı yalnız ana pencereye, yalnız etkin oturum için gönderen yayımcı.
 pub fn pencereye<R: Runtime>(app: AppHandle<R>, lab: Arc<CppLab>) -> impl Fn(Olay) + Send {
     move |o| {

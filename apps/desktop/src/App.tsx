@@ -19,6 +19,8 @@ const Lessons = lazy(() => import("./lessons/Lessons"));
 const ProjectWorkspace = lazy(() => import("./projects/ProjectWorkspace"));
 // 8086 laboratuvarı ayrı pakettir; yalnız açılınca yüklenir.
 const LabEkrani = lazy(() => import("./lab/LabEkrani"));
+// C++ laboratuvarı da ayrı pakettir (0.7.3B).
+const CppEkrani = lazy(() => import("./cpplab/CppEkrani"));
 
 export function App({ initialView }: { initialView: View }) {
   const [view, setView] = useState<View>(initialView);
@@ -90,6 +92,16 @@ export function App({ initialView }: { initialView: View }) {
     setView(next);
   };
 
+  /** C++ laboratuvarı gezinme çubuğunda ayrı bir ekran değildir; ana sayfadan açılır. */
+  const openCpp = () => {
+    const editor = getSettings().editor.kind;
+    const next: View = { screen: "cpplab", editor };
+    if (editor === "codemirror") {
+      writeView(next);
+      setView(next);
+    } else void navigate(next);
+  };
+
   const loading = (text: string) => (
     <div className="loading-screen" role="status">
       {text}
@@ -108,6 +120,14 @@ export function App({ initialView }: { initialView: View }) {
     return (
       <Suspense fallback={loading("Laboratuvar yükleniyor…")}>
         <LabEkrani editor={view.editor} />
+      </Suspense>
+    );
+  }
+
+  if (view.screen === "cpplab") {
+    return (
+      <Suspense fallback={loading("C++ laboratuvarı yükleniyor…")}>
+        <CppEkrani editor={view.editor} />
       </Suspense>
     );
   }
@@ -182,6 +202,7 @@ export function App({ initialView }: { initialView: View }) {
         onOpenNotes={() => go("notes")}
         onOpenLessons={() => go("lessons")}
         onOpenLab={() => go("lab")}
+        onOpenCppLab={openCpp}
       />
     </>
   );

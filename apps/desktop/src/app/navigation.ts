@@ -21,7 +21,8 @@ const URL_OF: Record<DocumentKind, string> = {
 export const documentFor = (view: View): DocumentKind =>
   (view.screen === "editor" ||
     view.screen === "project" ||
-    view.screen === "lab") &&
+    view.screen === "lab" ||
+    view.screen === "cpplab") &&
   view.editor === "monaco"
     ? "monaco"
     : "ana";

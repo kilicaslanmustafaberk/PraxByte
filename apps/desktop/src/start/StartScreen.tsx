@@ -25,6 +25,8 @@ interface StartScreenProps {
   onOpenNotes: () => void;
   onOpenLessons: () => void;
   onOpenLab: () => void;
+  /** C++ laboratuvarı (0.7.3B); verilmezse düğme gösterilmez. */
+  onOpenCppLab?: () => void;
 }
 
 /** Ana sayfa. Editör kodu yüklenmez; bellek bütçesi başlangıç ekranı için ölçülür. */
@@ -35,6 +37,7 @@ export function StartScreen({
   onOpenNotes,
   onOpenLessons,
   onOpenLab,
+  onOpenCppLab,
 }: StartScreenProps) {
   const title = useRef<HTMLHeadingElement>(null);
   // Profil formu kaldırılınca odak belge gövdesinde kalabilir.
@@ -111,6 +114,11 @@ export function StartScreen({
           <button type="button" className="pb-button" onClick={onOpenLab}>
             Assembly laboratuvarı
           </button>
+          {onOpenCppLab && (
+            <button type="button" className="pb-button" onClick={onOpenCppLab}>
+              C++ laboratuvarı
+            </button>
+          )}
           <button type="button" className="pb-button" onClick={onOpenNotes}>
             Not defterim
           </button>

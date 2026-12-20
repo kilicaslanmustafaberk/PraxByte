@@ -570,6 +570,40 @@ async function cppSuite() {
       sonuc,
     );
   }
+  // C++ laboratuvarı ekranı (0.7.3B): Tauri ve profil yokken sahte çıktı, örnek ya da etkin
+  // düğme göstermez; nedeni açıkça yazar.
+  {
+    const { createElement } = await import("react");
+    const { createRoot } = await import("react-dom/client");
+    const { default: CppEkrani } = await import("../../src/cpplab/CppEkrani");
+    const host = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(host);
+    root.render(createElement(CppEkrani, { editor: "codemirror" }));
+    const t0 = performance.now();
+    while (!host.querySelector(".cpp-serit") && performance.now() - t0 < 5000)
+      await new Promise((r) => setTimeout(r, 50));
+    const durum = {
+      uyari: host.querySelector(".cpp-serit")?.textContent ?? "",
+      dugmeler: Array.from(host.querySelectorAll(".lab-dugme")).map((b) =>
+        b.getAttribute("aria-disabled"),
+      ),
+      cikti: host.querySelector(".cpp-stdout, .cpp-stderr") !== null,
+      ornek: host.querySelectorAll(".cpp-ornek").length,
+      sekmeler: host.querySelectorAll("[role=tab]").length,
+    };
+    check(
+      "C++ laboratuvarı Tauri dışında çalışıyormuş gibi görünmez",
+      durum.uyari.includes("Derleme ve çalıştırma şu an yapılamaz") &&
+        durum.dugmeler.length === 3 &&
+        durum.dugmeler.every((d) => d === "true") &&
+        !durum.cikti &&
+        durum.ornek === 0 &&
+        durum.sekmeler === 3,
+      durum,
+    );
+    root.unmount();
+    host.remove();
+  }
   const { createElement } = await import("react");
   const { createRoot } = await import("react-dom/client");
   const { flushSync } = await import("react-dom");

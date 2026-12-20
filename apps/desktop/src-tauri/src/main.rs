@@ -591,6 +591,13 @@ async fn cpp_calistir(
     .map_err(CppHataDto::from)
 }
 
+/// İzinli sabit örnekler (ad, kaynak). Ön yüz kaynağın kopyasını tutmaz; derlemeye gönderilen
+/// metin buradan gelir ve `cpp_derle` yine birebir karşılaştırır (0.7.3B).
+#[tauri::command]
+fn cpp_ornekler() -> Vec<cpplab::OrnekDto> {
+    cpplab::ornekler()
+}
+
 #[tauri::command]
 fn cpp_iptal(cpp: State<'_, CppState>, oturum: u64, istek: u64) -> Result<bool, CppHataDto> {
     cpp.lab()?.iptal(oturum, istek).map_err(CppHataDto::from)
@@ -777,6 +784,7 @@ fn main() {
             cpp_derle,
             cpp_calistir,
             cpp_iptal,
+            cpp_ornekler,
             cpp_kapat
         ])
         .build(tauri::generate_context!())
