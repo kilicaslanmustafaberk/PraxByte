@@ -1112,39 +1112,44 @@
      "sonDegisiklik": "2026-12-20"
     },
     "cpp.C20.auto": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c20-auto",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C20.structured-binding": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c20-structured-binding",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C20.constexpr-consteval": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c20-constexpr-consteval",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C20.span-string-view": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c20-span-string-view",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C20.cpp23": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c20-cpp23",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C21.bagli-liste": {
      "asama": "planlandi",

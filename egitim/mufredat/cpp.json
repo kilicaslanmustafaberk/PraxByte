@@ -3758,6 +3758,7 @@
          "baslik": "Ne zaman kullanılır"
         }
        ],
+       "uygulamaDersi": "cpp.c20-auto",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -3797,6 +3798,7 @@
          "baslik": "Referansla bağlama"
         }
        ],
+       "uygulamaDersi": "cpp.c20-structured-binding",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -3845,6 +3847,7 @@
          "baslik": "Derleme zamanı denetimi"
         }
        ],
+       "uygulamaDersi": "cpp.c20-constexpr-consteval",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -3893,6 +3896,7 @@
          "baslik": "Sallanan görünüm"
         }
        ],
+       "uygulamaDersi": "cpp.c20-span-string-view",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -3939,6 +3943,7 @@
          "baslik": "C++20 ile uyumlu yazım"
         }
        ],
+       "uygulamaDersi": "cpp.c20-cpp23",
        "ilgiliProje": "cpp.proje.envanter"
       }
      ]

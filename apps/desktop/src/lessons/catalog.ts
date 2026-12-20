@@ -69,6 +69,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C16: () => import("./cpp/c16.ts"),
   C17: () => import("./cpp/c17.ts"),
   C19: () => import("./cpp/c19.ts"),
+  C20: () => import("./cpp/c20.ts"),
   C18: () => import("./cpp/c18.ts"),
 };
 
@@ -1283,6 +1284,51 @@ export const CATALOG: LessonMeta[] = [
     "Bir sınıfa özel yıkıcı eklemeden önce kopya ve taşımanın kaynağa ne yapacağını kararlaştır.",
     CPP,
   ),
+  lesson(
+    "İleri",
+    "C20",
+    "Modern C++ yaklaşımları",
+    "cpp.c20-auto",
+    "auto ve tür çıkarımı",
+    "Uzun bir tür adını yinelemeden yerel değişken kur. Çıkarılan türü ve kopya maliyetini önce tahmin et.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C20",
+    "Modern C++ yaklaşımları",
+    "cpp.c20-structured-binding",
+    "Yapısal bağlama (structured bindings)",
+    "Bir işlem birden fazla sonuç döndürüyorsa first ve second yerine anlamlı yerel adlar seç.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C20",
+    "Modern C++ yaklaşımları",
+    "cpp.c20-constexpr-consteval",
+    "constexpr ve consteval fonksiyonlar",
+    "Bir tablo boyutunun derleme sırasında doğrulanmasını sağla. Aynı hesabın çalışma anında da gerekip gerekmediğini ayır.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C20",
+    "Modern C++ yaklaşımları",
+    "cpp.c20-span-string-view",
+    "std::span ve std::string_view",
+    "Dizi ya da metnin yalnız bir bölümünü kopyalamadan işle. Veriyi kimin sakladığını ayrıca takip et.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C20",
+    "Modern C++ yaklaşımları",
+    "cpp.c20-cpp23",
+    "C++23 ile gelen faydalı özellikler",
+    "Bir örneğin hangi standart kitaplığı istediğini tanı. Buradaki çalışan karşılıklar C++20 kullanır.",
+    CPP,
+  ),
 ];
 
 /**
@@ -1298,19 +1344,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "İleri",
-    code: "C20",
-    title: "Modern C++ yaklaşımları",
-    topics: [
-      "auto ve tür çıkarımı",
-      "Yapısal bağlama (structured bindings)",
-      "constexpr ve consteval fonksiyonlar",
-      "std::span ve std::string_view",
-      "C++23 ile gelen faydalı özellikler",
-    ],
-  },
   {
     course: CPP,
     level: "İleri",

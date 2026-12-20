@@ -1,0 +1,242 @@
+import { ref } from "./common.ts";
+import { practice } from "./practice.ts";
+
+const lessons = [
+  practice(
+    "cpp.C20.auto",
+    "Uzun bir tür adını yinelemeden yerel değişken kur. Çıkarılan türü ve kopya maliyetini önce tahmin et.",
+    "Bir haritadaki arama sonucunun iterator türü uzundur. auto it = tablo.find(k) yazımı burada niyeti açık tutar.",
+    [
+      "Tür çıkarımı",
+      "type deduction",
+      "auto başlangıç ifadesinden statik bir tür çıkarır. Değişken sonraki atamalarda tür değiştirmez.",
+    ],
+    "Düz auto üst düzey const ve referansı taşımaz. auto& asıl nesneye bağlanır, const auto& bu yoldan değişikliği engeller. decltype(x) yalın değişkenin bildirilen türünü verirken decltype((x)) bir lvalue için referans verir. Dönüş türü belirsiz bir işlevde birimi ve beklenen türü açık yazmak okumayı kolaylaştırabilir.",
+    [],
+    [],
+    [
+      [
+        "Kopya",
+        ["auto a = x;", "++a;", "return a + x;"],
+        (x) => 2 * x + 1,
+        "a ayrı bir tam sayıdır. Yalnız a artar.",
+        "auto her zaman referans çıkarır.",
+      ],
+      [
+        "Takma ad",
+        ["auto& a = x;", "++a;", "return a + x;"],
+        (x) => 2 * x + 2,
+        "Referans üzerinden artış x değerini de değiştirir.",
+        "auto& kendi bağımsız kopyasını saklar.",
+      ],
+      [
+        "Parantez",
+        ["decltype((x)) a = x;", "a += 3;", "return x;"],
+        (x) => x + 3,
+        "Çift parantezli ifadeden int& çıkar.",
+        "decltype((x)) her koşulda int verir.",
+      ],
+    ],
+    [ref("language/auto", "auto ve tür çıkarımı")],
+  ),
+  practice(
+    "cpp.C20.structured-binding",
+    "Bir işlem birden fazla sonuç döndürüyorsa first ve second yerine anlamlı yerel adlar seç.",
+    "Envanterde for (const auto& [urun, adet] : stok) her kayıt için anahtar ve değeri okunur hale getirir.",
+    [
+      "Yapısal bağlama",
+      "structured binding",
+      "auto [a, b] bir çiftin bileşenlerine sırayla ad verir. Adlar arka planda oluşturulan nesnenin öğelerine bağlıdır.",
+    ],
+    "auto [a,b] = p bir kopya üzerinden çalışır. auto& [a,b] = p kaynağa bağlanır. map öğesinin anahtarı const olduğu için ikinci biçimde bile anahtar değiştirilemez. Bir sınıfın erişilebilir veri üyelerini ayırırken bildirim sırasına ve bağlanan ad sayısına dikkat et.",
+    ["map", "utility"],
+    ["struct Konum { int satir, sutun; };"],
+    [
+      [
+        "Çift",
+        [
+          "std::pair p{x, 3};",
+          "auto [a,b] = p;",
+          "a += b;",
+          "return p.first + a;",
+        ],
+        (x) => 2 * x + 3,
+        "Çift kopyalanır. Toplamda ilk sayı iki kez, ikinci bir kez yer alır.",
+        "Düz auto ile ayrılan ad her zaman asıl çifti değiştirir.",
+      ],
+      [
+        "Koordinat",
+        ["Konum p{x, 2};", "auto& [a,b] = p;", "a += b;", "return p.satir;"],
+        (x) => x + 2,
+        "a ilk üyeye bağlanır. b kadar artış doğrudan satıra yazılır.",
+        "Bağlama sırasını yerel adların alfabetik sırası belirler.",
+      ],
+      [
+        "Envanter",
+        [
+          "std::map<int,int> m{{1,x}};",
+          "auto& [k,v] = *m.begin();",
+          "v += k;",
+          "return m.at(1);",
+        ],
+        (x) => x + 1,
+        "Anahtar sabit kalırken değer anahtar kadar artar.",
+        "map öğesinde değer de daima salt okunurdur.",
+      ],
+    ],
+    [
+      ref(
+        "language/structured_binding",
+        "Yapısal bağlama (structured bindings)",
+      ),
+    ],
+  ),
+  practice(
+    "cpp.C20.constexpr-consteval",
+    "Bir tablo boyutunun derleme sırasında doğrulanmasını sağla. Aynı hesabın çalışma anında da gerekip gerekmediğini ayır.",
+    "Sabit paket başlığı uzunluğunu static_assert ile sınayabilir, hatalı yapılandırmayı uygulama açılmadan yakalayabilirsin.",
+    [
+      "Sabit ifade",
+      "constant expression",
+      "constexpr fonksiyon uygun girdilerle derleme zamanında kullanılabilir. consteval sıradan bir çağrı yerinde sabit değerlendirme gerektirir.",
+    ],
+    "C++20 constinit statik ya da iş parçacığı ömürlü bir değişkenin statik başlatılmasını zorunlu kılar, yazmayı engellemez. const yalnız değişikliği kısıtlar. Bir işlevin normal int parametresi, çağıran sabit vermiş olsa bile gövdede kendiliğinden sabit ifade olmaz.",
+    [],
+    [
+      "constexpr int iki(int n) { return n * 2; }",
+      "consteval int paket(int n) { return n + 4; }",
+    ],
+    [
+      [
+        "Çalışma anı",
+        ["return iki(x);"],
+        (x) => 2 * x,
+        "constexpr işlevi sıradan bir parametre ile çağrılabilir.",
+        "constexpr çağrılarının tamamı zorunlu olarak derleme sırasında yapılır.",
+      ],
+      [
+        "Sabit başlık",
+        ["constexpr int boy = paket(2);", "return x + boy;"],
+        (x) => x + 6,
+        "consteval çağrısı sabit ikiye dört ekler. Son toplam normal bir ifade olabilir.",
+        "consteval sonucuyla yapılan bütün sonraki işlemler sabit olmak zorundadır.",
+      ],
+      [
+        "Denetim",
+        ["static_assert(iki(3) == 6);", "return iki(x + 1);"],
+        (x) => 2 * x + 2,
+        "static_assert derlemede koşulu denetler. Çıktıyı dönüş ifadesi belirler.",
+        "static_assert her çalıştırmada ekrana koşulun sonucunu basar.",
+      ],
+    ],
+    [
+      ref("language/constexpr", "constexpr ve consteval fonksiyonlar"),
+      ref("language/consteval", "constexpr ve consteval fonksiyonlar"),
+    ],
+  ),
+  practice(
+    "cpp.C20.span-string-view",
+    "Dizi ya da metnin yalnız bir bölümünü kopyalamadan işle. Veriyi kimin sakladığını ayrıca takip et.",
+    "Bir ağ paketinin başlığını okurken alıcıya yalnız o bayt aralığını göster.",
+    [
+      "Görünüm",
+      "view",
+      "std::span bitişik öğelere, std::string_view karakterlere sahip olmadan erişir. Görünümün kopyası veriyi kopyalamaz.",
+    ],
+    "Yerel string için oluşturduğun görünümü işlevden döndürürsen kaynak yıkılınca görünüm sallanır. vector yeniden bellek ayırırsa eski span da geçersiz kalır. C++20'de indis sınırını sen denetle. string_view.data() ile başlayan aralık sonunda sıfır karakteri bulunmak zorunda değildir.",
+    ["span", "string_view"],
+    [],
+    [
+      [
+        "Dizi",
+        [
+          "int a[]{x, 2};",
+          "std::span<int> s{a};",
+          "s[0] += s[1];",
+          "return a[0];",
+        ],
+        (x) => x + 2,
+        "Yazılabilir span içinden atama kaynak diziyi değiştirir.",
+        "span kurulduğunda elemanların bağımsız kopyası alınır.",
+      ],
+      [
+        "Alt aralık",
+        [
+          "int a[]{1,x,3};",
+          "std::span<const int> s{a};",
+          "return s.subspan(1).front();",
+        ],
+        (x) => x,
+        "Alt görünüm sıfırdan sayılan birinci indisten başlar.",
+        "subspan(1) her zaman ilk elemanı gösterir.",
+      ],
+      [
+        "Metin",
+        [
+          'std::string_view s = "kod:veri";',
+          "s.remove_prefix(4);",
+          "return x + static_cast<int>(s.size());",
+        ],
+        (x) => x + 4,
+        "Önek kaldırılınca görünümde dört karakter kalır. Metin sabiti değişmez.",
+        "remove_prefix kaynak karakterleri bellekten siler.",
+      ],
+    ],
+    [
+      ref("string/basic_string_view", "std::span ve std::string_view"),
+      ref("container/span", "std::span ve std::string_view"),
+    ],
+  ),
+  practice(
+    "cpp.C20.cpp23",
+    "Bir örneğin hangi standart kitaplığı istediğini tanı. Buradaki çalışan karşılıklar C++20 kullanır.",
+    "Hem eski hem yeni araç zincirini destekleyen bir günlükleme uygulaması çıktı yöntemini derleme sırasında seçebilir.",
+    [
+      "Özellik sınama makrosu",
+      "feature-test macro",
+      "C++23 std::print biçimli çıktı, std::expected<T,E> ise değer veya hata taşımak içindir. C++20 bu iki aracı sağlamaz.",
+    ],
+    'C++23 modunda <print> ile std::print("{}", n) ve <expected> ile std::expected<int, Hata> kullanılabilir. <version> içindeki __cpp_lib_print ve __cpp_lib_expected değerlerini gereken sürümle karşılaştır. Dil modu tek başına kitaplık desteğini kanıtlamaz. C++20 karşılıklarında cout kullan, hata ayrıntısı gerekiyorsa ayrı türleri variant ile ayır.',
+    ["optional", "variant", "sstream"],
+    ["struct Hata { int kod; };"],
+    [
+      [
+        "Biçim",
+        [
+          "std::ostringstream s;",
+          "s << x;",
+          "return static_cast<int>(s.str().size());",
+        ],
+        (x) => String(x).length,
+        "Akışa yazılan pozitif sayının basamakları sayılır. Bu işlem için print gerekmez.",
+        "std::print C++20 standardının parçasıdır.",
+      ],
+      [
+        "Boş sonuç",
+        [
+          "std::optional<int> a;",
+          "if (x % 2 == 0) a = x;",
+          "return a.value_or(1);",
+        ],
+        (x) => (x % 2 === 0 ? x : 1),
+        "Çift sayı saklanır. Boş optional yalnız yedek değeri seçer.",
+        "optional boşken kendi içinde ayrıntılı hata nesnesi taşır.",
+      ],
+      [
+        "Hata türü",
+        [
+          "std::variant<int,Hata> a = Hata{x};",
+          "return std::get<Hata>(a).kod + 1;",
+        ],
+        (x) => x + 1,
+        "Etkin seçenek Hata olduğu için kod okunabilir. variant alternatifleri ayırır.",
+        "C++20 içinde hata ve değeri ayırmak için mutlaka expected gerekir.",
+      ],
+    ],
+    [
+      ref("io/print", "C++23 ile gelen faydalı özellikler"),
+      ref("utility/expected", "C++23 ile gelen faydalı özellikler"),
+    ],
+  ),
+];
+export const LESSONS = Object.fromEntries(lessons.map((l) => [l.id, l]));
