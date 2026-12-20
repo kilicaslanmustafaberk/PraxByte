@@ -27,7 +27,14 @@ Sütun “Çekirdek”: 0.7.2D çekirdek paketinde (`kum-cpp paket-uret`) bulunu
 ## Dağıtım öncesi açık işler
 
 1. Çekirdek pakete LGPLv2.1 tam metni eklenmeli ve LGPL'li başlıkların kaynak sunma yükü değerlendirilmeli.
+   - 0.7.3A (20.12.2026): Teknik kısım tamam. GNU'nun resmî metni (`https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt`, SHA-256 `20E50FE7…5D95`, 26.419 bayt) `research/cpp-lab/lisans/COPYING.LGPLv2.1` olarak saklandı. Paket üretimi bu dosyayı `x86_64-w64-mingw32/share/mingw32/` altına koyar ve bildirime ekler. mingw-w64 deposundaki ham dosya yolları erişilemediği için GNU kaynağı kullanıldı.
+   - Kaynak sunma yükünün değerlendirilmesi hukukî konu olarak açık kalıyor.
 2. LLVM'nin üçüncü taraf alt bileşenleri (ör. libc++ içindeki ryu, LLVM Support içindeki zlib benzeri parçalar) derlenmiş ikililerde varsa bildirimleri listelenmeli. Paket bu listeyi ayrıca sağlamıyor.
+   - 0.7.3A: Paketteki ikililerde iz arandı. Bulunanlar: xxHash (BSD-2; libLLVM, libclang-cpp, ld.lld), BLAKE3 (CC0/Apache-2.0), ConvertUTF (Unicode bildirimi), Ryu (Boost 1.0; libc++).
+   - Bunların metinleri `llvmorg-23.1.8` etiketinden birebir alındı ve `research/cpp-lab/lisans/UCUNCU-TARAF-BILDIRIMLERI.txt` dosyasında toplandı. Paket kökünde dağıtılıyor.
+   - zlib ve zstd izine rastlanmadı.
+   - Arama dize iziyle yapıldı; eksiksizlik hukukî inceleme gerektirir.
+   - Paket üretimi bu iki dosyadan biri eksikse durur ve çıktıyı siler; bildirim özeti dosyaları kapsar.
 3. Öğrencinin ürettiği EXE içine statik giren kitaplıklar (libc++, libunwind, compiler-rt, MinGW-w64 CRT) için PraxByte'ın öğrenciye bir bildirim göstermesi gerekip gerekmediği hukukçuya sorulmalı.
 4. Hata ayıklama bileşeni eklenirse Python ve libffi bildirimleri, GPL araçlar eklenirse kaynak sunma yöntemi kayda geçmeli.
 5. Bu envanter dosya adlarına ve paketteki lisans belgelerine dayanır. Her ikilinin kaynak kodu tek tek incelenmedi.
