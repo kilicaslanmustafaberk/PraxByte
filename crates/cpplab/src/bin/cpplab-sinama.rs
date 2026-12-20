@@ -536,10 +536,10 @@ fn guvenlik() -> i32 {
             .to_string();
         let s4 = o.kos_is(&is, true, &["yaz", &hedef], None, b"", None, None);
         let s4_ad = s4.as_ref().map(|x| x.profil.clone()).unwrap_or_default();
-        println!(
-            "· profil_klasoru_dogrudan (bilgi): {} · ad tuttu mu: {}",
-            cikti(&s4),
-            s4_ad == siradaki
+        r.ekle(
+            s4_ad == siradaki && cikti(&s4).starts_with("reddedildi"),
+            "profil_klasoru_dogrudan",
+            format!("{} · ad tuttu mu: {}", cikti(&s4), s4_ad == siradaki),
         );
         let pr = s3.as_ref().map(|x| x.profil.clone()).unwrap_or_default();
         let pk = std::env::var_os("LOCALAPPDATA")
@@ -650,10 +650,14 @@ fn guvenlik() -> i32 {
             format!("127.0.0.1:{port} yalıtımlı: '{}' {} (sunucuya gelen {gelen}) · kontrol: {} (gelen {gelen_k})", cikti(&s), d(&s), cikti(&k)),
         );
         // Aynı bilgisayarın yerel ağ adresi (dışarı paket gönderilmez).
-        let ip = std::net::UdpSocket::bind("0.0.0.0:0")
-            .ok()
-            .and_then(|u| u.connect("192.0.2.1:9").ok().and(u.local_addr().ok()))
-            .map(|a| a.ip());
+        let ip = if var("--yalniz-loopback") {
+            None
+        } else {
+            std::net::UdpSocket::bind("0.0.0.0:0")
+                .ok()
+                .and_then(|u| u.connect("192.0.2.1:9").ok().and(u.local_addr().ok()))
+                .map(|a| a.ip())
+        };
         match ip {
             Some(std::net::IpAddr::V4(v4)) if !v4.is_loopback() && !v4.is_unspecified() => {
                 let l2 = std::net::TcpListener::bind((v4, 0)).unwrap();
@@ -675,9 +679,9 @@ fn guvenlik() -> i32 {
                 );
             }
             _ => r.ekle(
-                true,
+                false,
                 "ag_yerel_arayuz",
-                "yerel arayüz adresi yok; sınanmadı".into(),
+                "Sınanmadı (yalnız loopback seçildi veya yerel adres yok).".into(),
             ),
         }
     }
@@ -1004,16 +1008,25 @@ fn guvenlik() -> i32 {
             tanitici_kapat(h);
         }
         r.ekle(
-            olay.is_some() && cikti(&s).starts_with("reddedildi") && cikti(&k).starts_with("acildi"),
+            olay.is_some()
+                && cikti(&s).starts_with("reddedildi")
+                && cikti(&k).starts_with("acildi"),
             "nesne_erisimi",
-            format!("başka sürecin olayını açma · yalıtımlı: {} · kontrol: {}", cikti(&s), cikti(&k)),
+            format!(
+                "başka sürecin olayını açma · yalıtımlı: {} · kontrol: {}",
+                cikti(&s),
+                cikti(&k)
+            ),
         );
         // Global ad alanında yeni nesne oluşturma da engellenmeli (ad işgali). 0.7.3A'da
         // engellenemedi: açık risk olarak başarısız kalır.
         r.ekle(
             cikti(&s).contains("global-reddedildi"),
             "global_nesne_olusturma",
-            format!("Global\\ altında mutex oluşturma · yalıtımlı: {}", cikti(&s)),
+            format!(
+                "Global\\ altında mutex oluşturma · yalıtımlı: {}",
+                cikti(&s)
+            ),
         );
     }
     // 21. Pano (0.7.3A): yalnız yalıtımlı koşu; içerik okunmaz, kullanıcının panosu değiştirilmez.

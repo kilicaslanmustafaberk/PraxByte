@@ -71,6 +71,9 @@ if ($LASTEXITCODE -ne 0) {
 }
 & icacls.exe $hedef /setowner '*S-1-5-32-544' | Out-Null
 
+if ($LASTEXITCODE -ne 0) {
+    throw "Paket sahibi doğrulanamadı. Kopyalama yapılmadı."
+}
 Copy-Item -Path (Join-Path $Kaynak '*') -Destination $hedef -Recurse
 
 $kopyaOzet = (Get-FileHash -LiteralPath (Join-Path $hedef 'praxbyte-paket.txt') -Algorithm SHA256).Hash

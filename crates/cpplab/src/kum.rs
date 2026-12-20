@@ -10,8 +10,7 @@
 //!   PROC_THREAD_ATTRIBUTE_HANDLE_LIST ile aktarılır; başka tanıtıcı geçmez.
 //! - Araç zinciri klasörüne erişim işe özel AppContainer kimliğine değil, adlandırılmış bir
 //!   yeteneğe (capability) verilir. Derleyici süreci bu yeteneği taşır, öğrenci programı taşımaz.
-//! - AppContainer'ın kendi profil klasörü yazılabilir kalır (Windows varsayılanı); işe özeldir,
-//!   disk gözetimine katılır ve iş sonunda profil ile birlikte silinir.
+//! - İşe özel profil ağacında yazma reddedilir, alan ayrıca gözetilir ve kapanışta silinir.
 //!
 //! Her çağrı: işe özel AppContainer profili → izin listesi (ACL) → iş nesnesi (Job Object) →
 //! askıda olmadan, öznitelik listesiyle tek seferde oluşturma (AppContainer + iş listesi + alt
@@ -335,6 +334,7 @@ pub(crate) mod ffi {
             dacl: *mut c_void,
             sacl: *mut c_void,
         ) -> u32;
+        pub fn ConvertStringSidToSidW(text: *const u16, sid: *mut *mut c_void) -> i32;
         pub fn ConvertSidToStringSidW(sid: *mut c_void, out: *mut *mut u16) -> i32;
     }
     #[link(name = "bcrypt")]
@@ -556,6 +556,36 @@ impl AcProfil {
             return Err(format!("CreateAppContainerProfile 0x{hr:08X}"));
         }
         Ok(AcProfil { sid, ad: ad.into() })
+    }
+
+    /// Sadece bu işin yeni profil ağacında, mirasa güvenmeden her dizine
+    /// açık ret ekle. Üst dizindeki miras, alt dizinin açık izninden sonra gelir.
+    fn yazmayi_reddet(&self, yol: &Path) -> Result<(), String> {
+        let md = yol.symlink_metadata().map_err(|e| e.to_string())?;
+        if yonlendirme(&md) {
+            return Err("Profil yönlendirmesi".into());
+        }
+        const DENY_ACCESS: i32 = 3;
+        // Veri ekleme/yazma, öznitelik, alt öğe silme, silme ve izin değişikliği.
+        const DEGISIKLIK: u32 = 0x000d_0156;
+        acl_ekle(self.sid, yol, DEGISIKLIK, DENY_ACCESS)?;
+        // Yalnız bu işin yeni, tek kullanımlık profilinde normal kullanıcı
+        // belirtecinden gelen yazma iznini de kapat. Temizliğe silme hakkı kalır.
+        let mut herkes = std::ptr::null_mut();
+        if unsafe { ffi::ConvertStringSidToSidW(wide("S-1-1-0").as_ptr(), &mut herkes) } == 0 {
+            return Err(std::io::Error::last_os_error().to_string());
+        }
+        let ret = acl_ekle(herkes, yol, 0x6, DENY_ACCESS);
+        unsafe {
+            ffi::LocalFree(herkes);
+        }
+        ret?;
+        if md.is_dir() {
+            for item in std::fs::read_dir(yol).map_err(|e| e.to_string())? {
+                self.yazmayi_reddet(&item.map_err(|e| e.to_string())?.path())?;
+            }
+        }
+        Ok(())
     }
 
     /// Profilin kendi klasörü (LOCALAPPDATA\Packages\<ad>).
@@ -911,12 +941,17 @@ pub fn calistir(g: &Istek, iptal: &AtomicBool) -> Result<Sonuc, KumHata> {
             };
             acl_ekle(p.sid, yol, perm, 1).map_err(yal)?;
         }
-        // Profil klasörü (LOCALAPPDATA\Packages\<ad>\AC) AppContainer'ın varsayılan yazılabilir
-        // alanıdır. Ret ACE'si denendi (0053) ancak yazmayı engellemedi; klasör işe özeldir, disk
-        // gözetimine dahildir ve profil silinirken kaldırılır.
-        if profil_dir.is_none() {
-            return Err(yal("profil klasörü bulunamadı".into()));
+        let dir = profil_dir
+            .as_deref()
+            .ok_or_else(|| yal("profil klasörü bulunamadı".into()))?;
+        if !dir
+            .file_name()
+            .and_then(|n| n.to_str())
+            .is_some_and(|n| n.eq_ignore_ascii_case(&ad))
+        {
+            return Err(yal("Profil yolu eşleşmiyor".into()));
         }
+        p.yazmayi_reddet(dir).map_err(yal)?;
     }
     let cpu = ((g.sinir.cpu.as_nanos() / 100) as i64).max(10_000);
     let surec = if g.yalitim { 1 } else { g.surec_siniri.max(1) };
@@ -1079,14 +1114,14 @@ pub fn calistir(g: &Istek, iptal: &AtomicBool) -> Result<Sonuc, KumHata> {
     let boru_bayt = Arc::new(AtomicU64::new(0));
     let t_out = okuyucu(out_r.al(), g.sinir.cikti, asim.clone(), boru_bayt.clone());
     let t_err = okuyucu(err_r.al(), g.sinir.cikti, asim.clone(), boru_bayt.clone());
-    {
+    let t_in = {
         let veri = g.girdi.to_vec();
         let mut f = unsafe { std::fs::File::from_raw_handle(in_w.al() as _) };
         // Okumayan program yazarı bekletmesin diye ayrı iş parçacığı; bitince uç kapanır (EOF).
         std::thread::spawn(move || {
             let _ = f.write_all(&veri);
-        });
-    }
+        })
+    };
     let disk_tepe = std::cell::Cell::new(0u64);
     let disk_olc = || {
         let n = g.izlenen.map(klasor_boyutu).unwrap_or(0)
@@ -1168,7 +1203,9 @@ pub fn calistir(g: &Istek, iptal: &AtomicBool) -> Result<Sonuc, KumHata> {
     let sure = start.elapsed();
     let durdurma = durdurma_basi.map(|t| t.elapsed());
     let t1 = Instant::now();
-    disk_olc();
+    if disk_olc() > g.sinir.disk && durum == Durum::Bitti {
+        durum = Durum::DiskSiniri;
+    }
     // İş nesnesi CPU sınırı süreci STATUS_QUOTA_EXCEEDED (0xC0000044) ile sonlandırır (ölçüldü).
     if durum == Durum::Bitti && cikis == 0xC000_0044 {
         durum = Durum::CpuSiniri;
@@ -1177,8 +1214,14 @@ pub fn calistir(g: &Istek, iptal: &AtomicBool) -> Result<Sonuc, KumHata> {
     let tepe_bellek = job.peak_memory();
     drop(job);
     drop(proc_h);
-    let stdout = t_out.join().unwrap_or_default();
-    let stderr = t_err.join().unwrap_or_default();
+    let (input, out, err) = (t_in.join(), t_out.join(), t_err.join());
+    let hata = |_| KumHata::Sistem("Boru iş parçacığı beklenmedik biçimde durdu.".into());
+    input.map_err(hata)?;
+    let stdout = out.map_err(hata)?;
+    let stderr = err.map_err(hata)?;
+    if asim.load(Ordering::Relaxed) && durum == Durum::Bitti {
+        durum = Durum::CiktiSiniri;
+    }
     drop(profil);
     Ok(Sonuc {
         durum,

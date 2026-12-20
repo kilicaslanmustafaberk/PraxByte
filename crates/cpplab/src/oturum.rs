@@ -194,7 +194,7 @@ struct Oturum {
     profil: ProfilBagi,
     arac: Arc<Arac>,
     yetenek: Arc<Yetenek>,
-    _kilit: paket::Kilit,
+    _kilit: Arc<paket::Kilit>,
     /// Son başarılı derlemenin istek kimliği ve EXE'si.
     son_exe: Option<(u64, Arc<Vec<u8>>)>,
     etkin: Option<EtkinIs>,
@@ -219,6 +219,7 @@ struct IsBileti<'a> {
     istek: u64,
     iptal: Arc<AtomicBool>,
     bitis: Arc<Bitis>,
+    _kilit: Arc<paket::Kilit>,
     arac: Arc<Arac>,
     yetenek: Arc<Yetenek>,
 }
@@ -321,13 +322,19 @@ impl CppLab {
         if self.kilit().acilis != Some(id) {
             return Err(eski_oturum());
         }
+        let liste = paket::dogrula(
+            &self.ayar.paket,
+            &self.ayar.bildirim_ozeti,
+            &self.ayar.surum,
+            Derinlik::Hizli,
+        )?;
+        let kilit = Arc::new(paket::kilitle(&liste)?);
         let d = paket::dogrula(
             &self.ayar.paket,
             &self.ayar.bildirim_ozeti,
             &self.ayar.surum,
             Derinlik::Tam,
         )?;
-        let kilit = paket::kilitle(&d)?;
         let llvm = d.bildirim.alan("llvm").unwrap_or("").to_string();
         let arac = Arac::llvm(&d.kok, &llvm).map_err(|e| CppHata::yeni("paketBozuk", e))?;
         let yetenek = Yetenek::tureti(YETENEK).map_err(KumHata::Yalitim)?;
@@ -450,6 +457,7 @@ impl CppLab {
                     istek,
                     iptal,
                     bitis,
+                    _kilit: o._kilit.clone(),
                     arac: o.arac.clone(),
                     yetenek: o.yetenek.clone(),
                 },

@@ -141,7 +141,8 @@ pub fn dosyalari_listele(kok: &Path) -> Result<Vec<String>, PaketHata> {
     fn gez(kok: &Path, p: &Path, v: &mut Vec<String>) -> Result<(), PaketHata> {
         let rd =
             std::fs::read_dir(p).map_err(|e| PaketHata::Yok(format!("{}: {e}", p.display())))?;
-        for e in rd.flatten() {
+        for e in rd {
+            let e = e.map_err(|e| PaketHata::Yok(e.to_string()))?;
             let md = e
                 .path()
                 .symlink_metadata()
@@ -164,6 +165,12 @@ pub fn dosyalari_listele(kok: &Path) -> Result<Vec<String>, PaketHata> {
         Ok(())
     }
     let mut v = Vec::new();
+    if yonlendirme(
+        &kok.symlink_metadata()
+            .map_err(|e| PaketHata::Yok(e.to_string()))?,
+    ) {
+        return Err(PaketHata::Yonlendirme("paket".into()));
+    }
     gez(kok, kok, &mut v)?;
     v.sort();
     Ok(v)
@@ -228,14 +235,10 @@ pub fn dogrula(
     }
     let mevcut = dosyalari_listele(kok)?;
     let set: std::collections::HashSet<&str> = b.dosyalar.iter().map(|d| d.yol.as_str()).collect();
-    // DLL yerleştirme (DLL planting): bildirimde olmayan .exe/.dll kabul edilmez.
+    // Bildirim dışı başlıklar da derlemeyi etkileyebilir.
     let fazla: Vec<String> = mevcut
         .iter()
         .filter(|r| !set.contains(r.as_str()))
-        .filter(|r| {
-            let k = r.to_ascii_lowercase();
-            k.ends_with(".exe") || k.ends_with(".dll") || k.ends_with(".cfg")
-        })
         .cloned()
         .collect();
     if !fazla.is_empty() {
@@ -282,29 +285,23 @@ pub const SURUM: &str = "20261215";
 /// (`cpplab-sinama paket-uret`) bu değer bilinçli olarak güncellenir.
 pub const BILDIRIM_OZETI: &str = "1D6F219DC764E2F9043AE69BE5CDCAEF8E16CE4085492851633B16248BDEE9CD";
 
-/// Oturum boyunca paketteki çalıştırılabilir dosyaları yazma ve yeniden adlandırmaya karşı
-/// kilitler (paylaşım kipi yalnız okuma). Doğrulama ile kullanım arasındaki değişiklik
-/// riskini (TOCTOU) bu dosyalar için kapatır; başlık ve kitaplık dosyaları için Program Files
-/// izinlerine dayanılır (yalnız yöneticiler yazabilir).
+/// Oturum ve sürmekte olan iş boyunca bildirimi ve girdileri yalnız okumaya paylaşır.
+/// Dizin ağacının korunması için ayrıca Program Files izinleri gerekir.
 pub struct Kilit {
     _dosyalar: Vec<std::fs::File>,
 }
 
-/// Bildirimdeki `bin/*.exe` ve `bin/*.dll` dosyalarını kilitler.
+/// Hızlı denetimden sonra, tam doğrulamadan önce alınır.
 pub fn kilitle(d: &Dogrulama) -> Result<Kilit, PaketHata> {
     use std::os::windows::fs::OpenOptionsExt;
     const FILE_SHARE_READ: u32 = 1;
     let mut v = Vec::new();
-    for f in &d.bildirim.dosyalar {
-        let k = f.yol.to_ascii_lowercase();
-        if !(k.starts_with("bin/") && (k.ends_with(".exe") || k.ends_with(".dll"))) {
-            continue;
-        }
+    for yol in std::iter::once(BILDIRIM).chain(d.bildirim.dosyalar.iter().map(|f| f.yol.as_str())) {
         let dosya = std::fs::OpenOptions::new()
             .read(true)
             .share_mode(FILE_SHARE_READ)
-            .open(d.kok.join(&f.yol))
-            .map_err(|e| PaketHata::Degismis(vec![format!("{} kilitlenemedi: {e}", f.yol)]))?;
+            .open(d.kok.join(yol))
+            .map_err(|e| PaketHata::Degismis(vec![format!("{yol} kilitlenemedi: {e}")]))?;
         v.push(dosya);
     }
     Ok(Kilit { _dosyalar: v })
@@ -315,6 +312,35 @@ mod tests {
     use super::*;
 
     /// Kurulum betiğindeki sabitler ürünün güven köküyle aynı olmalı.
+    #[test]
+    fn baslik_ve_bildirim_is_boyunca_yazilamaz() {
+        let is = crate::kum::Calisma::yeni(&std::env::temp_dir()).unwrap();
+        let kok = is.yol();
+        let baslik = kok.join("ornek.hpp");
+        let bildirim = kok.join(BILDIRIM);
+        std::fs::write(&baslik, "abc").unwrap();
+        let b = bildirim_uret(kok, vec![("surum".into(), "v".into())]).unwrap();
+        let veri = b.metin();
+        std::fs::write(&bildirim, &veri).unwrap();
+        let h = sha256(veri.as_bytes()).unwrap();
+        let d = dogrula(kok, &h, "v", Derinlik::Hizli).unwrap();
+        let kilit = kilitle(&d).unwrap();
+        for p in [&baslik, &bildirim] {
+            assert!(std::fs::OpenOptions::new().write(true).open(p).is_err());
+        }
+        drop(kilit);
+        std::fs::write(&baslik, "xyz").unwrap();
+        assert!(matches!(
+            dogrula(kok, &h, "v", Derinlik::Tam),
+            Err(PaketHata::Degismis(_))
+        ));
+        std::fs::write(kok.join("fazla.hpp"), "").unwrap();
+        assert!(matches!(
+            dogrula(kok, &h, "v", Derinlik::Hizli),
+            Err(PaketHata::Fazla(_))
+        ));
+    }
+
     #[test]
     fn kurulum_betigi_sabitleri_urunle_ayni() {
         let b = include_str!("../kur/Kur-CppPaketi.ps1");
