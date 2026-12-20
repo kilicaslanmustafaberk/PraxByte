@@ -1,0 +1,619 @@
+//! C++ laboratuvarı oturum yöneticisi (0.7.3A). Tauri katmanı bunu ince bir sarmalayıcıyla
+//! kullanır; bütün kurallar burada ve birim sınamalarıyla denetlenir.
+//!
+//! - Oturum açılmadıkça iş parçacığı, süreç, profil veya klasör oluşmaz (K24).
+//! - Oturum açılırken paket bildirimi sabit özetle ve her dosya SHA-256 ile doğrulanır
+//!   (yalnız hızlı denetime güvenilmez), çalıştırılabilir dosyalar oturum boyunca kilitlenir.
+//!   Her derlemeden önce ayrıca hızlı denetim (varlık, boyut, fazla EXE/DLL) yapılır.
+//! - Oturum, açıldığı profil bağına (profil kimliği + dönem) bağlıdır. Başka bağla ya da eski
+//!   oturum kimliğiyle gelen istek reddedilir.
+//! - Bir oturumda aynı anda en çok bir iş (derleme ya da çalıştırma) yürür. Yeni istek süreni
+//!   iptal eder ve onun bitmesini bekler; iptal edilen işin sonucu `Iptal` döner.
+//! - İş bittiğinde oturum kapanmış, profil değişmiş ya da iş başka bir istekle geçilmişse sonuç
+//!   eski sayılır ve atılır (`eskiOturum` / `eskiIstek`).
+//! - Yalıtım kurulamazsa hiçbir şey çalışmaz; yalıtımsız yedek yol yoktur.
+
+use crate::arac::{self, Arac, Hat, YETENEK};
+use crate::kum::{self, Calisma, Durum, KumHata, Sinir, Yetenek};
+use crate::paket::{self, Derinlik, PaketHata};
+use crate::tani::{self, Tani};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard};
+use std::time::{Duration, Instant};
+
+/// Kaynak kodu üst sınırı (bayt, UTF-8).
+pub const KAYNAK_EN_COK: usize = 256 * 1024;
+/// Kapanışta süren işin bitmesi için beklenen en uzun süre.
+const KAPANIS_BEKLEME: Duration = Duration::from_secs(5);
+/// Ön yüze gönderilen ham tanı metni üst sınırı.
+const HAM_TANI_EN_COK: usize = 64 * 1024;
+
+/// Kullanıcıya gösterilecek hata. `kod` ön yüzün karar anahtarıdır, `ileti` Türkçe açıklamadır.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CppHata {
+    pub kod: &'static str,
+    pub ileti: String,
+}
+
+impl CppHata {
+    pub fn yeni(kod: &'static str, ileti: impl Into<String>) -> CppHata {
+        CppHata {
+            kod,
+            ileti: ileti.into(),
+        }
+    }
+}
+
+impl From<PaketHata> for CppHata {
+    fn from(e: PaketHata) -> CppHata {
+        let kod = match &e {
+            PaketHata::Yok(_) => "paketYok",
+            PaketHata::Surum { .. } => "paketSurum",
+            _ => "paketBozuk",
+        };
+        let ek = match &e {
+            PaketHata::Yok(_) => {
+                " C++ dil paketi kurulu değil. Kod derlenmedi; başka bir derleyici aranmaz."
+            }
+            PaketHata::Surum { .. } => " Bu PraxByte sürümü yalnız beklenen paket sürümüyle çalışır.",
+            _ => " Paket değiştirilmiş ya da eksik. Güvenlik için kod derlenmedi; paketi yeniden kurun.",
+        };
+        CppHata::yeni(kod, format!("{e}.{ek}"))
+    }
+}
+
+impl From<KumHata> for CppHata {
+    fn from(e: KumHata) -> CppHata {
+        match e {
+            KumHata::Yalitim(s) => CppHata::yeni(
+                "yalitim",
+                format!("Güvenli çalışma ortamı kurulamadı, kod çalıştırılmadı ({s})."),
+            ),
+            KumHata::Istek(s) => CppHata::yeni("istek", format!("Geçersiz istek: {s}.")),
+            KumHata::Sistem(s) => CppHata::yeni("sistem", format!("Sistem hatası: {s}.")),
+        }
+    }
+}
+
+/// Oturumun hangi profil oturumuna ait olduğu (profil kimliği, dönem). Tauri katmanı verir.
+pub type ProfilBagi = (String, u64);
+
+#[derive(Clone, Debug)]
+pub struct Ayar {
+    pub paket: PathBuf,
+    pub bildirim_ozeti: String,
+    pub surum: String,
+    /// İş klasörlerinin oluşturulduğu üst klasör (kullanıcının geçici klasörü altında).
+    pub gecici_kok: PathBuf,
+    pub derleme_siniri: Sinir,
+    pub calistirma_siniri: Sinir,
+}
+
+impl Ayar {
+    /// Ürün ayarı: Program Files altındaki paket, sabit sürüm ve bildirim özeti.
+    pub fn urun() -> Result<Ayar, String> {
+        Ok(Ayar {
+            paket: crate::konum::paket_yolu()?,
+            bildirim_ozeti: paket::BILDIRIM_OZETI.into(),
+            surum: paket::SURUM.into(),
+            gecici_kok: std::env::temp_dir().join("PraxByte-Cpp"),
+            derleme_siniri: Sinir::derleme(),
+            calistirma_siniri: Sinir::calistirma(),
+        })
+    }
+}
+
+/// Paketin durumu (hızlı denetim; açılışta tam denetim ayrıca yapılır).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PaketDurumu {
+    Hazir {
+        surum: String,
+        llvm: String,
+        dosya: usize,
+        bayt: u64,
+    },
+    Sorunlu(CppHata),
+}
+
+/// Derleme sonucu. Ön yüz `oturum` ve `istek` etkin değilse sonucu atar.
+#[derive(Clone, Debug)]
+pub struct DerlemeSonucu {
+    pub oturum: u64,
+    pub istek: u64,
+    pub basarili: bool,
+    /// `bitti`, `zamanAsimi`, `cpuSiniri`, `iptal`, `ciktiSiniri`, `diskSiniri`.
+    pub durum: &'static str,
+    pub tanilar: Vec<Tani>,
+    pub ham_tani: String,
+    pub sure_ms: u64,
+}
+
+/// Çalıştırma sonucu.
+#[derive(Clone, Debug)]
+pub struct CalismaSonucu {
+    pub oturum: u64,
+    pub istek: u64,
+    pub durum: &'static str,
+    pub cikis: u32,
+    pub stdout: String,
+    pub stderr: String,
+    pub sure_ms: u64,
+    pub tepe_bellek: usize,
+}
+
+/// Durum olayı: `derleniyor`, `calisiyor`, `bitti`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Olay {
+    pub oturum: u64,
+    pub istek: u64,
+    pub tur: &'static str,
+}
+
+pub fn durum_adi(d: Durum) -> &'static str {
+    match d {
+        Durum::Bitti => "bitti",
+        Durum::ZamanAsimi => "zamanAsimi",
+        Durum::CpuSiniri => "cpuSiniri",
+        Durum::Iptal => "iptal",
+        Durum::CiktiSiniri => "ciktiSiniri",
+        Durum::DiskSiniri => "diskSiniri",
+    }
+}
+
+/// Bir işin bittiğini bildiren işaret.
+#[derive(Default)]
+struct Bitis {
+    bitti: Mutex<bool>,
+    cv: Condvar,
+}
+
+impl Bitis {
+    fn bitir(&self) {
+        *self.bitti.lock().unwrap_or_else(|e| e.into_inner()) = true;
+        self.cv.notify_all();
+    }
+    fn bekle(&self, en_cok: Duration) -> bool {
+        let g = self.bitti.lock().unwrap_or_else(|e| e.into_inner());
+        let (g, _) = self
+            .cv
+            .wait_timeout_while(g, en_cok, |b| !*b)
+            .unwrap_or_else(|e| e.into_inner());
+        *g
+    }
+}
+
+struct EtkinIs {
+    istek: u64,
+    iptal: Arc<AtomicBool>,
+    bitis: Arc<Bitis>,
+}
+
+struct Oturum {
+    id: u64,
+    profil: ProfilBagi,
+    arac: Arc<Arac>,
+    yetenek: Arc<Yetenek>,
+    _kilit: paket::Kilit,
+    /// Son başarılı derlemenin istek kimliği ve EXE'si.
+    son_exe: Option<(u64, Arc<Vec<u8>>)>,
+    etkin: Option<EtkinIs>,
+}
+
+struct Ic {
+    oturum: Option<Oturum>,
+}
+
+/// Tauri durumunda tutulan yönetici. Boşken iş parçacığı, süreç veya klasör yoktur.
+pub struct CppLab {
+    ayar: Ayar,
+    ic: Mutex<Ic>,
+    sayac: AtomicU64,
+}
+
+/// İş başlatılırken alınan ve iş bitince bırakılan kayıt.
+struct IsBileti<'a> {
+    lab: &'a CppLab,
+    oturum: u64,
+    istek: u64,
+    iptal: Arc<AtomicBool>,
+    bitis: Arc<Bitis>,
+    arac: Arc<Arac>,
+    yetenek: Arc<Yetenek>,
+}
+
+impl Drop for IsBileti<'_> {
+    fn drop(&mut self) {
+        // Etkin iş hâlâ buysa kaydı kaldır; her durumda bekleyenleri uyandır.
+        let mut ic = self.lab.kilit();
+        if let Some(o) = ic.oturum.as_mut() {
+            if o.id == self.oturum && o.etkin.as_ref().map(|e| e.istek) == Some(self.istek) {
+                o.etkin = None;
+            }
+        }
+        drop(ic);
+        self.bitis.bitir();
+    }
+}
+
+impl CppLab {
+    /// Boş yönetici. Önceki çalışmalardan kalan (sahibi yaşamayan) iş klasörlerini ve
+    /// AppContainer profillerini temizler; iş parçacığı oluşturmaz.
+    pub fn yeni(ayar: Ayar) -> CppLab {
+        if ayar.gecici_kok.is_dir() {
+            let _ = kum::artiklari_temizle(&ayar.gecici_kok);
+        }
+        CppLab {
+            ayar,
+            ic: Mutex::new(Ic { oturum: None }),
+            sayac: AtomicU64::new(0),
+        }
+    }
+
+    pub fn ayar(&self) -> &Ayar {
+        &self.ayar
+    }
+
+    fn kilit(&self) -> MutexGuard<'_, Ic> {
+        self.ic.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn kimlik(&self) -> u64 {
+        self.sayac.fetch_add(1, Ordering::Relaxed) + 1
+    }
+
+    /// Paketin hızlı denetimi (açılış ekranı için; tam denetim `ac` içinde).
+    pub fn paket_durumu(&self) -> PaketDurumu {
+        match paket::dogrula(
+            &self.ayar.paket,
+            &self.ayar.bildirim_ozeti,
+            &self.ayar.surum,
+            Derinlik::Hizli,
+        ) {
+            Ok(d) => PaketDurumu::Hazir {
+                surum: self.ayar.surum.clone(),
+                llvm: d.bildirim.alan("llvm").unwrap_or("").into(),
+                dosya: d.dosya,
+                bayt: d.bayt,
+            },
+            Err(e) => PaketDurumu::Sorunlu(e.into()),
+        }
+    }
+
+    /// Etkin oturum kimliği.
+    pub fn etkin_oturum(&self) -> Option<u64> {
+        self.kilit().oturum.as_ref().map(|o| o.id)
+    }
+
+    /// Oturumda süren işin istek kimliği (yoksa None).
+    pub fn etkin_istek(&self, oturum: u64) -> Option<u64> {
+        let ic = self.kilit();
+        ic.oturum
+            .as_ref()
+            .filter(|o| o.id == oturum)
+            .and_then(|o| o.etkin.as_ref().map(|e| e.istek))
+    }
+
+    /// Oturum açar: paket tam doğrulanır ve kilitlenir. Açık oturum varsa önce kapatılır.
+    /// Engelleyen işlem (tam doğrulama yaklaşık 1 sn).
+    pub fn ac(&self, profil: ProfilBagi) -> Result<u64, CppHata> {
+        self.kapat_hepsi(false);
+        let d = paket::dogrula(
+            &self.ayar.paket,
+            &self.ayar.bildirim_ozeti,
+            &self.ayar.surum,
+            Derinlik::Tam,
+        )?;
+        let kilit = paket::kilitle(&d)?;
+        let llvm = d.bildirim.alan("llvm").unwrap_or("").to_string();
+        let arac = Arac::llvm(&d.kok, &llvm).map_err(|e| CppHata::yeni("paketBozuk", e))?;
+        let yetenek = Yetenek::tureti(YETENEK).map_err(KumHata::Yalitim)?;
+        std::fs::create_dir_all(&self.ayar.gecici_kok)
+            .map_err(|e| CppHata::yeni("sistem", format!("geçici klasör: {e}")))?;
+        let id = self.kimlik();
+        let mut ic = self.kilit();
+        // Bu arada başka bir açılış olduysa onu da kapat (son açılan kazanır).
+        if let Some(eski) = ic.oturum.take() {
+            if let Some(e) = &eski.etkin {
+                e.iptal.store(true, Ordering::SeqCst);
+            }
+        }
+        ic.oturum = Some(Oturum {
+            id,
+            profil,
+            arac: Arc::new(arac),
+            yetenek: Arc::new(yetenek),
+            _kilit: kilit,
+            son_exe: None,
+            etkin: None,
+        });
+        Ok(id)
+    }
+
+    /// Oturumu kapatır; süren iş iptal edilir ve bitmesi beklenir.
+    pub fn kapat(&self, oturum: u64) -> Result<(), CppHata> {
+        let alinan = {
+            let mut ic = self.kilit();
+            match &ic.oturum {
+                Some(o) if o.id == oturum => ic.oturum.take(),
+                _ => return Err(eski_oturum()),
+            }
+        };
+        if let Some(o) = alinan {
+            iptal_ve_bekle(o, true);
+        }
+        Ok(())
+    }
+
+    /// Profil değişti ya da kapandı: oturum hemen kayıttan çıkar, iş iptal edilir (beklenmez).
+    pub fn profil_degisti(&self) {
+        self.kapat_hepsi(false);
+    }
+
+    /// Uygulama kapanıyor: oturum kapatılır, süren işin bitmesi beklenir.
+    pub fn kapanis(&self) {
+        self.kapat_hepsi(true);
+    }
+
+    fn kapat_hepsi(&self, bekle: bool) {
+        let alinan = self.kilit().oturum.take();
+        if let Some(o) = alinan {
+            iptal_ve_bekle(o, bekle);
+        }
+    }
+
+    /// Süren işi iptal eder. İş zaten bittiyse ya da başka istekse etkisizdir.
+    pub fn iptal(&self, oturum: u64, istek: u64) -> Result<bool, CppHata> {
+        let ic = self.kilit();
+        let o = ic
+            .oturum
+            .as_ref()
+            .filter(|o| o.id == oturum)
+            .ok_or_else(eski_oturum)?;
+        match &o.etkin {
+            Some(e) if e.istek == istek => {
+                e.iptal.store(true, Ordering::SeqCst);
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    /// Yeni iş kaydı: oturum ve profil doğrulanır, süren iş iptal edilip beklenir.
+    fn is_al(&self, oturum: u64, profil: &ProfilBagi) -> Result<IsBileti<'_>, CppHata> {
+        let istek = self.kimlik();
+        let (onceki, bilet) = {
+            let mut ic = self.kilit();
+            let o = ic
+                .oturum
+                .as_mut()
+                .filter(|o| o.id == oturum)
+                .ok_or_else(eski_oturum)?;
+            if &o.profil != profil {
+                return Err(CppHata::yeni(
+                    "eskiOturum",
+                    "C++ oturumu başka bir profile ait.",
+                ));
+            }
+            let onceki = o.etkin.take().map(|e| {
+                e.iptal.store(true, Ordering::SeqCst);
+                e.bitis
+            });
+            let iptal = Arc::new(AtomicBool::new(false));
+            let bitis = Arc::new(Bitis::default());
+            o.etkin = Some(EtkinIs {
+                istek,
+                iptal: iptal.clone(),
+                bitis: bitis.clone(),
+            });
+            (
+                onceki,
+                IsBileti {
+                    lab: self,
+                    oturum,
+                    istek,
+                    iptal,
+                    bitis,
+                    arac: o.arac.clone(),
+                    yetenek: o.yetenek.clone(),
+                },
+            )
+        };
+        // Önceki iş iptal edildi; aynı anda iki iş yürümesin diye bitmesi beklenir.
+        if let Some(b) = onceki {
+            if !b.bekle(KAPANIS_BEKLEME) {
+                return Err(CppHata::yeni("mesgul", "Önceki iş zamanında durmadı."));
+            }
+        }
+        Ok(bilet)
+    }
+
+    /// İş bittiğinde sonucun hâlâ geçerli olup olmadığı.
+    fn gecerli(&self, b: &IsBileti) -> Result<(), CppHata> {
+        let ic = self.kilit();
+        match ic.oturum.as_ref() {
+            Some(o) if o.id == b.oturum => {
+                if o.etkin.as_ref().map(|e| e.istek) == Some(b.istek) {
+                    Ok(())
+                } else {
+                    Err(CppHata::yeni(
+                        "eskiIstek",
+                        "Bu sonuç daha yeni bir istekle geçersiz oldu.",
+                    ))
+                }
+            }
+            _ => Err(eski_oturum()),
+        }
+    }
+
+    fn hat<'a>(&self, b: &'a IsBileti) -> Hat<'a> {
+        Hat {
+            arac: &b.arac,
+            yetenek: Some(&b.yetenek),
+            yalitim: true,
+            derleme_siniri: self.ayar.derleme_siniri.clone(),
+            calistirma_siniri: self.ayar.calistirma_siniri.clone(),
+            pid: None,
+        }
+    }
+
+    /// Kaynağı derler ve bağlar. Engelleyen işlem: iş havuzunda çağrılır.
+    pub fn derle(
+        &self,
+        oturum: u64,
+        profil: &ProfilBagi,
+        kaynak: &str,
+        olay: &dyn Fn(Olay),
+    ) -> Result<DerlemeSonucu, CppHata> {
+        if kaynak.len() > KAYNAK_EN_COK {
+            return Err(CppHata::yeni(
+                "kaynakBuyuk",
+                format!("Kaynak {} KiB'tan büyük olamaz.", KAYNAK_EN_COK / 1024),
+            ));
+        }
+        let b = self.is_al(oturum, profil)?;
+        olay(Olay {
+            oturum,
+            istek: b.istek,
+            tur: "derleniyor",
+        });
+        // Her derlemeden önce hızlı denetim (oturumda tam denetim yapıldı, dosyalar kilitli).
+        paket::dogrula(
+            &self.ayar.paket,
+            &self.ayar.bildirim_ozeti,
+            &self.ayar.surum,
+            Derinlik::Hizli,
+        )?;
+        let t0 = Instant::now();
+        let is = Calisma::yeni(&self.ayar.gecici_kok)
+            .map_err(|e| CppHata::yeni("sistem", format!("iş klasörü: {e}")))?;
+        let d = arac::derle(&self.hat(&b), &is, kaynak.as_bytes(), &b.iptal)?;
+        drop(is);
+        self.gecerli(&b)?;
+        let mut ham = d.tani.clone();
+        if ham.len() > HAM_TANI_EN_COK {
+            let mut n = HAM_TANI_EN_COK;
+            while !ham.is_char_boundary(n) {
+                n -= 1;
+            }
+            ham.truncate(n);
+        }
+        let durum = d.bagla.as_ref().unwrap_or(&d.derle).durum;
+        let sonuc = DerlemeSonucu {
+            oturum,
+            istek: b.istek,
+            basarili: d.basarili(),
+            durum: durum_adi(durum),
+            tanilar: tani::ayristir(&d.tani, kaynak),
+            ham_tani: ham,
+            sure_ms: t0.elapsed().as_millis() as u64,
+        };
+        {
+            let mut ic = self.kilit();
+            if let Some(o) = ic.oturum.as_mut().filter(|o| o.id == oturum) {
+                o.son_exe = d.exe.map(|e| (b.istek, Arc::new(e)));
+            }
+        }
+        olay(Olay {
+            oturum,
+            istek: b.istek,
+            tur: "bitti",
+        });
+        Ok(sonuc)
+    }
+
+    /// Son başarılı derlemeyi (`derleme` istek kimliği) toplu girdiyle çalıştırır.
+    pub fn calistir(
+        &self,
+        oturum: u64,
+        profil: &ProfilBagi,
+        derleme: u64,
+        girdi: &str,
+        olay: &dyn Fn(Olay),
+    ) -> Result<CalismaSonucu, CppHata> {
+        if girdi.len() > self.ayar.calistirma_siniri.girdi {
+            return Err(CppHata::yeni(
+                "girdiBuyuk",
+                format!(
+                    "Standart girdi {} KiB'tan büyük olamaz.",
+                    self.ayar.calistirma_siniri.girdi / 1024
+                ),
+            ));
+        }
+        let exe = {
+            let ic = self.kilit();
+            let o = ic
+                .oturum
+                .as_ref()
+                .filter(|o| o.id == oturum)
+                .ok_or_else(eski_oturum)?;
+            match &o.son_exe {
+                Some((id, e)) if *id == derleme => e.clone(),
+                _ => {
+                    return Err(CppHata::yeni(
+                        "derlemeYok",
+                        "Çalıştırılacak güncel bir derleme yok. Önce kodu derleyin.",
+                    ))
+                }
+            }
+        };
+        let b = self.is_al(oturum, profil)?;
+        olay(Olay {
+            oturum,
+            istek: b.istek,
+            tur: "calisiyor",
+        });
+        let is = Calisma::yeni(&self.ayar.gecici_kok)
+            .map_err(|e| CppHata::yeni("sistem", format!("iş klasörü: {e}")))?;
+        let s = arac::calistir(
+            &self.hat(&b),
+            &is,
+            &exe,
+            girdi.as_bytes(),
+            &[],
+            &b.iptal,
+            None,
+        )?;
+        drop(is);
+        self.gecerli(&b)?;
+        olay(Olay {
+            oturum,
+            istek: b.istek,
+            tur: "bitti",
+        });
+        Ok(CalismaSonucu {
+            oturum,
+            istek: b.istek,
+            durum: durum_adi(s.durum),
+            cikis: s.cikis,
+            stdout: String::from_utf8_lossy(&s.stdout).into_owned(),
+            stderr: String::from_utf8_lossy(&s.stderr).into_owned(),
+            sure_ms: s.sure.as_millis() as u64,
+            tepe_bellek: s.tepe_bellek,
+        })
+    }
+}
+
+fn eski_oturum() -> CppHata {
+    CppHata::yeni(
+        "eskiOturum",
+        "C++ oturumu kapalı ya da yenisiyle değişti. Oturumu yeniden açın.",
+    )
+}
+
+fn iptal_ve_bekle(o: Oturum, bekle: bool) {
+    if let Some(e) = &o.etkin {
+        e.iptal.store(true, Ordering::SeqCst);
+        if bekle {
+            e.bitis.bekle(KAPANIS_BEKLEME);
+        }
+    }
+    // Oturum düşünce paket kilidi ve yetenek SID'i bırakılır. Süren işin iş parçacığı kendi
+    // Arc kopyalarını tutar; iptal edildiği için en geç birkaç ms içinde biter.
+}
+
+impl Drop for CppLab {
+    fn drop(&mut self) {
+        self.kapanis();
+    }
+}

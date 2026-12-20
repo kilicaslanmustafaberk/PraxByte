@@ -1,0 +1,26 @@
+# PraxByte C++ laboratuvarı arka ucu (0.7.3A). Masaüstü uygulaması yol bağımlılığıyla kullanır.
+# Araştırma prototipi research/cpp-lab/kum-cpp ayrı ve değişmeden durur.
+# Dış bağımlılık yok: Windows API'leri doğrudan bildirilir (crates/lab8086/src/kum.rs gibi).
+[package]
+name = "praxbyte-cpplab"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "UNLICENSED"
+
+[lib]
+name = "praxbyte_cpplab"
+
+[features]
+# Olumsuz güvenlik sınamalarının karşılaştırma (kontrol) koşusu için yalıtımsız çalıştırma.
+# Ürün derlemesinde açılamaz (lib.rs release derlemesinde derleme hatası verir).
+kontrol-kosusu = []
+# Geliştirme aracı: sabit sınamalar, güvenlik sınamaları, paket üretimi ve sınaması.
+gelistirme = ["kontrol-kosusu"]
+
+[[bin]]
+name = "cpplab-sinama"
+path = "src/bin/cpplab-sinama.rs"
+required-features = ["gelistirme"]
+
+[workspace]
