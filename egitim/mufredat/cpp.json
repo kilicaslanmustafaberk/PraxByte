@@ -2998,6 +2998,7 @@
          "baslik": "Geçersiz kalan referanslar"
         }
        ],
+       "uygulamaDersi": "cpp.c16-vector",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -3048,6 +3049,7 @@
          "baslik": "Seçim ölçütleri"
         }
        ],
+       "uygulamaDersi": "cpp.c16-array-deque-list",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -3096,6 +3098,7 @@
          "baslik": "std::unordered_map"
         }
        ],
+       "uygulamaDersi": "cpp.c16-map",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -3150,6 +3153,7 @@
          "baslik": "Kapsayıcı seçimi"
         }
        ],
+       "uygulamaDersi": "cpp.c16-set",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       }
      ]

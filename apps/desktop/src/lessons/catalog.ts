@@ -66,6 +66,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C13: () => import("./cpp/c13.ts"),
   C14: () => import("./cpp/c14.ts"),
   C15: () => import("./cpp/c15.ts"),
+  C16: () => import("./cpp/c16.ts"),
 };
 
 function lesson(
@@ -1144,6 +1145,42 @@ export const CATALOG: LessonMeta[] = [
     "Dönüş kodu, std::optional ve istisna arasında seçim yapmayı, C++23'teki std::expected'ın ne getirdiğini öğren.",
     CPP,
   ),
+  lesson(
+    "Orta",
+    "C16",
+    "STL kapsayıcıları",
+    "cpp.c16-vector",
+    "vector",
+    "std::vector ile büyüyebilen dizileri, push_back ve size'ı, [] ile at farkını, kapasiteyi ve geçersiz kalan referansları öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C16",
+    "STL kapsayıcıları",
+    "cpp.c16-array-deque-list",
+    "array, deque ve list",
+    "std::array, std::deque ve std::list'in nasıl çalıştığını ve hangi durumda hangisinin seçileceğini öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C16",
+    "STL kapsayıcıları",
+    "cpp.c16-map",
+    "map ve unordered_map",
+    "std::map ve std::unordered_map ile anahtara göre değer tutmayı, aramayı, [] işlecinin yan etkisini ve silmeyi öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C16",
+    "STL kapsayıcıları",
+    "cpp.c16-set",
+    "set ve diğer kapsayıcılar",
+    "std::set ile benzersiz değerleri, std::stack ile son giren ilk çıkar, std::queue ile ilk giren ilk çıkar kuralını ve kapsayıcı seçimini öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -1159,18 +1196,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Orta",
-    code: "C16",
-    title: "STL kapsayıcıları",
-    topics: [
-      "vector",
-      "array, deque ve list",
-      "map ve unordered_map",
-      "set ve diğer kapsayıcılar",
-    ],
-  },
   {
     course: CPP,
     level: "Orta",
