@@ -1,5 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { aciklama } from "../../src/cpplab/tani.ts";
+
+test("Clang tanıları Türkçe açıklanır, bilinmeyen metin yorumlanmaz", () => {
+  for (const m of [
+    "use of undeclared identifier 'yok'",
+    "expected ';' after expression",
+    "expected ')'",
+    "cannot initialize a variable of type 'int' with an lvalue of type 'char'",
+    "'dosya.h' file not found",
+    "no matching function for call to 'f'",
+    "non-void function does not return a value",
+    "redefinition of 'ad'",
+  ])
+    assert.ok(aciklama(m), m);
+  assert.equal(aciklama("unexpected error"), undefined);
+});
+
 import { CppTutarlilik } from "../../src/cpplab/tutarlilik.ts";
 
 test("C++: oturum açılmadan gelen olay ve yanıt atılır", () => {

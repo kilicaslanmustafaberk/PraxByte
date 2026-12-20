@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { modalOpen } from "../app/escape";
 import { navigate, viewFor } from "../app/navigation";
 import { exitApp } from "../app/platform";
@@ -18,6 +25,7 @@ import {
 import { leaveProfile, useProfileState } from "../profile/store";
 import { EditorHost } from "../prototype/EditorHost";
 import { Splitter } from "../prototype/Splitter";
+import { Guide } from "../Tour";
 import { Icon, type IconName } from "../ui/icons";
 import { CppServisi } from "./api.ts";
 import {
@@ -31,6 +39,7 @@ import {
   ornekAdi,
   sureMetni,
 } from "./bicim.ts";
+import { aciklama } from "./tani.ts";
 import type {
   CalismaSonucu,
   CppHata,
@@ -70,11 +79,56 @@ const DUGMELER: {
   { islem: "durdur", ad: "Durdur", kisayol: "Shift+F5", simge: "stop" },
 ];
 
+const adimlar = [
+  [
+    ".cpp-ornekler",
+    "Örnek seç",
+    "Merhaba ile başla. Soldaki diğer iki örnek derleme hatasını ve bitmeyen döngüyü gösterir.",
+  ],
+  [
+    ".cpp-ekran .pb-editor-tabs",
+    "Kodu incele",
+    "Hazır örnekler salt okunur. Çalışma dosyalarında kendi kodunu kaydedebilirsin. Yalnız hazır örnekler derlenir.",
+  ],
+  [
+    "#cpp-girdi",
+    "Program girdisi",
+    "Merhaba örneği için adını buraya yaz. Program bu metni çalışmaya başladığında alır.",
+  ],
+  [
+    "[data-islem=derle]",
+    "Derle",
+    "F7 ile seçtiğin hazır örneği derle. Derleyici hatalarını Sorunlar sekmesinde bulabilirsin.",
+  ],
+  [
+    "[data-islem=calistir]",
+    "Çalıştır",
+    "F5 gerekirse önce derler, sonra programı çalıştırır. Çıktı konsolda görünür.",
+  ],
+  [
+    "[data-islem=durdur]",
+    "Durdur",
+    "Devam eden derlemeyi veya çalışan programı Shift+F5 ile durdurabilirsin.",
+  ],
+  [
+    "#cpp-alt .lab-sekmeler",
+    "Sonuçları incele",
+    "Konsolda çıktıyı oku. Sorunlar sekmesinde bir iletiye basarak satıra git. Derleme çıktısı özgün metni gösterir.",
+  ],
+] as const;
 const GIRDI_EN_COK = 16 * 1024;
 const ALT_EN_AZ = 120;
 
 export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
-  const { session } = useProfileState();
+  const { session, active } = useProfileState();
+  const anahtar = active ? `cpp-guide-${active.id}` : null;
+  const [adim, setAdim] = useState(() =>
+    anahtar && !localStorage.getItem(anahtar) ? 0 : -1,
+  );
+  function bitir(sonuc: string) {
+    setAdim(-1);
+    if (anahtar) localStorage.setItem(anahtar, sonuc);
+  }
   const { settings } = useSettings();
   const servis = useMemo(() => new CppServisi(), []);
 
@@ -222,7 +276,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
             : {}),
           severity:
             t.tur === "hata" ? "error" : t.tur === "uyari" ? "warning" : "info",
-          message: t.ileti,
+          message: [aciklama(t.ileti), t.ileti].filter(Boolean).join("\n"),
         })),
     );
   }, [editorHazir, derleme]);
@@ -256,6 +310,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   /** Derler; başarılıysa true. Eski işlemin sonucu yazılmaz. */
   const derleAdim = useCallback(
     async (no: number, o: SabitOrnek): Promise<boolean> => {
+      setAltAcik(true);
       setAsama("derleniyor");
       setDurum("Derleniyor…");
       derlenen.current = null;
@@ -290,6 +345,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     if (oturum !== "acik" || !ornek || mesgul) return;
     const no = ++isNo.current;
     temizle();
+    setAltAcik(true);
     setSekme("konsol");
     try {
       if (derlenen.current !== ornek.ad && !(await derleAdim(no, ornek)))
@@ -345,7 +401,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (modalOpen() || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.repeat || modalOpen() || e.ctrlKey || e.altKey || e.metaKey) return;
       const i: Islem | null =
         e.key === "F7" && !e.shiftKey
           ? "derle"
@@ -442,7 +498,29 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
         </>
       }
     >
-      <div className="lab-ekran cpp-ekran">
+      {adim >= 0 && editorHazir && ornek && (
+        <Guide
+          key={adim}
+          index={adim}
+          count={adimlar.length}
+          step={adimlar[adim] ?? adimlar[0]}
+          close={() => bitir("atlandi")}
+          back={adim ? () => setAdim(adim - 1) : undefined}
+          next={() =>
+            adim === adimlar.length - 1 ? bitir("tamam") : setAdim(adim + 1)
+          }
+          label={adim === adimlar.length - 1 ? "Bitir" : "İleri"}
+        />
+      )}
+      <div
+        className="lab-ekran cpp-ekran"
+        style={
+          {
+            "--lab-olcek": settings.lab.uiScale / 100,
+            "--cpp-font": `${settings.editor.fontSize}px`,
+          } as CSSProperties
+        }
+      >
         <div
           className="lab-arac"
           role="toolbar"
@@ -464,6 +542,19 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
             </button>
           ))}
           <span className="lab-arac-bosluk" />
+          <button
+            type="button"
+            className="lab-dugme"
+            disabled={!ornek || !editorHazir || mesgul}
+            onClick={() => {
+              setSolAcik(true);
+              setAltAcik(true);
+              setSekme("konsol");
+              setAdim(0);
+            }}
+          >
+            Öğretici
+          </button>
           <button
             type="button"
             className="pb-icon-button"
@@ -759,7 +850,10 @@ function Sorunlar(p: {
                 {s.sutun !== null ? `, Sütun ${s.sutun}` : ""}
               </span>
             )}
-            <span className="cpp-sorun-ileti">{s.ileti}</span>
+            <span className="cpp-sorun-ileti">
+              {aciklama(s.ileti) && <strong>{aciklama(s.ileti)}</strong>}
+              <code>{s.ileti}</code>
+            </span>
           </button>
         </li>
       ))}

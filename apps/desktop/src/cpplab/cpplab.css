@@ -152,6 +152,28 @@
   font-size: 13px;
 }
 
+.cpp-ekran .cpp-girdi textarea,
+.cpp-ekran .cpp-stdout,
+.cpp-ekran .cpp-stderr,
+.cpp-ekran .cpp-ham,
+.cpp-sorun-ileti code {
+  font-size: var(--cpp-font);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.cpp-sorun-ileti strong,
+.cpp-sorun-ileti code {
+  display: block;
+}
+.cpp-sorun-ileti strong {
+  margin-bottom: 4px;
+  font-size: calc(14px * var(--lab-olcek));
+  line-height: 1.5;
+}
+.cpp-ekran button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 /* Sorunlar */
 .cpp-sorunlar {
   list-style: none;
