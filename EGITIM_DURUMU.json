@@ -1152,32 +1152,36 @@
      "sonDegisiklik": "2026-12-20"
     },
     "cpp.C21.bagli-liste": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c21-bagli-liste",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C21.yigin-kuyruk": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c21-yigin-kuyruk",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C21.agac-temelleri": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c21-agac-temelleri",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C21.karma-tablo": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c21-karma-tablo",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C22.arama": {
      "asama": "planlandi",

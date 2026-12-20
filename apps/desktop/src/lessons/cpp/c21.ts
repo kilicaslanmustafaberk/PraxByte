@@ -1,0 +1,207 @@
+import { ref } from "./common.ts";
+import { practice } from "./practice.ts";
+
+const lessons = [
+  practice(
+    "cpp.C21.bagli-liste",
+    "Sık sık başa kayıt ekleyen bir geçmiş listesinde elemanları kaydırmadan bağlantıyı değiştir.",
+    "Bir çalma listesinde seçili parçanın arkasına şarkı eklerken diğer kayıtların adreslerini korumak isteyebilirsin.",
+    [
+      "Düğüm",
+      "node",
+      "Tek bağlı listede her düğüm bir değer ve sonrakine bağlantı tutar. Boş bağlantı zincirin sonudur.",
+    ],
+    "Baş işaretçisinden başla, bağlantı boş olana kadar ilerle. Bilinen bir öncüden sonra ekleme veya silme sabit maliyetlidir, öncüyü aramak doğrusal olabilir. Dizide indise doğrudan ulaşılır. std::list çift yönlüdür. Kendi tek yönlü zincirinde başı ve sonraki düğümleri unique_ptr ile sahiplen. Dolaşırken get() ile ödünç al, silinen düğümü kullanma.",
+    ["memory", "list", "utility"],
+    ["struct Dugum { int veri; std::unique_ptr<Dugum> ileri; };"],
+    [
+      [
+        "Baş ekleme",
+        [
+          "auto bas = std::make_unique<Dugum>();",
+          "bas->veri = x;",
+          "auto yeni = std::make_unique<Dugum>();",
+          "yeni->veri = 2;",
+          "yeni->ileri = std::move(bas);",
+          "return yeni->veri + yeni->ileri->veri;",
+        ],
+        (x) => x + 2,
+        "Eski baş yeni düğümün ardına taşınır. İki değer de erişilebilirdir.",
+        "Başa eklemek için eski baş mutlaka silinmelidir.",
+      ],
+      [
+        "Silme",
+        ["std::list<int> a{1,x,3};", "a.pop_front();", "return a.front();"],
+        (x) => x,
+        "İlk düğüm silinir. İkinci düğüm yeni baş olur.",
+        "pop_front son düğümü siler.",
+      ],
+      [
+        "Dolaşma",
+        [
+          "std::list<int> a{x,1,x};",
+          "int toplam = 0;",
+          "for (int v : a) toplam += v;",
+          "return toplam;",
+        ],
+        (x) => 2 * x + 1,
+        "Aralık döngüsü her düğümü bir kez ziyaret eder. Tekrarlanan değerler ayrı sayılır.",
+        "Liste eşit değerleri otomatik birleştirir.",
+      ],
+    ],
+    [ref("container/list", "Bağlı liste")],
+  ),
+  practice(
+    "cpp.C21.yigin-kuyruk",
+    "İşlerin geliş sırasıyla mı yoksa en yeniden başlayarak mı işleneceğini belirle.",
+    "Geri al komutu son düzenlemeyi, yazıcı sırası en eski bekleyen belgeyi seçer.",
+    [
+      "Yığın ve kuyruk",
+      "stack and queue",
+      "Yığın son gireni önce çıkarır (LIFO). Kuyruk ilk gireni önce çıkarır (FIFO). İkisi de push ile yeni öğe alır.",
+    ],
+    "std::stack için top, std::queue için front sıradaki öğeyi gösterir. pop öğeyi kaldırır ve değer döndürmez. Önce empty ile boşluğu denetle, gereken değeri kopyala, sonra çıkar. Referans alıp öğeyi sildikten sonra o referansı okuma.",
+    ["stack", "queue"],
+    [],
+    [
+      [
+        "Geri al",
+        ["std::stack<int> s;", "s.push(x);", "s.push(x+1);", "return s.top();"],
+        (x) => x + 1,
+        "Son eklenen işlem üsttedir. top onu silmeden gösterir.",
+        "top en eski kaydı verir.",
+      ],
+      [
+        "Yazıcı",
+        ["std::queue<int> q;", "q.push(x);", "q.push(3);", "return q.front();"],
+        (x) => x,
+        "İlk kayıt önde kalır. Yeni kayıt arkaya girer.",
+        "Kuyruk sayısal büyüklüğe göre sıralar.",
+      ],
+      [
+        "Yeniden sırala",
+        [
+          "std::queue<int> q;",
+          "q.push(x);",
+          "q.push(x+2);",
+          "int a = q.front();",
+          "q.pop();",
+          "q.push(a);",
+          "return q.front() + q.back();",
+        ],
+        (x) => 2 * x + 2,
+        "Çıkarılan değer sona döner. İki uçta iki farklı kayıt vardır.",
+        "pop bütün kuyruğu boşaltır.",
+      ],
+    ],
+    [
+      ref("container/stack", "Yığın ve kuyruk"),
+      ref("container/queue", "Yığın ve kuyruk"),
+    ],
+  ),
+  practice(
+    "cpp.C21.agac-temelleri",
+    "Sıralı veride ararken tek karşılaştırmayla bir alt ağacı elemenin koşulunu öğren.",
+    "Bir sözlükte belli iki anahtar arasındaki kayıtları sırayla listelemek için sıralı map uygundur.",
+    [
+      "İkili arama ağacı",
+      "binary search tree",
+      "Kök başlangıç düğümüdür, yaprak çocuksuzdur. Benzersiz anahtarlarda soldaki bütün değerler düğümden küçük, sağdakiler büyüktür.",
+    ],
+    "8 köküne 3 eklemek için sola, 6 eklemek için önce sola sonra sağa git. 6 araması da aynı yolu izler. Sol, kök, sağ sırası 3 6 8 verir. Kök önce gezilirse 8 3 6, sonda gezilirse 6 3 8 çıkar. Sıralı ekleme dengesiz bir yapıda zincir oluşturabilir ve arama doğrusal olur. std::map logaritmik anahtar araması sunar, belirli bir ağaç biçimi şart koşmaz.",
+    ["map"],
+    ["struct Dal { int deger; Dal* sol; Dal* sag; };"],
+    [
+      [
+        "Yerleştirme",
+        [
+          "Dal kok{x,nullptr,nullptr};",
+          "Dal yeni{x+2,nullptr,nullptr};",
+          "if (yeni.deger > kok.deger) kok.sag = &yeni;",
+          "return kok.sag->deger;",
+        ],
+        (x) => x + 2,
+        "Yeni değer daha büyüktür. Sağ bağlantı yaşayan yerel düğümü gösterir.",
+        "Büyük anahtar daima sola eklenir.",
+      ],
+      [
+        "Arama",
+        [
+          "Dal yaprak{x-1,nullptr,nullptr};",
+          "Dal kok{x,&yaprak,nullptr};",
+          "Dal* p = &kok;",
+          "int hedef = x-1;",
+          "while (p && p->deger != hedef)",
+          "    p = hedef < p->deger ? p->sol : p->sag;",
+          "return p ? p->deger : 0;",
+        ],
+        (x) => x - 1,
+        "Hedef kökten küçüktür. Sol yaprakta eşitlik bulunur ve döngü durur.",
+        "Arama her seferinde iki alt ağacın tamamını gezer.",
+      ],
+      [
+        "Sözlük",
+        ["std::map<int,int> m{{x+3,1},{x,2}};", "return m.begin()->first;"],
+        (x) => x,
+        "Varsayılan map sırasındaki ilk anahtar en küçüktür.",
+        "map her zaman ilk eklenen kaydı başta tutar.",
+      ],
+    ],
+    [
+      ref("container/map", "Ağaç ve ikili arama ağacı"),
+      ref("container/set", "Sıralı anahtarlar"),
+    ],
+  ),
+  practice(
+    "cpp.C21.karma-tablo",
+    "Bir ürün kodunu dizide tek tek aramadan stok kaydına eriş. Aynı kovaya düşen iki kodu ayırt et.",
+    "Günlüklerde kimlik başına olay sayarken unordered_map ile sayaç tutabilirsin.",
+    [
+      "Karma fonksiyonu",
+      "hash function",
+      "Karma değeri anahtardan hesaplanır. Tablo bu değerden bir kova seçer. Çakışma durumunda anahtar eşitliği kayıtları ayırır.",
+    ],
+    "Örnek bir tabloda kova numarası anahtarın 5 ile bölümünden kalan olabilir. Bu formül standart kitaplık garantisi değildir. Yük oranı eleman sayısının kova sayısına bölümüdür. Yeniden kovalamada iterator geçersiz kalabilir. Arama ortalama sabit, en kötü doğrusal maliyetlidir. Eşit anahtarlara aynı karma değerini vermek gerekir.",
+    ["unordered_map", "cstddef"],
+    ["struct Sabit { std::size_t operator()(int) const { return 0; } };"],
+    [
+      [
+        "Sayaç",
+        [
+          "std::unordered_map<int,int> m;",
+          "m[7] += x;",
+          "++m[7];",
+          "return m.at(7);",
+        ],
+        (x) => x + 1,
+        "Bulunmayan anahtarda köşeli parantez int değerini sıfırla başlatır. İki işlem aynı sayacı değiştirir.",
+        "Köşeli parantez eksik anahtarda daima istisna atar.",
+      ],
+      [
+        "Çakışma",
+        [
+          "std::unordered_map<int,int,Sabit> m;",
+          "m[1] = x;",
+          "m[2] = 3;",
+          "return m.at(1)+m.at(2);",
+        ],
+        (x) => x + 3,
+        "Sabit karma bütün anahtarları çakıştırır. Ayrı anahtarlar ayrı değerler tutar.",
+        "Aynı karma değeri aynı anahtar demektir.",
+      ],
+      [
+        "Yoklama",
+        [
+          "std::unordered_map<int,int> m{{1,x}};",
+          "int ek = m.contains(2) ? 9 : 0;",
+          "return m.at(1) + ek;",
+        ],
+        (x) => x,
+        "contains olmayan kaydı eklemeden false verir. Ek değer sıfırdır.",
+        "contains aradığı anahtarı tabloya ekler.",
+      ],
+    ],
+    [ref("container/unordered_map", "Karma (hash) tablo mantığı")],
+  ),
+];
+export const LESSONS = Object.fromEntries(lessons.map((l) => [l.id, l]));

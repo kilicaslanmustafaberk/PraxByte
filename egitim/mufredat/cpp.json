@@ -3996,6 +3996,7 @@
          "baslik": "unique_ptr ile sahiplik"
         }
        ],
+       "uygulamaDersi": "cpp.c21-bagli-liste",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -4040,6 +4041,7 @@
          "baslik": "Uygulama örnekleri"
         }
        ],
+       "uygulamaDersi": "cpp.c21-yigin-kuyruk",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -4084,6 +4086,7 @@
          "baslik": "std::map ile ilişkisi"
         }
        ],
+       "uygulamaDersi": "cpp.c21-agac-temelleri",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -4126,6 +4129,7 @@
          "baslik": "unordered_map"
         }
        ],
+       "uygulamaDersi": "cpp.c21-karma-tablo",
        "ilgiliProje": "cpp.proje.envanter"
       }
      ]

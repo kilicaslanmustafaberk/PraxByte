@@ -70,6 +70,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C17: () => import("./cpp/c17.ts"),
   C19: () => import("./cpp/c19.ts"),
   C20: () => import("./cpp/c20.ts"),
+  C21: () => import("./cpp/c21.ts"),
   C18: () => import("./cpp/c18.ts"),
 };
 
@@ -1329,6 +1330,42 @@ export const CATALOG: LessonMeta[] = [
     "Bir örneğin hangi standart kitaplığı istediğini tanı. Buradaki çalışan karşılıklar C++20 kullanır.",
     CPP,
   ),
+  lesson(
+    "İleri",
+    "C21",
+    "Temel veri yapıları",
+    "cpp.c21-bagli-liste",
+    "Bağlı liste",
+    "Sık sık başa kayıt ekleyen bir geçmiş listesinde elemanları kaydırmadan bağlantıyı değiştir.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C21",
+    "Temel veri yapıları",
+    "cpp.c21-yigin-kuyruk",
+    "Yığın ve kuyruk",
+    "İşlerin geliş sırasıyla mı yoksa en yeniden başlayarak mı işleneceğini belirle.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C21",
+    "Temel veri yapıları",
+    "cpp.c21-agac-temelleri",
+    "Ağaç ve ikili arama ağacı",
+    "Sıralı veride ararken tek karşılaştırmayla bir alt ağacı elemenin koşulunu öğren.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C21",
+    "Temel veri yapıları",
+    "cpp.c21-karma-tablo",
+    "Karma (hash) tablo mantığı",
+    "Bir ürün kodunu dizide tek tek aramadan stok kaydına eriş. Aynı kovaya düşen iki kodu ayırt et.",
+    CPP,
+  ),
 ];
 
 /**
@@ -1344,18 +1381,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "İleri",
-    code: "C21",
-    title: "Temel veri yapıları",
-    topics: [
-      "Bağlı liste",
-      "Yığın ve kuyruk",
-      "Ağaç ve ikili arama ağacı",
-      "Karma (hash) tablo mantığı",
-    ],
-  },
   {
     course: CPP,
     level: "İleri",
