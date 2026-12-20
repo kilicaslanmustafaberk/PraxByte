@@ -498,6 +498,53 @@ fn guvenlik() -> i32 {
             cikti(&s3)
         );
     }
+    // 3b. Derleyici sınırı: kaynak, sentetik dosyayı #include ile okutup içeriğini tanıya sızdıramaz
+    {
+        let src = format!(
+            "#include \"{}\"\nint main() {{}}\n",
+            gizli.display().to_string().replace('\\', "/")
+        );
+        let is1 = Calisma::yeni(&kok).unwrap();
+        let s = arac::derle(
+            &hat(&a, Some(&y), true),
+            &is1,
+            src.as_bytes(),
+            &AtomicBool::new(false),
+        );
+        let is2 = Calisma::yeni(&kok).unwrap();
+        let k = arac::derle(
+            &hat(&a, Some(&y), false),
+            &is2,
+            src.as_bytes(),
+            &AtomicBool::new(false),
+        );
+        let ilk = |x: &Result<arac::Derleme, kum::KumHata>| {
+            x.as_ref()
+                .map(|d| {
+                    d.tani
+                        .lines()
+                        .find(|l| l.contains("error"))
+                        .unwrap_or("")
+                        .to_string()
+                })
+                .unwrap_or_else(|e| e.to_string())
+        };
+        let sizdi = |x: &Result<arac::Derleme, kum::KumHata>| {
+            x.as_ref()
+                .map(|d| d.tani.contains("SENTETIK"))
+                .unwrap_or(false)
+        };
+        r.ekle(
+            matches!(&s, Ok(d) if !d.basarili()) && !sizdi(&s) && sizdi(&k),
+            "derleyici_okuma",
+            format!(
+                "yalıtımlı: {} · içerik sızdı mı: {} · kontrol sızdı mı: {}",
+                ilk(&s).replace(&gizli_s.replace('\\', "/"), "<sentetik>"),
+                sizdi(&s),
+                sizdi(&k)
+            ),
+        );
+    }
     // 4. Araç zinciri: çalıştırılan program okuyamaz
     {
         let lic = paket.join("LICENSE.TXT").display().to_string();
