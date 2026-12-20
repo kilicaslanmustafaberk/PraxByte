@@ -56,6 +56,7 @@ function eskiSonuc(): CppHata {
 }
 
 export class CppServisi {
+  private donem = 0;
   private readonly t = new CppTutarlilik();
   private profil: SessionKey | null = null;
   private dinlemeBitir: (() => void) | null = null;
@@ -77,15 +78,21 @@ export class CppServisi {
 
   /** Oturum açar (paket tam doğrulanır) ve olaylara abone olur. */
   async ac(profil: SessionKey, olay?: (o: CppOlay) => void): Promise<number> {
+    const donem = ++this.donem;
     await this.dinlemeyiBitir();
     if (!IN_TAURI) throw kullanilamaz();
     const { listen } = await import("@tauri-apps/api/event");
     // Abonelik açılıştan önce kurulur; oturum bilinmeden gelen olaylar atılır.
     const bitir = await listen<CppOlay>(OLAY_ADI, (e) => {
-      if (this.t.olay(e.payload)) olay?.(e.payload);
+      if (donem === this.donem && this.t.olay(e.payload)) olay?.(e.payload);
     });
     try {
+      if (donem !== this.donem) throw eskiSonuc();
       const id = await cagir<number>("cpp_ac", { session: profil });
+      if (donem !== this.donem) {
+        await cagir<void>("cpp_kapat", { oturum: id }).catch(() => {});
+        throw eskiSonuc();
+      }
       this.profil = profil;
       this.sonDerleme = null;
       this.t.oturumAyarla(id);
@@ -98,6 +105,7 @@ export class CppServisi {
   }
 
   async kapat(): Promise<void> {
+    ++this.donem;
     const id = this.t.oturum;
     this.t.oturumAyarla(null);
     this.profil = null;

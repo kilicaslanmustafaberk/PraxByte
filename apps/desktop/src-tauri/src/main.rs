@@ -537,13 +537,14 @@ async fn cpp_ac(
     profiles.verify(&session).map_err(profil_hatasi)?;
     let lab = cpp.lab()?.clone();
     let key = (session.profile_id.clone(), session.epoch);
-    let id = tauri::async_runtime::spawn_blocking(move || lab.ac(key))
+    let acilis = lab.acmayi_baslat();
+    let id = tauri::async_runtime::spawn_blocking(move || lab.acmayi_bitir(acilis, key))
         .await
         .map_err(cpp_havuz_hatasi)?
         .map_err(CppHataDto::from)?;
     // Açılış sırasında profil değiştiyse oturum hemen kapatılır.
     if let Err(e) = profiles.verify(&session) {
-        cpp.profil_degisti();
+        let _ = cpp.lab()?.kapat(id);
         return Err(profil_hatasi(e));
     }
     Ok(id)

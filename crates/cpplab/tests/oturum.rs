@@ -25,6 +25,23 @@ fn profil(ad: &str) -> (String, u64) {
 fn sessiz(_: Olay) {}
 
 #[test]
+fn eski_acilis_yeni_oturumu_ezemez() {
+    let lab = CppLab::yeni(ayar());
+    let a = lab.acmayi_baslat();
+    let b = lab.acmayi_baslat();
+    assert_eq!(
+        lab.acmayi_bitir(a, profil("a")).unwrap_err().kod,
+        "eskiOturum"
+    );
+    lab.profil_degisti();
+    assert_eq!(
+        lab.acmayi_bitir(b, profil("b")).unwrap_err().kod,
+        "eskiOturum"
+    );
+    assert_eq!(lab.etkin_oturum(), None);
+}
+
+#[test]
 #[ignore = "C++ dil paketi gerekir"]
 fn paket_hazir_ve_tam_dogrulama_ile_acilir() {
     let lab = CppLab::yeni(ayar());

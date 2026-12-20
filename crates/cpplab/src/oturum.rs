@@ -201,6 +201,7 @@ struct Oturum {
 }
 
 struct Ic {
+    acilis: Option<u64>,
     oturum: Option<Oturum>,
 }
 
@@ -245,7 +246,10 @@ impl CppLab {
         }
         CppLab {
             ayar,
-            ic: Mutex::new(Ic { oturum: None }),
+            ic: Mutex::new(Ic {
+                oturum: None,
+                acilis: None,
+            }),
             sayac: AtomicU64::new(0),
         }
     }
@@ -297,7 +301,26 @@ impl CppLab {
     /// Oturum açar: paket tam doğrulanır ve kilitlenir. Açık oturum varsa önce kapatılır.
     /// Engelleyen işlem (tam doğrulama yaklaşık 1 sn).
     pub fn ac(&self, profil: ProfilBagi) -> Result<u64, CppHata> {
-        self.kapat_hepsi(false);
+        self.acmayi_bitir(self.acmayi_baslat(), profil)
+    }
+
+    /// İş havuzuna girmeden önce sıralamayı sabitle.
+    pub fn acmayi_baslat(&self) -> u64 {
+        let mut ic = self.kilit();
+        let id = self.kimlik();
+        ic.acilis = Some(id);
+        let eski = ic.oturum.take();
+        drop(ic);
+        if let Some(o) = eski {
+            iptal_ve_bekle(o, false);
+        }
+        id
+    }
+
+    pub fn acmayi_bitir(&self, id: u64, profil: ProfilBagi) -> Result<u64, CppHata> {
+        if self.kilit().acilis != Some(id) {
+            return Err(eski_oturum());
+        }
         let d = paket::dogrula(
             &self.ayar.paket,
             &self.ayar.bildirim_ozeti,
@@ -310,14 +333,11 @@ impl CppLab {
         let yetenek = Yetenek::tureti(YETENEK).map_err(KumHata::Yalitim)?;
         std::fs::create_dir_all(&self.ayar.gecici_kok)
             .map_err(|e| CppHata::yeni("sistem", format!("geçici klasör: {e}")))?;
-        let id = self.kimlik();
         let mut ic = self.kilit();
-        // Bu arada başka bir açılış olduysa onu da kapat (son açılan kazanır).
-        if let Some(eski) = ic.oturum.take() {
-            if let Some(e) = &eski.etkin {
-                e.iptal.store(true, Ordering::SeqCst);
-            }
+        if ic.acilis != Some(id) {
+            return Err(eski_oturum());
         }
+        ic.acilis = None;
         ic.oturum = Some(Oturum {
             id,
             profil,
@@ -356,7 +376,11 @@ impl CppLab {
     }
 
     fn kapat_hepsi(&self, bekle: bool) {
-        let alinan = self.kilit().oturum.take();
+        let alinan = {
+            let mut ic = self.kilit();
+            ic.acilis = None;
+            ic.oturum.take()
+        };
         if let Some(o) = alinan {
             iptal_ve_bekle(o, bekle);
         }
@@ -380,10 +404,15 @@ impl CppLab {
     }
 
     /// Yeni iş kaydı: oturum ve profil doğrulanır, süren iş iptal edilip beklenir.
-    fn is_al(&self, oturum: u64, profil: &ProfilBagi) -> Result<IsBileti<'_>, CppHata> {
-        let istek = self.kimlik();
+    fn is_al(
+        &self,
+        oturum: u64,
+        profil: &ProfilBagi,
+        derleme: Option<u64>,
+    ) -> Result<IsBileti<'_>, CppHata> {
         let (onceki, bilet) = {
             let mut ic = self.kilit();
+            let istek = self.kimlik();
             let o = ic
                 .oturum
                 .as_mut()
@@ -394,6 +423,13 @@ impl CppLab {
                     "eskiOturum",
                     "C++ oturumu başka bir profile ait.",
                 ));
+            }
+            if let Some(id) = derleme {
+                if o.son_exe.as_ref().map(|e| e.0) != Some(id) {
+                    return Err(CppHata::yeni("derlemeYok", "Güncel bir derleme yok."));
+                }
+            } else {
+                o.son_exe = None;
             }
             let onceki = o.etkin.take().map(|e| {
                 e.iptal.store(true, Ordering::SeqCst);
@@ -425,6 +461,7 @@ impl CppLab {
                 return Err(CppHata::yeni("mesgul", "Önceki iş zamanında durmadı."));
             }
         }
+        self.gecerli(&bilet)?;
         Ok(bilet)
     }
 
@@ -471,7 +508,7 @@ impl CppLab {
                 format!("Kaynak {} KiB'tan büyük olamaz.", KAYNAK_EN_COK / 1024),
             ));
         }
-        let b = self.is_al(oturum, profil)?;
+        let b = self.is_al(oturum, profil, None)?;
         olay(Olay {
             oturum,
             istek: b.istek,
@@ -510,7 +547,15 @@ impl CppLab {
         };
         {
             let mut ic = self.kilit();
-            if let Some(o) = ic.oturum.as_mut().filter(|o| o.id == oturum) {
+            let o = ic
+                .oturum
+                .as_mut()
+                .filter(|o| o.id == oturum)
+                .ok_or_else(eski_oturum)?;
+            {
+                if o.etkin.as_ref().map(|e| e.istek) != Some(b.istek) {
+                    return Err(CppHata::yeni("eskiIstek", "Derleme geçersiz oldu."));
+                }
                 o.son_exe = d.exe.map(|e| (b.istek, Arc::new(e)));
             }
         }
@@ -540,6 +585,7 @@ impl CppLab {
                 ),
             ));
         }
+        let b = self.is_al(oturum, profil, Some(derleme))?;
         let exe = {
             let ic = self.kilit();
             let o = ic
@@ -557,7 +603,6 @@ impl CppLab {
                 }
             }
         };
-        let b = self.is_al(oturum, profil)?;
         olay(Olay {
             oturum,
             istek: b.istek,

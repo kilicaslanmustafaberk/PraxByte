@@ -127,7 +127,7 @@ export function App({ initialView }: { initialView: View }) {
   if (view.screen === "cpplab") {
     return (
       <Suspense fallback={loading("C++ laboratuvarı yükleniyor…")}>
-        <CppEkrani editor={view.editor} />
+        <CppEkrani key={view.editor} editor={view.editor} />
       </Suspense>
     );
   }
