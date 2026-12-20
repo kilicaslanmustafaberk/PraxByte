@@ -857,6 +857,66 @@ pub(crate) mod job {
             unsafe { CloseHandle(self.0) };
         }
     }
+
+    /// 0.7.3A bulgusu: iş nesnesinin süreç başına CPU sınırı süreci hangi çıkış koduyla
+    /// durdurur ve bu sırada duvar saati sınırı geçmiş midir? `kum::calistir` CPU sınırı
+    /// için `0x705` (ERROR_NOT_ENOUGH_QUOTA) bekler; sınıflama ayrıca "sıfırdan farklı çıkış
+    /// ve süre >= sınır" koşuluyla zaman aşımı verir. Bu sınama yalnız iş nesnesini ölçer;
+    /// yürütme koduna dokunmaz. Sentetik süreç: cmd.exe'nin yerleşik boş döngüsü (alt süreç,
+    /// dosya veya ağ kullanmaz).
+    #[cfg(test)]
+    mod cpu_siniri {
+        use super::*;
+        use std::os::windows::io::AsRawHandle;
+        use std::time::{Duration, Instant};
+
+        extern "system" {
+            fn AssignProcessToJobObject(job: isize, process: isize) -> i32;
+        }
+
+        #[test]
+        fn cpu_siniri_cikis_kodu_ve_duvar_suresi() {
+            let sinir = Duration::from_millis(300);
+            let job = Job::new(64 << 20, (sinir.as_nanos() / 100) as i64).unwrap();
+            let t = Instant::now();
+            let mut c = std::process::Command::new(
+                std::env::var_os("ComSpec").unwrap_or_else(|| "cmd.exe".into()),
+            )
+            .args(["/d", "/c", "for /L %i in (0,0,1) do @rem"])
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .unwrap();
+            let ok = unsafe { AssignProcessToJobObject(job.handle(), c.as_raw_handle() as isize) };
+            if ok == 0 {
+                let _ = c.kill();
+                panic!("iş nesnesine atanamadı: {}", std::io::Error::last_os_error());
+            }
+            // Sınır çalışmazsa sınama sonsuza kadar beklemesin.
+            let mut durum = None;
+            while t.elapsed() < Duration::from_secs(30) {
+                if let Some(s) = c.try_wait().unwrap() {
+                    durum = Some(s);
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            let sure = t.elapsed();
+            let Some(durum) = durum else {
+                job.kill();
+                panic!("CPU sınırı 30 sn içinde süreci durdurmadı");
+            };
+            let kod = durum.code().unwrap() as u32;
+            eprintln!("CPU sınırı: çıkış {kod:#x}, duvar {sure:?} (sınır {sinir:?})");
+            // Gözlenen: STATUS_QUOTA_EXCEEDED, 0x705 değil.
+            assert_eq!(kod, 0xC000_0044);
+            assert_ne!(kod, 0x705);
+            // Tek iş parçacıklı süreçte CPU süresi duvar süresini geçemez; bu yüzden durdurma
+            // anında süre >= sınır olur ve kum::calistir'in ikinci koşulu zaman aşımı verir.
+            assert!(sure >= sinir, "{sure:?} < {sinir:?}");
+        }
+    }
 }
 
 /// Sabitlenmiş NASM 3.02 win64 nasm.exe özeti (rapor 0029, `nasm/hazirla-nasm.ps1`).
