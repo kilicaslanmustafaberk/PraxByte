@@ -1220,7 +1220,7 @@ const map: LessonContent = {
       st(
         at(MAP_TRACE, "for (const auto& kayit : stok) {"),
         { "kayit.second": "4" },
-        [],
+        ["kalem 15"],
         'Sıradaki kayıt "silgi" (alfabetik).',
       ),
       st(
