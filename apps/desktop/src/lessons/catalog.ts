@@ -67,6 +67,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C14: () => import("./cpp/c14.ts"),
   C15: () => import("./cpp/c15.ts"),
   C16: () => import("./cpp/c16.ts"),
+  C17: () => import("./cpp/c17.ts"),
 };
 
 function lesson(
@@ -1181,6 +1182,42 @@ export const CATALOG: LessonMeta[] = [
     "std::set ile benzersiz değerleri, std::stack ile son giren ilk çıkar, std::queue ile ilk giren ilk çıkar kuralını ve kapsayıcı seçimini öğren.",
     CPP,
   ),
+  lesson(
+    "Orta",
+    "C17",
+    "Iterator, algoritmalar ve lambda",
+    "cpp.c17-iterator",
+    "Iterator",
+    "begin ve end ile iterator kullanmayı, yarı açık aralığı, iterator türlerini ve kapsayıcı değişince iterator'ların geçersizleşmesini öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C17",
+    "Iterator, algoritmalar ve lambda",
+    "cpp.c17-algoritmalar",
+    "Standart algoritmalar",
+    "sort, find, count, accumulate, min_element ve max_element gibi standart algoritmaları ve aralık sınırlarını öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C17",
+    "Iterator, algoritmalar ve lambda",
+    "cpp.c17-lambda",
+    "Lambda ifadeleri",
+    "Lambda yazımını, değerle ve referansla yakalamayı, lambdaları algoritmalarla kullanmayı ve sallanan yakalamanın tehlikesini öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C17",
+    "Iterator, algoritmalar ve lambda",
+    "cpp.c17-ranges",
+    "Ranges (C++20)",
+    "C++20 ranges algoritmalarını, views::filter ve transform ile zincirlemeyi ve görünümlerin tembel değerlendirilmesini öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -1196,18 +1233,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Orta",
-    code: "C17",
-    title: "Iterator, algoritmalar ve lambda",
-    topics: [
-      "Iterator",
-      "Standart algoritmalar",
-      "Lambda ifadeleri",
-      "Ranges (C++20)",
-    ],
-  },
   {
     course: CPP,
     level: "İleri",
