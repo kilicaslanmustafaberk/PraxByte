@@ -3404,6 +3404,7 @@
          "baslik": "Şablon hataları"
         }
        ],
+       "uygulamaDersi": "cpp.c18-fonksiyon-sablonu",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -3444,6 +3445,7 @@
          "baslik": "CTAD (C++17)"
         }
        ],
+       "uygulamaDersi": "cpp.c18-sinif-sablonu",
        "ilgiliProje": "cpp.proje.envanter"
       },
       {
@@ -3487,6 +3489,7 @@
          "baslik": "Kısaltılmış şablon"
         }
        ],
+       "uygulamaDersi": "cpp.c18-concepts",
        "ilgiliProje": "cpp.proje.envanter"
       }
      ]

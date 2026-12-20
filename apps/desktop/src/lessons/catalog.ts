@@ -68,6 +68,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C15: () => import("./cpp/c15.ts"),
   C16: () => import("./cpp/c16.ts"),
   C17: () => import("./cpp/c17.ts"),
+  C18: () => import("./cpp/c18.ts"),
 };
 
 function lesson(
@@ -1218,6 +1219,33 @@ export const CATALOG: LessonMeta[] = [
     "C++20 ranges algoritmalarını, views::filter ve transform ile zincirlemeyi ve görünümlerin tembel değerlendirilmesini öğren.",
     CPP,
   ),
+  lesson(
+    "İleri",
+    "C18",
+    "Şablonlar",
+    "cpp.c18-fonksiyon-sablonu",
+    "Fonksiyon şablonları (template)",
+    "template ile her türle çalışan fonksiyonlar yazmayı, tür çıkarımını, açık tür belirtmeyi ve şablon hatalarını öğren.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C18",
+    "Şablonlar",
+    "cpp.c18-sinif-sablonu",
+    "Sınıf şablonları",
+    "Sınıf şablonlarını, tür olmayan şablon parametrelerini ve kurucudan tür çıkarımını (CTAD) öğren.",
+    CPP,
+  ),
+  lesson(
+    "İleri",
+    "C18",
+    "Şablonlar",
+    "cpp.c18-concepts",
+    "Concepts (C++20)",
+    "C++20 concept'leriyle şablonları kısıtlamayı, requires yazımını, standart concept'leri ve kısaltılmış şablonları öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -1233,17 +1261,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "İleri",
-    code: "C18",
-    title: "Şablonlar",
-    topics: [
-      "Fonksiyon şablonları (template)",
-      "Sınıf şablonları",
-      "Concepts (C++20)",
-    ],
-  },
   {
     course: CPP,
     level: "İleri",
