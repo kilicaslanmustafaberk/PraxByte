@@ -64,6 +64,7 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C11: () => import("./cpp/c11.ts"),
   C12: () => import("./cpp/c12.ts"),
   C13: () => import("./cpp/c13.ts"),
+  C14: () => import("./cpp/c14.ts"),
 };
 
 function lesson(
@@ -1097,6 +1098,24 @@ export const CATALOG: LessonMeta[] = [
     "Saf sanal fonksiyonları, soyut sınıfları ve programı bir arayüze göre yazmayı öğren.",
     CPP,
   ),
+  lesson(
+    "Orta",
+    "C14",
+    "Operatör aşırı yükleme",
+    "cpp.c14-operator-asiri-yukleme",
+    "Operatör aşırı yükleme",
+    "İşleç fonksiyonlarını, üye ve üye olmayan işleçleri, << ile yazdırmayı ve işleçlerin beklenen anlamını korumayı öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C14",
+    "Operatör aşırı yükleme",
+    "cpp.c14-karsilastirma-uzay-gemisi",
+    "Karşılaştırma ve <=> (C++20)",
+    "C++20'deki == kuralını, <=> işlecini, = default karşılaştırmaları ve strong ile partial sıralama farkını öğren.",
+    CPP,
+  ),
 ];
 
 /**
@@ -1112,13 +1131,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: CPP,
-    level: "Orta",
-    code: "C14",
-    title: "Operatör aşırı yükleme",
-    topics: ["Operatör aşırı yükleme", "Karşılaştırma ve <=> (C++20)"],
-  },
   {
     course: CPP,
     level: "Orta",

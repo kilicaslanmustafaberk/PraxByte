@@ -952,18 +952,20 @@
      "sonDegisiklik": "2026-12-20"
     },
     "cpp.C14.operator-asiri-yukleme": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c14-operator-asiri-yukleme",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C14.karsilastirma-uzay-gemisi": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "yok",
-     "sonDegisiklik": "2026-12-19"
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c14-karsilastirma-uzay-gemisi",
+     "sonDegisiklik": "2026-12-20"
     },
     "cpp.C15.dosya-islemleri": {
      "asama": "planlandi",

@@ -2729,6 +2729,7 @@
          "baslik": "Beklenen anlamı koruma"
         }
        ],
+       "uygulamaDersi": "cpp.c14-operator-asiri-yukleme",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {
@@ -2772,6 +2773,7 @@
          "baslik": "strong ve partial sıralama"
         }
        ],
+       "uygulamaDersi": "cpp.c14-karsilastirma-uzay-gemisi",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       }
      ]
