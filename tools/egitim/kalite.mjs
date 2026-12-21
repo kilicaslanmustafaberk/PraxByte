@@ -377,6 +377,9 @@ export function checkProjects(projects, docProjects, lessonIds, api) {
     if (h.explained.some((e) => e.line < 1 || e.line > h.solution.length))
       err(`Açıklama satırı örnek çözümün dışında: ${where}`);
     if (!content.sources.length) err(`Kaynak yok: ${where}`);
+    // C++ projelerinde otomatik değerlendirme yoktur; örnek çözüm cpplab-sinama
+    // kutuphane komutunda gerçek derleyiciyle ve kenar durumlarla sınanır.
+    if (content.language !== "asm8086") continue;
     const nb = api.check(h.solution);
     if (nb) err(`Örnek çözüm denetimden geçmiyor: ${where}: ${nb.message}`);
     const full = api.evaluate(content, h.solution.join("\n"), "full", 1);

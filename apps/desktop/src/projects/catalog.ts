@@ -5,6 +5,7 @@
 import type { ProjectContent, ProjectMeta } from "./types.ts";
 
 const ASM = { id: "asm8086", title: "Assembly 8086" };
+const CPP = { id: "cpp", title: "C++" };
 
 export const PROJECTS: ProjectMeta[] = [
   {
@@ -49,6 +50,52 @@ export const PROJECTS: ProjectMeta[] = [
       { lessonId: "asm8086.a15-movs-lods-stos", title: "Dizi komutları" },
     ],
   },
+  // 0.7.5A C++ bitirme projeleri. Otomatik değerlendirme kapalıdır; örnek çözüm
+  // laboratuvarda güvenilir sabit örnek olarak çalışır.
+  {
+    id: "cpp.proje.market-fisi",
+    version: 1,
+    language: "cpp",
+    level: "Kolay",
+    course: CPP,
+    title: "Market fişi hesaplayıcı",
+    summary:
+      "Ürün adı, adet ve fiyatı okuyup ara toplam, indirim ve KDV'li toplamı kuruş hassasiyetiyle yazdır; geçersiz satırı reddet.",
+    prerequisites: [
+      { lessonId: "cpp.c03-tur-donusumleri", title: "Tür dönüşümleri" },
+      { lessonId: "cpp.c05-dongu-kaliplari", title: "Döngü kalıpları" },
+    ],
+  },
+  {
+    id: "cpp.proje.ogrenci-notlari",
+    version: 1,
+    language: "cpp",
+    level: "Orta",
+    course: CPP,
+    title: "Öğrenci not sistemi",
+    summary:
+      "Öğrenci kayıtlarını struct ve vector ile tut, ortalama ve harf notu hesapla, kayıtları yazıp veri kaybetmeden geri oku.",
+    prerequisites: [
+      { lessonId: "cpp.c11-struct", title: "struct" },
+      { lessonId: "cpp.c16-vector", title: "vector" },
+      { lessonId: "cpp.c15-dosya-islemleri", title: "Dosya işlemleri" },
+    ],
+  },
+  {
+    id: "cpp.proje.envanter",
+    version: 1,
+    language: "cpp",
+    level: "Zor",
+    course: CPP,
+    title: "Envanter yönetimi",
+    summary:
+      "Sınıf, map, istisna ve akıllı pointer ile stok ekleme, çıkarma, arama ve raporlama yapan program; stok eksiye düşmez.",
+    prerequisites: [
+      { lessonId: "cpp.c19-raii", title: "RAII" },
+      { lessonId: "cpp.c16-map", title: "map ve unordered_map" },
+      { lessonId: "cpp.c15-istisnalar", title: "Hata ve istisna yönetimi" },
+    ],
+  },
 ];
 
 const LOADERS: Record<string, () => Promise<ProjectContent>> = {
@@ -58,6 +105,12 @@ const LOADERS: Record<string, () => Promise<ProjectContent>> = {
     import("./asm8086/depo.ts").then((m) => m.PROJECT),
   "asm8086.proje.sensor-tamponu": () =>
     import("./asm8086/sensor.ts").then((m) => m.PROJECT),
+  "cpp.proje.market-fisi": () =>
+    import("./cpp/market-fisi.ts").then((m) => m.PROJECT),
+  "cpp.proje.ogrenci-notlari": () =>
+    import("./cpp/ogrenci-notlari.ts").then((m) => m.PROJECT),
+  "cpp.proje.envanter": () =>
+    import("./cpp/envanter.ts").then((m) => m.PROJECT),
 };
 
 export const projectMeta = (id: string) => PROJECTS.find((p) => p.id === id);

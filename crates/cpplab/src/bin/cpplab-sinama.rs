@@ -394,6 +394,54 @@ fn sabit() -> i32 {
 /// Ürünün güvenilir sabit listesindeki her kütüphane örneği yalıtım içinde derlenir, örnek
 /// girdiyle çalıştırılır ve standart çıktı birebir karşılaştırılır. Uyarı, standart hata
 /// çıktısı veya sıfırdan farklı çıkış kodu da başarısızlıktır.
+/// Bitirme projesi örnek çözümlerinin kenar durumları: (örnek, girdi, beklenen stdout, çıkış kodu).
+const KENAR: &[(&str, &str, &str, u32)] = &[
+    (
+        "proje-market-fisi",
+        "1\nÇay 1000 100000.00\n",
+        "Çay x1000 = 100000000.00 TL\nAra toplam: 100000000.00 TL\nİndirim: 10000000.00 TL\nKDV (%20): 18000000.00 TL\nGenel toplam: 108000000.00 TL\n",
+        0,
+    ),
+    (
+        "proje-market-fisi",
+        "2\nKalem 1 12.\nSilgi 1001 1\n",
+        "Geçersiz fiyat: Kalem\nGeçersiz adet: Silgi\nAra toplam: 0.00 TL\nİndirim: 0.00 TL\nKDV (%20): 0.00 TL\nGenel toplam: 0.00 TL\n",
+        0,
+    ),
+    (
+        "proje-market-fisi",
+        "2\nKek 3 0.05\n",
+        "Kek x3 = 0.15 TL\nEksik ürün satırı: 2. ürün okunamadı.\nAra toplam: 0.15 TL\nİndirim: 0.00 TL\nKDV (%20): 0.03 TL\nGenel toplam: 0.18 TL\n",
+        0,
+    ),
+    ("proje-market-fisi", "51\n", "Ürün sayısı 1 ile 50 arasında olmalı.\n", 1),
+    (
+        "proje-ogrenci-notlari",
+        "2\nA 85 85\nB 84 85\n",
+        "A: ortalama 85.0, harf A\nB: ortalama 84.6, harf B\nSınıf ortalaması: 84.8\nKayıt yazıldı: 2 öğrenci\nGeri okundu: 2 öğrenci, veriler aynı\nBozuk kayıt denemesi: kayıt 2 okunamadı; önceki 2 kayıt korunuyor\n",
+        0,
+    ),
+    (
+        "proje-ogrenci-notlari",
+        "1\nAli -1 50\n",
+        "Ali: notlar 0 ile 100 arasında olmalı, kayıt atlandı.\nGeçerli öğrenci yok.\n",
+        1,
+    ),
+    ("proje-ogrenci-notlari", "2\nAli 50\n", "1. öğrenci okunamadı.\n", 1),
+    (
+        "proje-envanter",
+        "ekle k 100000\nekle k 100000\nekle k 100000\nekle k 100000\nekle k 100000\nekle k 100000\nekle k 100000\nekle k 100000\nekle k 100000\nekle k 100000\nekle k 1\nrapor\n",
+        "Eklendi: k (100000)\nEklendi: k (100000)\nEklendi: k (100000)\nEklendi: k (100000)\nEklendi: k (100000)\nEklendi: k (100000)\nEklendi: k (100000)\nEklendi: k (100000)\nEklendi: k (100000)\nEklendi: k (100000)\nHata: k için stok üst sınırı aşılır\nRapor:\nk: 1000000\nToplam ürün çeşidi: 1, toplam adet: 1000000\n",
+        0,
+    ),
+    (
+        "proje-envanter",
+        "cikar kalem 1\nekle\nrapor\n\nyok x 1\nekle a 0\n",
+        "Hata: kalem envanterde yok\nHata: ürün adı eksik\nRapor:\nToplam ürün çeşidi: 0, toplam adet: 0\nHata: bilinmeyen komut: yok\nHata: a için geçersiz miktar\n",
+        0,
+    ),
+];
+
 fn kutuphane() -> i32 {
     use praxbyte_cpplab::sabit::KUTUPHANE;
     let (a, y) = arac_al("llvm");
@@ -458,6 +506,35 @@ fn kutuphane() -> i32 {
                         }
                         if saglam {
                             satir += " · geçersiz girdi 3/3";
+                        }
+                        // Bitirme projesi çözümlerinin kenar durumları: tam çıktı ve çıkış kodu.
+                        let mut kenar = 0;
+                        for (k_ad, k_girdi, k_beklenen, k_kod) in KENAR {
+                            if k_ad != ad {
+                                continue;
+                            }
+                            match arac::calistir(&h, &is, exe, k_girdi.as_bytes(), &[], &iptal, None) {
+                                Ok(k)
+                                    if k.durum == Durum::Bitti
+                                        && k.cikis == *k_kod
+                                        && crlf(&k.stdout) == *k_beklenen => kenar += 1,
+                                Ok(k) => {
+                                    saglam = false;
+                                    satir += &format!(
+                                        " · kenar {k_girdi:?}: {:?} çıkış {} gözlenen {:?}",
+                                        k.durum,
+                                        k.cikis,
+                                        crlf(&k.stdout)
+                                    );
+                                }
+                                Err(e) => {
+                                    saglam = false;
+                                    satir += &format!(" · kenar {k_girdi:?}: {e}");
+                                }
+                            }
+                        }
+                        if kenar > 0 {
+                            satir += &format!(" · kenar durum {kenar}");
                         }
                         ok && saglam
                     }

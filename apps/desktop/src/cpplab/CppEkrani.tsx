@@ -24,6 +24,7 @@ import {
 } from "../editor/types";
 import { CATALOG } from "../lessons/catalog";
 import { leaveProfile, useProfileState } from "../profile/store";
+import { projectMeta } from "../projects/catalog";
 import { EditorHost } from "../prototype/EditorHost";
 import { Splitter } from "../prototype/Splitter";
 import { Guide } from "../Tour";
@@ -45,6 +46,7 @@ import {
   type DerstenGelis,
   dersKaydirmasiKaydet,
   derstenGelisiAl,
+  projedenMi,
 } from "./dersBagi.ts";
 import { useCppDosyalari } from "./dosyalar";
 import { aciklama } from "./tani.ts";
@@ -493,6 +495,13 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   });
   const derseDon = () => {
     if (!dersten) return;
+    if (projedenMi(dersten.ders)) {
+      const projectId = dersten.ders;
+      void ayril(() =>
+        navigate({ screen: "project", projectId, editor: kind }),
+      );
+      return;
+    }
     dersKaydirmasiKaydet(dersten.ders, dersten.kaydirma);
     void ayril(() => navigate({ screen: "lessons", lesson: dersten.ders }));
   };
@@ -662,15 +671,16 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
         </div>
         {dersten && (
           <output className="cpp-bilgi-serit cpp-dersten">
-            {`Dersten açıldı: ${CATALOG.find((l) => l.id === dersten.ders)?.title ?? dersten.ders}. `}
-            Hazır örnek salt okunurdur; kendi dosyan ayrı kaydedilir.{" "}
+            {projedenMi(dersten.ders)
+              ? `Projeden açıldı: ${projectMeta(dersten.ders)?.title ?? dersten.ders}. Örnek çözüm salt okunurdur; kendi çözümünü ayrı bir dosyaya yaz. `
+              : `Dersten açıldı: ${CATALOG.find((l) => l.id === dersten.ders)?.title ?? dersten.ders}. Hazır örnek salt okunurdur; kendi dosyan ayrı kaydedilir. `}
             <button
               type="button"
               className="pb-button"
               disabled={mesgul}
               onClick={derseDon}
             >
-              Derse dön
+              {projedenMi(dersten.ders) ? "Projeye dön" : "Derse dön"}
             </button>
           </output>
         )}
@@ -718,7 +728,9 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                   const ogeler = liste.filter(
                     (o) =>
                       (ORNEK_BILGI[o.ad]?.grup ?? "Laboratuvar denemeleri") ===
-                      grup,
+                        grup &&
+                      // Proje çözümü kendiliğinden gösterilmez; yalnız açıksa listelenir.
+                      (grup !== "Proje çözümleri" || o.ad === secili),
                   );
                   if (!ogeler.length) return null;
                   const icinde = ogeler.some((o) => o.ad === secili);

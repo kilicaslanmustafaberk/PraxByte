@@ -14,6 +14,8 @@ export const ORNEK_GRUPLARI = [
   "Diziler",
   "Fonksiyonlar ve ileri konular",
   "Laboratuvar denemeleri",
+  // Bitirme projesi örnek çözümleri yalnız projeden açılınca listede görünür.
+  "Proje çözümleri",
 ] as const;
 export type OrnekGrubu = (typeof ORNEK_GRUPLARI)[number];
 
@@ -238,6 +240,27 @@ export const ORNEK_BILGI: Record<string, OrnekBilgisi> = {
       "Kaynak nesneleri kapsam bitince ters sırayla kendiliğinden kapanır.",
     hedef: "Kurucu ve yıkıcıyla kaynak yönetimi.",
     ders: "cpp.c19-raii",
+  },
+  "proje-market-fisi": {
+    ad: "Proje çözümü: Market fişi",
+    grup: "Proje çözümleri",
+    aciklama:
+      "Kuruş cinsinden tamsayı hesapla ara toplam, indirim ve KDV'li toplam.",
+    hedef: "Yuvarlama hatası olmadan para hesabı ve girdi doğrulama.",
+  },
+  "proje-ogrenci-notlari": {
+    ad: "Proje çözümü: Öğrenci not sistemi",
+    grup: "Proje çözümleri",
+    aciklama:
+      "struct ve vector ile not kayıtları; kaydetme, geri okuma ve bozuk kayıt denetimi.",
+    hedef: "Veri kaybetmeden kayıt yazma ve okuma.",
+  },
+  "proje-envanter": {
+    ad: "Proje çözümü: Envanter yönetimi",
+    grup: "Proje çözümleri",
+    aciklama:
+      "Sınıf, map, istisna ve unique_ptr ile stok ekleme, çıkarma, arama ve rapor.",
+    hedef: "Stok eksiye düşmeden hata yönetimi ve kaynak sahipliği.",
   },
   merhaba: {
     ad: "Merhaba, girdi oku",

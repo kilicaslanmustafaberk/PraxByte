@@ -7,7 +7,12 @@ import { evaluate } from "../../src/projects/evaluate.ts";
 import { createRunner } from "../../src/projects/runner.ts";
 
 const projects = Object.fromEntries(
-  await Promise.all(PROJECTS.map(async (m) => [m.id, await loadProject(m.id)])),
+  await Promise.all(
+    PROJECTS.filter((m) => m.language === "asm8086").map(async (m) => [
+      m.id,
+      await loadProject(m.id),
+    ]),
+  ),
 );
 const P = {
   otopark: projects["asm8086.proje.otopark"],
@@ -44,15 +49,16 @@ function rejects(p, lines, requirement, pattern) {
 }
 
 test("katalog ve içerik uyumlu; kimlikler müfredatla aynı", () => {
+  const asm = PROJECTS.filter((p) => p.language === "asm8086");
   assert.deepEqual(
-    PROJECTS.map((p) => p.id),
+    asm.map((p) => p.id),
     [
       "asm8086.proje.otopark",
       "asm8086.proje.depo-sayim",
       "asm8086.proje.sensor-tamponu",
     ],
   );
-  for (const m of PROJECTS) {
+  for (const m of asm) {
     const p = projects[m.id];
     assert.equal(p.id, m.id);
     assert.equal(p.version, m.version);

@@ -27,6 +27,9 @@ export function evaluate(
         mode,
         runId,
       );
+    case "cpp":
+      // C++ projelerinde serbest kod çalıştırma kapalıdır; değerlendirme yapılmaz.
+      throw new Error("C++ projeleri otomatik değerlendirilmez.");
   }
 }
 
@@ -38,5 +41,7 @@ export function quickProblems(
   switch (language) {
     case "asm8086":
       return syntaxProblems(code);
+    case "cpp":
+      return [];
   }
 }

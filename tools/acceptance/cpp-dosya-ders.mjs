@@ -276,6 +276,69 @@ try {
 	assert.ok(Math.abs(y2 - y) <= 4, `kaydırma ${y} → ${y2}`);
 	tamam(`Derse dönüşte kaydırma konumu korundu (${y} → ${y2})`);
 
+	// --- 0.7.5A bitirme projesi: görev sayfası, sırayla açılan yardım, örnek çözüm
+	await gorunumeGit({
+		screen: "project",
+		projectId: "cpp.proje.market-fisi",
+		editor: "codemirror",
+	});
+	await wait(
+		`${q(".pb-cpp-project h1")}?.innerText==='Market fişi hesaplayıcı'`,
+	);
+	const basliklar = await d(
+		"Array.from(document.querySelectorAll('.pb-cpp-project h2')).map(h=>h.innerText)",
+	);
+	for (const h of [
+		"Senaryo",
+		"Gereksinimler",
+		"Veri ve sınırlar",
+		"Ara hedefler",
+		"Yardım",
+	])
+		assert.ok(basliklar.includes(h), h);
+	assert.equal(await d(`!!${byText("Örnek çözümü laboratuvarda aç")}`), false);
+	await shot("bitirme-projesi");
+	for (let i = 1; i <= 6; i++)
+		await hit(
+			`Array.from(document.querySelectorAll('button')).find(b=>b.innerText.startsWith('${i}. yardımı aç'))`,
+		);
+	await wait(`${q(".pb-project-help[open] pre, .pb-project-help[open] code")}`);
+	tamam(
+		`Bitirme projesi sayfası: ${basliklar.length} bölüm, 6 yardım düzeyi sırayla açıldı`,
+	);
+	await button("Örnek çözümü laboratuvarda aç");
+	await wait(q(".cpp-dersten"));
+	assert.match(
+		await d(`${q(".cpp-dersten")}.innerText`),
+		/Projeden açıldı: Market fişi/,
+	);
+	await wait(
+		q(
+			"[data-ornek=proje-market-fisi][aria-current=true], [data-ornek=proje-market-fisi]",
+		),
+	);
+	await wait(`${q("#cpp-girdi")}.value.startsWith('4')`);
+	await wait(q("[data-islem=calistir][aria-disabled=false]"), 600);
+	await key("F5", 116);
+	await wait(
+		`${q(".cpp-stdout")}?.innerText.includes('Genel toplam: 567.80 TL')`,
+		600,
+	);
+	await shot("proje-ornek-cozum");
+	tamam("Örnek çözüm laboratuvarda çalıştı (Genel toplam: 567.80 TL)");
+	await button("Projeye dön");
+	await wait(
+		`${q(".pb-cpp-project h1")}?.innerText==='Market fişi hesaplayıcı'`,
+	);
+	await wait(q(".pb-cpp-project-actions"));
+	tamam("Projeye dönüş");
+	await click('.pb-rail-item[aria-label="Ana sayfa"]');
+	await wait(q(".pb-home"));
+	await button("C++ laboratuvarı");
+	await wait(q("[data-ornek]"));
+	assert.equal(await d(`!!${q("[data-ornek=proje-market-fisi]")}`), false);
+	tamam("Proje çözümü laboratuvar listesinde kendiliğinden görünmüyor");
+
 	// Laboratuvar ekranından çıkış ve geçici iş klasörü
 	console.log("çıkış ms", await cdpCikis(a));
 	assert.equal(a.cikti()?.kod, 0);

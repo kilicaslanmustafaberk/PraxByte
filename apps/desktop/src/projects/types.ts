@@ -8,7 +8,11 @@
  */
 import type { Source } from "../lessons/types.ts";
 
-export type ProjectLanguage = "asm8086";
+/**
+ * `cpp` projeleri (0.7.5A) yalnız görev, yardım ve örnek çözüm sunar; serbest kod
+ * çalıştırma güvenlik doğrulaması tamamlanana kadar otomatik değerlendirme yoktur.
+ */
+export type ProjectLanguage = "asm8086" | "cpp";
 export type ProjectLevel = "Kolay" | "Orta" | "Zor";
 
 /** Katalogda duran hafif bilgi; içerik yalnız proje açılınca yüklenir. */
@@ -71,8 +75,12 @@ export interface ProjectContent {
   problem: string[];
   goals: string[];
   io: { inputs: string[]; outputs: string[] };
-  /** Bellek ve port yerleşimi. */
+  /** Bellek ve port yerleşimi (C++ projelerinde veri ve sınırlar tablosu). */
   layout: TableSpec;
+  /** Yerleşim tablosunun başlığı; verilmezse "Bellek ve portlar". */
+  layoutTitle?: string;
+  /** C++: örnek çözümün güvenilir sabit örnek listesindeki adı. */
+  sampleName?: string;
   /** İzin verilen değişiklikler (örneğin "Yalnız sayaç baytı ve AX değişebilir"). */
   allowed: string[];
   /** Bitiş koşulu. */

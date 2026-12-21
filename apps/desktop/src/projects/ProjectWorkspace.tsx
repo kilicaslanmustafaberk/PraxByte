@@ -14,6 +14,7 @@ import {
   updateSettings,
   useSettings,
 } from "../app/settingsStore";
+import { dersteAcmaKaydet } from "../cpplab/dersBagi.ts";
 import { loadEditorModule } from "../editor/loadEditor";
 import type {
   CodeEditor,
@@ -109,6 +110,145 @@ export default function ProjectWorkspace(props: {
   projectId: string;
   editor: EditorKind;
 }) {
+  const meta = projectMeta(props.projectId);
+  if (meta?.language === "cpp")
+    return <CppProject meta={meta} editor={props.editor} />;
+  return <AsmProject {...props} />;
+}
+
+/**
+ * 0.7.5A C++ bitirme projesi: görev, gereksinimler, ara hedefler ve sırayla açılan yardım.
+ * Öğrenci çözümünü C++ laboratuvarında kendi dosyasına yazar. Serbest kod çalıştırma
+ * kapalı olduğu için otomatik değerlendirme yoktur; örnek çözüm güvenilir sabit örnek
+ * listesinden laboratuvarda çalışır.
+ */
+function CppProject({
+  meta,
+  editor,
+}: {
+  meta: ProjectMeta;
+  editor: EditorKind;
+}) {
+  const profile = useProfileState();
+  const key = `praxbyte.cpp-proje-yardim.${profile.session?.profileId ?? "profilsiz"}.${meta.id}`;
+  const [content, setContent] = useState<ProjectContent | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [level, setLevel] = useState(() => {
+    const n = Number(localStorage.getItem(key) ?? 0);
+    return Number.isInteger(n) && n >= 0 && n <= HELP_TITLES.length ? n : 0;
+  });
+  useEffect(() => {
+    let live = true;
+    loadProject(meta.id).then(
+      (c) => live && setContent(c),
+      () => live && setFailure("Proje açılamadı. Yeniden dene."),
+    );
+    return () => {
+      live = false;
+    };
+  }, [meta.id]);
+  const leave = (s: Screen) =>
+    void navigate(viewFor(s === "profile" ? "lessons" : s));
+  const onLesson = (lesson: string) =>
+    void navigate({ screen: "lessons", lesson });
+  const openHelp = (n: number) => {
+    setLevel(n);
+    try {
+      localStorage.setItem(key, String(n));
+    } catch {
+      // Depolama kapalıysa düzey yalnız bu açılışta geçerli kalır.
+    }
+  };
+  const openLab = (sample?: string) => {
+    if (sample) dersteAcmaKaydet({ ders: meta.id, ornek: sample, kaydirma: 0 });
+    void navigate({ screen: "cpplab", editor });
+  };
+  const copyStarter = () => {
+    if (!content) return;
+    navigator.clipboard.writeText(content.starter.join("\n")).then(
+      () => setCopied("Başlangıç iskeleti panoya kopyalandı."),
+      () => setCopied("Kopyalanamadı; iskeleti elle seçip kopyalayabilirsin."),
+    );
+  };
+  return (
+    <Shell
+      screen="lessons"
+      trail={["Eğitimler", "C++", "Projeler", meta.title]}
+      unsavedFiles={() => []}
+      onBack={() => leave("lessons")}
+      backLabel="Geri: proje listesi"
+      onNavigate={leave}
+    >
+      {!content ? (
+        <div className="loading-screen" role="status">
+          {failure ?? "Proje yükleniyor…"}
+        </div>
+      ) : (
+        <div className="pb-cpp-project">
+          <header className="pb-card-section">
+            <p className="pb-lesson-num">{`C++ bitirme projesi · ${meta.level}`}</p>
+            <h1>{meta.title}</h1>
+            <p>
+              Çözümünü C++ laboratuvarında kendi çalışma dosyana yaz ve kaydet.
+              Güvenlik doğrulaması tamamlanana kadar kendi programların
+              çalıştırılmaz; bu projede otomatik değerlendirme yoktur.
+              Programını gereksinimler, örnek ve kenar durum tablolarıyla
+              karşılaştırarak kendin denetle.
+            </p>
+            <div className="pb-cpp-project-actions">
+              <button
+                type="button"
+                className="pb-button pb-button-primary"
+                onClick={() => openLab()}
+              >
+                C++ laboratuvarını aç
+              </button>
+              <button type="button" className="pb-button" onClick={copyStarter}>
+                Başlangıç iskeletini kopyala
+              </button>
+            </div>
+            {copied && <output className="pb-project-sub">{copied}</output>}
+            <details className="pb-project-help">
+              <summary>Başlangıç iskeleti</summary>
+              <CodeLines lines={content.starter} />
+            </details>
+          </header>
+          <TaskPanel
+            content={content}
+            reqState={new Map()}
+            onLesson={onLesson}
+          />
+          <HelpPanel
+            content={content}
+            level={level}
+            onLesson={onLesson}
+            onOpen={openHelp}
+          />
+          {level >= 6 && content.sampleName && (
+            <section className="pb-card-section">
+              <h2>Örnek çözümü çalıştır</h2>
+              <p>
+                Örnek çözüm laboratuvarda örnek girdisiyle, yalıtılmış
+                derleyiciyle çalışır. Salt okunurdur; kendi çözümün ayrı dosyada
+                kalır.
+              </p>
+              <button
+                type="button"
+                className="pb-button"
+                onClick={() => openLab(content.sampleName)}
+              >
+                Örnek çözümü laboratuvarda aç
+              </button>
+            </section>
+          )}
+        </div>
+      )}
+    </Shell>
+  );
+}
+
+function AsmProject(props: { projectId: string; editor: EditorKind }) {
   const profile = useProfileState();
   const session = profile.session ?? (IN_TAURI ? null : PREVIEW_SESSION);
   const meta = projectMeta(props.projectId);
@@ -1238,7 +1378,7 @@ function TaskPanel({
         </ul>
       </section>
       <section className="pb-card-section">
-        <h2>Bellek ve portlar</h2>
+        <h2>{content.layoutTitle ?? "Bellek ve portlar"}</h2>
         <Table {...content.layout} />
         <p className="pb-project-sub">İzin verilen değişiklikler</p>
         <ul>

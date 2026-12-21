@@ -201,6 +201,26 @@ pub const KUTUPHANE: &[(&str, &str, &str, &str)] = &[
         "",
         "Kaynak açıldı: dosya-1\nKaynak açıldı: dosya-2\nİşlem yapılıyor\nKaynak kapatıldı: dosya-2\nKaynak kapatıldı: dosya-1\nKapsamdan çıkıldı\n",
     ),
+    // 0.7.5A bitirme projelerinin örnek çözümleri. Laboratuvarın sol panelinde listelenmez;
+    // yalnız ilgili projenin yardım bölümünden açılır.
+    (
+        "proje-market-fisi",
+        include_str!("../ornekler/proje-market-fisi.cpp"),
+        "4\nEkmek 2 7.50\nPeynir 3 160.25\nElma 0 15.00\nSu 6 5\n",
+        "Ekmek x2 = 15.00 TL\nPeynir x3 = 480.75 TL\nGeçersiz adet: Elma\nSu x6 = 30.00 TL\nAra toplam: 525.75 TL\nİndirim: 52.58 TL\nKDV (%20): 94.63 TL\nGenel toplam: 567.80 TL\n",
+    ),
+    (
+        "proje-ogrenci-notlari",
+        include_str!("../ornekler/proje-ogrenci-notlari.cpp"),
+        "5\nAyşe 80 90\nMehmet 45 60\nZeynep 100 95\nEce 120 50\nCan 30 40\n",
+        "Ece: notlar 0 ile 100 arasında olmalı, kayıt atlandı.\nAyşe: ortalama 86.0, harf A\nMehmet: ortalama 54.0, harf D\nZeynep: ortalama 97.0, harf A\nCan: ortalama 36.0, harf F\nSınıf ortalaması: 68.3\nKayıt yazıldı: 4 öğrenci\nGeri okundu: 4 öğrenci, veriler aynı\nBozuk kayıt denemesi: kayıt 2 okunamadı; önceki 4 kayıt korunuyor\n",
+    ),
+    (
+        "proje-envanter",
+        include_str!("../ornekler/proje-envanter.cpp"),
+        "ekle kalem 50\nekle defter 20\ncikar kalem 15\ncikar defter 30\nara kalem\nara silgi\nekle kalem 5\ncikar silgi 1\nekle defter -3\nrapor\n",
+        "Eklendi: kalem (50)\nEklendi: defter (20)\nÇıkarıldı: kalem (15), kalan 35\nHata: defter için stok yetersiz (20 var, 30 istendi)\nkalem: 35\nBulunamadı: silgi\nEklendi: kalem (5)\nHata: silgi envanterde yok\nHata: defter için geçersiz miktar\nRapor:\ndefter: 20\nkalem: 40\nToplam ürün çeşidi: 2, toplam adet: 60\n",
+    ),
 ];
 
 /// Kaynak sabit örneklerden biriyle birebir aynı mı (satır sonları dahil).

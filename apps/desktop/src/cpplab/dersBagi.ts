@@ -31,6 +31,15 @@ export const DERS_ORNEKLERI: Readonly<Record<string, readonly string[]>> =
     return m;
   })();
 
+/** 0.7.5A: bitirme projesi → yardımın 6. düzeyinde açılan örnek çözüm. */
+export const PROJE_ORNEKLERI: Readonly<Record<string, string>> = {
+  "cpp.proje.market-fisi": "proje-market-fisi",
+  "cpp.proje.ogrenci-notlari": "proje-ogrenci-notlari",
+  "cpp.proje.envanter": "proje-envanter",
+};
+
+export const projedenMi = (kaynak: string) => kaynak in PROJE_ORNEKLERI;
+
 export interface DerstenGelis {
   ders: string;
   ornek: string;
@@ -50,7 +59,8 @@ const gecerli = (d: unknown): d is DerstenGelis => {
     typeof x.kaydirma === "number" &&
     Number.isFinite(x.kaydirma) &&
     x.kaydirma >= 0 &&
-    (DERS_ORNEKLERI[x.ders]?.includes(x.ornek) ?? false)
+    ((DERS_ORNEKLERI[x.ders]?.includes(x.ornek) ?? false) ||
+      PROJE_ORNEKLERI[x.ders] === x.ornek)
   );
 };
 

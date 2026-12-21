@@ -170,3 +170,25 @@ ol.pb-req-list {
   gap: 10px;
   margin-bottom: 12px;
 }
+
+/* 0.7.5A C++ bitirme projesi: tek sütun, kaydırılabilir görev sayfası. */
+.pb-cpp-project {
+  display: grid;
+  gap: 12px;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px 20px 32px;
+  overflow-y: auto;
+  height: 100%;
+  box-sizing: border-box;
+}
+.pb-cpp-project h1 {
+  margin: 4px 0 8px;
+  font-size: 1.4rem;
+}
+.pb-cpp-project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}

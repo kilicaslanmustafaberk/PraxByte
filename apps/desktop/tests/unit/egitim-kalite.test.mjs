@@ -294,7 +294,8 @@ import { evaluate } from "../../src/projects/evaluate.ts";
 
 const projectSet = async () =>
   Promise.all(
-    PROJECTS.map(async (meta) => ({
+    // Bu sınamalar Assembly müfredatıyla çalışır; C++ projeleri checkAll içinde denetlenir.
+    PROJECTS.filter((m) => m.language === "asm8086").map(async (meta) => ({
       meta: { ...meta },
       content: structuredClone({
         ...(await loadProject(meta.id)),
