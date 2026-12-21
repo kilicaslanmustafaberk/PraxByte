@@ -52,6 +52,29 @@ export const deleteDraft = (
   revision: number,
   id: string,
 ) => call<number>("draft_delete", { session, revision, id });
+/** 0.7.3D C++ çalışma dosyası işlemleri (yalnız `cpp-` kimlikleri, sürüm denetimli). */
+export const renameCppFile = (
+  session: SessionKey,
+  revision: number,
+  old: string,
+  next: string,
+) => call<number>("cpp_file_rename", { session, revision, old, new: next });
+export interface TrashedCppFile {
+  id: string;
+  deletedAt: string;
+}
+export const listCppTrash = (session: SessionKey) =>
+  call<TrashedCppFile[]>("cpp_file_trash", { session });
+export const restoreCppFile = (
+  session: SessionKey,
+  revision: number,
+  id: string,
+) => call<number>("cpp_file_restore", { session, revision, id });
+export const purgeCppFile = (
+  session: SessionKey,
+  revision: number,
+  id: string,
+) => call<number>("cpp_file_purge", { session, revision, id });
 export const recoveryCopy = (code: string) =>
   call<boolean>("recovery_copy", { code });
 

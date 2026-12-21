@@ -191,6 +191,22 @@ impl Profiles {
         self.with_active(key, |db| db.delete_draft(revision, id))
     }
 
+    pub fn cpp_rename(&self, key: &SessionKey, revision: i64, old: &str, new: &str) -> Result<i64> {
+        self.with_active(key, |db| db.cpp_yeniden_adlandir(revision, old, new))
+    }
+
+    pub fn cpp_trash(&self, key: &SessionKey) -> Result<Vec<super::CopDosyasi>> {
+        self.with_active(key, |db| db.cpp_cop_listesi())
+    }
+
+    pub fn cpp_restore(&self, key: &SessionKey, revision: i64, id: &str) -> Result<i64> {
+        self.with_active(key, |db| db.cpp_geri_yukle(revision, id))
+    }
+
+    pub fn cpp_purge(&self, key: &SessionKey, revision: i64, id: &str) -> Result<i64> {
+        self.with_active(key, |db| db.cpp_kalici_sil(revision, id))
+    }
+
     pub fn note_list(
         &self,
         key: &SessionKey,

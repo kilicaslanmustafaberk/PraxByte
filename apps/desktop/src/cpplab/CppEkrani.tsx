@@ -157,7 +157,9 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const [editorHazir, setEditorHazir] = useState(false);
 
   const editorRef = useRef<CodeEditor | null>(null);
-  const belgeler = useCppDosyalari(session, editorRef);
+  const belgeler = useCppDosyalari(session, editorRef, active?.id ?? null);
+  const [kaliciOnay, setKaliciOnay] = useState<string | null>(null);
+  const sonaDondu = useRef(false);
   const { dosya } = belgeler;
   const alan = useRef<HTMLDivElement>(null);
   /** Her kullanıcı işlemi yeni numara alır; daha eski işlemin yanıtı ekrana yazılmaz. */
@@ -393,6 +395,14 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   function yeni(kod: string) {
     void belgeler.sec(`cpp-${belgeler.ad.trim()}`, () => secim(null), kod);
   }
+  // Son kullanılan çalışma dosyasına bir kez dönülür (profil başına, yalnız dosya hâlâ varsa).
+  useEffect(() => {
+    if (sonaDondu.current || !belgeler.hazir || !editorHazir) return;
+    sonaDondu.current = true;
+    const son = belgeler.sonDosya;
+    if (son && belgeler.isimler.includes(son))
+      void belgeler.sec(son, () => secim(null));
+  });
 
   const etkin: Record<Islem, boolean> = {
     derle: oturum === "acik" && !!ornek && !mesgul,
@@ -714,6 +724,52 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                   Dosyalar profiline otomatik kaydedilir. Yalnız hazır örnekler
                   çalışır.
                 </p>
+                {dosya && (
+                  <div className="cpp-dosya-islem">
+                    <button
+                      type="button"
+                      className="pb-button"
+                      disabled={!belgeler.ad.trim() || mesgul}
+                      title="Açık dosyaya Dosya adı alanındaki adı verir"
+                      onClick={() => void belgeler.yenidenAdlandir(belgeler.ad)}
+                    >
+                      Yeniden adlandır
+                    </button>
+                    <button
+                      type="button"
+                      className="pb-button"
+                      disabled={mesgul}
+                      title="Açık dosyayı çöp kutusuna taşır; geri alınabilir"
+                      onClick={() =>
+                        void belgeler.sil(() => secim(liste[0]?.ad ?? null))
+                      }
+                    >
+                      Sil
+                    </button>
+                  </div>
+                )}
+                {belgeler.sonSilinen && (
+                  <output className="cpp-not cpp-geri-al">
+                    {belgeler.sonSilinen.slice(4)}.cpp çöp kutusuna taşındı.{" "}
+                    <button
+                      type="button"
+                      className="pb-link-button"
+                      disabled={mesgul}
+                      onClick={() => {
+                        const id = belgeler.sonSilinen;
+                        if (id)
+                          void belgeler
+                            .geriYukle(id)
+                            .then(
+                              (ok) =>
+                                ok && void belgeler.sec(id, () => secim(null)),
+                            );
+                      }}
+                    >
+                      Geri al
+                    </button>
+                  </output>
+                )}
                 <ul className="cpp-ornekler">
                   {belgeler.isimler.map((id) => (
                     <li key={id}>
@@ -732,6 +788,42 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                     </li>
                   ))}
                 </ul>
+                {belgeler.cop.length > 0 && (
+                  <details className="cpp-cop">
+                    <summary>Çöp kutusu ({belgeler.cop.length})</summary>
+                    <ul>
+                      {belgeler.cop.map((c) => (
+                        <li key={c.id}>
+                          <span title={c.id.slice(4)}>{c.id.slice(4)}.cpp</span>
+                          <button
+                            type="button"
+                            className="pb-link-button"
+                            disabled={mesgul}
+                            onClick={() => void belgeler.geriYukle(c.id)}
+                          >
+                            Geri yükle
+                          </button>
+                          <button
+                            type="button"
+                            className="pb-link-button cpp-tehlike"
+                            disabled={mesgul}
+                            onClick={() => {
+                              if (kaliciOnay !== c.id) setKaliciOnay(c.id);
+                              else {
+                                setKaliciOnay(null);
+                                void belgeler.kaliciSil(c.id);
+                              }
+                            }}
+                          >
+                            {kaliciOnay === c.id
+                              ? "Eminim, kalıcı sil"
+                              : "Kalıcı sil"}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </aside>
               <div className="pb-splitter-yer" aria-hidden="true" />
             </>

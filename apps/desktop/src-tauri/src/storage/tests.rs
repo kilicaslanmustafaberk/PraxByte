@@ -1310,3 +1310,270 @@ fn lab_files_save_delete_and_limits() {
     s.close_active().unwrap();
     assert!(s.delete_draft(&k, rev, "lab-d0").is_err());
 }
+
+fn cpp_draft(id: &str, code: &str) -> Draft {
+    serde_json::from_value(serde_json::json!({
+        "id":id,"code":code,"context":{"language":"cpp","step":0,
+        "view":{"anchor":{"line":1,"column":1},"head":{"line":1,"column":1},"scrollTop":0}}
+    }))
+    .unwrap()
+}
+
+fn cpp_ids(s: &Profiles, k: &SessionKey) -> Vec<String> {
+    let mut v: Vec<String> = s
+        .workspace(k)
+        .unwrap()
+        .drafts
+        .into_iter()
+        .map(|d| d.id)
+        .filter(|i| i.starts_with("cpp-"))
+        .collect();
+    v.sort();
+    v
+}
+
+/// 0.7.3D: C++ dosyaları `drafts` tablosuna yazılmaz; eski sürümün doğrulayıcısı görmez.
+/// Şema sürümü 7 kalır, böylece eski sürüm profili açmayı reddetmez.
+#[test]
+fn cpp_dosyalari_ayri_tabloda_ve_sema_surumu_degismez() {
+    let dir = TestDir::new("cpp-tablo");
+    let s = Profiles::new(Some(dir.root()));
+    let a = s.create("Bir", 0).unwrap();
+    let k = s.open(a.id.as_str()).unwrap().session;
+    s.save_draft(&k, 0, &cpp_draft("cpp-ödev_1", "int main(){} // çğü"))
+        .unwrap();
+    s.close_active().unwrap();
+    let conn = db::connect(&profile_path(&dir.root(), &a.id), false).unwrap();
+    let drafts: i64 = conn
+        .query_row("SELECT COUNT(*) FROM drafts", [], |r| r.get(0))
+        .unwrap();
+    let cpp: String = conn
+        .query_row("SELECT code FROM cpp_files", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(drafts, 0);
+    assert!(cpp.contains("çğü"));
+    assert_eq!(db::user_version(&conn).unwrap(), 7);
+}
+
+/// 0.7.3C.1 adayının `drafts` içine yazdığı C++ satırları açılışta taşınır. Aynı ad
+/// varsa üzerine yazılmaz, `-eski` ekiyle saklanır; son belge işaretçisi temizlenir.
+#[test]
+fn eski_aday_satirlari_tasinir_ve_cakismada_kaybolmaz() {
+    let dir = TestDir::new("cpp-tasima");
+    let s = Profiles::new(Some(dir.root()));
+    let a = s.create("Bir", 0).unwrap();
+    let k = s.open(a.id.as_str()).unwrap().session;
+    s.save_draft(&k, 0, &cpp_draft("cpp-toplam", "yeni tablo")).unwrap();
+    s.close_active().unwrap();
+    {
+        let conn = db::connect(&profile_path(&dir.root(), &a.id), false).unwrap();
+        let v = r#"{"language":"cpp","view":{"anchor":{"line":1,"column":1},"head":{"line":1,"column":1},"scrollTop":0},"step":0}"#;
+        for (id, code) in [("cpp-toplam", "eski aday"), ("cpp-dongu", "döngü")] {
+            conn.execute(
+                "INSERT INTO drafts (document_id, code, view_json) VALUES (?1, ?2, ?3)",
+                [id, code, v],
+            )
+            .unwrap();
+        }
+    }
+    let k = s.open(a.id.as_str()).unwrap().session;
+    let w = s.workspace(&k).unwrap();
+    let kod = |id: &str| {
+        w.drafts
+            .iter()
+            .find(|d| d.id == id)
+            .and_then(|d| d.code.clone())
+    };
+    assert_eq!(kod("cpp-toplam").as_deref(), Some("yeni tablo"));
+    assert_eq!(kod("cpp-toplam-eski").as_deref(), Some("eski aday"));
+    assert_eq!(kod("cpp-dongu").as_deref(), Some("döngü"));
+    // İkinci açılış yeniden taşımaz, çoğaltmaz.
+    s.close_active().unwrap();
+    let k = s.open(a.id.as_str()).unwrap().session;
+    assert_eq!(cpp_ids(&s, &k).len(), 3);
+}
+
+/// Hata enjeksiyonu: taşıma yarıda kesilirse işlem geri alınır, satırlar `drafts` içinde
+/// kalır ve profil açılmaz; engel kalkınca taşıma tamamlanır.
+#[test]
+fn yarida_kalan_tasima_geri_alinir() {
+    let dir = TestDir::new("cpp-hata");
+    let s = Profiles::new(Some(dir.root()));
+    let a = s.create("Bir", 0).unwrap();
+    s.open(a.id.as_str()).unwrap();
+    s.close_active().unwrap();
+    let path = profile_path(&dir.root(), &a.id);
+    {
+        let conn = db::connect(&path, false).unwrap();
+        let v = r#"{"language":"cpp","view":{"anchor":{"line":1,"column":1},"head":{"line":1,"column":1},"scrollTop":0},"step":0}"#;
+        conn.execute(
+            "INSERT INTO drafts (document_id, code, view_json) VALUES ('cpp-a', 'A', ?1)",
+            [v],
+        )
+        .unwrap();
+        conn.execute_batch(
+            "CREATE TRIGGER pb_hata BEFORE INSERT ON cpp_files BEGIN SELECT RAISE(ABORT,'test'); END;",
+        )
+        .unwrap();
+    }
+    assert!(s.open(a.id.as_str()).is_err());
+    {
+        let conn = db::connect(&path, false).unwrap();
+        let n: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM drafts WHERE document_id='cpp-a'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(n, 1);
+        conn.execute_batch("DROP TRIGGER pb_hata").unwrap();
+    }
+    let k = s.open(a.id.as_str()).unwrap().session;
+    assert_eq!(cpp_ids(&s, &k), vec!["cpp-a".to_string()]);
+}
+
+/// Kayıt hatası: yazma engellenince hata döner, önceki içerik ve sürüm korunur.
+#[test]
+fn engellenen_cpp_kaydi_onceki_icerigi_korur() {
+    let dir = TestDir::new("cpp-kayit-hata");
+    let s = Profiles::new(Some(dir.root()));
+    let a = s.create("Bir", 0).unwrap();
+    let k = s.open(a.id.as_str()).unwrap().session;
+    let r = s.save_draft(&k, 0, &cpp_draft("cpp-a", "ilk")).unwrap();
+    s.close_active().unwrap();
+    {
+        let conn = db::connect(&profile_path(&dir.root(), &a.id), false).unwrap();
+        conn.execute_batch(
+            "CREATE TRIGGER pb_hata BEFORE UPDATE ON cpp_files BEGIN SELECT RAISE(ABORT,'test'); END;",
+        )
+        .unwrap();
+    }
+    let k = s.open(a.id.as_str()).unwrap().session;
+    assert!(s.save_draft(&k, r, &cpp_draft("cpp-a", "ikinci")).is_err());
+    let w = s.workspace(&k).unwrap();
+    assert_eq!(w.revision, r);
+    assert_eq!(w.drafts[0].code.as_deref(), Some("ilk"));
+}
+
+#[test]
+fn cpp_yeniden_adlandirma_cop_ve_geri_yukleme() {
+    let dir = TestDir::new("cpp-islem");
+    let s = Profiles::new(Some(dir.root()));
+    let a = s.create("Bir", 0).unwrap();
+    let k = s.open(a.id.as_str()).unwrap().session;
+    let mut r = s.save_draft(&k, 0, &cpp_draft("cpp-Ödev", "1")).unwrap();
+    r = s.save_draft(&k, r, &cpp_draft("cpp-toplam", "2")).unwrap();
+    // Büyük-küçük harf farkı aynı ad sayılır.
+    assert!(matches!(
+        s.save_draft(&k, r, &cpp_draft("cpp-ödev", "x")),
+        Err(StorageError::CppFile(_))
+    ));
+    // Başarısız istek sürümü ilerletmez; işlem geri alındı.
+    assert!(s.cpp_rename(&k, r, "cpp-toplam", "cpp-ÖDEV").is_err());
+    assert!(s.cpp_rename(&k, r, "cpp-toplam", "cpp-a.b").is_err());
+    assert!(s.cpp_rename(&k, r, "cpp-yok", "cpp-b").is_err());
+    // Yalnız harf büyüklüğünü değiştirmek serbest.
+    r = s.cpp_rename(&k, r, "cpp-Ödev", "cpp-ödev").unwrap();
+    r = s.cpp_rename(&k, r, "cpp-toplam", "cpp-çıkarma_2").unwrap();
+    assert_eq!(cpp_ids(&s, &k), vec!["cpp-çıkarma_2", "cpp-ödev"]);
+    // Eski sürüm numarasıyla işlem reddedilir.
+    assert_eq!(
+        s.cpp_rename(&k, r - 1, "cpp-ödev", "cpp-x"),
+        Err(StorageError::StaleDraft)
+    );
+    // Silme çöp kutusuna taşır; içerik korunur.
+    r = s.delete_draft(&k, r, "cpp-ödev").unwrap();
+    assert_eq!(cpp_ids(&s, &k), vec!["cpp-çıkarma_2"]);
+    let cop = s.cpp_trash(&k).unwrap();
+    assert_eq!(cop.len(), 1);
+    assert_eq!(cop[0].id, "cpp-ödev");
+    // Silinmiş dosyaya otomatik kayıt onu diriltmez.
+    assert!(s.save_draft(&k, r, &cpp_draft("cpp-ödev", "geç kayıt")).is_err());
+    // Çöpteki adla yeni dosya açılamaz; aynı adlı etkin dosya varken geri yükleme reddedilir.
+    r = s.save_draft(&k, r, &cpp_draft("cpp-ÖDEV", "başka")).unwrap();
+    assert!(s.cpp_restore(&k, r, "cpp-ödev").is_err());
+    r = s.cpp_rename(&k, r, "cpp-ÖDEV", "cpp-odev2").unwrap();
+    r = s.cpp_restore(&k, r, "cpp-ödev").unwrap();
+    let w = s.workspace(&k).unwrap();
+    let geri = w.drafts.iter().find(|d| d.id == "cpp-ödev").unwrap();
+    assert_eq!(geri.code.as_deref(), Some("1"));
+    // Kalıcı silme yalnız çöp kutusundaki dosyada çalışır.
+    assert!(s.cpp_purge(&k, r, "cpp-ödev").is_err());
+    r = s.delete_draft(&k, r, "cpp-odev2").unwrap();
+    r = s.cpp_purge(&k, r, "cpp-odev2").unwrap();
+    assert!(s.cpp_trash(&k).unwrap().is_empty());
+    assert_eq!(s.workspace(&k).unwrap().revision, r);
+}
+
+#[test]
+fn cpp_sinirlari_64_dosya_cop_ve_20000_karakter() {
+    let dir = TestDir::new("cpp-sinir");
+    let s = Profiles::new(Some(dir.root()));
+    let a = s.create("Bir", 0).unwrap();
+    let k = s.open(a.id.as_str()).unwrap().session;
+    let mut r = 0;
+    let tam: String = "ğ".repeat(20_000);
+    r = s.save_draft(&k, r, &cpp_draft("cpp-uzun", &tam)).unwrap();
+    assert!(s
+        .save_draft(&k, r, &cpp_draft("cpp-uzun", &format!("{tam}x")))
+        .is_err());
+    assert!(s.save_draft(&k, r, &cpp_draft("cpp-bos", "a\0b")).is_err());
+    for i in 1..64 {
+        r = s
+            .save_draft(&k, r, &cpp_draft(&format!("cpp-d{i}"), "x"))
+            .unwrap();
+    }
+    assert!(matches!(
+        s.save_draft(&k, r, &cpp_draft("cpp-fazla", "x")),
+        Err(StorageError::CppFile(_))
+    ));
+    // Var olan dosyayı güncellemek sınırda da çalışır.
+    r = s.save_draft(&k, r, &cpp_draft("cpp-d1", "y")).unwrap();
+    // 64 dosyanın hepsi çöpe gider, 65. silme reddedilir; dosya yerinde kalır.
+    for i in 1..64 {
+        r = s.delete_draft(&k, r, &format!("cpp-d{i}")).unwrap();
+    }
+    r = s.delete_draft(&k, r, "cpp-uzun").unwrap();
+    r = s.save_draft(&k, r, &cpp_draft("cpp-son", "z")).unwrap();
+    assert!(matches!(
+        s.delete_draft(&k, r, "cpp-son"),
+        Err(StorageError::CppFile(_))
+    ));
+    assert_eq!(cpp_ids(&s, &k), vec!["cpp-son"]);
+    assert_eq!(s.cpp_trash(&k).unwrap().len(), 64);
+}
+
+/// Daha yeni bir sürümün eklediği bilinmeyen belge türü çalışma alanını bozmaz ve silinmez.
+#[test]
+fn bilinmeyen_taslak_turu_atlanir_ama_korunur() {
+    let dir = TestDir::new("cpp-bilinmeyen");
+    let s = Profiles::new(Some(dir.root()));
+    let a = s.create("Bir", 0).unwrap();
+    let k = s.open(a.id.as_str()).unwrap().session;
+    s.save_draft(&k, 0, &lab_draft("lab-a", "mov ax,1")).unwrap();
+    s.close_active().unwrap();
+    let path = profile_path(&dir.root(), &a.id);
+    {
+        let conn = db::connect(&path, false).unwrap();
+        conn.execute(
+            "INSERT INTO drafts (document_id, code, view_json) VALUES ('py-gelecek', 'x', '{}')",
+            [],
+        )
+        .unwrap();
+    }
+    let k = s.open(a.id.as_str()).unwrap().session;
+    let w = s.workspace(&k).unwrap();
+    assert_eq!(w.drafts.len(), 1);
+    assert_eq!(w.drafts[0].id, "lab-a");
+    s.close_active().unwrap();
+    let conn = db::connect(&path, false).unwrap();
+    let n: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM drafts WHERE document_id='py-gelecek'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(n, 1);
+}

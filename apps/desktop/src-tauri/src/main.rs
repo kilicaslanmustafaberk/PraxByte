@@ -211,7 +211,7 @@ async fn draft_save(
         .map_err(|e| e.to_string())
 }
 
-/// Laboratuvar çalışma dosyasını siler (yalnız `lab-` kimlikleri).
+/// Laboratuvar dosyasını siler (`lab-`); C++ dosyası (`cpp-`) çöp kutusuna taşınır.
 #[tauri::command]
 async fn draft_delete(
     profiles: State<'_, Profiles>,
@@ -221,6 +221,53 @@ async fn draft_delete(
 ) -> Result<i64, String> {
     profiles
         .delete_draft(&session, revision, &id)
+        .map_err(|e| e.to_string())
+}
+
+/// C++ çalışma dosyasını yeniden adlandırır (yalnız `cpp-` kimlikleri, etkin profil).
+#[tauri::command]
+async fn cpp_file_rename(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    revision: i64,
+    old: String,
+    new: String,
+) -> Result<i64, String> {
+    profiles
+        .cpp_rename(&session, revision, &old, &new)
+        .map_err(|e| e.to_string())
+}
+
+/// Çöp kutusundaki C++ dosyaları (ad ve silinme zamanı; içerik gönderilmez).
+#[tauri::command]
+async fn cpp_file_trash(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+) -> Result<Vec<storage::CopDosyasi>, String> {
+    profiles.cpp_trash(&session).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn cpp_file_restore(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    revision: i64,
+    id: String,
+) -> Result<i64, String> {
+    profiles
+        .cpp_restore(&session, revision, &id)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn cpp_file_purge(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    revision: i64,
+    id: String,
+) -> Result<i64, String> {
+    profiles
+        .cpp_purge(&session, revision, &id)
         .map_err(|e| e.to_string())
 }
 
@@ -757,6 +804,10 @@ fn main() {
             workspace_load,
             draft_save,
             draft_delete,
+            cpp_file_rename,
+            cpp_file_trash,
+            cpp_file_restore,
+            cpp_file_purge,
             note_list,
             note_open,
             note_create,

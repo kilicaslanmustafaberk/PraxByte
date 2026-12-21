@@ -8,7 +8,7 @@ use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
+pub(super) const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 
 /// Profil kaydı şeması. Yalnız hassas olmayan üst veri: kimlik, görünen ad, avatar, tarihler,
 /// şema sürümü ve koruma türü. Parola, kurtarma yanıtı, kod veya not burada tutulmaz.
@@ -370,6 +370,8 @@ impl Registry {
             return Err(StorageError::Mismatch);
         }
         let version = db::migrate(&mut conn, PROFILE_MIGRATIONS)?;
+        // 0.7.3D: şema sürümü değiştirmeyen ek tablo; eski sürümlerle uyum için (drafts.rs).
+        super::drafts::cpp_tablosunu_hazirla(&mut conn)?;
         // Kayıt kurtarma için ad ve avatar kopyası profil dosyasında güncel tutulur.
         conn.execute(
             "UPDATE profile_meta SET display_name = ?1, avatar = ?2 WHERE singleton = 1",

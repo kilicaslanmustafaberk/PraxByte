@@ -3,18 +3,36 @@ import type { CodeEditor } from "../editor/types";
 import { adDenetle, LAB_DOSYA_EN_COK, LAB_KOD_EN_COK } from "../lab/dosyalar";
 import {
   type Draft,
+  deleteDraft,
+  listCppTrash,
   loadWorkspace,
+  purgeCppFile,
+  renameCppFile,
+  restoreCppFile,
   type SessionKey,
   saveDraft,
+  type TrashedCppFile,
 } from "../profile/api";
 
 const bas = { line: 1, column: 1 };
 const ilk = { anchor: bas, head: bas, scrollTop: 0 };
 
+/** Arka uçtan gelen hata iletisi; tanınmazsa genel metin. */
+function ileti(e: unknown, genel: string): string {
+  const m = typeof e === "string" ? e : e instanceof Error ? e.message : "";
+  return m && m.length < 200 ? m : genel;
+}
+
+/** Harf büyüklüğünden bağımsız ad karşılaştırması (arka uçla aynı kural). */
+export function ayniAd(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase();
+}
+
 /** Yalnız profil taslakları. Bu modülün derleyiciyle bağlantısı yok. */
 export function useCppDosyalari(
   session: SessionKey | null,
   editor: RefObject<CodeEditor | null>,
+  profilId: string | null = null,
 ) {
   const belgeler = useRef(new Map<string, Draft>());
   const surum = useRef<number | null>(null);
@@ -28,6 +46,21 @@ export function useCppDosyalari(
   const zaman = useRef<number | undefined>(undefined);
   const sira = useRef(Promise.resolve(true));
   const geciyor = useRef(false);
+  const [cop, setCop] = useState<TrashedCppFile[]>([]);
+  const [sonSilinen, setSonSilinen] = useState<string | null>(null);
+  const sonAnahtar = profilId ? `cpp-son-${profilId}` : null;
+  const [sonDosya] = useState(() =>
+    sonAnahtar ? localStorage.getItem(sonAnahtar) : null,
+  );
+
+  async function copuYenile() {
+    if (!session) return;
+    try {
+      setCop(await listCppTrash(session));
+    } catch {
+      setCop([]);
+    }
+  }
 
   useEffect(() => {
     let canli = true;
@@ -44,6 +77,10 @@ export function useCppDosyalari(
               .map((d) => [d.id, d]),
           );
           setHazir(true);
+          void listCppTrash(session).then(
+            (c) => canli && setCop(c),
+            () => {},
+          );
         },
         () => {
           if (canli)
@@ -65,10 +102,13 @@ export function useCppDosyalari(
       setDurum("Kaydedildi");
       setUyari("");
       return true;
-    } catch {
+    } catch (e) {
       setDurum("Kaydedilemedi");
       setUyari(
-        "Kayıt başarısız. Belgeyi değiştirmeden önce metni koru ve kaydı yeniden dene.",
+        ileti(
+          e,
+          "Kayıt başarısız. Belgeyi değiştirmeden önce metni koru ve kaydı yeniden dene.",
+        ),
       );
       return false;
     }
@@ -135,7 +175,11 @@ export function useCppDosyalari(
         const mevcut = [...belgeler.current.keys()].map(
           (k) => `lab-${k.slice(4)}`,
         );
-        const mesaj = adDenetle(id.slice(4), mevcut);
+        const mesaj =
+          adDenetle(id.slice(4), mevcut) ??
+          ([...belgeler.current.keys()].some((k) => ayniAd(k, id))
+            ? "Bu adla bir dosya zaten var (büyük-küçük harf farkı ayrı ad sayılmaz)."
+            : null);
         if (mesaj || mevcut.length >= LAB_DOSYA_EN_COK) {
           setUyari(
             mesaj ?? "Profil başına en fazla 64 C++ dosyası saklanabilir.",
@@ -157,6 +201,10 @@ export function useCppDosyalari(
       sonra();
       acik.current = id;
       setDosya(id);
+      if (sonAnahtar) {
+        if (id) localStorage.setItem(sonAnahtar, id);
+        else localStorage.removeItem(sonAnahtar);
+      }
       if (hazir) setUyari("");
       if (belge) {
         ed.setValue(belge.code ?? "");
@@ -167,7 +215,111 @@ export function useCppDosyalari(
       return false;
     });
   }
+  /** Açık dosyayı önce kaydeder, sonra yeniden adlandırır. */
+  function yenidenAdlandir(yeniAd: string) {
+    return gec(async () => {
+      const eski = acik.current;
+      if (!eski || !session || surum.current === null) return false;
+      const t = yeniAd.trim();
+      const id = `cpp-${t}`;
+      const digerleri = [...belgeler.current.keys()].filter((k) => k !== eski);
+      const mesaj =
+        adDenetle(
+          t,
+          digerleri.map((k) => `lab-${k.slice(4)}`),
+        ) ??
+        (digerleri.some((k) => ayniAd(k, id))
+          ? "Bu adla bir dosya zaten var (büyük-küçük harf farkı ayrı ad sayılmaz)."
+          : null);
+      if (mesaj) {
+        setUyari(mesaj);
+        return false;
+      }
+      if (id === eski) return false;
+      try {
+        surum.current = await renameCppFile(session, surum.current, eski, id);
+      } catch (e) {
+        setUyari(ileti(e, "Dosya yeniden adlandırılamadı."));
+        return false;
+      }
+      const belge = belgeler.current.get(eski);
+      belgeler.current.delete(eski);
+      if (belge) belgeler.current.set(id, { ...belge, id });
+      acik.current = id;
+      setDosya(id);
+      setAd("");
+      setUyari("");
+      if (sonAnahtar) localStorage.setItem(sonAnahtar, id);
+      setDurum("Kaydedildi");
+      return false;
+    });
+  }
+  /** Açık dosyayı kaydedip çöp kutusuna taşır. `sonra` editörü bir örneğe döndürür. */
+  function sil(sonra: () => void) {
+    return gec(async () => {
+      const id = acik.current;
+      if (!id || !session || surum.current === null) return false;
+      try {
+        surum.current = await deleteDraft(session, surum.current, id);
+      } catch (e) {
+        setUyari(ileti(e, "Dosya silinemedi."));
+        return false;
+      }
+      belgeler.current.delete(id);
+      kirli.current = false;
+      acik.current = null;
+      setDosya(null);
+      if (sonAnahtar) localStorage.removeItem(sonAnahtar);
+      setSonSilinen(id);
+      setDurum("");
+      setUyari("");
+      sonra();
+      await copuYenile();
+      return false;
+    });
+  }
+  /** Çöp kutusundaki dosyayı geri yükler; açık belge değişmez. */
+  async function geriYukle(id: string) {
+    if (!session || surum.current === null) return false;
+    const ok = await kaydet();
+    if (!ok) return false;
+    try {
+      surum.current = await restoreCppFile(session, surum.current, id);
+      const w = await loadWorkspace(session);
+      surum.current = w.revision;
+      const d = w.drafts.find((x) => x.id === id);
+      if (d) belgeler.current.set(id, d);
+      if (sonSilinen === id) setSonSilinen(null);
+      setUyari("");
+      await copuYenile();
+      return true;
+    } catch (e) {
+      setUyari(ileti(e, "Dosya geri yüklenemedi."));
+      return false;
+    }
+  }
+  async function kaliciSil(id: string) {
+    if (!session || surum.current === null) return false;
+    const ok = await kaydet();
+    if (!ok) return false;
+    try {
+      surum.current = await purgeCppFile(session, surum.current, id);
+      if (sonSilinen === id) setSonSilinen(null);
+      await copuYenile();
+      return true;
+    } catch (e) {
+      setUyari(ileti(e, "Dosya kalıcı olarak silinemedi."));
+      return false;
+    }
+  }
   return {
+    yenidenAdlandir,
+    sil,
+    geriYukle,
+    kaliciSil,
+    cop,
+    sonSilinen,
+    sonDosya,
     hazir,
     durum,
     uyari,
@@ -178,6 +330,8 @@ export function useCppDosyalari(
     kaydet,
     gec,
     sec,
-    isimler: [...belgeler.current.keys()],
+    isimler: [...belgeler.current.keys()].sort((a, b) =>
+      a.localeCompare(b, "tr"),
+    ),
   };
 }

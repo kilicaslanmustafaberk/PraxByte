@@ -250,3 +250,59 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* 0.7.3D dosya işlemleri ve çöp kutusu */
+.cpp-dosya-islem {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0;
+}
+.cpp-dosya-islem .pb-button {
+  flex: 1;
+  min-width: 0;
+}
+.cpp-sol .pb-link-button {
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.cpp-sol .pb-link-button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.cpp-sol .cpp-tehlike {
+  color: var(--error);
+}
+.cpp-geri-al {
+  display: block;
+}
+.cpp-cop {
+  margin-top: 8px;
+  font-size: 0.9em;
+}
+.cpp-cop summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.cpp-cop ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.cpp-cop li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 2px 0;
+}
+.cpp-cop li span {
+  flex: 1 1 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -17,7 +17,7 @@ mod drafts;
 mod lessons;
 mod notes;
 mod projects;
-pub use drafts::{Draft, SessionKey, Workspace};
+pub use drafts::{CopDosyasi, Draft, SessionKey, Workspace};
 pub use lessons::{LessonProgress, ReviewItem};
 pub use notes::{Note, NoteAction, NoteList, Saved};
 pub use projects::{ProjectSaved, ProjectSummary, ProjectWork, VersionMeta};
@@ -70,6 +70,8 @@ pub enum StorageError {
     InvalidDraft,
     /// Laboratuvar dosyası sayısı üst sınırda; yeni dosya oluşturulmadı.
     LabFileLimit,
+    /// C++ çalışma dosyası işlemi yapılamadı; neden kullanıcıya gösterilir.
+    CppFile(&'static str),
     AutoOpenNeedsSingleProfile,
     NoActiveProfile,
     /// Kayıt açılamadı (bozuk, yeni sürüm veya erişim). Profil işlemleri yapılmaz.
@@ -117,6 +119,7 @@ impl fmt::Display for StorageError {
                 "Laboratuvarda en çok {} dosya tutulabilir; yeni dosya oluşturulmadı.",
                 drafts::LAB_FILE_LIMIT
             ),
+            Self::CppFile(m) => write!(f, "{m}"),
             Self::InvalidId => write!(f, "Profil kimliği geçersiz."),
             Self::InvalidAvatar => write!(f, "Avatar seçimi geçersiz."),
             Self::AutoOpenNeedsSingleProfile => {
