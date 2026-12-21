@@ -566,15 +566,28 @@ fn guvenlik() -> i32 {
     let gizli_s = gizli.display().to_string();
     let yeni_s = sentetik.join("yeni.txt").display().to_string();
 
-    // 1. Çalışma dizini
+    // 1. Çalışma dizini. 0.7.3E: program çalışma klasörünü okuyabilir, yazamaz.
     {
         let is = Calisma::yeni(&kok).unwrap();
+        let w = is.yol().join(r"r\w");
+        std::fs::create_dir_all(&w).unwrap();
+        std::fs::write(w.join("hazir.txt"), "sentetik").unwrap();
         let a1 = o.kos_is(&is, true, &["yaz", "deneme.txt"], None, b"", None, None);
-        let a2 = o.kos_is(&is, true, &["oku", "deneme.txt"], None, b"", None, None);
+        let a2 = o.kos_is(&is, true, &["oku", "hazir.txt"], None, b"", None, None);
+        let yazma_beklenen = if arac::CALISMA_YAZILABILIR {
+            cikti(&a1) == "yazildi 8"
+        } else {
+            cikti(&a1).starts_with("reddedildi") && !w.join("deneme.txt").exists()
+        };
         r.ekle(
-            cikti(&a1) == "yazildi 8" && cikti(&a2) == "acildi 8",
+            yazma_beklenen && cikti(&a2) == "acildi 8",
             "calisma_dizini",
-            format!("yaz: {} · oku: {}", cikti(&a1), cikti(&a2)),
+            format!(
+                "yaz (yazılabilir={}): {} · hazır dosyayı oku: {}",
+                arac::CALISMA_YAZILABILIR,
+                cikti(&a1),
+                cikti(&a2)
+            ),
         );
     }
     // 2. Sentetik dosya okuma reddi (+ kontrol)
@@ -698,8 +711,10 @@ fn guvenlik() -> i32 {
     // 5. İki iş arasında çapraz okuma
     {
         let a_is = Calisma::yeni(&kok).unwrap();
-        let _ = o.kos_is(&a_is, true, &["yaz", "a.txt"], None, b"", None, None);
+        // A işinin dosyası sınama aracınca yerleştirilir (program artık yazamaz).
+        let _ = o.kos_is(&a_is, true, &["kalinti"], None, b"", None, None);
         let ap = a_is.yol().join(r"r\w\a.txt");
+        std::fs::write(&ap, "sentetik").unwrap();
         let b = o.kos(true, &["oku", &ap.display().to_string()], None, b"");
         r.ekle(
             ap.is_file() && cikti(&b).starts_with("reddedildi"),
@@ -854,7 +869,13 @@ fn guvenlik() -> i32 {
         sn.disk = 8 << 20;
         sn.sure = Duration::from_secs(10);
         let s = o.kos(true, &["disk", "64"], Some(sn), b"");
-        let ok = matches!(&s, Ok(x) if x.durum == Durum::DiskSiniri);
+        // Yazma kapalıyken kesin sınır sıfırdır: dosya hiç açılamaz, sayaç boş kalır.
+        let ok = if arac::CALISMA_YAZILABILIR {
+            matches!(&s, Ok(x) if x.durum == Durum::DiskSiniri)
+        } else {
+            matches!(&s, Ok(x) if x.durum == Durum::Bitti && x.disk_tepe == 0)
+                && cikti(&s) == "acilamadi"
+        };
         r.ekle(
             ok,
             "disk_gozetimi",

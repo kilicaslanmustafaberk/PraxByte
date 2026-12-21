@@ -223,8 +223,17 @@ pub fn derle(h: &Hat, is: &Calisma, kaynak: &[u8], iptal: &AtomicBool) -> Result
     })
 }
 
+/// 0.7.3E: Çalıştırılan program hiçbir klasöre yazamaz; çalışma klasörü yalnız okunur.
+/// Windows'ta yönetici yetkisi ve sistem geneli ayar gerektirmeyen, belgelenmiş bir kesin
+/// disk kotası yoktur (NTFS kotası birim geneli ve yönetici işidir, iş nesnesinin G/Ç
+/// sınırları yalnız bildirim üretir). Yazma izni verilmeyerek çalıştırma aşamasının disk
+/// tüketimi sıfırda tutulur. Dosya dersleri açılırken bu karar kota tasarımıyla birlikte
+/// yeniden ele alınmalıdır; o zamana kadar gözetim (izlenen klasör) ikinci savunmadır.
+pub const CALISMA_YAZILABILIR: bool = false;
+
 /// EXE'yi işin `r\bin` klasörüne kopyalayıp `r\w` çalışma klasöründe yalıtılmış çalıştırır.
-/// Araç zinciri yeteneği verilmez. Çalışma klasörü yazılabilir (dosya derslerinde gerekir).
+/// Araç zinciri yeteneği verilmez. Çalışma klasörünün yazılabilirliği
+/// [`CALISMA_YAZILABILIR`] ile belirlenir.
 pub fn calistir(
     h: &Hat,
     is: &Calisma,
@@ -255,7 +264,7 @@ pub fn calistir(
         ("TMP".to_string(), w.display().to_string()),
         ("TEMP".to_string(), w.display().to_string()),
     ];
-    let izin = [(bin.as_path(), false), (w.as_path(), true)];
+    let izin = [(bin.as_path(), false), (w.as_path(), CALISMA_YAZILABILIR)];
     kum::calistir(
         &Istek {
             exe: &prog,
