@@ -21,6 +21,14 @@ export type * from "./types.ts";
  */
 
 const OLAY_ADI = "pb-cpp-olay";
+const AKIS_ADI = "pb-cpp-akis";
+
+/** 0.7.3F: etkileşimli çalıştırmanın canlı olayı. `veri` ham UTF-8 baytlarıdır. */
+export interface CppAkis {
+  oturum: number;
+  tur: "cikti" | "hata" | "bekliyor" | "suruyor" | "girdiSiniri";
+  veri: number[];
+}
 
 function kullanilamaz(): CppHata {
   return {
@@ -150,8 +158,14 @@ export class CppServisi {
     return s;
   }
 
-  /** Son başarılı derlemenin programını tüm standart girdiyle bir kez çalıştırır. */
-  async calistir(girdi = ""): Promise<CalismaSonucu> {
+  /**
+   * Son başarılı derlemenin programını çalıştırır. `canli` verilirse çalıştırma etkileşimlidir
+   * (0.7.3F): `girdi` ilk parça olarak gider, sonrası `girdiGonder` ile; çıktı canlı gelir.
+   */
+  async calistir(
+    girdi = "",
+    canli?: (a: CppAkis) => void,
+  ): Promise<CalismaSonucu> {
     const { id, profil } = this.acik();
     if (this.sonDerleme === null) {
       throw {
@@ -159,14 +173,33 @@ export class CppServisi {
         mesaj: "Çalıştırmadan önce kod başarıyla derlenmelidir.",
       } satisfies CppHata;
     }
-    const s = await cagir<CalismaSonucu>("cpp_calistir", {
-      session: profil,
-      oturum: id,
-      derleme: this.sonDerleme,
-      girdi,
-    });
-    if (!this.t.yanit(s)) throw eskiSonuc();
-    return s;
+    let bitir: (() => void) | null = null;
+    if (canli) {
+      const { listen } = await import("@tauri-apps/api/event");
+      const donem = this.donem;
+      bitir = await listen<CppAkis>(AKIS_ADI, (e) => {
+        if (donem === this.donem && e.payload.oturum === id) canli(e.payload);
+      });
+    }
+    try {
+      const s = await cagir<CalismaSonucu>("cpp_calistir", {
+        session: profil,
+        oturum: id,
+        derleme: this.sonDerleme,
+        girdi,
+        etkilesimli: !!canli,
+      });
+      if (!this.t.yanit(s)) throw eskiSonuc();
+      return s;
+    } finally {
+      bitir?.();
+    }
+  }
+
+  /** Süren etkileşimli programa girdi gönderir; `null` girdiyi kapatır (dosya sonu). */
+  async girdiGonder(istek: number, metin: string | null): Promise<boolean> {
+    const { id } = this.acik();
+    return cagir<boolean>("cpp_girdi", { oturum: id, istek, metin });
   }
 
   /** Süren işi durdurur; iş zaten bittiyse false döner. */

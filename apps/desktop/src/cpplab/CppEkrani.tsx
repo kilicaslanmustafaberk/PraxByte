@@ -29,7 +29,7 @@ import { EditorHost } from "../prototype/EditorHost";
 import { Splitter } from "../prototype/Splitter";
 import { Guide } from "../Tour";
 import { Icon, type IconName } from "../ui/icons";
-import { CppServisi } from "./api.ts";
+import { type CppAkis, CppServisi } from "./api.ts";
 import {
   type Asama,
   calismaDurumu,
@@ -152,6 +152,11 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const [durum, setDurum] = useState("Hazır");
   const [derleme, setDerleme] = useState<DerlemeSonucu | null>(null);
   const [calisma, setCalisma] = useState<CalismaSonucu | null>(null);
+  // 0.7.3F etkileşimli konsol: çalışırken girdi gönderme ve canlı çıktı dökümü.
+  const [etkilesimli, setEtkilesimli] = useState(false);
+  const [canli, setCanli] = useState<CanliParca[] | null>(null);
+  const [bekliyor, setBekliyor] = useState(false);
+  const cozucu = useRef<{ cikti: TextDecoder; hata: TextDecoder } | null>(null);
   const [hata, setHata] = useState<CppHata | null>(null);
   const [durdurulabilir, setDurdurulabilir] = useState(false);
   const [sekme, setSekme] = useState<Sekme>("konsol");
@@ -314,7 +319,53 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     setDerleme(null);
     setCalisma(null);
     setHata(null);
+    setCanli(null);
+    setBekliyor(false);
   }, []);
+
+  /** Canlı dökümün sonuna metin ekler; aynı türden ardışık parçalar birleşir. */
+  const canliEkle = useCallback((tur: CanliParca["tur"], metin: string) => {
+    if (!metin) return;
+    setCanli((l) => {
+      const liste = l ?? [];
+      const son = liste[liste.length - 1];
+      if (son && son.tur === tur && tur !== "girdi")
+        return [...liste.slice(0, -1), { tur, metin: son.metin + metin }];
+      // Döküm, çıktı sınırının (2 × 64 KiB) ötesinde büyümesin.
+      return [...liste, { tur, metin }].slice(-400);
+    });
+  }, []);
+
+  const akisIsle = useCallback(
+    (a: CppAkis) => {
+      const c = cozucu.current;
+      if (!c) return;
+      if (a.tur === "cikti" || a.tur === "hata")
+        // Çok baytlı bir karakter iki parçaya bölünebilir; akış kipinde çözülür.
+        canliEkle(
+          a.tur,
+          c[a.tur].decode(Uint8Array.from(a.veri), { stream: true }),
+        );
+      else if (a.tur === "bekliyor") setBekliyor(true);
+      else if (a.tur === "suruyor") setBekliyor(false);
+      else
+        canliEkle("hata", "\nGirdi sınırı (16 KiB) aşıldı; girdi kapatıldı.\n");
+    },
+    [canliEkle],
+  );
+
+  const girdiGonder = useCallback(
+    (metin: string | null) => {
+      const istek = etkinIstek.current;
+      if (istek === null) return;
+      if (metin !== null) canliEkle("girdi", metin);
+      else canliEkle("girdi", "[girdi bitti]\n");
+      servis.girdiGonder(istek, metin).catch((e) => {
+        canliEkle("hata", `\n${hataya(e).mesaj}\n`);
+      });
+    },
+    [servis, canliEkle],
+  );
 
   const hataGoster = useCallback((no: number, e: unknown) => {
     if (no !== isNo.current) return;
@@ -371,7 +422,25 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       if (no !== isNo.current) return;
       setAsama("calisiyor");
       setDurum("Çalışıyor…");
-      const c = await servis.calistir(girdi);
+      let c: CalismaSonucu;
+      if (etkilesimli) {
+        cozucu.current = { cikti: new TextDecoder(), hata: new TextDecoder() };
+        // İlk girdi tamamlanmış satır sayılır; yoksa çalışırken yazılan satırla birleşirdi.
+        const ilk = girdi && !girdi.endsWith("\n") ? `${girdi}\n` : girdi;
+        setCanli(ilk ? [{ tur: "girdi", metin: ilk }] : []);
+        c = await servis.calistir(ilk, (a) => {
+          if (no === isNo.current) akisIsle(a);
+        });
+        const k = cozucu.current;
+        if (k && no === isNo.current) {
+          canliEkle("cikti", k.cikti.decode());
+          canliEkle("hata", k.hata.decode());
+        }
+        cozucu.current = null;
+        setBekliyor(false);
+      } else {
+        c = await servis.calistir(girdi);
+      }
       if (no !== isNo.current) return;
       setCalisma(c);
       const cm = calismaDurumu(c);
@@ -380,7 +449,19 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     } catch (e) {
       hataGoster(no, e);
     }
-  }, [oturum, ornek, mesgul, temizle, derleAdim, hataGoster, servis, girdi]);
+  }, [
+    oturum,
+    ornek,
+    mesgul,
+    temizle,
+    derleAdim,
+    hataGoster,
+    servis,
+    girdi,
+    etkilesimli,
+    akisIsle,
+    canliEkle,
+  ]);
 
   const durdur = useCallback(() => {
     const istek = etkinIstek.current;
@@ -1035,6 +1116,11 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                           hata={hata}
                           asama={asama}
                           durum={durum}
+                          etkilesimli={etkilesimli}
+                          setEtkilesimli={setEtkilesimli}
+                          canli={canli}
+                          bekliyor={bekliyor}
+                          gonder={girdiGonder}
                         />
                       )}
                       {!dosya && sekme === "sorunlar" && (
@@ -1055,6 +1141,14 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   );
 }
 
+interface CanliParca {
+  tur: "cikti" | "hata" | "girdi";
+  metin: string;
+}
+
+/** Tek seferde gönderilebilecek satır uzunluğu (arka uç parça sınırı 4096 bayt). */
+const CANLI_SATIR_EN_COK = 1000;
+
 function Konsol(p: {
   girdi: string;
   setGirdi: (s: string) => void;
@@ -1063,8 +1157,15 @@ function Konsol(p: {
   hata: CppHata | null;
   asama: Asama;
   durum: string;
+  etkilesimli: boolean;
+  setEtkilesimli: (b: boolean) => void;
+  canli: CanliParca[] | null;
+  bekliyor: boolean;
+  gonder: (metin: string | null) => void;
 }) {
   const c = p.calisma;
+  const [satir, setSatir] = useState("");
+  const calisiyor = p.asama === "calisiyor" && p.canli !== null;
   return (
     <div className="cpp-konsol">
       <div className="cpp-girdi">
@@ -1081,8 +1182,19 @@ function Konsol(p: {
           onChange={(e) => p.setGirdi(e.target.value)}
         />
         <p id="cpp-girdi-not" className="cpp-not">
-          Program çalışmadan önce verilir; çalışırken yazılamaz.
+          {p.etkilesimli
+            ? "Program başlarken gönderilir; sonrasını çalışırken yazabilirsin."
+            : "Program çalışmadan önce verilir; çalışırken yazılamaz."}
         </p>
+        <label className="cpp-etkilesim-secim">
+          <input
+            type="checkbox"
+            checked={p.etkilesimli}
+            disabled={p.kilitli}
+            onChange={(e) => p.setEtkilesimli(e.target.checked)}
+          />
+          Çalışırken girdi gönder (en çok 120 sn)
+        </label>
       </div>
       <div className="cpp-cikti" aria-live="polite">
         {p.hata && (
@@ -1101,10 +1213,58 @@ function Konsol(p: {
               : p.durum}
           </p>
         )}
+        {p.canli && p.canli.length > 0 && (
+          <pre className="cpp-canli">
+            {p.canli.map((x, i) => (
+              // Döküm yalnız sona eklenir; sıra numarası kimliktir.
+              // biome-ignore lint/suspicious/noArrayIndexKey: sıra değişmez
+              <span key={i} className={`cpp-canli-${x.tur}`}>
+                {x.metin}
+              </span>
+            ))}
+          </pre>
+        )}
+        {calisiyor && (
+          <form
+            className="cpp-canli-giris"
+            onSubmit={(e) => {
+              e.preventDefault();
+              p.gonder(`${satir}\n`);
+              setSatir("");
+            }}
+          >
+            <label htmlFor="cpp-canli-girdi">
+              {p.bekliyor
+                ? "Program girdi bekliyor olabilir"
+                : "Programa gönder"}
+            </label>
+            <input
+              id="cpp-canli-girdi"
+              className="pb-input"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={CANLI_SATIR_EN_COK}
+              value={satir}
+              placeholder="Satırı yaz, Enter ile gönder"
+              onChange={(e) => setSatir(e.target.value)}
+            />
+            <button
+              type="button"
+              className="pb-link-button"
+              onClick={() => p.gonder(null)}
+            >
+              Girdiyi bitir
+            </button>
+          </form>
+        )}
         {c && (
           <>
-            {c.stdout && <pre className="cpp-stdout">{c.stdout}</pre>}
-            {c.stderr && <pre className="cpp-stderr">{c.stderr}</pre>}
+            {!p.canli && c.stdout && (
+              <pre className="cpp-stdout">{c.stdout}</pre>
+            )}
+            {!p.canli && c.stderr && (
+              <pre className="cpp-stderr">{c.stderr}</pre>
+            )}
             {!c.stdout && !c.stderr && (
               <p className="cpp-bos">Program çıktı üretmedi.</p>
             )}

@@ -330,3 +330,38 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* 0.7.3F etkileşimli konsol */
+.cpp-etkilesim-secim {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.85rem;
+}
+.cpp-canli {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--pb-font-mono, monospace);
+}
+.cpp-canli-hata {
+  color: var(--pb-danger, #f07178);
+}
+.cpp-canli-girdi {
+  color: var(--pb-accent, #7fd88f);
+}
+.cpp-canli-giris {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.cpp-canli-giris label {
+  font-size: 0.85rem;
+}
+.cpp-canli-giris input {
+  flex: 1 1 240px;
+  font-family: var(--pb-font-mono, monospace);
+}

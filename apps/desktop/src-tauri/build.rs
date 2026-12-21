@@ -89,6 +89,7 @@ fn main() {
             "cpp_derle",
             "cpp_calistir",
             "cpp_iptal",
+            "cpp_girdi",
             "cpp_kapat",
         ]),
     ))

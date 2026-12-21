@@ -187,7 +187,12 @@ struct EtkinIs {
     istek: u64,
     iptal: Arc<AtomicBool>,
     bitis: Arc<Bitis>,
+    /// 0.7.3F: etkileşimli çalıştırmada girdi parçalarının gönderildiği kanal.
+    girdi: Option<std::sync::mpsc::Sender<Option<Vec<u8>>>>,
 }
+
+/// Etkileşimli çalıştırmada tek seferde gönderilebilecek en büyük girdi parçası (bayt).
+pub const GIRDI_PARCASI_EN_COK: usize = 4096;
 
 struct Oturum {
     id: u64,
@@ -448,6 +453,7 @@ impl CppLab {
                 istek,
                 iptal: iptal.clone(),
                 bitis: bitis.clone(),
+                girdi: None,
             });
             (
                 onceki,
@@ -584,6 +590,63 @@ impl CppLab {
         girdi: &str,
         olay: &dyn Fn(Olay),
     ) -> Result<CalismaSonucu, CppHata> {
+        self.calistir_ic(oturum, profil, derleme, girdi, olay, None)
+    }
+
+    /// 0.7.3F: son derlemeyi etkileşimli çalıştırır. `girdi` ilk parça olarak gönderilir;
+    /// sonraki parçalar [`CppLab::girdi_gonder`] ile gelir. Çıktı `canli` ile anında iletilir.
+    /// Sınırlar çalıştırmayla aynıdır, yalnız duvar süresi öğrencinin yazabilmesi için
+    /// [`kum::Sinir::etkilesimli`] ile 120 sn'dir.
+    pub fn calistir_etkilesimli(
+        &self,
+        oturum: u64,
+        profil: &ProfilBagi,
+        derleme: u64,
+        girdi: &str,
+        olay: &dyn Fn(Olay),
+        canli: kum::OlayIsleyici,
+    ) -> Result<CalismaSonucu, CppHata> {
+        self.calistir_ic(oturum, profil, derleme, girdi, olay, Some(canli))
+    }
+
+    /// Süren etkileşimli işe girdi gönderir; `None` girdiyi kapatır (dosya sonu).
+    /// İş bitmiş ya da başka bir istekle geçilmişse `false` döner.
+    pub fn girdi_gonder(
+        &self,
+        oturum: u64,
+        istek: u64,
+        veri: Option<&str>,
+    ) -> Result<bool, CppHata> {
+        if veri.is_some_and(|v| v.len() > GIRDI_PARCASI_EN_COK) {
+            return Err(CppHata::yeni(
+                "girdiBuyuk",
+                format!("Tek seferde en çok {GIRDI_PARCASI_EN_COK} bayt gönderilebilir."),
+            ));
+        }
+        let ic = self.kilit();
+        let o = ic
+            .oturum
+            .as_ref()
+            .filter(|o| o.id == oturum)
+            .ok_or_else(eski_oturum)?;
+        match o.etkin.as_ref() {
+            Some(e) if e.istek == istek => Ok(e
+                .girdi
+                .as_ref()
+                .is_some_and(|k| k.send(veri.map(|v| v.as_bytes().to_vec())).is_ok())),
+            _ => Ok(false),
+        }
+    }
+
+    fn calistir_ic(
+        &self,
+        oturum: u64,
+        profil: &ProfilBagi,
+        derleme: u64,
+        girdi: &str,
+        olay: &dyn Fn(Olay),
+        canli: Option<kum::OlayIsleyici>,
+    ) -> Result<CalismaSonucu, CppHata> {
         if girdi.len() > self.ayar.calistirma_siniri.girdi {
             return Err(CppHata::yeni(
                 "girdiBuyuk",
@@ -618,15 +681,44 @@ impl CppLab {
         });
         let is = Calisma::yeni(&self.ayar.gecici_kok)
             .map_err(|e| CppHata::yeni("sistem", format!("iş klasörü: {e}")))?;
-        let s = arac::calistir(
-            &self.hat(&b),
-            &is,
-            &exe,
-            girdi.as_bytes(),
-            &[],
-            &b.iptal,
-            None,
-        )?;
+        let s = match canli {
+            None => arac::calistir(
+                &self.hat(&b),
+                &is,
+                &exe,
+                girdi.as_bytes(),
+                &[],
+                &b.iptal,
+                None,
+            )?,
+            Some(canli) => {
+                let (gonder, al) = std::sync::mpsc::channel();
+                if !girdi.is_empty() {
+                    let _ = gonder.send(Some(girdi.as_bytes().to_vec()));
+                }
+                {
+                    let mut ic = self.kilit();
+                    if let Some(e) = ic
+                        .oturum
+                        .as_mut()
+                        .filter(|o| o.id == oturum)
+                        .and_then(|o| o.etkin.as_mut())
+                        .filter(|e| e.istek == b.istek)
+                    {
+                        e.girdi = Some(gonder);
+                    }
+                }
+                let sinir = Sinir {
+                    sure: Sinir::etkilesimli().sure,
+                    ..self.ayar.calistirma_siniri.clone()
+                };
+                let e = kum::Etkilesim {
+                    girdi: Mutex::new(Some(al)),
+                    olay: canli,
+                };
+                arac::calistir_etkilesimli(&self.hat(&b), &is, &exe, &[], &sinir, &e, &b.iptal, None)?
+            }
+        };
         drop(is);
         self.gecerli(&b)?;
         olay(Olay {

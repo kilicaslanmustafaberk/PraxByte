@@ -90,6 +90,7 @@
             "allow-cpp-derle",
             "allow-cpp-calistir",
             "allow-cpp-iptal",
+            "allow-cpp-girdi",
             "allow-cpp-kapat"
           ]
         }

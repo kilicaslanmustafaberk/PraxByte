@@ -626,12 +626,21 @@ async fn cpp_calistir(
     oturum: u64,
     derleme: u64,
     girdi: String,
+    etkilesimli: Option<bool>,
 ) -> Result<CalismaDto, CppHataDto> {
     let lab = cpp.lab()?.clone();
     let key = (session.profile_id, session.epoch);
     tauri::async_runtime::spawn_blocking(move || {
-        let yay = cpplab::pencereye(app, lab.clone());
-        lab.calistir(oturum, &key, derleme, &girdi, &yay)
+        let yay = cpplab::pencereye(app.clone(), lab.clone());
+        if etkilesimli == Some(true) {
+            // 0.7.3F: çalışırken girdi alınır, çıktı canlı iletilir.
+            let (canli, son) = cpplab::canli_yayici(app, lab.clone(), oturum);
+            let r = lab.calistir_etkilesimli(oturum, &key, derleme, &girdi, &yay, canli);
+            son();
+            r
+        } else {
+            lab.calistir(oturum, &key, derleme, &girdi, &yay)
+        }
     })
     .await
     .map_err(cpp_havuz_hatasi)?
@@ -644,6 +653,19 @@ async fn cpp_calistir(
 #[tauri::command]
 fn cpp_ornekler() -> Vec<cpplab::OrnekDto> {
     cpplab::ornekler()
+}
+
+/// 0.7.3F: süren etkileşimli programa girdi gönderir; `metin` yoksa girdi kapatılır.
+#[tauri::command]
+fn cpp_girdi(
+    cpp: State<'_, CppState>,
+    oturum: u64,
+    istek: u64,
+    metin: Option<String>,
+) -> Result<bool, CppHataDto> {
+    cpp.lab()?
+        .girdi_gonder(oturum, istek, metin.as_deref())
+        .map_err(CppHataDto::from)
 }
 
 #[tauri::command]
@@ -836,6 +858,7 @@ fn main() {
             cpp_derle,
             cpp_calistir,
             cpp_iptal,
+            cpp_girdi,
             cpp_ornekler,
             cpp_kapat
         ])
