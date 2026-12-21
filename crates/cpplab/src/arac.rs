@@ -185,6 +185,7 @@ pub fn derle(h: &Hat, is: &Calisma, kaynak: &[u8], iptal: &AtomicBool) -> Result
                 izlenen: Some(&d),
                 pid: h.pid,
                 lpac: LPAC_DERLEME,
+                etkilesim: None,
             }
         };
     }
@@ -243,6 +244,38 @@ pub fn calistir(
     iptal: &AtomicBool,
     pid: Option<&AtomicU32>,
 ) -> Result<Sonuc, KumHata> {
+    calistir_ic(h, is, exe, girdi, args, iptal, pid, &h.calistirma_siniri, None)
+}
+
+/// 0.7.3F prototipi: aynı yalıtımla, çalışırken girdi alan ve çıktıyı canlı ileten çalıştırma.
+/// Yalnız güvenilir sabit örnekler içindir; sınırlar çağıranın verdiği `sinir` ile uygulanır
+/// (öneri: [`kum::Sinir::etkilesimli`]).
+#[allow(clippy::too_many_arguments)]
+pub fn calistir_etkilesimli(
+    h: &Hat,
+    is: &Calisma,
+    exe: &[u8],
+    args: &[String],
+    sinir: &kum::Sinir,
+    etkilesim: &kum::Etkilesim,
+    iptal: &AtomicBool,
+    pid: Option<&AtomicU32>,
+) -> Result<Sonuc, KumHata> {
+    calistir_ic(h, is, exe, b"", args, iptal, pid, sinir, Some(etkilesim))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn calistir_ic(
+    h: &Hat,
+    is: &Calisma,
+    exe: &[u8],
+    girdi: &[u8],
+    args: &[String],
+    iptal: &AtomicBool,
+    pid: Option<&AtomicU32>,
+    sinir: &kum::Sinir,
+    etkilesim: Option<&kum::Etkilesim>,
+) -> Result<Sonuc, KumHata> {
     let r = is.yol().join("r");
     let bin = r.join("bin");
     let w = r.join("w");
@@ -276,10 +309,11 @@ pub fn calistir(
             yetenekler: &[],
             yalitim: h.yalitim,
             surec_siniri: 1,
-            sinir: &h.calistirma_siniri,
+            sinir,
             izlenen: Some(&w),
             pid,
             lpac: LPAC_CALISTIRMA,
+            etkilesim,
         },
         iptal,
     )

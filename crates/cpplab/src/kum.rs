@@ -20,7 +20,7 @@ use std::io::{Read, Write};
 use std::os::windows::io::FromRawHandle;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 #[derive(Clone, Debug)]
@@ -49,6 +49,15 @@ impl Sinir {
             cikti: 64 << 10,
             girdi: 16 << 10,
             disk: 16 << 20,
+        }
+    }
+    /// 0.7.3F önerisi (etkileşimli konsol prototipi): öğrencinin yazması için duvar süresi
+    /// 120 sn. CPU (2 sn), bellek, çıktı ve toplam girdi sınırları çalıştırmayla aynıdır;
+    /// girdi beklerken CPU harcanmadığından hesaplama süresi yine 2 sn ile sınırlıdır.
+    pub fn etkilesimli() -> Sinir {
+        Sinir {
+            sure: Duration::from_secs(120),
+            ..Sinir::calistirma()
         }
     }
     /// 0051 önerisi: derleme 15 sn, CPU 10 sn, 1 GiB, 128 MiB disk.
@@ -141,7 +150,43 @@ pub struct Istek<'a> {
     /// edilmez; yalnız "Tüm kısıtlı uygulama paketleri"ne ve kendi kimliğine verilen erişimler
     /// geçerlidir.
     pub lpac: bool,
+    /// 0.7.3F prototipi: çalışırken girdi gönderme ve canlı çıktı. `None` ise girdi bir kerede
+    /// yazılır, çıktı yalnız sonuçta döner (önceki davranış).
+    pub etkilesim: Option<&'a Etkilesim>,
 }
+
+/// Canlı çıktının geldiği akış.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Akis {
+    Cikti,
+    Hata,
+}
+
+/// Etkileşimli çalıştırmada ön yüze iletilen olaylar. Ayrı iş parçacıklarından gelir.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Olay {
+    /// Çıktı sınırı içinde kalan yeni çıktı parçası.
+    Veri(Akis, Vec<u8>),
+    /// Süreç bir süredir CPU harcamıyor: girdi bekliyor olabilir (ya da uyuyor). `false`
+    /// yeniden çalışmaya başladığını gösterir.
+    Bekliyor(bool),
+    /// Toplam girdi sınırı aşıldı; girdi kapatıldı (program dosya sonu görür).
+    GirdiSiniri,
+}
+
+/// Girdi parçalarının geldiği kanal; `None` girdiyi kapatır.
+pub type GirdiKanali = std::sync::mpsc::Receiver<Option<Vec<u8>>>;
+/// Olayları alan işlev; okuyucu iş parçacıklarından çağrılır, beklemeden dönmelidir.
+pub type OlayIsleyici = Arc<dyn Fn(Olay) + Send + Sync>;
+
+/// Etkileşimli çalıştırma bağlantısı. Girdi kanalı çalıştırma başlarken bir kez alınır.
+pub struct Etkilesim {
+    pub girdi: Mutex<Option<GirdiKanali>>,
+    pub olay: OlayIsleyici,
+}
+
+/// CPU süresi bu kadar değişmezse "girdi bekliyor olabilir" olayı gönderilir.
+const BEKLEME_ESIGI: Duration = Duration::from_millis(200);
 
 static SEQ: AtomicU64 = AtomicU64::new(0);
 pub const PROFIL_ONEKI: &str = "PraxByte.Cpp.";
@@ -847,6 +892,7 @@ fn okuyucu(
     sinir: usize,
     asim: Arc<AtomicBool>,
     sayac: Arc<AtomicU64>,
+    canli: Option<(Akis, OlayIsleyici)>,
 ) -> std::thread::JoinHandle<Vec<u8>> {
     let mut f = unsafe { std::fs::File::from_raw_handle(h as _) };
     std::thread::spawn(move || {
@@ -858,6 +904,11 @@ fn okuyucu(
                 Ok(n) => {
                     sayac.fetch_add(n as u64, Ordering::Relaxed);
                     let kalan = sinir.saturating_sub(v.len());
+                    if let Some((akis, olay)) = &canli {
+                        if kalan > 0 {
+                            olay(Olay::Veri(*akis, buf[..n.min(kalan)].to_vec()));
+                        }
+                    }
                     v.extend_from_slice(&buf[..n.min(kalan)]);
                     if n > kalan {
                         asim.store(true, Ordering::Relaxed);
@@ -1112,16 +1163,61 @@ pub fn calistir(g: &Istek, iptal: &AtomicBool) -> Result<Sonuc, KumHata> {
     drop(err_w);
     let asim = Arc::new(AtomicBool::new(false));
     let boru_bayt = Arc::new(AtomicU64::new(0));
-    let t_out = okuyucu(out_r.al(), g.sinir.cikti, asim.clone(), boru_bayt.clone());
-    let t_err = okuyucu(err_r.al(), g.sinir.cikti, asim.clone(), boru_bayt.clone());
+    let canli = |a: Akis| g.etkilesim.map(|e| (a, e.olay.clone()));
+    let t_out = okuyucu(
+        out_r.al(),
+        g.sinir.cikti,
+        asim.clone(),
+        boru_bayt.clone(),
+        canli(Akis::Cikti),
+    );
+    let t_err = okuyucu(
+        err_r.al(),
+        g.sinir.cikti,
+        asim.clone(),
+        boru_bayt.clone(),
+        canli(Akis::Hata),
+    );
+    // Süreç bitince etkileşimli girdi yazarının beklemesi sona erer.
+    let bitti = Arc::new(AtomicBool::new(false));
     let t_in = {
         let veri = g.girdi.to_vec();
         let mut f = unsafe { std::fs::File::from_raw_handle(in_w.al() as _) };
+        let kanal = g
+            .etkilesim
+            .and_then(|e| e.girdi.lock().ok().and_then(|mut k| k.take()))
+            .map(|k| (k, g.etkilesim.map(|e| e.olay.clone())));
+        let sinir = g.sinir.girdi;
+        let bitti = bitti.clone();
         // Okumayan program yazarı bekletmesin diye ayrı iş parçacığı; bitince uç kapanır (EOF).
         std::thread::spawn(move || {
-            let _ = f.write_all(&veri);
+            if f.write_all(&veri).is_err() {
+                return;
+            }
+            let Some((kanal, olay)) = kanal else { return };
+            let mut toplam = veri.len();
+            while !bitti.load(Ordering::Relaxed) {
+                match kanal.recv_timeout(Duration::from_millis(50)) {
+                    Ok(Some(p)) => {
+                        toplam += p.len();
+                        if toplam > sinir {
+                            if let Some(o) = &olay {
+                                o(Olay::GirdiSiniri);
+                            }
+                            break;
+                        }
+                        if f.write_all(&p).and_then(|_| f.flush()).is_err() {
+                            break;
+                        }
+                    }
+                    Ok(None) | Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
+                    Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
+                }
+            }
         })
     };
+    let mut son_cpu = (Duration::ZERO, Instant::now());
+    let mut bekliyor = false;
     let disk_tepe = std::cell::Cell::new(0u64);
     let disk_olc = || {
         let n = g.izlenen.map(klasor_boyutu).unwrap_or(0)
@@ -1162,6 +1258,19 @@ pub fn calistir(g: &Istek, iptal: &AtomicBool) -> Result<Sonuc, KumHata> {
             }
             continue;
         }
+        let cpu = surec_cpu(proc_h.0);
+        if let Some(e) = g.etkilesim {
+            if cpu != son_cpu.0 {
+                son_cpu = (cpu, Instant::now());
+                if bekliyor {
+                    bekliyor = false;
+                    (e.olay)(Olay::Bekliyor(false));
+                }
+            } else if !bekliyor && son_cpu.1.elapsed() >= BEKLEME_ESIGI {
+                bekliyor = true;
+                (e.olay)(Olay::Bekliyor(true));
+            }
+        }
         let mut dur = |d: Durum| {
             durum = d;
             durdurma_basi = Some(Instant::now());
@@ -1173,7 +1282,7 @@ pub fn calistir(g: &Istek, iptal: &AtomicBool) -> Result<Sonuc, KumHata> {
             dur(Durum::CiktiSiniri);
         } else if start.elapsed() >= g.sinir.sure {
             dur(Durum::ZamanAsimi);
-        } else if surec_cpu(proc_h.0) >= g.sinir.cpu {
+        } else if cpu >= g.sinir.cpu {
             // İş nesnesinin süreç başına CPU sınırı çekirdek tarafından geç uygulanıyor (0053:
             // 0,5 sn sınır 1,9–7,3 sn sonra). Bu yüzden kullanıcı + çekirdek süresi her turda
             // okunur ve sınır aşılınca iş hemen sonlandırılır. Çekirdek sınırı yedek olarak kalır.
@@ -1201,6 +1310,7 @@ pub fn calistir(g: &Istek, iptal: &AtomicBool) -> Result<Sonuc, KumHata> {
         }
     };
     let sure = start.elapsed();
+    bitti.store(true, Ordering::Relaxed);
     let durdurma = durdurma_basi.map(|t| t.elapsed());
     let t1 = Instant::now();
     if disk_olc() > g.sinir.disk && durum == Durum::Bitti {

@@ -20,9 +20,11 @@ use praxbyte_cpplab::kum::{self, Calisma, Durum, Sinir, Yetenek};
 use praxbyte_cpplab::{konum, paket};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 const GUVENLIK: &str = include_str!("../../sinama/guvenlik.cpp");
+const ETKILESIM: &str = include_str!("../../sinama/etkilesim.cpp");
 const ORTA: &str = include_str!("../../sinama/orta.cpp");
 const BUYUK: &str = include_str!("../../sinama/buyuk.cpp");
 
@@ -106,6 +108,7 @@ fn main() {
         "sabit" => sabit(),
         "kutuphane" => kutuphane(),
         "guvenlik" => guvenlik(),
+        "etkilesim" => etkilesim(),
         "olcum" => olcum(),
         "paket-uret" => paket_uret(),
         "paket-sina" => paket_sina(),
@@ -441,6 +444,268 @@ const KENAR: &[(&str, &str, &str, u32)] = &[
         0,
     ),
 ];
+
+/// 0.7.3F etkileşimli konsol prototipi: çalışırken girdi, canlı çıktı, ayrı hata akışı,
+/// bekleme olayı, durdurma, süre/çıktı/girdi/CPU sınırları ve tekrar çalıştırma temizliği.
+fn etkilesim() -> i32 {
+    use kum::{Akis, Etkilesim, Olay};
+    use std::sync::mpsc;
+    let (a, y) = arac_al("llvm");
+    let kok = kok_yolu();
+    let h = hat(&a, y.as_ref(), true);
+    let is = Calisma::yeni(&kok).unwrap();
+    let d = arac::derle(&h, &is, ETKILESIM.as_bytes(), &AtomicBool::new(false)).expect("derle");
+    if !d.basarili() || uyari_var(&d.tani) {
+        println!("Sınama programı derlenmedi: {}", d.tani);
+        return 1;
+    }
+    let exe = d.exe.unwrap();
+    drop(is);
+
+    struct Kosu {
+        gonder: mpsc::Sender<Option<Vec<u8>>>,
+        olaylar: mpsc::Receiver<Olay>,
+        // Parçalar bayt olarak biriktirilir: tamponsuz akışta çok baytlı bir karakter iki
+        // parçaya bölünebilir, ayrı ayrı çözülürse bozulur (0.7.3F bulgusu).
+        cikti_b: Vec<u8>,
+        hata_b: Vec<u8>,
+        cikti: String,
+        hata: String,
+        bekledi: bool,
+        sinir_olayi: bool,
+        iptal: Arc<AtomicBool>,
+        is: std::thread::JoinHandle<Result<kum::Sonuc, kum::KumHata>>,
+    }
+    impl Kosu {
+        /// Olayları biriktirir; koşul sağlanınca ya da süre dolunca döner.
+        fn bekle(&mut self, sure: Duration, kosul: impl Fn(&Kosu) -> bool) -> bool {
+            let t = Instant::now();
+            while t.elapsed() < sure {
+                if kosul(self) {
+                    return true;
+                }
+                if let Ok(o) = self.olaylar.recv_timeout(Duration::from_millis(5)) {
+                    match o {
+                        Olay::Veri(Akis::Cikti, v) => self.cikti_b.extend(v),
+                        Olay::Veri(Akis::Hata, v) => self.hata_b.extend(v),
+                        Olay::Bekliyor(b) => self.bekledi |= b,
+                        Olay::GirdiSiniri => self.sinir_olayi = true,
+                    }
+                    self.cikti = String::from_utf8_lossy(&self.cikti_b).into_owned();
+                    self.hata = String::from_utf8_lossy(&self.hata_b).into_owned();
+                }
+            }
+            kosul(self)
+        }
+        fn yaz(&self, s: &str) {
+            let _ = self.gonder.send(Some(s.as_bytes().to_vec()));
+        }
+        fn sonuc(mut self) -> (Result<kum::Sonuc, kum::KumHata>, Kosu2) {
+            let r = self.is.join().expect("iş parçacığı");
+            while let Ok(o) = self.olaylar.try_recv() {
+                match o {
+                    Olay::Veri(Akis::Cikti, v) => self.cikti_b.extend(v),
+                    Olay::Veri(Akis::Hata, v) => self.hata_b.extend(v),
+                    Olay::Bekliyor(b) => self.bekledi |= b,
+                    Olay::GirdiSiniri => self.sinir_olayi = true,
+                }
+            }
+            self.cikti = String::from_utf8_lossy(&self.cikti_b).into_owned();
+            (
+                r,
+                Kosu2 {
+                    cikti: self.cikti,
+                    sinir_olayi: self.sinir_olayi,
+                },
+            )
+        }
+    }
+    struct Kosu2 {
+        cikti: String,
+        sinir_olayi: bool,
+    }
+    let baslat = |sinir: Sinir| -> Kosu {
+        let (gonder, al) = mpsc::channel();
+        let (olay_tx, olaylar) = mpsc::channel();
+        let olay_tx = Mutex::new(olay_tx);
+        let e = Arc::new(Etkilesim {
+            girdi: Mutex::new(Some(al)),
+            olay: Arc::new(move |o| {
+                let _ = olay_tx.lock().unwrap().send(o);
+            }),
+        });
+        let iptal = Arc::new(AtomicBool::new(false));
+        let (a2, kok2, exe2, iptal2) = (a.clone(), kok.clone(), exe.clone(), iptal.clone());
+        let yetenekli = y.is_some();
+        let is = std::thread::spawn(move || {
+            // Yetenek kimliği iş parçacığında yeniden türetilir (aynı ad, aynı SID).
+            let y2 = yetenekli.then(|| Yetenek::tureti(YETENEK).expect("yetenek"));
+            let h = hat(&a2, y2.as_ref(), true);
+            let c = Calisma::yeni(&kok2).unwrap();
+            arac::calistir_etkilesimli(&h, &c, &exe2, &[], &sinir, &e, &iptal2, None)
+        });
+        Kosu {
+            gonder,
+            olaylar,
+            cikti_b: Vec::new(),
+            hata_b: Vec::new(),
+            cikti: String::new(),
+            hata: String::new(),
+            bekledi: false,
+            sinir_olayi: false,
+            iptal,
+            is,
+        }
+    };
+    let mut r = Rapor { satirlar: vec![] };
+    let profil0 = kum::profil_sayisi();
+
+    // 1–5. Canlı istem, Türkçe girdi, çok satır, ayrı hata akışı, bekleme olayı ve dosya sonu.
+    {
+        let mut k = baslat(Sinir::etkilesimli());
+        let istem = k.bekle(Duration::from_secs(5), |k| k.cikti.contains("Adın? "));
+        let bekleme = k.bekle(Duration::from_secs(2), |k| k.bekledi);
+        r.ekle(istem, "canli_istem", format!("endl olmadan istem okumadan önce geldi: {istem}"));
+        r.ekle(bekleme, "bekleme_olayi", format!("girdi beklerken olay: {bekleme}"));
+        let t = Instant::now();
+        k.yaz("Çağrı Öz\n");
+        let yanit = k.bekle(Duration::from_secs(3), |k| k.cikti.contains("Merhaba, Çağrı Öz!"));
+        let gecikme = t.elapsed();
+        r.ekle(
+            yanit && gecikme < Duration::from_millis(500),
+            "turkce_girdi",
+            format!("Türkçe ve boşluklu satır yankılandı: {yanit}, gidiş-dönüş {:.1} ms", ms(gecikme)),
+        );
+        k.yaz("hata\n");
+        let hata = k.bekle(Duration::from_secs(3), |k| k.hata.contains("uyarı: stderr satırı"));
+        r.ekle(
+            hata && !k.cikti.contains("stderr"),
+            "ayri_hata_akisi",
+            format!("stderr ayrı akışta, bayt düzeyinde birleştirildi: {hata} · {:?}", k.hata.trim()),
+        );
+        k.yaz("bir\niki\n");
+        let cok = k.bekle(Duration::from_secs(3), |k| k.cikti.contains("Satır 2: iki"));
+        r.ekle(cok, "cok_satir", format!("tek parçada iki satır: {cok}"));
+        let _ = k.gonder.send(None);
+        let (s, son) = k.sonuc();
+        let ok = matches!(&s, Ok(x) if x.durum == Durum::Bitti && x.cikis == 0)
+            && son.cikti.contains("girdi bitti 2");
+        r.ekle(
+            ok,
+            "dosya_sonu",
+            format!(
+                "girdi kapatılınca program bitti: {:?}",
+                s.as_ref().map(|x| (x.durum, x.cikis))
+            ),
+        );
+    }
+    // 6. Girdi beklerken durdurma.
+    {
+        let mut k = baslat(Sinir::etkilesimli());
+        k.bekle(Duration::from_secs(5), |k| k.bekledi);
+        k.iptal.store(true, Ordering::Relaxed);
+        let (s, _) = k.sonuc();
+        let ok = matches!(&s, Ok(x) if x.durum == Durum::Iptal);
+        r.ekle(
+            ok,
+            "durdurma",
+            s.as_ref()
+                .map(|x| format!("{:?}, durdurma {:.1} ms", x.durum, x.durdurma.map(ms).unwrap_or(0.0)))
+                .unwrap_or_else(|e| e.to_string()),
+        );
+    }
+    // 7. Duvar süresi (sınama için 1 sn).
+    {
+        let mut sn = Sinir::etkilesimli();
+        sn.sure = Duration::from_secs(1);
+        let k = baslat(sn);
+        let (s, _) = k.sonuc();
+        r.ekle(
+            matches!(&s, Ok(x) if x.durum == Durum::ZamanAsimi),
+            "sure_siniri",
+            format!("{:?}", s.as_ref().map(|x| (x.durum, ms(x.sure) as u64))),
+        );
+    }
+    // 8. Çıktı sınırı.
+    {
+        let mut k = baslat(Sinir::etkilesimli());
+        k.yaz("ad\ncok\n");
+        k.bekle(Duration::from_secs(3), |_| false);
+        let (s, son) = k.sonuc();
+        r.ekle(
+            matches!(&s, Ok(x) if x.durum == Durum::CiktiSiniri) && son.cikti.len() <= 64 << 10,
+            "cikti_siniri",
+            format!("{:?}, canlı iletilen {} bayt", s.as_ref().map(|x| x.durum), son.cikti.len()),
+        );
+    }
+    // 9. Toplam girdi sınırı: aşınca girdi kapanır, program dosya sonunu görür.
+    {
+        let mut k = baslat(Sinir::etkilesimli());
+        k.yaz("ad\n");
+        let parca = format!("{}\n", "y".repeat(1023));
+        for _ in 0..20 {
+            k.yaz(&parca);
+        }
+        k.bekle(Duration::from_secs(3), |k| k.cikti.contains("girdi bitti"));
+        let (s, son) = k.sonuc();
+        r.ekle(
+            son.sinir_olayi && son.cikti.contains("girdi bitti 15"),
+            "girdi_siniri",
+            format!(
+                "olay: {}, {:?}, program: {}",
+                son.sinir_olayi,
+                s.as_ref().map(|x| x.durum),
+                son.cikti.lines().last().unwrap_or("")
+            ),
+        );
+    }
+    // 10. Etkileşimli kipte de CPU sınırı 2 sn.
+    {
+        let mut k = baslat(Sinir::etkilesimli());
+        k.yaz("ad\ndongu\n");
+        let (s, _) = {
+            k.bekle(Duration::from_millis(100), |_| false);
+            k.sonuc()
+        };
+        r.ekle(
+            matches!(&s, Ok(x) if x.durum == Durum::CpuSiniri && x.sure < Duration::from_secs(5)),
+            "cpu_siniri",
+            format!("{:?}", s.as_ref().map(|x| (x.durum, ms(x.sure) as u64))),
+        );
+    }
+    // 11. Tekrar çalıştırma ve temizlik: 20 koşu.
+    {
+        let h0 = kum::tanitici_sayisi();
+        let t = Instant::now();
+        let mut hepsi = true;
+        for i in 0..20 {
+            let k = baslat(Sinir::etkilesimli());
+            k.yaz(&format!("koşu {i}\nson\n"));
+            let (s, son) = k.sonuc();
+            hepsi &= matches!(&s, Ok(x) if x.durum == Durum::Bitti) && son.cikti.contains("Hoşça kal");
+        }
+        let h1 = kum::tanitici_sayisi();
+        let kalan = std::fs::read_dir(&kok)
+            .map(|d| {
+                d.flatten()
+                    .filter(|e| e.file_name().to_string_lossy().starts_with(kum::KOK_ONEKI))
+                    .count()
+            })
+            .unwrap_or(0);
+        r.ekle(
+            hepsi && h1 <= h0 + 4 && kalan == 0 && kum::profil_sayisi() == profil0,
+            "tekrar_ve_temizlik",
+            format!(
+                "20 koşu {:.0} ms · tanıtıcı {h0}→{h1} · kalan iş klasörü {kalan} · profil {profil0}→{}",
+                ms(t.elapsed()),
+                kum::profil_sayisi()
+            ),
+        );
+    }
+    let gecen = r.satirlar.iter().filter(|x| x.0).count();
+    println!("{gecen}/{} etkileşim sınaması geçti", r.satirlar.len());
+    i32::from(gecen != r.satirlar.len())
+}
 
 fn kutuphane() -> i32 {
     use praxbyte_cpplab::sabit::KUTUPHANE;
@@ -1117,6 +1382,7 @@ fn guvenlik() -> i32 {
                 izlenen: None,
                 pid: Some(&pid),
                 lpac: arac::LPAC_CALISTIRMA,
+                etkilesim: None,
             },
             &AtomicBool::new(false),
         );
@@ -1260,6 +1526,7 @@ fn kontrol_cok_surec(
             izlenen: None,
             pid: None,
             lpac: arac::LPAC_CALISTIRMA,
+            etkilesim: None,
         },
         &AtomicBool::new(false),
     )
