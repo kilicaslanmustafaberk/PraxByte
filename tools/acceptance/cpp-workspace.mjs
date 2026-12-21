@@ -115,7 +115,9 @@ async function selectFile(name) {
 	await input(name);
 }
 const loop = async () => {
-	await click(".cpp-ornekler li:nth-child(3) button");
+	await click("[data-ornek=sonsuz-dongu]");
+	// Açık bir dosyadan örneğe geçiş önce kaydı bitirir.
+	await ready();
 	await key("F5", 116);
 	await wait(
 		q(".cpp-durum-calisiyor") +
@@ -211,7 +213,7 @@ try {
 		await key("F5", 116);
 		await wait(`${q(".cpp-stdout")}?.innerText.includes('Merhaba Dünya')`);
 		await shot("calisma");
-		await click(".cpp-ornekler li:nth-child(2) button");
+		await click("[data-ornek=derleme-hatasi]");
 		await key("F7", 118);
 		await wait(q(".cpp-sorun strong"));
 		const diag = await d(`${q(".cpp-sorun")}.innerText`);
@@ -224,7 +226,7 @@ try {
 		await loop();
 		await key("F5", 116, 8);
 		await wait(q(".cpp-durum-durduruldu"));
-		await click(".cpp-ornekler li:first-child button");
+		await click("[data-ornek=merhaba]");
 		await key("F5", 116);
 		await wait(q(".cpp-stdout"));
 		console.log("guide keys compile stop restart OK");
@@ -245,7 +247,7 @@ try {
 		assert.equal(await d(`${q("[data-islem=calistir]")}.ariaDisabled`), "true");
 		await focus(".cm-content");
 		await input("x".repeat(20001));
-		await click(".cpp-ornekler li:first-child button");
+		await click("[data-ornek=merhaba]");
 		await wait("document.body.innerText.includes('20.000')");
 		await wait("document.body.innerText.includes('Sütun 20002')");
 		await shot("kayit-koruma");
@@ -282,7 +284,11 @@ try {
 		await leave();
 		await profile("Deneme");
 		await enter();
-		await ready();
+		// Profile dönünce son kullanılan çalışma dosyası açılır; kullanıcı
+		// dosyası derlenmediği için Derle düğmesi kapalı kalır.
+		await wait(
+			`${q(".cpp-dosya[aria-current=true]")}?.innerText.includes("Çalışma")`,
+		);
 		assert.equal(await d(`!!${q(".pb-guide")}`), false);
 		await wait(q(".cpp-dosya"));
 		console.log("profile change OK");

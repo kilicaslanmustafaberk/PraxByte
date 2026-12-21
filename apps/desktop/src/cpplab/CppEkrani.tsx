@@ -22,6 +22,7 @@ import {
   type EditorModule,
   type EditorOptions,
 } from "../editor/types";
+import { CATALOG } from "../lessons/catalog";
 import { leaveProfile, useProfileState } from "../profile/store";
 import { EditorHost } from "../prototype/EditorHost";
 import { Splitter } from "../prototype/Splitter";
@@ -36,9 +37,15 @@ import {
   hataBasligi,
   hataya,
   ORNEK_BILGI,
+  ORNEK_GRUPLARI,
   ornekAdi,
   sureMetni,
 } from "./bicim.ts";
+import {
+  type DerstenGelis,
+  dersKaydirmasiKaydet,
+  derstenGelisiAl,
+} from "./dersBagi.ts";
 import { useCppDosyalari } from "./dosyalar";
 import { aciklama } from "./tani.ts";
 import type {
@@ -160,6 +167,9 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const belgeler = useCppDosyalari(session, editorRef, active?.id ?? null);
   const [kaliciOnay, setKaliciOnay] = useState<string | null>(null);
   const sonaDondu = useRef(false);
+  /** 0.7.4A: dersten açıldıysa kaynak ders ve dönüş konumu. */
+  const [dersten] = useState<DerstenGelis | null>(() => derstenGelisiAl());
+  const derstenAcildi = useRef(false);
   const { dosya } = belgeler;
   const alan = useRef<HTMLDivElement>(null);
   /** Her kullanıcı işlemi yeni numara alır; daha eski işlemin yanıtı ekrana yazılmaz. */
@@ -390,15 +400,30 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     setSekme("konsol");
   }
   function ornekSec(ad: string) {
-    if (ad !== secili) void belgeler.sec(null, () => secim(ad));
+    // Öğrencinin kendi seçimi, son dosyaya otomatik dönüşten önce gelir.
+    sonaDondu.current = true;
+    if (ad === secili) return;
+    const g = liste.find((o) => o.ad === ad)?.girdi;
+    void belgeler.sec(null, () => {
+      secim(ad);
+      // Kütüphane örneği kendi örnek girdisiyle gelir; öğrenci değiştirebilir.
+      if (g) setGirdi(g);
+    });
   }
   function yeni(kod: string) {
+    sonaDondu.current = true;
     void belgeler.sec(`cpp-${belgeler.ad.trim()}`, () => secim(null), kod);
+  }
+  function dosyaAc(id: string) {
+    sonaDondu.current = true;
+    void belgeler.sec(id, () => secim(null));
   }
   // Son kullanılan çalışma dosyasına bir kez dönülür (profil başına, yalnız dosya hâlâ varsa).
   useEffect(() => {
     if (sonaDondu.current || !belgeler.hazir || !editorHazir) return;
     sonaDondu.current = true;
+    // Dersten gelindiyse dersin örneği açılır; son dosyaya dönülmez.
+    if (dersten) return;
     const son = belgeler.sonDosya;
     if (son && belgeler.isimler.includes(son))
       void belgeler.sec(son, () => secim(null));
@@ -459,6 +484,18 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       await is();
       return true;
     });
+  // Dersten gelinen örnek, örnek listesi ve editör hazır olunca bir kez seçilir.
+  useEffect(() => {
+    if (!dersten || derstenAcildi.current || !editorHazir) return;
+    if (!liste.some((o) => o.ad === dersten.ornek)) return;
+    derstenAcildi.current = true;
+    ornekSec(dersten.ornek);
+  });
+  const derseDon = () => {
+    if (!dersten) return;
+    dersKaydirmasiKaydet(dersten.ders, dersten.kaydirma);
+    void ayril(() => navigate({ screen: "lessons", lesson: dersten.ders }));
+  };
   const git = (s: Screen) => {
     if (s === "profile") return;
     void ayril(() => navigate(viewFor(s)));
@@ -623,6 +660,20 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
             <Icon name="panelBottom" size={17} />
           </button>
         </div>
+        {dersten && (
+          <output className="cpp-bilgi-serit cpp-dersten">
+            {`Dersten açıldı: ${CATALOG.find((l) => l.id === dersten.ders)?.title ?? dersten.ders}. `}
+            Hazır örnek salt okunurdur; kendi dosyan ayrı kaydedilir.{" "}
+            <button
+              type="button"
+              className="pb-button"
+              disabled={mesgul}
+              onClick={derseDon}
+            >
+              Derse dön
+            </button>
+          </output>
+        )}
         {belgeler.uyari && (
           <div className="lab-uyari-serit cpp-serit" role="alert">
             {belgeler.uyari}
@@ -663,26 +714,62 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                 aria-label="C++ örnekleri ve dosyaları"
               >
                 <h2>Hazır örnekler</h2>
-                <ul className="cpp-ornekler">
-                  {liste.map((o) => (
-                    <li key={o.ad}>
-                      <button
-                        type="button"
-                        className="cpp-ornek"
-                        aria-current={o.ad === secili ? "true" : undefined}
-                        disabled={!editorHazir}
-                        onClick={() => ornekSec(o.ad)}
-                      >
-                        <Icon name="book" size={15} />
-                        <span>{ornekAdi(o.ad)}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                {ORNEK_GRUPLARI.map((grup) => {
+                  const ogeler = liste.filter(
+                    (o) =>
+                      (ORNEK_BILGI[o.ad]?.grup ?? "Laboratuvar denemeleri") ===
+                      grup,
+                  );
+                  if (!ogeler.length) return null;
+                  const icinde = ogeler.some((o) => o.ad === secili);
+                  return (
+                    <details
+                      key={grup}
+                      className="cpp-grup"
+                      open={icinde || undefined}
+                    >
+                      <summary>
+                        {grup}{" "}
+                        <span className="cpp-sayi">({ogeler.length})</span>
+                      </summary>
+                      <ul className="cpp-ornekler">
+                        {ogeler.map((o) => (
+                          <li key={o.ad}>
+                            <button
+                              type="button"
+                              className="cpp-ornek"
+                              data-ornek={o.ad}
+                              aria-current={
+                                o.ad === secili ? "true" : undefined
+                              }
+                              disabled={!editorHazir}
+                              onClick={() => ornekSec(o.ad)}
+                            >
+                              <Icon name="book" size={15} />
+                              <span>{ornekAdi(o.ad)}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  );
+                })}
                 {ornek && ORNEK_BILGI[ornek.ad] && (
-                  <p className="cpp-aciklama">
-                    {ORNEK_BILGI[ornek.ad]?.aciklama}
-                  </p>
+                  <div className="cpp-aciklama">
+                    <p>{ORNEK_BILGI[ornek.ad]?.aciklama}</p>
+                    {ORNEK_BILGI[ornek.ad]?.hedef && (
+                      <p>
+                        <strong>Öğrenme hedefi:</strong>{" "}
+                        {ORNEK_BILGI[ornek.ad]?.hedef}
+                      </p>
+                    )}
+                    {ornek.girdi && (
+                      <p>
+                        <strong>Örnek girdi:</strong>{" "}
+                        <code>{ornek.girdi.replaceAll("\n", " ⏎ ")}</code>
+                      </p>
+                    )}
+                  </div>
                 )}
                 <h2>Dosyalarım</h2>
                 <form
@@ -760,10 +847,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                         if (id)
                           void belgeler
                             .geriYukle(id)
-                            .then(
-                              (ok) =>
-                                ok && void belgeler.sec(id, () => secim(null)),
-                            );
+                            .then((ok) => ok && dosyaAc(id));
                       }}
                     >
                       Geri al
@@ -779,8 +863,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                         disabled={!editorHazir || mesgul}
                         aria-current={dosya === id ? "true" : undefined}
                         onClick={() => {
-                          if (dosya !== id)
-                            void belgeler.sec(id, () => secim(null));
+                          if (dosya !== id) dosyaAc(id);
                         }}
                       >
                         {id.slice(4)}.cpp

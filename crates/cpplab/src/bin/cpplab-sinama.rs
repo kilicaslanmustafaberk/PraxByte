@@ -5,6 +5,7 @@
 //!
 //! cpplab-sinama hazirla [--paket D]            araç zinciri yeteneğine okuma izni (geçici deney klasörü)
 //! cpplab-sinama sabit [--yalitimsiz] [--kok D] [--paket D]   12 sabit sınama
+//! cpplab-sinama kutuphane [--kok D] [--paket D] hazır örnek kütüphanesi (yalıtımlı, gerçek çıktı)
 //! cpplab-sinama guvenlik [--paket D] [--kok D] güvenlik ve dayanıklılık sınamaları
 //! cpplab-sinama olcum [--tekrar N] [--paket D] ölçümler (LLVM, yalıtımlı ve yalıtımsız)
 //! cpplab-sinama paket-uret <kaynak> <hedef>    çekirdek dil paketi + lisans dosyaları + bildirim
@@ -103,6 +104,7 @@ fn main() {
     let kod = match komut.as_str() {
         "hazirla" => hazirla(),
         "sabit" => sabit(),
+        "kutuphane" => kutuphane(),
         "guvenlik" => guvenlik(),
         "olcum" => olcum(),
         "paket-uret" => paket_uret(),
@@ -121,7 +123,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "komut: hazirla | sabit | guvenlik | olcum | paket-uret | paket-sina | temizle"
+                "komut: hazirla | sabit | kutuphane | guvenlik | olcum | paket-uret | paket-sina | temizle"
             );
             2
         }
@@ -385,6 +387,91 @@ fn sabit() -> i32 {
     } else {
         1
     }
+}
+
+// ---------------------------------------------------------------- hazır örnek kütüphanesi
+
+/// Ürünün güvenilir sabit listesindeki her kütüphane örneği yalıtım içinde derlenir, örnek
+/// girdiyle çalıştırılır ve standart çıktı birebir karşılaştırılır. Uyarı, standart hata
+/// çıktısı veya sıfırdan farklı çıkış kodu da başarısızlıktır.
+fn kutuphane() -> i32 {
+    use praxbyte_cpplab::sabit::KUTUPHANE;
+    let (a, y) = arac_al("llvm");
+    let kok = kok_yolu();
+    println!("Araç: {} · yalıtım: AppContainer + iş nesnesi", a.surum);
+    let mut gecen = 0;
+    for (ad, kaynak, girdi, beklenen) in KUTUPHANE {
+        let h = hat(&a, y.as_ref(), true);
+        let is = Calisma::yeni(&kok).expect("iş kökü");
+        let iptal = AtomicBool::new(false);
+        let mut satir = format!("{ad:<20}");
+        let ok = match arac::derle(&h, &is, kaynak.as_bytes(), &iptal) {
+            Err(e) => {
+                satir += &format!(" · derlenemedi: {e}");
+                false
+            }
+            Ok(d) if !d.basarili() || uyari_var(&d.tani) => {
+                satir += &format!(" · derleme sorunu: {}", d.tani.trim());
+                false
+            }
+            Ok(d) => {
+                let iptal = std::sync::Arc::new(AtomicBool::new(false));
+                let exe = d.exe.as_ref().unwrap();
+                match arac::calistir(&h, &is, exe, girdi.as_bytes(), &[], &iptal, None) {
+                    Err(e) => {
+                        satir += &format!(" · çalıştırılamadı: {e}");
+                        false
+                    }
+                    Ok(r) => {
+                        let cikti = crlf(&r.stdout);
+                        let ok = r.durum == Durum::Bitti
+                            && r.cikis == 0
+                            && cikti == *beklenen
+                            && r.stderr.is_empty();
+                        satir += &format!(
+                            " · çalışma {:>4.0} ms bellek {:>5} KiB çıkış {}",
+                            ms(r.sure),
+                            r.tepe_bellek >> 10,
+                            r.cikis
+                        );
+                        if !ok {
+                            satir += &format!(" · gözlenen {cikti:?} hata {:?}", crlf(&r.stderr));
+                        }
+                        // Geçersiz ve aşırı büyük girdide program kontrollü bitmeli
+                        // (süre aşımı, çökme veya sınırsız çıktı olmamalı).
+                        let mut saglam = true;
+                        for kotu in ["x", "99999999999999999999 -99999999999999999999", "-5 -5 -5"] {
+                            match arac::calistir(&h, &is, exe, kotu.as_bytes(), &[], &iptal, None) {
+                                Ok(k)
+                                    if k.durum == Durum::Bitti
+                                        && (k.cikis == 0 || k.cikis == 1)
+                                        && k.stdout.len() < 4096 => {}
+                                Ok(k) => {
+                                    saglam = false;
+                                    satir += &format!(" · {kotu:?} girdisinde {:?} çıkış {}", k.durum, k.cikis);
+                                }
+                                Err(e) => {
+                                    saglam = false;
+                                    satir += &format!(" · {kotu:?}: {e}");
+                                }
+                            }
+                        }
+                        if saglam {
+                            satir += " · geçersiz girdi 3/3";
+                        }
+                        ok && saglam
+                    }
+                }
+            }
+        };
+        drop(is);
+        if ok {
+            gecen += 1;
+        }
+        println!("{} {satir}", if ok { "✓" } else { "✗" });
+    }
+    println!("{gecen}/{} geçti", KUTUPHANE.len());
+    i32::from(gecen != KUTUPHANE.len())
 }
 
 // ---------------------------------------------------------------- güvenlik sınamaları

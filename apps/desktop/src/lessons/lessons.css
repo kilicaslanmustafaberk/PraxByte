@@ -378,3 +378,10 @@
   opacity: 0.6;
   border-style: dashed;
 }
+
+/* 0.7.4A C++ laboratuvarı bağlantısı */
+.pb-cpp-bag-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

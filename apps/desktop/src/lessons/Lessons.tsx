@@ -1,8 +1,14 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { navigate } from "../app/navigation";
 import { IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
 import { getSettings } from "../app/settingsStore";
+import { ornekAdi } from "../cpplab/bicim.ts";
+import {
+  DERS_ORNEKLERI,
+  dersKaydirmasiAl,
+  dersteAcmaKaydet,
+} from "../cpplab/dersBagi.ts";
 import type { SessionKey } from "../profile/api";
 import { useProfileState } from "../profile/store";
 import { listProjects, type ProjectSummary } from "../projects/api";
@@ -57,6 +63,26 @@ export default function Lessons(props: {
   const [progress, setProgress] = useState<Record<string, LessonProgress>>({});
   const [error, setError] = useState<string | null>(null);
   const [review, setReview] = useState<ReviewItem[] | null>(null);
+  const kaydirma = useRef<HTMLDivElement>(null);
+
+  // C++ laboratuvarından "Derse dön" ile gelindiyse önceki kaydırma konumu geri yüklenir.
+  useEffect(() => {
+    if (!open || !content) return;
+    const y = dersKaydirmasiAl(open.id);
+    if (y !== null)
+      requestAnimationFrame(() => {
+        if (kaydirma.current) kaydirma.current.scrollTop = y;
+      });
+  }, [open, content]);
+  const cppAc = (ornek: string) => {
+    if (!open) return;
+    dersteAcmaKaydet({
+      ders: open.id,
+      ornek,
+      kaydirma: kaydirma.current?.scrollTop ?? 0,
+    });
+    void navigate({ screen: "cpplab", editor: getSettings().editor.kind });
+  };
 
   useEffect(() => {
     setContent(null);
@@ -135,7 +161,7 @@ export default function Lessons(props: {
         </span>
       }
     >
-      <div className="pb-lessons">
+      <div className="pb-lessons" ref={kaydirma}>
         {error && (
           <p className="pb-notice pb-notice-warn" role="alert">
             {error}
@@ -162,6 +188,7 @@ export default function Lessons(props: {
               canMark={!!session}
               onMark={(c) => mark(open.id, c)}
               review={review}
+              onOpenCpp={session && IN_TAURI ? cppAc : undefined}
               onReview={(exerciseId, seed, generator) => {
                 if (!session) return;
                 markReview(session, open.id, exerciseId, seed, generator).catch(
@@ -472,8 +499,11 @@ function LessonView(props: {
     seed: number | null,
     generator: number,
   ) => void;
+  /** C++ laboratuvarında hazır örneği açar (profil açıkken). */
+  onOpenCpp?: (ornek: string) => void;
 }) {
   const { lesson: l, meta: m, progress: p } = props;
+  const cppOrnekleri = DERS_ORNEKLERI[m.id] ?? [];
   const pending = (props.review ?? []).filter((r) =>
     l.exercises.some((g) => g.id === r.exerciseId && g.version === r.generator),
   );
@@ -531,13 +561,44 @@ function LessonView(props: {
           ))}
         </details>
       )}
+      {cppOrnekleri.length > 0 && (
+        <section className="pb-demo pb-cpp-bag" aria-labelledby="pb-cpp-bag">
+          <h2 id="pb-cpp-bag">C++ laboratuvarında incele</h2>
+          <p className="pb-demo-note">
+            Bu konuyu işleyen hazır örneği gerçek derleyiciyle derleyip
+            çalıştırabilirsin. Örnek salt okunur açılır; değiştirmek için
+            laboratuvarda “Örneği kopyala” ile kendi dosyana kopyala. Derse
+            dönünce kaldığın yer korunur.
+          </p>
+          {props.onOpenCpp ? (
+            <div className="pb-cpp-bag-liste">
+              {cppOrnekleri.map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  className="pb-button"
+                  data-cpp-ornek={o}
+                  onClick={() => props.onOpenCpp?.(o)}
+                >
+                  {`Laboratuvarda aç: ${ornekAdi(o)}`}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="pb-demo-note">
+              Laboratuvar için bir profille giriş yapmalısın.
+            </p>
+          )}
+        </section>
+      )}
       <h2>Uygulamalar</h2>
       {m.course.id === "cpp" && (
         <p className="pb-demo-note">
-          Bu derslerde kod çalıştırılmaz. Çıktı ve değer soruları yazarın
-          hazırladığı ve derleyiciyle sınanmış cevaplarla, eksik kod soruları
-          bilinen doğru yazımlarla karşılaştırılır. Kendi yazdığın serbest
-          programlar C++ laboratuvarı geldiğinde gerçek derleyiciyle çalışacak.
+          Bu derslerin uygulamalarında kod çalıştırılmaz. Çıktı ve değer
+          soruları yazarın hazırladığı ve derleyiciyle sınanmış cevaplarla,
+          eksik kod soruları bilinen doğru yazımlarla karşılaştırılır. C++
+          laboratuvarında şimdilik yalnız hazır örnekler çalışır; kendi yazdığın
+          programların çalıştırılması güvenlik doğrulamasından sonra açılacak.
         </p>
       )}
       {pending.length > 0 && (

@@ -34,9 +34,187 @@ pub const SONSUZ_DONGU: &str = r#"int main() {
 }
 "#;
 
+/// 0.7.4B hazır eğitim örnekleri: (ad, kaynak, örnek girdi, beklenen standart çıktı).
+/// Kaynaklar `ornekler/` klasöründedir; satır sonları derlemede LF'ye çevrilmez, olduğu
+/// gibi alınır. Beklenen çıktı `cpplab-sinama kutuphane` ile gerçek derleyicide ve
+/// yalıtım içinde denetlenir.
+pub const KUTUPHANE: &[(&str, &str, &str, &str)] = &[
+    (
+        "merhaba-dunya",
+        include_str!("../ornekler/merhaba-dunya.cpp"),
+        "",
+        "Merhaba Dünya!\nC++ ile ilk programın çalıştı.\n",
+    ),
+    (
+        "iki-sayi-toplam",
+        include_str!("../ornekler/iki-sayi-toplam.cpp"),
+        "17 25",
+        "Toplam: 42\n",
+    ),
+    (
+        "isim-al",
+        include_str!("../ornekler/isim-al.cpp"),
+        "Ayşe",
+        "Adınızı giriniz: \nMerhaba, Ayşe! Hoş geldin.\n",
+    ),
+    (
+        "dort-islem",
+        include_str!("../ornekler/dort-islem.cpp"),
+        "12 5",
+        "12 + 5 = 17\n12 - 5 = 7\n12 * 5 = 60\n12 / 5 = 2 (kalan 2)\n",
+    ),
+    (
+        "sicaklik",
+        include_str!("../ornekler/sicaklik.cpp"),
+        "36.6",
+        "36.6 °C = 97.9 °F\n",
+    ),
+    (
+        "harf-notu",
+        include_str!("../ornekler/harf-notu.cpp"),
+        "78",
+        "Puan: 78, harf notu: B\n",
+    ),
+    (
+        "sinif-gecme",
+        include_str!("../ornekler/sinif-gecme.cpp"),
+        "40 70",
+        "Ortalama: 58.0\nDurum: Geçti\n",
+    ),
+    (
+        "en-buyuk-sayi",
+        include_str!("../ornekler/en-buyuk-sayi.cpp"),
+        "12 45 7",
+        "En büyük sayı: 45\n",
+    ),
+    (
+        "market-indirimi",
+        include_str!("../ornekler/market-indirimi.cpp"),
+        "250",
+        "İndirim: %10\nÖdenecek: 225.00 TL\n",
+    ),
+    (
+        "otopark-ucreti",
+        include_str!("../ornekler/otopark-ucreti.cpp"),
+        "135",
+        "Süre: 135 dk (3 saat)\nÜcret: 90 TL\n",
+    ),
+    (
+        "carpim-tablosu",
+        include_str!("../ornekler/carpim-tablosu.cpp"),
+        "7",
+        "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70\n",
+    ),
+    (
+        "faktoriyel",
+        include_str!("../ornekler/faktoriyel.cpp"),
+        "10",
+        "10! = 3628800\n",
+    ),
+    (
+        "asal-sayi",
+        include_str!("../ornekler/asal-sayi.cpp"),
+        "97",
+        "97 asal sayıdır.\n",
+    ),
+    (
+        "fibonacci",
+        include_str!("../ornekler/fibonacci.cpp"),
+        "10",
+        "0 1 1 2 3 5 8 13 21 34\n",
+    ),
+    (
+        "yildiz-ucgen",
+        include_str!("../ornekler/yildiz-ucgen.cpp"),
+        "4",
+        "   *\n  ***\n *****\n*******\n",
+    ),
+    (
+        "not-ortalamasi",
+        include_str!("../ornekler/not-ortalamasi.cpp"),
+        "5\n70 85 90 65 100",
+        "Ortalama: 82.00\n",
+    ),
+    (
+        "en-buyuk-en-kucuk",
+        include_str!("../ornekler/en-buyuk-en-kucuk.cpp"),
+        "6\n4 -2 15 8 0 7",
+        "En büyük: 15\nEn küçük: -2\n",
+    ),
+    (
+        "ortalama-ustu",
+        include_str!("../ornekler/ortalama-ustu.cpp"),
+        "5\n60 75 90 45 80",
+        "Ortalama: 70.00\nOrtalamanın üstündekiler: 75 90 80\n",
+    ),
+    (
+        "basit-siralama",
+        include_str!("../ornekler/basit-siralama.cpp"),
+        "6\n5 2 9 1 7 3",
+        "Sıralı: 1 2 3 5 7 9\n",
+    ),
+    (
+        "matris-islemleri",
+        include_str!("../ornekler/matris-islemleri.cpp"),
+        "1 2\n3 4\n5 6\n7 8",
+        "Toplam:\n6 8\n10 12\nÇarpım:\n19 22\n43 50\n",
+    ),
+    (
+        "fonksiyon-cagrisi",
+        include_str!("../ornekler/fonksiyon-cagrisi.cpp"),
+        "5",
+        "5 sayısının karesi: 25\n5 sayısının küpü: 125\n",
+    ),
+    (
+        "referans-degistirme",
+        include_str!("../ornekler/referans-degistirme.cpp"),
+        "3 8",
+        "Önce: a = 3, b = 8\nSonra: a = 8, b = 3\n",
+    ),
+    (
+        "sinif-nesne",
+        include_str!("../ornekler/sinif-nesne.cpp"),
+        "",
+        "Ayşe hesabına 250 TL yatırıldı.\n100 TL çekildi.\nYetersiz bakiye: 500 TL çekilemedi.\nSon bakiye: 150 TL\n",
+    ),
+    (
+        "vector-kullanimi",
+        include_str!("../ornekler/vector-kullanimi.cpp"),
+        "4 8 15 16 23 42",
+        "Okunan sayı adedi: 6\nToplam: 108\nSon eleman: 42\n",
+    ),
+    (
+        "stl-siralama",
+        include_str!("../ornekler/stl-siralama.cpp"),
+        "Zeynep Ali Can Berk",
+        "Alfabetik: Ali Berk Can Zeynep\nEn kısa ad: Ali\n",
+    ),
+    (
+        "lambda",
+        include_str!("../ornekler/lambda.cpp"),
+        "",
+        "Çift sayılar: 5\nÜç katları: 3 6 9 12 15 18 21 24 27 30\n",
+    ),
+    (
+        "raii",
+        include_str!("../ornekler/raii.cpp"),
+        "",
+        "Kaynak açıldı: dosya-1\nKaynak açıldı: dosya-2\nİşlem yapılıyor\nKaynak kapatıldı: dosya-2\nKaynak kapatıldı: dosya-1\nKapsamdan çıkıldı\n",
+    ),
+];
+
 /// Kaynak sabit örneklerden biriyle birebir aynı mı (satır sonları dahil).
 pub fn izinli(kaynak: &str) -> bool {
-    ORNEKLER.iter().any(|(_, k)| *k == kaynak)
+    ORNEKLER.iter().any(|(_, k)| *k == kaynak) || KUTUPHANE.iter().any(|(_, k, _, _)| *k == kaynak)
+}
+
+/// Sabit örneğin önerilen girdisi (kütüphane dışındakiler için boş).
+pub fn girdi(ad: &str) -> &'static str {
+    KUTUPHANE
+        .iter()
+        .find(|(a, ..)| *a == ad)
+        .map(|(_, _, g, _)| *g)
+        .unwrap_or("")
 }
 
 #[cfg(test)]
@@ -49,5 +227,28 @@ mod tests {
         assert!(!izinli(&MERHABA.replace("Merhaba", "Selam")));
         assert!(!izinli(&MERHABA.replace('\n', "\r\n")));
         assert!(!izinli(""));
+    }
+
+    #[test]
+    fn kutuphane_adlari_benzersiz_ve_kaynaklar_izinli() {
+        let mut adlar: Vec<&str> = ORNEKLER.iter().map(|(a, _)| *a).collect();
+        adlar.extend(KUTUPHANE.iter().map(|(a, ..)| *a));
+        let n = adlar.len();
+        adlar.sort_unstable();
+        adlar.dedup();
+        assert_eq!(adlar.len(), n, "örnek adları benzersiz olmalı");
+        assert!(KUTUPHANE.len() >= 20);
+        for (ad, k, _, b) in KUTUPHANE {
+            assert!(izinli(k), "{ad}");
+            assert!(!b.is_empty(), "{ad} beklenen çıktı boş");
+            assert!(k.len() < 20_000, "{ad}");
+            // Örnekler dosya, ağ, süreç veya sistem çağrısı içermez.
+            for yasak in ["fstream", "system(", "popen", "windows.h", "thread", "filesystem", "cstdlib"] {
+                assert!(!k.contains(yasak), "{ad}: {yasak}");
+            }
+        }
+        assert_eq!(girdi("iki-sayi-toplam"), "17 25");
+        assert_eq!(girdi("merhaba"), "");
+        assert!(!izinli(&KUTUPHANE[0].1.replace("Dünya", "Dunya")));
     }
 }

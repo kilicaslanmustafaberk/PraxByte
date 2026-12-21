@@ -6,20 +6,254 @@ import type { CalismaSonucu, CppHata, DerlemeSonucu } from "./types.ts";
  * Türkçe cümleye çevirir. Ham ileti her zaman ayrıca gösterilir.
  */
 
-/** Rust'taki sabit örnek adına karşılık gelen Türkçe ad ve kısa açıklama. */
-export const ORNEK_BILGI: Record<string, { ad: string; aciklama: string }> = {
+/** Sol paneldeki konu başlıkları; sıra ekrandaki sıradır. */
+export const ORNEK_GRUPLARI = [
+  "Başlangıç",
+  "Koşullar",
+  "Döngüler",
+  "Diziler",
+  "Fonksiyonlar ve ileri konular",
+  "Laboratuvar denemeleri",
+] as const;
+export type OrnekGrubu = (typeof ORNEK_GRUPLARI)[number];
+
+export interface OrnekBilgisi {
+  ad: string;
+  aciklama: string;
+  grup: OrnekGrubu;
+  /** Öğrencinin bu örnekte göreceği kavram. */
+  hedef?: string;
+  /** İlgili dersin değişmez kimliği (lessons/cpp). */
+  ders?: string;
+}
+
+/**
+ * Rust'taki sabit örnek adına karşılık gelen Türkçe bilgiler. Kaynak, örnek girdi ve beklenen
+ * çıktı Rust'taki güvenilir listededir (crates/cpplab/src/sabit.rs); burada yalnız metin vardır.
+ */
+export const ORNEK_BILGI: Record<string, OrnekBilgisi> = {
+  "merhaba-dunya": {
+    ad: "Merhaba Dünya",
+    grup: "Başlangıç",
+    aciklama: "Ekrana iki satır yazan en kısa program.",
+    hedef: "main fonksiyonu, std::cout ve satır sonu (\\n).",
+    ders: "cpp.c01-ilk-program",
+  },
+  "iki-sayi-toplam": {
+    ad: "İki sayının toplamı",
+    grup: "Başlangıç",
+    aciklama:
+      "Girdiden iki tam sayı okur ve toplar. Çok büyük sayılar taşma olmasın diye reddedilir.",
+    hedef: "std::cin ile okuma ve okumanın başarılı olup olmadığını denetleme.",
+    ders: "cpp.c02-cin",
+  },
+  "isim-al": {
+    ad: "Kullanıcıdan isim alma",
+    grup: "Başlangıç",
+    aciklama:
+      "Önce soru yazar, sonra girdiden bir satır okuyup selam verir. Boşluklu adlar da okunur.",
+    hedef: "std::getline ile satır okuma ve boş girdi kontrolü.",
+    ders: "cpp.c06-getline",
+  },
+  "dort-islem": {
+    ad: "Dört işlem",
+    grup: "Başlangıç",
+    aciklama:
+      "İki sayıyla toplama, çıkarma, çarpma ve tam sayı bölmesi yapar; sıfıra bölmeyi engeller.",
+    hedef: "Aritmetik işleçler, tam sayı bölmesi ve kalan (%).",
+    ders: "cpp.c03-aritmetik",
+  },
+  sicaklik: {
+    ad: "Sıcaklık dönüşümü",
+    grup: "Başlangıç",
+    aciklama:
+      "Celsius değerini Fahrenheit'a çevirir ve bir ondalık basamakla yazar.",
+    hedef: "double türü, ondalık hesap ve std::setprecision.",
+    ders: "cpp.c03-tur-donusumleri",
+  },
+  "harf-notu": {
+    ad: "Harf notu hesaplama",
+    grup: "Koşullar",
+    aciklama:
+      "0–100 arası puanı harf notuna çevirir. Aralık dışındaki puan reddedilir.",
+    hedef: "if / else if zinciri ve aralık denetimi.",
+    ders: "cpp.c04-if-else",
+  },
+  "sinif-gecme": {
+    ad: "Sınıf geçme",
+    grup: "Koşullar",
+    aciklama:
+      "Vize %40, final %60 ağırlıkla ortalama hesaplar. Geçmek için ortalama ve final en az 50 olmalı.",
+    hedef: "Mantıksal VE (&&) ile iki koşulu birlikte denetleme.",
+    ders: "cpp.c04-karsilastirma-mantiksal",
+  },
+  "en-buyuk-sayi": {
+    ad: "En büyük sayıyı bulma",
+    grup: "Koşullar",
+    aciklama: "Üç sayıdan en büyüğünü adım adım karşılaştırarak bulur.",
+    hedef: "Karşılaştırma işleçleri ve ara değişken kullanımı.",
+    ders: "cpp.c04-kosul-ifadesi",
+  },
+  "market-indirimi": {
+    ad: "Market indirimi",
+    grup: "Koşullar",
+    aciklama:
+      "200 TL ve üzerine %10, 500 TL ve üzerine %15 indirim uygular. Para kuruş olarak hesaplanır.",
+    hedef: "Kademeli koşullar ve parada ondalık yerine tam sayı kullanma.",
+    ders: "cpp.c04-if-else",
+  },
+  "otopark-ucreti": {
+    ad: "Otopark ücreti",
+    grup: "Koşullar",
+    aciklama:
+      "İlk saat 40 TL, başlayan her ek saat 25 TL, günlük en çok 300 TL.",
+    hedef: "Yukarı yuvarlayan tam sayı bölmesi ve üst sınır koşulu.",
+    ders: "cpp.c04-if-else",
+  },
+  "carpim-tablosu": {
+    ad: "Çarpım tablosu",
+    grup: "Döngüler",
+    aciklama: "Girilen sayının 1'den 10'a kadar katlarını yazar.",
+    hedef: "for döngüsü ve sayaç değişkeni.",
+    ders: "cpp.c05-for-dongusu",
+  },
+  faktoriyel: {
+    ad: "Faktöriyel",
+    grup: "Döngüler",
+    aciklama:
+      "n! değerini hesaplar. 21! 64 bitlik sayıya sığmadığı için en çok 20 kabul edilir.",
+    hedef: "Biriktiren döngü ve taşma sınırı.",
+    ders: "cpp.c05-dongu-kaliplari",
+  },
+  "asal-sayi": {
+    ad: "Asal sayı kontrolü",
+    grup: "Döngüler",
+    aciklama: "Böleni karekökü geçmeden arar; bölen bulununca döngüden çıkar.",
+    hedef: "break ile erken çıkış ve verimli döngü sınırı.",
+    ders: "cpp.c05-break-continue",
+  },
+  fibonacci: {
+    ad: "Fibonacci",
+    grup: "Döngüler",
+    aciklama: "İlk n Fibonacci terimini yazar (en çok 50).",
+    hedef: "Önceki iki değeri güncelleyerek ilerleyen döngü.",
+    ders: "cpp.c05-while-dowhile",
+  },
+  "yildiz-ucgen": {
+    ad: "Yıldızlarla üçgen",
+    grup: "Döngüler",
+    aciklama: "Girilen yükseklikte, ortalanmış bir yıldız üçgeni çizer.",
+    hedef: "İç içe döngüler: satır ve sütun sayacı.",
+    ders: "cpp.c05-ic-ice-donguler",
+  },
+  "not-ortalamasi": {
+    ad: "Not ortalaması",
+    grup: "Diziler",
+    aciklama:
+      "Önce not sayısını, sonra notları okur ve ortalamayı iki basamakla yazar.",
+    hedef: "Diziye okuma, toplam ve ortalama.",
+    ders: "cpp.c06-diziler",
+  },
+  "en-buyuk-en-kucuk": {
+    ad: "En büyük ve en küçük değer",
+    grup: "Diziler",
+    aciklama: "Dizideki en büyük ve en küçük değeri tek geçişte bulur.",
+    hedef: "İlk elemanla başlayıp diziyi tarama.",
+    ders: "cpp.c06-diziler",
+  },
+  "ortalama-ustu": {
+    ad: "Ortalamanın üstündekiler",
+    grup: "Diziler",
+    aciklama: "Ortalamayı hesaplar, sonra ortalamadan yüksek notları yazar.",
+    hedef: "Diziyi iki kez gezme: önce hesap, sonra seçim.",
+    ders: "cpp.c06-diziler",
+  },
+  "basit-siralama": {
+    ad: "Basit sıralama",
+    grup: "Diziler",
+    aciklama: "Kabarcık sıralamasıyla sayıları küçükten büyüğe dizer.",
+    hedef: "Komşu elemanları karşılaştırıp yer değiştirme.",
+    ders: "cpp.c22-siralama",
+  },
+  "matris-islemleri": {
+    ad: "Matris işlemleri",
+    grup: "Diziler",
+    aciklama:
+      "İki 2×2 matrisin toplamını ve çarpımını hesaplar. Girdi satır satır 8 sayıdır.",
+    hedef: "İki boyutlu dizi ve üç katlı döngü.",
+    ders: "cpp.c06-cok-boyutlu-diziler",
+  },
+  "fonksiyon-cagrisi": {
+    ad: "Fonksiyon çağrısı",
+    grup: "Fonksiyonlar ve ileri konular",
+    aciklama:
+      "kare ve kup fonksiyonlarıyla hesap yapar; kup, kare fonksiyonunu çağırır.",
+    hedef: "Fonksiyon tanımı, parametre ve dönüş değeri.",
+    ders: "cpp.c07-fonksiyon-temel",
+  },
+  "referans-degistirme": {
+    ad: "Referansla değer değiştirme",
+    grup: "Fonksiyonlar ve ileri konular",
+    aciklama:
+      "İki değişkenin değerini referans parametre alan bir fonksiyonla takas eder.",
+    hedef: "Referans parametre (int&) ile çağıranın değişkenini değiştirme.",
+    ders: "cpp.c09-referanslar",
+  },
+  "sinif-nesne": {
+    ad: "Sınıf ve nesne",
+    grup: "Fonksiyonlar ve ileri konular",
+    aciklama:
+      "Banka hesabı sınıfı para yatırır, çeker ve yetersiz bakiyeyi reddeder.",
+    hedef: "Sınıf, kurucu, üye fonksiyon ve private veri.",
+    ders: "cpp.c12-sinif-nesne",
+  },
+  "vector-kullanimi": {
+    ad: "Vector kullanımı",
+    grup: "Fonksiyonlar ve ileri konular",
+    aciklama:
+      "Girdi bitene kadar sayı okur (en çok 1000), adet, toplam ve son elemanı yazar.",
+    hedef: "std::vector, push_back, size ve back.",
+    ders: "cpp.c16-vector",
+  },
+  "stl-siralama": {
+    ad: "STL ile sıralama",
+    grup: "Fonksiyonlar ve ileri konular",
+    aciklama:
+      "Adları alfabetik sıralar, sonra uzunluğa göre kararlı sıralamayla en kısa adı bulur.",
+    hedef: "std::sort, std::stable_sort ve karşılaştırma lambdası.",
+    ders: "cpp.c17-algoritmalar",
+  },
+  lambda: {
+    ad: "Lambda",
+    grup: "Fonksiyonlar ve ileri konular",
+    aciklama:
+      "count_if ile çift sayıları sayar, transform ile yakalanan çarpanı uygular.",
+    hedef: "Lambda ifadesi ve değişken yakalama ([carpan]).",
+    ders: "cpp.c17-lambda",
+  },
+  raii: {
+    ad: "RAII",
+    grup: "Fonksiyonlar ve ileri konular",
+    aciklama:
+      "Kaynak nesneleri kapsam bitince ters sırayla kendiliğinden kapanır.",
+    hedef: "Kurucu ve yıkıcıyla kaynak yönetimi.",
+    ders: "cpp.c19-raii",
+  },
   merhaba: {
     ad: "Merhaba, girdi oku",
+    grup: "Laboratuvar denemeleri",
     aciklama:
       "Program girdisinden bir satır okur ve ekrana selam yazar. Çalıştırmadan önce Konsol sekmesindeki girdi alanına adını yaz.",
   },
   "derleme-hatasi": {
     ad: "Derleme hatası",
+    grup: "Laboratuvar denemeleri",
     aciklama:
       "Bilerek yanlış yazılmış bir program. Derleyicinin hatayı nasıl bildirdiğini Sorunlar sekmesinde gör.",
   },
   "sonsuz-dongu": {
     ad: "Bitmeyen döngü",
+    grup: "Laboratuvar denemeleri",
     aciklama:
       "Hiç bitmeyen bir döngü. Durdur düğmesini ya da süre sınırını denemek içindir.",
   },

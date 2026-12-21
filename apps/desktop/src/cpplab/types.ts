@@ -72,6 +72,8 @@ export interface CalismaSonucu {
 export interface SabitOrnek {
   ad: string;
   kaynak: string;
+  /** Önerilen program girdisi (boş olabilir). */
+  girdi?: string;
 }
 
 export interface CppOlay {

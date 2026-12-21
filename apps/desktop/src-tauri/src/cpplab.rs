@@ -92,15 +92,20 @@ pub fn kaynak_izinli(kaynak: &str) -> Result<(), CppHataDto> {
 pub struct OrnekDto {
     pub ad: String,
     pub kaynak: String,
+    /// Önerilen program girdisi (0.7.4B kütüphanesi); yoksa boş.
+    pub girdi: String,
 }
 
-/// `sabit::ORNEKLER` listesinin kopyası; sıra korunur.
+/// `sabit::ORNEKLER` ve `sabit::KUTUPHANE` listelerinin kopyası; sıra korunur.
 pub fn ornekler() -> Vec<OrnekDto> {
     sabit::ORNEKLER
         .iter()
+        .map(|(ad, kaynak)| (*ad, *kaynak))
+        .chain(sabit::KUTUPHANE.iter().map(|(ad, kaynak, ..)| (*ad, *kaynak)))
         .map(|(ad, kaynak)| OrnekDto {
-            ad: (*ad).into(),
-            kaynak: (*kaynak).into(),
+            ad: ad.into(),
+            kaynak: kaynak.into(),
+            girdi: sabit::girdi(ad).into(),
         })
         .collect()
 }

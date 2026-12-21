@@ -306,3 +306,27 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* 0.7.4B örnek grupları */
+.cpp-grup {
+  margin: 2px 0;
+}
+.cpp-grup > summary {
+  cursor: pointer;
+  padding: 3px 2px;
+  font-weight: 600;
+  color: var(--text);
+}
+.cpp-grup .cpp-sayi {
+  font-weight: 400;
+  color: var(--muted);
+}
+.cpp-aciklama p {
+  margin: 0 0 6px;
+}
+.cpp-dersten {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}

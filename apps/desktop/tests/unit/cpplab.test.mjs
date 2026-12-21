@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { aciklama } from "../../src/cpplab/tani.ts";
 
@@ -52,7 +53,10 @@ import {
   eskiYanitMi,
   hataBasligi,
   ORNEK_BILGI,
+  ORNEK_GRUPLARI,
 } from "../../src/cpplab/bicim.ts";
+import { DERS_ORNEKLERI } from "../../src/cpplab/dersBagi.ts";
+import { CATALOG } from "../../src/lessons/catalog.ts";
 
 const calisma = (o) => ({
   oturum: 1,
@@ -105,10 +109,41 @@ test("C++ arayüzü: derleme sonucu ve hata başlıkları Türkçe", () => {
   assert.equal(eskiYanitMi({ tur: "paketYok", mesaj: "" }), false);
 });
 
-test("C++ arayüzü: Rust'taki üç sabit örneğin Türkçe adı var", () => {
-  assert.deepEqual(Object.keys(ORNEK_BILGI).sort(), [
-    "derleme-hatasi",
-    "merhaba",
-    "sonsuz-dongu",
-  ]);
+test("C++ arayüzü: Rust'taki her sabit örneğin Türkçe adı ve grubu var", () => {
+  const rust = readFileSync(
+    new URL("../../../../crates/cpplab/src/sabit.rs", import.meta.url),
+    "utf8",
+  );
+  const adlar = [
+    ...[...rust.matchAll(/\("([a-z-]+)", [A-Z_]+\)/g)].map((m) => m[1]),
+    ...[
+      ...rust.matchAll(/include_str!\("\.\.\/ornekler\/([a-z-]+)\.cpp"\)/g),
+    ].map((m) => m[1]),
+  ];
+  assert.ok(adlar.length >= 23);
+  assert.deepEqual(Object.keys(ORNEK_BILGI).sort(), [...adlar].sort());
+  for (const b of Object.values(ORNEK_BILGI)) {
+    assert.ok(ORNEK_GRUPLARI.includes(b.grup), b.ad);
+    assert.ok(b.aciklama.length > 10, b.ad);
+  }
+});
+
+test("C++ arayüzü: örneklerin bağlı olduğu dersler katalogda var", () => {
+  const dersler = new Set(CATALOG.map((m) => m.id));
+  const bagli = Object.values(ORNEK_BILGI).filter((b) => b.ders);
+  assert.ok(bagli.length >= 20);
+  for (const b of bagli) assert.ok(dersler.has(b.ders), `${b.ad} → ${b.ders}`);
+  assert.ok(new Set(bagli.map((b) => b.ders)).size >= 20);
+});
+
+test("C++ arayüzü: laboratuvar bağlantılı dersler katalogda ve seviyeler karışık", () => {
+  const seviye = {};
+  for (const [id, adlar] of Object.entries(DERS_ORNEKLERI)) {
+    const ders = CATALOG.find((m) => m.id === id);
+    assert.ok(ders, id);
+    for (const ad of adlar) assert.ok(ORNEK_BILGI[ad], `${id} → ${ad}`);
+    seviye[ders.level] = (seviye[ders.level] ?? 0) + 1;
+  }
+  assert.ok(Object.keys(DERS_ORNEKLERI).length >= 20);
+  assert.ok(seviye.Temel && seviye.Orta && seviye["İleri"]);
 });

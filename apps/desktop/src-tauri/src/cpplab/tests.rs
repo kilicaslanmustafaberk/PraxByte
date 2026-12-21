@@ -93,7 +93,8 @@ fn dto_alanlari_on_yuz_sozlesmesiyle_ayni() {
 #[test]
 fn ornek_listesi_yalniz_izinli_kaynaklari_verir() {
     let o = ornekler();
-    assert_eq!(o.len(), sabit::ORNEKLER.len());
+    assert_eq!(o.len(), sabit::ORNEKLER.len() + sabit::KUTUPHANE.len());
+    assert!(o.iter().any(|x| x.ad == "iki-sayi-toplam" && x.girdi == "17 25"));
     assert!(o.iter().all(|x| kaynak_izinli(&x.kaynak).is_ok()));
     let ilk = serde_json::to_value(&o[0]).unwrap();
     assert_eq!(ilk["ad"], "merhaba");
