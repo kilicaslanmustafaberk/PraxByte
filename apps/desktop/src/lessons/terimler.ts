@@ -4,10 +4,15 @@
  * geçmeyen birkaç kavram `YENI` listesindedir.
  */
 import type { Dizin, DizinTerimi } from "./dizin.ts";
+import { AYRINTILAR } from "./terimAyrintilari.ts";
 
 export interface TerimEki {
   ornek?: string;
   ayrinti?: string;
+  /** Neden kullanıldığı (0.8.9C). */
+  neden?: string;
+  /** Sık yapılan hata (0.8.9C). */
+  hata?: string;
   /** Aramada kabul edilen diğer adlar. */
   es?: string[];
   /** [karıştırılan terimin anahtarı, aradaki fark] */
@@ -34,6 +39,45 @@ const YENI: DizinTerimi[] = [
     anlam:
       "Yabancı anahtarın hangi tablonun hangi sütununu gösterdiğini belirten sözcük.",
     dersler: ["tsql.t00-yabanci-anahtar", "tsql.t10-create-table"],
+  },
+  // 0.8.9C: derslerde anlatılan ama terim listelerinde ayrı satırı olmayan temel kavramlar.
+  {
+    anahtar: "asm8086|addressing mode",
+    dil: "asm8086",
+    en: "Addressing mode",
+    tr: "Adresleme kipi",
+    anlam: "İşlenenin yerinin komutta nasıl belirtildiği.",
+    dersler: [
+      "asm8086.a11-adresleme-modlari",
+      "asm8086.a11-dizi-erisimi",
+      "asm8086.birlesik-bellek-adresleme",
+    ],
+  },
+  {
+    anahtar: "cpp|identifier",
+    dil: "cpp",
+    en: "Identifier",
+    tr: "Tanımlayıcı (ad)",
+    anlam:
+      "Değişken, fonksiyon ya da türe kodda verilen ad. Harf ya da alt çizgiyle başlar, boşluk içeremez.",
+    dersler: ["cpp.c02-degiskenler"],
+  },
+  {
+    anahtar: "cpp|runtime",
+    dil: "cpp",
+    en: "Runtime",
+    tr: "Çalışma zamanı",
+    anlam: "Programın derlendikten sonra çalıştığı süre.",
+    dersler: ["cpp.c01-calisma-sirasi"],
+  },
+  {
+    anahtar: "tsql|collation",
+    dil: "tsql",
+    en: "Collation",
+    tr: "Karşılaştırma düzeni",
+    anlam:
+      "Metinlerin hangi kurala göre karşılaştırılıp sıralanacağını belirleyen ayar.",
+    dersler: ["tsql.t02-where", "tsql.t03-order-by"],
   },
 ];
 
@@ -649,4 +693,8 @@ export const terimAdi = (t: DizinTerimi) =>
 
 /** Derslerden gelen terimleri ek bilgilerle birleştirir. */
 export const sozluk = (dizin: Dizin): Terim[] =>
-  [...dizin.terimler, ...YENI].map((t) => ({ ...t, ...EKLER[t.anahtar] }));
+  [...dizin.terimler, ...YENI].map((t) => ({
+    ...t,
+    ...EKLER[t.anahtar],
+    ...AYRINTILAR[t.anahtar],
+  }));

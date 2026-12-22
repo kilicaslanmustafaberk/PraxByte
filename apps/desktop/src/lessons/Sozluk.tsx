@@ -1,40 +1,77 @@
-import { useMemo, useState } from "react";
+import { type RefObject, useLayoutEffect, useMemo, useRef } from "react";
 import { type SozlukSirasi, terimAra } from "./arama";
 import { CATALOG, type LessonMeta } from "./catalog";
 import type { Dizin } from "./dizin";
 import { DILLER, DilSecimi, Secim } from "./Filtreler";
+import { SAYFA, type SozlukDurumu } from "./sozlukDurumu";
 import { sozluk, type Terim, terimAdi } from "./terimler";
 
 const DIL_ADI = new Map(DILLER);
-const SAYFA = 60;
-
 /** Teknik terimler sözlüğü (0.8.8A). Terimler derslerden, örnek ve farklar `terimler.ts`'ten gelir. */
 export default function Sozluk(props: {
   dizin: Dizin;
-  /** Açılıştaki arama; ders aramasından gelinirse doludur. */
-  sorgu: string;
-  setSorgu: (s: string) => void;
+  durum: SozlukDurumu;
+  setDurum: (d: SozlukDurumu) => void;
+  /** Kaydırılan alan. */
+  kap: RefObject<HTMLDivElement | null>;
   onDers: (m: LessonMeta) => void;
 }) {
-  const { sorgu, setSorgu } = props;
+  const { durum, setDurum, kap } = props;
+  const { sorgu, dil, sira, adet, acik, gecmis } = durum;
+  const degistir = (d: Partial<SozlukDurumu>) => setDurum({ ...durum, ...d });
+  // Liste yeniden çizildikten sonra uygulanacak kaydırma; açılışta son konum.
+  const hedef = useRef<number | null>(durum.y);
+  const gecisVar = useRef(false);
+  useLayoutEffect(() => {
+    if (hedef.current === null || !kap.current) return;
+    // Terimden terime geçince basılan düğme kaybolur; odak açılan terime taşınır.
+    if (gecisVar.current)
+      kap.current
+        .querySelector<HTMLElement>(".pb-sozluk-oge details[open] summary")
+        ?.focus({ preventScroll: true });
+    gecisVar.current = false;
+    kap.current.scrollTop = hedef.current;
+    hedef.current = null;
+  });
   const terimler = useMemo(() => sozluk(props.dizin), [props.dizin]);
   const adlar = useMemo(
     () => new Map(terimler.map((t) => [t.anahtar, t])),
     [terimler],
   );
-  const [dil, setDil] = useState("");
-  const [sira, setSira] = useState<SozlukSirasi>("tr");
-  const [adet, setAdet] = useState(SAYFA);
-  const [acik, setAcik] = useState<string | null>(null);
   const sonuc = useMemo(
     () => terimAra(terimler, sorgu, dil, sira),
     [terimler, sorgu, dil, sira],
   );
   const git = (t: Terim) => {
-    setSorgu(t.en);
-    setDil(t.dil);
-    setAcik(t.anahtar);
-    setAdet(SAYFA);
+    const simdi = acik ? adlar.get(acik) : undefined;
+    hedef.current = 0;
+    gecisVar.current = true;
+    degistir({
+      sorgu: t.en,
+      dil: t.dil,
+      acik: t.anahtar,
+      adet: SAYFA,
+      gecmis: [
+        ...gecmis,
+        {
+          sorgu,
+          dil,
+          sira,
+          adet,
+          acik,
+          y: kap.current?.scrollTop ?? 0,
+          ad: simdi ? terimAdi(simdi) : "liste",
+        },
+      ],
+    });
+  };
+  const onceki = gecmis.at(-1);
+  const geri = () => {
+    if (!onceki) return;
+    const { ad: _, ...gorunum } = onceki;
+    hedef.current = gorunum.y;
+    gecisVar.current = true;
+    setDurum({ ...gorunum, gecmis: gecmis.slice(0, -1) });
   };
   return (
     <div className="pb-lesson-page">
@@ -51,16 +88,14 @@ export default function Sozluk(props: {
             value={sorgu}
             placeholder="Örneğin: işaretçi, join, register"
             onChange={(e) => {
-              setSorgu(e.target.value);
-              setAdet(SAYFA);
+              degistir({ sorgu: e.target.value, adet: SAYFA, gecmis: [] });
             }}
           />
         </label>
         <DilSecimi
           deger={dil}
           degistir={(v) => {
-            setDil(v);
-            setAdet(SAYFA);
+            degistir({ dil: v, adet: SAYFA, gecmis: [] });
           }}
         />
         <Secim
@@ -70,9 +105,16 @@ export default function Sozluk(props: {
             ["tr", "Türkçe ada göre"],
             ["en", "İngilizce ada göre"],
           ]}
-          degistir={(v) => setSira(v as SozlukSirasi)}
+          degistir={(v) => degistir({ sira: v as SozlukSirasi })}
         />
       </div>
+      {onceki && (
+        <p>
+          <button type="button" className="pb-button" onClick={geri}>
+            {`‹ Geri: ${onceki.ad}`}
+          </button>
+        </p>
+      )}
       <p className="pb-lesson-summary" role="status">
         {sonuc.length
           ? `${sonuc.length} terim`
@@ -85,7 +127,8 @@ export default function Sozluk(props: {
               open={acik === t.anahtar}
               onToggle={(e) => {
                 const a = e.currentTarget.open;
-                setAcik((o) => (a ? t.anahtar : o === t.anahtar ? null : o));
+                if (a && acik !== t.anahtar) degistir({ acik: t.anahtar });
+                else if (!a && acik === t.anahtar) degistir({ acik: null });
               }}
             >
               <summary className="pb-sozluk-baslik">
@@ -99,7 +142,15 @@ export default function Sozluk(props: {
                 <span className="pb-sozluk-anlam">{t.anlam}</span>
               </summary>
               {acik === t.anahtar && (
-                <Ayrinti t={t} adlar={adlar} onDers={props.onDers} git={git} />
+                <Ayrinti
+                  t={t}
+                  adlar={adlar}
+                  onDers={(m) => {
+                    degistir({ y: kap.current?.scrollTop ?? 0 });
+                    props.onDers(m);
+                  }}
+                  git={git}
+                />
               )}
             </details>
           </li>
@@ -109,7 +160,7 @@ export default function Sozluk(props: {
         <button
           type="button"
           className="pb-button"
-          onClick={() => setAdet(adet + SAYFA)}
+          onClick={() => degistir({ adet: adet + SAYFA })}
         >
           Daha fazla göster
         </button>
@@ -129,7 +180,24 @@ function Ayrinti(props: {
   return (
     <div className="pb-sozluk-ayrinti">
       {t.ayrinti && <p>{t.ayrinti}</p>}
-      {t.ornek && <pre className="pb-io">{t.ornek}</pre>}
+      {t.neden && (
+        <>
+          <h3>Neden kullanılır?</h3>
+          <p>{t.neden}</p>
+        </>
+      )}
+      {t.ornek && (
+        <>
+          <h3>Örnek</h3>
+          <pre className="pb-io">{t.ornek}</pre>
+        </>
+      )}
+      {t.hata && (
+        <>
+          <h3>Sık yapılan hata</h3>
+          <p>{t.hata}</p>
+        </>
+      )}
       {t.karisan && (
         <>
           <h3>Karıştırılan terimler</h3>

@@ -224,7 +224,22 @@ async function sozluk() {
 		await t.tus("Enter");
 		await t.bekle(`document.querySelector(".pb-sozluk-ayrinti pre")`);
 		await t.cek(join(ekran, "sozluk.png"));
-		// Karıştırılan terim başka dile götürür, ders düğmesi dersi açar.
+		// Karıştırılan terim başka dile götürür; geri düğmesi aramayı, dili ve kaydırmayı geri getirir.
+		await t.boyut(1280, 600);
+		const kay = `document.querySelector(".pb-lessons")`;
+		await t.d(`${kay}.scrollTop = 180`);
+		const onceki = await t.d(`${kay}.scrollTop`);
+		assert.ok(onceki > 0, "liste kaydırılabilmeli");
+		await t.d(`[...document.querySelectorAll(".pb-sozluk-ayrinti .pb-metin-dugme")].find((b) => b.innerText.startsWith("SQL")).click()`);
+		await t.bekle(`document.querySelector(".pb-sozluk-ayrinti")?.innerText.includes("Yabancı anahtar")`);
+		assert.equal(await t.d(`document.activeElement.tagName`), "SUMMARY");
+		await t.tikla(`[...document.querySelectorAll(".pb-lesson-page .pb-button")].find((b) => b.innerText.startsWith("‹ Geri"))`);
+		await t.bekle(`${secim("Terim ara")}.value === "reference" && ${secim("Dil")}.value === "cpp"`);
+		await t.bekle(`document.querySelector(".pb-sozluk-ayrinti pre")`);
+		assert.equal(await t.d(`${kay}.scrollTop`), onceki);
+		assert.ok(await t.d(`![...document.querySelectorAll(".pb-button")].some((b) => b.innerText.startsWith("‹ Geri"))`));
+		await t.boyut(1920, 1080);
+		// Ders düğmesi dersi açar; dönünce açık terim de durur.
 		await t.tikla(`[...document.querySelectorAll(".pb-sozluk-ayrinti .pb-metin-dugme")].find((b) => b.innerText.startsWith("SQL"))`);
 		await t.bekle(`document.querySelector(".pb-sozluk-ayrinti")?.innerText.includes("Yabancı anahtar")`);
 		await t.boyut(700, 900);
@@ -234,7 +249,7 @@ async function sozluk() {
 		await t.tikla(`document.querySelector(".pb-sozluk-ayrinti .pb-actions button")`);
 		await t.bekle(`document.querySelector("#pb-lesson-title")`);
 		await t.tikla(`document.querySelector('[aria-label^="Geri"]')`);
-		await t.bekle(`${secim("Terim ara")}?.value === "REFERENCES"`);
+		await t.bekle(`${secim("Terim ara")}?.value === "REFERENCES" && !!document.querySelector(".pb-sozluk-ayrinti")`);
 		assert.deepEqual(t.hatalar, []);
 		return "sözlük: arama, dil, klavye, karıştırılan terim, derse geçiş ve geri dönüş";
 	} finally { await t.kapat(); }

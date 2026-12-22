@@ -9,6 +9,7 @@ import {
   terimAra,
 } from "../../src/lessons/arama.ts";
 import { CATALOG } from "../../src/lessons/catalog.ts";
+import { AYRINTILAR } from "../../src/lessons/terimAyrintilari.ts";
 import { EKLER, sozluk } from "../../src/lessons/terimler.ts";
 
 const DIZIN = JSON.parse(
@@ -27,7 +28,10 @@ const terimler = (q, dil = "", sira = "tr") =>
 test("sözlük ekleri ve karıştırılan terimler var olan kayıtları gösterir", () => {
   assert.equal(ADLAR.size, TERIMLER.length, "anahtarlar tekildir");
   const dersKimlikleri = new Set(CATALOG.map((l) => l.id));
-  for (const [anahtar, ek] of Object.entries(EKLER)) {
+  for (const [anahtar, ek] of [
+    ...Object.entries(EKLER),
+    ...Object.entries(AYRINTILAR),
+  ]) {
     assert.ok(ADLAR.has(anahtar), anahtar);
     for (const [hedef, fark] of ek.karisan ?? []) {
       assert.ok(ADLAR.has(hedef), `${anahtar} → ${hedef}`);
@@ -55,6 +59,22 @@ test("istenen temel terimler kendi dilinde bulunur ve örneklidir", () => {
       assert.ok(ilk, `${dil} ${ad}`);
       assert.ok(ilk.ornek || ilk.ayrinti, `${dil} ${ad} → ${ilk.anahtar}`);
     }
+});
+
+test("öncelikli terimlerde neden, örnek, sık hata ve karıştırılan kavram var", () => {
+  assert.ok(Object.keys(AYRINTILAR).length >= 60);
+  for (const anahtar of Object.keys(AYRINTILAR)) {
+    const t = ADLAR.get(anahtar);
+    for (const alan of ["neden", "ornek", "hata", "karisan"])
+      assert.ok(t?.[alan]?.length, `${anahtar}: ${alan}`);
+  }
+  for (const [q, dil, beklenen] of [
+    ["addressing mode", "asm8086", "asm8086|addressing mode"],
+    ["runtime", "cpp", "cpp|runtime"],
+    ["CTE", "tsql", "tsql|common table expression"],
+    ["collation", "tsql", "tsql|collation"],
+  ])
+    assert.equal(terimler(q, dil)[0], beklenen);
 });
 
 test("Türkçe harf, büyük harf ve boşluk aramayı bozmaz", () => {

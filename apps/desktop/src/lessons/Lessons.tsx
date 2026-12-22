@@ -38,6 +38,7 @@ import { Code, ExerciseCard, formatValue, type YanitKaydi } from "./Exercises";
 import { type AdimBilgisi, izBilgisi } from "./izBilgisi.ts";
 import { useOgrenme } from "./ogrenme";
 import { soruOzeti } from "./soru";
+import { sozlukBaslangici } from "./sozlukDurumu";
 import { BetikSahnesi, SorguSahnesi, SqlBolumu } from "./tsql/Gorunum";
 import type { LessonContent, Trace } from "./types";
 import { demoSteps, keyLabel } from "./types";
@@ -114,7 +115,7 @@ export default function Lessons(props: {
   const [dizin, setDizin] = useState<Dizin | null>(null);
   // Arama, ders açılıp geri dönülünce korunur.
   const [arama, setArama] = useState<AramaSecimi>(BOS_ARAMA);
-  const [sozlukSorgusu, setSozlukSorgusu] = useState("");
+  const [sozlukDurumu, setSozlukDurumu] = useState(() => sozlukBaslangici());
   const ogrenme = useOgrenme(session);
   const progress = useMemo(
     () =>
@@ -322,8 +323,9 @@ export default function Lessons(props: {
               {bolum === "sozluk" && (
                 <Sozluk
                   dizin={dizin}
-                  sorgu={sozlukSorgusu}
-                  setSorgu={setSozlukSorgusu}
+                  durum={sozlukDurumu}
+                  setDurum={setSozlukDurumu}
+                  kap={kaydirma}
                   onDers={setOpen}
                 />
               )}
@@ -353,7 +355,7 @@ export default function Lessons(props: {
                   setSecim={setArama}
                   onDers={setOpen}
                   onTerim={(s) => {
-                    setSozlukSorgusu(s);
+                    setSozlukDurumu(sozlukBaslangici(s));
                     setBolum("sozluk");
                     if (kaydirma.current) kaydirma.current.scrollTop = 0;
                   }}
