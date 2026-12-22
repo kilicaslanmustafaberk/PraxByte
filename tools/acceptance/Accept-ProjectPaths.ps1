@@ -2,6 +2,7 @@
 # K44. Her editör için yeni geçici profilde aynı iki proje ve 120 sn dönüş ölçümü.
 param([string]$Exe, [ValidateSet('monaco','codemirror')][string]$Editor='codemirror',
       [ValidateRange(0,600)][int]$SettleSec=120, [switch]$ExtraOnly, [switch]$CancelOnly)
+. (Join-Path $PSScriptRoot '..\test\Izin.ps1')
 $WorkDir = Join-Path ([IO.Path]::GetTempPath()) ('prax-k44-' + [guid]::NewGuid())
 if (Test-Path -LiteralPath $WorkDir) { throw 'Yeni klasör gerekli.' }
 . (Join-Path $PSScriptRoot 'AcceptLib.ps1') -Exe $Exe -ShotDir (Join-Path $WorkDir 'shots') -WorkDir $WorkDir

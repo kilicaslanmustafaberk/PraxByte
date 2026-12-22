@@ -55,6 +55,7 @@ param(
     [string]$Label = 'olcum',
     [string]$OutDir
 )
+. (Join-Path $PSScriptRoot '..\test\Izin.ps1')
 
 $ErrorActionPreference = 'Stop'
 [Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::InvariantCulture

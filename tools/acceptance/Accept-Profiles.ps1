@@ -8,6 +8,7 @@
   Yapay profiller yalnız WorkDir\veri içinde oluşur. Sonuç WorkDir\kabul.json.
 #>
 param([string]$Exe, [string]$ShotDir, [string]$WorkDir)
+. (Join-Path $PSScriptRoot '..\test\Izin.ps1')
 
 . (Join-Path $PSScriptRoot "AcceptLib.ps1") -Exe $Exe -ShotDir $ShotDir -WorkDir $WorkDir
 

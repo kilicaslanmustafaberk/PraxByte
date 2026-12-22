@@ -1,5 +1,6 @@
 ﻿#requires -Version 5.1
 param([string]$Exe,[string]$ShotDir,[string]$WorkDir,[int]$Rounds=5)
+. (Join-Path $PSScriptRoot '..\test\Izin.ps1')
 if(Test-Path $WorkDir){throw 'Yeni test klasörü gerekli'}
 . (Join-Path $PSScriptRoot 'AcceptLib.ps1') -Exe $Exe -ShotDir $ShotDir -WorkDir $WorkDir
 Add-Type -TypeDefinition @'

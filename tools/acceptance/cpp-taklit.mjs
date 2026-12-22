@@ -333,7 +333,7 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, pake
 		"--headless=new", `--user-data-dir=${klasor}`, "--remote-debugging-port=0", "--no-first-run",
 		"--no-default-browser-check", "--disable-extensions", "--disable-background-networking",
 		"--disable-sync", "about:blank",
-	], { stdio: "ignore" });
+	], { stdio: "ignore", windowsHide: true });
 	let port;
 	const portDosyasi = join(klasor, "DevToolsActivePort");
 	for (let i = 0; i < 100 && !port; i++) {

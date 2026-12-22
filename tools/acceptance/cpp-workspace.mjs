@@ -159,10 +159,13 @@ async function profile(name) {
 async function exitRunning() {
 	await loop();
 	// WM_SYSKEYDOWN, VK_F4 ve Alt bağlam biti. Yalnız bu testin penceresi.
-	const command = `$h=(Get-Process -Id ${a.pid}).MainWindowHandle; Add-Type -Name PBWindow -Namespace Test -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);'; if(!$h -or ![Test.PBWindow]::PostMessage($h,260,115,540934145)){throw "F4"}`;
-	execFileSync("powershell.exe", ["-NoProfile", "-Command", command], {
-		windowsHide: true,
-	});
+	if (a.proc.altF4) assert.ok((await a.proc.altF4()) > 0);
+	else {
+		const command = `$h=(Get-Process -Id ${a.pid}).MainWindowHandle; Add-Type -Name PBWindow -Namespace Test -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);'; if(!$h -or ![Test.PBWindow]::PostMessage($h,260,115,540934145)){throw "F4"}`;
+		execFileSync("powershell.exe", ["-NoProfile", "-Command", command], {
+			windowsHide: true,
+		});
+	}
 	await wait(q("#pb-exit-title"));
 	await wait(q(".cpp-durum-calisiyor"));
 	await button("Uygulamadan çık");

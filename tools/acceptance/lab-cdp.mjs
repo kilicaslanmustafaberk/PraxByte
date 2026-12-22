@@ -4,6 +4,7 @@
 // ve Rust zincirinden geçer. Yeni paket gerekmez (Node 22+ WebSocket ve fetch).
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
+import { gizliBaslat, gorunurIzni } from "../test/masaustu.mjs";
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -22,16 +23,20 @@ export async function bosPort(istenen = 0) {
 }
 
 /// `env` sürecin ortamının tamamıdır (birleştirme çağıranda yapılır). `cwd` verilmezse
-/// Node'un çalışma klasörü kullanılır. `udf` WebView2 kullanıcı verisi klasörüdür.
+/// Node'un çalışma klasörü kullanılır. `udf` WebView2 kullanıcı verisi klasörüdür. Uygulama, kullanıcı
+/// görünür test izni vermedikçe ayrı ve görünmez bir Windows masaüstünde açılır (tools/test).
 export async function cdpBaslat(exe, { env, cwd, udf }) {
 	const port = await bosPort(baslangic ? ++baslangic : 0);
+	const gorunur = gorunurIzni();
 	const tam = {
 		...env,
 		WEBVIEW2_USER_DATA_FOLDER: `${udf}-${port}`,
-		WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+		WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}${gorunur ? "" : " --disable-features=CalculateNativeWinOcclusion"}`,
 	};
 	const t0 = performance.now();
-	const proc = spawn(exe, [], { env: tam, cwd, stdio: "ignore" });
+	const proc = gorunur
+		? spawn(exe, [], { env: tam, cwd, stdio: "ignore" })
+		: await gizliBaslat(exe, { env: tam, cwd });
 	let cikti = null;
 	proc.on("exit", (c) => {
 		cikti = { kod: c, t: performance.now() };
@@ -47,7 +52,10 @@ export async function cdpBaslat(exe, { env, cwd, udf }) {
 			if (s) ws = new WebSocket(s.webSocketDebuggerUrl);
 		} catch {}
 	}
-	if (!ws) throw new Error("WebView2 hata ayıklama bağlantısı kurulamadı");
+	if (!ws) {
+		proc.kill();
+		throw new Error("WebView2 hata ayıklama bağlantısı kurulamadı");
+	}
 	await new Promise((r, j) => {
 		ws.onopen = r;
 		ws.onerror = j;
@@ -89,6 +97,8 @@ export async function cdpBaslat(exe, { env, cwd, udf }) {
 		await sleep(100);
 	}
 	const hazirMs = Math.round(performance.now() - t0);
+	// Gizli masaüstünde pencere hiç ön plana geçmez; sayfanın odak davranışı öykünülür.
+	if (!gorunur) await gonder("Emulation.setFocusEmulationEnabled", { enabled: true });
 	const inv = (komut, args = {}) =>
 		deger(
 			`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(komut)}, ${JSON.stringify(args)})`,

@@ -36,7 +36,7 @@ const bekle = (kosul, ad) => {
 };
 
 function ps(komut) {
-  return execFileSync("powershell", ["-NoProfile", "-Command", komut], {
+  return execFileSync("powershell", ["-NoProfile", "-Command", komut], { windowsHide: true,
     encoding: "utf8",
   }).trim();
 }

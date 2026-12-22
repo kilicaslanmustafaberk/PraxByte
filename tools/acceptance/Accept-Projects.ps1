@@ -3,6 +3,7 @@
 # 0.6C.11 proje çalışma ekranı kabulü. Yalnız yeni, geçici klasör ve yapay profiller.
 
 param([string]$Exe,[string]$ShotDir,[string]$WorkDir)
+. (Join-Path $PSScriptRoot '..\test\Izin.ps1')
 
 $temp = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
 

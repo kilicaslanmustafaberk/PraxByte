@@ -3,6 +3,7 @@
 # o anda Windows odağının hangi Chromium penceresinde olduğunu kaydeder.
 # Yalnız yeni geçici WorkDir kullanır; her turda yapay profil klasörünü siler.
 param([string]$Exe, [string]$WorkDir, [int]$N = 4)
+. (Join-Path $PSScriptRoot '..\test\Izin.ps1')
 . (Join-Path $PSScriptRoot 'AcceptLib.ps1') -Exe $Exe -ShotDir $WorkDir -WorkDir $WorkDir
 Add-Type -TypeDefinition @'
 using System;

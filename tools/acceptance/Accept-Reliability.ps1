@@ -1,5 +1,6 @@
 ﻿#requires -Version 5.1
 param([string]$Exe,[ValidateSet('codemirror','monaco')][string]$Editor='codemirror',[switch]$SavePaths,[switch]$RaceOnly,[switch]$RetryKeys)
+. (Join-Path $PSScriptRoot '..\test\Izin.ps1')
 $WorkDir = Join-Path ([IO.Path]::GetTempPath()) ('prax-13a-' + [guid]::NewGuid())
 if (Test-Path -LiteralPath $WorkDir) { throw 'Yeni klasör gerekli.' }
 . (Join-Path $PSScriptRoot 'AcceptLib.ps1') -Exe $Exe -ShotDir (Join-Path $WorkDir 'shots') -WorkDir $WorkDir

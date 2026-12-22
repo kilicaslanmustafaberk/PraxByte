@@ -40,7 +40,7 @@ async function runSuite(baseUrl, suite) {
       "--window-size=1200,800",
       "about:blank",
     ],
-    { stdio: "ignore" },
+    { stdio: "ignore", windowsHide: true },
   );
   try {
     let port;

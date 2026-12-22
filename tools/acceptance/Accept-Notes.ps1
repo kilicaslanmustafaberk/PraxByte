@@ -1,6 +1,7 @@
 ﻿#requires -Version 5.1
 # 0.6C.4 not defteri kabulü. Yalnız yeni, geçici klasör; yapay profiller ve notlar.
 param([string]$Exe,[string]$ShotDir,[string]$WorkDir)
+. (Join-Path $PSScriptRoot '..\test\Izin.ps1')
 $temp = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
 if ((Split-Path ([IO.Path]::GetFullPath($WorkDir)) -Parent) -ne $temp -or (Test-Path $WorkDir)) { throw 'Yeni bir geçici çalışma dizini gerekli.' }
 . (Join-Path $PSScriptRoot 'AcceptLib.ps1') -Exe $Exe -ShotDir $ShotDir -WorkDir $WorkDir

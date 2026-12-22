@@ -3,6 +3,7 @@
 # Yalıtılmış WebView2 profili ve ayrı ayar klasörü kullanılır; kullanıcının ayarlarına dokunulmaz.
 # Ekran görüntüleri PrintWindow ile yalnız PraxByte penceresinden alınır.
 param([string]$Exe, [string]$ShotDir, [string]$WorkDir)
+. (Join-Path $PSScriptRoot '..\test\Izin.ps1')
 # .NET çağrıları PowerShell konumunu bilmez; yollar mutlak yapılır.
 New-Item -ItemType Directory -Force -Path $WorkDir, $ShotDir | Out-Null
 $Exe = (Resolve-Path $Exe).Path; $ShotDir = (Resolve-Path $ShotDir).Path; $WorkDir = (Resolve-Path $WorkDir).Path
