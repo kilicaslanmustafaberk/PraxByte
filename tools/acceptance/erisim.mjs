@@ -1,8 +1,8 @@
 // 0.8.14 erişilebilirlik denetimi (taklit arka uç): ERISILEBILIRLIK.md içindeki "otomatik" ölçütler.
 // Ad, etiket, başlık sırası, sekme sırası, karşıtlık, tıklama alanı, yazı boyutu, tablo başlığı,
 // yinelenen kimlik, yatay taşma ve ekran dışı düğme. Ekran okuyucu ve gerçek kullanıcı sınaması değildir.
-// Kullanım: node tools/acceptance/erisim.mjs <ekran-klasörü> [--ayrinti] [--cozunurluk[=1|2]]
-// --cozunurluk: aynı ölçütler on iki ekran boyutunda; Windows ölçeği, CSS pikseli ve yoğunluk olarak öykünülür.
+// Kullanım: node tools/acceptance/erisim.mjs <ekran-klasörü> [--ayrinti] [--cozunurluk[=1|2|3]]
+// --cozunurluk: aynı ölçütler on üç ekran boyutunda; Windows ölçeği, CSS pikseli ve yoğunluk olarak öykünülür.
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { taklitAc } from "./cpp-taklit.mjs";
@@ -60,6 +60,7 @@ function denetim() {
 }
 
 const ders = (lesson) => ({ screen: "lessons", lesson });
+const merkez = (egitim, sekme) => ({ screen: "lessons", egitim, sekme });
 const bolum = (b) => ({ screen: "lessons", bolum: b });
 const ac = (secici) => (t) => t.tikla(t.q(secici));
 /** Ekranlar üç ayrı tarayıcıda aynı anda denetlenir. */
@@ -67,6 +68,11 @@ const GRUPLAR = [
 	[
 		["ana-sayfa", { screen: "start" }],
 		["egitimler", { screen: "lessons" }],
+		["merkez-cpp", merkez("cpp", "genel")],
+		["merkez-dersler", merkez("cpp", "dersler")],
+		["merkez-harita", merkez("asm8086", "harita"), (t) => t.bekle(`document.querySelector(".pb-harita-modul")`)],
+		["merkez-projeler", merkez("tsql", "projeler")],
+		["merkez-tekrar", merkez("tsql", "tekrar")],
 		["yanlislarim", bolum("yanlislar")],
 		["ilerleme", bolum("ilerleme")],
 		["sozluk", bolum("sozluk")],
@@ -75,6 +81,8 @@ const GRUPLAR = [
 	],
 	[
 		["ders-cpp", ders("cpp.c05-for-dongusu")],
+		["ders-odak", ders("cpp.c05-for-dongusu"), (t) => t.tikla(t.metin("Odak modu"))],
+		["ders-listesi", ders("cpp.c05-for-dongusu"), async (t) => { if (!(await t.d(`!!document.querySelector("#pb-ders-sol")`))) await t.tikla(t.q("[aria-label='Ders listesi']")); }],
 		["ders-assembly", ders("asm8086.a02-genel-yazmaclar")],
 		["ders-sql", ders("tsql.t06-left-join")],
 		["proje-cpp", { screen: "project", projectId: "cpp.proje.market-fisi", editor: "codemirror" }],
@@ -97,8 +105,8 @@ const BOYUT = process.argv.some((a) => a.startsWith("--cozunurluk"))
 		[1920, 1200, "-1920x1200"], [2560, 1440, "-2560x1440"], [2560, 1600, "-2560x1600"],
 		[1707, 1067, "-2560x1600-yuzde150", 1.5], [3440, 1440, "-3440x1440"], [3840, 2160, "-3840x2160"],
 		[1024, 640, "-en-kucuk"], [1097, 617, "-1920x1080-yuzde175", 1.75],
-		[960, 540, "-1920x1080-yuzde200", 2],
-	].filter((_, i) => { const y = process.argv.find((a) => a.startsWith("--cozunurluk="))?.slice(-1); return !y || (i < 6) === (y === "1"); })
+		[960, 540, "-1920x1080-yuzde200", 2], [1600, 900, "-1600x900"],
+	].filter((_, i) => { if (process.argv.includes("--cozunurluk=3")) return i === 12; const y = process.argv.find((a) => a.startsWith("--cozunurluk="))?.slice(-1); return !y || (i < 6) === (y === "1"); })
 	: [[1920, 1080, ""], [1280, 720, "-1280"], [1138, 711, "-buyuk-yazi"]];
 /** Çözünürlük taramasında yalnız öncelikli boyutların görüntüsü saklanır. */
 const goruntule = (ek) => !process.argv.some((a) => a.startsWith("--cozunurluk")) || /2560x1600$|3440|en-kucuk/.test(ek);

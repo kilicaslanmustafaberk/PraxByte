@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ekle, sayfa } from "../../src/app/gecmis.ts";
+import { ekle, sayfa, sonSekme } from "../../src/app/gecmis.ts";
 
 const start = { screen: "start" };
 const liste = { screen: "lessons" };
@@ -44,4 +44,16 @@ test("geçmiş en çok 50 adım tutar", () => {
     g = ekle(g, { screen: "lessons", lesson: `d${i}` });
   assert.equal(g.girdiler.length, 50);
   assert.equal(g.konum, 49);
+});
+
+test("dersten merkeze dönünce bırakılan sekme bulunur; başka eğitimin sekmesi karışmaz", () => {
+  const g = kur(
+    liste,
+    { screen: "lessons", egitim: "asm8086", sekme: "projeler" },
+    { screen: "lessons", egitim: "cpp", sekme: "dersler" },
+    ders,
+  );
+  assert.equal(sonSekme(g, "cpp"), "dersler");
+  assert.equal(sonSekme(g, "asm8086"), "projeler");
+  assert.equal(sonSekme(g, "tsql"), undefined);
 });

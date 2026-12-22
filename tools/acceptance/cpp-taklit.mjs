@@ -147,7 +147,7 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 		window_info: () => ({ mode: "windowed", monitors: [] }),
 		app_flags: () => ({ measurement: false }),
 		system_check: () => ({}),
-		"plugin:app|version": () => "0.8.15-aday",
+		"plugin:app|version": () => "0.9.0-aday",
 		profile_list: () => ({ status: "ready", profiles: [profil], autoOpen: null, active: d.aktif, message: null }),
 		profile_open: () => { d.aktif = "p1"; d.epoch += 1; yaz(); return acik(); },
 		profile_active: () => (d.aktif ? acik() : null),

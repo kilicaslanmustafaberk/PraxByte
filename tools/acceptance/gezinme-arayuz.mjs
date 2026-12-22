@@ -19,16 +19,19 @@ const iz = () => t.d(`document.querySelector(".pb-trail").innerText.replace(/\\s
 const izBekle = (m) => t.bekle(`document.querySelector(".pb-trail")?.innerText.replace(/\\s+/g, " ").includes(${JSON.stringify(m)})`);
 const gecmis = () => t.d(`(() => { const g = JSON.parse(sessionStorage.getItem("praxbyte.gezinme")); return [g.konum, g.girdiler.length]; })()`);
 const kay = `document.querySelector(".pb-lessons")`;
-const ozet = `[...document.querySelectorAll("details.pb-lesson-module")]`;
+const ozet = `[...document.querySelectorAll(".pb-seviyeler details.pb-modul")]`;
 const ray = (ad) => `document.querySelector('.pb-rail [aria-label=${JSON.stringify(ad)}]')`;
-const dersKarti = (ad) => `[...document.querySelectorAll("button.pb-lesson-card")].find((b) => b.querySelector("strong").innerText === ${JSON.stringify(ad)})`;
+const dersKarti = (ad) => `[...document.querySelectorAll(".pb-seviyeler .pb-ders-satiri")].find((b) => b.querySelector(".pb-ders-satiri-ad > span").innerText === ${JSON.stringify(ad)})`;
 const adim = async (ad, f) => { await f(); console.log(`GEÇTİ  ${ad}`); };
 
 try {
 	await t.bekle(`document.querySelector(".pb-trail")`);
 	const evAdi = await iz();
-	await adim("ana sayfa → Eğitimler → ders → C++ laboratuvarı yolu kurulur", async () => {
+	await adim("ana sayfa → Eğitimler → C++ merkezi → ders → C++ laboratuvarı yolu kurulur", async () => {
 		await t.tikla(ray("Eğitimler"));
+		await t.tikla(`document.querySelector('.pb-egitim-karti[data-egitim="cpp"] h2 button')`);
+		await t.tikla(`document.querySelector("#pb-sekme-dersler")`);
+		await t.tikla(t.metin("Bütün modülleri aç"));
 		await t.bekle(`${ozet}.length > 10`);
 		await t.d(`${ozet}[1].open = false`);
 		await t.d(`${dersKarti("for döngüsü")}.scrollIntoView({ block: "center" })`);
@@ -40,35 +43,40 @@ try {
 		await t.tikla(`document.querySelector("[data-cpp-ornek]")`);
 		await izBekle("C++ laboratuvarı");
 		await t.bekle(`document.querySelector(".cm-editor, .monaco-editor")`);
-		assert.deepEqual(await gecmis(), [3, 4]);
+		assert.deepEqual(await gecmis(), [4, 5]);
 	});
 	await adim("mouse geri tuşu tek adım gider; ders bıraktığı yerden açılır", async () => {
 		await yan("back");
 		await izBekle("for döngüsü");
 		await t.bekle(`Math.abs(${kay}.scrollTop - Number(sessionStorage.getItem("dersY"))) < 3`);
 		await bekletme(300);
-		assert.deepEqual(await gecmis(), [2, 4]);
+		assert.deepEqual(await gecmis(), [3, 5]);
 	});
-	await adim("Alt+Sol listeye döner; kaydırma ve kapalı modül korunur, odak kaybolmaz", async () => {
+	await adim("Alt+Sol merkezin ders listesine döner; kaydırma ve kapalı modül korunur, odak kaybolmaz", async () => {
 		await altOk("ArrowLeft");
 		await t.bekle(`${ozet}.length > 10 && ${kay}.scrollTop > 200`);
 		assert.equal(await t.d(`${ozet}[1].open`), false);
 		assert.ok(await t.d(`(() => { const r = ${dersKarti("for döngüsü")}.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; })()`), "açılan ders görünür yerde");
 		assert.notEqual(await t.d(`document.activeElement.tagName`), "BODY");
-		assert.deepEqual(await gecmis(), [1, 4]);
+		assert.deepEqual(await gecmis(), [2, 5]);
 	});
-	await adim("basılı tutulan Alt+Sol yinelenmez; düğme ana sayfaya döner ve Geri kapanır", async () => {
+	await adim("basılı tutulan Alt+Sol yinelenmez; düğme Eğitimler'e, sonra ana sayfaya döner ve Geri kapanır", async () => {
 		await altOk("ArrowLeft", { autoRepeat: true });
 		await bekletme(150);
-		assert.deepEqual(await gecmis(), [1, 4]);
+		assert.deepEqual(await gecmis(), [2, 5]);
+		await t.tikla(`document.querySelector('.pb-gezinme [aria-label^="Geri"]')`);
+		await t.bekle(`document.querySelector(".pb-egitim-karti")`);
+		assert.deepEqual(await gecmis(), [1, 5]);
 		await t.tikla(`document.querySelector('.pb-gezinme [aria-label^="Geri"]')`);
 		await izBekle(evAdi);
 		assert.ok(await t.d(`document.querySelector('.pb-gezinme [aria-label^="Geri"]').disabled`));
 		await yan("back");
 		await bekletme(150);
-		assert.deepEqual(await gecmis(), [0, 4]);
+		assert.deepEqual(await gecmis(), [0, 5]);
 	});
 	await adim("mouse ileri, Alt+Sağ ve düğme sırayla laboratuvara götürür", async () => {
+		await yan("forward");
+		await t.bekle(`document.querySelector(".pb-egitim-karti")`);
 		await yan("forward");
 		await t.bekle(`${ozet}.length > 10`);
 		await altOk("ArrowRight");
@@ -76,39 +84,41 @@ try {
 		await t.tikla(`document.querySelector('.pb-gezinme [aria-label^="İleri"]')`);
 		await izBekle("C++ laboratuvarı");
 		await t.bekle(`document.querySelector(".cm-editor, .monaco-editor")`);
-		assert.deepEqual(await gecmis(), [3, 4]);
+		assert.deepEqual(await gecmis(), [4, 5]);
 	});
 	await adim("editörde Alt+Sol editörde kalır; açık pencerede ve menüde sayfa değişmez", async () => {
 		await t.d(`document.querySelector(".cm-content, .monaco-editor textarea, .monaco-editor .native-edit-context").focus()`);
 		await altOk("ArrowLeft");
 		await bekletme(200);
-		assert.deepEqual(await gecmis(), [3, 4]);
+		assert.deepEqual(await gecmis(), [4, 5]);
 		await t.tikla(ray("Ayarlar"));
 		await t.bekle(`document.querySelector("dialog[open]")`);
 		await yan("back");
 		await bekletme(200);
-		assert.deepEqual(await gecmis(), [3, 4]);
+		assert.deepEqual(await gecmis(), [4, 5]);
 		await t.tus("Escape");
 		await t.bekle(`!document.querySelector("dialog[open]")`);
 		await t.tikla(`document.querySelector(".pb-profile-button .pb-menu-button")`);
 		await t.bekle(`document.querySelector('[role="menu"]')`);
 		await yan("back");
 		await t.bekle(`!document.querySelector('[role="menu"]')`);
-		assert.deepEqual(await gecmis(), [3, 4]);
+		assert.deepEqual(await gecmis(), [4, 5]);
 	});
 	await adim("“Derse dön” ve Esc önceki adıma döner, yinelenen kayıt oluşmaz", async () => {
 		await t.tikla(`[...document.querySelectorAll("button")].find((b) => b.innerText.includes("Derse dön"))`);
 		await izBekle("for döngüsü");
-		assert.deepEqual(await gecmis(), [2, 4]);
+		assert.deepEqual(await gecmis(), [3, 5]);
 		await t.bekle(`document.querySelector("#pb-lesson-title")`);
 		await t.tus("Escape");
 		await t.bekle(`${ozet}.length > 10 && ${kay}.scrollTop > 200`);
-		assert.deepEqual(await gecmis(), [1, 4]);
+		assert.deepEqual(await gecmis(), [2, 5]);
 	});
 	await adim("arama ve filtre korunur; bölüm sekmesi adım eklemez; yeni sayfa ileri geçmişi siler", async () => {
+		await yan("back");
+		await t.bekle(`document.querySelector(".pb-egitim-bolumleri")`);
 		await t.tikla(`[...document.querySelectorAll(".pb-egitim-bolumleri button")].find((b) => b.innerText === "Sözlük")`);
 		await t.bekle(`document.querySelector('.pb-arama input')`);
-		assert.deepEqual(await gecmis(), [1, 4]);
+		assert.deepEqual(await gecmis(), [1, 5]);
 		await t.d(`document.querySelector(".pb-arama input").focus()`);
 		await t.gonder("Input.insertText", { text: "işaretçi" });
 		await t.bekle(`document.querySelectorAll(".pb-sozluk-oge").length < 60`);

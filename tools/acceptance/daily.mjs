@@ -40,9 +40,10 @@ try {
 		uploadThroughput: 0,
 	});
 	await click('[aria-label="Eğitimler"]');
-	// 0.7.1 sonrası C++ kartları da listede; Assembly dersleri kendi bölümünde sayılır.
+	await click('.pb-egitim-karti[data-egitim="asm8086"] h2 button');
+	await click("#pb-sekme-dersler");
 	const asmCards =
-		"document.querySelectorAll('section[aria-label=\"Assembly 8086\"] button.pb-lesson-card')";
+		"document.querySelectorAll('[data-egitim=\"asm8086\"] .pb-seviyeler .pb-ders-satiri')";
 	await wait(asmCards + ".length===67");
 	await d(asmCards + "[14].click()");
 	await click(".pb-lesson-marks button");
@@ -52,7 +53,9 @@ try {
 	await d(
 		'(window.demoNode=document.querySelector(".pb-ex"),window.pos=document.querySelector(".pb-lessons").scrollTop,true)',
 	);
-	await click(".pb-demo .pb-button-primary");
+	await d(
+		'([...document.querySelectorAll(".pb-demo button")].find((b)=>b.innerText==="Laboratuvarda dene").click(),true)',
+	);
 	await wait(q(".lesson-lab textarea"));
 	await d('document.querySelector(".lesson-lab textarea").focus()');
 	await a.gonder("Input.insertText", { text: "; deneme\n" });

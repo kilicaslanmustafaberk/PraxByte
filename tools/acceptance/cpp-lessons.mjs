@@ -42,14 +42,14 @@ const opts = {
 	udf: join(work, "web"),
 };
 const q = (s) => `document.querySelector(${JSON.stringify(s)})`;
-const CPP = 'section[aria-label="C++"]';
-const ASM = 'section[aria-label="Assembly 8086"]';
+const CPP = "cpp";
+const ASM = "asm8086";
 const cards = (sec) =>
-	`document.querySelectorAll(${JSON.stringify(`${sec} button.pb-lesson-card`)})`;
+	`document.querySelectorAll(${JSON.stringify(`[data-egitim="${sec}"] .pb-seviyeler .pb-ders-satiri`)})`;
 
 // Ders 1 tekrar işaretli, C03 tamamlandı; C12, C19 ve C23 yalnız açıldı (0.8.7C durumları).
 const ROZETLER =
-	"Devam ediyor|Tekrar gerekli|Tamamlandı|Devam ediyor|Devam ediyor|Devam ediyor";
+	"Kaldığın yer|Tekrar gerekli|Tamamlandı|Devam ediyor|Devam ediyor|Devam ediyor";
 
 function helpers(a) {
 	const d = async (s) => (await a.deger(s)).ok;
@@ -80,13 +80,18 @@ function helpers(a) {
 			uploadThroughput: 0,
 		});
 	}
-	async function catalog() {
-		await click('[aria-label="Eğitimler"]');
-		await wait(`${cards(CPP)}.length===${CPP_DERS}`);
+	/** Eğitimler ana sayfasından ilgili merkezin "Bütün dersler" sekmesini açar. */
+	async function catalog(sec = CPP) {
+		for (let i = 0; i < 4 && !(await d(`!!${q(".pb-egitim-karti")}`)); i++)
+			await click('.pb-rail [aria-label="Eğitimler"]');
+		await click(`.pb-egitim-karti[data-egitim="${sec}"] h2 button`);
+		await click("#pb-sekme-dersler");
+		await wait(`${cards(sec)}.length===${sec === CPP ? CPP_DERS : ASM_DERS}`);
 	}
+	// Başlanmış derslerin durumu ve ek etiketleri, ders sırasıyla.
 	const badges = (sec) =>
 		d(
-			`Array.from(document.querySelectorAll(${JSON.stringify(`${sec} .pb-lesson-badges .pb-badge`)})).map((b)=>b.textContent).join("|")`,
+			`Array.from(${cards(sec)}).flatMap((b)=>{const s=b.querySelector(".pb-im");const e=b.querySelector(".pb-ders-satiri-etiket")?.textContent.split(" · ").filter((x)=>x!=="Kaldığın yer")??[];return s.dataset.durum==="yok"?e:[s.title,...e]}).join("|")`,
 		);
 	async function enterProfile(name) {
 		await wait(`${q(".pb-profile-card")} || ${q(".pb-home")}`);
@@ -123,11 +128,10 @@ try {
 	await h.click("form button[type=submit]");
 	await h.click("#welcome + p + div button:last-child");
 	await h.offline();
+	await h.catalog(ASM);
 	await h.catalog();
-	if (!(await h.d(`${cards(ASM)}.length===${ASM_DERS}`)))
-		throw Error(`Assembly ders sayısı ${ASM_DERS} değil`);
 	const planned = await h.d(
-		`document.querySelectorAll(${JSON.stringify(`${CPP} .pb-lesson-card-planned[aria-disabled="true"]`)}).length`,
+		`Array.from(document.querySelectorAll(".pb-seviyeler .pb-modul-sayi")).filter((e)=>e.textContent==="Hazırlanıyor").length`,
 	);
 	if (planned !== CPP_PLANLI)
 		throw Error(`Planlı konu kartı ${planned}, beklenen ${CPP_PLANLI}`);
@@ -143,7 +147,7 @@ try {
 				: cpp.findIndex((l) => l.id.startsWith(`cpp.${module}-`));
 		await h.d(`${cards(CPP)}[${i}].click()`);
 		await h.wait(
-			`document.body.innerText.includes("C++ · ${module.toUpperCase()}") && document.querySelectorAll(".pb-ex").length===3`,
+			`document.querySelector("#pb-lesson-title")?.innerText===${JSON.stringify(cpp[i].title)} && document.querySelectorAll(".pb-ex").length===3`,
 		);
 		if (module !== "c12") {
 			const exercise = (await cpp[i].load()).exercises[1].make(0);
@@ -169,7 +173,7 @@ try {
 		(l) => l.id === "cpp.c03-aritmetik",
 	);
 	await h.d(`${cards(CPP)}[${aritmetik}].click()`);
-	await h.wait(`document.body.innerText.includes("C++ · C03")`);
+	await h.wait(`${q("#pb-lesson-title")}?.innerText==="Aritmetik işlemler"`);
 	await h.button("Sonraki adım");
 	await h.button("Sonraki adım");
 	await h.wait(`document.body.innerText.includes("odenen = 50.")`);
@@ -197,6 +201,7 @@ try {
 	await h.wait(q('.pb-lesson-marks button:nth-child(2)[aria-pressed="true"]'));
 	await h.catalog();
 	const b1 = await h.badges(CPP);
+	await h.catalog(ASM);
 	const asmB = await h.badges(ASM);
 	if (b1 !== ROZETLER || asmB !== "")
 		throw Error(`İşaretler beklenmedik: C++ "${b1}", Assembly "${asmB}"`);

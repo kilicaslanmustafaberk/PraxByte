@@ -11,11 +11,11 @@ const tasma = (t) => t.d(`(() => { const p = document.querySelector(".pb-lessons
 const kart = `[...document.querySelectorAll(".pb-ex")][0]`;
 
 async function katalog() {
-	const t = await ac();
+	const t = await taklitAc({ gorunum: { screen: "lessons", egitim: "tsql", sekme: "dersler" } });
 	try {
-		await t.bekle(`document.querySelector('section[aria-label="SQL ve T-SQL"]')`);
-		const s = await t.d(`(() => { const b = document.querySelector('section[aria-label="SQL ve T-SQL"]'); b.scrollIntoView(); return {
-			ders: b.querySelectorAll("button.pb-lesson-card").length, plan: b.querySelectorAll(".pb-lesson-planned").length }; })()`);
+		await t.bekle(`document.querySelector('[data-egitim="tsql"] .pb-seviyeler')`);
+		const s = await t.d(`(() => { const b = document.querySelector('[data-egitim="tsql"] .pb-seviyeler'); b.scrollIntoView(); return {
+			ders: b.querySelectorAll(".pb-ders-satiri").length, plan: [...b.querySelectorAll(".pb-modul-sayi")].filter((x) => x.innerText.includes("Hazırlanıyor")).length }; })()`);
 		assert.deepEqual(s, { ders: 65, plan: 0 });
 		await t.cek(join(ekran, "sql-katalog.png"));
 		assert.deepEqual(t.hatalar, []);
@@ -45,17 +45,17 @@ async function sahne() {
 	try {
 		await t.bekle(t.metin("Sonuca git"));
 		for (let i = 0; i < 3; i++) await t.tikla(t.metin("Sonraki adım"));
-		const a = await t.d(`(() => { const s = document.querySelector("#pb-sahne-baslik").closest("section"); return {
+		const a = await t.d(`(() => { const s = document.querySelector("#pb-ornek-baslik").closest("section"); return {
 			not: s.querySelector("[role=status]").innerText, etkin: s.querySelector("[aria-current]").innerText.trim(),
 			durum: [...s.querySelectorAll("tr[data-durum]")].map((x) => x.dataset.durum) }; })()`);
 		assert.match(a.not, /3\. satır: 64\.90 >= 48 → doğru\. Satır kalır/);
 		assert.match(a.etkin, /^WHERE Fiyat >= 48/);
 		assert.deepEqual(a.durum.slice(0, 4), ["elendi", "elendi", "inceleniyor", "bekliyor"]);
-		await t.d(`document.querySelector("#pb-sahne-baslik").scrollIntoView()`);
+		await t.d(`document.querySelector("#pb-ornek-baslik").scrollIntoView()`);
 		await t.cek(join(ekran, "sql-adimlar.png"));
 		await t.tikla(t.metin("Sonuca git"));
-		assert.match(await t.d(`document.querySelector("#pb-sahne-baslik").closest("section").innerText`), /Beklenen sonuç · 3 satır/);
-		await t.d(`document.querySelector("#pb-sahne-baslik").scrollIntoView()`);
+		assert.match(await t.d(`document.querySelector("#pb-ornek-baslik").closest("section").innerText`), /Beklenen sonuç · 3 satır/);
+		await t.d(`document.querySelector("#pb-ornek-baslik").scrollIntoView()`);
 		await t.cek(join(ekran, "sql-sonuc.png"));
 		assert.ok((await tasma(t)) <= 0, "sayfa yana taşmamalı");
 		// Satır seçme alıştırması: önce boş, sonra yanlış, sonra doğru.

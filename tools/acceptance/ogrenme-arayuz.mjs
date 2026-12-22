@@ -274,15 +274,17 @@ async function ilerleme() {
 			await bekletme(400);
 		}
 		await t.bekle(`window.__taklit.d.ogrenme.activity.find((a) => a.lessonId === "${DERS}").seen`);
-		// Ana sayfadan gelindiği için Geri ana sayfaya döner; ders listesine raydan geçilir (0.8.12).
+		// Ana sayfadan gelindiği için Geri ana sayfaya döner; eğitim merkezine raydan geçilir (0.8.12, 0.9.0).
 		await t.tikla(`document.querySelector('.pb-rail [aria-label="Eğitimler"]')`);
-		const kart = `[...document.querySelectorAll("button.pb-lesson-card")].find((b) => b.querySelector("strong").innerText === "Aritmetik işlemler")`;
+		const kart = `document.querySelector('.pb-seviyeler .pb-ders-satiri[data-ders="${DERS}"]')`;
+		await t.tikla(`document.querySelector("#pb-sekme-dersler")`);
 		await t.bekle(`${kart}?.innerText.includes("İçerik incelendi")`);
 		await t.tikla(kart);
 		await t.tikla(`document.querySelector(".pb-lesson-marks button")`);
 		await t.tikla(`document.querySelector('[aria-label^="Geri"]')`);
-		await t.bekle(`${kart}?.innerText.includes("Tamamlandı")`);
-		await bolum(t, "İlerleme");
+		await t.bekle(`${kart}?.textContent.includes("Tamamlandı")`);
+		await t.tikla(`document.querySelector("#pb-sekme-genel")`);
+		await t.tikla(`[...document.querySelectorAll(".pb-araclar button")].find((b) => b.innerText.startsWith("İlerleme"))`);
 		await t.bekle(`document.querySelector(".pb-dil-karti[aria-pressed=true]")?.innerText.includes("1 / 87 ders tamamlandı (%1)")`);
 		await t.cek(join(ekran, "ilerleme.png"));
 		await t.boyut(700, 900);
@@ -384,9 +386,10 @@ async function karsilastirma() {
 async function arama() {
 	const t = await taklitAc({ gorunum: { screen: "lessons" } });
 	try {
-		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length === 219`);
-		await t.bekle(`document.querySelector(".pb-arama input")`);
-		await t.d(`${secim("Ders ara")}.focus()`);
+		// Eğitimler ana sayfası uzun ders listesi göstermez; arama bütün eğitimlerde çalışır.
+		await t.bekle(`document.querySelectorAll(".pb-egitim-karti").length === 3 && document.querySelector(".pb-arama input")`);
+		assert.equal(await t.d(`document.querySelectorAll("button.pb-lesson-card").length`), 0);
+		await t.d(`${secim("Eğitim veya ders ara")}.focus()`);
 		await yazTus(t, "join");
 		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length < 30`);
 		assert.match((await t.d(kartlar))[0], /JOIN/);
@@ -395,23 +398,31 @@ async function arama() {
 		await t.tikla(`document.querySelector("button.pb-lesson-card")`);
 		await t.tikla(`document.querySelector(".pb-yerimi")`);
 		await t.bekle(`document.querySelector('.pb-yerimi[aria-pressed="true"]')`);
-		await t.tikla(`document.querySelector('[aria-label^="Geri"]')`);
-		await t.bekle(`${secim("Ders ara")}?.value === "join"`);
+		await t.tikla(`document.querySelector('.pb-gezinme [aria-label^="Geri"]')`);
+		await t.bekle(`${secim("Eğitim veya ders ara")}?.value === "join"`);
+		await sec(t, "Dil", "cpp");
+		await t.bekle(`document.body.innerText.includes("Bu seçime uyan ders yok.") || [...document.querySelectorAll("button.pb-lesson-card .pb-lesson-num")].every((e) => e.innerText.startsWith("C++"))`);
 		await t.tikla(t.metin("Aramayı temizle"));
+		await t.tikla(`document.querySelector('.pb-egitim-karti[data-egitim="tsql"] h2 button')`);
+		await t.tikla(`document.querySelector("#pb-sekme-dersler")`);
 		await t.bekle(`document.querySelector('[aria-label="Son açtığın dersler"] button')?.innerText.includes("JOIN")`);
 		await sec(t, "Durum", "yerimi");
 		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length === 1`);
 		await sec(t, "Durum", "tamam");
 		await t.bekle(`document.body.innerText.includes("Bu seçime uyan ders yok.")`);
+		await sec(t, "Durum", "");
+		await t.tikla(`document.querySelector('.pb-rail [aria-label="Eğitimler"]')`);
+		await t.tikla(`document.querySelector('.pb-egitim-karti[data-egitim="cpp"] h2 button')`);
+		await t.tikla(`document.querySelector("#pb-sekme-dersler")`);
 		await sec(t, "Durum", "eksik");
-		await sec(t, "Dil", "cpp");
 		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length === 87`);
 		await sec(t, "Ders ara", "dizi");
 		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length < 30`);
 		// Terim eşleşmesi sözlüğe götürür.
 		await t.tikla(`document.querySelector('[aria-label="Arama sonuçları"] .pb-metin-dugme')`);
 		await t.bekle(`${secim("Terim ara")}?.value === "array"`);
-		await bolum(t, "Dersler");
+		await t.tikla(`document.querySelector('.pb-gezinme [aria-label^="Geri"]')`);
+		await t.bekle(`document.querySelector("#pb-sekme-dersler")`);
 		await t.boyut(700, 900);
 		await bekletme(200);
 		assert.ok((await tasma(t)) <= 0, "dar pencerede yana taşma olmamalı");
@@ -445,7 +456,8 @@ async function notlar() {
 		// Bekleme süresi dolmadan çıkmak son tuşları kaybettirmez.
 		await yazTus(t, "!");
 		await t.tikla(`document.querySelector('[aria-label^="Geri"]')`);
-		await t.bekle(`document.querySelector("button.pb-lesson-card")`);
+		await t.tikla(`document.querySelector("#pb-sekme-dersler")`);
+		await t.bekle(`document.querySelector(".pb-seviyeler .pb-ders-satiri")`);
 		assert.match((await liste())[0].body, /ığ!$/);
 		await sec(t, "Durum", "notlu");
 		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length === 1`);
