@@ -16,8 +16,8 @@ Profil dosyanı, ders notlarını, parola ya da kişisel bilgi içeren ekran gö
 
 Proje için henüz lisans seçilmedi. Bu yüzden dışarıdan gelen kod ve ders metni, lisans kararı verilene kadar projeye alınamayabilir. Büyük bir işe başlamadan önce issue açıp konuşalım.
 
-- Arayüz ve metin ölçütleri: [TASARIM_STANDARTLARI.md](TASARIM_STANDARTLARI.md), [ERISILEBILIRLIK.md](ERISILEBILIRLIK.md), [KULLANICI_DENEYIMI.md](KULLANICI_DENEYIMI.md), [DIL_VE_ANLATIM.md](DIL_VE_ANLATIM.md)
-- Ders ölçütleri: [EGITIM_STANDARTLARI.md](EGITIM_STANDARTLARI.md), [SORU_STANDARTLARI.md](SORU_STANDARTLARI.md)
+- Arayüz ve metin ölçütleri: [TASARIM_STANDARTLARI.md](docs/design/TASARIM_STANDARTLARI.md), [ERISILEBILIRLIK.md](docs/design/ERISILEBILIRLIK.md), [KULLANICI_DENEYIMI.md](docs/design/KULLANICI_DENEYIMI.md), [DIL_VE_ANLATIM.md](docs/design/DIL_VE_ANLATIM.md)
+- Ders ölçütleri: [EGITIM_STANDARTLARI.md](docs/education/EGITIM_STANDARTLARI.md), [SORU_STANDARTLARI.md](docs/education/SORU_STANDARTLARI.md)
 - Göndermeden önce README içindeki denetimleri çalıştır. Bir hatayı düzeltiyorsan o hatayı yakalayan bir test ekle.
 - Yalıtım, izin ve öğrenci kodu sınırlarını gevşeten değişiklik kabul edilmez; bkz. [SECURITY.md](SECURITY.md).
 

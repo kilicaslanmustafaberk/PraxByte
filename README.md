@@ -67,7 +67,7 @@ Geliştirme için ayrıca şunlar gerekir:
 - Kararlı Rust (MSVC), 1.92 veya üzeri
 - Visual Studio 2022 C++ Build Tools ve Windows SDK
 
-Denenen sürümler [BAGIMLILIKLAR.md](BAGIMLILIKLAR.md) içindedir.
+Denenen sürümler [BAGIMLILIKLAR.md](docs/architecture/BAGIMLILIKLAR.md) içindedir.
 
 ## Geliştirme ortamını kurma
 
@@ -83,7 +83,7 @@ npm ci --ignore-scripts
 npm run desktop:dev
 ```
 
-İlk iki betik MartyPC'nin sabit bir sürümünü ve NASM 3.02'yi resmî kaynaklarından indirir, NASM dosyasının özetini doğrular. Ayrıntılar [BASLA.md](BASLA.md) içindedir.
+İlk iki betik MartyPC'nin sabit bir sürümünü ve NASM 3.02'yi resmî kaynaklarından indirir, NASM dosyasının özetini doğrular. Ayrıntılar [BASLA.md](docs/development/BASLA.md) içindedir.
 
 ## Derleme ve sınama
 
@@ -108,7 +108,7 @@ Derlenen program `apps\desktop\src-tauri\target\release\praxbyte.exe` yolunda, `
 - Öğrencinin C++ kodunu güvenle çalıştırma
 - Python, JavaScript ve Rust eğitimleri
 
-Tarih sözü verilmez. Ayrıntılar [ROADMAP.md](ROADMAP.md) içindedir.
+Tarih sözü verilmez. Ayrıntılar [ROADMAP.md](docs/architecture/ROADMAP.md) içindedir.
 
 ## Katkıda bulunma
 

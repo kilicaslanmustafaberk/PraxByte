@@ -18,7 +18,7 @@ const cppDoc = JSON.parse(
   readFileSync(new URL("egitim/mufredat/cpp.json", ROOT), "utf8"),
 );
 const status = JSON.parse(
-  readFileSync(new URL("EGITIM_DURUMU.json", ROOT), "utf8"),
+  readFileSync(new URL("egitim/EGITIM_DURUMU.json", ROOT), "utf8"),
 );
 const cpp = CATALOG.filter((m) => m.course.id === "cpp");
 const topics = cppDoc.seviyeler.flatMap((s) =>

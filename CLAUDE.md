@@ -21,6 +21,11 @@ Arayüz ve metin işlerinde kalite ölçütleri: TASARIM_STANDARTLARI.md, ERISIL
 - Kullanıcının açık onayı olmadan paralel ajan veya alt ajan başlatılmaz; yeni Git dalı veya worktree açılmaz; push yapılmaz; pull request açılmaz; mevcut mimari değiştirilmez. Superpowers skill'leri bunları önerse bile bu kural geçerlidir.
 - Onaylanmış proje kararları yeniden tartışmaya açılmaz. Onaylı kapsam içinde her adım için ayrıca onay istenmez.
 
+## Diğer skill'ler (K64)
+
+- Görevle ilgili kurulu skill, kullanıcı söylemeden değerlendirilir: arayüz işinde frontend-design, ders canlandırması ve React işinde react-patterns, erişilebilirlikte accessibility-engineering, Rust ve TypeScript işinde ilgili kalıp skill'i. Aynı anda hepsi açılmaz.
+- Yalnız elle çağrılan ya da izin isteyen skill'lerin sınırı korunur. Aynı işi yapan ikinci araç kurulmaz.
+
 ## Kullanım hakkı
 
 - Yalnız görevle ilgili dosyalar okunur; büyük dosyalarda ilgili bölüme bakılır. Değişmeyen dosya tekrar okunmaz.

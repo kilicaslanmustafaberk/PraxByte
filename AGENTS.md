@@ -1,5 +1,7 @@
 # PraxByte | Ortak kurallar
 
+Belgelerin yeri: `docs/architecture` (KARARLAR, ARCHITECTURE, BAGIMLILIKLAR, PERFORMANCE, PRD, ROADMAP), `docs/education` (EGITIM_STANDARTLARI, SORU_STANDARTLARI, KAYNAKLAR, KALITE_KONTROL, CONTENT_RULES, CURRICULUM), `docs/design` (TASARIM_STANDARTLARI, ERISILEBILIRLIK, KULLANICI_DENEYIMI, DIL_VE_ANLATIM, DESIGN_SYSTEM), `docs/development` (BASLA, TESTING, REHBER, RAPORLAMA). DEVIR.md, SECURITY.md ve UCUNCU-TARAF.md ana dizindedir. Belgelerde yalnız adı geçen dosya bu listeden bulunur.
+
 - Her devirde, eski sohbeti sürdürürken de, önce diskten DEVIR.md oku. Yeni kullanıcı talimatı önceliklidir. KARARLAR.md içinden yalnız ilgili kararları kontrol et. Prototip seçimleriyle araştırma adaylarını ayır. Yalnız ilgili dosya ve testleri aç. Konum belirsizse REHBER.md kullan. Tüm belge, görsel, tablo veya geçmişi baştan tarama.
 - Aktif araç Claude Code (16.12.2026, Codex'ten devralındı). Kullanım hakkını kullanıcı takip eder. Araç değişimini kendiliğinden önerme, yalnız kullanıcı talimatıyla değiştir. İki araç aynı klasörü kullanır, aynı anda yalnız biri yazar. Tamamlanan işleri tekrarlama. Git varsa dalı, HEAD'i ve kısa durumu doğrula. Kayıtla uyuşmazlıkta yalnız ilgili farkları incele. Başkasının işini silme. Belirsiz çakışmada dur ve sor.
 - Planlama sırasında uygulama kodu yazma veya kurulum yapma. İzinli değişiklikte ilk adımdan önce hedef ve yolları, her küçük adım ve test sonrasında sonucu ve sıradaki işi DEVIR.md içinde güncelle. Tek kısa kayıt tut. Parola, anahtar, sohbet ve uzun çıktı ekleme.
@@ -11,5 +13,7 @@
 - Testler (tools/test/README.md): varsayılan `node tools/test/calistir.mjs` pencere açmaz. Gerçek EXE `gizli` grubuyla denenir. Görünür masaüstü testi yalnız kullanıcının o çalışma için verdiği açık izinle, `masaustu --izin` ile başlar. İzni kendin verme, `PRAXBYTE_GORUNUR_TEST` değişkenini kendin ayarlama. Kullanıcının etkin penceresini, odağını, panosunu, mouse ve klavyesini değiştirme; açık PraxByte'ı kapatma. Çalışmayan testi "kullanıcı izni bekliyor" diye raporla. Yeni test betiğini kataloğa ekle.
 
 - GitHub (K56): uzak depo `origin`, hesap `kilicaslanmustafaberk`, dal `main`. Ortak yürütülen işlerin her commit'i, açıklamadan sonra boş satır bırakılarak `Co-authored-by: efebafrali <265383638+efebafrali@users.noreply.github.com>` satırını taşır. Push öncesinde hesabı, uzak adresi, gönderilecek commit'leri ve hassas dosyaları doğrula. Force push yapma, geçmişi yeniden yazma, Git global ayarını değiştirme.
+
+- Derleme (K63): tek ortak derleme alanı ve en çok bir doğrulama adayı (`apps/desktop/src-tauri/target/aday-<sürüm>`) tutulur. Yalnız belge değiştiyse EXE üretilmez. Artıklar `tools/surum/Temizle.ps1` ile önce listelenir, `-Uygula` ile silinir.
 
 - Her görev, aşama veya planlı devir sonunda ve engelde RAPORLAMA.md uygula. Türkçe raporu Raporlar/ içine kaydet, DEVIR.md içinde son rapor yolunu belirt. Sohbette sonucu ve dosya adını ver. Yazma izni yoksa raporu sohbette ver. Geçmiş raporları topluca okuma.

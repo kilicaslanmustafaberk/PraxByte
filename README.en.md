@@ -67,7 +67,7 @@ For development you also need:
 - Stable Rust (MSVC), 1.92 or later
 - Visual Studio 2022 C++ Build Tools and the Windows SDK
 
-Tested versions are listed in [BAGIMLILIKLAR.md](BAGIMLILIKLAR.md) (Turkish).
+Tested versions are listed in [BAGIMLILIKLAR.md](docs/architecture/BAGIMLILIKLAR.md) (Turkish).
 
 ## Development setup
 
@@ -83,7 +83,7 @@ npm ci --ignore-scripts
 npm run desktop:dev
 ```
 
-The first two scripts download a pinned version of MartyPC and NASM 3.02 from their official sources and verify the NASM checksum. See [BASLA.md](BASLA.md) (Turkish) for details.
+The first two scripts download a pinned version of MartyPC and NASM 3.02 from their official sources and verify the NASM checksum. See [BASLA.md](docs/development/BASLA.md) (Turkish) for details.
 
 ## Build and test
 
@@ -112,7 +112,7 @@ The program is built at `apps\desktop\src-tauri\target\release\praxbyte.exe`, ne
 - Running learner-written C++ code safely
 - Python, JavaScript and Rust courses
 
-No dates are promised. See [ROADMAP.md](ROADMAP.md) (Turkish).
+No dates are promised. See [ROADMAP.md](docs/architecture/ROADMAP.md) (Turkish).
 
 ## Contributing
 

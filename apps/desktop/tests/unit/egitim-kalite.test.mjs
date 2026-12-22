@@ -18,7 +18,7 @@ const root = new URL("../../../../", import.meta.url);
 const load = (p) => JSON.parse(readFileSync(new URL(p, root), "utf8"));
 const fresh = () => ({
   doc: load("egitim/mufredat/asm8086.json"),
-  status: load("EGITIM_DURUMU.json"),
+  status: load("egitim/EGITIM_DURUMU.json"),
   sources: load("egitim/kaynaklar.json"),
 });
 const allTopics = (doc) =>

@@ -10,7 +10,7 @@ import { CATALOG, PLANNED } from "../../apps/desktop/src/lessons/catalog.ts";
 import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
 
 const durum = JSON.parse(
-	readFileSync(new URL("../../EGITIM_DURUMU.json", import.meta.url), "utf8"),
+	readFileSync(new URL("../../egitim/EGITIM_DURUMU.json", import.meta.url), "utf8"),
 );
 const say = (course) => CATALOG.filter((l) => l.course.id === course).length;
 const CPP_DERS = say("cpp");

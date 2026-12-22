@@ -422,7 +422,7 @@ export function checkProjects(projects, docProjects, lessonIds, api) {
 }
 
 export async function checkAll() {
-  const status = readJson("EGITIM_DURUMU.json");
+  const status = readJson("egitim/EGITIM_DURUMU.json");
   const sources = readJson("egitim/kaynaklar.json");
   const errors = [];
   const warnings = [];

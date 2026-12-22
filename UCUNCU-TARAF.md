@@ -8,8 +8,8 @@ Bu liste depodaki kaynaklar ve derlenen uygulama için bir yol göstericidir; hu
 | [NASM](https://www.nasm.us/) 3.02 | BSD-2-Clause | Depoda yok; hazırlık betiği indirir ve özetini doğrular. Derlenen uygulamanın yanında kendi lisans dosyasıyla durur. |
 | LLVM-MinGW, WASI SDK, Wasmtime | Apache-2.0 (LLVM istisnasıyla) ve bileşen lisansları; bazı başlıklar LGPL | Depoda yok. Bildirimler: `crates/cpplab/lisans/`, `research/cpp-lab/lisans/` |
 | SQLite | Kamu malı | `rusqlite` ile derleme sırasında alınır |
-| React, Tauri, CodeMirror, Monaco Editor ve diğer paketler | Çoğunlukla MIT ve Apache-2.0; bazı Rust paketleri MPL-2.0 | Depoda yok; kilit dosyalarında sabittir. Sürümler ve lisanslar: [BAGIMLILIKLAR.md](BAGIMLILIKLAR.md) |
+| React, Tauri, CodeMirror, Monaco Editor ve diğer paketler | Çoğunlukla MIT ve Apache-2.0; bazı Rust paketleri MPL-2.0 | Depoda yok; kilit dosyalarında sabittir. Sürümler ve lisanslar: [BAGIMLILIKLAR.md](docs/architecture/BAGIMLILIKLAR.md) |
 
 Uygulama dağıtılırken lisans bildirimleri `node tools/surum/lisanslar.mjs <klasör>` ile üretilir. Metni paketinde bulunmayan bileşenler `tools/surum/ek-lisanslar/` içindedir.
 
-Derslerde anılan kitap ve belgeler kaynak gösterilir; metinleri depoya kopyalanmaz. Bkz. [KAYNAKLAR.md](KAYNAKLAR.md).
+Derslerde anılan kitap ve belgeler kaynak gösterilir; metinleri depoya kopyalanmaz. Bkz. [KAYNAKLAR.md](docs/education/KAYNAKLAR.md).
