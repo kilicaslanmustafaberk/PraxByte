@@ -1,6 +1,6 @@
 // 0.9.0: eğitim kayıt listesi, ilerleme özeti, öğrenme haritası, ders paneli hesapları ve örnekler.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { sayfa } from "../../src/app/gecmis.ts";
@@ -240,5 +240,22 @@ test("turu yarıda kesen ya da iç içe döngüde yanıltıcı şema çizilmez",
       ),
     ),
     null,
+  );
+});
+
+test("ders stilleri yalnız ortak girişten yüklenir; sıra ekrandan ekrana değişmez", () => {
+  const kok = new URL("../../src/", import.meta.url);
+  const kacak = readdirSync(kok, { recursive: true })
+    .filter((f) => /\.(tsx?|css)$/.test(f) && !f.endsWith("dersler.css"))
+    .filter((f) =>
+      /import\s+"[^"]*\/(lessons|egitim)\.css"/.test(
+        readFileSync(new URL(f.replaceAll("\\", "/"), kok), "utf8"),
+      ),
+    );
+  assert.deepEqual(kacak, []);
+  const giris = readFileSync(new URL("lessons/dersler.css", kok), "utf8");
+  assert.ok(
+    giris.indexOf('@import "./lessons.css"') <
+      giris.indexOf('@import "./egitim.css"'),
   );
 });

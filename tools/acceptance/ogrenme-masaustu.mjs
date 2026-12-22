@@ -127,7 +127,7 @@ try {
 
 	for (const [gorunum, ad] of [["ilerleme", "ilerleme"], ["pratik", "pratik"], ["sozluk", "sozluk"], ["dersler", "dersler"]]) {
 		await git({ screen: "lessons", bolum: gorunum });
-		await bekle(`${q(".pb-filtreler")} || ${q(".pb-dil-karti")} || ${q(".pb-egitim-karti")}`);
+		await bekle(`${q(".pb-filtreler")} || ${q(".pb-dil-karti")} || ${q(".pb-egitim-karti")} || ${q(".pb-lessons h1")}`);
 		await sleep(500);
 		await cek(ad);
 		await boyut(2560, 1600);

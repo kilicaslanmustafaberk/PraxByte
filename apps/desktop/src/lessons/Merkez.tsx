@@ -225,7 +225,7 @@ function Araclar(props: Alt) {
     ["Laboratuvar", "play", e.lab.ad, props.onLab],
     [
       "Karışık alıştırma",
-      "restart",
+      "reset",
       "Seçtiğin konulardan sorular",
       () => props.onBolum("pratik"),
     ],

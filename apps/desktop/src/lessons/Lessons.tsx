@@ -43,8 +43,7 @@ import { dersOrnekleri } from "./ornekler";
 import { sozlukBaslangici } from "./sozlukDurumu";
 import type { LessonContent } from "./types";
 import { useKonum } from "./useKonum";
-import "./lessons.css";
-import "./egitim.css";
+import "./dersler.css";
 
 const PREVIEW_SESSION: SessionKey = { profileId: "onizleme", epoch: 0 };
 const NONE: LessonProgress = { completed: false, review: false };

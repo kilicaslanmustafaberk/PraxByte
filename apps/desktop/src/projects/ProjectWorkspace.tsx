@@ -68,7 +68,7 @@ import {
   summarize,
 } from "./types";
 import "../prototype/prototype.css";
-import "../lessons/lessons.css";
+import "../lessons/dersler.css";
 import "./projects.css";
 
 const PREVIEW_SESSION: SessionKey = { profileId: "onizleme", epoch: 0 };

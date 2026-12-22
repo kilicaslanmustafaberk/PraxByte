@@ -5,7 +5,7 @@ import { SorguMetni, TabloGorunumu } from "../lessons/tsql/Gorunum";
 import { readSession, writeSession } from "../session";
 import { Sema } from "./Sema";
 import { VERITABANLARI, type Veritabani } from "./veritabanlari.ts";
-import "../lessons/lessons.css";
+import "../lessons/dersler.css";
 import "./sqlgorsel.css";
 
 const ANAHTAR = "praxbyte.sqlgorsel";
