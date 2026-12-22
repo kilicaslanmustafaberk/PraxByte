@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useGecmisState } from "../app/gecmis";
 import { CATALOG, type LessonMeta } from "./catalog";
 import { type Dizin, type DizinSorusu, ZORLUKLAR, type Zorluk } from "./dizin";
 import { guncelSoru, type SoruGecmisi, soruSayilari } from "./durum";
@@ -32,11 +33,11 @@ export default function Yanlislar(props: {
   onDers: (m: LessonMeta) => void;
 }) {
   const { dizin, ogrenme } = props;
-  const [dil, setDil] = useState("");
-  const [modul, setModul] = useState("");
-  const [zorluk, setZorluk] = useState<Zorluk | "">("");
-  const [goster, setGoster] = useState<Goster>("yanlis");
-  const [adet, setAdet] = useState(SAYFA);
+  const [dil, setDil] = useGecmisState("yanlis-dil", "");
+  const [modul, setModul] = useGecmisState("yanlis-modul", "");
+  const [zorluk, setZorluk] = useGecmisState<Zorluk | "">("yanlis-zorluk", "");
+  const [goster, setGoster] = useGecmisState<Goster>("yanlis-goster", "yanlis");
+  const [adet, setAdet] = useGecmisState("yanlis-adet", SAYFA);
   // Açık kart, çözülünce listeden düşse de ekranda kalır; öğrenci sonucu okuyabilir.
   const [acik, setAcik] = useState<Satir | null>(null);
   const gecmis = ogrenme.durum?.history ?? [];

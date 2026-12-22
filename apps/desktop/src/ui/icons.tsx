@@ -25,6 +25,7 @@ const paths = {
   exitFullscreen: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
   chevronDown: "M6 9l6 6 6-6",
   back: "M15 5l-7 7 7 7",
+  forward: "M9 5l7 7-7 7",
   close: "M6 6l12 12M18 6 6 18",
   layout: "M4 5h16v14H4zM10 5v14M10 12h10",
   desktop: "M3 5h18v11H3zM8 20h8M12 16v4",

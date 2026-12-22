@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useGecmisState } from "../app/gecmis";
 import { exitApp } from "../app/platform";
 import { Shell } from "../app/Shell";
 import {
@@ -98,9 +99,9 @@ function Workspace({
   onDers,
 }: Props & { session: SessionKey }) {
   const { settings } = useSettings();
-  const [mode, setMode] = useState<Mode>("notes");
-  const [query, setQuery] = useState("");
-  const [yalnizDers, setYalnizDers] = useState(false);
+  const [mode, setMode] = useGecmisState<Mode>("not-liste", "notes");
+  const [query, setQuery] = useGecmisState("not-arama", "");
+  const [yalnizDers, setYalnizDers] = useGecmisState("not-ders", false);
   const [items, setItems] = useState<NoteSummary[] | null>(null);
   const [selected, setSelected] = useState<Note | null>(null);
   const [title, setTitle] = useState("");
@@ -200,11 +201,12 @@ function Workspace({
     [session],
   );
 
-  // İlk açılış: son açık not (yoksa en yenisi) açılır.
+  // İlk açılış: son açık not (yoksa en yenisi) açılır. Geri dönüldüyse arama da sürer.
+  const ilk = useRef({ mode, query });
   useEffect(() => {
     void (async () => {
       try {
-        const list = await refresh("notes", "");
+        const list = await refresh(ilk.current.mode, ilk.current.query);
         const id =
           list.notes.find((n) => n.id === list.lastNote)?.id ??
           list.notes[0]?.id;
@@ -326,6 +328,7 @@ function Workspace({
       trail={["Not defterim", ...(trash ? ["Çöp kutusu"] : [])]}
       unsavedFiles={() => []}
       onLeave={(kind) => void transition(() => finish(kind), kind)}
+      onGecis={(run) => void transition(run)}
       onBack={() => void transition(async () => onHome())}
       onNavigate={(s) => {
         if (s === "home") void transition(async () => onHome());

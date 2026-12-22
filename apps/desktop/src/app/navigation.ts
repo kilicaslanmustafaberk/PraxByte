@@ -1,4 +1,5 @@
 import { type View, writeView } from "../session";
+import { kaydet, tasi } from "./gecmis";
 import type { Screen } from "./Shell";
 import { flushSettings, getSettings } from "./settingsStore";
 
@@ -42,11 +43,43 @@ export function viewFor(screen: Exclude<Screen, "profile">): View {
 
 /** Görünümü kaydeder, bekleyen ayarları yazar ve doğru belgeyi yeniden yükler. */
 export async function navigate(view: View): Promise<void> {
-  writeView(view);
+  kaydet(view);
+  await yukle(view);
+}
+
+async function yukle(view: View): Promise<void> {
   await flushSettings();
   const target = documentFor(view);
   if (target === CURRENT_DOCUMENT) location.reload();
   else location.replace(URL_OF[target]);
+}
+
+const editorlu = (v: View) => "editor" in v;
+let simdiki: View = { screen: "start" };
+let goster: ((v: View) => void) | null = null;
+
+/** Etkin görünümü ve sayfa yenilemeden geçiş işlevini bildirir (App). */
+export function gorunumBagla(view: View, f: (v: View) => void) {
+  simdiki = view;
+  goster = f;
+}
+
+/** Geçmişte bir adım gider. Editörden çıkarken ya da Monaco'ya girerken sayfa yenilenir. */
+export async function gecmiseGit(yon: -1 | 1): Promise<void> {
+  const v = tasi(yon);
+  if (!v) return;
+  const view = editorlu(v)
+    ? ({ ...v, editor: getSettings().editor.kind } as View)
+    : v;
+  writeView(view);
+  if (
+    !goster ||
+    editorlu(simdiki) ||
+    view.screen === "project" ||
+    documentFor(view) !== CURRENT_DOCUMENT
+  )
+    await yukle(view);
+  else goster(view);
 }
 
 /** Görünüm bu belgeye ait değilse doğru belgeye geçer; geçiş yapıldıysa true. */

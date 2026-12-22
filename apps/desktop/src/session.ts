@@ -58,6 +58,14 @@ export function writeSession(key: string, value: unknown) {
   }
 }
 
+export function removeSession(key: string) {
+  try {
+    sessionStorage.removeItem(key);
+  } catch {
+    // Oturum deposu yoksa silinecek bir şey de yok.
+  }
+}
+
 export function readSession<T>(key: string): T | null {
   return read<T>(key);
 }

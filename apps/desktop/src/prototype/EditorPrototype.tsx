@@ -980,6 +980,7 @@ function EditorWorkspace({
               })
           : undefined
       }
+      onGecis={(run) => void transition({ run, depart: true })}
       onBack={goHome}
       onNavigate={(screen) => {
         if (screen === "home") goHome();

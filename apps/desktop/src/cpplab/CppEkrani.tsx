@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { modalOpen } from "../app/escape";
+import { sonrakiGecis, useEkranKaydi, useGecmisState } from "../app/gecmis";
 import { navigate, viewFor } from "../app/navigation";
 import { exitApp } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
@@ -202,10 +203,14 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const belgeler = useCppDosyalari(session, editorRef, active?.id ?? null);
   const sonaDondu = useRef(false);
   /** 0.7.4A: dersten açıldıysa kaynak ders ve dönüş konumu. */
-  const [dersten] = useState<DerstenGelis | null>(() => derstenGelisiOku());
+  const [dersten] = useGecmisState<DerstenGelis | null>("cpp-dersten", () =>
+    derstenGelisiOku(),
+  );
   useEffect(() => derstenGelisiSil(), []);
   const derstenAcildi = useRef(false);
   const { dosya } = belgeler;
+  // Geri ya da ileri gelindiyse son açık dosya veya örnek yeniden açılır.
+  const donulen = useEkranKaydi("cpp-acik", { dosya, ornek: secili });
   const alan = useRef<HTMLDivElement>(null);
   /** Her kullanıcı işlemi yeni numara alır; daha eski işlemin yanıtı ekrana yazılmaz. */
   const isNo = useRef(0);
@@ -660,6 +665,15 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   useEffect(() => {
     if (sonaDondu.current || !belgeler.hazir || !editorHazir) return;
     sonaDondu.current = true;
+    if (donulen?.dosya && belgeler.isimler.includes(donulen.dosya)) {
+      const id = donulen.dosya;
+      void belgeler.sec(id, () => secim(null, id));
+      return;
+    }
+    if (donulen?.ornek) {
+      ornekSec(donulen.ornek);
+      return;
+    }
     // Dersten gelindiyse dersin örneği açılır; son dosyaya dönülmez.
     if (dersten) return;
     const son = belgeler.sonDosya;
@@ -755,7 +769,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     });
   // Dersten gelinen örnek, örnek listesi ve editör hazır olunca bir kez seçilir.
   useEffect(() => {
-    if (!dersten || derstenAcildi.current || !editorHazir) return;
+    if (!dersten || donulen || derstenAcildi.current || !editorHazir) return;
     if (!liste.some((o) => o.ad === dersten.ornek)) return;
     derstenAcildi.current = true;
     ornekSec(dersten.ornek);
@@ -770,7 +784,10 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       return;
     }
     dersKaydirmasiKaydet(dersten.ders, dersten.kaydirma);
-    void ayril(() => navigate({ screen: "lessons", lesson: dersten.ders }));
+    void ayril(() => {
+      sonrakiGecis("yukari");
+      return navigate({ screen: "lessons", lesson: dersten.ders });
+    });
   };
   const git = (s: Screen) => {
     if (s === "profile") return;
@@ -823,6 +840,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
           await exitApp();
         })
       }
+      onGecis={(run) => void ayril(run)}
       onBack={() => git("home")}
       onNavigate={git}
       onEditorSwitch={(yeni) => {

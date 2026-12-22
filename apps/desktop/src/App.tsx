@@ -1,15 +1,11 @@
 import { lazy, Suspense, useState } from "react";
-import { navigate } from "./app/navigation";
+import { gecmisiBaslat, kaydet } from "./app/gecmis";
+import { gorunumBagla, navigate } from "./app/navigation";
 import type { Screen } from "./app/Shell";
 import { getSettings } from "./app/settingsStore";
 import { ProfileGate } from "./profile/ProfileScreens";
 import { useProfileState } from "./profile/store";
-import {
-  type EgitimBolumu,
-  markOpenStarted,
-  type View,
-  writeView,
-} from "./session";
+import { type EgitimBolumu, markOpenStarted, type View } from "./session";
 import { StartScreen } from "./start/StartScreen";
 import { firstLesson, Guide, steps } from "./Tour";
 import { Dialog } from "./ui/Dialog";
@@ -30,7 +26,16 @@ const CppEkrani = lazy(() => import("./cpplab/CppEkrani"));
 const SqlEkrani = lazy(() => import("./sqlgorsel/SqlEkrani"));
 
 export function App({ initialView }: { initialView: View }) {
-  const [view, setView] = useState<View>(initialView);
+  const [view, setView] = useState<View>(() => {
+    gecmisiBaslat(initialView);
+    return initialView;
+  });
+  // Geri ya da ileri gidilince ekran yeniden kurulur ve bıraktığı görünümle başlar.
+  const [gecis, setGecis] = useState(0);
+  gorunumBagla(view, (v) => {
+    setView(v);
+    setGecis((n) => n + 1);
+  });
 
   const id = useProfileState().active?.id;
   const [welcome, setWelcome] = useState(
@@ -44,7 +49,7 @@ export function App({ initialView }: { initialView: View }) {
   function learn(lesson: string, devam = false) {
     dismiss();
     const next = { screen: "lessons" as const, lesson, devam };
-    writeView(next);
+    kaydet(next);
     setView(next);
   }
   if (tour >= 0) {
@@ -88,14 +93,14 @@ export function App({ initialView }: { initialView: View }) {
       const editor = getSettings().editor.kind;
       const next: View = { screen, editor };
       if (editor === "codemirror") {
-        writeView(next);
+        kaydet(next);
         setView(next);
       } else void navigate(next);
       return;
     }
     if (screen === "profile") return;
     const next: View = screen === "home" ? { screen: "start" } : { screen };
-    writeView(next);
+    kaydet(next);
     setView(next);
   };
 
@@ -104,20 +109,20 @@ export function App({ initialView }: { initialView: View }) {
     const editor = getSettings().editor.kind;
     const next: View = { screen: "cpplab", editor };
     if (editor === "codemirror") {
-      writeView(next);
+      kaydet(next);
       setView(next);
     } else void navigate(next);
   };
 
   const openSql = () => {
     const next: View = { screen: "sqllab" };
-    writeView(next);
+    kaydet(next);
     setView(next);
   };
 
   const openLearning = (bolum: EgitimBolumu) => {
     const next: View = { screen: "lessons", bolum };
-    writeView(next);
+    kaydet(next);
     setView(next);
   };
 
@@ -177,6 +182,7 @@ export function App({ initialView }: { initialView: View }) {
     return (
       <Suspense fallback={loading("Eğitimler yükleniyor…")}>
         <Lessons
+          key={gecis}
           onNavigate={go}
           onOpenSql={openSql}
           lesson={view.lesson}

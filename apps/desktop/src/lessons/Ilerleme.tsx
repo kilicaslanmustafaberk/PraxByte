@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useGecmisState } from "../app/gecmis";
 import type { ProjectSummary } from "../projects/api";
 import { PROJECTS } from "../projects/catalog";
 import { CATALOG, type LessonMeta } from "./catalog";
@@ -28,7 +29,7 @@ export default function Ilerleme(props: {
   onDers: (m: LessonMeta) => void;
 }) {
   const { dizin, durum, ozetler } = props;
-  const [dil, setDil] = useState(props.dil);
+  const [dil, setDil] = useGecmisState("ilerleme-dil", props.dil);
   const ozet = (dersler: LessonMeta[]) => {
     const say = Object.fromEntries(DERS_DURUMLARI.map((d) => [d, 0]));
     for (const l of dersler) {

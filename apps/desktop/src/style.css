@@ -242,6 +242,13 @@ kbd {
   background: #2c1c1b;
   border-color: var(--error);
 }
+.pb-gezinme {
+  display: flex;
+  flex: none;
+}
+.pb-content:focus {
+  outline: none;
+}
 .pb-icon-button {
   width: 32px;
   height: 32px;

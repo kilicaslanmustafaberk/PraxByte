@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { kaydet, useGecmisState } from "../app/gecmis";
 import { navigate } from "../app/navigation";
 import { exitApp, IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
@@ -124,11 +125,27 @@ export default function Lessons(props: {
   const [bolum, setBolum] = useState<EgitimBolumu>(props.bolum ?? "dersler");
   const [dizin, setDizin] = useState<Dizin | null>(null);
   // Arama, ders açılıp geri dönülünce korunur.
-  const [arama, setArama] = useState<AramaSecimi>(BOS_ARAMA);
-  const [sozlukDurumu, setSozlukDurumu] = useState(() => sozlukBaslangici());
-  const [karsilastirma, setKarsilastirma] = useState(() =>
-    karsilastirmaBaslangici(),
+  const [arama, setArama] = useGecmisState<AramaSecimi>("arama", BOS_ARAMA);
+  const [sozlukDurumu, setSozlukDurumu] = useGecmisState("sozluk", () =>
+    sozlukBaslangici(),
   );
+  const [karsilastirma, setKarsilastirma] = useGecmisState(
+    "karsilastirma",
+    () => karsilastirmaBaslangici(),
+  );
+  /** Ders açma, listeye dönme ve bölüm değiştirme geçmişe buradan işlenir. */
+  const gecisYap = (ders: LessonMeta | null, b: EgitimBolumu = bolum) => {
+    if (!props.preview)
+      kaydet({
+        screen: "lessons",
+        bolum: b,
+        ...(ders ? { lesson: ders.id } : {}),
+        ...(props.returnTo ? { returnTo: props.returnTo } : {}),
+      });
+    setBolum(b);
+    setOpen(ders);
+  };
+  const dersAc = (m: LessonMeta) => gecisYap(m);
   const ogrenme = useOgrenme(session);
   const progress = useMemo(
     () =>
@@ -262,17 +279,22 @@ export default function Lessons(props: {
     <Shell
       screen="lessons"
       trail={
-        open ? ["Eğitimler", open.course.title, open.title] : ["Eğitimler"]
+        open
+          ? ["Eğitimler", open.course.title, open.title]
+          : bolum === "dersler"
+            ? ["Eğitimler"]
+            : ["Eğitimler", BOLUMLER.find(([id]) => id === bolum)?.[1] ?? ""]
       }
       unsavedFiles={() => []}
       onLeave={(kind) => void gec(() => void ayril(kind), kind)}
+      onGecis={(run) => void gec(run)}
       onBack={() =>
-        void gec(() => (open ? setOpen(null) : props.onNavigate("home")))
+        void gec(() => (open ? gecisYap(null) : props.onNavigate("home")))
       }
       backLabel={open ? "Geri: ders listesi" : "Geri: ana sayfa"}
       // K45: ders açıkken raydaki Eğitimler simgesi ders listesine döndürür.
       onNavigate={(s) =>
-        void gec(() => (s === "lessons" ? setOpen(null) : props.onNavigate(s)))
+        void gec(() => (s === "lessons" ? gecisYap(null) : props.onNavigate(s)))
       }
       status={
         <span>
@@ -296,7 +318,7 @@ export default function Lessons(props: {
                 type="button"
                 aria-current={bolum === id ? "page" : undefined}
                 onClick={() => {
-                  setBolum(id);
+                  gecisYap(null, id);
                   if (kaydirma.current) kaydirma.current.scrollTop = 0;
                 }}
               >
@@ -359,8 +381,7 @@ export default function Lessons(props: {
                   : (id) =>
                       void gec(() => {
                         setKarsilastirma({ ...karsilastirma, id });
-                        setBolum("karsilastirma");
-                        setOpen(null);
+                        gecisYap(null, "karsilastirma");
                         if (kaydirma.current) kaydirma.current.scrollTop = 0;
                       })
               }
@@ -387,8 +408,8 @@ export default function Lessons(props: {
                   dizin={dizin}
                   ogrenme={ogrenme}
                   dil={sonDil(ogrenme.durum)}
-                  onDers={setOpen}
-                  onYanlislar={() => setBolum("yanlislar")}
+                  onDers={dersAc}
+                  onYanlislar={() => gecisYap(null, "yanlislar")}
                 />
               )}
               {bolum === "ilerleme" && (
@@ -398,7 +419,7 @@ export default function Lessons(props: {
                   ozetler={ozetler}
                   projeler={projects}
                   dil={sonDil(ogrenme.durum)}
-                  onDers={setOpen}
+                  onDers={dersAc}
                 />
               )}
               {bolum === "sozluk" && (
@@ -407,18 +428,18 @@ export default function Lessons(props: {
                   durum={sozlukDurumu}
                   setDurum={setSozlukDurumu}
                   kap={kaydirma}
-                  onDers={setOpen}
+                  onDers={dersAc}
                 />
               )}
               {bolum === "karsilastirma" && (
                 <Karsilastirma
                   durum={karsilastirma}
                   setDurum={setKarsilastirma}
-                  onDers={setOpen}
+                  onDers={dersAc}
                 />
               )}
               {bolum === "yanlislar" && (
-                <Yanlislar dizin={dizin} ogrenme={ogrenme} onDers={setOpen} />
+                <Yanlislar dizin={dizin} ogrenme={ogrenme} onDers={dersAc} />
               )}
             </Suspense>
           ) : (
@@ -428,7 +449,7 @@ export default function Lessons(props: {
           <Catalog
             ozetler={ozetler}
             notlu={notlu}
-            onOpen={setOpen}
+            onOpen={dersAc}
             projects={projects}
             canTrack={!!session}
             onProject={openProject}
@@ -443,10 +464,10 @@ export default function Lessons(props: {
                   notlu={notlu}
                   secim={arama}
                   setSecim={setArama}
-                  onDers={setOpen}
+                  onDers={dersAc}
                   onTerim={(s) => {
                     setSozlukDurumu(sozlukBaslangici(s));
-                    setBolum("sozluk");
+                    gecisYap(null, "sozluk");
                     if (kaydirma.current) kaydirma.current.scrollTop = 0;
                   }}
                 />

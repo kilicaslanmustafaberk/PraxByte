@@ -7,6 +7,10 @@ const SHORTCUTS: Array<[string, string]> = [
     "Esc",
     "Açık pencereyi veya menüyü kapat; editör dışında geri git; ana sayfada çıkış paneli",
   ],
+  [
+    "Alt+Sol / Alt+Sağ",
+    "Önceki ya da sonraki sayfa; mouse yan tuşları da aynı işi yapar (kod editöründeyken editörün kısayoludur)",
+  ],
   ["Esc, sonra Tab", "CodeMirror'dan klavyeyle çık"],
   ["Ctrl+M", "Monaco'da Tab tuşunu odak geçişine çevir"],
   ["Ctrl+Boşluk", "Öneri listesini aç (tamamlama açıksa)"],

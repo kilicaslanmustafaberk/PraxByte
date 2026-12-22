@@ -106,6 +106,7 @@ export function SqlProje({
       screen="lessons"
       trail={["Eğitimler", meta.course.title, "Projeler", meta.title]}
       unsavedFiles={() => []}
+      onGecis={git}
       onBack={() => leave("lessons")}
       backLabel="Geri: proje listesi"
       onNavigate={leave}

@@ -25,7 +25,9 @@ import {
   modalOpen,
   resolveEscape,
 } from "./escape";
+import { adlandir, gorunumuGeriYukle, komsu, sonrakiGecis } from "./gecmis";
 import { HelpDialog } from "./HelpDialog";
+import { gecmiseGit } from "./navigation";
 import { onCloseRequested, toggleFullscreen, windowInfo } from "./platform";
 import { SettingsDialog } from "./SettingsDialog";
 
@@ -49,6 +51,11 @@ interface ShellProps {
   onLeave?: (kind: "profile" | "exit") => void;
   /** ESC ve geri düğmesi; verilmezse ESC çıkış panelini açar. */
   onBack?: () => void;
+  /**
+   * Geri ya da ileri gidilirken ekranın ayrılma kapısı: önce bekleyen kayıt yazılır, sonra
+   * verilen iş yapılır. Verilmezse beklenmeden gidilir.
+   */
+  onGecis?: (run: () => Promise<void>) => void;
   /** Geri düğmesinin erişilebilir adı; varsayılan "Geri: ana sayfa". */
   backLabel?: string;
   onTour?: () => void;
@@ -175,6 +182,7 @@ export function Shell(props: ShellProps) {
         closeTopMenu();
       } else if (target === "back") {
         e.preventDefault();
+        sonrakiGecis("yukari");
         onBack?.();
       } else if (target === "exit") {
         e.preventDefault();
@@ -185,6 +193,86 @@ export function Shell(props: ShellProps) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onBack, openExit]);
+
+  const profilde = props.screen === "profile";
+  const geri = profilde ? null : komsu(-1);
+  const ileri = profilde ? null : komsu(1);
+  const gezin = (yon: -1 | 1) => {
+    if (profilde || komsu(yon) === null) {
+      // Geçmiş yoksa Geri, üst sayfaya çıkar; bu sayfa geçmişte kalmaz.
+      if (yon < 0 && onBack) {
+        sonrakiGecis("yerine");
+        onBack();
+      }
+      return;
+    }
+    const run = () => gecmiseGit(yon);
+    if (props.onGecis) props.onGecis(run);
+    else void run();
+  };
+  const gezinRef = useRef(gezin);
+  gezinRef.current = gezin;
+
+  // Sayfanın adı geçmişe yazılır, bıraktığı görünüm geri yüklenir, kaybolan odak içeriğe taşınır.
+  const konumAdi = props.trail.at(-1) ?? "";
+  const yol = props.trail.join("/");
+  const icerik = useRef<HTMLElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: yol, sayfa değişimini bildirir
+  useEffect(() => {
+    if (profilde) return;
+    adlandir(konumAdi);
+    if (document.activeElement === document.body)
+      icerik.current?.focus({ preventScroll: true });
+    return gorunumuGeriYukle();
+  }, [yol, konumAdi, profilde]);
+
+  // Mouse yan tuşları (3: geri, 4: ileri), klavyedeki tarayıcı tuşları ve Alt+ok (K52).
+  useEffect(() => {
+    // Dışarı basınca menü kendiliğinden kapanır; aynı basış ayrıca sayfa değiştirmesin.
+    let menuVardi = false;
+    const bas = () => {
+      menuVardi = hasOpenMenu();
+    };
+    const git = (yon: -1 | 1) => {
+      if (modalOpen()) return;
+      if (menuVardi || hasOpenMenu()) {
+        closeTopMenu();
+        menuVardi = false;
+        return;
+      }
+      gezinRef.current(yon);
+    };
+    const yan = (e: MouseEvent) => {
+      if (e.button !== 3 && e.button !== 4) return;
+      // WebView'in kendi geri/ileri davranışı engellenir; tek basış tek adımdır.
+      e.preventDefault();
+      if (e.type === "mouseup") git(e.button === 3 ? -1 : 1);
+    };
+    const tus = (e: KeyboardEvent) => {
+      const alt = e.altKey && !e.ctrlKey && !e.shiftKey && !e.metaKey;
+      const yon =
+        e.key === "BrowserBack" || (alt && e.key === "ArrowLeft")
+          ? -1
+          : e.key === "BrowserForward" || (alt && e.key === "ArrowRight")
+            ? 1
+            : null;
+      if (yon === null || e.defaultPrevented) return;
+      // Kod editöründe Alt+ok editörün kendi kısayoludur.
+      if (alt && focusInEditor(e.target)) return;
+      e.preventDefault();
+      menuVardi = false;
+      if (!e.repeat) git(yon);
+    };
+    const olaylar = ["mousedown", "mouseup", "auxclick"] as const;
+    window.addEventListener("pointerdown", bas, true);
+    for (const o of olaylar) window.addEventListener(o, yan, true);
+    window.addEventListener("keydown", tus);
+    return () => {
+      window.removeEventListener("pointerdown", bas, true);
+      for (const o of olaylar) window.removeEventListener(o, yan, true);
+      window.removeEventListener("keydown", tus);
+    };
+  }, []);
 
   const rail = (
     screen: Screen,
@@ -244,16 +332,31 @@ export function Shell(props: ShellProps) {
         </button>
       </nav>
       <header className="pb-header">
-        {onBack && (
-          <button
-            type="button"
-            className="pb-icon-button"
-            aria-label={props.backLabel ?? "Geri: ana sayfa"}
-            title="Geri (Esc)"
-            onClick={onBack}
-          >
-            <Icon name="back" size={18} />
-          </button>
+        {!profilde && (
+          <div className="pb-gezinme">
+            <button
+              type="button"
+              className="pb-icon-button"
+              aria-label={
+                geri ? `Geri: ${geri}` : (props.backLabel ?? "Geri: ana sayfa")
+              }
+              title={geri ? `Geri: ${geri} (Alt+Sol)` : "Geri (Alt+Sol)"}
+              disabled={!geri && !onBack}
+              onClick={() => gezin(-1)}
+            >
+              <Icon name="back" size={18} />
+            </button>
+            <button
+              type="button"
+              className="pb-icon-button"
+              aria-label={ileri ? `İleri: ${ileri}` : "İleri"}
+              title={ileri ? `İleri: ${ileri} (Alt+Sağ)` : "İleri (Alt+Sağ)"}
+              disabled={!ileri}
+              onClick={() => gezin(1)}
+            >
+              <Icon name="forward" size={18} />
+            </button>
+          </div>
         )}
         <nav aria-label="Konum" className="pb-trail">
           <ol>
@@ -302,7 +405,9 @@ export function Shell(props: ShellProps) {
           )}
         </div>
       </header>
-      <main className="pb-content">{props.children}</main>
+      <main className="pb-content" ref={icerik} tabIndex={-1}>
+        {props.children}
+      </main>
       <footer className="pb-statusbar">{props.status}</footer>
       {overlay === "exit" && (
         <ExitDialog

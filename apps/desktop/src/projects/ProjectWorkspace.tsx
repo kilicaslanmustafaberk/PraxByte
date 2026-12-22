@@ -1016,6 +1016,12 @@ function Workspace({
       status={statusBar}
       unsavedFiles={() => []}
       onLeave={(k) => void transition(() => finish(k), k)}
+      onGecis={(run) =>
+        void transition(async () => {
+          runner.dispose();
+          await run();
+        })
+      }
       onBack={() => go("lessons")}
       backLabel="Geri: proje listesi"
       onNavigate={go}

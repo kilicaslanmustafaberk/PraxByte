@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { modalOpen } from "../app/escape";
+import { useEkranKaydi } from "../app/gecmis";
 import { navigate, viewFor } from "../app/navigation";
 import { exitApp } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
@@ -386,16 +387,22 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
   }, [session]);
 
   // Editör ve dosyalar hazır olunca ilk belge: son açılan dosya, yoksa ilk dosya, yoksa ilk örnek.
+  const oncekiBelge = useEkranKaydi("lab-acik", acik);
   const ilkAcildi = useRef(false);
   useEffect(() => {
     if (guide === "ask" || !yuklendi || !editorHazir || ilkAcildi.current)
       return;
     ilkAcildi.current = true;
-    const son = getSettings().lab.recent.find((r) => kodlar.current.has(r));
+    const son =
+      oncekiBelge &&
+      (kodlar.current.has(oncekiBelge) ||
+        ORNEKLER.some((o) => o.id === oncekiBelge))
+        ? oncekiBelge
+        : getSettings().lab.recent.find((r) => kodlar.current.has(r));
     belgeYukle(
       guide === "run" ? tutorial.id : (son ?? dosyalar[0] ?? ILK_ORNEK),
     );
-  }, [guide, yuklendi, editorHazir, dosyalar, belgeYukle]);
+  }, [guide, yuklendi, editorHazir, dosyalar, belgeYukle, oncekiBelge]);
 
   // ------------------------------------------------------------ Laboratuvar oturumu
   /**
@@ -1139,6 +1146,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
           await exitApp();
         })
       }
+      onGecis={(run) => void ayril(run)}
       onBack={() => git("home")}
       onNavigate={git}
       onEditorSwitch={editorDegistir}

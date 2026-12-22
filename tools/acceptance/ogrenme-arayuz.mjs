@@ -274,7 +274,8 @@ async function ilerleme() {
 			await bekletme(400);
 		}
 		await t.bekle(`window.__taklit.d.ogrenme.activity.find((a) => a.lessonId === "${DERS}").seen`);
-		await t.tikla(`document.querySelector('[aria-label^="Geri"]')`);
+		// Ana sayfadan gelindiği için Geri ana sayfaya döner; ders listesine raydan geçilir (0.8.12).
+		await t.tikla(`document.querySelector('.pb-rail [aria-label="Eğitimler"]')`);
 		const kart = `[...document.querySelectorAll("button.pb-lesson-card")].find((b) => b.querySelector("strong").innerText === "Aritmetik işlemler")`;
 		await t.bekle(`${kart}?.innerText.includes("İçerik incelendi")`);
 		await t.tikla(kart);

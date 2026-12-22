@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useGecmisState } from "../app/gecmis";
 import { type Screen, Shell } from "../app/Shell";
 import { SorguMetni, TabloGorunumu } from "../lessons/tsql/Gorunum";
 import { readSession, writeSession } from "../session";
@@ -31,9 +32,9 @@ export default function SqlEkrani(props: {
   const [ornekId, setOrnek] = useState(kayit?.ornek ?? "");
   const ornek = vt.ornekler.find((x) => x.id === ornekId) ?? vt.ornekler[0];
   const betik = useMemo(() => ornek?.betik(), [ornek]);
-  const [i, setI] = useState(0);
-  const [sekme, setSekme] = useState<Sekme>("adim");
-  const [tablo, setTablo] = useState<string | null>(null);
+  const [i, setI] = useGecmisState("sql-adim", 0);
+  const [sekme, setSekme] = useGecmisState<Sekme>("sql-sekme", "adim");
+  const [tablo, setTablo] = useGecmisState<string | null>("sql-tablo", null);
   const gorunen = vt.tablolar.find((t) => t.ad === tablo) ?? vt.tablolar[0];
 
   const sec = (v: string, x: string) => {
