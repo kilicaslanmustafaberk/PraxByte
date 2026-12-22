@@ -26,6 +26,16 @@ try {
     Set-Content -LiteralPath (Join-Path $profil 'profil.sqlite') -Value 'profil-2' -Encoding UTF8
     Set-Content -LiteralPath (Join-Path $profil 'ek.txt') -Value 'yeni' -Encoding UTF8
 
+    # Ayarlar taşındı, fakat özgün veri henüz yerindeyken taşıma durdu.
+    $deneme = Join-Path $kok 'tasima-denemesi'
+    Copy-Item -LiteralPath $uyg -Destination $deneme -Recurse
+    $hata = $null
+    try { & $betik -Islem GeriYukle -Hedef $yedek -UygulamaKlasoru $deneme -HataEnjekte VeriTasima } catch { $hata = $_.Exception.Message }
+    Kontrol 'Taşıma hatası bildirildi' ($hata -match 'Sınama için taşıma hatası')
+    Kontrol 'Taşınmamış profil ve yeni dosya yerinde' ((Test-Path -LiteralPath (Join-Path $deneme 'veri\0123456789abcdef0123456789abcdef\ek.txt')) -and
+        (Get-Content -LiteralPath (Join-Path $deneme 'veri\0123456789abcdef0123456789abcdef\profil.sqlite') -Raw) -match 'profil-2')
+    Kontrol 'Taşınan ayarlar geri geldi' ((Get-Content -LiteralPath (Join-Path $deneme 'ayarlar.json') -Raw) -match 'version')
+
     # Hata enjeksiyonu: kopya sonrası hata, mevcut veri yerinde kalmalı.
     $hata = $null
     try { & $betik -Islem GeriYukle -Hedef $yedek -UygulamaKlasoru $uyg -HataEnjekte KopyaSonrasi } catch { $hata = $_.Exception.Message }

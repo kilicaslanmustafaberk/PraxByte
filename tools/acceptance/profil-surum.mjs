@@ -3,11 +3,12 @@
 // klasörüyle açılır: yeni → eski → yeni. Komutlar WebView2 hata ayıklama bağlantısı üzerinden
 // uygulamanın kendi Tauri köprüsüyle çağrılır.
 //
-// Kullanım: node tools/acceptance/profil-surum.mjs <yeni.exe> <eski.exe> [--hata]
+// Kullanım: node tools/acceptance/profil-surum.mjs <yeni.exe> <eski.exe> [--hata] [--yedek]
 // --hata: ikinci yeni açılıştan önce C++ dosya tablosuna yazmayı engelleyen geçici tetikleyici
 // eklenir. Beklenen: açılış veya kayıt hata verir, veriler kaybolmaz, tetikleyici kaldırılınca
 // her şey yerinde olur.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -22,10 +23,24 @@ const ilkIndis = process.argv.indexOf("--ilk");
 const ilkExe = ilkIndis > 0 ? resolve(process.argv[ilkIndis + 1]) : null;
 const work = mkdtempSync(join(tmpdir(), "pb-surum-"));
 writeFileSync(join(work, "surum-test.marker"), "1");
-const veri = join(work, "veri");
+// --yedek yalnız bu testin ürettiği geçici uygulama dizinini kullanır.
+const yedekKipi = process.argv.includes("--yedek");
+const uygulama = join(work, "uygulama");
+const veri = join(uygulama, "veri");
+const yedekler = join(work, "yedekler");
+function yedekIslemi(islem, hedef) {
+  // Windows PowerShell kendi yerleşik modüllerini bulsun.
+  const ortam = { ...process.env };
+  delete ortam[Object.keys(ortam).find(k => k.toLowerCase() === "psmodulepath")];
+  execFileSync("powershell.exe", [
+    "-NoProfile", "-NonInteractive", "-File",
+    join(import.meta.dirname, "../surum/Profil-Yedegi.ps1"),
+    "-Islem", islem, "-Hedef", hedef, "-UygulamaKlasoru", uygulama,
+  ], { windowsHide: true, env: ortam });
+}
 const env = {
   ...process.env,
-  PRAXBYTE_AYAR_KLASORU: join(work, "ayar"),
+  PRAXBYTE_AYAR_KLASORU: uygulama,
   PRAXBYTE_VERI_KLASORU: veri,
   TEMP: work,
   TMP: work,
@@ -150,6 +165,11 @@ try {
       ids.join(","),
     );
     await cdpCikis(a);
+  }
+
+  if (yedekKipi) {
+    yedekIslemi("Yedekle", yedekler);
+    kaydet("Adayın SQLite verileri yedeklendi", readdirSync(yedekler).length === 1);
   }
 
   // 2. Eski sürüm: her şey okunabilmeli, yeni kayıtlar sessizce kaybolmamalı.
@@ -328,6 +348,30 @@ try {
     });
     kaydet("Çöp kutusu korunur", JSON.stringify(cop).includes("Çöpe"));
     await cdpCikis(a);
+  }
+  if (yedekKipi) {
+    const ilk = readdirSync(yedekler)[0];
+    for (let i = 0; i < 3; i++) {
+      yedekIslemi("Yedekle", yedekler);
+      await new Promise((resolve) => setTimeout(resolve, 1050));
+    }
+    const kopyalar = readdirSync(yedekler).sort();
+    for (const ad of kopyalar.slice(-3)) yedekIslemi("Dogrula", join(yedekler, ad));
+    kaydet("Son üç yedek doğrulandı", kopyalar.length === 4);
+    yedekIslemi("GeriYukle", join(yedekler, ilk));
+    const { a, inv } = await ac(yeniExe);
+    try {
+      const { session } = await inv("profile_open", { id: profil });
+      const ws = await inv("workspace_load", { session });
+      const m = Object.fromEntries(ws.drafts.map((d) => [d.id, d.code]));
+      kaydet("Geri yüklenen adayda C++ ve Assembly ilk kayıtta",
+        m["cpp-ödev_1"]?.includes("çğü") && m["lab-yeni1"]?.includes("yeni") &&
+        !m["lab-eski1"] && m["ornek-cpp"]?.includes("ğüş"));
+      const l = await inv("lesson_progress", { session, lessonId: "asm.a01" });
+      kaydet("Geri yüklenen ders ilerlemesi", l.completed && !l.review);
+    } finally {
+      await cdpCikis(a);
+    }
   }
 } catch (e) {
   kaydet("Beklenmeyen hata", false, String(e?.message ?? e).slice(0, 200));

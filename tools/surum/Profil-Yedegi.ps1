@@ -24,7 +24,7 @@ param(
     # Uygulama klasörü. Varsayılan %APPDATA%\app.praxbyte.desktop (ayarlar.json ve veri\ burada).
     [string]$UygulamaKlasoru = (Join-Path $env:APPDATA 'app.praxbyte.desktop'),
     # Yalnız sınama içindir: çalışan PraxByte denetimini atlamaz, ek bir adımı hata için zorlar.
-    [ValidateSet('', 'KopyaSonrasi')][string]$HataEnjekte = ''
+    [ValidateSet('', 'VeriTasima', 'KopyaSonrasi')][string]$HataEnjekte = ''
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -106,14 +106,17 @@ switch ($Islem) {
         $kenar = Join-Path (Split-Path $Hedef -Parent) "geri-yukleme-oncesi-$zaman"
         New-Item -ItemType Directory -Path $kenar | Out-Null
         $tasinan = @()
+        $kopyaBasladi = $false
         try {
             foreach ($ad in 'ayarlar.json', 'veri') {
                 $k = Join-Path $UygulamaKlasoru $ad
                 if (Test-Path -LiteralPath $k) {
+                    if ($ad -eq 'veri' -and $HataEnjekte -eq 'VeriTasima') { throw 'Sınama için taşıma hatası.' }
                     Move-Item -LiteralPath $k -Destination $kenar
                     $tasinan += $ad
                 }
             }
+            $kopyaBasladi = $true
             Copy-Veri (Join-Path $Hedef 'icerik') $UygulamaKlasoru
             if ($HataEnjekte -eq 'KopyaSonrasi') { throw 'Sınama için enjekte edilen hata.' }
             $yedekOzet = Get-Ozetler (Join-Path $Hedef 'icerik')
@@ -123,15 +126,21 @@ switch ($Islem) {
             }
             Write-Output "Geri yüklendi. Önceki veri korunuyor: $kenar"
         } catch {
-            # Yarım kalan kopyayı kaldır, taşınan mevcut veriyi yerine koy.
-            foreach ($ad in 'ayarlar.json', 'veri') {
-                $k = Join-Path $UygulamaKlasoru $ad
-                # Özgün öğe kenara taşındığı için burada bulunan her şey yarım kopyadır.
-                if (Test-Path -LiteralPath $k) { Remove-Item -LiteralPath $k -Recurse -Force }
+            $neden = $_.Exception.Message
+            # Taşıma tamamlanmadan yerinde duran öğeler özgün veridir.
+            if ($kopyaBasladi) {
+                foreach ($ad in 'ayarlar.json', 'veri') {
+                    $k = Join-Path $UygulamaKlasoru $ad
+                    if (Test-Path -LiteralPath $k) { Remove-Item -LiteralPath $k -Recurse -Force }
+                }
             }
             foreach ($ad in $tasinan) { Move-Item -LiteralPath (Join-Path $kenar $ad) -Destination $UygulamaKlasoru }
-            Remove-Item -LiteralPath $kenar -Recurse -Force -ErrorAction SilentlyContinue
-            throw "Geri yükleme yapılmadı, mevcut veri yerinde bırakıldı: $($_.Exception.Message)"
+            # Birimler arası taşıma kısmen gerçekleşmişse kalan dosyaları koru.
+            if (Get-ChildItem -LiteralPath $kenar -Force) {
+                throw "Geri yükleme durdu. Kısmen taşınan dosyalar korunuyor: $kenar. $neden"
+            }
+            Remove-Item -LiteralPath $kenar
+            throw "Geri yükleme yapılmadı, mevcut veri yerinde bırakıldı: $neden"
         }
     }
 }
