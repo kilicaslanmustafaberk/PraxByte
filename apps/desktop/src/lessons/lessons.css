@@ -824,3 +824,11 @@
   line-height: 1.5;
   resize: vertical;
 }
+
+.pb-ders-notu {
+  margin-bottom: 16px;
+}
+
+.pb-ders-notu [role="status"] {
+  align-self: center;
+}
