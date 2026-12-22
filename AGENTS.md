@@ -7,4 +7,6 @@
 - Arayüz, metin veya etkileşim değişikliğinde TASARIM_STANDARTLARI.md, ERISILEBILIRLIK.md, KULLANICI_DENEYIMI.md ve DIL_VE_ANLATIM.md içindeki ölçütler zorunludur (K55). Büyük tasarım değişikliği önce prototip olarak sunulur (K54).
 - Kurulumda BAGIMLILIKLAR.md, yalıtım ve profil işlerinde SECURITY.md geçerli. İzin olmadan yayınlama, uzak depoya gönderme veya sonraki aşamaya geçme. Ölçümle varsayımı ayır.
 
+- GitHub (K56): uzak depo `origin`, hesap `kilicaslanmustafaberk`, dal `main`. Ortak yürütülen işlerin her commit'i, açıklamadan sonra boş satır bırakılarak `Co-authored-by: efebafrali <265383638+efebafrali@users.noreply.github.com>` satırını taşır. Push öncesinde hesabı, uzak adresi, gönderilecek commit'leri ve hassas dosyaları doğrula. Force push yapma, geçmişi yeniden yazma, Git global ayarını değiştirme.
+
 - Her görev, aşama veya planlı devir sonunda ve engelde RAPORLAMA.md uygula. Türkçe raporu Raporlar/ içine kaydet, DEVIR.md içinde son rapor yolunu belirt. Sohbette sonucu ve dosya adını ver. Yazma izni yoksa raporu sohbette ver. Geçmiş raporları topluca okuma.

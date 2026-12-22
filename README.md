@@ -1,35 +1,123 @@
 # PraxByte
 
-PraxByte, öğrencinin kendi hızında ilerleyebileceği Türkçe ve çevrimdışı bir masaüstü eğitim laboratuvarı projesidir.
+[English](README.en.md)
 
-**Aşama 0.5** ilk teknik pencereyi kapsar. “Sistemi kontrol et” düğmesi Rust çekirdeğine sabit bir istek gönderir. Bu kontrol yalnızca arayüz bağlantısını doğrular. Ders, editör, veritabanı ve öğrenci kodu çalıştırma henüz yoktur.
+PraxByte, programlamayı uygulayarak öğrenmek isteyenler için hazırlanan, internet gerektirmeyen bir Windows masaüstü uygulamasıdır. Dersler, alıştırmalar ve laboratuvarlar aynı yerdedir. Hesap açmak gerekmez; ilerleme ve notlar yalnız senin bilgisayarında saklanır.
 
-## Proje düzeni
+> Proje geliştirme aşamasındadır. Henüz kurulum paketi yayımlanmadı.
 
-- `apps/desktop/src/` React ve TypeScript arayüzünü, `apps/desktop/src-tauri/` Rust uygulamasını ve izinlerini içerir.
-- `Marka/` özgün logo dosyalarını içerir. Yerel tasarım ve müfredat arşivleri uygulamanın parçası değildir.
-- [Kararlar](KARARLAR.md), [bağımlılıklar](BAGIMLILIKLAR.md) ve [rehber](REHBER.md) geliştirme için başlangıç noktalarıdır.
+## Hangi ihtiyacı karşılıyor?
 
-## Windows üzerinde geliştirme
+Programlamaya yeni başlayan biri çoğu zaman aynı anda birkaç sorunla uğraşır: araç kurmak, dağınık kaynaklar arasında gezinmek ve kodun içeride ne yaptığını tahmin etmek. PraxByte anlatımı, örnek kodu, adım adım izlemeyi ve alıştırmayı tek ekranda toplar. Ders kilidi, puan yarışı ve günlük hedef baskısı yoktur.
 
-Node.js, npm, kararlı Rust MSVC araç zinciri, C++ Build Tools, Windows SDK ve WebView2 gerekir. Sınanan sürümler bağımlılık kaydındadır. İlk paket indirmeleri bağlantı gerektirir. Depo kökünden PowerShell ile çalıştırın.
+## Eğitimler
+
+| Eğitim | Ders | Modül | Bitirme projesi |
+|---|---|---|---|
+| Assembly 8086 | 67 | 26 | 3 |
+| C++ | 87 | 24 | 3 |
+| SQL ve T-SQL | 65 | 15 | 3 |
+
+Dersler Türkçedir. Otomatik kalite denetiminden geçer, ancak konuların insan incelemesi henüz tamamlanmadı.
+
+## Neler yapabilirsin?
+
+- Dersleri istediğin sırayla okuyabilir, kod örneklerini adım adım izleyebilirsin.
+- Her derste farklı değerlerle yenilenen sorular çözebilir, yanlışlarını sonradan tekrar edebilirsin.
+- Karışık alıştırma yapabilir, yarım kalan alıştırmaya devam edebilirsin.
+- Ders notu tutabilir, yer imi koyabilir, sözlükte ve derslerde arama yapabilirsin.
+- Aynı kavramı Assembly, C++ ve SQL'de yan yana karşılaştırabilirsin.
+- Bir bilgisayarda birden çok yerel profil kullanabilir, profilini yedekleyip geri yükleyebilirsin.
+- Arayüzün yazı boyutunu ve renk karşıtlığını değiştirebilirsin.
+
+## Laboratuvarlar
+
+| Laboratuvar | Gerçekte ne çalışır? |
+|---|---|
+| Assembly 8086 | Kod NASM ile derlenir ve MartyPC tabanlı 8086 işlemci çekirdeğinde çalışır. Yazmaçlar, bayraklar, bellek ve yığın izlenir; ileri ve geri adım atılır. |
+| C++ | Uygulamayla gelen örnekler gerçek bir derleyiciyle (LLVM-MinGW) derlenir ve etkileşimli konsolda çalışır. Ayrı bir dil paketi gerekir. |
+| Görsel SQL | Hazır sorguların tablo, satır ve birleştirme adımları gösterilir. Bir SQL Server bağlantısı değildir. |
+
+## Mevcut sınırlamalar
+
+- Öğrencinin kendi yazdığı C++ kodu şu an çalıştırılmaz. Bu, güvenlik çalışması bitene kadar bilerek kapalıdır.
+- C++ dil paketi bu depoda yoktur. Paket olmadan C++ dersleri okunur, laboratuvarda derleme kapalı kalır.
+- SQL örneklerinin sonuçları SQLite ile hesaplanarak denetlendi; gerçek SQL Server üzerinde sınanmadı.
+- Assembly laboratuvarında BIOS ve DOS hizmetleri yoktur.
+- Uygulama yalnız Windows'ta denendi. Ekran okuyucuyla sınama henüz yapılmadı.
+
+## Çevrimdışı kullanım
+
+Derslerin, alıştırmaların ve laboratuvarların çalışması için internet gerekmez. İnternet yalnız geliştirme ortamını ilk kez hazırlarken kullanılır.
+
+## Gereksinimler
+
+Uygulama Windows 10 ve 11 (x64) için hazırlanıyor; bugüne kadarki sınamalar Windows 11'de yapıldı. WebView2 Runtime gerekir.
+
+Geliştirme için ayrıca şunlar gerekir:
+
+- Git
+- Node.js 22.12 veya üzeri ve npm
+- Kararlı Rust (MSVC), 1.92 veya üzeri
+- Visual Studio 2022 C++ Build Tools ve Windows SDK
+
+Denenen sürümler [BAGIMLILIKLAR.md](BAGIMLILIKLAR.md) içindedir.
+
+## Geliştirme ortamını kurma
+
+Komutları PowerShell'de çalıştır.
 
 ```powershell
-Set-Location apps/desktop
+git clone https://github.com/kilicaslanmustafaberk/PraxByte.git
+cd PraxByte\crates\lab8086
+powershell -NoProfile -ExecutionPolicy Bypass -File yama\hazirla.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File nasm\hazirla-nasm.ps1
+cd ..\..\apps\desktop
 npm ci --ignore-scripts
 npm run desktop:dev
 ```
 
-Geliştirme penceresini kapattıktan sonra aynı klasörde doğrulama ve kurucusuz üretim derlemesi yapılabilir.
+İlk iki betik MartyPC'nin sabit bir sürümünü ve NASM 3.02'yi resmî kaynaklarından indirir, NASM dosyasının özetini doğrular. Ayrıntılar [BASLA.md](BASLA.md) içindedir.
+
+## Derleme ve sınama
+
+`apps\desktop` klasöründe:
 
 ```powershell
+npm run typecheck
 npm run check
-npm run build
-cargo fmt --manifest-path src-tauri/Cargo.toml --check
-cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
+npm run test:unit
+npm run test:browser
 cargo test --manifest-path src-tauri/Cargo.toml --locked
 npm run desktop:build
-.\src-tauri\target\release\praxbyte.exe
 ```
 
-Üretim EXE dosyası Vite sunucusu gerektirmez. Proje geliştirme aşamasındadır. Yayın yapılmadı ve açık kaynak lisansı seçilmedi.
+Depo kökünde, ders içeriğinin denetimi:
+
+```powershell
+node tools/egitim/kalite.mjs
+```
+
+Derlenen program `apps\desktop\src-tauri\target\release\praxbyte.exe` yolunda, `nasm` klasörüyle birlikte oluşur. Tarayıcı testleri bilgisayardaki Microsoft Edge ile çalışır.
+
+## Yol haritası
+
+- Her eğitim için ayrı merkez, öğrenme haritası ve yeni ders ekranı (0.9.0)
+- Ders içeriğinin insan tarafından incelenmesi
+- Öğrencinin C++ kodunu güvenle çalıştırma
+- Python, JavaScript ve Rust eğitimleri
+
+Tarih sözü verilmez. Ayrıntılar [ROADMAP.md](ROADMAP.md) içindedir.
+
+## Katkıda bulunma
+
+Hata bildirimi ve öneri için [issue](https://github.com/kilicaslanmustafaberk/PraxByte/issues) açabilirsin. Önce [CONTRIBUTING.md](CONTRIBUTING.md) dosyasını oku.
+
+## Geliştiriciler
+
+- [kilicaslanmustafaberk](https://github.com/kilicaslanmustafaberk)
+- [efebafrali](https://github.com/efebafrali)
+
+## Lisans
+
+Bu proje için henüz bir lisans seçilmedi. Kaynak kodun görünür olması, kullanma, değiştirme ya da dağıtma izni verildiği anlamına gelmez. Üçüncü taraf bileşenler kendi lisanslarına bağlıdır; bkz. [UCUNCU-TARAF.md](UCUNCU-TARAF.md).

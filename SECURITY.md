@@ -1,5 +1,9 @@
 # Profil, kurtarma ve yalıtım
 
+Bu belge uygulamanın güvenlik tasarımını ve bilinen sınırlarını anlatır. Özel bir güvenlik bildirim kanalı henüz belirlenmedi. Genel issue'lara parola, profil dosyası, kişisel bilgi ya da ayrıntılı saldırı kodu yazma.
+
+This document describes the security design and known limits (in Turkish). There is no private reporting channel yet; please do not put secrets, profile files or exploit code in public issues.
+
 ## Kesin kullanıcı akışı
 
 Parola koruması isteğe bağlıdır. Kurtarma sorusunu yalnız parolalı profilde isteğe bağlı sun. Seçilmezse yanıt isteme ve soruyla sıfırlama sunma. Seçilirse kullanıcı hatırlayacağı bir soruyu seçip cevabını doğrular. Örnek soru “En sevdiğin yemek nedir?” olur. Parolamı unuttum ekranı aynı soruyu gösterir. Doğru yanıt kurtarma işlemini başlatır. Yeni parola iki kez girilir. Eski parola gösterilmez. Oturum açma veya kurtarma için hiçbir harici kimlik sağlayıcısı kullanılmaz.
