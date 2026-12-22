@@ -6,7 +6,8 @@ import { spawn } from "node:child_process";
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-let port = 9333;
+// Birden çok kabul betiği aynı anda çalışırken her birine ayrı başlangıç portu verilir.
+let port = Number(process.env.PB_CDP_PORT) || 9333;
 
 /// `env` sürecin ortamının tamamıdır (birleştirme çağıranda yapılır). `cwd` verilmezse
 /// Node'un çalışma klasörü kullanılır. `udf` WebView2 kullanıcı verisi klasörüdür.

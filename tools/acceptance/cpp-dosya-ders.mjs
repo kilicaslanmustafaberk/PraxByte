@@ -11,6 +11,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { ORNEK_BILGI } from "../../apps/desktop/src/cpplab/bicim.ts";
 import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
 
 const exe = resolve(process.argv[2]);
@@ -140,9 +141,13 @@ try {
 	const gruplar = await d(
 		"Array.from(document.querySelectorAll('.cpp-grup > summary')).map(s=>s.innerText)",
 	);
-	assert.equal(gruplar.length, 6);
+	// Proje çözümleri listede kendiliğinden görünmez; beklenen sayılar örnek bilgisinden hesaplanır.
+	const gorunen = Object.values(ORNEK_BILGI).filter(
+		(b) => b.grup !== "Proje çözümleri",
+	);
+	assert.equal(gruplar.length, new Set(gorunen.map((b) => b.grup)).size);
 	const sayi = await d("document.querySelectorAll('[data-ornek]').length");
-	assert.equal(sayi, 30);
+	assert.equal(sayi, gorunen.length);
 	tamam(`Kütüphane ${sayi} örnek, ${gruplar.length} grup`);
 	await d(`${q(".cpp-grup")}.open=true`);
 	await click("[data-ornek=iki-sayi-toplam]");
