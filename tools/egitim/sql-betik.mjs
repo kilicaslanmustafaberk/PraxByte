@@ -154,11 +154,12 @@ export function cevir(metin, degiskenler = {}) {
 	}
 	// DDL
 	if (/^CREATE TABLE/i.test(s)) {
-		if (/#|\bAS \(|IDENTITY\((?!1, ?1\))/.test(s)) throw new Desteklenmiyor("geçici tablo ya da hesaplanan sütun");
+		if (/\bAS \(|IDENTITY\((?!1, ?1\))/.test(s)) throw new Desteklenmiyor("hesaplanan sütun ya da başka IDENTITY");
 		s = s.replace(/\bint IDENTITY(?:\(1, ?1\))?( NOT NULL)?( CONSTRAINT \w+)? PRIMARY KEY/gi, "INTEGER PRIMARY KEY AUTOINCREMENT").replace(/ IDENTITY(\(\d+, ?\d+\))?/gi, "");
 	}
 	if (/^ALTER TABLE \w+ (ALTER COLUMN|(WITH \w+ )?(ADD|DROP) CONSTRAINT)/i.test(s)) throw new Desteklenmiyor("ALTER TABLE kısıt ya da sütun değişikliği");
 	if (/^(CREATE|DROP) DATABASE/i.test(s)) throw new Desteklenmiyor("veritabanı komutu");
+	s = s.replace(/^CREATE (?:OR ALTER )?VIEW/i, "CREATE VIEW");
 	if (/^TRUNCATE TABLE/i.test(s)) s = s.replace(/^TRUNCATE TABLE/i, "DELETE FROM");
 	return s;
 }
@@ -172,10 +173,17 @@ const oku = (db, sql) => {
 
 /** Betiği satır satır okuyup yürütür; ileti, son sonuç kümesi ve hatayı döndürür. */
 export function calistir(db, satirlar) {
-	const v = {}, tur = {};
+	let v = {}, tur = {};
+	const yordam = {};
 	const cikti = { iletiler: [], sonuclar: [], hata: null };
 	const d = { satir: 0, acik: 0, bozuk: false, hata: null, abort: false, dene: 0 };
-	const L = satirlar.map((s) => (s.startsWith("--") ? "" : s.replace(/^((?:[^'-]|'[^']*'|-(?!-))*)--.*$/, "$1")).trim()).filter(Boolean);
+	// Geçici tablo ve tablo değişkeni olağan tabloya çevrilir. Tablo değişkeni ROLLBACK'ten etkilenmez; o birleşim sınanamaz.
+	const metin = satirlar.join("\n");
+	const td = [...metin.matchAll(/DECLARE @(\w+) TABLE/gi)].map((m) => m[1]);
+	if (td.length && /ROLLBACK/i.test(metin)) throw new Desteklenmiyor("tablo değişkeni ve ROLLBACK");
+	const duz = (s) => { s = s.replace(/##?(\w+)/g, "tmp_$1"); for (const t of td) s = s.replace(new RegExp(`@${t}\\b`, "g"), `tv_${t}`); return s.replace(/DECLARE (tv_\w+) TABLE/i, "CREATE TABLE $1"); };
+	const T = satirlar.map(duz).map((s) => (s.startsWith("--") ? "" : s.replace(/^((?:[^'-]|'[^']*'|-(?!-))*)--.*$/, "$1")).trim()).filter(Boolean);
+	const ayristir = (L) => {
 	let i = 0;
 	const blokMu = (s) => /^BEGIN;?$/i.test(s);
 	function komut() {
@@ -198,7 +206,17 @@ export function calistir(db, satirlar) {
 			const o = kadar(/^END TRY/i), e = (i++, kadar(/^END CATCH/i));
 			return { k: "TRY", o, e };
 		}
-		if (/^(CREATE|ALTER) (OR ALTER )?(PROC|FUNCTION|TRIGGER)|^EXEC|^USE /i.test(s)) throw new Desteklenmiyor(s.split(" ").slice(0, 2).join(" "));
+		if ((m = /^CREATE (?:OR ALTER )?(PROC|FUNCTION)\w* (?:dbo\.)?(\w+)/i.exec(s))) {
+			const son = L.findIndex((x, n) => n > i && /^GO$/i.test(x));
+			const hepsi = L.slice(i, son < 0 ? L.length : son);
+			i += hepsi.length;
+			const as = hepsi.findIndex((x) => /^AS$/i.test(x));
+			const govde = hepsi.slice(as + 1);
+			if (!blokMu(govde[0])) throw new Desteklenmiyor("BEGIN ile başlamayan gövde");
+			const par = [...hepsi.slice(0, as).join(" ").matchAll(/@(\w+) (\w+(?:\([\d, ]+\))?)(?: = (N?'[^']*'|[\w.-]+))?( OUTPUT)?/gi)].map((x) => ({ ad: x[1], tur: x[2], ilk: x[3], cikis: !!x[4] }));
+			return { k: m[1].toUpperCase(), ad: m[2], par, o: ayristir(govde.slice(1, -1)) };
+		}
+		if (/^(CREATE|ALTER) (OR ALTER )?(PROC|FUNCTION|TRIGGER)|^USE /i.test(s)) throw new Desteklenmiyor(s.split(" ").slice(0, 2).join(" "));
 		const p = [];
 		do p.push(L[i]); while (!/;$/.test(L[i++]) && i < L.length);
 		return { k: "SQL", s: p.join("\n") };
@@ -213,6 +231,9 @@ export function calistir(db, satirlar) {
 	const blok = () => (blokMu(L[i]) ? (i++, kadar(/^END;?$/i)) : [komut()]);
 	const agac = [];
 	while (i < L.length) agac.push(komut());
+	return agac;
+	};
+	const agac = ayristir(T);
 
 	const yerine = (s) =>
 		s.replace(/@@ROWCOUNT/gi, String(d.satir)).replace(/@@TRANCOUNT/gi, String(d.acik)).replace(/XACT_STATE\(\)/gi, d.bozuk ? "(-1)" : d.acik ? "1" : "0")
@@ -230,6 +251,17 @@ export function calistir(db, satirlar) {
 	const yurut = (liste) => {
 		for (const c of liste) {
 			if (c.k === "GO") { for (const x of Object.keys(v)) delete v[x]; continue; } // değişkenler yığının (batch) sonunda biter
+			if (c.k === "PROC") { yordam[c.ad] = c; continue; }
+			if (c.k === "FUNCTION") {
+				db.function(c.ad, { useBigIntArguments: true, varargs: true }, (...a) => {
+					const eski = [v, tur, d.satir];
+					[v, tur] = [{}, {}];
+					c.par.forEach((x, n) => { tur[x.ad] = x.tur; ata(x.ad, a[n]); });
+					try { yurut(c.o); } catch (e) { if (e?.donus === undefined) throw e; return e.donus; } finally { [v, tur, d.satir] = eski; }
+					return null;
+				});
+				continue;
+			}
 			if (c.k === "IF") { yurut((ifade(c.kosul) ? c.o : c.e) ?? []); continue; }
 			if (c.k === "WHILE") {
 				for (let n = 0; ifade(c.kosul); n++) {
@@ -247,7 +279,6 @@ export function calistir(db, satirlar) {
 			const s = c.s.replace(/;$/, "");
 			let m;
 			if ((m = /^DECLARE (.*)$/is.exec(s))) {
-				if (/^@\w+ TABLE/i.test(m[1])) throw new Desteklenmiyor("tablo değişkeni");
 				for (const p of m[1].split(/,\s*(?=@\w+ \w)/)) {
 					const [, ad, t, ilk] = /^@(\w+) (\w+(?:\([^)]*\))?)(?: = (.*))?$/s.exec(p.trim());
 					tur[ad] = t;
@@ -261,6 +292,32 @@ export function calistir(db, satirlar) {
 				if (r.length) ata(m[1], r.at(-1)[0]); // satır yoksa değişken eski değerini korur
 				d.satir = r.length;
 			} else if (/^SET XACT_ABORT ON/i.test(s)) d.abort = true;
+			else if (/^SET NOCOUNT ON/i.test(s)) continue;
+			else if ((m = /^RETURN(?: (.*))?$/is.exec(s))) throw { donus: m[1] ? ifade(m[1]) : null };
+			else if ((m = /^EXEC(?:UTE)? (?:dbo\.)?(\w+)(?:\s+(.*))?$/is.exec(s))) {
+				const y = yordam[m[1]];
+				if (!y) throw new Error(`Yordam yok: ${m[1]}`);
+				const verilen = {}, cikis = [];
+				(m[2] ? m[2].split(/,\s*(?=@|N?'|[\d-])/) : []).forEach((x, n) => {
+					const [, ad, deger, o] = /^(?:@(\w+) = )?(.*?)( OUTPUT)?$/is.exec(x.trim());
+					const p = ad ?? y.par[n]?.ad;
+					if (!y.par.some((q) => q.ad === p)) throw new Error(`Parametre yok: ${p}`);
+					verilen[p] = ifade(deger);
+					if (o) cikis.push([p, deger.trim().slice(1)]);
+				});
+				const eski = [v, tur];
+				const yv = {}, yt = {};
+				for (const p of y.par) {
+					if (!(p.ad in verilen) && p.ilk === undefined) throw new Error(`Parametre verilmedi: ${p.ad}`);
+					yt[p.ad] = p.tur;
+					yv[p.ad] = p.ad in verilen ? verilen[p.ad] : ifade(p.ilk);
+				}
+				[v, tur] = [{}, yt];
+				for (const [a, x] of Object.entries(yv)) ata(a, x);
+				let ic;
+				try { yurut(y.o); } catch (e) { if (e?.donus === undefined) throw e; } finally { ic = v; [v, tur] = eski; }
+				for (const [p, hedef] of cikis) ata(hedef, ic[p]);
+			}
 			else if (/^SET /i.test(s)) throw new Desteklenmiyor(s);
 			else if ((m = /^PRINT (.*)$/is.exec(s))) { const x = ifade(m[1]); cikti.iletiler.push(x === null ? "NULL" : String(x)); }
 			else if (/^BREAK$|^CONTINUE$/i.test(s)) throw s.toUpperCase();
@@ -270,7 +327,9 @@ export function calistir(db, satirlar) {
 			else if (/^THROW$/i.test(s)) throw d.hata;
 			else if ((m = /^THROW (\d+), N?'((?:[^']|'')*)', 1$/i.exec(s))) at(new Sql(+m[1], m[2]), true);
 			else {
-				const sql = cevir(yerine(s), v);
+				let sql = cevir(yerine(s), v);
+				const into = /^(SELECT [\s\S]*?)\s+INTO (tmp_\w+)([\s\S]*)$/i.exec(sql);
+				if (into) { db.exec(`CREATE TABLE ${into[2]} AS ${into[1]}${into[3]}`); d.satir = Number(db.prepare(`SELECT COUNT(*) AS n FROM ${into[2]}`).get().n); continue; }
 				try {
 					if (/^(SELECT|WITH)/i.test(sql)) { const r = oku(db, sql); cikti.sonuclar.push(r); d.satir = r.satirlar.length; }
 					else d.satir = Number(db.prepare(sql).run().changes);

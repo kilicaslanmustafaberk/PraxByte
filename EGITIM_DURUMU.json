@@ -1629,24 +1629,27 @@
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T11.begin-commit-ve-rollback": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t11-begin-commit-ve-rollback",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T11.yalitim-duzeyleri": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t11-yalitim-duzeyleri",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T11.kilitlenme-deadlock": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t11-kilitlenme-deadlock",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T12.degisken-ve-if": {

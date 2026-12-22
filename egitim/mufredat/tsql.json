@@ -2222,9 +2222,13 @@
        "id": "tsql.T11.begin-commit-ve-rollback",
        "baslik": "BEGIN, COMMIT ve ROLLBACK",
        "hedefler": [
-        "BEGIN, COMMIT ve ROLLBACK konusunu küçük bir iş sorusunda kullanır."
+        "İşlemin sonunda hangi değerlerin kaldığını bulur.",
+        "Etkilenen satır sayısına göre onay verir."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T09.where-unutmanin-sonucu",
+        "tsql.T10.check-unique-ve-default"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 4,
        "sureDk": 40,
@@ -2232,60 +2236,117 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/transactions-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/rollback-transaction-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T11.begin-commit-ve-rollback.01",
-         "baslik": "BEGIN, COMMIT ve ROLLBACK"
+         "baslik": "İşlem açma"
+        },
+        {
+         "id": "tsql.T11.begin-commit-ve-rollback.02",
+         "baslik": "Onaylama ve geri alma"
+        },
+        {
+         "id": "tsql.T11.begin-commit-ve-rollback.03",
+         "baslik": "İç içe işlem sayacı"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t11-begin-commit-ve-rollback"
       },
       {
        "id": "tsql.T11.yalitim-duzeyleri",
        "baslik": "Yalıtım düzeyleri",
        "hedefler": [
-        "Yalıtım düzeyleri konusunu küçük bir iş sorusunda kullanır."
+        "Kirli, tekrarlanamayan ve hayalet okumayı ayırır.",
+        "Sorunu engelleyen en düşük düzeyi seçer."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T11.begin-commit-ve-rollback"
+       ],
        "ilgiliOnceki": [],
-       "zorluk": 4,
+       "zorluk": 5,
        "sureDk": 40,
        "uygulamaTurleri": [
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/set-transaction-isolation-level-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/sql-server-transaction-locking-and-row-versioning-guide"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T11.yalitim-duzeyleri.01",
-         "baslik": "Yalıtım düzeyleri"
+         "baslik": "Okuma sorunları"
+        },
+        {
+         "id": "tsql.T11.yalitim-duzeyleri.02",
+         "baslik": "Kilitli düzeyler"
+        },
+        {
+         "id": "tsql.T11.yalitim-duzeyleri.03",
+         "baslik": "Sürümlü okuma"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t11-yalitim-duzeyleri"
       },
       {
        "id": "tsql.T11.kilitlenme-deadlock",
        "baslik": "Kilitlenme (deadlock)",
        "hedefler": [
-        "Kilitlenme (deadlock) konusunu küçük bir iş sorusunda kullanır."
+        "Bekleme ile kilitlenmeyi ayırır.",
+        "Kilitlenmeyi azaltan erişim sırasını seçer."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T11.yalitim-duzeyleri"
+       ],
        "ilgiliOnceki": [],
-       "zorluk": 4,
+       "zorluk": 5,
        "sureDk": 40,
        "uygulamaTurleri": [
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/sql-server-deadlocks-guide"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/set-deadlock-priority-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T11.kilitlenme-deadlock.01",
-         "baslik": "Kilitlenme (deadlock)"
+         "baslik": "Kilit sırası"
+        },
+        {
+         "id": "tsql.T11.kilitlenme-deadlock.02",
+         "baslik": "Kurban seçimi"
+        },
+        {
+         "id": "tsql.T11.kilitlenme-deadlock.03",
+         "baslik": "Yeniden deneme"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t11-kilitlenme-deadlock"
       }
      ]
     }

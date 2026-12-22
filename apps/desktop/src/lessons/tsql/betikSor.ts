@@ -275,8 +275,15 @@ export const bBosluk = (
         `Örnek cevap: ${u.bosluk.map((x) => x[0]).join(" ve ")}`,
         u.neden,
       ],
-      ...(b.degisen
-        ? { denetim: { tablolar: { [b.degisen.ad]: b.degisen.satirlar } } }
+      ...(b.degisen || b.yalnizSunucu
+        ? {
+            denetim: {
+              yalnizSunucu: b.yalnizSunucu,
+              ...(b.degisen
+                ? { tablolar: { [b.degisen.ad]: b.degisen.satirlar } }
+                : {}),
+            },
+          }
         : {}),
     };
   },
@@ -427,8 +434,11 @@ export const bIleti = (
   name: ad,
   make: (r) => {
     let u = uret(r);
-    for (let i = 0; i < 40 && !u.b.iletiler?.length; i++) u = uret(r);
-    const beklenen = u.b.iletiler ?? [];
+    // Betiği durduran hatanın iletisi PRINT çıktısı değildir.
+    const cikti = () =>
+      (u.b.iletiler ?? []).filter((x) => !/^Hata \d+:/.test(x));
+    for (let i = 0; i < 40 && !cikti().length; i++) u = uret(r);
+    const beklenen = cikti();
     return {
       kind: "output",
       title: ad,

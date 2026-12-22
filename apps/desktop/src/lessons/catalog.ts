@@ -32,6 +32,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   T08: () => import("./tsql/t08.ts"),
   T09: () => import("./tsql/t09.ts"),
   T10: () => import("./tsql/t10.ts"),
+  T11: () => import("./tsql/t11.ts"),
   A00: () => import("./asm8086/a00.ts"),
   A01: () => import("./asm8086/a01.ts"),
   A02: () => import("./asm8086/a02.ts"),
@@ -1876,6 +1877,33 @@ export const CATALOG: LessonMeta[] = [
     "Her bilgiyi tek yerde tut: 1NF, 2NF ve 3NF.",
     TSQL,
   ),
+  lesson(
+    "Orta",
+    "T11",
+    "İşlemler (transaction)",
+    "tsql.t11-begin-commit-ve-rollback",
+    "BEGIN, COMMIT ve ROLLBACK",
+    "Birbirine bağlı değişiklikleri birlikte onayla ya da birlikte geri al.",
+    TSQL,
+  ),
+  lesson(
+    "Orta",
+    "T11",
+    "İşlemler (transaction)",
+    "tsql.t11-yalitim-duzeyleri",
+    "Yalıtım düzeyleri",
+    "Başka oturumun değişikliğini ne zaman göreceğini belirle.",
+    TSQL,
+  ),
+  lesson(
+    "Orta",
+    "T11",
+    "İşlemler (transaction)",
+    "tsql.t11-kilitlenme-deadlock",
+    "Kilitlenme (deadlock)",
+    "İki oturumun birbirini neden beklediğini gör, sırayı düzelt.",
+    TSQL,
+  ),
   /* T04+ son */
 ];
 
@@ -1892,17 +1920,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: TSQL,
-    level: "Orta",
-    code: "T11",
-    title: "İşlemler (transaction)",
-    topics: [
-      "BEGIN, COMMIT ve ROLLBACK",
-      "Yalıtım düzeyleri",
-      "Kilitlenme (deadlock)",
-    ],
-  },
   {
     course: TSQL,
     level: "İleri",
