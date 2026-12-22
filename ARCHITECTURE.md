@@ -85,3 +85,13 @@ Uygulama içi yedekler (0.7.14B, `storage/yedek.rs`): her profilin yedekleri ver
 - Görünüm `{ screen: "project", projectId, editor }`; Monaco seçiliyse `monaco.html` açılır. Panel boyutları kod laboratuvarıyla ortak `settings.layout` ayarındadır (`fitLayout`, `Splitter`); 900 px altında Görev / Kod / Sonuçlar / Yardım sekmeleri. Dersten dönüş için görünüm `{ screen: "lessons", lesson, returnTo }` taşır.
 - K45: raydaki Eğitimler simgesi Eğitimler ekranındayken de çağrılır; ders açıksa listeye döner.
 - Kalite aracı (`tools/egitim/kalite.mjs`) projeleri de denetler: müfredat eşleşmesi, ders bağlantıları, Türkçe ek kuralı, örnek çözümün tam değerlendirmeden geçmesi, başlangıç kodunun geçmemesi.
+
+## Öğrenme kaydı, sözlük ve arama (0.8.7–0.8.8)
+
+- Kayıt: profil şeması 7'de kaldı; `exercise_history` (soru örneği, deneme ve yanlış sayısı, ilk ve son sonuç, son yanlışın nedeni) ile `lesson_activity` (son ziyaret, kalınan bölüm, incelendi, yer imi) tabloları profil açılışında `CREATE TABLE IF NOT EXISTS` ile eklenir. Böylece eski sürüm aynı profili açabilir. Eski `exercise_review` kayıtları bir kez aktarılır. Öğrencinin yanıtı saklanmaz (K35).
+- Komutlar: `learning_state`, `exercise_attempt`, `lesson_visit`, `lesson_bookmark` (`src-tauri/src/storage/ogrenme.rs`). Arayüzde tek giriş `useOgrenme` (`src/lessons/ogrenme.ts`), hesaplar `durum.ts` içindedir.
+- Soru kimliği: ders, alıştırma, tohum ve üreteç sürümü; ayrıca soru özeti. Üretilen sorunun özeti kayıtla uyuşmuyorsa eski soru gibi gösterilmez.
+- Ders durumu hesaplanır, saklanmaz. "Tamamlandı" yalnız öğrencinin işaretidir (K34).
+- Eğitim dizini: `node tools/egitim/dizin.mjs`, ders başlıklarını, soru üreteçlerini ve terimleri `src/lessons/dizin.json` dosyasına yazar. Ders, terim ya da soru değişince yeniden üretilir; kalite aracı eski dizini hata sayar.
+- Sözlük ek bilgisi `src/lessons/terimler.ts`, arama `src/lessons/arama.ts` içindedir. İkisi de çevrimdışıdır.
+- Sürüm: tek kaynak `apps/desktop/package.json`. `-aday` eki kararlı olmayan derlemeyi gösterir.

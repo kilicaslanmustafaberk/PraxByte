@@ -21,7 +21,7 @@ mod projects;
 pub use drafts::{CopDosyasi, Draft, SessionKey, Workspace};
 pub use lessons::{LessonProgress, ReviewItem};
 pub use notes::{Note, NoteAction, NoteList, Saved};
-pub use ogrenme::{Attempt, HistoryItem, LearningState, LessonActivity, MarkedLesson};
+pub use ogrenme::{Attempt, LearningState};
 pub use projects::{ProjectSaved, ProjectSummary, ProjectWork, VersionMeta};
 mod registry;
 mod session;
