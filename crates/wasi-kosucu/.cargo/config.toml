@@ -1,0 +1,3 @@
+# Koşucu, Visual C++ çalışma kitaplığı kurulu olmayan bilgisayarda da açılsın.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

@@ -2,7 +2,8 @@
 // senaryolardan geçmeli; örnek çözümün bilerek bozulmuş her kopyası ilgili gereksinimde
 // yakalanmalı. Öğrenci kodu çalıştırılmaz: kaynaklar yalnız depodaki örnek çözümlerdir.
 // Hazırlık: cargo build --features gelistirme (crates/cpplab; release bilerek engellidir), kurulu C++ dil paketi.
-// Kullanım: node tools/egitim/cpp-degerlendirme.mjs <cpplab-sinama.exe>
+// Kullanım: node tools/egitim/cpp-degerlendirme.mjs <cpplab-sinama.exe> [--wasi <paket>]
+// --wasi (0.7.10): aynı kaynaklar öğrenci kodunun hattında (WebAssembly) çalışır.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import {
@@ -19,6 +20,7 @@ import { CppDegerlendirici } from "../../apps/desktop/src/projects/cpp/degerlend
 import { CPP_DEGERLENDIRME } from "../../apps/desktop/src/projects/cpp/senaryolar.ts";
 
 const exe = resolve(process.argv[2]);
+const wasi = process.argv.indexOf("--wasi");
 const paket = join(
 	process.env.ProgramFiles,
 	"PraxByte/Paketler/cpp-llvm-mingw-20261215",
@@ -99,7 +101,12 @@ try {
 	}
 	await Promise.all(
 		[...new Set(isler.map((i) => i.yer))].map((yer) =>
-			promisify(execFile)(exe, ["senaryo", "--klasor", yer, "--paket", paket]),
+			promisify(execFile)(exe, [
+				"senaryo",
+				"--klasor",
+				yer,
+				...(wasi > 0 ? ["--wasi", process.argv[wasi + 1]] : ["--paket", paket]),
+			]),
 		),
 	);
 	for (const { id, ad, hedef, yer } of isler) {

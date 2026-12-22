@@ -1,7 +1,8 @@
 // 0.7.8B: hazır örneklerin "Kendin dene" sonuçlarını ve dayanıklılığını gerçek derleyiciyle sınar.
 // Programlar tanımsız davranışta duracak biçimde (UBSan tuzağı) ve başlatılmamış değişkenler
 // bozuk değerle dolacak biçimde derlenir. Yalnız depodaki güvenilir örnekler çalışır.
-// Kullanım: node tools/egitim/cpp-ornek-denemeleri.mjs [llvm-mingw klasörü]
+// Kullanım: node tools/egitim/cpp-ornek-denemeleri.mjs [llvm-mingw klasörü | --wasi]
+// --wasi (0.7.10): aynı denemeler öğrenci kodunun hattıyla (WebAssembly) yapılır.
 import { execFile } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
@@ -9,6 +10,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ORNEK_ANLATIMI } from "../../apps/desktop/src/cpplab/ornekAnlatim.ts";
 
+import { KOSUCU, wasiDerle } from "./wasi-arac.mjs";
+
+const WASI = process.argv[2] === "--wasi";
 const kok = fileURLToPath(new URL("../../", import.meta.url));
 const llvm = process.argv[2] ?? join(kok, "research/cpp-lab/arac/llvm-mingw-20261215-ucrt-x86_64");
 const clang = join(llvm, "bin/clang-23.exe");
@@ -30,6 +34,7 @@ const KOTU = [
 const is = mkdtempSync(join(tmpdir(), "pb-ornek-"));
 const kosu = (exe, args, girdi) =>
 	new Promise((r) => {
+		if (exe.endsWith(".wasm")) [exe, args] = [KOSUCU, [exe, "--bellek", "64"]];
 		const p = execFile(exe, args, { encoding: "utf8", timeout: girdi === undefined ? 60000 : 5000, maxBuffer: 1 << 22, windowsHide: true }, (e, out, err) =>
 			r({ kod: e ? (e.killed ? "süre" : e.code) : 0, out: out.replace(/\r\n/g, "\n"), err }));
 		p.stdin.on("error", () => {});
@@ -46,6 +51,7 @@ async function derle(ad, kaynak) {
 	const cpp = join(is, `${ad}.cpp`);
 	const exe = join(is, `${ad}.exe`);
 	writeFileSync(cpp, kaynak);
+	if (WASI) return wasiDerle(is, ad);
 	const r = await kosu(clang, [...SECENEK, cpp, "-o", exe]);
 	if (r.kod !== 0) throw Error(r.err.slice(0, 600));
 	return exe;

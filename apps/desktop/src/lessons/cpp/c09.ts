@@ -1336,7 +1336,7 @@ const pointerDizi: LessonContent = {
     {
       heading: "Fonksiyona dizi vermek",
       paragraphs: [
-        "void yaz(const int d[], int n) ile void yaz(const int* d, int n) aynı anlamdadır. Fonksiyonun içinde sizeof(d), dizinin değil pointer'ın boyutunu verir (x64'te 8 bayt). Uzunluk bu yüzden ayrı bir parametredir.",
+        "void yaz(const int d[], int n) ile void yaz(const int* d, int n) aynı anlamdadır. Fonksiyonun içinde sizeof(d), dizinin değil pointer'ın boyutunu verir (x64 Windows'ta 8 bayt, 32 bitlik WebAssembly ortamında 4 bayt). Uzunluk bu yüzden ayrı bir parametredir.",
       ],
       code: fprog(
         [

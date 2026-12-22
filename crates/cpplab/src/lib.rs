@@ -11,6 +11,7 @@
 //! - `konum`: paketin Program Files altındaki yeri (bilinen klasör API'si).
 //! - `tani`: derleyici tanıları, satır ve UTF-16 sütun.
 //! - `oturum`: oturum ve istek kimlikleri, profil bağı, iptal, eski sonuçların atılması.
+//! - `wasi`: öğrenci kodunun hibrit hattı (C++ → WebAssembly → koşucu); yerel EXE üretmez.
 //! - `sabit`: güvenlik kabulüne kadar izin verilen sabit, incelenmiş örnekler.
 //!
 //! Yalıtım kurulamazsa hiçbir adım çalıştırılmaz; yalıtımsız yedek yol yoktur.
@@ -29,3 +30,4 @@ pub mod oturum;
 pub mod paket;
 pub mod sabit;
 pub mod tani;
+pub mod wasi;

@@ -1,0 +1,19 @@
+# PraxByte 0.7.10B: öğrenci programının WebAssembly modülünü en az yetkiyle çalıştıran koşucu.
+# C++ dil paketinin (WASI) içinde ayrı bir EXE olarak bulunur; masaüstü uygulamasına bağlanmaz.
+# wasmtime-wasi bilerek kullanılmaz: dosya, ağ ve süreç kodu ikiliye hiç girmez.
+# 48, uzun süreli destek (LTS) sürümüdür; güvenlik düzeltmesi çıkınca yalnız son basamak değişir.
+[package]
+name = "praxbyte-wasi-kosucu"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "UNLICENSED"
+
+[dependencies]
+wasmtime = { version = "=48.0.12", default-features = false, features = ["std", "runtime", "cranelift", "parallel-compilation", "gc", "gc-drc", "addr2line"] }
+
+[profile.release]
+opt-level = 3
+strip = true
+
+[workspace]

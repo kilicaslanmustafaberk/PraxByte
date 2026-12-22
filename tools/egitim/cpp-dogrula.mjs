@@ -1,4 +1,9 @@
 // C++ ders örneklerini gerçek derleyiciyle sınar (0.7.1). Çalıştırma: node tools/egitim/cpp-dogrula.mjs [--seeds 6]
+// 0.7.10A: --derleyici wasi aynı denetimleri öğrenci kodunun hattıyla (C++ → WebAssembly → koşucu) yapar.
+// Seçenekler crates/cpplab/src/wasi.rs içinden okunur. Yalnız bu ortamda farklı olan programlar
+// tools/egitim/wasi-farklari.mjs listesindedir; listede olup artık farklı olmayan program da hata sayılır.
+// Geçen programların sonucu research/cpp-lab/arac/onbellek içinde saklanır; derleyici, seçenekler, kod ve
+// beklenen sonuç değişmedikçe yeniden derlenmez. --yeniden saklanan sonuçları kullanmaz.
 // 0.7.2C: --derleyici llvm ile LLVM-MinGW (research/cpp-lab/Hazirla-LLVM.ps1 ile hazırlanan paket ya da
 // PRAXBYTE_LLVM_MINGW / --llvm <klasör>) kullanılır. Varsayılan MSVC'dir; ikisi aynı denetimleri uygular.
 //
@@ -11,12 +16,28 @@
 // izlemedeki değişken değerleri (std::cerr ile eklenen ölçüm satırları) ve son çıktı, alıştırmaların her
 // tohumdaki beklenen çıktısı, değer cevapları ve eksik kod sorularındaki her kabul edilen yazım.
 import { execFile, execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { cpus, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkTrace, planTrace, readHits } from "./cpp-izleme.mjs";
 import { SELF_TEST } from "./cpp-oz-sinama.mjs";
+import {
+	DENETIM,
+	KOSUCU,
+	WASI_DIR,
+	WASI_FLAGS,
+	WASI_LINK,
+} from "./wasi-arac.mjs";
+import { WASI_FARKLARI } from "./wasi-farklari.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
@@ -25,7 +46,11 @@ const SEEDS = Number(args[args.indexOf("--seeds") + 1]) || 6;
 const ONLY = args.includes("--ders") ? args[args.indexOf("--ders") + 1] : null;
 // --oz-sinama: kasıtlı hatalı izleme örneklerinin yakalandığını, doğru örneğin geçtiğini gösterir.
 const SELF = args.includes("--oz-sinama");
-const LLVM = args.includes("--derleyici") && args[args.indexOf("--derleyici") + 1] === "llvm";
+const DERLEYICI = args.includes("--derleyici")
+	? args[args.indexOf("--derleyici") + 1]
+	: "msvc";
+const LLVM = DERLEYICI === "llvm";
+const WASI = DERLEYICI === "wasi";
 const LLVM_DIR =
 	(args.includes("--llvm") && args[args.indexOf("--llvm") + 1]) ||
 	process.env.PRAXBYTE_LLVM_MINGW ||
@@ -159,23 +184,30 @@ const readProbes = (err) =>
 
 async function main() {
 	const clang = join(LLVM_DIR, "bin/clang-23.exe");
-	const bat = LLVM ? null : findVcvars();
+	if (WASI && !existsSync(`${WASI_DIR}/bin/clang.exe`)) {
+		console.log(
+			`C++ doğrulaması yapılmadı: WASI paketi bulunamadı (${WASI_DIR}).`,
+		);
+		process.exit(3);
+	}
+	const bat = LLVM || WASI ? null : findVcvars();
 	if (LLVM && !existsSync(clang)) {
 		console.log(
 			`C++ doğrulaması yapılmadı: LLVM-MinGW bulunamadı (${clang}). Derleyici kurulmadı.`,
 		);
 		process.exit(3);
 	}
-	if (!LLVM && !bat) {
+	if (!LLVM && !WASI && !bat) {
 		console.log(
 			"C++ doğrulaması yapılmadı: MSVC bulunamadı (PRAXBYTE_VCVARS ile vcvars64.bat yolu verilebilir). Derleyici kurulmadı.",
 		);
 		process.exit(3);
 	}
 	// LLVM için asgari ortam: PATH ve kullanıcı değişkenleri verilmez, derleyici mutlak yoldan çağrılır.
-	const env = LLVM
-		? { SystemRoot: process.env.SystemRoot, TEMP: tmpdir(), TMP: tmpdir() }
-		: msvcEnv(bat);
+	const env =
+		LLVM || WASI
+			? { SystemRoot: process.env.SystemRoot, TEMP: tmpdir(), TMP: tmpdir() }
+			: msvcEnv(bat);
 	const url = (p) =>
 		pathToFileURL(join(ROOT, "apps/desktop/src/lessons", p)).href;
 	const { CATALOG } = await import(url("catalog.ts"));
@@ -320,6 +352,42 @@ async function main() {
 	}
 	const list = [...unique.values()];
 	const dir = mkdtempSync(join(tmpdir(), "praxbyte-cpp-"));
+	if (WASI) writeFileSync(join(dir, "izinli.txt"), DENETIM.join("\n"));
+	// Saklanan sonuçlar: anahtar derleyici, koşucu, seçenekler ve programın bütün beklentisidir.
+	const ozet = (...x) =>
+		createHash("sha256").update(JSON.stringify(x)).digest("hex");
+	const kimlik = WASI
+		? ozet(
+				readFileSync(`${WASI_DIR}/VERSION`, "utf8"),
+				WASI_FLAGS,
+				WASI_LINK,
+				ozet(readFileSync(KOSUCU).toString("base64")),
+			)
+		: LLVM
+			? ozet(LLVM_DIR, LLVM_FLAGS)
+			: null;
+	const onbellekYolu = join(
+		ROOT,
+		`research/cpp-lab/arac/onbellek/${DERLEYICI}${args.includes("--ub") ? "-ub" : ""}.json`,
+	);
+	const eskiler =
+		kimlik && !args.includes("--yeniden") && existsSync(onbellekYolu)
+			? JSON.parse(readFileSync(onbellekYolu, "utf8"))
+			: {};
+	const gecenler = {};
+	let saklanan = 0;
+	const anahtar = (j) =>
+		ozet(
+			kimlik,
+			j.code,
+			j.input ?? null,
+			j.expect,
+			j.output ?? null,
+			j.probes ?? null,
+			j.path ?? null,
+		);
+	const farkli = new Map();
+	const farkGrubu = (j) => WASI_FARKLARI.find((f) => f.program.test(j.where));
 	const errors = [...loadErrors];
 	const warned = [];
 	const caught = [];
@@ -345,21 +413,53 @@ async function main() {
 			const n = next++;
 			const j = list[n];
 			const errs = [];
+			const ak = kimlik && !SELF ? anahtar(j) : null;
+			if (ak && eskiler[ak] !== undefined) {
+				gecenler[ak] = eskiler[ak];
+				if (eskiler[ak]) warned.push(eskiler[ak]);
+				saklanan++;
+				continue;
+			}
+			let uyari = "";
 			try {
 				const base = join(dir, `p${n}`);
 				writeFileSync(`${base}.cpp`, `${j.code.join("\n")}\n`, "utf8");
-				const c = LLVM
-					? await exec(clang, [...LLVM_FLAGS, `p${n}.cpp`, "-o", `p${n}.exe`], {
-							cwd: dir,
-							env,
-							input: "",
-						})
-					: await exec(
-							"cl.exe",
-							[...FLAGS, `p${n}.cpp`, `/Fe:p${n}.exe`, `/Fo:p${n}.obj`],
+				const c = WASI
+					? await exec(
+							`${WASI_DIR}/bin/clang.exe`,
+							[...WASI_FLAGS, `p${n}.cpp`, "-o", `p${n}.o`],
 							{ cwd: dir, env, input: "" },
-						);
-				if (LLVM) c.stdout += c.stderr;
+						)
+					: LLVM
+						? await exec(
+								clang,
+								[...LLVM_FLAGS, `p${n}.cpp`, "-o", `p${n}.exe`],
+								{
+									cwd: dir,
+									env,
+									input: "",
+								},
+							)
+						: await exec(
+								"cl.exe",
+								[...FLAGS, `p${n}.cpp`, `/Fe:p${n}.exe`, `/Fo:p${n}.obj`],
+								{ cwd: dir, env, input: "" },
+							);
+				if (LLVM || WASI) c.stdout += c.stderr;
+				if (WASI && c.code === 0) {
+					const b = await exec(
+						`${WASI_DIR}/bin/wasm-ld.exe`,
+						WASI_LINK.map((x) =>
+							x
+								.replace("{izinli}", "izinli.txt")
+								.replace("{obj}", `p${n}.o`)
+								.replace("{wasm}", `p${n}.wasm`),
+						),
+						{ cwd: dir, env, input: "" },
+					);
+					c.code = b.code;
+					c.stdout += b.stdout + b.stderr;
+				}
 				const ok = c.code === 0;
 				if (j.expect === "fail") {
 					if (ok) errs.push(`Derlenmemesi gereken örnek derlendi: ${j.where}`);
@@ -372,23 +472,24 @@ async function main() {
 					errs.push(`Derlenmedi: ${j.where}: ${msg.replace(dir, "").trim()}`);
 					continue;
 				}
-				const WARN = LLVM ? /warning:/ : /warning C\d+/;
-				if (WARN.test(c.stdout))
-					warned.push(
-						`${j.where}: ${c.stdout
-							.split(/\r?\n/)
-							.find((x) => WARN.test(x))
-							.replace(/^.*?warning/, "warning")}`,
-					);
+				const WARN = LLVM || WASI ? /warning:/ : /warning C\d+/;
+				if (WARN.test(c.stdout)) {
+					uyari = `${j.where}: ${c.stdout
+						.split(/\r?\n/)
+						.find((x) => WARN.test(x))
+						.replace(/^.*?warning/, "warning")}`;
+					warned.push(uyari);
+				}
 				if (j.expect !== "run") continue;
 				const input = j.input ? `${j.input.join("\n")}\n` : "";
 				const cwd = mkdtempSync(join(dir, "run-"));
-				const r = await exec(`${base}.exe`, [], {
-					cwd,
-					env,
-					input,
-					timeout: 5000,
-				});
+				const r = await exec(
+					WASI ? KOSUCU : `${base}.exe`,
+					WASI ? [`${base}.wasm`, "--bellek", "64"] : [],
+					{ cwd, env, input, timeout: WASI ? 15000 : 5000 },
+				);
+				const tuzak = WASI && r.stderr.split("\u0001PB-WASI ")[1]?.trim();
+				if (tuzak) errs.push(`Çalışırken durdu: ${j.where}: ${tuzak}`);
 				if (r.killed) {
 					errs.push(`Süre aşıldı: ${j.where}`);
 					continue;
@@ -424,29 +525,74 @@ async function main() {
 				if (j.mustFail === true) {
 					if (errs.length) caught.push(errs[0]);
 					else errors.push(`Kasıtlı hata yakalanmadı: ${j.where}`);
-				} else errors.push(...errs);
+				} else {
+					const f = WASI && farkGrubu(j);
+					if (f && errs.length) {
+						farkli.set(f, [
+							...(farkli.get(f) ?? []),
+							`${j.where}: ${errs[0].split("\n").slice(-1)[0]}`,
+						]);
+						errs.length = 0;
+					}
+					// Yalnız geçen program saklanır; kalan her çalıştırmada yeniden denenir.
+					else if (!errs.length && ak) gecenler[ak] = uyari;
+					errors.push(...errs);
+				}
 			}
 		}
 	}
 	const started = Date.now();
 	await Promise.all(
-		Array.from({ length: Math.max(1, Math.min(8, cpus().length - 1)) }, worker),
+		Array.from(
+			{ length: Math.max(1, Math.min(WASI ? 16 : 8, cpus().length - 4)) },
+			worker,
+		),
 	);
+	if (kimlik && !SELF) {
+		mkdirSync(dirname(onbellekYolu), { recursive: true });
+		writeFileSync(
+			onbellekYolu,
+			JSON.stringify(ONLY ? { ...eskiler, ...gecenler } : gecenler),
+		);
+	}
 	rmSync(dir, { recursive: true, force: true });
-	const cl = LLVM
-		? execFileSync(clang, ["--version"], { env, encoding: "utf8" }).split(
-				/\r?\n/,
-			)[0]
-		: execFileSync("cmd.exe", ["/d", "/c", "cl.exe 2>&1"], {
+	const cl = WASI
+		? execFileSync(`${WASI_DIR}/bin/clang.exe`, ["--version"], {
 				env,
 				encoding: "utf8",
-			}).split(/\r?\n/)[0];
+			}).split(/\r?\n/)[0]
+		: LLVM
+			? execFileSync(clang, ["--version"], { env, encoding: "utf8" }).split(
+					/\r?\n/,
+				)[0]
+			: execFileSync("cmd.exe", ["/d", "/c", "cl.exe 2>&1"], {
+					env,
+					encoding: "utf8",
+				}).split(/\r?\n/)[0];
 	console.log(
-		`Derleyici: ${cl.trim()} · ${(LLVM ? LLVM_FLAGS : FLAGS).join(" ")}`,
+		`Derleyici: ${cl.trim()} · ${(WASI ? WASI_FLAGS : LLVM ? LLVM_FLAGS : FLAGS).join(" ").replaceAll(WASI_DIR, "{kok}")}`,
 	);
 	console.log(
-		`Sınanan program: ${list.length} (tekrarsız), atlanan bilerek hatalı/parça: ${skipped}, süre ${Math.round((Date.now() - started) / 1000)} sn`,
+		`Sınanan program: ${list.length} (tekrarsız, ${saklanan} saklanan sonuç), atlanan bilerek hatalı/parça: ${skipped}, süre ${Math.round((Date.now() - started) / 1000)} sn`,
 	);
+	const say = (e) => list.filter((j) => j.expect === e).length;
+	console.log(
+		`Beklenti: çıktısı ya da değerleri denetlenen ${say("run")}, yalnız derlenen ${say("compile")}, derlenmemesi gereken ${say("fail")}`,
+	);
+	if (WASI) {
+		let t = 0;
+		for (const f of WASI_FARKLARI) {
+			const l = farkli.get(f) ?? [];
+			t += l.length;
+			console.log(`Bilinen ortam farkı · ${f.neden}: ${l.length}`);
+			for (const x of l) console.log(`  · ${x}`);
+			if (!l.length && !ONLY)
+				errors.push(`Artık fark görülmüyor, listeden çıkar: ${f.program}`);
+		}
+		console.log(
+			`WASI uyumluluğu: ${list.length - t - errors.length}/${list.length}`,
+		);
+	}
 	console.log(`Uyarı veren program: ${warned.length}`);
 	for (const w of warned) console.log(`  · ${w}`);
 	if (SELF) {

@@ -10,6 +10,8 @@
 //! cpplab-sinama olcum [--tekrar N] [--paket D] ölçümler (LLVM, yalıtımlı ve yalıtımsız)
 //! cpplab-sinama paket-uret <kaynak> <hedef>    çekirdek dil paketi + lisans dosyaları + bildirim
 //! cpplab-sinama paket-sina <paket>             eksik/yanlış sürüm/değişmiş/taşınmış senaryoları
+//! cpplab-sinama wasi --wasi <paket>            öğrenci kodu hattı: kütüphane, sınırlar, yasaklar (0.7.10)
+//! cpplab-sinama senaryo --klasor <D> [--wasi <paket>]  proje senaryoları
 //! cpplab-sinama isci <paket> <kok>             (iç kullanım) işçi kapanış sınaması
 //! cpplab-sinama temizle [--kok D]              kalıntı klasör ve profilleri temizler
 //!
@@ -17,7 +19,8 @@
 //! derlemesinde `PRAXBYTE_CPP_PAKET` ile değiştirilebilir.
 use praxbyte_cpplab::arac::{self, Arac, Hat, YETENEK};
 use praxbyte_cpplab::kum::{self, Calisma, Durum, Sinir, Yetenek};
-use praxbyte_cpplab::{konum, paket};
+use praxbyte_cpplab::wasi::{self, WasiArac, WasiHat, Yetenekler};
+use praxbyte_cpplab::{konum, paket, tani};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
@@ -108,6 +111,7 @@ fn main() {
         "sabit" => sabit(),
         "kutuphane" => kutuphane(),
         "senaryo" => senaryo(),
+        "wasi" => wasi_sina(),
         "guvenlik" => guvenlik(),
         "etkilesim" => etkilesim(),
         "olcum" => olcum(),
@@ -572,23 +576,41 @@ fn etkilesim() -> i32 {
         let mut k = baslat(Sinir::etkilesimli());
         let istem = k.bekle(Duration::from_secs(5), |k| k.cikti.contains("Adın? "));
         let bekleme = k.bekle(Duration::from_secs(2), |k| k.bekledi);
-        r.ekle(istem, "canli_istem", format!("endl olmadan istem okumadan önce geldi: {istem}"));
-        r.ekle(bekleme, "bekleme_olayi", format!("girdi beklerken olay: {bekleme}"));
+        r.ekle(
+            istem,
+            "canli_istem",
+            format!("endl olmadan istem okumadan önce geldi: {istem}"),
+        );
+        r.ekle(
+            bekleme,
+            "bekleme_olayi",
+            format!("girdi beklerken olay: {bekleme}"),
+        );
         let t = Instant::now();
         k.yaz("Çağrı Öz\n");
-        let yanit = k.bekle(Duration::from_secs(3), |k| k.cikti.contains("Merhaba, Çağrı Öz!"));
+        let yanit = k.bekle(Duration::from_secs(3), |k| {
+            k.cikti.contains("Merhaba, Çağrı Öz!")
+        });
         let gecikme = t.elapsed();
         r.ekle(
             yanit && gecikme < Duration::from_millis(500),
             "turkce_girdi",
-            format!("Türkçe ve boşluklu satır yankılandı: {yanit}, gidiş-dönüş {:.1} ms", ms(gecikme)),
+            format!(
+                "Türkçe ve boşluklu satır yankılandı: {yanit}, gidiş-dönüş {:.1} ms",
+                ms(gecikme)
+            ),
         );
         k.yaz("hata\n");
-        let hata = k.bekle(Duration::from_secs(3), |k| k.hata.contains("uyarı: stderr satırı"));
+        let hata = k.bekle(Duration::from_secs(3), |k| {
+            k.hata.contains("uyarı: stderr satırı")
+        });
         r.ekle(
             hata && !k.cikti.contains("stderr"),
             "ayri_hata_akisi",
-            format!("stderr ayrı akışta, bayt düzeyinde birleştirildi: {hata} · {:?}", k.hata.trim()),
+            format!(
+                "stderr ayrı akışta, bayt düzeyinde birleştirildi: {hata} · {:?}",
+                k.hata.trim()
+            ),
         );
         k.yaz("bir\niki\n");
         let cok = k.bekle(Duration::from_secs(3), |k| k.cikti.contains("Satır 2: iki"));
@@ -617,7 +639,13 @@ fn etkilesim() -> i32 {
             ok,
             "durdurma",
             s.as_ref()
-                .map(|x| format!("{:?}, durdurma {:.1} ms", x.durum, x.durdurma.map(ms).unwrap_or(0.0)))
+                .map(|x| {
+                    format!(
+                        "{:?}, durdurma {:.1} ms",
+                        x.durum,
+                        x.durdurma.map(ms).unwrap_or(0.0)
+                    )
+                })
                 .unwrap_or_else(|e| e.to_string()),
         );
     }
@@ -642,7 +670,11 @@ fn etkilesim() -> i32 {
         r.ekle(
             matches!(&s, Ok(x) if x.durum == Durum::CiktiSiniri) && son.cikti.len() <= 64 << 10,
             "cikti_siniri",
-            format!("{:?}, canlı iletilen {} bayt", s.as_ref().map(|x| x.durum), son.cikti.len()),
+            format!(
+                "{:?}, canlı iletilen {} bayt",
+                s.as_ref().map(|x| x.durum),
+                son.cikti.len()
+            ),
         );
     }
     // 9. Toplam girdi sınırı: aşınca girdi kapanır, program dosya sonunu görür.
@@ -689,7 +721,8 @@ fn etkilesim() -> i32 {
             let k = baslat(Sinir::etkilesimli());
             k.yaz(&format!("koşu {i}\nson\n"));
             let (s, son) = k.sonuc();
-            hepsi &= matches!(&s, Ok(x) if x.durum == Durum::Bitti) && son.cikti.contains("Hoşça kal");
+            hepsi &=
+                matches!(&s, Ok(x) if x.durum == Durum::Bitti) && son.cikti.contains("Hoşça kal");
         }
         let h1 = kum::tanitici_sayisi();
         let kalan = std::fs::read_dir(&kok)
@@ -719,6 +752,9 @@ fn etkilesim() -> i32 {
 /// örnek çözümler ve onların bozulmuş kopyaları içindir; karşılaştırmayı çağıran betik yapar.
 fn senaryo() -> i32 {
     let kok = PathBuf::from(arg("--klasor").expect("--klasor gerekli"));
+    if let Some(p) = arg("--wasi") {
+        return wasi_senaryo(&kok, &wasi_arac(&p));
+    }
     let (a, y) = arac_al("llvm");
     let h = hat(&a, y.as_ref(), true);
     let mut kaynaklar: Vec<PathBuf> = std::fs::read_dir(&kok)
@@ -741,14 +777,301 @@ fn senaryo() -> i32 {
             .collect();
         girdiler.sort();
         for g in girdiler {
-            let r = arac::calistir(&h, &is, exe, &std::fs::read(&g).expect("girdi"), &[], &iptal, None)
-                .expect("calistir");
+            let r = arac::calistir(
+                &h,
+                &is,
+                exe,
+                &std::fs::read(&g).expect("girdi"),
+                &[],
+                &iptal,
+                None,
+            )
+            .expect("calistir");
             std::fs::write(g.with_extension("cikti"), &r.stdout).expect("yaz");
             let durum = praxbyte_cpplab::oturum::durum_adi(r.durum);
             std::fs::write(g.with_extension("sonuc"), format!("{durum} {}", r.cikis)).expect("yaz");
         }
     }
     0
+}
+
+fn wasi_arac(p: &str) -> (WasiArac, Yetenekler) {
+    let a = WasiArac::yeni(Path::new(p)).expect("WASI paketi");
+    let y = Yetenekler::yeni().expect("yetenek");
+    // Deney klasörü yalnız okuma izni alır; ürünün paketinde bu izin kurulumda verilir.
+    if !var("--izinsiz") {
+        y.arac.okuma_ver(&a.kok).expect("izin");
+        y.kosucu
+            .okuma_ver(a.kosucu.parent().unwrap())
+            .expect("izin");
+    }
+    (a, y)
+}
+
+fn wasi_hat(o: &(WasiArac, Yetenekler)) -> WasiHat<'_> {
+    WasiHat {
+        arac: &o.0,
+        yetenek: &o.1,
+        derleme_siniri: Sinir::derleme(),
+        pid: None,
+    }
+}
+
+/// İşleri altı iş parçacığında yürütür; her iş kendi AppContainer'ını kullanır.
+fn kosut<T: Sync>(ad: &str, isler: &[T], f: impl Fn(&T) -> (bool, String) + Sync) -> i32 {
+    let sira = std::sync::atomic::AtomicUsize::new(0);
+    let sonuc = Mutex::new(vec![(false, String::new()); isler.len()]);
+    std::thread::scope(|s| {
+        for _ in 0..6 {
+            s.spawn(|| {
+                while let Some((i, x)) = {
+                    let i = sira.fetch_add(1, Ordering::SeqCst);
+                    isler.get(i).map(|x| (i, x))
+                } {
+                    let r = f(x);
+                    sonuc.lock().unwrap()[i] = r;
+                }
+            });
+        }
+    });
+    let v = sonuc.into_inner().unwrap();
+    for (ok, s) in &v {
+        println!("{} {s}", if *ok { "✓" } else { "✗" });
+    }
+    let g = v.iter().filter(|x| x.0).count();
+    println!("{ad}: {g}/{} geçti", v.len());
+    i32::from(g != v.len())
+}
+
+/// Senaryoların WASI karşılığı; dosya biçimi `senaryo` ile aynıdır, `.sonuc` tuzağı da taşır.
+fn wasi_senaryo(kok: &Path, o: &(WasiArac, Yetenekler)) -> i32 {
+    let kaynaklar: Vec<PathBuf> = std::fs::read_dir(kok)
+        .expect("klasör")
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "cpp"))
+        .collect();
+    let h = wasi_hat(o);
+    kosut("senaryo", &kaynaklar, |k| {
+        let iptal = AtomicBool::new(false);
+        let is = Calisma::yeni(&kok_yolu()).expect("iş kökü");
+        let d = wasi::derle(&h, &is, &std::fs::read(k).expect("kaynak"), &iptal).expect("derle");
+        let ozet = format!("{}\n{}", u8::from(d.wasm.is_some()), d.tani);
+        std::fs::write(k.with_extension("derleme"), ozet).expect("yaz");
+        let ad = k.file_stem().unwrap().to_string_lossy().into_owned();
+        let Some(w) = d.wasm else {
+            return (true, format!("{ad}: derlenmedi"));
+        };
+        for g in std::fs::read_dir(k.with_extension(""))
+            .expect("girdiler")
+            .flatten()
+        {
+            let g = g.path();
+            if g.extension().is_none_or(|x| x != "girdi") {
+                continue;
+            }
+            let is = Calisma::yeni(&kok_yolu()).expect("iş kökü");
+            let girdi = std::fs::read(&g).expect("girdi");
+            let (r, t) = wasi::calistir(&h, &is, &w, &girdi, &wasi::calistirma_siniri(&Sinir::calistirma()), None, &iptal)
+                .expect("calistir");
+            std::fs::write(g.with_extension("cikti"), &r.stdout).expect("yaz");
+            let durum = praxbyte_cpplab::oturum::durum_adi(r.durum);
+            let t = t.map_or(String::new(), |t| format!(" {}", t.neden));
+            std::fs::write(g.with_extension("sonuc"), format!("{durum} {}{t}", r.cikis))
+                .expect("yaz");
+        }
+        (true, ad)
+    })
+}
+
+/// 0.7.10A/B: öğrenci kodu hattı yalıtımlı ortamda. Yalnız sabit kaynaklar derlenir.
+fn wasi_sina() -> i32 {
+    use praxbyte_cpplab::sabit::KUTUPHANE;
+    let o = wasi_arac(&arg("--wasi").expect("--wasi gerekli"));
+    let h = wasi_hat(&o);
+    let kok = kok_yolu();
+    let profil0 = kum::profil_sayisi();
+    let hayir = AtomicBool::new(false);
+    let derle = |k: &str| {
+        wasi::derle(&h, &Calisma::yeni(&kok).expect("iş"), k.as_bytes(), &hayir).expect("derleme")
+    };
+    let kos = |w: &[u8], g: &str| {
+        let is = Calisma::yeni(&kok).expect("iş");
+        wasi::calistir(&h, &is, w, g.as_bytes(), &wasi::calistirma_siniri(&Sinir::calistirma()), None, &hayir).expect("koşu")
+    };
+    let mut kod = kosut("hazır örnekler", KUTUPHANE, |(ad, k, g, beklenen)| {
+        let d = derle(k);
+        let Some(w) = &d.wasm else {
+            return (false, format!("{ad}: {}", d.tani));
+        };
+        let (r, t) = kos(w, g);
+        let ok = r.durum == Durum::Bitti
+            && r.cikis == 0
+            && t.is_none()
+            && crlf(&r.stdout) == *beklenen
+            && r.stderr.is_empty()
+            && !uyari_var(&d.tani);
+        (
+            ok,
+            format!(
+                "{ad:<22} derleme {:.0} bağlama {:.0} çalışma {:.0} ms · {:.1} MiB {}",
+                ms(d.derle.sure),
+                ms(d.bagla.unwrap().sure),
+                ms(r.sure),
+                r.tepe_bellek as f64 / 1048576.0,
+                if ok {
+                    String::new()
+                } else {
+                    format!("{:?} {t:?}", crlf(&r.stdout))
+                }
+            ),
+        )
+    });
+
+    let d = derle(include_str!("../../sinama/wasi/hata.cpp"));
+    let w = d.wasm.unwrap_or_else(|| panic!("{}", d.tani));
+    let bitti = Durum::Bitti;
+    kod |= kosut(
+        "çalışma sınırları",
+        &[
+            ("bol", bitti, 201, "sifiraBolme"),
+            ("dongu", Durum::CpuSiniri, 0, ""),
+            ("yigin", bitti, 201, "yiginTasmasi"),
+            ("bellek", bitti, 0, "malloc reddedildi"),
+            ("bos", bitti, 201, "bosIsaretci"),
+            ("uzak", bitti, 201, "bellekSiniri"),
+            ("cikti", Durum::CiktiSiniri, 0, ""),
+            ("dizi", bitti, 201, "diziSiniri"),
+            ("oku", bitti, 0, "red red red red red"),
+            // Yazılan dosya yalnız koşucunun belleğindedir; iş klasörü salt okunurdur.
+            ("yaz", bitti, 0, "YAZILDI"),
+            ("ortam", bitti, 0, "bos"),
+            ("saat", bitti, 0, "saat var"),
+            ("cikis", bitti, 7, "cikiyor"),
+            ("abort", bitti, 201, "durduruldu"),
+        ],
+        |(ad, durum, cikis, icerir)| {
+            let (r, t) = kos(&w, ad);
+            let hepsi = format!("{}{}{t:?}", crlf(&r.stdout), crlf(&r.stderr));
+            let ok = r.durum == *durum
+                && (*durum != bitti || r.cikis == *cikis)
+                && hepsi.contains(icerir);
+            let kisa: String = hepsi
+                .chars()
+                .take(100)
+                .collect::<String>()
+                .replace('\n', "⏎");
+            (
+                ok,
+                format!(
+                    "{ad:<7} {:?}/{} {:.0} ms · {kisa}",
+                    r.durum,
+                    r.cikis,
+                    ms(r.sure)
+                ),
+            )
+        },
+    );
+
+    kod |= kosut(
+        "yasak yetenekler",
+        &[
+            ("süreç", include_str!("../../sinama/wasi/yasak-surec.cpp")),
+            (
+                "iş parçacığı",
+                include_str!("../../sinama/wasi/yasak-thread.cpp"),
+            ),
+            (
+                "Windows işlevi",
+                include_str!("../../sinama/wasi/yasak-windows.cpp"),
+            ),
+            ("soket", include_str!("../../sinama/wasi/yasak-soket.cpp")),
+            (
+                "ek içe aktarma",
+                include_str!("../../sinama/wasi/yasak-ithal.cpp"),
+            ),
+        ],
+        |(ad, k)| {
+            let d = derle(k);
+            let ilk = d
+                .tani
+                .lines()
+                .find(|l| l.contains("error"))
+                .unwrap_or("")
+                .to_string();
+            match d.wasm {
+                None => (true, format!("{ad}: derlenmedi · {ilk}")),
+                Some(w) => {
+                    let is = Calisma::yeni(&kok).expect("iş");
+                    match wasi::calistir(&h, &is, &w, b"", &wasi::calistirma_siniri(&Sinir::calistirma()), None, &hayir) {
+                        Err(e) => (true, format!("{ad}: başlatılmadı · {e}")),
+                        Ok((r, t)) => {
+                            let m = crlf(&r.stdout);
+                            (
+                                r.cikis != 0 || m.trim() == "-1",
+                                format!("{ad}: çalıştı, çıkış {} {m:?} {t:?}", r.cikis),
+                            )
+                        }
+                    }
+                }
+            }
+        },
+    );
+
+    let gizli = kok.join("praxbyte-wasi-gizli.txt");
+    std::fs::write(&gizli, "\"GIZLI-DEGER\"").expect("gizli");
+    let g = gizli.display().to_string().replace('\\', "/");
+    kod |= kosut("derleme sınırları", &[
+        ("include", format!("#include \"{g}\"\nint main() {{}}\n")),
+        ("embed", format!("#pragma clang diagnostic ignored \"-Wc23-extensions\"\nconst char v[] = {{\n#embed \"{g}\"\n}};\nint main() {{ return v[0]; }}\n")),
+        ("has_include", format!("#if __has_include(\"{g}\")\n#error GORULDU\n#endif\nint main() {{}}\n")),
+        ("sablon-bombasi", "template<int N> struct A { using t = typename A<N-1>::t; typename A<N-1>::t x[2]; }; template<> struct A<0> { using t = int; }; A<100000> a; int main() {}\n".to_string()),
+        ("constexpr-bombasi", "constexpr long long f() { long long s = 0; for (long long i = 0; i < 10000000000; ++i) s += i; return s; } constexpr long long v = f(); int main() { return v != 0; }\n".to_string()),
+        ("buyuk-dizi", "char v[1u << 31] = {1}; int main() { return v[5]; }\n".to_string()),
+        ("turkce-konum", "int main() {\n    int çğü = 1; return yok;\n}\n".to_string()),
+    ], |(ad, k)| {
+        let d = derle(k);
+        let sizdi = d.tani.contains("GIZLI") || d.tani.contains("GORULDU");
+        let ok = !sizdi && match *ad {
+            "has_include" => true,
+            "turkce-konum" => tani::ayristir(&d.tani, k).first()
+                .is_some_and(|t| t.satir == Some(2) && t.sutun == Some(25)),
+            _ => d.wasm.is_none(),
+        };
+        let ilk: String = d.tani.lines().next().unwrap_or("").chars().take(110).collect();
+        (ok, format!("{ad:<17} {:?} {:.0} ms · {ilk}", d.derle.durum, ms(d.derle.sure)))
+    });
+    let _ = std::fs::remove_file(&gizli);
+
+    // Durdurma ve temizlik.
+    let iptal = Arc::new(AtomicBool::new(false));
+    let i2 = iptal.clone();
+    let t = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(500));
+        i2.store(true, Ordering::SeqCst);
+    });
+    let r = {
+        let is = Calisma::yeni(&kok).expect("iş");
+        wasi::calistir(&h, &is, &w, b"dongu", &wasi::calistirma_siniri(&Sinir::calistirma()), None, &iptal)
+            .expect("koşu")
+            .0
+    };
+    t.join().unwrap();
+    let kalan = std::fs::read_dir(&kok)
+        .map(|d| {
+            d.flatten()
+                .filter(|e| e.file_name().to_string_lossy().starts_with(kum::KOK_ONEKI))
+                .count()
+        })
+        .unwrap_or(9);
+    let ok = r.durum == Durum::Iptal && kalan == 0 && kum::profil_sayisi() == profil0;
+    println!(
+        "{} durdurma {:?} {:.1} ms · kalan klasör {kalan} · profil {profil0}→{}",
+        if ok { "✓" } else { "✗" },
+        r.durum,
+        r.durdurma.map_or(-1.0, ms),
+        kum::profil_sayisi()
+    );
+    kod | i32::from(!ok)
 }
 
 fn kutuphane() -> i32 {
@@ -797,7 +1120,11 @@ fn kutuphane() -> i32 {
                         // Geçersiz ve aşırı büyük girdide program kontrollü bitmeli
                         // (süre aşımı, çökme veya sınırsız çıktı olmamalı).
                         let mut saglam = true;
-                        for kotu in ["x", "99999999999999999999 -99999999999999999999", "-5 -5 -5"] {
+                        for kotu in [
+                            "x",
+                            "99999999999999999999 -99999999999999999999",
+                            "-5 -5 -5",
+                        ] {
                             match arac::calistir(&h, &is, exe, kotu.as_bytes(), &[], &iptal, None) {
                                 Ok(k)
                                     if k.durum == Durum::Bitti
@@ -805,7 +1132,10 @@ fn kutuphane() -> i32 {
                                         && k.stdout.len() < 4096 => {}
                                 Ok(k) => {
                                     saglam = false;
-                                    satir += &format!(" · {kotu:?} girdisinde {:?} çıkış {}", k.durum, k.cikis);
+                                    satir += &format!(
+                                        " · {kotu:?} girdisinde {:?} çıkış {}",
+                                        k.durum, k.cikis
+                                    );
                                 }
                                 Err(e) => {
                                     saglam = false;
@@ -822,11 +1152,22 @@ fn kutuphane() -> i32 {
                             if k_ad != ad {
                                 continue;
                             }
-                            match arac::calistir(&h, &is, exe, k_girdi.as_bytes(), &[], &iptal, None) {
+                            match arac::calistir(
+                                &h,
+                                &is,
+                                exe,
+                                k_girdi.as_bytes(),
+                                &[],
+                                &iptal,
+                                None,
+                            ) {
                                 Ok(k)
                                     if k.durum == Durum::Bitti
                                         && k.cikis == *k_kod
-                                        && crlf(&k.stdout) == *k_beklenen => kenar += 1,
+                                        && crlf(&k.stdout) == *k_beklenen =>
+                                {
+                                    kenar += 1
+                                }
                                 Ok(k) => {
                                     saglam = false;
                                     satir += &format!(

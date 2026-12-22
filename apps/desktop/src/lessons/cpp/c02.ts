@@ -700,6 +700,7 @@ const veriTurleri: LessonContent = {
       paragraphs: [
         'sizeof işleci bir türün kaç bayt yer kapladığını verir. Aşağıdaki çıktı Windows x64 üzerinde MSVC ile alındı. 64 bit Linux\'ta GCC ya da Clang ile long genellikle 8 bayttır; bu yüzden "long her yerde aynıdır" varsayımı yanlıştır.',
         "Kesin genişlik gerektiğinde <cstdint> başlığındaki std::int32_t, std::int64_t gibi türler kullanılır.",
+        "Ortam farkı: WebAssembly (32 bitlik wasm32 hedefi) kullanan ortamlarda bu tablodaki değerler aynı kalır; ancak pointer ve std::size_t 8 değil 4 bayttır. Boyutu ezberlemek yerine sizeof ile ölç.",
       ],
       code: SIZE_CODE,
       output: [
