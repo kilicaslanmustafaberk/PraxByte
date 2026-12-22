@@ -49,7 +49,8 @@ import { Dosyalarim, HazirOrnekler } from "./CppSol";
 import {
   type DerstenGelis,
   dersKaydirmasiKaydet,
-  derstenGelisiAl,
+  derstenGelisiOku,
+  derstenGelisiSil,
   projedenMi,
 } from "./dersBagi.ts";
 import { useCppDosyalari } from "./dosyalar";
@@ -200,7 +201,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const belgeler = useCppDosyalari(session, editorRef, active?.id ?? null);
   const sonaDondu = useRef(false);
   /** 0.7.4A: dersten açıldıysa kaynak ders ve dönüş konumu. */
-  const [dersten] = useState<DerstenGelis | null>(() => derstenGelisiAl());
+  const [dersten] = useState<DerstenGelis | null>(() => derstenGelisiOku());
+  useEffect(() => derstenGelisiSil(), []);
   const derstenAcildi = useRef(false);
   const { dosya } = belgeler;
   const alan = useRef<HTMLDivElement>(null);

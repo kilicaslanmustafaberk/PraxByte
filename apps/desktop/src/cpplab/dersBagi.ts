@@ -98,11 +98,18 @@ export function sonCppDosyasi(profilId: string, dosya: string) {
   }
 }
 
-/** Laboratuvar açılışında bir kez okunur ve silinir. */
-export function derstenGelisiAl(): DerstenGelis | null {
+/**
+ * Laboratuvar açılırken okunur. Silmez: React yarım kalan bir çizimi atıp baştan başlatabilir
+ * (ör. profil bilgisi o sırada güncellenirse) ve ikinci okuma da aynı kaydı bulmalıdır.
+ */
+export function derstenGelisiOku(): DerstenGelis | null {
   const g = readSession<unknown>(GELIS);
-  writeSession(GELIS, null);
   return gecerli(g) ? g : null;
+}
+
+/** Laboratuvar ekrana yerleşince çağrılır; sonraki açılış eski dersten gelmiş sayılmaz. */
+export function derstenGelisiSil() {
+  writeSession(GELIS, null);
 }
 
 /** Derse dönüşte kaydırma konumunu bırakır. */
