@@ -326,6 +326,8 @@ export function useCppDosyalari(
     ad,
     setAd,
     dosya,
+    /** Son kaydın çalışma alanı sürümü; dosyadan derlemede kullanılır (0.7.7B). */
+    surum: () => surum.current,
     degisti,
     kaydet,
     gec,

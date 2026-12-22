@@ -18,7 +18,11 @@ export type CppHataTuru =
   | "eskiIstek"
   | "derlemeYok"
   | "mesgul"
-  | "eskiSonuc";
+  | "eskiSonuc"
+  /** Kayıt, derleme istenen sürümden sonra değişti (0.7.7B). */
+  | "eskiSurum"
+  | "dosyaYok"
+  | "kayit";
 
 export interface CppHata {
   tur: CppHataTuru | string;
@@ -54,6 +58,12 @@ export interface DerlemeSonucu {
   tanilar: Tani[];
   hamTani: string;
   sureMs: number;
+}
+
+/** Kaydedilmiş dosyadan derleme (0.7.7B): sonuç hangi kayıt sürümüne ait. */
+export interface DosyaDerlemeSonucu extends DerlemeSonucu {
+  belge: string;
+  revizyon: number;
 }
 
 export interface CalismaSonucu {

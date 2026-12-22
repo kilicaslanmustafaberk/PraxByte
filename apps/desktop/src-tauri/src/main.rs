@@ -618,6 +618,40 @@ async fn cpp_derle(
     .map_err(CppHataDto::from)
 }
 
+/// 0.7.7B: kaydedilmiş dosyayı derler. Ön yüz metin göndermez; yalnız belge kimliği ve kayıt
+/// sürümü verir. `KULLANICI_KODU` kapalıyken her istek reddedilir.
+#[tauri::command]
+async fn cpp_dosya_derle(
+    app: AppHandle,
+    profiles: State<'_, Profiles>,
+    cpp: State<'_, CppState>,
+    session: storage::SessionKey,
+    oturum: u64,
+    belge: String,
+    revizyon: i64,
+) -> Result<cpplab::DosyaDerlemeDto, CppHataDto> {
+    let kaynak = cpplab::dosya_kaynagi(
+        cpplab::KULLANICI_KODU,
+        &profiles,
+        &session,
+        &belge,
+        revizyon,
+    )?;
+    let lab = cpp.lab()?.clone();
+    let key = (session.profile_id, session.epoch);
+    let derleme = tauri::async_runtime::spawn_blocking(move || {
+        let yay = cpplab::pencereye(app, lab.clone());
+        lab.derle(oturum, &key, &kaynak, &yay)
+    })
+    .await
+    .map_err(cpp_havuz_hatasi)??;
+    Ok(cpplab::DosyaDerlemeDto {
+        derleme: derleme.into(),
+        belge,
+        revizyon,
+    })
+}
+
 #[tauri::command]
 async fn cpp_calistir(
     app: AppHandle,
@@ -856,6 +890,7 @@ fn main() {
             cpp_durum,
             cpp_ac,
             cpp_derle,
+            cpp_dosya_derle,
             cpp_calistir,
             cpp_iptal,
             cpp_girdi,

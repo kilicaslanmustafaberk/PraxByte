@@ -195,6 +195,10 @@ impl Profiles {
         self.with_active(key, |db| db.cpp_yeniden_adlandir(revision, old, new))
     }
 
+    pub fn cpp_source(&self, key: &SessionKey, revision: i64, id: &str) -> Result<String> {
+        self.with_active(key, |db| db.cpp_kaynak(revision, id))
+    }
+
     pub fn cpp_trash(&self, key: &SessionKey) -> Result<Vec<super::CopDosyasi>> {
         self.with_active(key, |db| db.cpp_cop_listesi())
     }

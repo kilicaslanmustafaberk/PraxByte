@@ -486,6 +486,32 @@ impl ProfileDb {
         Ok(revision + 1)
     }
 
+    /// Derlenecek dosyanın kayıtlı metni (0.7.7B). Yalnız çalışma alanı sürümü `revision` ise
+    /// verilir; arayüzün gördüğünden başka bir metin derlenemez. Hiçbir şey yazmaz.
+    pub(super) fn cpp_kaynak(&mut self, revision: i64, id: &str) -> Result<String> {
+        use rusqlite::OptionalExtension;
+        if !cpp_dosyasi(id) {
+            return Err(StorageError::InvalidDraft);
+        }
+        // Sürüm ve metin aynı işlemde okunur; araya kayıt giremez.
+        let tx = self.conn.transaction()?;
+        let simdiki: i64 = tx.query_row(
+            "SELECT revision FROM workspace WHERE singleton=1",
+            [],
+            |r| r.get(0),
+        )?;
+        if simdiki != revision {
+            return Err(StorageError::StaleDraft);
+        }
+        tx.query_row(
+            "SELECT code FROM cpp_files WHERE document_id=?1 AND deleted_at IS NULL",
+            [id],
+            |r| r.get(0),
+        )
+        .optional()?
+        .ok_or(StorageError::CppFile("Böyle bir çalışma dosyası yok."))
+    }
+
     pub(super) fn cpp_cop_listesi(&self) -> Result<Vec<CopDosyasi>> {
         let mut stmt = self.conn.prepare(
             "SELECT document_id, deleted_at FROM cpp_files

@@ -49,6 +49,7 @@ import {
   projedenMi,
 } from "./dersBagi.ts";
 import { useCppDosyalari } from "./dosyalar";
+import { type Damga, dosyayiDerle, KaynakTakibi } from "./kaynakTakibi.ts";
 import { aciklama } from "./tani.ts";
 import type {
   CalismaSonucu,
@@ -183,12 +184,19 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const isNo = useRef(0);
   /** Rust'ta süren isteğin numarası (olaylardan); Durdur bunu iptal eder. */
   const etkinIstek = useRef<number | null>(null);
-  /** Son başarılı derlemenin örnek adı; aynı örnek yeniden derlenmeden çalıştırılır. */
-  const derlenen = useRef<string | null>(null);
+  /** 0.7.7B: sonuçların ait olduğu metin sürümü. */
+  const takip = useRef(new KaynakTakibi());
+  /** Son başarılı derlemenin kaynak damgası; metin değişmediyse yeniden derlenmez. */
+  const derlenen = useRef<Damga | null>(null);
+  /** Derlemeden sonra kod değişti: sonuçlar eski metne aittir. */
+  const [eskidi, setEskidi] = useState(false);
   const gecis = useRef(false);
 
   const liste = Array.isArray(ornekler) ? ornekler : [];
   const ornek = dosya ? null : (liste.find((o) => o.ad === secili) ?? null);
+  /** Öğrenci dosyası yalnız Rust izin verirse derlenir (güvenlik kabulüne kadar kapalı). */
+  const dosyaDerlenir = !!dosya && paket?.kullaniciKodu === true;
+  const derlenebilir = !!ornek || dosyaDerlenir;
   const mesgul = asama === "derleniyor" || asama === "calisiyor";
 
   // ------------------------------------------------------------ Oturum
@@ -266,7 +274,17 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   );
 
   const events: EditorEvents = {
-    onChange: belgeler.degisti,
+    onChange: () => {
+      if (belgeler.dosya) {
+        takip.current.degisti();
+        if (derleme) {
+          // Konumlar kayar; eski işaretler yeni satırlarda yanlış yeri gösterirdi.
+          setEskidi(true);
+          editorRef.current?.setDiagnostics([]);
+        }
+      }
+      belgeler.degisti();
+    },
     onCursorChange: setImlec,
   };
 
@@ -319,6 +337,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     setDerleme(null);
     setCalisma(null);
     setHata(null);
+    setEskidi(false);
     setCanli(null);
     setBekliyor(false);
   }, []);
@@ -378,14 +397,27 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
 
   /** Derler; başarılıysa true. Eski işlemin sonucu yazılmaz. */
   const derleAdim = useCallback(
-    async (no: number, o: SabitOrnek): Promise<boolean> => {
+    async (no: number, o: SabitOrnek | null): Promise<boolean> => {
       setAltAcik(true);
       setAsama("derleniyor");
       setDurum("Derleniyor…");
       derlenen.current = null;
-      const d = await servis.derle(o.kaynak);
+      let d: DerlemeSonucu;
+      let damga = takip.current.damga();
+      if (o) d = await servis.derle(o.kaynak);
+      else {
+        const s = await dosyayiDerle({
+          takip: takip.current,
+          kaydet: () => kayitRef.current(),
+          surum: belgeler.surum,
+          derle: (belge, revizyon) => servis.dosyaDerle(belge, revizyon),
+        });
+        d = s.sonuc;
+        damga = s.damga;
+      }
       if (no !== isNo.current) return false;
       setDerleme(d);
+      setEskidi(!takip.current.guncel(damga));
       const dm = derlemeDurumu(d);
       setAsama(dm.asama);
       setDurum(dm.metin);
@@ -393,14 +425,14 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
         setSekme(d.tanilar.length > 0 ? "sorunlar" : "derleme");
         return false;
       }
-      derlenen.current = o.ad;
+      derlenen.current = damga;
       return true;
     },
-    [servis],
+    [servis, belgeler.surum],
   );
 
   const derle = useCallback(async () => {
-    if (oturum !== "acik" || !ornek || mesgul) return;
+    if (oturum !== "acik" || !derlenebilir || mesgul) return;
     const no = ++isNo.current;
     temizle();
     try {
@@ -408,16 +440,19 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     } catch (e) {
       hataGoster(no, e);
     }
-  }, [oturum, ornek, mesgul, temizle, derleAdim, hataGoster]);
+  }, [oturum, ornek, derlenebilir, mesgul, temizle, derleAdim, hataGoster]);
 
   const calistir = useCallback(async () => {
-    if (oturum !== "acik" || !ornek || mesgul) return;
+    if (oturum !== "acik" || !derlenebilir || mesgul) return;
     const no = ++isNo.current;
     temizle();
     setAltAcik(true);
     setSekme("konsol");
     try {
-      if (derlenen.current !== ornek.ad && !(await derleAdim(no, ornek)))
+      if (
+        !takip.current.guncel(derlenen.current) &&
+        !(await derleAdim(no, ornek))
+      )
         return;
       if (no !== isNo.current) return;
       setAsama("calisiyor");
@@ -452,6 +487,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   }, [
     oturum,
     ornek,
+    derlenebilir,
     mesgul,
     temizle,
     derleAdim,
@@ -469,15 +505,18 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     servis.iptal(istek).catch(() => {});
   }, [servis]);
 
-  function secim(ad: string | null) {
+  function secim(ad: string | null, belge: string | null = null) {
     derlenen.current = null;
+    takip.current.ac(belge);
     // Süren iş iptal edilir; gecikmiş yanıtı işlem numarası sayesinde ekrana yazılmaz.
     isNo.current += 1;
     durdur();
     setSecili(ad);
     temizle();
     setAsama("bos");
-    setDurum(ad ? "Hazır" : "Düzenleme · çalıştırma kapalı");
+    setDurum(
+      ad || paket?.kullaniciKodu ? "Hazır" : "Düzenleme · çalıştırma kapalı",
+    );
     setDurdurulabilir(false);
     etkinIstek.current = null;
     setSekme("konsol");
@@ -495,11 +534,12 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   }
   function yeni(kod: string) {
     sonaDondu.current = true;
-    void belgeler.sec(`cpp-${belgeler.ad.trim()}`, () => secim(null), kod);
+    const id = `cpp-${belgeler.ad.trim()}`;
+    void belgeler.sec(id, () => secim(null, id), kod);
   }
   function dosyaAc(id: string) {
     sonaDondu.current = true;
-    void belgeler.sec(id, () => secim(null));
+    void belgeler.sec(id, () => secim(null, id));
   }
   // Son kullanılan çalışma dosyasına bir kez dönülür (profil başına, yalnız dosya hâlâ varsa).
   useEffect(() => {
@@ -509,12 +549,12 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     if (dersten) return;
     const son = belgeler.sonDosya;
     if (son && belgeler.isimler.includes(son))
-      void belgeler.sec(son, () => secim(null));
+      void belgeler.sec(son, () => secim(null, son));
   });
 
   const etkin: Record<Islem, boolean> = {
-    derle: oturum === "acik" && !!ornek && !mesgul,
-    calistir: oturum === "acik" && !!ornek && !mesgul,
+    derle: oturum === "acik" && derlenebilir && !mesgul,
+    calistir: oturum === "acik" && derlenebilir && !mesgul,
     durdur: mesgul && durdurulabilir,
   };
   const islemYap = (i: Islem) => {
@@ -1101,13 +1141,19 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                       aria-labelledby={`cpp-sekme-${sekme}`}
                       className="lab-sekme-icerik cpp-icerik"
                     >
-                      {dosya && (
+                      {dosya && !dosyaDerlenir && (
                         <p className="cpp-bos">
                           Çalışma dosyaları yalnız düzenlenebilir. Derlemek için
                           bir hazır örnek seç.
                         </p>
                       )}
-                      {!dosya && sekme === "konsol" && (
+                      {derlenebilir && eskidi && (
+                        <output className="cpp-not">
+                          Kod değişti. Aşağıdaki sonuç önceki metne ait; yeniden
+                          derle.
+                        </output>
+                      )}
+                      {derlenebilir && sekme === "konsol" && (
                         <Konsol
                           girdi={girdi}
                           setGirdi={setGirdi}
@@ -1123,10 +1169,10 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                           gonder={girdiGonder}
                         />
                       )}
-                      {!dosya && sekme === "sorunlar" && (
+                      {derlenebilir && sekme === "sorunlar" && (
                         <Sorunlar derleme={derleme} satiraGit={satiraGit} />
                       )}
-                      {!dosya && sekme === "derleme" && (
+                      {derlenebilir && sekme === "derleme" && (
                         <DerlemeCiktisi d={derleme} />
                       )}
                     </div>

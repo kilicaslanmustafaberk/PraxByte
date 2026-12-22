@@ -6,6 +6,7 @@ import type {
   CppHata,
   CppOlay,
   DerlemeSonucu,
+  DosyaDerlemeSonucu,
   PaketDurumu,
   SabitOrnek,
 } from "./types.ts";
@@ -152,6 +153,26 @@ export class CppServisi {
       session: profil,
       oturum: id,
       kaynak,
+    });
+    if (!this.t.yanit(s)) throw eskiSonuc();
+    this.sonDerleme = s.basarili ? s.istek : null;
+    return s;
+  }
+
+  /**
+   * Kaydedilmiş dosyayı derler (0.7.7B). Metin gönderilmez; Rust onu etkin profilin kaydından
+   * bu sürümle okur. Güvenlik kabulüne kadar Rust her isteği `kapali` hatasıyla reddeder.
+   */
+  async dosyaDerle(
+    belge: string,
+    revizyon: number,
+  ): Promise<DosyaDerlemeSonucu> {
+    const { id, profil } = this.acik();
+    const s = await cagir<DosyaDerlemeSonucu>("cpp_dosya_derle", {
+      session: profil,
+      oturum: id,
+      belge,
+      revizyon,
     });
     if (!this.t.yanit(s)) throw eskiSonuc();
     this.sonDerleme = s.basarili ? s.istek : null;

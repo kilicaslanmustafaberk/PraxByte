@@ -364,6 +364,12 @@ export function hataBasligi(h: CppHata): string {
       return "Laboratuvar oturumu kapandı. Ekranı yeniden açın.";
     case "derlemeYok":
       return "Önce kodun başarıyla derlenmesi gerekiyor.";
+    case "eskiSurum":
+      return "Kod bu sırada değişti. Yeniden derleyin.";
+    case "kayit":
+      return "Dosya kaydedilemedi; kod derlenmedi. Yazdıkların editörde duruyor.";
+    case "dosyaYok":
+      return "Çalışma dosyası bulunamadı.";
     default:
       return "İşlem tamamlanamadı.";
   }

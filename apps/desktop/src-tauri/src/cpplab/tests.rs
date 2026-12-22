@@ -122,3 +122,102 @@ fn kayitli_her_komut_izin_listesinde() {
         assert!(conf.contains(&izin), "tauri.conf.json: {izin}");
     }
 }
+
+/// Yalnız sistem geçici klasöründe, bu önekle açtığı profil alanını siler.
+struct ProfilAlani(std::path::PathBuf);
+
+impl ProfilAlani {
+    fn yeni(ad: &str) -> ProfilAlani {
+        let p = std::env::temp_dir().join(format!("praxbyte-cpp-test-{ad}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&p);
+        ProfilAlani(p)
+    }
+}
+
+impl Drop for ProfilAlani {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn taslak(id: &str, kod: &str) -> crate::storage::Draft {
+    serde_json::from_value(serde_json::json!({
+        "id": id, "code": kod, "context": {"language": "cpp", "step": 0,
+        "view": {"anchor": {"line": 1, "column": 1}, "head": {"line": 1, "column": 1}, "scrollTop": 0.0}}
+    }))
+    .unwrap()
+}
+
+#[test]
+fn dosya_kaynagi_izin_surum_ve_profile_bagli() {
+    let alan = ProfilAlani::yeni("kaynak");
+    let p = Profiles::new(Some(alan.0.clone()));
+    let a = p.create("Bir", 0).unwrap();
+    let b = p.create("İki", 1).unwrap();
+    let k = p.open(a.id.as_str()).unwrap().session;
+    let r1 = p.save_draft(&k, 0, &taslak("cpp-ödev", "ilk ğüş")).unwrap();
+
+    // Kapalıyken dosya var olsa da olmasa da yanıt aynıdır.
+    for ad in ["cpp-ödev", "cpp-yok", "../x"] {
+        let e = dosya_kaynagi(KULLANICI_KODU, &p, &k, ad, r1).unwrap_err();
+        assert_eq!(e.tur, "kapali");
+    }
+    let oku = |k: &SessionKey, ad: &str, r| dosya_kaynagi(true, &p, k, ad, r);
+    assert_eq!(oku(&k, "cpp-ödev", r1).unwrap(), "ilk ğüş");
+    assert_eq!(oku(&k, "cpp-yok", r1).unwrap_err().tur, "dosyaYok");
+    assert_eq!(oku(&k, "../x", r1).unwrap_err().tur, "dosyaYok");
+
+    // Yeni kayıttan sonra eski sürüm derlenemez; okuma sürümü ilerletmez.
+    let r2 = p.save_draft(&k, r1, &taslak("cpp-ödev", "yeni")).unwrap();
+    assert_eq!(oku(&k, "cpp-ödev", r1).unwrap_err().tur, "eskiSurum");
+    assert_eq!(oku(&k, "cpp-ödev", r2).unwrap(), "yeni");
+    assert_eq!(oku(&k, "cpp-ödev", r2).unwrap(), "yeni");
+
+    // Çöp kutusundaki dosya derlenemez.
+    let r3 = p.delete_draft(&k, r2, "cpp-ödev").unwrap();
+    assert_eq!(oku(&k, "cpp-ödev", r3).unwrap_err().tur, "dosyaYok");
+
+    // Profil değişince eski anahtar da yeni profil de bu dosyaya ulaşamaz.
+    let r4 = p.cpp_restore(&k, r3, "cpp-ödev").unwrap();
+    p.close_active().unwrap();
+    let k2 = p.open(b.id.as_str()).unwrap().session;
+    // Depo, geçersiz oturumu ve eski kayıt sürümünü aynı hatayla reddeder.
+    assert_eq!(oku(&k, "cpp-ödev", r4).unwrap_err().tur, "eskiSurum");
+    assert_eq!(oku(&k2, "cpp-ödev", 0).unwrap_err().tur, "dosyaYok");
+}
+
+/// Gerçek paket gerekir. İzin yalnız bu sınamada açılır; metinler sınamanın kendi metinleridir.
+#[test]
+#[ignore = "kurulu C++ dil paketi gerekir"]
+fn kayitli_dosya_gercek_paketle_derlenir_ve_tanisi_dogru_sutundadir() {
+    let alan = ProfilAlani::yeni("derle");
+    let p = Profiles::new(Some(alan.0.join("profil")));
+    let a = p.create("Bir", 0).unwrap();
+    let k = p.open(a.id.as_str()).unwrap().session;
+    let lab = CppLab::yeni(Ayar {
+        gecici_kok: alan.0.join("is"),
+        ..Ayar::urun().unwrap()
+    });
+    let bag = (k.profile_id.clone(), k.epoch);
+    let o = lab.ac(bag.clone()).unwrap();
+
+    let r1 = p.save_draft(&k, 0, &taslak("cpp-ödev", sabit::MERHABA)).unwrap();
+    let kaynak = dosya_kaynagi(true, &p, &k, "cpp-ödev", r1).unwrap();
+    let d = lab.derle(o, &bag, &kaynak, &|_| {}).unwrap();
+    assert!(d.basarili, "{}", d.ham_tani);
+    let c = lab.calistir(o, &bag, d.istek, "Çağrı", &|_| {}).unwrap();
+    assert_eq!((c.durum, c.cikis), ("bitti", 0));
+    assert!(c.stdout.contains("Çağrı"), "{}", c.stdout);
+
+    // Hatadan önce Türkçe harf ve UTF-16'da iki birim tutan karakter var.
+    let hatali = "int main() {\n    const char* s = \"ğüşİ😀\"; yok;\n}\n";
+    let r2 = p.save_draft(&k, r1, &taslak("cpp-ödev", hatali)).unwrap();
+    let kaynak = dosya_kaynagi(true, &p, &k, "cpp-ödev", r2).unwrap();
+    let d = lab.derle(o, &bag, &kaynak, &|_| {}).unwrap();
+    assert!(!d.basarili);
+    let t = d.tanilar.iter().find(|t| t.tur.ad() == "hata").unwrap();
+    let satir = hatali.lines().nth(1).unwrap();
+    let beklenen = satir[..satir.find("yok").unwrap()].encode_utf16().count() as u32 + 1;
+    assert_eq!((t.satir, t.sutun), (Some(2), Some(beklenen)));
+    lab.kapanis();
+}

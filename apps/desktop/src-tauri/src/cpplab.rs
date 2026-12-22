@@ -13,6 +13,7 @@
 //! - Güvenlik kabulü tamamlanana kadar öğrenci kodu derlenmez: `KULLANICI_KODU` kapalıdır ve
 //!   yalnız `sabit` modülündeki incelenmiş örnekler kabul edilir (kullanıcı kararı, 20.12.2026).
 
+use crate::storage::{Profiles, SessionKey, StorageError};
 use praxbyte_cpplab::oturum::{
     Ayar, CalismaSonucu, CppHata, CppLab, DerlemeSonucu, Olay, PaketDurumu,
 };
@@ -168,13 +169,43 @@ pub fn kaynak_izinli(kaynak: &str) -> Result<(), CppHataDto> {
     if KULLANICI_KODU || sabit::izinli(kaynak) {
         Ok(())
     } else {
-        Err(CppHataDto {
-            tur: "kapali".into(),
-            mesaj: "C++ kod çalıştırma henüz açılmadı: güvenlik kabulü tamamlanana kadar yalnız \
-                    PraxByte'ın sabit örnekleri derlenir."
-                .into(),
-        })
+        Err(kapali())
     }
+}
+
+fn kapali() -> CppHataDto {
+    CppHataDto {
+        tur: "kapali".into(),
+        mesaj: "C++ kod çalıştırma henüz açılmadı: güvenlik kabulü tamamlanana kadar yalnız \
+                PraxByte'ın sabit örnekleri derlenir."
+            .into(),
+    }
+}
+
+/// Kaydedilmiş öğrenci dosyasının derlenecek metni (0.7.7B). Metin ön yüzden alınmaz; etkin
+/// profilin kaydından, belge kimliği ve kayıt sürümüyle okunur. `izin` ürün komutunda her zaman
+/// [`KULLANICI_KODU`]'dur; kapalıyken dosyaya bakılmadan reddedilir.
+pub fn dosya_kaynagi(
+    izin: bool,
+    profiles: &Profiles,
+    session: &SessionKey,
+    belge: &str,
+    revizyon: i64,
+) -> Result<String, CppHataDto> {
+    if !izin {
+        return Err(kapali());
+    }
+    profiles
+        .cpp_source(session, revizyon, belge)
+        .map_err(|e| CppHataDto {
+            tur: match &e {
+                StorageError::StaleDraft => "eskiSurum",
+                StorageError::CppFile(_) | StorageError::InvalidDraft => "dosyaYok",
+                _ => "profil",
+            }
+            .into(),
+            mesaj: e.to_string(),
+        })
 }
 
 /// Arayüze gönderilen sabit örnek (0.7.3B).
@@ -318,6 +349,15 @@ impl From<DerlemeSonucu> for DerlemeDto {
             sure_ms: d.sure_ms,
         }
     }
+}
+
+/// Dosyadan derlemenin sonucu ve ait olduğu kaynak sürümü (0.7.7B).
+#[derive(Serialize, Debug)]
+pub struct DosyaDerlemeDto {
+    #[serde(flatten)]
+    pub derleme: DerlemeDto,
+    pub belge: String,
+    pub revizyon: i64,
 }
 
 #[derive(Serialize, Debug)]

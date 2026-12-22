@@ -87,6 +87,7 @@ fn main() {
             "cpp_ornekler",
             "cpp_ac",
             "cpp_derle",
+            "cpp_dosya_derle",
             "cpp_calistir",
             "cpp_iptal",
             "cpp_girdi",
