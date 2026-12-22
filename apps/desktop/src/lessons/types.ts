@@ -16,6 +16,11 @@ export interface Section {
   input?: string[];
   /** Tam programın beklenen çıktısı. Kalite aracı derleyici varsa programı derleyip bununla karşılaştırır. */
   output?: string[];
+  /**
+   * Bu bölümdeki kodun adım adım izlemesi (0.9.0). Kod ve girdi yeniden yazılmaz, bölümünkiler
+   * kullanılır; doğrulama aracı `trace` ile aynı denetimi yapar.
+   */
+  izleme?: Omit<Trace, "code" | "input">;
   /** Kod bilerek derlenmeyen bir örnektir (ör. hata gösterimi); kalite aracı derlemenin başarısız olduğunu denetler. */
   compileError?: boolean;
   /** T-SQL dersi: tablo görünümü, sorgu ve beklenen sonucu, iki tablo arasındaki ilişki (0.8.0A). */

@@ -240,12 +240,22 @@ async function main() {
 					expect: s.output ? "run" : "compile",
 				});
 		}
-		if (l.trace && hasMain(l.trace.code)) {
-			const t = l.trace;
+		const izler = [
+			["adım adım izleme", l.trace],
+			// Anlatım bölümünün kendi izlemesi (0.9.0): kod ve girdi bölümünkidir.
+			...l.intro
+				.filter((s) => s.code && s.izleme)
+				.map((s) => [
+					`izleme: ${s.heading}`,
+					{ ...s.izleme, code: s.code, input: s.input },
+				]),
+		];
+		for (const [ad, t] of izler) {
+			if (!t || !hasMain(t.code)) continue;
 			// Ölçüm sırası denetlenir: tablodaki dal ve tur sayısı gerçek çalışmayla aynı olmalı (cpp-izleme.mjs).
 			const plan = planTrace(t);
 			add({
-				where: `${meta.id} / adım adım izleme`,
+				where: `${meta.id} / ${ad}`,
 				code: instrument(t.code, plan.probes),
 				input: t.input,
 				output: t.steps.at(-1).out,

@@ -727,6 +727,54 @@ const forDongusu: LessonContent = {
         "}",
       ]),
       output: ["Tur 1", "Tur 2", "Tur 3"],
+      izleme: {
+        vars: ["i"],
+        steps: [
+          { line: null, vars: {}, out: [], note: "Program başlamadan önce." },
+          {
+            line: 3,
+            vars: { i: "1" },
+            out: [],
+            note: "Başlangıç bir kez çalışır: i = 1. Koşul: 1 <= 3 doğru → 1. tur.",
+          },
+          {
+            line: 4,
+            vars: { i: "1" },
+            out: ["Tur 1"],
+            note: "Gövde çalışır ve i'nin değerini yazar.",
+          },
+          {
+            line: 3,
+            vars: { i: "2" },
+            out: ["Tur 1"],
+            note: "Güncelleme: i++ → 2. Koşul: 2 <= 3 doğru → 2. tur.",
+          },
+          {
+            line: 4,
+            vars: { i: "2" },
+            out: ["Tur 1", "Tur 2"],
+            note: "Gövde ikinci kez çalışır.",
+          },
+          {
+            line: 3,
+            vars: { i: "3" },
+            out: ["Tur 1", "Tur 2"],
+            note: "Güncelleme: i++ → 3. Koşul: 3 <= 3 doğru → 3. tur (son tur).",
+          },
+          {
+            line: 4,
+            vars: { i: "3" },
+            out: ["Tur 1", "Tur 2", "Tur 3"],
+            note: "Gövde üçüncü kez çalışır.",
+          },
+          {
+            line: 3,
+            vars: { i: "4" },
+            out: ["Tur 1", "Tur 2", "Tur 3"],
+            note: "Güncelleme: i++ → 4. Koşul: 4 <= 3 yanlış: döngü biter ve program sonraki satıra geçer.",
+          },
+        ],
+      },
     },
     {
       heading: "for ile while aynı işi yapar",

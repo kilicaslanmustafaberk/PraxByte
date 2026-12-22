@@ -5,7 +5,7 @@
     "lineEnding": "lf"
   },
   "files": {
-    "includes": ["**", "!src/lessons/dizin.json"]
+    "includes": ["**", "!src/lessons/dizin.json", "!src/lessons/harita.json"]
   },
   "linter": {
     "enabled": true,

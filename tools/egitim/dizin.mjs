@@ -8,6 +8,35 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DERSLER = join(ROOT, "apps/desktop/src/lessons");
 export const DIZIN_YOLU = join(DERSLER, "dizin.json");
+export const HARITA_YOLU = join(DERSLER, "harita.json");
+
+/**
+ * Öğrenme haritasının ön bilgi bağları (0.9.0): ders → önce bilinmesi yararlı dersler. Bağlar
+ * müfredattaki `onBilgi` alanından gelir; dersi olmayan konu ve dersin kendisi atlanır.
+ */
+export function haritaMetni() {
+	const konular = ["asm8086", "cpp", "tsql"].flatMap((d) => {
+		const liste = [];
+		const gez = (x) => {
+			if (Array.isArray(x)) x.forEach(gez);
+			else if (x && typeof x === "object") {
+				if (x.uygulamaDersi && x.onBilgi) liste.push(x);
+				Object.values(x).forEach(gez);
+			}
+		};
+		gez(JSON.parse(readFileSync(join(ROOT, "egitim/mufredat", `${d}.json`), "utf8")));
+		return liste;
+	});
+	const ders = new Map(konular.map((k) => [k.id, k.uygulamaDersi]));
+	const bag = new Map();
+	for (const k of konular)
+		for (const o of k.onBilgi) {
+			const on = ders.get(o);
+			if (!on || on === k.uygulamaDersi) continue;
+			bag.set(k.uygulamaDersi, (bag.get(k.uygulamaDersi) ?? new Set()).add(on));
+		}
+	return `{\n${[...bag].map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify([...v])}`).join(",\n")}\n}\n`;
+}
 
 /** Aynı kavramın yazım farklarını birleştirir: `stack pointer, sp` ve `stack pointer (sp)`. */
 export const terimAnahtari = (dil, en) =>
@@ -71,11 +100,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 	const metin = dizinMetni(d);
 	const ozet = `${Object.keys(d.dersler).length} ders, ${d.terimler.length} terim, ${metin.length} karakter`;
 	if (process.argv.includes("--denetle")) {
-		const ayni = readFileSync(DIZIN_YOLU, "utf8").replace(/\r\n/g, "\n") === metin;
+		const oku = (yol) => readFileSync(yol, "utf8").replace(/\r\n/g, "\n");
+		const ayni = oku(DIZIN_YOLU) === metin && oku(HARITA_YOLU) === haritaMetni();
 		console.log(ayni ? `Dizin güncel: ${ozet}` : "Dizin eski: node tools/egitim/dizin.mjs çalıştır.");
 		process.exitCode = ayni ? 0 : 1;
 	} else {
 		writeFileSync(DIZIN_YOLU, metin);
+		writeFileSync(HARITA_YOLU, haritaMetni());
 		console.log(`Dizin yazıldı: ${ozet}`);
 	}
 }

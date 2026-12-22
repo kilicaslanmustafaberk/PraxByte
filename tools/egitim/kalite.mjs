@@ -192,8 +192,18 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
           );
         else paragraphs.set(p, meta.id);
       }
-    if (l.trace) {
-      const t = l.trace;
+    const izler = [
+      ...(l.trace ? [l.trace] : []),
+      ...l.intro
+        .filter((s) => s.izleme)
+        .map((s) => ({ ...s.izleme, code: s.code ?? [], output: s.output })),
+    ];
+    for (const t of izler) {
+      if (
+        t.output &&
+        JSON.stringify(t.output) !== JSON.stringify(t.steps.at(-1)?.out)
+      )
+        err(`İzlemenin son çıktısı bölümün çıktısından farklı: ${meta.id}`);
       if (!t.steps.length) err(`Adım adım izlemede adım yok: ${meta.id}`);
       for (const st of t.steps) {
         if (!st.note) err(`İzleme adımında açıklama yok: ${meta.id}`);
@@ -471,11 +481,19 @@ export async function checkAll() {
       "dogrulandi",
   ).length;
   // Dizin (0.8.7): pratik, yanlışlar, sözlük ve arama bu özetle çalışır; derslerden geri kalamaz.
-  const { DIZIN_YOLU, dizinMetni, dizinUret } = await import("./dizin.mjs");
+  const { DIZIN_YOLU, dizinMetni, dizinUret, HARITA_YOLU, haritaMetni } =
+    await import("./dizin.mjs");
   const dizin = readFileSync(DIZIN_YOLU, "utf8").replace(/\r\n/g, "\n");
   if (dizin !== dizinMetni(await dizinUret()))
     errors.push(
       "Eğitim dizini derslerden farklı: node tools/egitim/dizin.mjs çalıştırılmalı",
+    );
+  // Öğrenme haritasının bağları (0.9.0) müfredatla aynı kalmalı.
+  if (
+    readFileSync(HARITA_YOLU, "utf8").replace(/\r\n/g, "\n") !== haritaMetni()
+  )
+    errors.push(
+      "Öğrenme haritası müfredattan farklı: node tools/egitim/dizin.mjs çalıştırılmalı",
     );
   // Müfredat konusu olmayan dersler (birleşik pekiştirme) ders sayısını konu sayısından büyük yapar.
   const konuDersleri = new Set(topics.map((t) => t.uygulamaDersi));
