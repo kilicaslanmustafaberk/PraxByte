@@ -400,14 +400,29 @@ export function derlemeDurumu(d: DerlemeSonucu): DurumMetni {
  * Çalışma sonucunu aşamaya çevirir. Program iptalden önce kendiliğinden bittiyse sonuç
  * "bitti" gelir ve başarı sayılır; iptal hatası gösterilmez.
  */
+/** Windows'un süreci durdurduğu hata kodları (0xC…). `return -1` bunlardan değildir. */
+export function coktu(cikis: number): boolean {
+  return Math.floor(cikis / 0x10000000) === 0xc;
+}
+
+/** Çıkış kodu programda yazıldığı gibi: 4294967295 yerine -1; çökme kodları onaltılık. */
+export function cikisKodu(cikis: number): string {
+  return coktu(cikis)
+    ? `0x${cikis.toString(16).toUpperCase()}`
+    : String(cikis | 0);
+}
+
 export function calismaDurumu(c: CalismaSonucu): DurumMetni {
-  if (c.durum === "bitti")
-    return c.cikis === 0
-      ? { asama: "basarili", metin: "Program başarıyla bitti." }
-      : {
-          asama: "hata",
-          metin: `Program hata koduyla bitti (çıkış kodu ${c.cikis}).`,
-        };
+  if (c.durum === "bitti") {
+    if (c.cikis === 0)
+      return { asama: "basarili", metin: "Program başarıyla bitti." };
+    return {
+      asama: "hata",
+      metin: coktu(c.cikis)
+        ? "Program çalışırken çöktü."
+        : "Program hata koduyla bitti.",
+    };
+  }
   if (c.durum === "iptal")
     return { asama: "durduruldu", metin: "Çalıştırma iptal edildi." };
   return {

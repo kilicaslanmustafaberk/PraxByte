@@ -112,10 +112,18 @@ export function useCppDosyalari(
       return false;
     }
   }
+  /**
+   * Kayıt sürümünü değiştiren işler tek sırada yürür. Yoksa geri yükleme sürerken başlayan
+   * otomatik kayıt eski sürümle gider ve reddedilirdi.
+   */
+  function siraya(is: () => Promise<boolean>): Promise<boolean> {
+    sira.current = sira.current.then(is, is);
+    return sira.current;
+  }
   function kaydet(): Promise<boolean> {
     window.clearTimeout(zaman.current);
-    sira.current = sira.current
-      .then(async () => {
+    return siraya(() =>
+      (async () => {
         if (!kirli.current) return true;
         const ed = editor.current,
           id = acik.current;
@@ -137,19 +145,20 @@ export function useCppDosyalari(
           if (kirli.current) setDurum("Değiştirildi");
         }
         return ok && !kirli.current;
-      })
-      .catch(() => {
+      })().catch(() => {
         setUyari("Kayıt tamamlanamadı. Belge açık tutuldu.");
         return false;
-      });
-    return sira.current;
+      }),
+    );
   }
-  function degisti() {
-    if (!acik.current || geciyor.current) return;
+  /** Öğrenci yazdıysa `true`; belge değişirken editöre konan metin değişiklik sayılmaz. */
+  function degisti(): boolean {
+    if (!acik.current || geciyor.current) return false;
     kirli.current = true;
     setDurum("Değiştirildi");
     window.clearTimeout(zaman.current);
     zaman.current = window.setTimeout(() => void kaydet(), 650);
+    return true;
   }
   async function gec(is: () => Promise<boolean>) {
     if (geciyor.current) return;
@@ -281,34 +290,40 @@ export function useCppDosyalari(
     if (!session || surum.current === null) return false;
     const ok = await kaydet();
     if (!ok) return false;
-    try {
-      surum.current = await restoreCppFile(session, surum.current, id);
-      const w = await loadWorkspace(session);
-      surum.current = w.revision;
-      const d = w.drafts.find((x) => x.id === id);
-      if (d) belgeler.current.set(id, d);
-      if (sonSilinen === id) setSonSilinen(null);
-      setUyari("");
-      await copuYenile();
-      return true;
-    } catch (e) {
-      setUyari(ileti(e, "Dosya geri yüklenemedi."));
-      return false;
-    }
+    return siraya(async () => {
+      if (surum.current === null) return false;
+      try {
+        surum.current = await restoreCppFile(session, surum.current, id);
+        const w = await loadWorkspace(session);
+        surum.current = w.revision;
+        const d = w.drafts.find((x) => x.id === id);
+        if (d) belgeler.current.set(id, d);
+        if (sonSilinen === id) setSonSilinen(null);
+        setUyari("");
+        await copuYenile();
+        return true;
+      } catch (e) {
+        setUyari(ileti(e, "Dosya geri yüklenemedi."));
+        return false;
+      }
+    });
   }
   async function kaliciSil(id: string) {
     if (!session || surum.current === null) return false;
     const ok = await kaydet();
     if (!ok) return false;
-    try {
-      surum.current = await purgeCppFile(session, surum.current, id);
-      if (sonSilinen === id) setSonSilinen(null);
-      await copuYenile();
-      return true;
-    } catch (e) {
-      setUyari(ileti(e, "Dosya kalıcı olarak silinemedi."));
-      return false;
-    }
+    return siraya(async () => {
+      if (surum.current === null) return false;
+      try {
+        surum.current = await purgeCppFile(session, surum.current, id);
+        if (sonSilinen === id) setSonSilinen(null);
+        await copuYenile();
+        return true;
+      } catch (e) {
+        setUyari(ileti(e, "Dosya kalıcı olarak silinemedi."));
+        return false;
+      }
+    });
   }
   return {
     yenidenAdlandir,

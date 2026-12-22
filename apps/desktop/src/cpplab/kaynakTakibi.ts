@@ -20,6 +20,11 @@ export class KaynakTakibi {
     this.metin += 1;
   }
 
+  /** Açık dosyanın adı değişti; metin aynıdır, yeni derleme yeni adla istenir. */
+  adlandir(eski: string, yeni: string) {
+    if (this.belge === eski) this.belge = yeni;
+  }
+
   /** Öğrenci metni değiştirdi. */
   degisti() {
     this.metin += 1;

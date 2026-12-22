@@ -145,7 +145,7 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi }) {
 		draft_delete: ({ revision, id }) => { const r = surum(revision); d.cop[id] = d.taslaklar[id]; delete d.taslaklar[id]; yaz(); return r; },
 		cpp_file_rename: ({ revision, old, new: y }) => { const r = surum(revision); d.taslaklar[y] = { ...d.taslaklar[old], id: y }; delete d.taslaklar[old]; yaz(); return r; },
 		cpp_file_trash: () => Object.keys(d.cop).map((id) => ({ id, deletedAt: "2026-12-22T10:00:00Z" })),
-		cpp_file_restore: ({ revision, id }) => { const r = surum(revision); d.taslaklar[id] = d.cop[id]; delete d.cop[id]; yaz(); return r; },
+		cpp_file_restore: async ({ revision, id }) => { const r = surum(revision); d.taslaklar[id] = d.cop[id]; delete d.cop[id]; yaz(); await bekle(t.yavasGeri ?? 0); return r; },
 		cpp_file_purge: ({ revision, id }) => { const r = surum(revision); delete d.cop[id]; yaz(); return r; },
 		note_list: () => [], lesson_progress: () => [], exercise_review_list: () => [],
 		project_list: () => Object.values(d.projeler).map((p) => p.summary),

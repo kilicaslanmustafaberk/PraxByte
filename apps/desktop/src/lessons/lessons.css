@@ -138,6 +138,18 @@
   gap: 16px;
   align-items: start;
 }
+.pb-lesson-table {
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 14px;
+}
+.pb-lesson-table th,
+.pb-lesson-table td {
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  text-align: left;
+  vertical-align: top;
+}
 .pb-demo-regs {
   width: 100%;
   border-collapse: collapse;
@@ -274,18 +286,6 @@
 }
 .pb-lesson-why p {
   margin: 4px 0;
-}
-.pb-lesson-table {
-  border-collapse: collapse;
-  margin: 8px 0;
-  font-size: 14px;
-}
-.pb-lesson-table th,
-.pb-lesson-table td {
-  padding: 4px 10px;
-  border-bottom: 1px solid var(--border-soft);
-  text-align: left;
-  vertical-align: top;
 }
 .pb-lesson-terms div {
   margin: 6px 0;

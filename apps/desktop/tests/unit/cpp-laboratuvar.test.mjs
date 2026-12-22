@@ -1,7 +1,12 @@
 // 0.7.8A C++ laboratuvarı: belge başına girdi defteri, Türkçe arama ve kopya adı.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ORNEK_BILGI } from "../../src/cpplab/bicim.ts";
+import {
+  calismaDurumu,
+  cikisKodu,
+  coktu,
+  ORNEK_BILGI,
+} from "../../src/cpplab/bicim.ts";
 import { DERS_ORNEKLERI, PROJE_HAZIRLIK } from "../../src/cpplab/dersBagi.ts";
 import { GirdiDefteri, girdiAnahtari } from "../../src/cpplab/girdiler.ts";
 import { eslesir, kopyaAdi, ornekEslesir } from "../../src/cpplab/liste.ts";
@@ -15,6 +20,18 @@ const depo = () => {
     setItem: (k, v) => void m.set(k, v),
   };
 };
+
+test("return -1 çökme sayılmaz ve yazıldığı gibi gösterilir", () => {
+  assert.equal(coktu(0xffffffff), false);
+  assert.equal(cikisKodu(0xffffffff), "-1");
+  assert.equal(cikisKodu(3), "3");
+  for (const k of [0xc0000005, 0xc0000094, 0xc00000fd, 0xc0000409])
+    assert.ok(coktu(k));
+  assert.equal(cikisKodu(0xc0000005), "0xC0000005");
+  const c = { durum: "bitti", cikis: 0xc0000094 };
+  assert.match(calismaDurumu(c).metin, /çöktü/);
+  assert.match(calismaDurumu({ ...c, cikis: 0xffffffff }).metin, /hata kodu/);
+});
 
 test("her belgenin girdisi ayrıdır ve yeniden açılınca durur", () => {
   const d = depo();

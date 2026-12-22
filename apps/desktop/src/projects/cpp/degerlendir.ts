@@ -7,6 +7,7 @@
  * Sonuç yalnız denenen durumları anlatır. `insan` listesindeki ölçütler hiçbir zaman otomatik
  * geçti sayılmaz ve ileti bunu her zaman söyler.
  */
+import { cikisKodu, coktu } from "../../cpplab/bicim.ts";
 import { aciklama } from "../../cpplab/tani.ts";
 import type { CalismaSonucu, DerlemeSonucu } from "../../cpplab/types.ts";
 import type {
@@ -60,7 +61,7 @@ function senaryoSonucu(s: Senaryo, c: CalismaSonucu): CppCaseResult {
   const fark = ilkFark(s, c.stdout);
   if (c.durum !== "bitti")
     mesaj = DURUM[c.durum] ?? `Program durduruldu (${c.durum}).`;
-  else if (c.cikis >= 0x80000000)
+  else if (coktu(c.cikis))
     mesaj =
       "Program çalışırken çöktü. Dizi sınırı, sıfıra bölme ve yakalanmayan istisnaları denetle.";
   else if (fark)
@@ -68,7 +69,7 @@ function senaryoSonucu(s: Senaryo, c: CalismaSonucu): CppCaseResult {
       ? "Bu durumda çıktı beklenenden farklı."
       : `${fark.satir}. satır: ${fark.neden}`;
   else if (c.cikis !== s.cikis)
-    mesaj = `Çıktı doğru, ancak program ${s.cikis} yerine ${c.cikis} koduyla bitti.`;
+    mesaj = `Çıktı doğru, ancak program ${s.cikis} yerine ${cikisKodu(c.cikis)} koduyla bitti.`;
   const passed = mesaj === null;
   return {
     id: s.id,

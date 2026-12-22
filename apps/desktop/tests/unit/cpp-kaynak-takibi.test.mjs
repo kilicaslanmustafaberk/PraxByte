@@ -52,6 +52,14 @@ test("kaynak takibi: metin veya belge değişince damga eskir", () => {
   assert.equal(t.guncel(e), false, "aynı dosya yeniden açılsa da eskidir");
 });
 
+test("yeniden adlandırılan dosya yeni adıyla derlenir", async () => {
+  const k = kur();
+  k.takip.adlandir("cpp-ödev", "cpp-ödev-2");
+  k.takip.adlandir("cpp-başka", "cpp-x");
+  await dosyayiDerle(k.a);
+  assert.deepEqual(k.cagri, ["kaydet", "derle cpp-ödev-2 7"]);
+});
+
 test("dosyadan derleme önce kaydeder, sonra kaydedilen sürümü derler", async () => {
   const k = kur();
   const { sonuc: s, damga } = await dosyayiDerle(k.a);

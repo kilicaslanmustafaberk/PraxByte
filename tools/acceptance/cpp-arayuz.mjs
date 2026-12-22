@@ -193,6 +193,72 @@ async function anlatim(t) {
 	gecti("ayrıntılar kapalı başlar; Girdiye koy yalnız girdiyi değiştirir, program çalıştırmaz");
 }
 
+/** 0.7.9A: öğrenci dosyası açıkken (yalnız taklitte) derleme sonucu ile dosya durumunun tutarlılığı. */
+async function serbest(t) {
+	const { yeniDosya } = akis(t);
+	const kod = "int main() { return yok; }\n";
+	const isaret = `document.querySelectorAll(".cm-lintRange, .cm-lint-marker").length`;
+	await yeniDosya("ilk");
+	await t.bekle(`${acikDosya} === "ilk.cpp"`);
+	await t.d(`document.querySelector(".cm-content").focus()`);
+	await t.yaz(kod);
+	// Yeniden adlandırılan dosya yeni adıyla derlenir.
+	await t.tikla(t.metin("Yeniden adlandır"));
+	await t.deger("#cpp-ad", "ikinci");
+	await t.tus("Enter");
+	await t.bekle(`${acikDosya} === "ikinci.cpp"`);
+	await t.tus("F7");
+	await t.bekle(t.q(".cpp-sorun"));
+	assert.ok(await t.d(`${isaret} > 0`));
+	gecti("yeniden adlandırılan dosya yeni adıyla derlenir");
+	// Derleme sürerken yazılırsa eski konumlar işaretlenmez.
+	await t.d("__taklit.derlemeMs = 600");
+	await t.d(`document.querySelector(".cm-content").focus()`);
+	await t.tus("F7");
+	await t.yaz("\n\n");
+	await t.bekle(t.q(".cpp-sorun"));
+	await t.bekle(`document.body.innerText.includes("önceki metne ait")`);
+	assert.equal(await t.d(isaret), 0);
+	gecti("derleme sürerken değişen kodda eski hata konumu işaretlenmez, uyarı çıkar");
+	// Başka dosyada eski sonucun uyarısı kalmaz.
+	await t.d("__taklit.derlemeMs = 60");
+	await yeniDosya("temiz");
+	await t.bekle(`${acikDosya} === "temiz.cpp"`);
+	assert.ok(!(await t.d(`document.body.innerText.includes("önceki metne ait")`)));
+	gecti("dosya değişince önceki dosyanın uyarısı taşınmaz");
+	// Uyarı veren program ikinci kez çalıştırılınca derleme bilgisi silinmez.
+	await t.tus("F5");
+	await t.bekle(t.q(".cpp-stdout"));
+	await t.tus("F5");
+	await t.bekle(t.q(".cpp-stdout"));
+	await t.tikla(t.metin("Sorunlar"));
+	assert.ok(await t.d(`document.body.innerText.includes("Derleyici sorun bildirmedi")`));
+	assert.equal(await t.d("__taklit.derlenen.length"), 3);
+	gecti("değişmeyen kod yeniden derlenmez, derleme bilgisi durur");
+	// Geri yükleme sürerken yazılan metin de kaydedilir.
+	await t.tikla(t.metin("Sil"));
+	await t.bekle(t.q(".cpp-geri-al"));
+	await t.tikla(`[...document.querySelectorAll(".cpp-dosya")].find((b) => b.innerText === "ikinci.cpp")`);
+	await t.bekle(`${acikDosya} === "ikinci.cpp"`);
+	await t.d("__taklit.yavasGeri = 1500");
+	await t.d(`${t.q(".cpp-cop")}.open = true`);
+	await t.tikla(t.metin("Geri yükle"));
+	await t.d(`document.querySelector(".cm-content").focus()`);
+	await t.yaz("// araya giren\n");
+	await t.bekle(`!${t.q(".cpp-cop")} && ${t.q(".cpp-kayit")}.innerText === "Kaydedildi"`);
+	assert.ok(await t.d(`__taklit.d.taslaklar["cpp-ikinci"].code.includes("araya giren")`));
+	gecti("geri yükleme sürerken yazılan metin kaybolmaz ve sürüm çakışması vermez");
+}
+
+/** 0.7.9A: başlama olayı gelmeden başka örnek seçilirse laboratuvar kilitli kalmaz. */
+async function yaris(t) {
+	await t.bekle(`${ornek("raii")} && !${ornek("raii")}.disabled`);
+	await t.d("__taklit.derlemeMs = 3000");
+	await t.d(`(() => { document.querySelector("[data-islem=derle]").click(); ${ornek("raii")}.click(); })()`);
+	await t.bekle(`${ornek("raii")}.getAttribute("aria-current") === "true" && ${hazir}`, 30);
+	gecti("derleme başlarken örnek değiştirilince iş durur, düğmeler açık kalır");
+}
+
 async function hazirlik(t) {
 	await t.git({ screen: "project", projectId: "cpp.proje.market-fisi", editor: "codemirror" });
 	await t.bekle(t.q(".pb-cpp-hazirlik"));
@@ -260,6 +326,7 @@ const cok = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`ödev-${St
 const r = await Promise.allSettled([calistir(dosyalar), calistir(konsol), calistir(anlatim), calistir(hazirlik),
 	calistir(function paketYok(t) { return paketsiz(t, "C++ dil paketi bulunamadı."); }, { paketHatasi: { tur: "paketYok", mesaj: "klasör yok" } }, false),
 	calistir(function paketBozuk(t) { return paketsiz(t, "Dil paketi doğrulanamadı."); }, { paketHatasi: { tur: "paketBozuk", mesaj: "özet farklı" } }, false),
+	calistir(serbest, { izin: true }), calistir(yaris),
 	calistir(boyutlar, { dosyalar: cok })]);
 for (const x of r) if (x.status === "rejected") console.log("KALDI ", x.reason);
 process.exit(r.every((x) => x.status === "fulfilled") ? 0 : 1);
