@@ -15,6 +15,8 @@ export type View =
       lesson?: string;
       returnTo?: string;
       bolum?: EgitimBolumu;
+      /** Ders, son kalınan bölümden açılır. */
+      devam?: boolean;
     }
   | { screen: "editor"; editor: EditorKind }
   | { screen: "project"; projectId: string; editor: EditorKind }
@@ -80,6 +82,7 @@ export function readView(): View {
       ...(typeof v.lesson === "string" ? { lesson: v.lesson } : {}),
       ...(typeof v.returnTo === "string" ? { returnTo: v.returnTo } : {}),
       ...(v.bolum && BOLUMLER.includes(v.bolum) ? { bolum: v.bolum } : {}),
+      ...(v.devam === true ? { devam: true } : {}),
     };
   if (
     v?.screen === "project" &&

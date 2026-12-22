@@ -194,7 +194,7 @@ try {
 	await h.catalog();
 	const b1 = await h.badges(CPP);
 	const asmB = await h.badges(ASM);
-	if (b1 !== "Tekrar çalışılacak|Tamamlandı" || asmB !== "")
+	if (b1 !== "Devam ediyor|Tekrar gerekli|Tamamlandı" || asmB !== "")
 		throw Error(`İşaretler beklenmedik: C++ "${b1}", Assembly "${asmB}"`);
 	console.log("C++ işaretleri Assembly'den ayrı OK");
 
@@ -223,7 +223,7 @@ try {
 	await h.offline();
 	await h.enterProfile("Deneme");
 	await h.catalog();
-	await h.badgesBe(CPP, "Tekrar çalışılacak|Tamamlandı");
+	await h.badgesBe(CPP, "Devam ediyor|Tekrar gerekli|Tamamlandı");
 	console.log("kapat/aç sonrası işaretler OK");
 } finally {
 	console.log("exit ms", await cdpCikis(a));

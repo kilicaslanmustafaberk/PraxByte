@@ -61,6 +61,10 @@
   border-radius: 999px;
   font-size: 12px;
 }
+.pb-badge-warn {
+  border-color: var(--warn);
+  color: var(--warn);
+}
 .pb-badge-done {
   border-color: var(--accent);
   color: var(--accent);
@@ -713,4 +717,40 @@
 }
 .pb-lesson-page h1:focus-visible {
   outline: none;
+}
+.pb-kalinan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.pb-diller {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 8px;
+}
+.pb-dil-karti {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pb-dil-karti span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pb-dil-karti[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.pb-dil-karti progress {
+  width: 100%;
 }

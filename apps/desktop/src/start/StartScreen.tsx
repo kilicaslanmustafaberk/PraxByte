@@ -1,13 +1,25 @@
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import logo from "../../../../Marka/PraxByte.svg";
 import { Shell } from "../app/Shell";
 import { useSettings } from "../app/settingsStore";
 import { EDITOR_LABELS, THEME_LABELS } from "../editor/types";
+import { type OgrenmeDurumu, sonDersler } from "../lessons/durum";
+import { ogrenmeDurumu } from "../lessons/ogrenme";
 import { useProfileState } from "../profile/store";
-import { readUnsaved } from "../session";
+import { type EgitimBolumu, readUnsaved } from "../session";
 import { Icon } from "../ui/icons";
+
+// Ders kataloğunu ana ekran paketine katmamak için ayrı yüklenir.
+const CalismaOzeti = lazy(() => import("./CalismaOzeti"));
 
 const messages = {
   idle: "",
@@ -19,7 +31,7 @@ const messages = {
 
 interface StartScreenProps {
   /** Kod editörünü ayarlardaki editörle açar. */
-  learn?: (lesson: string) => void;
+  learn?: (lesson: string, devam?: boolean) => void;
   onTour?: () => void;
   onOpenEditor: () => void;
   onOpenNotes: () => void;
@@ -29,6 +41,9 @@ interface StartScreenProps {
   onOpenCppLab?: () => void;
   /** Görsel SQL ortamı (0.8.4); verilmezse düğme gösterilmez. */
   onOpenSql?: () => void;
+  /** Eğitimler ekranının bir bölümünü açar (0.8.7); verilmezse özet gösterilmez. */
+  onLearning?: (bolum: EgitimBolumu) => void;
+  onOpenProject?: (id: string) => void;
 }
 
 /** Ana sayfa. Editör kodu yüklenmez; bellek bütçesi başlangıç ekranı için ölçülür. */
@@ -41,6 +56,8 @@ export function StartScreen({
   onOpenLab,
   onOpenCppLab,
   onOpenSql,
+  onLearning,
+  onOpenProject,
 }: StartScreenProps) {
   const title = useRef<HTMLHeadingElement>(null);
   // Profil formu kaldırılınca odak belge gövdesinde kalabilir.
@@ -52,8 +69,24 @@ export function StartScreen({
   const [version, setVersion] = useState("Sürüm okunuyor…");
   const [status, setStatus] = useState<keyof typeof messages>("idle");
   const { settings } = useSettings();
-  const { active, lastDocument, backupError } = useProfileState();
-  const last = localStorage.getItem("lesson-" + active?.id);
+  const { active, session, lastDocument, backupError } = useProfileState();
+  const [durum, setDurum] = useState<OgrenmeDurumu | null>(null);
+  useEffect(() => {
+    if (!session || !onLearning) return;
+    let canli = true;
+    ogrenmeDurumu(session).then(
+      (d) => canli && setDurum(d),
+      // Özet okunamazsa ana sayfa onsuz çalışır; Eğitimler ekranı hatayı gösterir.
+      () => undefined,
+    );
+    return () => {
+      canli = false;
+    };
+  }, [session, onLearning]);
+  // Son ders profilde durur (0.8.7C); eski sürümden kalan kayıt yalnız yedek olarak okunur.
+  const last =
+    (durum && sonDersler(durum)[0]?.lessonId) ??
+    localStorage.getItem(`lesson-${active?.id}`);
   const unsaved = readUnsaved();
 
   useEffect(() => {
@@ -107,7 +140,9 @@ export function StartScreen({
           <button
             type="button"
             className="pb-button pb-button-primary"
-            onClick={() => learn?.(last ?? "asm8086.a00-program-ve-islemci")}
+            onClick={() =>
+              learn?.(last ?? "asm8086.a00-program-ve-islemci", !!last)
+            }
           >
             {last ? "Kaldığım yerden devam et" : "Öğrenmeye başla"}
           </button>
@@ -165,6 +200,16 @@ export function StartScreen({
               Devam et <Icon name="next" size={16} />
             </button>
           </section>
+        )}
+        {durum && session && onLearning && (
+          <Suspense fallback={null}>
+            <CalismaOzeti
+              session={session}
+              durum={durum}
+              onBolum={onLearning}
+              onProje={(id) => onOpenProject?.(id)}
+            />
+          </Suspense>
         )}
         <div className="pb-home-grid">
           <section className="pb-card" aria-labelledby="pb-lab-title">

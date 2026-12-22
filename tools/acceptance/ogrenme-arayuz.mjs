@@ -146,7 +146,62 @@ async function pratik() {
 	} finally { await t.kapat(); }
 }
 
-const senaryolar = { yanlislar, degisen, pratik };
+const alan = `document.querySelector(".pb-lessons")`;
+const bekletme = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function ilerleme() {
+	const t = await taklitAc({ gorunum: { screen: "lessons", lesson: DERS } });
+	const etkin = async () => (await durum(t)).activity.find((a) => a.lessonId === "cpp.c03-aritmetik");
+	try {
+		await t.bekle(`document.querySelectorAll(".pb-ex").length === 3`);
+		await t.bekle(`window.__taklit.d.ogrenme?.activity.length === 1`);
+		// Yalnız açmak: konum ve "incelendi" yok.
+		await bekletme(500);
+		assert.deepEqual([(await etkin()).section, (await etkin()).seen], [null, false]);
+		// Sona atlamak incelenmiş saymaz.
+		await t.d(`${alan}.scrollTop = ${alan}.scrollHeight`);
+		await t.bekle(`window.__taklit.d.ogrenme.activity[0].section === "Uygulamalar"`);
+		assert.equal((await etkin()).seen, false);
+		// Ortadaki bölüme dön ve kapat-aç: bölüm hatırlanır.
+		const bolumler = await t.d(`[...document.querySelectorAll("[data-bolum]")].map((e) => e.dataset.bolum)`);
+		assert.ok(bolumler.length >= 3);
+		await t.d(`document.querySelectorAll("[data-bolum]")[1].scrollIntoView({ block: "start" })`);
+		await t.bekle(`window.__taklit.d.ogrenme.activity[0].section === ${JSON.stringify(bolumler[1])}`);
+		await t.git({ screen: "start" });
+		await t.bekle(`document.querySelector(".pb-calisma")`);
+		assert.match(await t.d(`document.querySelector(".pb-calisma").innerText`), /Aritmetik işlemler/);
+		await t.cek(join(ekran, "ana-sayfa-ozet.png"));
+		await t.tikla(t.metin("Kaldığım yerden devam et"));
+		await t.bekle(`document.querySelector(".pb-kalinan")?.innerText.includes(${JSON.stringify(bolumler[1])})`);
+		await bekletme(300);
+		const ust = await t.d(`document.querySelectorAll("[data-bolum]")[1].getBoundingClientRect().top - ${alan}.getBoundingClientRect().top`);
+		assert.ok(Math.abs(ust) < 40, `bölüm üstte açılmalı: ${ust}`);
+		// Bölüm bölüm okununca "İçerik incelendi"; tamamlandı yalnız düğmeyle.
+		const n = bolumler.length;
+		for (let i = 0; i < n; i++) {
+			await t.d(`document.querySelectorAll("[data-bolum]")[${i}].scrollIntoView({ block: "start" })`);
+			await bekletme(400);
+		}
+		await t.bekle(`window.__taklit.d.ogrenme.activity.find((a) => a.lessonId === "${DERS}").seen`);
+		await t.tikla(`document.querySelector('[aria-label^="Geri"]')`);
+		const kart = `[...document.querySelectorAll("button.pb-lesson-card")].find((b) => b.querySelector("strong").innerText === "Aritmetik işlemler")`;
+		await t.bekle(`${kart}?.innerText.includes("İçerik incelendi")`);
+		await t.tikla(kart);
+		await t.tikla(`document.querySelector(".pb-lesson-marks button")`);
+		await t.tikla(`document.querySelector('[aria-label^="Geri"]')`);
+		await t.bekle(`${kart}?.innerText.includes("Tamamlandı")`);
+		await bolum(t, "İlerleme");
+		await t.bekle(`document.querySelector(".pb-dil-karti[aria-pressed=true]")?.innerText.includes("1 / 87 ders tamamlandı (%1)")`);
+		await t.cek(join(ekran, "ilerleme.png"));
+		await t.boyut(700, 900);
+		await bekletme(200);
+		assert.ok((await tasma(t)) <= 0, "dar pencerede yana taşma olmamalı");
+		assert.deepEqual(t.hatalar, []);
+		return "ilerleme: açmak ve sona atlamak tamamlamıyor; bölüm hatırlanıyor; durumlar ve yüzde doğru";
+	} finally { await t.kapat(); }
+}
+
+const senaryolar = { yanlislar, degisen, pratik, ilerleme };
 const istenen = process.argv.slice(3);
 const sonuc = await Promise.allSettled(
 	Object.entries(senaryolar).filter(([ad]) => !istenen.length || istenen.includes(ad)).map(([ad, f]) => f().catch((e) => { throw Error(`${ad}: ${e.message}`); })),

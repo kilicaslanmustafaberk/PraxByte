@@ -16,8 +16,15 @@ import { PROJECTS, projectMeta } from "../projects/catalog";
 import type { EgitimBolumu } from "../session";
 import type { LessonProgress } from "./api";
 import { CATALOG, type LessonMeta, PLANNED } from "./catalog";
+import { DersRozetleri } from "./DersRozetleri";
 import { type Dizin, dizinYukle } from "./dizin";
-import { type OgrenmeDurumu, type SoruGecmisi, sonDersler } from "./durum";
+import {
+  type DersOzeti,
+  dersOzetleri,
+  type OgrenmeDurumu,
+  type SoruGecmisi,
+  sonDersler,
+} from "./durum";
 import { Code, ExerciseCard, formatValue, type YanitKaydi } from "./Exercises";
 import { type AdimBilgisi, izBilgisi } from "./izBilgisi.ts";
 import { useOgrenme } from "./ogrenme";
@@ -25,12 +32,14 @@ import { soruOzeti } from "./soru";
 import { BetikSahnesi, SorguSahnesi, SqlBolumu } from "./tsql/Gorunum";
 import type { LessonContent, Trace } from "./types";
 import { demoSteps, keyLabel } from "./types";
+import { UYGULAMALAR, useKonum } from "./useKonum";
 import "./lessons.css";
 import "../projects/projects.css";
 
 const PREVIEW_SESSION: SessionKey = { profileId: "onizleme", epoch: 0 };
 const NONE: LessonProgress = { completed: false, review: false };
 
+const Ilerleme = lazy(() => import("./Ilerleme"));
 const Pratik = lazy(() => import("./Pratik"));
 const Yanlislar = lazy(() => import("./Yanlislar"));
 
@@ -39,6 +48,7 @@ const BOLUMLER: [EgitimBolumu, string][] = [
   ["dersler", "Dersler"],
   ["pratik", "Pratik"],
   ["yanlislar", "Yanlışlarım"],
+  ["ilerleme", "İlerleme"],
 ];
 
 /** Son çalışılan derslerin dili; kayıt yoksa ilk dil. */
@@ -46,6 +56,12 @@ const sonDil = (d: OgrenmeDurumu) =>
   CATALOG.find((l) => l.id === sonDersler(d)[0]?.lessonId)?.course.id ??
   CATALOG[0]?.course.id ??
   "";
+
+function bolumeGit(alan: HTMLElement | null, bolum: string) {
+  const e = [...(alan?.querySelectorAll<HTMLElement>("[data-bolum]") ?? [])];
+  const hedef = e.find((x) => x.dataset.bolum === bolum);
+  requestAnimationFrame(() => hedef?.scrollIntoView({ block: "start" }));
+}
 
 /** Eğitimler. Katalog küçüktür; ders içeriği yalnız açılınca, modül parçası olarak yüklenir. */
 export default function Lessons(props: {
@@ -59,6 +75,8 @@ export default function Lessons(props: {
   returnTo?: string;
   /** Açılacak bölüm (0.8.7); verilmezse ders listesi. */
   bolum?: EgitimBolumu;
+  /** Ders, son kalınan bölümden açılır (0.8.7C). */
+  devam?: boolean;
 }) {
   const profile = useProfileState();
   const session = profile.session ?? (IN_TAURI ? null : PREVIEW_SESSION);
@@ -95,6 +113,39 @@ export default function Lessons(props: {
     [ogrenme.durum],
   );
   const kaydirma = useRef<HTMLDivElement>(null);
+  const ozetler = useMemo(
+    () =>
+      dizin && ogrenme.durum
+        ? dersOzetleri(ogrenme.durum, dizin)
+        : new Map<string, DersOzeti>(),
+    [dizin, ogrenme.durum],
+  );
+  // Açılıştaki konum saklanır; ders okunurken değişen kayıt bu ekranı etkilemez.
+  const [acilis, setAcilis] = useState<{
+    ders: string;
+    bolum: string | null;
+  } | null>(null);
+  if (open && ogrenme.durum && acilis?.ders !== open.id)
+    setAcilis({
+      ders: open.id,
+      bolum:
+        ogrenme.durum.activity.find((a) => a.lessonId === open.id)?.section ??
+        null,
+    });
+  if (!open && acilis) setAcilis(null);
+  const hazir = !!open && content?.id === open.id && acilis?.ders === open.id;
+  useKonum({
+    kap: kaydirma,
+    ders: hazir && !props.preview ? open.id : null,
+    onceki: acilis?.bolum ?? null,
+    ziyaret: ogrenme.ziyaret,
+  });
+  const devamEdildi = useRef(false);
+  useEffect(() => {
+    if (!props.devam || !hazir || devamEdildi.current) return;
+    devamEdildi.current = true;
+    if (acilis?.bolum) bolumeGit(kaydirma.current, acilis.bolum);
+  }, [props.devam, hazir, acilis]);
 
   // C++ laboratuvarından "Derse dön" ile gelindiyse önceki kaydırma konumu geri yüklenir.
   useEffect(() => {
@@ -207,6 +258,8 @@ export default function Lessons(props: {
               canMark={!!session}
               onMark={(c) => ogrenme.isaretle(open.id, c)}
               gecmis={ogrenme.durum?.history ?? null}
+              kalinan={acilis?.bolum ?? null}
+              onBolum={(b) => bolumeGit(kaydirma.current, b)}
               onOpenCpp={session && IN_TAURI ? cppAc : undefined}
               onAttempt={(exerciseId, generator, y) =>
                 ogrenme.deneme({
@@ -234,6 +287,16 @@ export default function Lessons(props: {
                   onYanlislar={() => setBolum("yanlislar")}
                 />
               )}
+              {bolum === "ilerleme" && (
+                <Ilerleme
+                  dizin={dizin}
+                  durum={ogrenme.durum}
+                  ozetler={ozetler}
+                  projeler={projects}
+                  dil={sonDil(ogrenme.durum)}
+                  onDers={setOpen}
+                />
+              )}
               {bolum === "yanlislar" && (
                 <Yanlislar dizin={dizin} ogrenme={ogrenme} onDers={setOpen} />
               )}
@@ -243,7 +306,7 @@ export default function Lessons(props: {
           )
         ) : (
           <Catalog
-            progress={progress}
+            ozetler={ozetler}
             onOpen={setOpen}
             projects={projects}
             canTrack={!!session}
@@ -256,22 +319,11 @@ export default function Lessons(props: {
   );
 }
 
-function Badges({ p }: { p: LessonProgress }) {
-  return (
-    <span className="pb-lesson-badges">
-      {p.completed && (
-        <span className="pb-badge pb-badge-done">Tamamlandı</span>
-      )}
-      {p.review && <span className="pb-badge">Tekrar çalışılacak</span>}
-    </span>
-  );
-}
-
 const lessonNumber = (m: LessonMeta) =>
   CATALOG.filter((l) => l.course.id === m.course.id).indexOf(m) + 1;
 
 function Catalog(props: {
-  progress: Record<string, LessonProgress>;
+  ozetler: Map<string, DersOzeti>;
   onOpen: (l: LessonMeta) => void;
   projects: Record<string, ProjectSummary>;
   canTrack: boolean;
@@ -339,7 +391,7 @@ function Catalog(props: {
                                 <span className="pb-lesson-summary">
                                   {l.summary}
                                 </span>
-                                <Badges p={props.progress[l.id] ?? NONE} />
+                                <DersRozetleri o={props.ozetler.get(l.id)} />
                               </button>
                             </li>
                           ))}
@@ -492,7 +544,10 @@ function SectionView({
 }) {
   const H = level === 2 ? "h2" : "h3";
   return (
-    <section className="pb-lesson-section">
+    <section
+      className="pb-lesson-section"
+      data-bolum={level === 2 ? s.heading : undefined}
+    >
       <H>{s.heading}</H>
       {s.paragraphs.map((t) => (
         <p key={t}>{t}</p>
@@ -567,6 +622,9 @@ function LessonView(props: {
   /** Profildeki soru geçmişi; okunana kadar null. */
   gecmis: SoruGecmisi[] | null;
   onAttempt: (exerciseId: string, generator: number, y: YanitKaydi) => void;
+  /** Son ziyarette kalınan bölüm. */
+  kalinan: string | null;
+  onBolum: (bolum: string) => void;
   /** C++ laboratuvarında hazır örneği açar (profil açıkken). */
   onOpenCpp?: (ornek: string) => void;
 }) {
@@ -595,6 +653,8 @@ function LessonView(props: {
       ))}
     </details>
   );
+  const bolumler = [...l.intro.map((s) => s.heading), UYGULAMALAR];
+  const kalinan = bolumler.indexOf(props.kalinan ?? "") > 0;
   // Kartlar açılıştaki geçmişe göre kurulur; soru çözülürken yeniden kurulmaz.
   const [ilkGecmis, setIlkGecmis] = useState(props.gecmis);
   if (!ilkGecmis && props.gecmis) setIlkGecmis(props.gecmis);
@@ -606,6 +666,18 @@ function LessonView(props: {
     <article className="pb-lesson-page" aria-labelledby="pb-lesson-title">
       <p className="pb-lesson-num">{`${m.course.title} · ${m.module.code} ${m.module.title} · Ders ${lessonNumber(m)}`}</p>
       <h1 id="pb-lesson-title">{m.title}</h1>
+      {kalinan && props.kalinan && (
+        <p className="pb-kalinan">
+          <span>{`Son kaldığın bölüm: ${props.kalinan}`}</span>
+          <button
+            type="button"
+            className="pb-button"
+            onClick={() => props.kalinan && props.onBolum(props.kalinan)}
+          >
+            Bölüme git
+          </button>
+        </p>
+      )}
       <section className="pb-lesson-why" aria-label="Neden ve nerede">
         <p>{`Neden öğreniyoruz? ${l.why}`}</p>
         <p>{`Nerede kullanılır? ${l.use}`}</p>
@@ -670,7 +742,7 @@ function LessonView(props: {
           )}
         </section>
       )}
-      <h2>Uygulamalar</h2>
+      <h2 data-bolum={UYGULAMALAR}>{UYGULAMALAR}</h2>
       {m.course.id === "cpp" && (
         <p className="pb-demo-note">
           Bu derslerin uygulamalarında kod çalıştırılmaz. Çıktı ve değer

@@ -941,6 +941,37 @@ select {
 .pb-home .pb-resume button {
   margin-inline-start: auto;
 }
+.pb-calisma {
+  max-width: 980px;
+}
+.pb-calisma dl {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+.pb-calisma dl div {
+  display: grid;
+  grid-template-columns: minmax(110px, 160px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.pb-calisma dt {
+  color: var(--muted);
+}
+.pb-calisma dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+}
+progress {
+  width: 160px;
+  max-width: 100%;
+  height: 8px;
+  accent-color: var(--accent);
+}
 .pb-resume p {
   margin: 4px 0 0;
 }

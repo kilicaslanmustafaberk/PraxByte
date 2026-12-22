@@ -4,7 +4,12 @@ import type { Screen } from "./app/Shell";
 import { getSettings } from "./app/settingsStore";
 import { ProfileGate } from "./profile/ProfileScreens";
 import { useProfileState } from "./profile/store";
-import { markOpenStarted, type View, writeView } from "./session";
+import {
+  type EgitimBolumu,
+  markOpenStarted,
+  type View,
+  writeView,
+} from "./session";
 import { StartScreen } from "./start/StartScreen";
 import { firstLesson, Guide, steps } from "./Tour";
 import { Dialog } from "./ui/Dialog";
@@ -36,9 +41,9 @@ export function App({ initialView }: { initialView: View }) {
     localStorage.removeItem("welcome-" + id);
     setWelcome(false);
   }
-  function learn(lesson: string) {
+  function learn(lesson: string, devam = false) {
     dismiss();
-    const next = { screen: "lessons" as const, lesson };
+    const next = { screen: "lessons" as const, lesson, devam };
     writeView(next);
     setView(next);
   }
@@ -110,6 +115,12 @@ export function App({ initialView }: { initialView: View }) {
     setView(next);
   };
 
+  const openLearning = (bolum: EgitimBolumu) => {
+    const next: View = { screen: "lessons", bolum };
+    writeView(next);
+    setView(next);
+  };
+
   const loading = (text: string) => (
     <div className="loading-screen" role="status">
       {text}
@@ -170,6 +181,7 @@ export function App({ initialView }: { initialView: View }) {
           lesson={view.lesson}
           returnTo={view.returnTo}
           bolum={view.bolum}
+          devam={view.devam}
         />
       </Suspense>
     );
@@ -222,6 +234,14 @@ export function App({ initialView }: { initialView: View }) {
         onOpenLab={() => go("lab")}
         onOpenCppLab={openCpp}
         onOpenSql={openSql}
+        onLearning={openLearning}
+        onOpenProject={(projectId) =>
+          void navigate({
+            screen: "project",
+            projectId,
+            editor: getSettings().editor.kind,
+          })
+        }
       />
     </>
   );
