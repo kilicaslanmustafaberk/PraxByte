@@ -22,7 +22,9 @@ Dersler Türkçedir. Otomatik kalite denetiminden geçer, ancak konuların insan
 
 ## Neler yapabilirsin?
 
-- Dersleri istediğin sırayla okuyabilir, kod örneklerini adım adım izleyebilirsin.
+- Her eğitimin kendi merkezinde ders planını, öğrenme haritasını, projeleri ve notlarını bulursun.
+- Dersleri istediğin sırayla okur; aynı ekranda örneğin kodunu, değişkenlerini ve çıktısını adım adım izlersin.
+- Odak moduyla yalnız ders yazısına dönebilir, tek tuşla panellerine geri gelebilirsin.
 - Her derste farklı değerlerle yenilenen sorular çözebilir, yanlışlarını sonradan tekrar edebilirsin.
 - Karışık alıştırma yapabilir, yarım kalan alıştırmaya devam edebilirsin.
 - Ders notu tutabilir, yer imi koyabilir, sözlükte ve derslerde arama yapabilirsin.
@@ -102,7 +104,6 @@ Derlenen program `apps\desktop\src-tauri\target\release\praxbyte.exe` yolunda, `
 
 ## Yol haritası
 
-- Her eğitim için ayrı merkez, öğrenme haritası ve yeni ders ekranı (0.9.0)
 - Ders içeriğinin insan tarafından incelenmesi
 - Öğrencinin C++ kodunu güvenle çalıştırma
 - Python, JavaScript ve Rust eğitimleri

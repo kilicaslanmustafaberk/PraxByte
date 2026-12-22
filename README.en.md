@@ -22,7 +22,9 @@ The lessons and the interface are in Turkish. Content passes automated quality c
 
 ## What you can do
 
-- Read lessons in any order and trace code samples step by step.
+- Each course has its own hub with a lesson plan, a learning map, projects and your notes.
+- Read lessons in any order and trace the same sample's code, variables and output step by step on one screen.
+- Use focus mode to keep only the lesson text, and return to your panels with one key.
 - Solve questions that are regenerated with new values, and revisit your mistakes later.
 - Practise with mixed exercises and resume an unfinished session.
 - Keep lesson notes, bookmark lessons, and search the glossary and lessons.
@@ -102,7 +104,6 @@ The program is built at `apps\desktop\src-tauri\target\release\praxbyte.exe`, ne
 
 ## Roadmap
 
-- A separate hub for each course, a learning map and a new lesson screen (0.9.0)
 - Human review of the lesson content
 - Running learner-written C++ code safely
 - Python, JavaScript and Rust courses

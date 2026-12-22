@@ -19,6 +19,6 @@ Hedef, WCAG 2.2 AA ölçütlerinin masaüstü uygulamasındaki karşılığıdı
 | Yüksek karşıtlık | Windows karşıtlık temasında kenarlık, odak ve seçili durum görünür kalır. | `forced-colors` öykünmesi |
 | Tablo | Gerçek tablo öğesi, sütun ve satır başlığı kullanılır. | Otomatik denetim |
 
-Otomatik denetim: `node tools/acceptance/erisim.mjs <ekran-klasörü>`. `--cozunurluk` seçeneği aynı ölçütleri on iki ekran boyutunda uygular. Ayar sınamaları: `erisim-ayar.mjs` (taklit) ve `erisim-masaustu.mjs` (gerçek uygulama).
+Otomatik denetim: `node tools/acceptance/erisim.mjs <ekran-klasörü>`. `--cozunurluk` seçeneği aynı ölçütleri on üç ekran boyutunda uygular. Merkez, harita, ders panelleri ve odak modu için: `egitim-merkezi.mjs`. Ayar sınamaları: `erisim-ayar.mjs` (taklit) ve `erisim-masaustu.mjs` (gerçek uygulama).
 
 Öğrencinin ayarları: Ayarlar > Erişilebilirlik bölümünde arayüz yazı boyutu (%100, 110, 125, 150), kod yazı boyutu, renk karşıtlığı ve varsayılana dönüş bulunur.

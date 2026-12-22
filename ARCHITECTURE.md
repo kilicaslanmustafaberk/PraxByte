@@ -109,3 +109,13 @@ Uygulama içi yedekler (0.7.14B, `storage/yedek.rs`): her profilin yedekleri ver
 - **C++ konsolu:** Program çıktısı, öğrenci girişi, hata akışı ve durum iletileri ayrı türde tutulur. Kopyalama yalnız program çıktısını alır. Konsol bir sistem kabuğu değildir; yazılan metin yalnız çalışan programın girdisine gider. Süre, çıktı ve girdi sınırları Rust tarafındadır.
 - **Arayüz yazı boyutu:** `window_set_zoom` komutu WebView2 yakınlaştırmasını yalnız 100, 110, 125 ve 150 değerleriyle değiştirir. Arayüz, pencere daralmış gibi yeniden yerleşir. Laboratuvar panellerinin kendi ölçeği bundan bağımsızdır.
 - **Karşıtlık:** `data-karsitlik` özniteliği renk değişkenlerini değiştirir. İki tercih de profil ayarlarındaki `accessibility` alanındadır. Eski sürümler bu alanı yok sayar; profil şeması 7 olarak kalır.
+
+## Eğitim merkezleri ve ders ekranı (0.9.0)
+
+- **Eğitim listesi:** `src/lessons/egitimler.ts` her eğitimin adını, kapağını ve laboratuvarını tutar. Yeni eğitim için buraya bir kayıt, `kapaklar/` altına bir çizim ve kataloğa dersler eklenir. Ders, modül ve proje sayıları katalogdan hesaplanır.
+- **İlerleme:** `egitimDurumu.ts` yalnız profildeki kayıtları okur. Dersi açmak tamamlamış saymaz (K34).
+- **Öğrenme haritası:** `harita.json`, müfredattaki ön bilgi kayıtlarından `node tools/egitim/dizin.mjs` ile üretilir. Elle bağ yazılmaz; kalite aracı eski haritayı hata sayar.
+- **Ders ekranı:** `dersDuzeni.ts` panel genişliklerini hesaplar. Geniş ekranda üç sütun vardır; orta genişlikte ders listesi, dar ekranda çalışma paneli de sütun olmaktan çıkar. Anlatım sütunu 480 pikselin altına inmez. Panel tercihleri profil ayarlarındaki `layout.ders` alanındadır; eski sürümler bu alanı yok sayar.
+- **Örnekler:** `ornekler.ts`, panelde gösterilecek örneği dersin kendi içeriğinden seçer. Bir anlatım bölümünün izlemesi (`Section.izleme`) o bölümün kodunu kullanır; kod ikinci kez yazılmaz. Panelde anlatımdan farklı bir örnek ancak öğrenci seçince açılır.
+- **Akış şeması:** `akis.ts` şemayı kodun kendisinden çıkarır. Yalnız tek döngülü ve turu yarıda kesilmeyen örneklerde gösterilir.
+- **Odak modu:** Ana gezinme, durum çubuğu ve paneller gizlenir. Oturumluktur, tam ekrandan (F11) bağımsızdır. ESC önce odak modundan çıkar.
