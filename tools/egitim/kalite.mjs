@@ -390,6 +390,7 @@ export function checkProjects(projects, docProjects, lessonIds, api) {
     if (!content.sources.length) err(`Kaynak yok: ${where}`);
     // C++ projelerinde otomatik değerlendirme yoktur; örnek çözüm cpplab-sinama
     // kutuphane komutunda gerçek derleyiciyle ve kenar durumlarla sınanır.
+    // SQL projelerinin çözümleri sql-dogrula.mjs --ders proje ile yürütülür.
     if (content.language !== "asm8086") continue;
     const nb = api.check(h.solution);
     if (nb) err(`Örnek çözüm denetimden geçmiyor: ${where}: ${nb.message}`);

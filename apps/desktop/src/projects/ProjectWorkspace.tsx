@@ -58,6 +58,7 @@ import { CppDenetim } from "./CppDenetim";
 import { loadProject, projectMeta } from "./catalog";
 import { quickProblems } from "./evaluate";
 import { createRunner } from "./runner";
+import { SqlProje } from "./SqlProje";
 import {
   type EvalMode,
   type EvalReport,
@@ -119,6 +120,19 @@ export default function ProjectWorkspace(props: {
   const meta = projectMeta(props.projectId);
   if (meta?.language === "cpp")
     return <CppProject meta={meta} editor={props.editor} />;
+  if (meta?.language === "tsql")
+    return (
+      <SqlProje
+        meta={meta}
+        gorev={(content, onLesson) => (
+          <TaskPanel
+            content={content}
+            reqState={new Map()}
+            onLesson={onLesson}
+          />
+        )}
+      />
+    );
   return <AsmProject {...props} />;
 }
 

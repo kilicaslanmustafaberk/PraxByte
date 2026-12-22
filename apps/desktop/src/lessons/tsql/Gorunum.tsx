@@ -127,7 +127,7 @@ export function TabloGorunumu(props: {
             ))}
             {grup && <th scope="col">Grup</th>}
             {props.neden && <th scope="col">Neden</th>}
-            {durum && <th scope="col">Durum</th>}
+            {durum && <th scope="col">Satır durumu</th>}
           </tr>
         </thead>
         <tbody>

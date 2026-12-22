@@ -30,6 +30,9 @@ export function evaluate(
     case "cpp":
       // C++ projelerinde serbest kod çalıştırma kapalıdır; değerlendirme yapılmaz.
       throw new Error("C++ projeleri otomatik değerlendirilmez.");
+    case "tsql":
+      // Uygulamada SQL Server yoktur; öğrenci sorgusu çalıştırılmaz ve doğrulanmış sayılmaz.
+      throw new Error("SQL projeleri otomatik değerlendirilmez.");
   }
 }
 
@@ -42,6 +45,7 @@ export function quickProblems(
     case "asm8086":
       return syntaxProblems(code);
     case "cpp":
+    case "tsql":
       return [];
   }
 }

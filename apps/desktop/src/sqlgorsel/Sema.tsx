@@ -4,7 +4,7 @@ import { iliskiler, katmanlar, type Veritabani } from "./veritabanlari.ts";
 const EN = 158;
 const BASLIK = 30;
 const SATIR = 22;
-const BOSLUK_X = 64;
+const BOSLUK_X = 76;
 const BOSLUK_Y = 28;
 const PAY = 16;
 

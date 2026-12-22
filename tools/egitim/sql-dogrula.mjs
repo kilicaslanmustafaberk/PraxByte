@@ -335,6 +335,51 @@ if (yalniz < 0 || process.argv[yalniz + 1] === "gorsel") {
 	const { VERITABANLARI } = await al("../sqlgorsel/veritabanlari.ts");
 	for (const v of VERITABANLARI) for (const x of v.ornekler) betikDenetle(x.betik(), `gorsel/${v.id}/${x.id}`);
 }
+// Bitirme projeleri (0.8.5): örnek çözüm ve diğer doğru yazımlar beklenen sonucu, tuzak yazım farklı sonucu vermeli.
+if (yalniz < 0 || process.argv[yalniz + 1] === "proje") {
+	const { PROJECTS, loadProject } = await al("../projects/catalog.ts");
+	const { sonucFarki, denemeTablosu } = await al("../projects/sql/tanim.ts");
+	const { VERITABANLARI } = await al("tsql/veri.ts");
+	for (const p of PROJECTS.filter((x) => x.language === "tsql")) {
+		const { veritabani: kimlik, gorevler } = (await loadProject(p.id)).evaluation;
+		const tablolar = VERITABANLARI.find((x) => x.kimlik === kimlik).tablolar;
+		/** Yazımın beklenenden farkı; aynıysa null. Her deneme temiz veritabanında yürür. */
+		const farki = (g, sql, yer) => {
+			if (g.beklenen) {
+				if (yer) kaydet(yer, sql.join("\n"), "proje", { beklenen: g.beklenen, sirali: !!g.sirali });
+				const c = yurut(veritabani(tablolar), sql);
+				return sonucFarki(g.beklenen, c.sonuclar.at(-1), g.sirali);
+			}
+			for (const d of g.denemeler) {
+				const s = [...(d.degistir ? sql.map((x) => x.replace(...d.degistir)) : sql), ...(d.cagri ?? [])];
+				if (yer) kaydet(`${yer} / ${d.ad}`, s.join("\n"), "proje", d);
+				const db = veritabani(tablolar);
+				const c = yurut(db, s);
+				if (c.acik) return `${d.ad}: işlem açık kaldı`;
+				if ((c.durdu?.no ?? null) !== (d.hata?.no ?? null)) return `${d.ad}: hata ${c.durdu?.no ?? "yok"}, beklenen ${d.hata?.no ?? "yok"}`;
+				if (d.hata && c.durdu.ileti !== d.hata.ileti) return `${d.ad}: ileti ${c.durdu.ileti}`;
+				if (d.ileti && !c.iletiler.includes(d.ileti)) return `${d.ad}: ileti yok`;
+				for (const t of tablolar) {
+					const q = db.prepare(`SELECT * FROM ${t.ad}`); q.setReturnArrays(true);
+					const b = denemeTablosu(t, d.degisen[t.ad] ?? []);
+					const f = sonucFarki({ sutunlar: t.sutunlar.map((x) => [x.ad, x.tur]), satirlar: b.satirlar }, { sutunlar: t.sutunlar.map((x) => x.ad), satirlar: q.all() });
+					if (f) return `${d.ad}: ${t.ad}: ${f}`;
+				}
+			}
+			return null;
+		};
+		for (const g of gorevler) {
+			const yer = `${p.id}/${g.id}`;
+			for (const [ad, sql] of [["çözüm", g.cozum], ...g.diger.map((x) => [x.ad, x.sql])]) {
+				say2.betik++;
+				try { const f = farki(g, sql, `${yer} / ${ad}`); if (f) hatalar.push(`${yer} (${ad}): ${f}`); }
+				catch (e) { hatalar.push(`${yer} (${ad}): ${e.message}`); }
+			}
+			try { const f = farki(g, g.tuzak.sql); if (process.argv.includes("--tuzak")) console.log(`${yer}: ${f}`); if (f === null) hatalar.push(`${yer}: tuzak yazım beklenen sonucu veriyor`); }
+			catch (e) { hatalar.push(`${yer} (tuzak): ${e.message}`); }
+		}
+	}
+}
 console.log(`${dersler.length} ders · ${say.sorgu} sonuç · ${say.sira} sıralama · ${say.bosluk} kabul edilen yazım denetlendi; ${say.atlanan} sorgu ve ${say.siraAtlanan} metin sıralaması kapsam dışı`);
 console.log(`${say2.betik} betik SQLite ile yürütüldü; ${say2.sunucu} betik yalnız SQL Server'da sınanabilir`);
 console.log("Not: SQLite ile bağımsız hesap karşılaştırmasıdır; gerçek SQL Server sınaması yapılmadı.");

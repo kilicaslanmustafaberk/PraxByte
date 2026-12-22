@@ -2963,42 +2963,44 @@
  "birlesikUygulamalar": [],
  "projeler": [
   {
-   "id": "tsql.proje.gun-sonu-raporu",
-   "baslik": "Gün sonu satış raporu",
+   "id": "tsql.proje.ogrenci-raporlari",
+   "baslik": "Üniversite öğrenci raporları",
    "duzey": "Kolay",
-   "gorev": "Günlük satışları kategoriye göre özetle.",
-   "kabul": "Satışı olmayan kategori de görünür; toplamlar elle hesapla aynıdır.",
+   "gorev": "Altı öğrenci, not ve devamsızlık raporu hazırla.",
+   "kabul": "Öğrencisi olmayan bölüm görünür, eksik notlar hesabı bozmaz.",
    "gerekli": [
-    "tsql.T05.group-by",
+    "tsql.T02.is-null",
+    "tsql.T05.having",
     "tsql.T06.left-join"
    ],
-   "durum": "planlandi",
    "laboratuvar": true
   },
   {
-   "id": "tsql.proje.siparis-ve-stok",
-   "baslik": "Sipariş ve stok işlemi",
+   "id": "tsql.proje.satis-ve-stok",
+   "baslik": "Market satış ve stok analizi",
    "duzey": "Orta",
-   "gorev": "Siparişi kaydet ve stoku birlikte azalt.",
-   "kabul": "Stok yetmezse iki değişiklik de geri alınır.",
+   "gorev": "Satış ve stok raporlarını hazırla; siparişi kaydedip stoğu birlikte azalt.",
+   "kabul": "İptaller ciroya girmez; satışı olmayan kategori görünür; stok yetmezse hiçbir tablo değişmez.",
    "gerekli": [
+    "tsql.T07.with-ile-cte",
+    "tsql.T08.over-ile-ara-toplam",
     "tsql.T09.insert",
     "tsql.T11.begin-commit-ve-rollback"
    ],
-   "durum": "planlandi",
    "laboratuvar": true
   },
   {
-   "id": "tsql.proje.raporlama-paketi",
-   "baslik": "Hata yönetimli raporlama paketi",
+   "id": "tsql.proje.personel-yonetimi",
+   "baslik": "Personel ve departman yönetimi",
    "duzey": "Zor",
-   "gorev": "Aylık raporu saklı yordamla üret.",
-   "kabul": "Geçersiz ay için anlaşılır hata verir ve yarım kayıt bırakmaz.",
+   "gorev": "Ekip, maaş ve izin raporlarını hazırla; maaş artışı ve izin kaydını saklı yordamla yap.",
+   "kabul": "Geçersiz giriş anlaşılır hata verir ve yarım kayıt bırakmaz.",
    "gerekli": [
+    "tsql.T06.self-join",
+    "tsql.T08.row-number-ve-rank",
     "tsql.T12.sakli-yordam-stored-procedure",
     "tsql.T14.try-ve-catch"
    ],
-   "durum": "planlandi",
    "laboratuvar": true
   }
  ],
@@ -3006,6 +3008,10 @@
   {
    "tarih": "2026-12-22",
    "aciklama": "0.8.0A: ilk müfredat. T00–T03 dersleri yazıldı, T04–T14 taslaktır."
+  },
+  {
+   "tarih": "2026-12-22",
+   "aciklama": "0.8.5: bitirme projeleri kullanıcının seçtiği üç konuyla yazıldı (üniversite, market, personel). Gün sonu satış raporu ile sipariş ve stok işlemi market projesine, hata yönetimli yordam personel projesine katıldı."
   }
  ]
 }

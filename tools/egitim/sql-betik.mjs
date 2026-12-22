@@ -236,7 +236,7 @@ export function calistir(db, satirlar) {
 	const agac = ayristir(T);
 
 	const yerine = (s) =>
-		s.replace(/@@ROWCOUNT/gi, String(d.satir)).replace(/@@TRANCOUNT/gi, String(d.acik)).replace(/XACT_STATE\(\)/gi, d.bozuk ? "(-1)" : d.acik ? "1" : "0")
+		s.replace(/@@ROWCOUNT/gi, String(d.satir)).replace(/SCOPE_IDENTITY\(\)/gi, "last_insert_rowid()").replace(/@@TRANCOUNT/gi, String(d.acik)).replace(/XACT_STATE\(\)/gi, d.bozuk ? "(-1)" : d.acik ? "1" : "0")
 			.replace(/ERROR_NUMBER\(\)/gi, d.hata ? String(d.hata.no) : "NULL").replace(/ERROR_MESSAGE\(\)/gi, d.hata ? `'${d.hata.ileti.replaceAll("'", "''")}'` : "NULL");
 	const ifade = (s) => { const p = db.prepare(`SELECT ${cevir(yerine(s), v)}`); p.setReadBigInts(true); p.setReturnArrays(true); return p.get()[0]; };
 	const ata = (ad, x) => { v[ad] = x === null || !/char|int|decimal|date/.test(tur[ad]) ? x : typeof x === "number" && /char/.test(tur[ad]) ? String(x) : donustur(x, tur[ad]); };

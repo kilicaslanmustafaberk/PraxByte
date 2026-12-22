@@ -6,6 +6,7 @@ import type { ProjectContent, ProjectMeta } from "./types.ts";
 
 const ASM = { id: "asm8086", title: "Assembly 8086" };
 const CPP = { id: "cpp", title: "C++" };
+const SQL = { id: "tsql", title: "SQL ve T-SQL" };
 
 export const PROJECTS: ProjectMeta[] = [
   {
@@ -98,6 +99,60 @@ export const PROJECTS: ProjectMeta[] = [
       { lessonId: "cpp.c15-istisnalar", title: "Hata ve istisna yönetimi" },
     ],
   },
+  {
+    id: "tsql.proje.ogrenci-raporlari",
+    version: 1,
+    language: "tsql",
+    level: "Kolay",
+    course: SQL,
+    title: "Üniversite öğrenci raporları",
+    summary:
+      "Öğrenci, not ve devamsızlık tablolarından altı rapor; eksik notlar ve öğrencisi olmayan bölüm doğru ele alınır.",
+    prerequisites: [
+      { lessonId: "tsql.t06-left-join", title: "LEFT JOIN" },
+      { lessonId: "tsql.t05-having", title: "HAVING" },
+      { lessonId: "tsql.t02-is-null", title: "IS NULL ve IS NOT NULL" },
+    ],
+  },
+  {
+    id: "tsql.proje.satis-ve-stok",
+    version: 1,
+    language: "tsql",
+    level: "Orta",
+    course: SQL,
+    title: "Market satış ve stok analizi",
+    summary:
+      "Ciro, satılmayan ürün, stok farkı ve birikimli toplam raporları; ardından stoğu eksiye düşürmeyen güvenli sipariş.",
+    prerequisites: [
+      { lessonId: "tsql.t07-with-ile-cte", title: "WITH ile CTE" },
+      {
+        lessonId: "tsql.t08-over-ile-ara-toplam",
+        title: "OVER ile birikimli toplam",
+      },
+      {
+        lessonId: "tsql.t11-begin-commit-ve-rollback",
+        title: "BEGIN, COMMIT ve ROLLBACK",
+      },
+    ],
+  },
+  {
+    id: "tsql.proje.personel-yonetimi",
+    version: 1,
+    language: "tsql",
+    level: "Zor",
+    course: SQL,
+    title: "Personel ve departman yönetimi",
+    summary:
+      "Ekip, maaş ve izin raporları; geçersiz girişi reddeden maaş artışı ve izin yordamları.",
+    prerequisites: [
+      { lessonId: "tsql.t06-self-join", title: "SELF JOIN" },
+      {
+        lessonId: "tsql.t12-sakli-yordam-stored-procedure",
+        title: "Saklı yordam (stored procedure)",
+      },
+      { lessonId: "tsql.t14-try-ve-catch", title: "TRY ve CATCH" },
+    ],
+  },
 ];
 
 const LOADERS: Record<string, () => Promise<ProjectContent>> = {
@@ -113,6 +168,12 @@ const LOADERS: Record<string, () => Promise<ProjectContent>> = {
     import("./cpp/ogrenci-notlari.ts").then((m) => m.PROJECT),
   "cpp.proje.envanter": () =>
     import("./cpp/envanter.ts").then((m) => m.PROJECT),
+  "tsql.proje.ogrenci-raporlari": () =>
+    import("./sql/universite.ts").then((m) => m.PROJECT),
+  "tsql.proje.satis-ve-stok": () =>
+    import("./sql/market.ts").then((m) => m.PROJECT),
+  "tsql.proje.personel-yonetimi": () =>
+    import("./sql/personel.ts").then((m) => m.PROJECT),
 };
 
 export const projectMeta = (id: string) => PROJECTS.find((p) => p.id === id);

@@ -11,8 +11,10 @@ import type { Source } from "../lessons/types.ts";
 /**
  * `cpp` projeleri (0.7.5A) yalnız görev, yardım ve örnek çözüm sunar; serbest kod
  * çalıştırma güvenlik doğrulaması tamamlanana kadar otomatik değerlendirme yoktur.
+ * `tsql` projelerinde (0.8.5) sorgu çalıştırılmaz; öğrenci sonucunu beklenen sonuçla kendisi
+ * karşılaştırır. Beklenen sonuçlar `evaluation` içindedir (sql/tanim.ts).
  */
-export type ProjectLanguage = "asm8086" | "cpp";
+export type ProjectLanguage = "asm8086" | "cpp" | "tsql";
 export type ProjectLevel = "Kolay" | "Orta" | "Zor";
 
 /** Katalogda duran hafif bilgi; içerik yalnız proje açılınca yüklenir. */
