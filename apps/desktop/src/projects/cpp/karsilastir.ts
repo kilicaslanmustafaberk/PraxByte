@@ -55,11 +55,78 @@ function neden(b: string, g: string): string {
   return "Satır beklenenden farklı.";
 }
 
-/** İlk farkı döndürür; çıktı uygunsa `null`. */
-export function ilkFark(beklenen: Beklenen, gercek: string): Fark | null {
+/** Tek satır kuralı: aynı metin, serbest satır ya da istenmişse sayısal yakınlık. */
+function satirUyar(
+  beklenen: Beklenen,
+  i: number,
+  x: string,
+  y: string,
+): boolean {
+  return (
+    x === y ||
+    (!!beklenen.serbest?.includes(i + 1) && y.trim() !== "") ||
+    (beklenen.tolerans !== undefined && sayilarYakin(x, y, beklenen.tolerans))
+  );
+}
+
+/** Ekranda gösterilen en çok satır; bitmeyen döngünün çıktısı sayfayı doldurmasın. */
+export const GOSTERILEN_SATIR = 200;
+
+export interface SatirFarki {
+  metin: string;
+  farkli: boolean;
+}
+
+/**
+ * İki çıktının satırlarını en uzun ortak sırayla eşler ve eşleşmeyenleri işaretler. Eksik bir
+ * satır yüzünden sonraki doğru satırlar farklı görünmez. Yalnız gösterim içindir; geçti ya da
+ * kaldı kararını `ilkFark` verir.
+ */
+export function satirFarklari(
+  beklenen: Beklenen,
+  gercek: string,
+): { beklenen: SatirFarki[]; gercek: SatirFarki[]; kesilen: number } {
+  const tum = satirlar(gercek);
+  const b = satirlar(beklenen.cikti ?? "").slice(0, GOSTERILEN_SATIR);
+  const g = tum.slice(0, GOSTERILEN_SATIR);
+  const uyar = (i: number, j: number) =>
+    satirUyar(beklenen, i, b[i] as string, g[j] as string);
+  // uzun[i][j]: b[i..] ile g[j..] arasındaki en uzun ortak sıra.
+  const uzun = Array.from({ length: b.length + 1 }, () =>
+    new Array<number>(g.length + 1).fill(0),
+  );
+  const al = (i: number, j: number) => uzun[i]?.[j] ?? 0;
+  for (let i = b.length - 1; i >= 0; i--)
+    for (let j = g.length - 1; j >= 0; j--)
+      (uzun[i] as number[])[j] = uyar(i, j)
+        ? al(i + 1, j + 1) + 1
+        : Math.max(al(i + 1, j), al(i, j + 1));
+  const bs = b.map((metin) => ({ metin, farkli: beklenen.cikti !== null }));
+  const gs = g.map((metin) => ({ metin, farkli: beklenen.cikti !== null }));
+  let i = 0;
+  let j = 0;
+  while (i < b.length && j < g.length) {
+    if (uyar(i, j) && al(i, j) === al(i + 1, j + 1) + 1) {
+      (bs[i++] as SatirFarki).farkli = false;
+      (gs[j++] as SatirFarki).farkli = false;
+    } else if (al(i + 1, j) >= al(i, j + 1)) i++;
+    else j++;
+  }
+  return { beklenen: bs, gercek: gs, kesilen: tum.length - g.length };
+}
+
+/**
+ * İlk farkı döndürür; çıktı uygunsa `null`. Metni serbest ileti `std::cerr` ile de yazılmış
+ * olabilir; görev bunun yerini belirtmez.
+ */
+export function ilkFark(
+  beklenen: Beklenen,
+  gercek: string,
+  hataCiktisi = "",
+): Fark | null {
   const g = satirlar(gercek);
   if (beklenen.cikti === null)
-    return g.some((s) => s.trim())
+    return g.some((s) => s.trim()) || hataCiktisi.trim()
       ? null
       : {
           satir: 1,
@@ -83,15 +150,11 @@ export function ilkFark(beklenen: Beklenen, gercek: string): Fark | null {
         satir: i + 1,
         beklenen: x,
         gercek: null,
-        neden: "Çıktı erken bitti; bu satır yazılmadı.",
+        neden: satirlar(hataCiktisi).includes(x)
+          ? "Bu satır std::cerr ile yazılmış. Beklenen çıktı std::cout ile yazılmalı."
+          : "Çıktı erken bitti; bu satır yazılmadı.",
       };
-    if (beklenen.serbest?.includes(i + 1) && y.trim()) continue;
-    if (x === y) continue;
-    if (
-      beklenen.tolerans !== undefined &&
-      sayilarYakin(x, y, beklenen.tolerans)
-    )
-      continue;
+    if (satirUyar(beklenen, i, x, y)) continue;
     return { satir: i + 1, beklenen: x, gercek: y, neden: neden(x, y) };
   }
   return null;

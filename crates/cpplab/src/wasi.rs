@@ -252,6 +252,20 @@ pub fn derle(
     let bagla = kos(&h.arac.baglayici, &h.arac.doldur(BAGLAMA))?;
     tani += &metin(&bagla);
     let mut wasm = None;
+    if bagla.durum == Durum::Bitti
+        && bagla.cikis == 0
+        && !main_var(&std::fs::read(d.join("main.o")).map_err(sistem)?)
+    {
+        // wasi-libc main'i zayıf simge olarak çağırır; eksikse bağlama başarılı görünür ve program
+        // ilk adımda durur. İleti derleyiciden gelmediği için kendi ön ekimizle yazılır.
+        tani += "praxbyte: error: undefined symbol: main\n";
+        return Ok(WasiDerleme {
+            derle,
+            bagla: Some(bagla),
+            tani,
+            wasm: None,
+        });
+    }
     if bagla.durum == Durum::Bitti && bagla.cikis == 0 {
         // Yalnız normal dosya, yönlendirme değil, boyut sınırlı.
         let p = d.join("main.wasm");
@@ -267,6 +281,18 @@ pub fn derle(
         tani,
         wasm,
     })
+}
+
+/// Nesne dosyasında `main` tanımı var mı? Clang bu hedefte `int main()` için `__main_void` ya da
+/// `__original_main`, parametreli biçim için `__main_argc_argv` adını yazar.
+fn main_var(nesne: &[u8]) -> bool {
+    [
+        &b"__main_void"[..],
+        b"__original_main",
+        b"__main_argc_argv",
+    ]
+    .iter()
+    .any(|ad| nesne.windows(ad.len()).any(|w| w == *ad))
 }
 
 /// Modülü koşucuda çalıştırır. Koşucunun kendi iletisi hata akışından ayrılır.
@@ -401,6 +427,14 @@ mod tests {
                 satir: None
             }
         );
+    }
+
+    #[test]
+    fn main_nesne_dosyasinda_aranir() {
+        assert!(main_var(b"\0asm..\x0b__main_void.."));
+        assert!(main_var(b"__main_argc_argv"));
+        assert!(!main_var(b"\0asm..\x04main.o Main"));
+        assert!(!main_var(b""));
     }
 
     #[test]

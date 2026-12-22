@@ -8,7 +8,7 @@
  * geçti sayılmaz ve ileti bunu her zaman söyler.
  */
 import { cikisKodu, coktu } from "../../cpplab/bicim.ts";
-import { aciklama } from "../../cpplab/tani.ts";
+import { aciklama } from "../../cpplab/hataRehberi.ts";
 import { tuzakAciklamasi, tuzakBasligi } from "../../cpplab/tuzak.ts";
 import type { CalismaSonucu, DerlemeSonucu } from "../../cpplab/types.ts";
 import type {
@@ -18,7 +18,7 @@ import type {
   EvalStatus,
   Problem,
 } from "../types.ts";
-import { type Fark, ilkFark } from "./karsilastir.ts";
+import { type Fark, ilkFark, satirFarklari } from "./karsilastir.ts";
 import type { CppDegerlendirme, InsanOlcutu, Senaryo } from "./senaryolar.ts";
 
 export interface CppCalistirici {
@@ -29,12 +29,20 @@ export interface CppCalistirici {
   iptal(): void;
 }
 
+/** Durumun neden kaldığı; ekranda ayrı adla gösterilir. */
+export type KalmaTuru = "cikti" | "kod" | "calisma" | "sure" | "sinir";
+
 export interface CppCaseResult extends CaseResult {
+  /** Yalnız kalan durumda. */
+  tur?: KalmaTuru;
   /** Yalnız görünür senaryolarda ve çıktı farklıysa. */
   fark?: Fark;
   girdi?: string;
-  beklenen?: string;
-  gercek?: string;
+  /** Satırlar tek tek işaretlidir; `null`: metin serbest. */
+  beklenen?: ReturnType<typeof satirFarklari>["beklenen"] | null;
+  gercek?: ReturnType<typeof satirFarklari>["gercek"];
+  /** Gösterilmeyen fazla satır sayısı. */
+  kesilen?: number;
   ipuclari: string[];
 }
 
@@ -59,20 +67,28 @@ const DURUM: Record<string, string> = {
 
 function senaryoSonucu(s: Senaryo, c: CalismaSonucu): CppCaseResult {
   let mesaj: string | null = null;
-  const fark = ilkFark(s, c.stdout);
-  if (c.tuzak)
+  let tur: KalmaTuru | undefined;
+  const fark = ilkFark(s, c.stdout, c.stderr);
+  if (c.tuzak) {
+    tur = "calisma";
     mesaj = `Program durduruldu: ${tuzakBasligi(c.tuzak, c.stderr)}. ${tuzakAciklamasi(c.tuzak, c.stderr).oneri}`;
-  else if (c.durum !== "bitti")
+  } else if (c.durum !== "bitti") {
+    tur =
+      c.durum === "zamanAsimi" || c.durum === "cpuSiniri" ? "sure" : "sinir";
     mesaj = DURUM[c.durum] ?? `Program durduruldu (${c.durum}).`;
-  else if (coktu(c.cikis))
+  } else if (coktu(c.cikis)) {
+    tur = "calisma";
     mesaj =
       "Program çalışırken çöktü. Dizi sınırı, sıfıra bölme ve yakalanmayan istisnaları denetle.";
-  else if (fark)
+  } else if (fark) {
+    tur = "cikti";
     mesaj = s.gizli
       ? "Bu durumda çıktı beklenenden farklı."
       : `${fark.satir}. satır: ${fark.neden}`;
-  else if (c.cikis !== s.cikis)
+  } else if (c.cikis !== s.cikis) {
+    tur = "kod";
     mesaj = `Çıktı doğru, ancak program ${s.cikis} yerine ${cikisKodu(c.cikis)} koduyla bitti.`;
+  }
   const passed = mesaj === null;
   return {
     id: s.id,
@@ -91,12 +107,13 @@ function senaryoSonucu(s: Senaryo, c: CalismaSonucu): CppCaseResult {
     error: null,
     steps: 0,
     ipuclari: passed ? [] : s.ipuclari,
+    ...(tur ? { tur } : {}),
     ...(s.gizli
       ? {}
       : {
           girdi: s.girdi,
-          beklenen: s.cikti ?? "",
-          gercek: c.stdout,
+          ...satirFarklari(s, c.stdout),
+          ...(s.cikti === null ? { beklenen: null } : {}),
           ...(fark ? { fark } : {}),
         }),
   };
@@ -108,6 +125,8 @@ function sorunlar(d: DerlemeSonucu): Problem[] {
     severity:
       t.tur === "hata" ? "error" : t.tur === "uyari" ? "warning" : "info",
     message: aciklama(t.ileti) ?? t.ileti,
+    // Açıklama özgün iletinin yerini almaz; ikisi birlikte gösterilir.
+    ...(aciklama(t.ileti) ? { original: t.ileti } : {}),
   }));
 }
 

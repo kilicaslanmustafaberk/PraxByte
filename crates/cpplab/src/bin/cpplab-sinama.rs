@@ -775,6 +775,9 @@ fn senaryo() -> i32 {
         let ozet = format!("{}\n{}", u8::from(d.basarili()), d.tani);
         std::fs::write(k.with_extension("derleme"), ozet).expect("yaz");
         let Some(exe) = d.exe.as_ref() else { continue };
+        if var("--yalniz-derle") {
+            continue;
+        }
         let mut girdiler: Vec<PathBuf> = std::fs::read_dir(k.with_extension(""))
             .expect("girdiler")
             .filter_map(|e| e.ok().map(|e| e.path()))
@@ -793,6 +796,7 @@ fn senaryo() -> i32 {
             )
             .expect("calistir");
             std::fs::write(g.with_extension("cikti"), &r.stdout).expect("yaz");
+            std::fs::write(g.with_extension("hata"), &r.stderr).expect("yaz");
             let durum = praxbyte_cpplab::oturum::durum_adi(r.durum);
             std::fs::write(g.with_extension("sonuc"), format!("{durum} {}", r.cikis)).expect("yaz");
         }
@@ -866,6 +870,9 @@ fn wasi_senaryo(kok: &Path, o: &(WasiArac, Yetenekler)) -> i32 {
         let Some(w) = d.wasm else {
             return (true, format!("{ad}: derlenmedi"));
         };
+        if var("--yalniz-derle") {
+            return (true, ad);
+        }
         for g in std::fs::read_dir(k.with_extension(""))
             .expect("girdiler")
             .flatten()
@@ -879,6 +886,7 @@ fn wasi_senaryo(kok: &Path, o: &(WasiArac, Yetenekler)) -> i32 {
             let (r, t) = wasi::calistir(&h, &is, &w, &girdi, &wasi::calistirma_siniri(&Sinir::calistirma()), None, &iptal)
                 .expect("calistir");
             std::fs::write(g.with_extension("cikti"), &r.stdout).expect("yaz");
+            std::fs::write(g.with_extension("hata"), &r.stderr).expect("yaz");
             let durum = praxbyte_cpplab::oturum::durum_adi(r.durum);
             let t = t.map_or(String::new(), |t| format!(" {}", t.neden));
             std::fs::write(g.with_extension("sonuc"), format!("{durum} {}{t}", r.cikis))

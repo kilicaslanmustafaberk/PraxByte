@@ -286,6 +286,15 @@ async function serbestYazma(t) {
 	await t.tus("F8");
 	await t.bekle(`document.body.innerText.includes("Satır 1, Sütun 21")`);
 	gecti("F8 sıradaki soruna gider");
+	assert.match(await t.d(`${t.q(".cpp-sorun")}.innerText`), /Tanımlanmamış ad\.[\s\S]*use of undeclared identifier/);
+	await t.d(`${t.q(".cpp-hata-ayrinti")}.open = true`);
+	assert.match(await t.d(`${t.q(".cpp-hata-ayrinti")}.innerText`), /Olası neden:[\s\S]*Hatalı örnek[\s\S]*Düzeltilmiş örnek/);
+	await t.d(`${t.q(".cpp-hata-ayrinti")}.scrollIntoView()`);
+	await t.cek(join(ekran, "lab-hata-rehberi.png"));
+	await t.tikla(t.metin("Derse git: Değişkenler"));
+	await t.bekle(`!${t.q(".cpp-ekran")} && ${t.q("h1")}?.innerText.includes("Değişken")`);
+	assert.match(await t.d(`__taklit.d.taslaklar["cpp-bos"].code`), /yok/);
+	gecti("hata rehberi açılır; derse giderken dosya kaydedilir");
 }
 
 /** 0.7.10B: örnek yerel derleyicide, kopyası WebAssembly ortamında; durma nedeni satırıyla. */

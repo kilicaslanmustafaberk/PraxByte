@@ -535,3 +535,42 @@
   height: auto;
   clip: auto;
 }
+
+/* 0.7.11B hata rehberi */
+.cpp-hata-ayrinti {
+  margin: 0 8px 8px;
+  font-size: 14px;
+}
+.cpp-hata-ayrinti summary {
+  width: max-content;
+  color: var(--accent);
+  cursor: pointer;
+}
+.cpp-hata-ayrinti p {
+  max-width: 90ch;
+  margin: 6px 0;
+  line-height: 1.5;
+}
+.cpp-hata-ornek {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.cpp-hata-ornek > div {
+  min-width: 0;
+}
+.cpp-hata-ornek > div > span {
+  color: var(--muted);
+}
+.cpp-hata-ornek > div > pre {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: var(--bg);
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}

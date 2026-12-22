@@ -38,6 +38,12 @@ const PROJELER = {
 			["12-nokta", "if (ondalik == 0) return -1;", "", "g3"],
 			["12.5-hatasi", "if (ondalik == 1) kurus *= 10;", "", "g3"],
 			["cikis-kodu", "return 1;", "return 0;", "g1"],
+			["fiyat-siniri", "return sonuc > EN_COK_FIYAT ? -1 : sonuc;", "return sonuc;", "g3"],
+			["elli-gecersiz", "n > EN_COK_URUN", "n >= EN_COK_URUN", "elli-urun"],
+			["yarim-asagi", "yuzde + 50) / 100", "yuzde + 49) / 100", "yarim-kurus"],
+			["ileti-cerr", 'std::cout << "Ürün sayısı 1 ile "', 'std::cerr << "Ürün sayısı 1 ile "', "g1"],
+			["cokme", "int adet = 0;", "int adet = 0; if (n == 4) static_cast<void>(std::string(1, 'x').at(9));", "tur:calisma"],
+			["derlenmez", "return 0;", "return 0", "error"],
 			["tasma", "Kurus satir = fiyat * adet;", "int satir = static_cast<int>(static_cast<unsigned>(fiyat) * static_cast<unsigned>(adet));", "g5"],
 		],
 	],
@@ -47,6 +53,7 @@ const PROJELER = {
 			["a-esigi", "ortOnda >= 850", "ortOnda > 850", "g3"],
 			["d-esigi", "ortOnda >= 450", "ortOnda >= 440", "g3"],
 			["ortalama-keser", "(toplam * 2 + adet) / (adet * 2)", "toplam / adet", "g2"],
+			["yarim-asagi", "(toplam * 2 + adet) / (adet * 2)", "(toplam * 2 + adet - 1) / (adet * 2)", "yarim-yuvarlama"],
 			["agirlik-ters", "o.vize * 4 + o.final * 6", "o.vize * 6 + o.final * 4", "g2"],
 			["yuz-gecersiz", "n >= 0 && n <= 100", "n >= 0 && n < 100", "g1"],
 			["hedef-bozulur", "return i + 1;", "{ hedef.clear(); return i + 1; }", "g5"],
@@ -62,6 +69,8 @@ const PROJELER = {
 			["sinir-haric", "adet_ + miktar > EN_COK_STOK", "adet_ + miktar >= EN_COK_STOK", "g1"],
 			["sifir-gecerli", "m < 1 || ", "m < 0 || ", "g2"],
 			["once-urun", "envanter.ekle(ad, miktarOku(miktar));", "envanter.ekle(ad, 0); envanter.ekle(ad, miktarOku(miktar));", "g2"],
+			["cikar-denetimsiz", "envanter.cikar(ad, miktarOku(miktar))", "envanter.cikar(ad, miktar.empty() ? 0 : std::atoll(miktar.c_str()))", "gecersiz-cikarma"],
+			["toplam-birikir", "    long long toplam = 0;\n    cikis", "    static long long toplam = 0;\n    cikis", "tekrar-rapor"],
 			["komut-sessiz", 'std::cout << "Hata: bilinmeyen komut: " << komut << \'\\n\';', "", "g4"],
 			["ters-sira", "std::map<std::string, std::unique_ptr<Urun>> urunler_", "std::map<std::string, std::unique_ptr<Urun>, std::greater<std::string>> urunler_", "g5"],
 			["satir-siniri", "sayac < 200 && ", "", "satir-siniri"],
@@ -90,14 +99,22 @@ try {
 			const is = { id, ad: b ? `${ad}--${b}` : ad, hedef, yer: join(kok, ad) };
 			mkdirSync(join(is.yer, is.ad), { recursive: true });
 			writeFileSync(join(is.yer, `${is.ad}.cpp`), metin);
-			CPP_DEGERLENDIRME[id].senaryolar.forEach((s, i) => {
-				writeFileSync(
-					join(is.yer, is.ad, `${String(i).padStart(2, "0")}.girdi`),
-					s.girdi,
-				);
-			});
 			isler.push(is);
 		}
+		// 0.7.11A: başka yapıda yazılmış doğru çözüm de geçmeli (yanlış ret sınaması).
+		const secenek = `${ad}-secenek`;
+		const yer = join(kok, ad);
+		mkdirSync(join(yer, secenek), { recursive: true });
+		writeFileSync(
+			join(yer, `${secenek}.cpp`),
+			readFileSync(new URL(`cozumler/${ad.slice(6)}-secenek.cpp`, import.meta.url), "utf8"),
+		);
+		isler.push({ id, ad: secenek, hedef: null, yer });
+	}
+	for (const is of isler) {
+		CPP_DEGERLENDIRME[is.id].senaryolar.forEach((s, i) => {
+			writeFileSync(join(is.yer, is.ad, `${String(i).padStart(2, "0")}.girdi`), s.girdi);
+		});
 	}
 	await Promise.all(
 		[...new Set(isler.map((i) => i.yer))].map((yer) =>
@@ -129,19 +146,20 @@ try {
 				}),
 				calistir: async () => {
 					const y = join(yer, ad, String(n++).padStart(2, "0"));
-					const [durum, cikis] = readFileSync(`${y}.sonuc`, "utf8").split(" ");
+					const [durum, cikis, neden] = readFileSync(`${y}.sonuc`, "utf8").split(" ");
 					const stdout = readFileSync(`${y}.cikti`, "utf8");
-					return { durum, cikis: Number(cikis), stdout, stderr: "" };
+					const stderr = readFileSync(`${y}.hata`, "utf8");
+					return { durum, cikis: Number(cikis), stdout, stderr, ...(neden ? { tuzak: { neden, satir: null } } : {}) };
 				},
 				iptal() {},
 			},
 			"full",
 		);
-		if (r.status === "error") yaz(false, `${ad}: ${r.message} ${tani.join(" ")}`);
+		if (r.status === "error" && hedef !== "error") yaz(false, `${ad}: ${r.message} ${tani.join(" ")}`);
 		else if (!hedef)
 			yaz(
 				r.status === "passed",
-				`${ad}: örnek çözüm ${r.passed}/${r.total} ${r.cases
+				`${ad}: doğru çözüm ${r.passed}/${r.total} ${r.cases
 					.filter((c) => !c.passed)
 					.map((c) => `${c.id}: ${c.failures[0].message}`)
 					.join("; ")}`,
@@ -150,6 +168,7 @@ try {
 			const kalan = r.cases.filter((c) => !c.passed).map((c) => c.id);
 			const yakalandi =
 				r.status === hedef ||
+				r.cases.some((c) => `tur:${c.tur}` === hedef) ||
 				kalan.includes(hedef) ||
 				r.requirements.some((g) => g.id === hedef && !g.passed);
 			yaz(yakalandi, `${ad} → ${hedef}: ${r.status} [${kalan.join(", ")}]`);

@@ -72,7 +72,9 @@ const sure = () => d(`[...document.querySelectorAll("footer span, [class*=status
 
 try {
 	await bekle(q("form .pb-input"));
+	await d(`${q("form .pb-input")}.focus()`);
 	await yaz("Deneme");
+	await bekle(`${q("form .pb-input")}.value === "Deneme"`);
 	await tikla(q("form button[type=submit]"));
 	await tikla(q("#welcome + p + div button:last-child"));
 	await bekle(q(".pb-home"));
@@ -144,7 +146,18 @@ try {
 	await bekle(q(".cpp-sorun"));
 	assert.match(await d(`${q(".cpp-sorun")}.innerText`), /Satır 1/);
 	await cek("ogrenci-desteklenmeyen");
+	assert.match(await d(`${q(".cpp-sorun")}.innerText`), /Bu ortamda olmayan bir özellik/);
 	gecti("desteklenmeyen başlık derleme hatası olarak açıklanır");
+
+	await yeniDosya("gövdesiz", "int kare(int x);\nint main() { return kare(2); }\n");
+	await tus("F7");
+	await bekle(q(".cpp-sorun"));
+	assert.match(await d(`${q(".cpp-sorun")}.innerText`), /bağlayıcı hatası[\s\S]*undefined symbol: kare\(int\)/);
+	await yeniDosya("mainsiz", "int Main() { return 0; }\n");
+	await tus("F7");
+	await bekle(`${q(".cpp-sorun")}?.innerText.includes("main fonksiyonu yok")`);
+	await cek("ogrenci-main-yok");
+	gecti("bağlayıcı hataları ve eksik main Türkçe açıklanır");
 
 	await yeniDosya("döngü", program("  int n = 0;\n  while (true) { n = (n + 1) % 1000; }"));
 	await tus("F5");

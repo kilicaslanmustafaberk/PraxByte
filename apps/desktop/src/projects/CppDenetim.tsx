@@ -1,14 +1,43 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CppServisi } from "../cpplab/api.ts";
-import { type Draft, loadWorkspace, type SessionKey } from "../profile/api";
+import { bosAd, LAB_DOSYA_EN_COK, labKimligi } from "../lab/dosyalar";
+import {
+  type Draft,
+  loadWorkspace,
+  type SessionKey,
+  saveDraft,
+} from "../profile/api";
 import { openProject, recordProject, saveProject } from "./api";
 import {
   type CppCaseResult,
   CppDegerlendirici,
   type CppEvalReport,
+  type KalmaTuru,
 } from "./cpp/degerlendir.ts";
+import type { SatirFarki } from "./cpp/karsilastir.ts";
 import { CPP_DEGERLENDIRME, type Senaryo } from "./cpp/senaryolar.ts";
 import { type EvalMode, type ProjectContent, summarize } from "./types.ts";
+
+const DURUM_ADI: Record<string, string> = {
+  passed: "Hepsi doğru",
+  failed: "Bazı durumlar kaldı",
+  error: "Derlenmedi",
+  timeout: "Süre aşıldı",
+  limit: "Derleme sınırı aşıldı",
+  cancelled: "Durduruldu",
+};
+const TUR_ADI: Record<KalmaTuru, string> = {
+  cikti: "Çıktı farklı",
+  kod: "Çıkış kodu farklı",
+  calisma: "Çalışma hatası",
+  sure: "Süre aşıldı",
+  sinir: "Sınır aşıldı",
+};
+const bas = { line: 1, column: 1 };
+
+/** Proje için son seçilen çalışma dosyası; yalnız kolaylık içindir. */
+const dosyaAnahtari = (session: SessionKey, proje: string) =>
+  `praxbyte.cpp-proje-dosya.${session.profileId}.${proje}`;
 
 /**
  * 0.7.7C: C++ bitirme projesinin denetim bölümü. Üründe öğrenci kodu kapalıyken yalnız açık
@@ -41,9 +70,12 @@ function oku(metin: string | null | undefined): Kayit | null {
 export function CppDenetim({
   content,
   session,
+  onLab,
 }: {
   content: ProjectContent;
   session: SessionKey | null;
+  /** Laboratuvarı bu çalışma dosyasıyla açar. */
+  onLab: (dosya: string) => void;
 }) {
   const tanim = CPP_DEGERLENDIRME[content.id];
   const servis = useMemo(() => new CppServisi(), []);
@@ -55,6 +87,7 @@ export function CppDenetim({
   const [hata, setHata] = useState("");
   const [suren, setSuren] = useState<[number, number] | null>(null);
   const [rapor, setRapor] = useState<CppEvalReport | null>(null);
+  const [aktariyor, setAktariyor] = useState(false);
   const sira = useRef<Promise<unknown>>(Promise.resolve());
   const canli = useRef(true);
   /** Rust'ta süren isteğin numarası; Durdur bunu iptal eder. */
@@ -80,19 +113,71 @@ export function CppDenetim({
   }, [servis, yonetici, session, content.id]);
 
   useEffect(() => {
-    if (!izin || !session) return;
+    if (!session) return;
     loadWorkspace(session).then(
       (w) => {
         if (!canli.current) return;
         const d = w.drafts.filter((x) => x.id.startsWith("cpp-"));
         setDosyalar(d);
-        setSecili((s) => s || d[0]?.id || "");
+        const son = localStorage.getItem(dosyaAnahtari(session, content.id));
+        setSecili(
+          (s) => s || d.find((x) => x.id === son)?.id || d[0]?.id || "",
+        );
       },
       () => canli.current && setHata("Çalışma dosyaları okunamadı."),
     );
-  }, [izin, session]);
+  }, [session, content.id]);
 
   if (!tanim) return null;
+
+  const sec = (id: string) => {
+    setSecili(id);
+    // Önceki dosyanın sonucu yeni seçilen dosyanınmış gibi görünmesin.
+    setRapor(null);
+    if (!session) return;
+    try {
+      localStorage.setItem(dosyaAnahtari(session, content.id), id);
+    } catch {
+      // Depolama kapalıysa seçim yalnız bu açılışta geçerlidir.
+    }
+  };
+
+  /** İskeleti her zaman yeni bir dosyaya yazar; var olan dosyanın üzerine yazmaz. */
+  const iskeletiAktar = async () => {
+    if (!session || aktariyor) return;
+    setAktariyor(true);
+    setHata("");
+    try {
+      const w = await loadWorkspace(session);
+      const adlar = w.drafts
+        .filter((x) => x.id.startsWith("cpp-"))
+        .map((x) => x.id.slice(4).toLowerCase());
+      if (adlar.length >= LAB_DOSYA_EN_COK) {
+        setHata("Profil başına en fazla 64 C++ dosyası saklanabilir.");
+        return;
+      }
+      const ad = bosAd(
+        content.id.split(".").at(-1) ?? "",
+        adlar.map(labKimligi),
+      );
+      const id = `cpp-${ad}`;
+      await saveDraft(session, w.revision, {
+        id,
+        code: `${content.starter.join("\n")}\n`,
+        context: {
+          language: "cpp",
+          view: { anchor: bas, head: bas, scrollTop: 0 },
+          step: 0,
+        },
+      });
+      sec(id);
+      onLab(id);
+    } catch {
+      if (canli.current) setHata("İskelet aktarılamadı. Yeniden dene.");
+    } finally {
+      if (canli.current) setAktariyor(false);
+    }
+  };
 
   /** Kayıtlar sırayla yazılır; hızlı işaretlemede biri diğerinin üzerine yazmaz. */
   const yaz = (
@@ -213,6 +298,26 @@ export function CppDenetim({
   return (
     <section className="pb-card-section pb-cpp-denetim">
       <h2>Programını denetle</h2>
+      <div className="pb-cpp-project-actions">
+        <button
+          type="button"
+          className="pb-button"
+          disabled={!session || aktariyor || !!suren}
+          onClick={() => void iskeletiAktar()}
+        >
+          İskeletle yeni dosya aç
+        </button>
+        {secili && (
+          <button
+            type="button"
+            className="pb-button"
+            disabled={!!suren}
+            onClick={() => onLab(secili)}
+          >
+            {secili.slice(4)}.cpp dosyasını düzenle
+          </button>
+        )}
+      </div>
       {izin ? (
         <>
           <p>
@@ -227,7 +332,7 @@ export function CppDenetim({
                 className="pb-input"
                 value={secili}
                 disabled={!!suren}
-                onChange={(e) => setSecili(e.target.value)}
+                onChange={(e) => sec(e.target.value)}
               >
                 {dosyalar.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -264,7 +369,18 @@ export function CppDenetim({
           </div>
           {!dosyalar.length && (
             <p className="pb-project-sub">
-              Henüz C++ çalışma dosyan yok. Laboratuvarda bir dosya oluştur.
+              Henüz C++ çalışma dosyan yok. “İskeletle yeni dosya aç” düğmesiyle
+              başlayabilirsin.
+            </p>
+          )}
+          {rapor && !suren && (
+            <p className="pb-cpp-ozet" data-durum={rapor.status}>
+              <strong>{DURUM_ADI[rapor.status] ?? rapor.status}</strong>
+              {rapor.cases.length > 0 && (
+                <span>
+                  {rapor.passed}/{rapor.total} durum geçti
+                </span>
+              )}
             </p>
           )}
           <output className="pb-project-sub">
@@ -277,11 +393,25 @@ export function CppDenetim({
                   ? `Son değerlendirme: ${kayit.gecen}/${kayit.toplam} durum doğru.`
                   : ""))}
           </output>
-          {rapor?.problems.map((p) => (
-            <p key={`${p.line}-${p.message}`} className="pb-project-sub">
-              {p.line}. satır: {p.message}
-            </p>
-          ))}
+          {!!rapor?.problems.length && (
+            <ul className="pb-cpp-sorunlar">
+              {rapor.problems.map((p, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: liste değişmez; aynı ileti yinelenebilir.
+                <li key={i} data-tur={p.severity}>
+                  <strong>
+                    {p.severity === "error"
+                      ? "Hata"
+                      : p.severity === "warning"
+                        ? "Uyarı"
+                        : "Not"}
+                    {` · ${p.line}. satır`}
+                  </strong>
+                  <p>{p.message}</p>
+                  {p.original && <code>{p.original}</code>}
+                </li>
+              ))}
+            </ul>
+          )}
           {rapor && <Sonuclar cases={rapor.cases} />}
         </>
       ) : (
@@ -380,6 +510,33 @@ function Durum({ s }: { s: Senaryo }) {
   );
 }
 
+/** Farklı satır renkle birlikte “≠” işaretiyle de gösterilir. */
+function Satirlar({
+  satirlar,
+  kesilen = 0,
+}: {
+  satirlar: SatirFarki[];
+  kesilen?: number;
+}) {
+  return (
+    <pre>
+      {!satirlar.length && "(boş)"}
+      {satirlar.map((s, i) => (
+        <span
+          // biome-ignore lint/suspicious/noArrayIndexKey: satırın kimliği sırasıdır.
+          key={i}
+          data-farkli={s.farkli}
+        >
+          {s.farkli ? "≠ " : "  "}
+          {s.metin}
+          {"\n"}
+        </span>
+      ))}
+      {kesilen > 0 && `… ${kesilen} satır daha`}
+    </pre>
+  );
+}
+
 function Sonuclar({ cases }: { cases: CppCaseResult[] }) {
   return (
     <ul className="pb-cpp-sonuc">
@@ -388,6 +545,7 @@ function Sonuclar({ cases }: { cases: CppCaseResult[] }) {
           <strong>
             {c.passed ? "✓ Geçti" : "✗ Kaldı"} · {c.title}
           </strong>
+          {c.tur && <span className="pb-cpp-tur">{TUR_ADI[c.tur]}</span>}
           {!c.passed && (
             <>
               <p>{c.failures[0]?.message}</p>
@@ -405,6 +563,29 @@ function Sonuclar({ cases }: { cases: CppCaseResult[] }) {
               )}
               <Ipuclari liste={c.ipuclari} />
             </>
+          )}
+          {c.gercek && (
+            <details className="pb-project-help">
+              <summary>Girdi ve çıktıyı gör</summary>
+              <div className="pb-cpp-durum pb-cpp-karsilastir">
+                <div>
+                  <p className="pb-project-sub">Girdi</p>
+                  <pre>{c.girdi || "(boş)"}</pre>
+                </div>
+                <div>
+                  <p className="pb-project-sub">Beklenen çıktı</p>
+                  {c.beklenen ? (
+                    <Satirlar satirlar={c.beklenen} />
+                  ) : (
+                    <pre>(açıklayıcı bir ileti)</pre>
+                  )}
+                </div>
+                <div>
+                  <p className="pb-project-sub">Programının çıktısı</p>
+                  <Satirlar satirlar={c.gercek} kesilen={c.kesilen} />
+                </div>
+              </div>
+            </details>
           )}
         </li>
       ))}

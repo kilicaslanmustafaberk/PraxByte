@@ -82,6 +82,15 @@ export function dersteAcmaKaydet(g: DerstenGelis) {
   writeSession(GELIS, g);
 }
 
+/** 0.7.11A: laboratuvarın bir sonraki açılışta göstereceği çalışma dosyası. */
+export function sonCppDosyasi(profilId: string, dosya: string) {
+  try {
+    localStorage.setItem(`cpp-son-${profilId}`, dosya);
+  } catch {
+    // Depolama kapalıysa laboratuvar varsayılan örnekle açılır.
+  }
+}
+
 /** Laboratuvar açılışında bir kez okunur ve silinir. */
 export function derstenGelisiAl(): DerstenGelis | null {
   const g = readSession<unknown>(GELIS);

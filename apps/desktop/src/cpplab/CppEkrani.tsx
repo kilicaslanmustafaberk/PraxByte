@@ -53,9 +53,9 @@ import {
 } from "./dersBagi.ts";
 import { useCppDosyalari } from "./dosyalar";
 import { GirdiDefteri } from "./girdiler.ts";
+import { aciklama, hataMaddesi } from "./hataRehberi.ts";
 import { type Damga, dosyayiDerle, KaynakTakibi } from "./kaynakTakibi.ts";
 import { kopyaAdi, TEMEL_PROGRAM } from "./liste.ts";
-import { aciklama } from "./tani.ts";
 import { tuzakAciklamasi, tuzakBasligi } from "./tuzak.ts";
 import type {
   CalismaSonucu,
@@ -1265,7 +1265,15 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                           </p>
                         )}
                       {derlenebilir && sekme === "sorunlar" && (
-                        <Sorunlar derleme={derleme} satiraGit={satiraGit} />
+                        <Sorunlar
+                          derleme={derleme}
+                          satiraGit={satiraGit}
+                          derseGit={(lesson) =>
+                            void ayril(() =>
+                              navigate({ screen: "lessons", lesson }),
+                            )
+                          }
+                        />
                       )}
                       {derlenebilir && sekme === "derleme" && (
                         <DerlemeCiktisi d={derleme} />
@@ -1558,6 +1566,7 @@ function Konsol(p: {
 function Sorunlar(p: {
   derleme: DerlemeSonucu | null;
   satiraGit: (satir: number, sutun: number | null) => void;
+  derseGit: (ders: string) => void;
 }) {
   const t = p.derleme?.tanilar ?? [];
   if (!p.derleme) return <p className="cpp-bos">Henüz derleme yapılmadı.</p>;
@@ -1589,9 +1598,44 @@ function Sorunlar(p: {
               <code>{s.ileti}</code>
             </span>
           </button>
+          <HataAyrintisi ileti={s.ileti} derseGit={p.derseGit} />
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Rehberde bulunan ileti için neden, küçük örnek ve ders bağlantısı. */
+function HataAyrintisi(p: { ileti: string; derseGit: (ders: string) => void }) {
+  const m = hataMaddesi(p.ileti);
+  if (!m) return null;
+  const ders = CATALOG.find((d) => d.id === m.ders);
+  return (
+    <details className="cpp-hata-ayrinti">
+      <summary>Nasıl düzeltirim?</summary>
+      <p>
+        <b>Olası neden:</b> {m.neden}
+      </p>
+      <div className="cpp-hata-ornek">
+        <div>
+          <span>Hatalı örnek</span>
+          <pre>{m.yanlis}</pre>
+        </div>
+        <div>
+          <span>Düzeltilmiş örnek</span>
+          <pre>{m.dogru}</pre>
+        </div>
+      </div>
+      {ders && (
+        <button
+          type="button"
+          className="pb-link"
+          onClick={() => p.derseGit(ders.id)}
+        >
+          Derse git: {ders.title}
+        </button>
+      )}
+    </details>
   );
 }
 

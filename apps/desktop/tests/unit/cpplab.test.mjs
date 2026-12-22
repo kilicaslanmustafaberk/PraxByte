@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { aciklama } from "../../src/cpplab/tani.ts";
+import {
+  aciklama,
+  HATA_REHBERI,
+  hataMaddesi,
+} from "../../src/cpplab/hataRehberi.ts";
 
 test("Clang tanıları Türkçe açıklanır, bilinmeyen metin yorumlanmaz", () => {
   for (const m of [
@@ -16,6 +20,43 @@ test("Clang tanıları Türkçe açıklanır, bilinmeyen metin yorumlanmaz", () 
   ])
     assert.ok(aciklama(m), m);
   assert.equal(aciklama("unexpected error"), undefined);
+});
+
+// Örneklerin gerçek derleyiciyle denetimi: tools/egitim/cpp-hata-rehberi.mjs
+test("hata rehberi: maddeler eksiksiz, dersler var, özel madde genelden önce", () => {
+  assert.equal(
+    new Set(HATA_REHBERI.map((m) => m.id)).size,
+    HATA_REHBERI.length,
+  );
+  const dersler = new Set(CATALOG.map((d) => d.id));
+  for (const m of HATA_REHBERI) {
+    assert.ok(dersler.has(m.ders), `${m.id}: ${m.ders}`);
+    for (const a of ["ad", "anlam", "neden", "yanlis", "dogru"])
+      assert.ok(m[a].trim(), `${m.id} ${a}`);
+    assert.notEqual(m.yanlis, m.dogru, m.id);
+  }
+  for (const [ileti, id] of [
+    [
+      "use of undeclared identifier 'cout'; did you mean 'std::cout'?",
+      "std-eksik",
+    ],
+    ["use of undeclared identifier 'Sleep'", "windows-ozel"],
+    ["'windows.h' file not found", "windows-ozel"],
+    ["main.o: undefined symbol: system", "windows-ozel"],
+    ["main.o: undefined symbol: system_kur(int)", "baglayici"],
+    ["undefined symbol: main", "main-yok"],
+    ["undefined symbol: WinMain", "main-yok"],
+    [
+      "cannot initialize a variable of type 'int *' with an lvalue of type 'int'",
+      "pointer-turu",
+    ],
+    [
+      "cannot initialize a variable of type 'int' with an lvalue of type 'const char[3]'",
+      "yanlis-tur",
+    ],
+    ["no member named 'sort' in namespace 'std'", "baslik-eksik"],
+  ])
+    assert.equal(hataMaddesi(ileti)?.id, id, ileti);
 });
 
 import { CppTutarlilik } from "../../src/cpplab/tutarlilik.ts";

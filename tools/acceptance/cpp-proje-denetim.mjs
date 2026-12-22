@@ -24,6 +24,15 @@ async function kapali() {
 		assert.ok(!(await t.d(`!!${t.metin("Tümünü değerlendir")}`)));
 		assert.match(await t.d(`${t.q(".pb-cpp-denetim")}.innerText`), /sonuç üretmez/);
 		gecti("kapalı hâl: değerlendirme düğmesi yok, durum açıkça yazıyor");
+		// Üründe de çalışan akış: iskelet yeni dosyaya yazılır ve laboratuvarda açılır.
+		for (const ad of ["market-fisi", "market-fisi-2"]) {
+			await t.tikla(t.metin("İskeletle yeni dosya aç"));
+			await t.bekle(`document.querySelector(".cm-content")?.innerText.includes("fiyatOku")`);
+			assert.match(await t.d(`__taklit.d.taslaklar["cpp-${ad}"].code`), /using Kurus/);
+			await t.git(gorunum);
+			await t.bekle(t.metin(`${ad}.cpp dosyasını düzenle`));
+		}
+		gecti("iskelet her seferinde yeni dosyaya aktarılır, var olan dosya ezilmez");
 		await t.d(`${t.q(".pb-cpp-denetim details")}.open = true`);
 		await t.tikla(t.metin("İpucu göster"));
 		assert.equal(await t.d(`document.querySelectorAll(".pb-cpp-ipucu").length`), 1);
@@ -61,10 +70,18 @@ async function acik() {
 		await kos("yanlış-fiş");
 		assert.match(await sonuc(), /beklenen sonucu vermedi/);
 		assert.match(await t.d(`${t.q(".pb-cpp-sonuc")}.innerText`), /İndirim: 50\.00 TL[\s\S]*İndirim: 40\.00 TL/);
+		assert.match(await t.d(`${t.q(".pb-cpp-ozet")}.innerText`), /\d+\/15 durum geçti/);
+		await t.d(`document.querySelector('.pb-cpp-sonuc li[data-gecti="false"] details').open = true`);
+		assert.ok(await t.d(`document.querySelectorAll('.pb-cpp-karsilastir [data-farkli="true"]').length >= 2`));
 		await kaydir(t);
 		await t.cek(join(ekran, "proje-denetim-yanlis.png"));
 		gecti("yanlış program: beklenen ve yazılan satır yan yana");
+		await t.deger(".pb-cpp-denetim select", "cpp-bozuk");
+		assert.ok(!(await t.d(`!!${t.q(".pb-cpp-sonuc")}`)));
+		gecti("dosya değişince önceki dosyanın sonucu silinir");
 		await kos("bozuk");
+		assert.match(await t.d(`${t.q(".pb-cpp-ozet")}.innerText`), /Derlenmedi/);
+		assert.match(await t.d(`${t.q(".pb-cpp-sorunlar")}.innerText`), /Hata · \d+\. satır/);
 		assert.match(await sonuc(), /derlenmedi/);
 		gecti("derleme hatası açıklanır");
 		await kos("doğru-fiş");

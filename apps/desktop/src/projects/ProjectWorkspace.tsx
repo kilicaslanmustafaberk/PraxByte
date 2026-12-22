@@ -15,7 +15,11 @@ import {
   useSettings,
 } from "../app/settingsStore";
 import { ORNEK_BILGI } from "../cpplab/bicim.ts";
-import { dersteAcmaKaydet, PROJE_HAZIRLIK } from "../cpplab/dersBagi.ts";
+import {
+  dersteAcmaKaydet,
+  PROJE_HAZIRLIK,
+  sonCppDosyasi,
+} from "../cpplab/dersBagi.ts";
 import { loadEditorModule } from "../editor/loadEditor";
 import type {
   CodeEditor,
@@ -120,8 +124,8 @@ export default function ProjectWorkspace(props: {
 
 /**
  * 0.7.5A C++ bitirme projesi: görev, gereksinimler, ara hedefler ve sırayla açılan yardım.
- * Öğrenci çözümünü C++ laboratuvarında kendi dosyasına yazar. Serbest kod çalıştırma
- * kapalı olduğu için otomatik değerlendirme yoktur; örnek çözüm güvenilir sabit örnek
+ * Öğrenci çözümünü C++ laboratuvarında kendi dosyasına yazar. Otomatik değerlendirme
+ * `CppDenetim` içindedir ve yalnız Rust öğrenci koduna izin verirse görünür; örnek çözüm güvenilir sabit örnek
  * listesinden laboratuvarda çalışır.
  */
 function CppProject({
@@ -166,6 +170,11 @@ function CppProject({
     if (sample) dersteAcmaKaydet({ ders: meta.id, ornek: sample, kaydirma: 0 });
     void navigate({ screen: "cpplab", editor });
   };
+  /** Laboratuvar son açık dosyayla açılır; seçim oradan aktarılır. */
+  const openFile = (dosya: string) => {
+    if (profile.session) sonCppDosyasi(profile.session.profileId, dosya);
+    openLab();
+  };
   const copyStarter = () => {
     if (!content) return;
     navigator.clipboard.writeText(content.starter.join("\n")).then(
@@ -193,10 +202,8 @@ function CppProject({
             <h1>{meta.title}</h1>
             <p>
               Çözümünü C++ laboratuvarında kendi çalışma dosyana yaz ve kaydet.
-              Güvenlik doğrulaması tamamlanana kadar kendi programların
-              çalıştırılmaz; bu projede otomatik değerlendirme yoktur.
-              Programını gereksinimler, örnek ve kenar durum tablolarıyla
-              karşılaştırarak kendin denetle.
+              Sonra gereksinimler, örnek ve kenar durum tabloları ile sayfanın
+              altındaki “Programını denetle” bölümünü kullanarak denetle.
             </p>
             <div className="pb-cpp-project-actions">
               <button
@@ -247,6 +254,7 @@ function CppProject({
           <CppDenetim
             content={content}
             session={profile.session ?? (IN_TAURI ? null : PREVIEW_SESSION)}
+            onLab={openFile}
           />
           <HelpPanel
             content={content}

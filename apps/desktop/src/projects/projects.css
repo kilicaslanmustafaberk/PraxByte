@@ -282,3 +282,55 @@ ol.pb-req-list {
 .pb-cpp-hazirlik li p {
   margin-bottom: 6px;
 }
+
+/* 0.7.11A değerlendirme sonucu */
+.pb-cpp-ozet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 10px 0 4px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--error);
+  background: var(--bg);
+}
+.pb-cpp-ozet[data-durum="passed"] {
+  border-left-color: var(--accent);
+}
+.pb-cpp-ozet[data-durum="cancelled"] {
+  border-left-color: var(--muted);
+}
+.pb-cpp-tur {
+  margin-left: 10px;
+  color: var(--error);
+  font-size: 13px;
+}
+.pb-cpp-sorunlar {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-cpp-sorunlar li p {
+  margin: 2px 0;
+}
+.pb-cpp-sorunlar code {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.pb-cpp-sorunlar li[data-tur="error"] strong {
+  color: var(--error);
+}
+.pb-cpp-karsilastir pre {
+  max-height: 320px;
+  overflow-y: auto;
+}
+.pb-cpp-karsilastir pre span {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+}
+.pb-cpp-karsilastir pre span[data-farkli="true"] {
+  background: color-mix(in srgb, var(--error) 22%, transparent);
+}

@@ -3,7 +3,8 @@
 //! clang biçimi: `main.cpp:SATIR:SÜTUN: error: ileti [-Wuyari-adi]`. Sütun, satırın UTF-8
 //! baytlarına göre 1 tabanlıdır; editör (JavaScript) UTF-16 birimiyle çalıştığı için kaynak
 //! satırıyla UTF-16 sütununa çevrilir (Türkçe harf 2 bayt, 1 UTF-16 birimi).
-//! Bağlayıcı biçimi: `ld.lld: error: ileti` (konum yok).
+//! Bağlayıcı biçimi: `ld.lld: error: ileti` ya da `wasm-ld: error: ileti` (konum yok).
+//! `praxbyte:` ön eki, bağlamadan sonra uygulamanın kendi yaptığı denetimin iletisidir.
 
 /// Tanının türü.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -111,7 +112,10 @@ pub fn ayristir(tani: &str, kaynak: &str) -> Vec<Tani> {
                 secenek,
                 kaynak: "derleyici",
             });
-        } else if let Some(r) = l.strip_prefix("ld.lld: ") {
+        } else if let Some(r) = ["ld.lld: ", "wasm-ld: ", "praxbyte: "]
+            .iter()
+            .find_map(|on| l.strip_prefix(on))
+        {
             if let Some((tur, ileti)) = tur_coz(r) {
                 v.push(Tani {
                     tur,
@@ -173,6 +177,10 @@ mod tests {
         let v = ayristir("ld.lld: error: undefined symbol: foo()\n", "");
         assert_eq!(v.len(), 1);
         assert_eq!(v[0].kaynak, "baglayici");
+        // Öğrenci kodunun bağlayıcısı ayrı ön ek kullanır.
+        let v = ayristir("wasm-ld: error: main.o: undefined symbol: kare(int)\r\n", "");
+        assert_eq!(v[0].ileti, "main.o: undefined symbol: kare(int)");
+        assert_eq!((v[0].kaynak, v[0].satir), ("baglayici", None));
         assert_eq!(v[0].satir, None);
     }
 

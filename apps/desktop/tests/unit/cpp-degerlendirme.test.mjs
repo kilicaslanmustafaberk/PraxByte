@@ -8,7 +8,11 @@ import {
   CppDegerlendirici,
   SURE_ASIMI_EN_COK,
 } from "../../src/projects/cpp/degerlendir.ts";
-import { ilkFark } from "../../src/projects/cpp/karsilastir.ts";
+import {
+  GOSTERILEN_SATIR,
+  ilkFark,
+  satirFarklari,
+} from "../../src/projects/cpp/karsilastir.ts";
 import { CPP_DEGERLENDIRME } from "../../src/projects/cpp/senaryolar.ts";
 
 // ------------------------------------------------------------------ bağımsız hesap
@@ -212,6 +216,27 @@ test("karşılaştırma: belgelenmemiş ileti serbest ama boş olamaz", () => {
   assert.ok(ilkFark(s, "a\n\n"));
 });
 
+test("karşılaştırma: ileti std::cerr ile yazılabilir, sonuç satırı yazılamaz", () => {
+  assert.equal(ilkFark({ cikti: null }, "", "Sayı okunamadı.\n"), null);
+  assert.ok(ilkFark({ cikti: null }, "", " \n"));
+  const f = ilkFark({ cikti: "a\nb\n" }, "a\n", "b\r\n");
+  assert.equal(f.satir, 2);
+  assert.match(f.neden, /std::cerr/);
+});
+
+test("satır farkları: eksik satır sonraki doğru satırları kaydırmaz", () => {
+  const isaret = (l) => l.map((x) => (x.farkli ? "≠" : "=")).join("");
+  const f = satirFarklari({ cikti: "a\nb\nc\nd\n" }, "a\r\nc\nd\ne\n");
+  assert.equal(isaret(f.beklenen), "=≠==");
+  assert.equal(isaret(f.gercek), "===≠");
+  const s = satirFarklari({ cikti: "a\nb\n", serbest: [2] }, "a\nbaşka\n");
+  assert.equal(isaret(s.gercek), "==");
+  assert.equal(isaret(satirFarklari({ cikti: null }, "x\n").gercek), "=");
+  const uzun = satirFarklari({ cikti: "x\n" }, "x\n".repeat(5000));
+  assert.equal(uzun.gercek.length, GOSTERILEN_SATIR);
+  assert.equal(uzun.kesilen, 5000 - GOSTERILEN_SATIR);
+});
+
 // ------------------------------------------------------------------ yönetici
 const derleme = (ek = {}) => ({
   oturum: 1,
@@ -284,7 +309,9 @@ test("değerlendirme: yanlış sonuç gereksinime bağlanır, gizli veri sızmaz
   assert.ok(acik.ipuclari.length);
   const gizli = r.cases.find((c) => c.id === "buyuk-tutar");
   assert.equal(gizli.passed, false);
-  for (const a of ["fark", "girdi", "beklenen", "gercek"])
+  assert.equal(acik.tur, "cikti");
+  assert.ok(acik.gercek.some((x) => x.farkli));
+  for (const a of ["fark", "girdi", "beklenen", "gercek", "kesilen"])
     assert.ok(!(a in gizli), a);
   assert.ok(!JSON.stringify(gizli.failures).includes("100000"));
 });
@@ -295,11 +322,17 @@ test("değerlendirme: çıkış kodu, çökme ve sınırlar ayrı açıklanır",
     const asil = k.calistir;
     k.calistir = async (g) => ({ ...(await asil(g)), ...ek });
     const r = await new CppDegerlendirici().run(ID, T, k, "examples");
-    return r.cases[0].failures[0].message;
+    return `${r.cases[0].tur}: ${r.cases[0].failures[0].message}`;
   };
-  assert.match(await mesaj({ cikis: 3 }), /0 yerine 3/);
-  assert.match(await mesaj({ cikis: 0xc0000005, stdout: "" }), /çöktü/);
-  assert.match(await mesaj({ durum: "ciktiSiniri" }), /çok fazla çıktı/);
+  assert.match(await mesaj({ cikis: 3 }), /^kod: .*0 yerine 3/);
+  assert.match(
+    await mesaj({ cikis: 0xc0000005, stdout: "" }),
+    /^calisma: .*çöktü/,
+  );
+  assert.match(
+    await mesaj({ durum: "ciktiSiniri" }),
+    /^sinir: .*çok fazla çıktı/,
+  );
 });
 
 test("değerlendirme: süre aşımı kalan durumları durdurur, gereksinim sonucu vermez", async () => {

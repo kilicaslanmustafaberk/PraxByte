@@ -106,6 +106,8 @@ export interface Problem {
   line: number;
   severity: "error" | "warning" | "info";
   message: string;
+  /** Açıklama eklendiyse derleyicinin özgün iletisi. */
+  original?: string;
 }
 
 export interface CaseResult {

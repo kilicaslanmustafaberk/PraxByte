@@ -79,7 +79,7 @@ const NEDENLER: Record<string, Aciklama> = {
   yakalanmayanIstisna: {
     ad: "Yakalanmayan istisna",
     oneri:
-      "Program bir istisna fırlattı ve onu yakalayan catch yok. Hata iletisi varsa çıktının altındadır.",
+      "Program bir istisna fırlattı ve onu yakalayan catch yok. Hata iletisi varsa çıktının altındadır. Bu ortam std::thread desteklemez; iş parçacığı başlatmak da istisna oluşturur.",
   },
   durduruldu: {
     ad: "abort çağrıldı",
