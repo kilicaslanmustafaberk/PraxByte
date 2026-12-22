@@ -250,6 +250,44 @@ async function serbest(t) {
 	gecti("geri yükleme sürerken yazılan metin kaybolmaz ve sürüm çakışması vermez");
 }
 
+/** 0.7.10D: şablon, geri alma, bulma ve sorunlar arasında gezinme düğmeleri. */
+async function serbestYazma(t) {
+	const kod = `document.querySelector(".cm-content").innerText`;
+	await t.tikla(t.metin("Yeni dosya"));
+	await t.deger("#cpp-ad", "sablon");
+	await t.d(`${t.q(".cpp-temel input")}.click()`);
+	await t.cek(join(ekran, "lab-yeni-dosya.png"));
+	await t.tikla(t.metin("Oluştur"));
+	await t.bekle(`${acikDosya} === "sablon.cpp"`);
+	assert.match(await t.d(kod), /#include <iostream>[\s\S]*int main\(\)/);
+	await t.tikla(t.metin("Yeni dosya"));
+	assert.equal(await t.d(`${t.q(".cpp-temel input")}.checked`), true);
+	await t.d(`${t.q(".cpp-temel input")}.click()`);
+	await t.deger("#cpp-ad", "bos");
+	await t.tikla(t.metin("Oluştur"));
+	await t.bekle(`${acikDosya} === "bos.cpp"`);
+	assert.equal((await t.d(kod)).trim(), "");
+	gecti("boş dosya ya da temel program; seçim hatırlanır");
+	await t.d(`document.querySelector(".cm-content").focus()`);
+	await t.yaz("int main() { return yok; }\nint x() { return yok; }\n");
+	await t.tikla(t.q("[aria-label='Geri al']"));
+	assert.ok(!(await t.d(kod)).includes("main"));
+	await t.tikla(t.q("[aria-label='Yinele']"));
+	assert.ok((await t.d(kod)).includes("main"));
+	await t.tikla(t.q("[aria-label='Bul ve değiştir']"));
+	await t.bekle(t.q(".cm-search [name=replace]"));
+	assert.match(await t.d(`${t.q(".cm-search")}.innerText`), /sonraki[\s\S]*tümünü değiştir/);
+	await t.cek(join(ekran, "lab-bul.png"));
+	await t.tus("Escape");
+	assert.ok(await t.d(`!${t.q(".cm-search")} && !!${t.q(".cpp-ekran")}`));
+	gecti("geri al, yinele, bul ve değiştir düğmeleri; Esc yalnız aramayı kapatır");
+	await t.tus("F7");
+	await t.bekle(t.q(".cpp-sorun"));
+	await t.tus("F8");
+	await t.bekle(`document.body.innerText.includes("Satır 1, Sütun 21")`);
+	gecti("F8 sıradaki soruna gider");
+}
+
 /** 0.7.10B: örnek yerel derleyicide, kopyası WebAssembly ortamında; durma nedeni satırıyla. */
 async function ortam(t) {
 	const kimlik = `${t.q(".lab-kimlik")}.innerText`;
@@ -369,7 +407,7 @@ const cok = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`ödev-${St
 const r = await Promise.allSettled([calistir(dosyalar), calistir(konsol), calistir(anlatim), calistir(hazirlik),
 	calistir(function paketYok(t) { return paketsiz(t, "C++ dil paketi bulunamadı."); }, { paketHatasi: { tur: "paketYok", mesaj: "klasör yok" } }, false),
 	calistir(function paketBozuk(t) { return paketsiz(t, "Dil paketi doğrulanamadı."); }, { paketHatasi: { tur: "paketBozuk", mesaj: "özet farklı" } }, false),
-	calistir(serbest, { izin: true }), calistir(yaris), calistir(ortam, { izin: true }),
+	calistir(serbest, { izin: true }), calistir(yaris), calistir(ortam, { izin: true }), calistir(serbestYazma, { izin: true }),
 	calistir(ogrenciPaketsiz, { izin: true, ogrenciHatasi: { tur: "wasiYok", mesaj: "klasör yok" } }),
 	calistir(boyutlar, { dosyalar: cok })]);
 for (const x of r) if (x.status === "rejected") console.log("KALDI ", x.reason);

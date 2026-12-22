@@ -54,7 +54,7 @@ import {
 import { useCppDosyalari } from "./dosyalar";
 import { GirdiDefteri } from "./girdiler.ts";
 import { type Damga, dosyayiDerle, KaynakTakibi } from "./kaynakTakibi.ts";
-import { kopyaAdi } from "./liste.ts";
+import { kopyaAdi, TEMEL_PROGRAM } from "./liste.ts";
 import { aciklama } from "./tani.ts";
 import { tuzakAciklamasi, tuzakBasligi } from "./tuzak.ts";
 import type {
@@ -632,6 +632,32 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       void belgeler.sec(son, () => secim(null, son));
   });
 
+  /** F8: imleçten sonraki soruna, sonda ilk soruna gider. Kod değiştiyse konumlar geçersizdir. */
+  const sonrakiSorun = () => {
+    if (eskidi) return;
+    const yerler = [
+      ...(calisma?.tuzak?.satir
+        ? [{ satir: calisma.tuzak.satir, sutun: 1 }]
+        : []),
+      ...(derleme?.tanilar ?? []).flatMap((t) =>
+        t.satir === null || t.tur === "not"
+          ? []
+          : [{ satir: t.satir, sutun: t.sutun ?? 1 }],
+      ),
+    ].sort((a, b) => a.satir - b.satir || a.sutun - b.sutun);
+    const imlecte = editorRef.current?.getCursor();
+    const hedef =
+      yerler.find(
+        (y) =>
+          imlecte &&
+          (y.satir > imlecte.line ||
+            (y.satir === imlecte.line && y.sutun > imlecte.column)),
+      ) ?? yerler[0];
+    if (hedef) satiraGit(hedef.satir, hedef.sutun);
+  };
+  const sorunRef = useRef(sonrakiSorun);
+  sorunRef.current = sonrakiSorun;
+
   const etkin: Record<Islem, boolean> = {
     derle: oturum === "acik" && derlenebilir && !mesgul,
     calistir: oturum === "acik" && derlenebilir && !mesgul,
@@ -661,6 +687,11 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
         return;
       }
       if (e.repeat || modalOpen() || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.key === "F8" && !e.shiftKey) {
+        e.preventDefault();
+        sorunRef.current();
+        return;
+      }
       const i: Islem | null =
         e.key === "F7" && !e.shiftKey
           ? "derle"
@@ -853,6 +884,46 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
               <span className="lab-dugme-ad">Kaydet</span>
             </button>
           )}
+          {dosya && (
+            <>
+              <button
+                type="button"
+                className="pb-icon-button"
+                disabled={!editorHazir}
+                aria-label="Geri al"
+                title="Geri al (Ctrl+Z)"
+                onClick={() => {
+                  editorRef.current?.undo();
+                  editorRef.current?.focus();
+                }}
+              >
+                <Icon name="undo" size={17} />
+              </button>
+              <button
+                type="button"
+                className="pb-icon-button"
+                disabled={!editorHazir}
+                aria-label="Yinele"
+                title="Yinele (Ctrl+Y)"
+                onClick={() => {
+                  editorRef.current?.redo();
+                  editorRef.current?.focus();
+                }}
+              >
+                <Icon name="redo" size={17} />
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            className="pb-icon-button"
+            disabled={!editorHazir}
+            aria-label={dosya ? "Bul ve değiştir" : "Kodda bul"}
+            title={`${dosya ? "Bul ve değiştir" : "Kodda bul"} (Ctrl+F)`}
+            onClick={() => editorRef.current?.openSearch()}
+          >
+            <Icon name="search" size={17} />
+          </button>
           <span className="lab-arac-bosluk" />
           <button
             type="button"
@@ -984,7 +1055,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                   arama={arama}
                   acilabilir={editorHazir && !mesgul}
                   ac={dosyaAc}
-                  yeni={(ad) => yeni("", ad)}
+                  yeni={(ad, temel) => yeni(temel ? TEMEL_PROGRAM : "", ad)}
                   adlandirildi={(eski, id) => {
                     defter.tasi(eski, id);
                     takip.current.adlandir(eski, id);
@@ -1184,6 +1255,15 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                           satiraGit={satiraGit}
                         />
                       )}
+                      {derlenebilir &&
+                        sekme === "sorunlar" &&
+                        !eskidi &&
+                        sorunSayisi > 0 && (
+                          <p className="cpp-not">
+                            Bir iletiye basınca ilgili satıra gidersin. F8
+                            sonraki soruna geçer.
+                          </p>
+                        )}
                       {derlenebilir && sekme === "sorunlar" && (
                         <Sorunlar derleme={derleme} satiraGit={satiraGit} />
                       )}

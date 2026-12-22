@@ -2,6 +2,15 @@ import { ORNEK_BILGI } from "./bicim.ts";
 
 /** Sol paneldeki arama ve adlandırmanın saf yardımcıları (0.7.8A). */
 
+/** Yeni dosyada isteğe bağlı başlangıç metni (0.7.10D). */
+export const TEMEL_PROGRAM = `#include <iostream>
+
+int main() {
+    std::cout << "Merhaba\\n";
+    return 0;
+}
+`;
+
 /** Aramada büyük-küçük harf, ı/i ve şapka-nokta farkı aranmaz: "sicaklik" → "Sıcaklık". */
 export function sadelestir(s: string): string {
   return s

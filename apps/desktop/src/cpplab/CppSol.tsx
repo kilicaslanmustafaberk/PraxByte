@@ -11,13 +11,16 @@ import type { SabitOrnek } from "./types.ts";
  * İki bölüm ayrı kaydırılır; örnek sayısı artınca dosyalar ekranın altına inmez.
  */
 
+/** Son seçim bu bilgisayarda hatırlanır; profil verisi değildir. */
+const TEMEL_ANAHTARI = "cpp-temel-program";
+
 export function Dosyalarim(p: {
   belgeler: ReturnType<typeof useCppDosyalari>;
   arama: string;
   /** Editör hazır ve süren iş yok. */
   acilabilir: boolean;
   ac: (id: string) => void;
-  yeni: (ad: string) => void;
+  yeni: (ad: string, temelProgram: boolean) => void;
   adlandirildi: (eski: string, yeni: string) => void;
   sil: () => void;
   kaliciSilindi: (id: string) => void;
@@ -26,6 +29,9 @@ export function Dosyalarim(p: {
   const { dosya } = b;
   const [form, setForm] = useState<"yeni" | "adlandir" | null>(null);
   const [ad, setAd] = useState("");
+  const [temel, setTemel] = useState(
+    () => localStorage.getItem(TEMEL_ANAHTARI) === "1",
+  );
   const [kaliciOnay, setKaliciOnay] = useState<string | null>(null);
   const adKutusu = useRef<HTMLInputElement>(null);
   const oncekiDosya = useRef(dosya);
@@ -47,7 +53,7 @@ export function Dosyalarim(p: {
   };
   const gonder = () => {
     if (!ad.trim()) return;
-    if (form === "yeni") return p.yeni(ad);
+    if (form === "yeni") return p.yeni(ad, temel);
     if (!dosya) return;
     if (ad.trim() === dosya.slice(4)) return setForm(null);
     const eski = dosya;
@@ -103,6 +109,22 @@ export function Dosyalarim(p: {
             placeholder="Örneğin toplam"
             onChange={(e) => setAd(e.target.value)}
           />
+          {form === "yeni" && (
+            <label className="cpp-temel">
+              <input
+                type="checkbox"
+                checked={temel}
+                onChange={(e) => {
+                  setTemel(e.target.checked);
+                  localStorage.setItem(
+                    TEMEL_ANAHTARI,
+                    e.target.checked ? "1" : "0",
+                  );
+                }}
+              />
+              Temel programla başla (iostream ve main)
+            </label>
+          )}
           <div className="cpp-dosya-islem">
             <button
               className="pb-button"

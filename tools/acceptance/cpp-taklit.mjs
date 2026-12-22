@@ -315,7 +315,7 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, pake
 		await d(`${ifade}.click()`);
 		await sleep(80);
 	};
-	const VK = { F5: 116, F7: 118, F11: 122, Escape: 27, Enter: 13, Tab: 9, s: 83, f: 70, ArrowUp: 38, ArrowDown: 40, "+": 187, "-": 189, 0: 48 };
+	const VK = { F5: 116, F7: 118, F8: 119, F11: 122, Escape: 27, Enter: 13, Tab: 9, s: 83, f: 70, ArrowUp: 38, ArrowDown: 40, "+": 187, "-": 189, 0: 48 };
 	return {
 		d, q, metin, bekle, tikla, git, boyut, gonder, hatalar,
 		/** Değiştirici: 2 = Ctrl, 8 = Shift. */

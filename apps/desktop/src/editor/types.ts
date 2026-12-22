@@ -130,6 +130,8 @@ export interface CodeEditor {
   isReadOnly(): boolean;
   undo(): void;
   redo(): void;
+  /** Bul ve değiştir panelini açar (Ctrl+F ile aynı). */
+  openSearch(): void;
   focus(): void;
   hasFocus(): boolean;
   /** Ölçüm ve adım gösterimi için satırı görünür alana getirir. */

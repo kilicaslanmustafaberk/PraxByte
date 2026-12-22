@@ -34,6 +34,7 @@ import {
 } from "@codemirror/lint";
 import {
   highlightSelectionMatches,
+  openSearchPanel,
   search,
   searchKeymap,
 } from "@codemirror/search";
@@ -428,6 +429,10 @@ const createEditor: CreateEditor = async (container, options, events) => {
     },
     redo: () => {
       redo(view);
+    },
+    openSearch: () => {
+      view.focus();
+      openSearchPanel(view);
     },
     focus: () => view.focus(),
     hasFocus: () => view.hasFocus,

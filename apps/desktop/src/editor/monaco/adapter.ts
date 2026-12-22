@@ -691,6 +691,16 @@ const createEditor: CreateEditor = async (container, options, events) => {
     isReadOnly: () => editor.getOption(monaco.editor.EditorOption.readOnly),
     undo: () => editor.trigger("praxbyte", "undo", null),
     redo: () => editor.trigger("praxbyte", "redo", null),
+    openSearch: () => {
+      editor.focus();
+      editor.trigger(
+        "praxbyte",
+        editor.getOption(monaco.editor.EditorOption.readOnly)
+          ? "actions.find"
+          : "editor.action.startFindReplaceAction",
+        null,
+      );
+    },
     focus: () => editor.focus(),
     hasFocus: () => editor.hasTextFocus(),
     revealLine: (line) => editor.revealLineInCenterIfOutsideViewport(line),

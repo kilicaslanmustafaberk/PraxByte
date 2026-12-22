@@ -44,6 +44,11 @@
 .cpp-yeni label {
   font-size: 13px;
 }
+.cpp-yeni .cpp-temel {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
 .cpp-dosya {
   overflow-wrap: anywhere;
 }
