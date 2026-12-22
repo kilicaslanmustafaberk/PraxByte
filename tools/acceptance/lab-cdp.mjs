@@ -3,16 +3,28 @@
 // (window.__TAURI_INTERNALS__.invoke) çağırır. Arayüze düğme eklenmez; komutlar gerçek IPC, izin
 // ve Rust zincirinden geçer. Yeni paket gerekmez (Node 22+ WebSocket ve fetch).
 import { spawn } from "node:child_process";
+import { createServer } from "node:net";
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Birden çok kabul betiği aynı anda çalışırken her birine ayrı başlangıç portu verilir.
-let port = Number(process.env.PB_CDP_PORT) || 9333;
+// Varsayılan olarak Windows boş bir bağlantı noktası seçer. Açıkça verilen
+// başlangıç numarasında da dolu bir WebView2 oturumuna bağlanma.
+let baslangic = Number(process.env.PB_CDP_PORT) || 0;
+export async function bosPort(istenen = 0) {
+	const sunucu = createServer();
+	await new Promise((resolve, reject) => {
+		sunucu.once("error", reject);
+		sunucu.listen(istenen, "127.0.0.1", resolve);
+	});
+	const { port } = sunucu.address();
+	await new Promise((resolve) => sunucu.close(resolve));
+	return port;
+}
 
 /// `env` sürecin ortamının tamamıdır (birleştirme çağıranda yapılır). `cwd` verilmezse
 /// Node'un çalışma klasörü kullanılır. `udf` WebView2 kullanıcı verisi klasörüdür.
 export async function cdpBaslat(exe, { env, cwd, udf }) {
-	port += 1;
+	const port = await bosPort(baslangic ? ++baslangic : 0);
 	const tam = {
 		...env,
 		WEBVIEW2_USER_DATA_FOLDER: `${udf}-${port}`,
@@ -45,14 +57,19 @@ export async function cdpBaslat(exe, { env, cwd, udf }) {
 	ws.onmessage = (m) => {
 		const d = JSON.parse(m.data);
 		if (d.id && bekleyen.has(d.id)) {
-			bekleyen.get(d.id)(d);
+			bekleyen.get(d.id).resolve(d);
 			bekleyen.delete(d.id);
 		}
 	};
+	ws.onclose = () => {
+		for (const p of bekleyen.values()) p.reject(new Error("WebView2 yanıt gelmeden kapandı"));
+		bekleyen.clear();
+	};
 	const gonder = (method, params) =>
-		new Promise((r) => {
+		new Promise((resolve, reject) => {
+			if (ws.readyState !== WebSocket.OPEN) throw new Error("WebView2 bağlantısı kapalı");
 			id += 1;
-			bekleyen.set(id, r);
+			bekleyen.set(id, { resolve, reject });
 			ws.send(JSON.stringify({ id, method, params }));
 		});
 	const deger = async (ifade) => {
