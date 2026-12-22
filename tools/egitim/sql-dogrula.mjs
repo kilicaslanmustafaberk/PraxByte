@@ -31,6 +31,9 @@ function kaydet(yer, sql, neden, beklenti) {
 	if (!bekleyen.has(anahtar)) bekleyen.set(anahtar, { sql, neden, beklenti, yerler: [] });
 	bekleyen.get(anahtar).yerler.push(yer);
 }
+// --hepsi: SQLite ile karşılaştırılan yazımlar da envantere girer; onlar da SQL Server'da sınanmamıştır.
+const HEPSI = process.argv.includes("--hepsi");
+const hepsine = (yer, sql, beklenti) => { if (HEPSI) kaydet(yer, sql, "SQLite ile karşılaştırıldı", beklenti); };
 
 const db = new DatabaseSync(":memory:");
 const tip = (t) => (/int/.test(t) ? "INTEGER" : /decimal/.test(t) ? "REAL" : "TEXT");
@@ -79,6 +82,7 @@ function sorguDenetle(q, yer) {
 	const beklenen = sonuc.map(yuvarla);
 	const kume = (x) => [...x].sort().join("\n");
 	say.sorgu++;
+	if (!metinSira) hepsine(yer, metin.join("\n"), { sonuc });
 	if (kume(gercek) !== kume(beklenen))
 		hatalar.push(`${yer}: sonuç farklı\n${metin.join("\n")}\nbeklenen ${beklenen}\nbulunan ${gercek}`);
 	if (!q.sirala?.length) return;
@@ -96,18 +100,20 @@ function alistirmaDenetle(e, yer) {
 	const metin = e.code.join("\n");
 	if (e.kind === "rows") {
 		if (/LIKE N'[^']*\[/.test(metin)) {
-			kaydet(yer, metin, "LIKE aralığı", { anahtarlar: e.answer.map(i => e.tablo.satirlar[i][0]) });
+			kaydet(yer, metin.replace(/^SELECT [^\n]*/, `SELECT ${e.tablo.sutunlar[0].ad}`), "LIKE aralığı", { anahtarlar: e.answer.map(i => e.tablo.satirlar[i][0]) });
 			return void say.atlanan++;
 		}
 		const sart = /WHERE[\s\S]*?(?=\nORDER BY|;?$)/.exec(metin)?.[0]?.replace(/;$/, "") ?? "";
 		const pk = e.tablo.sutunlar[0].ad;
 		const bulunan = calistir(cevir([`SELECT ${pk} FROM ${e.tablo.ad} ${sart}`])).sort();
 		const cevap = e.answer.map((i) => yuvarla([e.tablo.satirlar[i][0]])).sort();
+		hepsine(yer, `SELECT ${pk}\nFROM ${e.tablo.ad}${sart ? `\n${sart}` : ""};`, { anahtarlar: e.answer.map((i) => e.tablo.satirlar[i][0]) });
 		say.sorgu++;
 		if (String(bulunan) !== String(cevap)) hatalar.push(`${yer}: satır cevabı farklı: ${bulunan} / ${cevap}\n${metin}`);
 	}
 	if (e.kind === "predict" && /WITH TIES/.test(metin)) kaydet(yer, metin, "WITH TIES", { alanlar: e.fields });
 	if (e.kind === "predict" && metin && !/WITH TIES/.test(metin)) {
+		hepsine(yer, metin, { alanlar: e.fields });
 		const f = e.fields.find((x) => x.key === "satir");
 		if (f) {
 			say.sorgu++;
@@ -145,6 +151,7 @@ function alistirmaDenetle(e, yer) {
 				if (/LIKE N?'[^']*\[/.test(dolu)) { kaydet(yer, dolu, "LIKE aralığı", { bosOlmamali: true, kabul: e.accept }); say.atlanan++; continue; }
 				if (/WITH TIES/i.test(dolu)) { kaydet(yer, dolu, "WITH TIES", { bosOlmamali: true, kabul: e.accept }); say.atlanan++; continue; }
 				say.bosluk++;
+				hepsine(yer, dolu, { bosOlmamali: true });
 				try {
 					const r = calistir(cevir([dolu])).join("\n");
 					ilk ??= r;
@@ -169,8 +176,9 @@ function secmeliDenetle(e, yer) {
 		const hedef = JSON.stringify([e.sonuc.sutunlar.map((s) => s.ad), sirali ? satir : satir.sort()]);
 		for (const o of q.options) {
 			const neden = ozel(o);
-			if (neden) { atla(o, neden, { sonuc: e.sonuc.satirlar, ayniMi: o === q.answer }); continue; }
+			if (neden) { atla(o, neden, { sonuc: e.sonuc.satirlar, sutunlar: e.sonuc.sutunlar.map((s) => s.ad), ayniMi: o === q.answer }); continue; }
 			say.sorgu++;
+			hepsine(yer, o, { sonuc: e.sonuc.satirlar, sutunlar: e.sonuc.sutunlar.map((s) => s.ad), ayniMi: o === q.answer });
 			if ((kimlik(o) === hedef) !== (o === q.answer)) hatalar.push(`${yer}: seçenek denetimi tutmadı: ${o}`);
 		}
 	}
@@ -231,6 +239,7 @@ function betikDenetle(b, yer) {
 	try {
 		const c = yurutBetik(b.sql);
 		say2.betik++;
+		hepsine(yer, b.sql.join("\n"), beklenti);
 		if (b.sonuc && !ayniSonuc(b.sql, c.sonuclar.at(-1), b.sonuc, yer)) hatalar.push(`${yer}: betik sonucu farklı\n${b.sql.join("\n")}\nbeklenen ${dizi2(b.sonuc.satirlar)}\nbulunan ${dizi2(c.sonuclar.at(-1).satirlar)}`);
 		if (b.iletiler && JSON.stringify(b.iletiler.filter((x) => !/^Hata \d+:/.test(x))) !== JSON.stringify(c.iletiler)) hatalar.push(`${yer}: iletiler farklı\n${b.sql.join("\n")}\nbeklenen ${b.iletiler}\nbulunan ${c.iletiler}`);
 		if (b.degisen) tabloKarsilastir(c, { [b.degisen.ad]: b.degisen.satirlar }, b.sql, yer);
@@ -248,8 +257,9 @@ function tabloKarsilastir(c, tablolar, sql, yer) {
 function yeniDenetle(e, yer) {
 	const d = e.denetim ?? {};
 	const dene = (sql, is, beklenti) => {
+		if (d.kur) beklenti = { ...beklenti, kur: d.kur };
 		if (d.yalnizSunucu) return sunucuya(yer, sql, null, beklenti);
-		try { const c = yurutBetik(sql, d.kur); say2.betik++; is(c); }
+		try { const c = yurutBetik(sql, d.kur); say2.betik++; hepsine(yer, sql.join("\n"), beklenti); is(c); }
 		catch (h) { if (h instanceof Desteklenmiyor) sunucuya(yer, sql, h, beklenti); else hatalar.push(`${yer}: ${h.message}\n${sql.join("\n")}`); }
 	};
 	const denetim = (sql) => dene(sql, (c) => {
@@ -289,7 +299,7 @@ function yeniDenetle(e, yer) {
 				return;
 			}
 			if (ayniSonuc([o], c.sonuclar.at(-1), e.sonuc, yer) !== (o === e.questions[0].answer)) hatalar.push(`${yer}: seçenek denetimi tutmadı: ${o}\n${dizi2(c.sonuclar.at(-1).satirlar)}`);
-		}, { sonuc: e.sonuc.satirlar, ayniMi: o === e.questions[0].answer });
+		}, { sonuc: e.sonuc.satirlar, sutunlar: e.sonuc.sutunlar.map((s) => s.ad), sonHal: d.sonHal, ayniMi: o === e.questions[0].answer });
 		return;
 	}
 	if (e.code[0] === "-- A") {
@@ -351,7 +361,7 @@ if (yalniz < 0 || process.argv[yalniz + 1] === "proje") {
 				return sonucFarki(g.beklenen, c.sonuclar.at(-1), g.sirali);
 			}
 			for (const d of g.denemeler) {
-				const s = [...(d.degistir ? sql.map((x) => x.replace(...d.degistir)) : sql), ...(d.cagri ?? [])];
+				const s = [...(d.degistir ? sql.map((x) => x.replace(...d.degistir)) : sql), ...(d.cagri ? ["GO", ...d.cagri] : [])];
 				if (yer) kaydet(`${yer} / ${d.ad}`, s.join("\n"), "proje", d);
 				const db = veritabani(tablolar);
 				const c = yurut(db, s);

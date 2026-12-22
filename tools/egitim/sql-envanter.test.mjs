@@ -15,8 +15,9 @@ test("T-SQL sorularında sıralama, NULL ve satır seçimi tutarlı", async () =
 			for (let i = 0; i < 200; i++) {
 				const e = g.make(i);
 				const yer = `${ders.id}/${g.id}/${i}`;
-				const sql = e.code.join(" ");
-				if (/\bTOP\b/i.test(sql) && !/\bORDER\s+BY\b/i.test(sql)) {
+				const sql = e.code.join(" ").replace(/'(?:[^']|'')*'/g, "''"); // N'Top' bir ürün adıdır
+				// DELETE TOP söz diziminde ORDER BY yazılamaz; parti parti silmede hangi satırların önce gittiği önemsizdir.
+				if (/(?<!DELETE )\bTOP\b/i.test(sql) && !/\bORDER\s+BY\b/i.test(sql)) {
 					// Hatalı sorguyu teşhis eden soruda doğru yanıt eksik sıralamayı açıklamalı.
 					assert.equal(e.kind, "choice", yer);
 					assert.match(e.questions[0].answer, /ORDER BY/i, yer);
