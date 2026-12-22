@@ -509,6 +509,55 @@
   align-items: start;
 }
 
+.pb-code [data-sozcuk="yorum"] {
+  color: var(--muted);
+  font-style: italic;
+}
+.pb-sql-tablo tr[data-durum="silindi"] td {
+  color: var(--warn);
+  text-decoration: line-through;
+}
+.pb-sql-tablo tr:is([data-durum="eklendi"], [data-durum="degisti"]) {
+  background: var(--hover);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+/* Gruplar yalnız renkle değil, "Grup" sütunundaki numarayla da ayrılır. */
+.pb-sql-tablo tr[data-grup] {
+  --grup: hsl(210 60% 50%);
+  background: color-mix(in srgb, var(--grup) 12%, transparent);
+  box-shadow: inset 4px 0 0 var(--grup);
+}
+.pb-sql-tablo tr[data-grup="1"] {
+  --grup: hsl(35 75% 48%);
+}
+.pb-sql-tablo tr[data-grup="2"] {
+  --grup: hsl(150 50% 42%);
+}
+.pb-sql-tablo tr[data-grup="3"] {
+  --grup: hsl(320 50% 52%);
+}
+.pb-sql-tablo tr[data-grup="4"] {
+  --grup: hsl(265 50% 58%);
+}
+.pb-sql-tablo tr[data-grup="5"] {
+  --grup: hsl(5 60% 52%);
+}
+.pb-sql-tablo tr[data-grup][data-vurgu] {
+  background: color-mix(in srgb, var(--grup) 30%, transparent);
+}
+/* Geniş alanda sorgu solda, tablolar sağda kalır; adım değişince sorgu yerinden oynamaz. */
+.pb-sql-sahne {
+  container-type: inline-size;
+}
+@container (min-width: 1000px) {
+  .pb-sql-sahne-ic {
+    display: grid;
+    grid-template-columns: minmax(340px, 2fr) 3fr;
+    gap: 0 24px;
+    align-items: start;
+  }
+}
+
 /* Seçici önceliği sırası için T-SQL tablo kurallarından sonra durur. */
 .pb-demo-regs tr[data-changed] td:last-child {
   color: var(--accent);

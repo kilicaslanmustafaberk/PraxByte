@@ -760,9 +760,12 @@
        "id": "tsql.T04.metin-fonksiyonlari",
        "baslik": "Metin fonksiyonları",
        "hedefler": [
-        "Metin fonksiyonları konusunu küçük bir iş sorusunda kullanır."
+        "LEN, LEFT, RIGHT ve SUBSTRING sonucunu hesaplar.",
+        "+ ile CONCAT arasındaki NULL farkını açıklar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T03.order-by"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 3,
        "sureDk": 40,
@@ -770,22 +773,93 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/string-functions-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/len-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/concat-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T04.metin-fonksiyonlari.01",
-         "baslik": "Metin fonksiyonları"
+         "baslik": "Uzunluk ve parça alma"
+        },
+        {
+         "id": "tsql.T04.metin-fonksiyonlari.02",
+         "baslik": "Birleştirme ve NULL"
+        },
+        {
+         "id": "tsql.T04.metin-fonksiyonlari.03",
+         "baslik": "Bulma ve değiştirme"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t04-metin-fonksiyonlari"
+      },
+      {
+       "id": "tsql.T04.sayi-fonksiyonlari",
+       "baslik": "Sayı fonksiyonları",
+       "hedefler": [
+        "ROUND, CEILING ve FLOOR arasında seçim yapar.",
+        "Tam sayı bölmesinin sonucunu ve kalanı hesaplar."
+       ],
+       "onBilgi": [
+        "tsql.T03.order-by"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/mathematical-functions-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/divide-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/nullif-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T04.sayi-fonksiyonlari.01",
+         "baslik": "Yuvarlama"
+        },
+        {
+         "id": "tsql.T04.sayi-fonksiyonlari.02",
+         "baslik": "Tam sayı bölmesi ve kalan"
+        },
+        {
+         "id": "tsql.T04.sayi-fonksiyonlari.03",
+         "baslik": "Sıfıra bölme"
+        }
+       ],
+       "uygulamaDersi": "tsql.t04-sayi-fonksiyonlari"
       },
       {
        "id": "tsql.T04.tarih-fonksiyonlari",
        "baslik": "Tarih fonksiyonları",
        "hedefler": [
-        "Tarih fonksiyonları konusunu küçük bir iş sorusunda kullanır."
+        "DATEADD ve DATEDIFF ile tarih hesabı yapar.",
+        "DATEDIFF’in neyi saydığını açıklar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T02.karsilastirma"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 3,
        "sureDk": 40,
@@ -793,22 +867,46 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/datediff-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/dateadd-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/eomonth-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T04.tarih-fonksiyonlari.01",
-         "baslik": "Tarih fonksiyonları"
+         "baslik": "Tarih parçaları"
+        },
+        {
+         "id": "tsql.T04.tarih-fonksiyonlari.02",
+         "baslik": "DATEADD ve ay sonu"
+        },
+        {
+         "id": "tsql.T04.tarih-fonksiyonlari.03",
+         "baslik": "DATEDIFF ve sınır sayma"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t04-tarih-fonksiyonlari"
       },
       {
        "id": "tsql.T04.cast-ve-convert",
        "baslik": "CAST ve CONVERT",
        "hedefler": [
-        "CAST ve CONVERT konusunu küçük bir iş sorusunda kullanır."
+        "CAST ile tür dönüştürür.",
+        "Örtük dönüşümün sonucunu tahmin eder."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T04.metin-fonksiyonlari"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 3,
        "sureDk": 40,
@@ -816,22 +914,46 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/cast-and-convert-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/try-cast-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/data-types/data-type-precedence-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T04.cast-ve-convert.01",
-         "baslik": "CAST ve CONVERT"
+         "baslik": "CAST"
+        },
+        {
+         "id": "tsql.T04.cast-ve-convert.02",
+         "baslik": "CONVERT ve biçim"
+        },
+        {
+         "id": "tsql.T04.cast-ve-convert.03",
+         "baslik": "TRY_CAST ve örtük dönüşüm"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t04-cast-ve-convert"
       },
       {
        "id": "tsql.T04.coalesce-ve-case",
        "baslik": "COALESCE ve CASE",
        "hedefler": [
-        "COALESCE ve CASE konusunu küçük bir iş sorusunda kullanır."
+        "ISNULL ve COALESCE ile NULL yerine değer koyar.",
+        "CASE koşullarını doğru sırayla yazar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T02.is-null"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 3,
        "sureDk": 40,
@@ -839,14 +961,35 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/case-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/coalesce-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/isnull-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T04.coalesce-ve-case.01",
-         "baslik": "COALESCE ve CASE"
+         "baslik": "ISNULL ve COALESCE"
+        },
+        {
+         "id": "tsql.T04.coalesce-ve-case.02",
+         "baslik": "CASE"
+        },
+        {
+         "id": "tsql.T04.coalesce-ve-case.03",
+         "baslik": "ELSE ve NULL"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t04-coalesce-ve-case"
       }
      ]
     },
@@ -858,11 +1001,15 @@
      "konular": [
       {
        "id": "tsql.T05.count-sum-ve-avg",
-       "baslik": "COUNT, SUM ve AVG",
+       "baslik": "COUNT, SUM, AVG, MIN ve MAX",
        "hedefler": [
-        "COUNT, SUM ve AVG konusunu küçük bir iş sorusunda kullanır."
+        "Toplama fonksiyonlarını doğru soruya uygular.",
+        "Tam sayı ortalamasının neden kesildiğini açıklar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T02.karsilastirma",
+        "tsql.T04.cast-ve-convert"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 3,
        "sureDk": 40,
@@ -870,22 +1017,46 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/aggregate-functions-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/avg-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/count-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T05.count-sum-ve-avg.01",
-         "baslik": "COUNT, SUM ve AVG"
+         "baslik": "Beş temel özet"
+        },
+        {
+         "id": "tsql.T05.count-sum-ve-avg.02",
+         "baslik": "COUNT DISTINCT"
+        },
+        {
+         "id": "tsql.T05.count-sum-ve-avg.03",
+         "baslik": "Tam sayı ortalaması"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t05-count-sum-ve-avg"
       },
       {
        "id": "tsql.T05.group-by",
        "baslik": "GROUP BY",
        "hedefler": [
-        "GROUP BY konusunu küçük bir iş sorusunda kullanır."
+        "Bir ve iki sütuna göre gruplar.",
+        "SELECT listesinde neyin yazılabileceğini söyler."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T05.count-sum-ve-avg"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 3,
        "sureDk": 40,
@@ -893,22 +1064,42 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/select-group-by-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/select-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T05.group-by.01",
-         "baslik": "GROUP BY"
+         "baslik": "Grup oluşturma"
+        },
+        {
+         "id": "tsql.T05.group-by.02",
+         "baslik": "SELECT kuralı"
+        },
+        {
+         "id": "tsql.T05.group-by.03",
+         "baslik": "Birden çok sütun ve hesap"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t05-group-by"
       },
       {
        "id": "tsql.T05.having",
        "baslik": "HAVING",
        "hedefler": [
-        "HAVING konusunu küçük bir iş sorusunda kullanır."
+        "HAVING ile grupları süzer.",
+        "Bölümlerin mantıksal işlem sırasını söyler."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T05.group-by"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 3,
        "sureDk": 40,
@@ -916,22 +1107,43 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/select-having-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/select-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T05.having.01",
-         "baslik": "HAVING"
+         "baslik": "Grup koşulu"
+        },
+        {
+         "id": "tsql.T05.having.02",
+         "baslik": "WHERE ile fark"
+        },
+        {
+         "id": "tsql.T05.having.03",
+         "baslik": "İşlem sırası"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t05-having"
       },
       {
        "id": "tsql.T05.ozet-fonksiyonlarinda-null",
        "baslik": "Özet fonksiyonlarında NULL",
        "hedefler": [
-        "Özet fonksiyonlarında NULL konusunu küçük bir iş sorusunda kullanır."
+        "COUNT(*) ile COUNT(sütun) farkını açıklar.",
+        "NULL içeren ortalamayı doğru yorumlar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T05.group-by",
+        "tsql.T04.coalesce-ve-case"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 3,
        "sureDk": 40,
@@ -939,14 +1151,31 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/aggregate-functions-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/count-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T05.ozet-fonksiyonlarinda-null.01",
-         "baslik": "Özet fonksiyonlarında NULL"
+         "baslik": "Yok sayılan NULL"
+        },
+        {
+         "id": "tsql.T05.ozet-fonksiyonlarinda-null.02",
+         "baslik": "Sıfır saymanın etkisi"
+        },
+        {
+         "id": "tsql.T05.ozet-fonksiyonlarinda-null.03",
+         "baslik": "Eksikleri sayma"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t05-ozet-fonksiyonlarinda-null"
       }
      ]
     },

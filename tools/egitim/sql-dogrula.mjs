@@ -10,6 +10,7 @@ import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { calistir as yurut, Desteklenmiyor, veritabani } from "./sql-betik.mjs";
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), "../../apps/desktop/src/lessons");
 const al = (p) => import(pathToFileURL(join(KOK, p)).href);
@@ -196,19 +197,129 @@ function secmeliDenetle(e, yer) {
 	}
 }
 
-const dersler = CATALOG.filter((m) => m.course.id === "tsql");
+// 0.8.1 ve sonrası: çok tablolu sorgular, komutlar ve betikler T-SQL metninden yürütülür (sql-betik.mjs).
+const say2 = { betik: 0, sunucu: 0 };
+let vt = null;
+function yurutBetik(satirlar, kur = []) {
+	vt ??= veritabani(TABLOLAR);
+	const okur = !kur.length && !/^\s*(INSERT|UPDATE|DELETE|TRUNCATE|CREATE|ALTER|DROP|BEGIN TRAN)/im.test(satirlar.join("\n"));
+	const db = vt;
+	if (!okur) vt = null; // veri değişti; sıradaki betik temiz veritabanıyla başlar
+	try {
+		if (kur.length) yurut(db, kur);
+		const c = yurut(db, satirlar);
+		c.oku = (t) => { const p = db.prepare(`SELECT * FROM ${t}`); p.setReturnArrays(true); return p.all(); };
+		return c;
+	} catch (e) { vt = null; throw e; }
+}
+const dizi2 = (r) => r.map(yuvarla);
+const sirali2 = (sql) => /ORDER BY [^()]*;?$/.test(sql.join(" "));
+const metinSirali = (sql, sutunlar) => { const o = /ORDER BY ([^();]*);?$/.exec(sql.join(" "))?.[1] ?? ""; return o.split(",").some((x) => { const ad = x.trim().split(" ")[0]; const k = ad.split(".").at(-1); const s = sutunlar.find((y) => y.ad === ad || y.ad === k) ?? TABLOLAR.flatMap((t) => t.sutunlar).find((y) => y.ad === k); return /char/.test(s?.tur ?? ""); }); };
+/** Sonuç eşitliği; metne göre sıralamada sıra SQLite'ta sınanamaz ve envantere yazılır. */
+function ayniSonuc(sql, r, beklenen, yer) {
+	const a = dizi2(r.satirlar), b = dizi2(beklenen.satirlar);
+	const adlar = JSON.stringify(r.sutunlar.map((x) => x.split(".").at(-1))) === JSON.stringify(beklenen.sutunlar.map((x) => x.ad.split(".").at(-1)));
+	const ozel = beklenen.sutunlar.some((x) => /[(]/.test(x.ad)); // adsız sütun
+	let sira = sirali2(sql);
+	if (sira && metinSirali(sql, beklenen.sutunlar)) { kaydet(yer, sql.join("\n"), "Türkçe sıra", { sonuc: beklenen.satirlar }); say.siraAtlanan++; sira = false; }
+	return (adlar || ozel) && JSON.stringify(sira ? a : a.sort()) === JSON.stringify(sira ? b : b.sort());
+}
+function sunucuya(yer, sql, e, beklenti) { say2.sunucu++; kaydet(yer, sql.join("\n"), e?.message ?? "yalnız SQL Server", beklenti); }
+function betikDenetle(b, yer) {
+	const beklenti = { sonuc: b.sonuc?.satirlar, tablo: b.degisen && { [b.degisen.ad]: b.degisen.satirlar }, iletiler: b.iletiler };
+	if (b.yalnizSunucu) return sunucuya(yer, b.sql, null, beklenti);
+	try {
+		const c = yurutBetik(b.sql);
+		say2.betik++;
+		if (b.sonuc && !ayniSonuc(b.sql, c.sonuclar.at(-1), b.sonuc, yer)) hatalar.push(`${yer}: betik sonucu farklı\n${b.sql.join("\n")}\nbeklenen ${dizi2(b.sonuc.satirlar)}\nbulunan ${dizi2(c.sonuclar.at(-1).satirlar)}`);
+		if (b.iletiler && JSON.stringify(b.iletiler.filter((x) => !/^Hata \d+:/.test(x))) !== JSON.stringify(c.iletiler)) hatalar.push(`${yer}: iletiler farklı\n${b.sql.join("\n")}\nbeklenen ${b.iletiler}\nbulunan ${c.iletiler}`);
+		if (b.degisen) tabloKarsilastir(c, { [b.degisen.ad]: b.degisen.satirlar }, b.sql, yer);
+	} catch (e) {
+		if (e instanceof Desteklenmiyor) return sunucuya(yer, b.sql, e, beklenti);
+		hatalar.push(`${yer}: ${e.message}\n${b.sql.join("\n")}`);
+	}
+}
+function tabloKarsilastir(c, tablolar, sql, yer) {
+	for (const [t, r] of Object.entries(tablolar)) {
+		const a = dizi2(c.oku(t)).sort(), b = dizi2(r).sort();
+		if (JSON.stringify(a) !== JSON.stringify(b)) hatalar.push(`${yer}: ${t} tablosu farklı\n${sql.join("\n")}\nbeklenen ${b}\nbulunan ${a}`);
+	}
+}
+function yeniDenetle(e, yer) {
+	const d = e.denetim ?? {};
+	const dene = (sql, is, beklenti) => {
+		if (d.yalnizSunucu) return sunucuya(yer, sql, null, beklenti);
+		try { const c = yurutBetik(sql, d.kur); say2.betik++; is(c); }
+		catch (h) { if (h instanceof Desteklenmiyor) sunucuya(yer, sql, h, beklenti); else hatalar.push(`${yer}: ${h.message}\n${sql.join("\n")}`); }
+	};
+	const denetim = (sql) => dene(sql, (c) => {
+		if (d.tablolar) tabloKarsilastir(c, d.tablolar, sql, yer);
+		if (d.iletiler && JSON.stringify(d.iletiler.filter((x) => !/^Hata \d+:/.test(x))) !== JSON.stringify(c.iletiler)) hatalar.push(`${yer}: iletiler farklı\n${sql.join("\n")}\nbeklenen ${d.iletiler}\nbulunan ${c.iletiler}`);
+		if (d.hata !== undefined && d.hata !== c.hata) hatalar.push(`${yer}: kısıt hatası ${c.hata}, beklenen ${d.hata}\n${sql.join("\n")}`);
+	}, { ...d, cevap: e.questions?.[0]?.answer });
+	if (e.kind === "fill") {
+		const metin = e.code.join("\n");
+		let ilk;
+		for (const [b, liste] of e.accept.entries()) for (const y of liste) {
+			let k = 0;
+			const sql = metin.replace(/___/g, () => (k === b ? (k++, y) : e.answer[k++])).split("\n");
+			if (e.denetim) { say.bosluk++; denetim(sql); continue; }
+			dene(sql, (c) => {
+				say.bosluk++;
+				const r = JSON.stringify(c.sonuclar.map((x) => dizi2(x.satirlar)));
+				ilk ??= r;
+				if (r !== ilk) hatalar.push(`${yer}: kabul edilen yazımlar farklı sonuç veriyor\n${sql.join("\n")}`);
+				if (!c.sonuclar.at(-1)?.satirlar.length) hatalar.push(`${yer}: doğru cevap boş sonuç veriyor\n${sql.join("\n")}`);
+			}, { bosOlmamali: true, kabul: e.accept });
+		}
+		return;
+	}
+	if (e.sonuc) {
+		for (const o of e.questions[0].options) dene([o], (c) => {
+			if (ayniSonuc([o], c.sonuclar.at(-1), e.sonuc, yer) !== (o === e.questions[0].answer)) hatalar.push(`${yer}: seçenek denetimi tutmadı: ${o}\n${dizi2(c.sonuclar.at(-1).satirlar)}`);
+		}, { sonuc: e.sonuc.satirlar, ayniMi: o === e.questions[0].answer });
+		return;
+	}
+	if (e.code[0] === "-- A") {
+		const k = e.code.indexOf("-- B");
+		return dene([...e.code.slice(1, k), ...e.code.slice(k + 1)], (c) => {
+			const eksilt = (x, y) => { const z = dizi2(y); return dizi2(x).filter((s) => { const i = z.indexOf(s); if (i >= 0) z.splice(i, 1); return i < 0; }).length; };
+			const [a, b] = c.sonuclar.map((x) => x.satirlar);
+			const p = eksilt(a, b), q = eksilt(b, a);
+			const bas = p && q ? "Her sonuçta" : p ? "A, B" : q ? "B, A" : "İki sorgunun sonucu aynı";
+			if (!e.questions[0].answer.startsWith(bas)) hatalar.push(`${yer}: karşılaştırma ${bas}, cevap ${e.questions[0].answer}\n${e.code.join("\n")}`);
+		}, { cevap: e.questions[0].answer });
+	}
+	if (e.kind === "predict" && e.fields.every((f) => /^(satir|h\d+_\d+)$/.test(f.key)))
+		return dene(e.code, (c) => {
+			const r = c.sonuclar.at(-1).satirlar;
+			for (const f of e.fields) {
+				const m = /^h(\d+)_(\d+)$/.exec(f.key);
+				const v = m ? r[+m[1]]?.[+m[2]] : r.length;
+				if (Math.abs(v - f.answer) > 1e-6 || typeof v !== "number") hatalar.push(`${yer}: ${f.label} ${v}, cevap ${f.answer}\n${e.code.join("\n")}`);
+			}
+		}, { alanlar: e.fields });
+	if (e.denetim) denetim(e.code);
+}
+
+const yalniz = process.argv.indexOf("--ders");
+const dersler = CATALOG.filter((m) => m.course.id === "tsql" && (yalniz < 0 || m.id.includes(process.argv[yalniz + 1])));
 for (const m of dersler) {
 	const l = await m.load();
 	for (const s of [...l.intro, ...l.details]) if (s.sql?.sorgu) sorguDenetle(s.sql.sorgu, `${m.id} / ${s.heading}`);
 	if (l.sahne) sorguDenetle(l.sahne, `${m.id} / sahne`);
+	for (const s of [...l.intro, ...l.details]) if (s.sql?.betik) betikDenetle(s.sql.betik, `${m.id} / ${s.heading}`);
+	if (l.betik) betikDenetle(l.betik, `${m.id} / sahne`);
 	for (const g of l.exercises)
 		for (let t = 0; t < TOHUM; t++) {
 			const e = g.make(t);
+			if (e.tablolar || e.denetim) { yeniDenetle(e, `${m.id}/${g.id}/${t}`); continue; }
 			alistirmaDenetle(e, `${m.id}/${g.id}/${t}`);
 			if (e.kind === "choice") secmeliDenetle(e, `${m.id}/${g.id}/${t}`);
 		}
 }
 console.log(`${dersler.length} ders · ${say.sorgu} sonuç · ${say.sira} sıralama · ${say.bosluk} kabul edilen yazım denetlendi; ${say.atlanan} sorgu ve ${say.siraAtlanan} metin sıralaması kapsam dışı`);
+console.log(`${say2.betik} betik SQLite ile yürütüldü; ${say2.sunucu} betik yalnız SQL Server'da sınanabilir`);
 console.log("Not: SQLite ile bağımsız hesap karşılaştırmasıdır; gerçek SQL Server sınaması yapılmadı.");
 const tekil = [...new Set(hatalar)];
 for (const h of tekil.slice(0, 15)) console.log(`HATA  ${h}`);

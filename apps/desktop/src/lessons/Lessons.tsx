@@ -24,7 +24,7 @@ import {
 import { CATALOG, type LessonMeta, PLANNED } from "./catalog";
 import { Code, ExerciseCard, formatValue } from "./Exercises";
 import { type AdimBilgisi, izBilgisi } from "./izBilgisi.ts";
-import { SorguSahnesi, SqlBolumu } from "./tsql/Gorunum";
+import { BetikSahnesi, SorguSahnesi, SqlBolumu } from "./tsql/Gorunum";
 import type { LessonContent, Trace } from "./types";
 import { demoSteps, keyLabel } from "./types";
 import "./lessons.css";
@@ -547,6 +547,7 @@ function LessonView(props: {
       {l.demo && <Demo lesson={l} />}
       {l.trace && <TraceView trace={l.trace} />}
       {l.sahne && <SorguSahnesi sorgu={l.sahne} />}
+      {l.betik && <BetikSahnesi betik={l.betik} />}
       {l.terms.length > 0 && (
         <details className="pb-lesson-details">
           <summary>Terimler</summary>

@@ -33,7 +33,14 @@ export type Kosul =
   | { t: "bos"; s: string; degil?: boolean }
   | { t: "ve"; a: Kosul; b: Kosul }
   | { t: "veya"; a: Kosul; b: Kosul }
-  | { t: "degil"; a: Kosul };
+  | { t: "degil"; a: Kosul }
+  /** Metni ve hesabı ayrı verilen koşul: sütunla sütun, alt sorgu, EXISTS gibi (0.8.1). */
+  | {
+      t: "ham";
+      metin: string;
+      f: (al: (sutun: string) => Deger) => Mantik;
+      acik: (al: (sutun: string) => Deger) => string;
+    };
 
 /** Seçilen sütun ya da "sütun işlem sayı" biçiminde hesap (sayı, yazıldığı basamaklarla metindir). */
 export type Secim =
@@ -54,14 +61,14 @@ export type Mantik = boolean | null;
 export const mantikAdi = (m: Mantik) =>
   m === null ? "bilinmiyor" : m ? "doğru" : "yanlış";
 
-const sutunNo = (t: Tablo, ad: string) => {
+export const sutunNo = (t: Tablo, ad: string) => {
   const i = t.sutunlar.findIndex((s) => s.ad === ad);
   if (i < 0) throw new Error(`${t.ad} tablosunda ${ad} sütunu yok`);
   return i;
 };
 
 /** decimal(p,s) sütununda virgülden sonraki basamak sayısı; diğer türlerde 0. */
-const olcek = (tur: string) =>
+export const olcek = (tur: string) =>
   Number(/^decimal\(\d+,(\d+)\)$/.exec(tur)?.[1] ?? 0);
 
 const metinMi = (tur: string) => /char/.test(tur);
@@ -87,7 +94,7 @@ export function karsilastir(a: Deger, b: Deger): number {
   return buyuk(String(a)).localeCompare(buyuk(String(b)), "tr");
 }
 
-function islecle(op: Islec, a: Deger, b: Deger): Mantik {
+export function islecle(op: Islec, a: Deger, b: Deger): Mantik {
   if (a === null || b === null) return null;
   const c = karsilastir(a, b);
   switch (op) {
@@ -158,6 +165,11 @@ export function kosulSonucu(
       ],
     };
   }
+  if (k.t === "ham") {
+    const al = (s: string) => satir[sutunNo(t, s)] ?? null;
+    const sonuc = k.f(al);
+    return { sonuc, adimlar: [`${k.acik(al)} → ${mantikAdi(sonuc)}`] };
+  }
   const i = sutunNo(t, k.s);
   const tur = t.sutunlar[i]?.tur ?? "";
   const v = satir[i] ?? null;
@@ -194,6 +206,7 @@ export function kosulMetni(t: Tablo, k: Kosul, yerine?: string): string {
     const ic = kosulMetni(t, k.a);
     return `NOT ${k.a.t === "ve" || k.a.t === "veya" ? `(${ic})` : ic}`;
   }
+  if (k.t === "ham") return k.metin;
   const tur = t.sutunlar[sutunNo(t, k.s)]?.tur ?? "";
   const s = yerine ?? k.s;
   const n = "degil" in k && k.degil ? "NOT " : "";
@@ -282,7 +295,7 @@ export interface SorguAdimi {
   sonuc: SonucTablosu | null;
 }
 
-const anahtarla = (satir: Deger[]) =>
+export const anahtarla = (satir: Deger[]) =>
   JSON.stringify(satir.map((d) => (typeof d === "string" ? buyuk(d) : d)));
 
 /** Sorgunun mantıksal işlem sırasındaki adımları: FROM, WHERE, SELECT, DISTINCT, ORDER BY, TOP. */

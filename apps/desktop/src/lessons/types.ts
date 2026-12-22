@@ -3,7 +3,8 @@
  * Kimlik (`id`) değişmez: profildeki ilerleme işaretleri ve yanlış örnekler bu kimliğe bağlıdır.
  */
 import { check, hex4, type Init, mnemonic, read, run } from "./sim8086.ts";
-import type { SonucTablosu, Sorgu, Tablo } from "./tsql/tablo.ts";
+import type { Betik } from "./tsql/genis.ts";
+import type { Deger, SonucTablosu, Sorgu, Tablo } from "./tsql/tablo.ts";
 
 export interface Section {
   heading: string;
@@ -24,6 +25,8 @@ export interface Section {
     turler?: boolean;
     sorgu?: Sorgu;
     iliski?: { cocuk: Tablo; fk: string; ana: Tablo };
+    /** Çok tablolu sorgu ya da komut; metni ve son durumu gösterilir (0.8.1). */
+    betik?: Betik;
   };
 }
 
@@ -83,6 +86,19 @@ export interface Trace {
   assumption?: string;
 }
 
+export interface Denetim {
+  /** Koddan önce çalıştırılacak hazırlık (ör. CREATE TABLE). */
+  kur?: string[];
+  /** Komutlardan sonra tabloların satırları. */
+  tablolar?: Record<string, Deger[][]>;
+  /** PRINT iletileri. */
+  iletiler?: string[];
+  /** Beklenen kısıt hatası; null, komutun kabul edildiğini söyler. */
+  hata?: "CHECK" | "UNIQUE" | "NOT NULL" | "FOREIGN KEY" | null;
+  /** Yalnız gerçek SQL Server'da denenebilir. */
+  yalnizSunucu?: boolean;
+}
+
 interface ExerciseBase {
   id: string;
   /** Bu örneği üreten tohum (seed); aynı tohum aynı soruyu verir. */
@@ -110,6 +126,8 @@ interface ExerciseBase {
   tablolar?: Tablo[];
   /** T-SQL: istenen sonuç; öğrenci bu sonucu veren sorguyu bulur. */
   sonuc?: SonucTablosu;
+  /** T-SQL: gösterilen kod çalışınca beklenen durum. Yalnız bağımsız denetim aracı okur. */
+  denetim?: Denetim;
 }
 
 export interface ChoiceQuestion {
@@ -224,6 +242,8 @@ export interface LessonContent {
   trace?: Trace;
   /** T-SQL: adım adım gösterilen sorgu. */
   sahne?: Sorgu;
+  /** T-SQL: birden çok tabloyu, gruplamayı ya da veri değişikliğini adım adım gösteren sahne. */
+  betik?: Betik;
   exercises: ExerciseGenerator[];
   /** Gerçek derleyici gerektirdiği için laboratuvar aşamasına bırakılan uygulamalar. */
   labLater?: string[];
