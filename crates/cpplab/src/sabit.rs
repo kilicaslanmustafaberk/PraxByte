@@ -46,6 +46,12 @@ pub const KUTUPHANE: &[(&str, &str, &str, &str)] = &[
         "Merhaba Dünya!\nC++ ile ilk programın çalıştı.\n",
     ),
     (
+        "toplam-temel",
+        include_str!("../ornekler/toplam-temel.cpp"),
+        "17 25",
+        "Toplam: 42\n",
+    ),
+    (
         "iki-sayi-toplam",
         include_str!("../ornekler/iki-sayi-toplam.cpp"),
         "17 25",
@@ -175,7 +181,7 @@ pub const KUTUPHANE: &[(&str, &str, &str, &str)] = &[
         "sinif-nesne",
         include_str!("../ornekler/sinif-nesne.cpp"),
         "",
-        "Ayşe hesabına 250 TL yatırıldı.\n100 TL çekildi.\nYetersiz bakiye: 500 TL çekilemedi.\nSon bakiye: 150 TL\n",
+        "Ayşe hesabına 250 TL yatırıldı.\n100 TL çekildi.\nÇekilemedi: 500 TL (bakiye 150 TL).\nSon bakiye: 150 TL\n",
     ),
     (
         "vector-kullanimi",
@@ -187,7 +193,7 @@ pub const KUTUPHANE: &[(&str, &str, &str, &str)] = &[
         "stl-siralama",
         include_str!("../ornekler/stl-siralama.cpp"),
         "Zeynep Ali Can Berk",
-        "Alfabetik: Ali Berk Can Zeynep\nEn kısa ad: Ali\n",
+        "Sıralı: Ali Berk Can Zeynep\nEn kısa ad: Ali\n",
     ),
     (
         "lambda",
@@ -200,6 +206,55 @@ pub const KUTUPHANE: &[(&str, &str, &str, &str)] = &[
         include_str!("../ornekler/raii.cpp"),
         "",
         "Kaynak açıldı: dosya-1\nKaynak açıldı: dosya-2\nİşlem yapılıyor\nKaynak kapatıldı: dosya-2\nKaynak kapatıldı: dosya-1\nKapsamdan çıkıldı\n",
+    ),
+    // 0.7.8B güvenli programlama ve küçük uygulamalar.
+    (
+        "guvenli-okuma",
+        include_str!("../ornekler/guvenli-okuma.cpp"),
+        "abc\n200\n35",
+        "Yaşını yaz (0-130):\nGeçersiz giriş, yeniden dene:\nGeçersiz giriş, yeniden dene:\nKaydedildi: 35\n",
+    ),
+    (
+        "tasma-denetimi",
+        include_str!("../ornekler/tasma-denetimi.cpp"),
+        "2000000000 2000000000",
+        "int aralığı: -2147483648 ile 2147483647\nToplam int türüne sığmaz.\nlong long ile toplam: 4000000000\n",
+    ),
+    (
+        "dizi-siniri",
+        include_str!("../ornekler/dizi-siniri.cpp"),
+        "3",
+        "3. öğrencinin notu: 90\n",
+    ),
+    (
+        "para-bicimi",
+        include_str!("../ornekler/para-bicimi.cpp"),
+        "12345 10",
+        "Tutar: 123.45 TL\nYüzde 10: 12.35 TL\n",
+    ),
+    (
+        "fiyat-okuma",
+        include_str!("../ornekler/fiyat-okuma.cpp"),
+        "12.50",
+        "12.50 TL = 1250 kuruş\n",
+    ),
+    (
+        "sepet-toplami",
+        include_str!("../ornekler/sepet-toplami.cpp"),
+        "3\n2 15\n0 40\n5 4",
+        "1. satır: 30 TL\n2. satır geçersiz, atlandı.\n3. satır: 20 TL\nToplam: 50 TL\n",
+    ),
+    (
+        "atm-simulasyonu",
+        include_str!("../ornekler/atm-simulasyonu.cpp"),
+        "1\n2 300\n2 5000\n3 250\n1\n0",
+        "Bakiye: 1000 TL\nÇekildi: 300 TL\nYetersiz bakiye: 5000 TL çekilemedi.\nYatırıldı: 250 TL\nBakiye: 950 TL\nSon bakiye: 950 TL\n",
+    ),
+    (
+        "gider-takibi",
+        include_str!("../ornekler/gider-takibi.cpp"),
+        "market 450\nulaşım 120\nmarket 230\nfatura 600\nkitap 90",
+        "market: 680 TL\nulaşım: 120 TL\nfatura: 600 TL\ndiğer: 90 TL\nToplam: 1490 TL\nEn çok harcanan: market\n",
     ),
     // 0.7.5A bitirme projelerinin örnek çözümleri. Laboratuvarın sol panelinde listelenmez;
     // yalnız ilgili projenin yardım bölümünden açılır.

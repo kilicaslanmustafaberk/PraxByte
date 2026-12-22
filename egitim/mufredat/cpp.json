@@ -4444,7 +4444,9 @@
    "kabul": "Tamsayı bölmesi ve yuvarlama hatası yok; geçersiz adet reddedilir.",
    "gerekli": [
     "cpp.C05.dongu-kaliplari",
-    "cpp.C03.tur-donusumleri"
+    "cpp.C03.tur-donusumleri",
+    "cpp.C06.string-temel",
+    "cpp.C07.fonksiyon-temel"
    ],
    "durum": "planlandi",
    "laboratuvar": true

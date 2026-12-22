@@ -12,6 +12,8 @@ export const ORNEK_GRUPLARI = [
   "Koşullar",
   "Döngüler",
   "Diziler",
+  "Güvenli programlama",
+  "Küçük uygulamalar",
   "Fonksiyonlar ve ileri konular",
   "Laboratuvar denemeleri",
   // Bitirme projesi örnek çözümleri yalnız projeden açılınca listede görünür.
@@ -41,8 +43,16 @@ export const ORNEK_BILGI: Record<string, OrnekBilgisi> = {
     hedef: "main fonksiyonu, std::cout ve satır sonu (\\n).",
     ders: "cpp.c01-ilk-program",
   },
+  "toplam-temel": {
+    ad: "Toplama: ilk adım",
+    grup: "Başlangıç",
+    aciklama:
+      "Girdiden iki sayı okur, toplar ve yazar. Girdi denetimi bilerek sonraki örneğe bırakılmıştır.",
+    hedef: "Değişken, std::cin ile okuma ve toplama.",
+    ders: "cpp.c02-cin",
+  },
   "iki-sayi-toplam": {
-    ad: "İki sayının toplamı",
+    ad: "İki sayının toplamı: girdi denetimiyle",
     grup: "Başlangıç",
     aciklama:
       "Girdiden iki tam sayı okur ve toplar. Çok büyük sayılar taşma olmasın diye reddedilir.",
@@ -205,7 +215,7 @@ export const ORNEK_BILGI: Record<string, OrnekBilgisi> = {
     ad: "Sınıf ve nesne",
     grup: "Fonksiyonlar ve ileri konular",
     aciklama:
-      "Banka hesabı sınıfı para yatırır, çeker ve yetersiz bakiyeyi reddeder.",
+      "Banka hesabı sınıfı para yatırır, çeker; geçersiz tutarı ve yetersiz bakiyeyi reddeder.",
     hedef: "Sınıf, kurucu, üye fonksiyon ve private veri.",
     ders: "cpp.c12-sinif-nesne",
   },
@@ -213,7 +223,7 @@ export const ORNEK_BILGI: Record<string, OrnekBilgisi> = {
     ad: "Vector kullanımı",
     grup: "Fonksiyonlar ve ileri konular",
     aciklama:
-      "Girdi bitene kadar sayı okur (en çok 1000), adet, toplam ve son elemanı yazar.",
+      "Girdi bitene kadar sayı okur (en çok 1000); adet, toplam ve son elemanı yazar. Sayı olmayan girdide durduğunu bildirir.",
     hedef: "std::vector, push_back, size ve back.",
     ders: "cpp.c16-vector",
   },
@@ -221,7 +231,7 @@ export const ORNEK_BILGI: Record<string, OrnekBilgisi> = {
     ad: "STL ile sıralama",
     grup: "Fonksiyonlar ve ileri konular",
     aciklama:
-      "Adları alfabetik sıralar, sonra uzunluğa göre kararlı sıralamayla en kısa adı bulur.",
+      "Adları bayt değerine göre sıralar (Türkçe alfabe sırası değildir), sonra kararlı sıralamayla en kısa adı bulur.",
     hedef: "std::sort, std::stable_sort ve karşılaştırma lambdası.",
     ders: "cpp.c17-algoritmalar",
   },
@@ -240,6 +250,68 @@ export const ORNEK_BILGI: Record<string, OrnekBilgisi> = {
       "Kaynak nesneleri kapsam bitince ters sırayla kendiliğinden kapanır.",
     hedef: "Kurucu ve yıkıcıyla kaynak yönetimi.",
     ders: "cpp.c19-raii",
+  },
+  "guvenli-okuma": {
+    ad: "Yanlış girişte yeniden sorma",
+    grup: "Güvenli programlama",
+    aciklama:
+      "Geçerli bir yaş yazılana kadar yeniden sorar. “Çalışırken yaz” kipinde denemek daha anlaşılırdır.",
+    hedef: "std::cin hata durumu, clear ve ignore.",
+    ders: "cpp.c15-hata-stratejileri",
+  },
+  "tasma-denetimi": {
+    ad: "Taşmayı önceden yakalama",
+    grup: "Güvenli programlama",
+    aciklama:
+      "İki int toplanmadan önce sonucun int türüne sığıp sığmadığına bakar.",
+    hedef: "numeric_limits, taşma denetimi ve long long.",
+    ders: "cpp.c02-veri-turleri",
+  },
+  "dizi-siniri": {
+    ad: "Dizi sınırını denetleme",
+    grup: "Güvenli programlama",
+    aciklama:
+      "Kullanıcının verdiği sıra numarasını diziye erişmeden önce denetler.",
+    hedef: "Dizi indisi, sınır denetimi ve tanımsız davranış.",
+    ders: "cpp.c06-diziler",
+  },
+  "para-bicimi": {
+    ad: "Kuruşla para hesabı",
+    grup: "Küçük uygulamalar",
+    aciklama:
+      "Kuruş olarak tutulan tutarı TL biçiminde yazar ve yüzdesini yuvarlayarak hesaplar.",
+    hedef: "Bölme, kalan ve tamsayıyla yuvarlama.",
+    ders: "cpp.c07-parametre-donus",
+  },
+  "fiyat-okuma": {
+    ad: "Fiyat metnini kuruşa çevirme",
+    grup: "Küçük uygulamalar",
+    aciklama: "“12.50” metnini karakter karakter okuyup 1250 kuruşa çevirir.",
+    hedef: "string gezme, find ve rakam karakterinden sayı elde etme.",
+    ders: "cpp.c06-string-temel",
+  },
+  "sepet-toplami": {
+    ad: "Sepet toplamı",
+    grup: "Küçük uygulamalar",
+    aciklama:
+      "Adet ve fiyat satırlarını okur, geçersiz satırı atlar ve toplamı yazar.",
+    hedef: "Döngüde biriktirme, continue ve break.",
+    ders: "cpp.c05-dongu-kaliplari",
+  },
+  "atm-simulasyonu": {
+    ad: "ATM simülasyonu",
+    grup: "Küçük uygulamalar",
+    aciklama:
+      "Bakiye gösterme, para çekme ve yatırma seçeneklerini uygulayan küçük bir menü.",
+    hedef: "Menü döngüsü ve değişiklikten önce denetim.",
+    ders: "cpp.c05-while-dowhile",
+  },
+  "gider-takibi": {
+    ad: "Kişisel gider özeti",
+    grup: "Küçük uygulamalar",
+    aciklama: "Harcamaları türlerine göre toplar, en çok harcanan türü bulur.",
+    hedef: "Paralel diziler, arama ve özet çıkarma.",
+    ders: "cpp.c06-diziler",
   },
   "proje-market-fisi": {
     ad: "Proje çözümü: Market fişi",

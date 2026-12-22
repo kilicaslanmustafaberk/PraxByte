@@ -3,6 +3,7 @@ import { Icon } from "../ui/icons";
 import { ORNEK_BILGI, ORNEK_GRUPLARI, ornekAdi } from "./bicim.ts";
 import type { useCppDosyalari } from "./dosyalar";
 import { eslesir, ornekEslesir } from "./liste.ts";
+import { ORNEK_ANLATIMI } from "./ornekAnlatim.ts";
 import type { SabitOrnek } from "./types.ts";
 
 /**
@@ -229,6 +230,9 @@ export function HazirOrnekler(p: {
   arama: string;
   hazir: boolean;
   sec: (ad: string) => void;
+  kilitli: boolean;
+  /** Denenecek girdiyi girdi kutusuna koyar; programı çalıştırmaz. */
+  dene: (girdi: string) => void;
 }) {
   const araniyor = p.arama.trim() !== "";
   const gruplar = ORNEK_GRUPLARI.map((grup) => ({
@@ -288,6 +292,11 @@ export function HazirOrnekler(p: {
                             <strong>Öğrenme hedefi:</strong> {bilgi.hedef}
                           </p>
                         )}
+                        <OrnekAyrintisi
+                          ad={o.ad}
+                          kilitli={p.kilitli}
+                          dene={p.dene}
+                        />
                       </div>
                     )}
                   </li>
@@ -298,5 +307,66 @@ export function HazirOrnekler(p: {
         ))}
       </div>
     </section>
+  );
+}
+
+/** Seçili örneğin açılır ayrıntıları (0.7.8B). Kapalı başlar; kısa açıklama hep görünür. */
+function OrnekAyrintisi(p: {
+  ad: string;
+  kilitli: boolean;
+  dene: (girdi: string) => void;
+}) {
+  const a = ORNEK_ANLATIMI[p.ad];
+  if (!a) return null;
+  return (
+    <div className="cpp-anlatim">
+      <details>
+        <summary>Adım adım</summary>
+        <p>
+          <strong>Nerede işe yarar?</strong> {a.kullanim}
+        </p>
+        <ol>
+          {a.adimlar.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ol>
+      </details>
+      {a.dene.length > 0 && (
+        <details>
+          <summary>Kendin dene ({a.dene.length})</summary>
+          <p>
+            Girdiyi kutuya koy, sonucu tahmin et, sonra çalıştırıp karşılaştır.
+          </p>
+          <ul>
+            {a.dene.map((x) => (
+              <li key={x.gorev}>
+                {x.gorev}
+                {x.girdi !== "" && <pre>{x.girdi}</pre>}
+                <button
+                  type="button"
+                  className="pb-link-button"
+                  disabled={p.kilitli}
+                  onClick={() => p.dene(x.girdi)}
+                >
+                  {x.girdi === "" ? "Girdi kutusunu boşalt" : "Girdiye koy"}
+                </button>
+                <details>
+                  <summary>Beklenen sonuç</summary>
+                  <pre>{x.sonuc.join("\n")}</pre>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <details>
+        <summary>Sık yapılan hatalar</summary>
+        <ul>
+          {a.hatalar.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+      </details>
+    </div>
   );
 }

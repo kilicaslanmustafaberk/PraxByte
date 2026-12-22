@@ -1,7 +1,7 @@
 // 0.7.7C: C++ proje değerlendirmesinin gerçek derleyiciyle sınanması. Üç örnek çözüm bütün
 // senaryolardan geçmeli; örnek çözümün bilerek bozulmuş her kopyası ilgili gereksinimde
 // yakalanmalı. Öğrenci kodu çalıştırılmaz: kaynaklar yalnız depodaki örnek çözümlerdir.
-// Hazırlık: cargo build --release --features gelistirme (crates/cpplab), kurulu C++ dil paketi.
+// Hazırlık: cargo build --features gelistirme (crates/cpplab; release bilerek engellidir), kurulu C++ dil paketi.
 // Kullanım: node tools/egitim/cpp-degerlendirme.mjs <cpplab-sinama.exe>
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";

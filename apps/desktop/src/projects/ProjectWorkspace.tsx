@@ -14,7 +14,8 @@ import {
   updateSettings,
   useSettings,
 } from "../app/settingsStore";
-import { dersteAcmaKaydet } from "../cpplab/dersBagi.ts";
+import { ORNEK_BILGI } from "../cpplab/bicim.ts";
+import { dersteAcmaKaydet, PROJE_HAZIRLIK } from "../cpplab/dersBagi.ts";
 import { loadEditorModule } from "../editor/loadEditor";
 import type {
   CodeEditor,
@@ -220,6 +221,29 @@ function CppProject({
             reqState={new Map()}
             onLesson={onLesson}
           />
+          {PROJE_HAZIRLIK[meta.id] && (
+            <section className="pb-card-section pb-cpp-hazirlik">
+              <h2>Hazırlık örnekleri</h2>
+              <p>
+                Projenin zor parçalarını önce küçük programlarda gör. Bunlar
+                projenin çözümü değildir.
+              </p>
+              <ol>
+                {PROJE_HAZIRLIK[meta.id]?.map((ad) => (
+                  <li key={ad}>
+                    <p>{ORNEK_BILGI[ad]?.aciklama}</p>
+                    <button
+                      type="button"
+                      className="pb-button"
+                      onClick={() => openLab(ad)}
+                    >
+                      Laboratuvarda aç: {ORNEK_BILGI[ad]?.ad}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
           <CppDenetim
             content={content}
             session={profile.session ?? (IN_TAURI ? null : PREVIEW_SESSION)}

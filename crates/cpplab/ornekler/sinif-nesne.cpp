@@ -6,14 +6,16 @@ class BankaHesabi {
 public:
     explicit BankaHesabi(std::string sahip) : sahip_(std::move(sahip)) {}
 
-    void yatir(int tutar) {
+    bool yatir(int tutar) {
+        if (tutar <= 0) return false;  // Eksi tutar bakiyeyi gizlice azaltırdı.
         bakiye_ += tutar;
         std::cout << sahip_ << " hesabına " << tutar << " TL yatırıldı.\n";
+        return true;
     }
 
     bool cek(int tutar) {
-        if (tutar > bakiye_) {
-            std::cout << "Yetersiz bakiye: " << tutar << " TL çekilemedi.\n";
+        if (tutar <= 0 || tutar > bakiye_) {
+            std::cout << "Çekilemedi: " << tutar << " TL (bakiye " << bakiye_ << " TL).\n";
             return false;
         }
         bakiye_ -= tutar;
@@ -21,11 +23,11 @@ public:
         return true;
     }
 
-    int bakiye() const { return bakiye_; }
+    long long bakiye() const { return bakiye_; }
 
 private:
     std::string sahip_;
-    int bakiye_ = 0;
+    long long bakiye_ = 0;
 };
 
 int main() {

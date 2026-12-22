@@ -177,6 +177,34 @@ async function konsol(t) {
 	gecti("editör yazı boyutu ve sol panel genişliği değişir");
 }
 
+/** 0.7.8B: örnek ayrıntıları, "Girdiye koy" ve projedeki hazırlık örnekleri. */
+async function anlatim(t) {
+	await t.tikla(ornek("vector-kullanimi"));
+	await t.bekle(`${girdi} !== undefined && ${t.q(".cpp-anlatim")}`);
+	assert.equal(await t.d(`document.querySelectorAll(".cpp-anlatim > details[open]").length`), 0);
+	await t.d(`document.querySelectorAll(".cpp-anlatim details").forEach((e) => { e.open = true; })`);
+	await t.cek(join(ekran, "lab-anlatim.png"));
+	assert.ok(await t.d(`(() => { const e = document.querySelector("#cpp-ornek-listesi"); return e.scrollWidth <= e.clientWidth + 1; })()`));
+	await t.tikla(t.q("input[value=calisirken]"));
+	const once = await t.d("__taklit.calisan?.length ?? 0");
+	await t.tikla(t.metin("Girdiye koy"));
+	await t.bekle(`${girdi} === "4 8 elma 15"`);
+	assert.equal(await t.d("__taklit.calisan?.length ?? 0"), once);
+	gecti("ayrıntılar kapalı başlar; Girdiye koy yalnız girdiyi değiştirir, program çalıştırmaz");
+}
+
+async function hazirlik(t) {
+	await t.git({ screen: "project", projectId: "cpp.proje.market-fisi", editor: "codemirror" });
+	await t.bekle(t.q(".pb-cpp-hazirlik"));
+	await t.d(`${t.q(".pb-cpp-hazirlik")}.scrollIntoView()`);
+	await t.cek(join(ekran, "proje-hazirlik.png"));
+	await t.tikla(t.metin("Laboratuvarda aç: Fiyat metnini kuruşa çevirme"));
+	await t.bekle(`${ornek("fiyat-okuma")}?.getAttribute("aria-current") === "true"`);
+	await t.tikla(t.metin("Projeye dön"));
+	await t.bekle(t.q(".pb-cpp-hazirlik"));
+	gecti("projeden hazırlık örneği açılır ve projeye dönülür");
+}
+
 /** Yoğun liste: 40 dosya ve bütün örnek grupları açık; farklı ekran ve ölçeklerde taşma yok. */
 async function boyutlar(t) {
 	for (const [w, h, olcek] of [
@@ -208,6 +236,6 @@ async function boyutlar(t) {
 	gecti("6 ekran ve ölçekte taşma yok; dosyalar ve örnekler ayrı kayar");
 }
 const cok = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`ödev-${String(i + 1).padStart(2, "0")}`, "int main() {}\n"]));
-const r = await Promise.allSettled([calistir(dosyalar), calistir(konsol), calistir(boyutlar, { dosyalar: cok })]);
+const r = await Promise.allSettled([calistir(dosyalar), calistir(konsol), calistir(anlatim), calistir(hazirlik), calistir(boyutlar, { dosyalar: cok })]);
 for (const x of r) if (x.status === "rejected") console.log("KALDI ", x.reason);
 process.exit(r.every((x) => x.status === "fulfilled") ? 0 : 1);

@@ -30,6 +30,7 @@ export const PROJECT: ProjectContent = {
     outputs: [
       "Geçerli her ürün için: Ad xAdet = Tutar TL.",
       "Geçersiz satır için: Geçersiz adet: Ad ya da Geçersiz fiyat: Ad.",
+      "Satır eksikse: Eksik ürün satırı: N. ürün okunamadı. Okuma orada durur, toplamlar yine yazılır.",
       "Sonda: Ara toplam, İndirim, KDV (%20) ve Genel toplam satırları, iki ondalık basamakla.",
     ],
   },
@@ -128,8 +129,15 @@ export const PROJECT: ProjectContent = {
         rows: [
           ["51", "Ürün sayısı 1 ile 50 arasında olmalı. (çıkış kodu 1)"],
           ["Kalem 1 12.", "Geçersiz fiyat: Kalem"],
-          ["Kek 3 0.05", "Kek x3 = 0.15 TL; KDV 0.03 TL (yarım kuruş yukarı)"],
-          ["Satır eksik", "Eksik ürün satırı iletisi, ardından toplamlar"],
+          ["Kek 3 0.05", "Kek x3 = 0.15 TL; KDV (%20): 0.03 TL"],
+          [
+            "Mum 1 500.05",
+            "İndirim: 50.01 TL (50,005 TL; yarım kuruş yukarı yuvarlanır)",
+          ],
+          [
+            "İkinci ürün satırı eksik",
+            "Eksik ürün satırı: 2. ürün okunamadı. Ardından toplamlar",
+          ],
         ],
       },
     },
@@ -148,6 +156,10 @@ export const PROJECT: ProjectContent = {
       title: "Döngü kalıpları",
     },
     {
+      lessonId: "cpp.c06-string-temel",
+      title: "string ile metin",
+    },
+    {
       lessonId: "cpp.c07-fonksiyon-temel",
       title: "Fonksiyonlar",
     },
@@ -159,7 +171,7 @@ export const PROJECT: ProjectContent = {
       "Yüzde hesabı tamsayıda (tutar × yüzde + 50) / 100 biçiminde yazılırsa yarım kuruş yukarı yuvarlanır.",
     ],
     lessonsNote:
-      "Girdi okuma ve tür dönüşümleri için ilk iki derse, tekrar eden satır işlemleri için döngü kalıplarına bak.",
+      "Girdi okuma ve tür dönüşümleri için ilk iki derse, tekrar eden satır işlemleri için döngü kalıplarına, fiyat metni için string dersine bak.",
     algorithm: [
       "n değerini oku ve aralığını denetle.",
       "Her satırda adı, adet metnini ve fiyat metnini oku.",

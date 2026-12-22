@@ -236,6 +236,12 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     girdiDegistir(metin);
     setOnceki(defter.oncekiler(belgeAnahtari));
   };
+  /** Örnek anlatımındaki "Girdiye koy": önceden yazma kipine geçer, programı çalıştırmaz. */
+  const denemeyiKoy = (metin: string) => {
+    setEtkilesimli(false);
+    setSekme("konsol");
+    girdiKoy(metin);
+  };
 
   useEffect(() => {
     localStorage.setItem(
@@ -858,7 +864,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
         {dersten && (
           <output className="cpp-bilgi-serit cpp-dersten">
             {projedenMi(dersten.ders)
-              ? `Projeden açıldı: ${projectMeta(dersten.ders)?.title ?? dersten.ders}. Örnek çözüm salt okunurdur; kendi çözümünü ayrı bir dosyaya yaz. `
+              ? `Projeden açıldı: ${projectMeta(dersten.ders)?.title ?? dersten.ders}. Hazır örnek salt okunurdur; kendi çözümünü ayrı bir dosyaya yaz. `
               : `Dersten açıldı: ${CATALOG.find((l) => l.id === dersten.ders)?.title ?? dersten.ders}. Hazır örnek salt okunurdur; kendi dosyan ayrı kaydedilir. `}
             <button
               type="button"
@@ -946,6 +952,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                   arama={arama}
                   hazir={editorHazir}
                   sec={ornekSec}
+                  kilitli={mesgul}
+                  dene={denemeyiKoy}
                 />
               </aside>
               <Splitter

@@ -276,3 +276,9 @@ ol.pb-req-list {
   min-width: 180px;
   padding-block: 0;
 }
+.pb-cpp-hazirlik li {
+  margin-bottom: 14px;
+}
+.pb-cpp-hazirlik li p {
+  margin-bottom: 6px;
+}

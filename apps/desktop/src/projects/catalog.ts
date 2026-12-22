@@ -64,6 +64,8 @@ export const PROJECTS: ProjectMeta[] = [
     prerequisites: [
       { lessonId: "cpp.c03-tur-donusumleri", title: "Tür dönüşümleri" },
       { lessonId: "cpp.c05-dongu-kaliplari", title: "Döngü kalıpları" },
+      { lessonId: "cpp.c06-string-temel", title: "string ile metin" },
+      { lessonId: "cpp.c07-fonksiyon-temel", title: "Fonksiyonlar" },
     ],
   },
   {

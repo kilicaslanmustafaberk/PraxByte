@@ -52,6 +52,14 @@ const LLVM_FLAGS = [
 	"-finput-charset=UTF-8",
 	"-fexec-charset=UTF-8",
 	"-fno-color-diagnostics",
+	// --ub (0.7.8B): taşma, sıfıra bölme, sınır dışı dizi gibi tanımsız davranışta program durur.
+	...(args.includes("--ub")
+		? [
+				"-fsanitize=signed-integer-overflow,integer-divide-by-zero,shift,float-cast-overflow,bounds,null,return,unreachable,bool,enum,alignment",
+				"-fsanitize-trap=all",
+				"-ftrivial-auto-var-init=pattern",
+			]
+		: []),
 ];
 const FLAGS = [
 	"/nologo",

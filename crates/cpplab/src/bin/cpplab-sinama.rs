@@ -418,6 +418,12 @@ const KENAR: &[(&str, &str, &str, u32)] = &[
         "Kek x3 = 0.15 TL\nEksik ürün satırı: 2. ürün okunamadı.\nAra toplam: 0.15 TL\nİndirim: 0.00 TL\nKDV (%20): 0.03 TL\nGenel toplam: 0.18 TL\n",
         0,
     ),
+    (
+        "proje-market-fisi",
+        "1\nMum 1 500.05\n",
+        "Mum x1 = 500.05 TL\nAra toplam: 500.05 TL\nİndirim: 50.01 TL\nKDV (%20): 90.01 TL\nGenel toplam: 540.05 TL\n",
+        0,
+    ),
     ("proje-market-fisi", "51\n", "Ürün sayısı 1 ile 50 arasında olmalı.\n", 1),
     (
         "proje-ogrenci-notlari",

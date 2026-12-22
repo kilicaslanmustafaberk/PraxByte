@@ -21,6 +21,11 @@ export const DERS_ORNEKLERI: Readonly<Record<string, readonly string[]>> =
       "cpp.c19-sifir-uc-bes": ["raii"],
       "cpp.c22-siralama": ["stl-siralama"],
       "cpp.c22-karmasiklik": ["basit-siralama"],
+      "cpp.c02-degiskenler": ["toplam-temel"],
+      "cpp.c05-break-continue": ["asal-sayi", "sepet-toplami"],
+      "cpp.c06-karakterler": ["fiyat-okuma"],
+      "cpp.c08-hata-ayiklayici": ["dizi-siniri"],
+      "cpp.c10-bellek-hatalari": ["dizi-siniri"],
     };
     for (const [ad, b] of Object.entries(ORNEK_BILGI)) {
       if (!b.ders) continue;
@@ -36,6 +41,14 @@ export const PROJE_ORNEKLERI: Readonly<Record<string, string>> = {
   "cpp.proje.market-fisi": "proje-market-fisi",
   "cpp.proje.ogrenci-notlari": "proje-ogrenci-notlari",
   "cpp.proje.envanter": "proje-envanter",
+};
+
+/**
+ * 0.7.8B: projeye başlamadan önce sırayla denenebilecek küçük örnekler. Projenin zor
+ * parçalarını tek tek gösterir; örnek çözümü açmaz.
+ */
+export const PROJE_HAZIRLIK: Readonly<Record<string, readonly string[]>> = {
+  "cpp.proje.market-fisi": ["para-bicimi", "fiyat-okuma", "sepet-toplami"],
 };
 
 export const projedenMi = (kaynak: string) => kaynak in PROJE_ORNEKLERI;
@@ -60,7 +73,8 @@ const gecerli = (d: unknown): d is DerstenGelis => {
     Number.isFinite(x.kaydirma) &&
     x.kaydirma >= 0 &&
     ((DERS_ORNEKLERI[x.ders]?.includes(x.ornek) ?? false) ||
-      PROJE_ORNEKLERI[x.ders] === x.ornek)
+      PROJE_ORNEKLERI[x.ders] === x.ornek ||
+      (PROJE_HAZIRLIK[x.ders]?.includes(x.ornek) ?? false))
   );
 };
 

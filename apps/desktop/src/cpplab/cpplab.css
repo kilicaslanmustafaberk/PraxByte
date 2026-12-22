@@ -424,6 +424,28 @@
   line-height: 1.5;
   color: var(--muted);
 }
+.cpp-anlatim summary {
+  cursor: pointer;
+  padding: 3px 0;
+  color: var(--text);
+}
+.cpp-anlatim ol,
+.cpp-anlatim ul {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+.cpp-anlatim li {
+  margin-bottom: 5px;
+}
+.cpp-anlatim pre {
+  margin: 4px 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--hover);
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .cpp-kayit {
   flex: none;
   font-size: 12px;

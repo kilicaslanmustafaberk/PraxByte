@@ -2,8 +2,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ORNEK_BILGI } from "../../src/cpplab/bicim.ts";
+import { DERS_ORNEKLERI, PROJE_HAZIRLIK } from "../../src/cpplab/dersBagi.ts";
 import { GirdiDefteri, girdiAnahtari } from "../../src/cpplab/girdiler.ts";
 import { eslesir, kopyaAdi, ornekEslesir } from "../../src/cpplab/liste.ts";
+import { ORNEK_ANLATIMI } from "../../src/cpplab/ornekAnlatim.ts";
 
 const depo = () => {
   const m = new Map();
@@ -95,4 +97,31 @@ test("kopya adı boş bir ad bulur ve 40 karakteri aşmaz", () => {
   assert.equal(kopyaAdi("toplam", ["cpp-TOPLAM", "cpp-toplam-2"]), "toplam-3");
   const uzun = "a".repeat(50);
   assert.ok(kopyaAdi(uzun, [`cpp-${"a".repeat(36)}`]).length <= 40);
+});
+
+test("0.7.8B: her eğitim örneğinin anlatımı var, denemeler ayrı ve sonuçlu", () => {
+  const egitim = Object.entries(ORNEK_BILGI)
+    .filter(
+      ([, b]) =>
+        b.grup !== "Proje çözümleri" && b.grup !== "Laboratuvar denemeleri",
+    )
+    .map(([ad]) => ad);
+  assert.deepEqual(Object.keys(ORNEK_ANLATIMI).sort(), egitim.sort());
+  for (const [ad, a] of Object.entries(ORNEK_ANLATIMI)) {
+    assert.ok(a.kullanim.length > 15, ad);
+    assert.ok(a.adimlar.length >= 3 && a.hatalar.length >= 1, ad);
+    assert.equal(new Set(a.dene.map((x) => x.girdi)).size, a.dene.length, ad);
+    for (const x of a.dene) assert.ok(x.gorev && x.sonuc.length > 0, ad);
+  }
+});
+
+test("0.7.8B: güvenli programlama konuları derslere, hazırlık örnekleri projeye bağlı", () => {
+  assert.ok(DERS_ORNEKLERI["cpp.c02-veri-turleri"].includes("tasma-denetimi"));
+  assert.ok(DERS_ORNEKLERI["cpp.c10-bellek-hatalari"].includes("dizi-siniri"));
+  assert.ok(
+    DERS_ORNEKLERI["cpp.c15-hata-stratejileri"].includes("guvenli-okuma"),
+  );
+  for (const adlar of Object.values(PROJE_HAZIRLIK))
+    for (const ad of adlar) assert.ok(ORNEK_ANLATIMI[ad], ad);
+  assert.equal(PROJE_HAZIRLIK["cpp.proje.market-fisi"].length, 3);
 });
