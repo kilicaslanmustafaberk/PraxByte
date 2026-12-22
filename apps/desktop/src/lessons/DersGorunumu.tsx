@@ -217,7 +217,11 @@ export function LessonView(props: {
     [l, ilkGecmis],
   );
   return (
-    <article className="pb-lesson-page" aria-labelledby="pb-lesson-title">
+    <article
+      className="pb-lesson-page"
+      data-etkilesimli={etkilesim ? "" : undefined}
+      aria-labelledby="pb-lesson-title"
+    >
       <p className="pb-ust-not">{`${m.module.title} · ${m.level} seviye`}</p>
       <div className="pb-ders-bas">
         <h1 id="pb-lesson-title">{m.title}</h1>
@@ -272,9 +276,18 @@ export function LessonView(props: {
           }
         />
       ))}
-      {props.yazida
-        ? props.yazida.izleme
-        : ornek && !ornek.bolum && <IzlenenOrnek o={ornek} />}
+      {props.yazida ? (
+        etkilesim && ornek && props.yazida.izleme ? (
+          <details className="pb-lesson-details pb-diger-izleme">
+            <summary>{`Başka bir örneği adım adım izle: ${ornek.ad}`}</summary>
+            {props.yazida.izleme}
+          </details>
+        ) : (
+          props.yazida.izleme
+        )
+      ) : (
+        ornek && !ornek.bolum && <IzlenenOrnek o={ornek} />
+      )}
       {l.terms.length > 0 && (
         <details className="pb-lesson-details">
           <summary>Terimler</summary>
@@ -404,7 +417,7 @@ export function LessonView(props: {
         <summary>Kaynaklar</summary>
         <ul>
           {l.sources.map((s) => (
-            <li key={s.where}>
+            <li key={`${s.url} ${s.where}`}>
               <strong>{s.title}</strong>. {s.where}
               <br />
               <span className="pb-lesson-url">{s.url}</span>

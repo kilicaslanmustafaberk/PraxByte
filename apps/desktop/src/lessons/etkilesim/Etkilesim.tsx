@@ -200,77 +200,83 @@ export default function Etkilesim(props: {
                 : `Tahminin ${tahmin}, sonuç ${soru.cevap}. ${soru.neden}`}
         </p>
       </form>
-      <section ref={sahne} className="pb-et-sahne" aria-label="Görsel anlatım">
-        <Sahne konu={props.konu} durum={adim.durum} p={p} />
-      </section>
-      <div className="pb-et-anlatim">
-        {props.dil === "tsql" ? (
-          <SorguMetni satirlar={kod} etkin={adim.satir} />
-        ) : (
-          <Code lines={kod} active={adim.satir} dil={props.dil} />
-        )}
-        <p className="pb-et-metin" role="status">
-          <Metin>{adim.metin}</Metin>
-        </p>
+      <div className="pb-et-ic">
+        <section
+          ref={sahne}
+          className="pb-et-sahne"
+          aria-label="Görsel anlatım"
+        >
+          <Sahne konu={props.konu} durum={adim.durum} p={p} />
+        </section>
+        <fieldset className="pb-et-kumanda">
+          <legend className="pb-sr">Anlatım denetimi</legend>
+          <button
+            type="button"
+            className="pb-button"
+            disabled={i === 0}
+            onClick={() => git(0)}
+          >
+            <Icon name="restart" size={16} />
+            Baştan
+          </button>
+          <button
+            type="button"
+            className="pb-button"
+            disabled={i === 0}
+            onClick={() => git(i - 1)}
+          >
+            Geri
+          </button>
+          <button
+            type="button"
+            className="pb-button pb-button-primary"
+            disabled={i === son}
+            onClick={() => git(i + 1)}
+          >
+            İleri
+          </button>
+          <button
+            type="button"
+            className="pb-button"
+            onClick={() => {
+              if (!oynuyor && i === son) setI(0);
+              setOynuyor(!oynuyor);
+            }}
+          >
+            <Icon name={oynuyor ? "pause" : "play"} size={16} />
+            {oynuyor ? "Duraklat" : "Oynat"}
+          </button>
+          <span className="pb-et-sayac">{`Adım ${i + 1} / ${son + 1}`}</span>
+          <label>
+            Hız
+            <select value={hiz} onChange={(e) => setHiz(e.target.value)}>
+              {HIZLAR.map(([v, ad]) => (
+                <option key={v} value={v}>
+                  {ad}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={sakin}
+              onChange={(e) => setSakin(e.target.checked)}
+            />
+            Hareketi azalt
+          </label>
+        </fieldset>
+        <div className="pb-et-anlatim">
+          <p className="pb-et-metin" role="status">
+            <Metin>{adim.metin}</Metin>
+          </p>
+          {props.dil === "tsql" ? (
+            <SorguMetni satirlar={kod} etkin={adim.satir} />
+          ) : (
+            <Code lines={kod} active={adim.satir} dil={props.dil} />
+          )}
+        </div>
       </div>
-      <fieldset className="pb-et-kumanda">
-        <legend className="pb-sr">Anlatım denetimi</legend>
-        <button
-          type="button"
-          className="pb-button"
-          disabled={i === 0}
-          onClick={() => git(0)}
-        >
-          <Icon name="restart" size={16} />
-          Baştan
-        </button>
-        <button
-          type="button"
-          className="pb-button"
-          disabled={i === 0}
-          onClick={() => git(i - 1)}
-        >
-          Geri
-        </button>
-        <button
-          type="button"
-          className="pb-button pb-button-primary"
-          disabled={i === son}
-          onClick={() => git(i + 1)}
-        >
-          İleri
-        </button>
-        <button
-          type="button"
-          className="pb-button"
-          onClick={() => {
-            if (!oynuyor && i === son) setI(0);
-            setOynuyor(!oynuyor);
-          }}
-        >
-          <Icon name={oynuyor ? "pause" : "play"} size={16} />
-          {oynuyor ? "Duraklat" : "Oynat"}
-        </button>
-        <span className="pb-et-sayac">{`Adım ${i + 1} / ${son + 1}`}</span>
-        <label>
-          Hız
-          <select value={hiz} onChange={(e) => setHiz(e.target.value)}>
-            {HIZLAR.map(([v, ad]) => (
-              <option key={v} value={v}>
-                {ad}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={sakin}
-            onChange={(e) => setSakin(e.target.checked)}
-          />
-          Hareketi azalt
-        </label>
-      </fieldset>
       <section className="pb-et-dene" aria-labelledby={`${baslik}-dene`}>
         <h3 id={`${baslik}-dene`}>Değerleri değiştir, kendin dene</h3>
         <div className="pb-et-girdiler">
@@ -307,7 +313,7 @@ export default function Etkilesim(props: {
                     inputMode={g.tur === "sayi" ? "numeric" : "text"}
                     autoComplete="off"
                     spellCheck={false}
-                    maxLength={6}
+                    maxLength={g.tur === "metin" ? g.enCok : 6}
                     aria-describedby={`${baslik}-hata`}
                     onChange={(e) => degistir(g, e.target.value)}
                   />

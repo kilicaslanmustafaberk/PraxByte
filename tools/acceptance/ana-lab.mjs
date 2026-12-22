@@ -1,7 +1,10 @@
 // 0.9.1 kabulü (taklit arka uç): ana sayfa, sol menü, laboratuvar merkezi ve etkileşimli dersler.
-// Kullanım: node tools/acceptance/ana-lab.mjs [ekran klasörü] [--bolum=ana|ders]
+// Kullanım: node tools/acceptance/ana-lab.mjs [ekran klasörü] [--bolum=ana|cpp|asm8086|tsql|etkilesim]
 import assert from "node:assert/strict";
 import { join } from "node:path";
+import { ETKILESIMLI } from "../../apps/desktop/src/lessons/etkilesim/dersler.ts";
+import { KONULAR } from "../../apps/desktop/src/lessons/etkilesim/konular.ts";
+import { varsayilanlar } from "../../apps/desktop/src/lessons/etkilesim/tip.ts";
 import { sleep, taklitAc } from "./cpp-taklit.mjs";
 
 const klasor = process.argv.slice(2).find((a) => !a.startsWith("--"));
@@ -164,7 +167,8 @@ async function anaVeLab() {
   });
 }
 
-const DERSLER = [
+/** Yanıtı elle yazılan dersler; diğerlerinin yanıtı birim testlerde bağımsız araçla denetlenen hesaptan gelir. */
+const ELLE = [
   ["cpp.c02-degiskenler", "300 7"],
   ["cpp.c04-if-else", "Geçti"],
   ["cpp.c05-for-dongusu", "3"],
@@ -178,15 +182,22 @@ const DERSLER = [
   ["tsql.t06-inner-join", "7"],
   ["tsql.t06-left-join", "8"],
 ];
+const elle = new Map(ELLE);
+const DERSLER = Object.entries(ETKILESIMLI).map(([ders, { konu, baslangic }]) => [
+  ders,
+  elle.get(ders) ??
+    KONULAR[konu].tahmin({ ...varsayilanlar(KONULAR[konu]), ...baslangic })
+      .cevap,
+]);
 const sayac = () =>
   t.d(
     `document.querySelector(".pb-et-sayac").innerText.match(/\\d+/g).map(Number)`,
   );
-async function dersler() {
+async function dersler(dil) {
   await adim(
-    "her etkileşimli ders sonuna kadar ilerler; tahmin sonda karşılaştırılır",
+    `${dil}: her etkileşimli ders sonuna kadar ilerler; tahmin sonda karşılaştırılır`,
     async () => {
-      for (const [ders, yanit] of DERSLER) {
+      for (const [ders, yanit] of DERSLER.filter(([d]) => d.startsWith(`${dil}.`))) {
         await t.git({ screen: "lessons", lesson: ders });
         await t.bekle(q(".pb-et-tahmin input"));
         assert.equal((await sayac())[0], 1);
@@ -201,6 +212,7 @@ async function dersler() {
         for (let i = 1; i < son; i++) {
           await t.d(`${dugme(".pb-et-kumanda", "İleri")}.click()`);
           await sleep(20);
+          if (klasor && i === Math.floor(son / 2)) await cek(`ders-${ders}`);
         }
         assert.deepEqual(await sayac(), [son, son], ders);
         assert.match(await yazi(".pb-et-tahmin p"), /^Tahminin doğru/, ders);
@@ -218,6 +230,8 @@ async function dersler() {
       }
     },
   );
+}
+async function etkilesim() {
   await t.git({ screen: "lessons", lesson: "cpp.c05-for-dongusu" });
   await t.bekle(q(".pb-et-girdiler input"));
   await adim(
@@ -293,7 +307,7 @@ async function dersler() {
     },
   );
   await adim("etkileşimi olmayan derste bölüm görünmez", async () => {
-    await t.git({ screen: "lessons", lesson: "cpp.c05-while-dowhile" });
+    await t.git({ screen: "lessons", lesson: "cpp.c00-program-ve-algoritma" });
     await t.bekle(q(".pb-lesson-section"));
     await sleep(500);
     assert.equal(await t.d(`!!${q(".pb-et")}`), false);
@@ -301,8 +315,10 @@ async function dersler() {
 }
 
 try {
-  if (bolum !== "ders") await anaVeLab();
-  if (bolum !== "ana") await dersler();
+  if (!bolum || bolum === "ana") await anaVeLab();
+  for (const dil of ["cpp", "asm8086", "tsql"])
+    if (!bolum || bolum === dil) await dersler(dil);
+  if (!bolum || bolum === "etkilesim") await etkilesim();
   assert.deepEqual(t.hatalar, []);
   console.log("Kabul geçti.");
 } catch (e) {

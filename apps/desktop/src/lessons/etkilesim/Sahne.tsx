@@ -12,6 +12,8 @@ import type {
   KosulDurumu,
 } from "./cpp";
 import type { KonuId } from "./dersler";
+import { Parcalar } from "./Parcalar";
+import type { ParcaDurumu } from "./parca";
 import {
   BOLUM_SATIRLARI,
   type Hucre,
@@ -656,5 +658,7 @@ export function Sahne(props: { konu: KonuId; durum: unknown; p: Degerler }) {
       return <Where d={durum as WhereDurumu} />;
     case "join":
       return <Join d={durum as JoinDurumu} />;
+    default:
+      return <Parcalar l={(durum as ParcaDurumu).p} />;
   }
 }

@@ -36,6 +36,7 @@ import {
 import { EgitimAna } from "./EgitimAna";
 import { egitimDurumu } from "./egitimDurumu";
 import { type Egitim, egitimBul } from "./egitimler";
+import { ETKILESIMLI } from "./etkilesim/dersler";
 import { karsilastirmaBaslangici } from "./Karsilastirma";
 import { Merkez } from "./Merkez";
 import { useOgrenme } from "./ogrenme";
@@ -296,7 +297,11 @@ export default function Lessons(props: {
     !!open &&
     content?.id === open.id &&
     dersOrnekleri(content, open).length > 0;
-  const kabuk = useDersKabugu(kaydirma, sagVar);
+  const kabuk = useDersKabugu(
+    kaydirma,
+    sagVar,
+    open && ETKILESIMLI[open.id] ? open.id : undefined,
+  );
   if (kabuk.odak && !open) kabuk.odakDegistir();
   const satir = useMemo(
     () =>

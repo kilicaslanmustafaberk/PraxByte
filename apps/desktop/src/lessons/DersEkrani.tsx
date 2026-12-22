@@ -70,12 +70,18 @@ export interface DersKabugu {
 export function useDersKabugu(
   kap: RefObject<HTMLDivElement | null>,
   sagVar: boolean,
+  /** Etkileşimli anlatımı olan ders; eski izleme paneli kapalı başlar (K65). */
+  etkilesimli?: string,
 ): DersKabugu {
   const { settings } = useSettings();
   const [genislik, setGenislik] = useState(() => window.innerWidth - 56);
   const [odak, setOdak] = useState(false);
   const [cekmece, setCekmece] = useState(false);
-  const p = settings.layout.ders;
+  // Bu derslerde panelin açılması yalnız açık derse aittir; profildeki panel tercihi değişmez.
+  const [acilan, setAcilan] = useState<string | null>(null);
+  const p = etkilesimli
+    ? { ...settings.layout.ders, sagAcik: acilan === etkilesimli }
+    : settings.layout.ders;
   const duzen = dersDuzeni(genislik, p, sagVar, odak);
   const gozcu = useRef<ResizeObserver | null>(null);
   const cerceve = useCallback((e: HTMLDivElement | null) => {
@@ -94,7 +100,7 @@ export function useDersKabugu(
     const ust = alan.getBoundingClientRect().top;
     const e = [
       ...alan.querySelectorAll(
-        ".pb-lesson-page > :not([data-tasinan], .pb-lesson-section, .pb-et), .pb-lesson-section > *, .pb-et > *",
+        ".pb-lesson-page > :not([data-tasinan], .pb-lesson-section, .pb-et), .pb-lesson-section > *, .pb-et > :not(.pb-et-ic), .pb-et-ic > *",
       ),
     ].find((x) => x.getBoundingClientRect().bottom > ust + 1);
     capa.current =
@@ -135,7 +141,8 @@ export function useDersKabugu(
     },
     panel: () => {
       tut();
-      panelYaz({ sagAcik: !p.sagAcik });
+      if (etkilesimli) setAcilan(p.sagAcik ? null : etkilesimli);
+      else panelYaz({ sagAcik: !p.sagAcik });
     },
     odakDegistir: () => {
       tut();

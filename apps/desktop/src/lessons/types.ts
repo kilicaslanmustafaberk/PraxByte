@@ -2,6 +2,7 @@
  * Ders yapısı (0.6C.5, 0.6C.8). Dile bağlı değildir; içerik uygulamayla gelir ve çevrimdışı çalışır.
  * Kimlik (`id`) değişmez: profildeki ilerleme işaretleri ve yanlış örnekler bu kimliğe bağlıdır.
  */
+import { esdegerMi, yakinYanit } from "./esdeger.ts";
 import { check, hex4, type Init, mnemonic, read, run } from "./sim8086.ts";
 import type { Betik } from "./tsql/genis.ts";
 import type { Deger, SonucTablosu, Sorgu, Tablo } from "./tsql/tablo.ts";
@@ -600,24 +601,35 @@ export function checkRows(
   };
 }
 
+const TANINMADI =
+  "Bu yazım, bu soruda tanınan doğru yazımlardan biri değil. Yazdığın kod çalıştırılmaz; farklı bir yol denediysen çözümle karşılaştır.";
+
 /** Eksik kod denetimi: derleme yapılmaz, bilinen doğru yazımlarla karşılaştırılır. */
 export function checkFill(ex: FillExercise, inputs: string[]): Verdict {
   if (ex.accept.some((_, i) => !(inputs[i] ?? "").trim()))
     return { status: "notice", message: "Her boşluğa bir şey yaz." };
   const sade = ex.sql ? normalizeSql : normalizeCode;
+  const tuzak = (i: number, v: string) =>
+    ex.traps?.find((t) => t.blank === i && t.values.some((x) => sade(x) === v));
   const bad = ex.accept
     .map((list, i) => ({ i, v: sade(inputs[i] ?? ""), list }))
-    .filter((b) => !b.list.some((a) => sade(a) === b.v));
+    .filter(
+      (b) =>
+        !b.list.some((a) => sade(a) === b.v) &&
+        // Yazarın yanlış saydığı yazım, eşdeğerlik kuralıyla doğru sayılmaz.
+        (tuzak(b.i, b.v) || !esdegerMi(ex, b.i, inputs[b.i] ?? "")),
+    );
   if (!bad.length)
     return { status: "ok", message: "Doğru! Bu yazım beklenen işi yapar." };
+  let status: Verdict["status"] = "notice";
   const msgs = bad.map((b) => {
-    const trap = ex.traps?.find(
-      (t) => t.blank === b.i && t.values.some((x) => sade(x) === b.v),
-    );
+    const trap = tuzak(b.i, b.v);
+    const yakin = trap ? null : yakinYanit(ex, b.i, inputs[b.i] ?? "");
+    if (yakin?.durum !== "notice") status = "wrong";
     const where = ex.accept.length > 1 ? `${b.i + 1}. boşluk: ` : "";
-    return `${where}${trap ? trap.message : "Bu yazım beklenen işi yapmıyor ya da denetimin tanıdığı biçimlerden biri değil."}`;
+    return `${where}${trap?.message ?? yakin?.ileti ?? TANINMADI}`;
   });
-  return { status: "wrong", message: msgs.join(" ") };
+  return { status, message: msgs.join(" ") };
 }
 
 /** Durum anahtarının okunur adı: `w:0x200` → "sözcük [0200h]". */

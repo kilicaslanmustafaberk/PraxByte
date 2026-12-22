@@ -15,6 +15,7 @@ import { read, run } from "../../src/lessons/sim8086.ts";
 import { genis } from "../../src/lessons/tsql/genis.ts";
 import { sorguSonucu } from "../../src/lessons/tsql/tablo.ts";
 import { Bolum, Ogrenci } from "../../src/lessons/tsql/veri.ts";
+import { EK_COZUM } from "./etkilesim-ek-cozum.mjs";
 
 const duz = (s) => s.replaceAll("**", "");
 
@@ -192,6 +193,7 @@ test("SQL konuları genel sorgu değerlendiricisiyle aynı sonucu verir", () => 
 
 test("her görevin bir çözümü vardır ve başlangıç değerleri görevi çözmez", () => {
   const cozum = {
+    ...EK_COZUM,
     degisken: [
       { a: 5, y: 5 },
       { a: 5, y: -5 },
@@ -234,8 +236,14 @@ test("her görevin bir çözümü vardır ve başlangıç değerleri görevi ç�
     });
 });
 
+// Koddan alınan bu parçalar HTML ya da kalın yazı işareti değildir.
+const KOD = ["static_cast<double>", "*p", "COUNT(*)"];
+
 test("anlatım metninde HTML ya da kapanmamış işaret yoktur", () => {
   for (const k of Object.values(KONULAR))
     for (const a of k.hesapla(varsayilanlar(k)).adimlar)
-      assert.doesNotMatch(duz(a.metin), /[*]|&\w+;|<\/?[a-z]+>/);
+      assert.doesNotMatch(
+        KOD.reduce((s, x) => s.replaceAll(x, ""), duz(a.metin)),
+        /[*]|&\w+;|<\/?[a-z]+>/,
+      );
 });
