@@ -13,17 +13,15 @@ import type { SessionKey } from "../profile/api";
 import { useProfileState } from "../profile/store";
 import { listProjects, type ProjectSummary } from "../projects/api";
 import { PROJECTS, projectMeta } from "../projects/catalog";
-import {
-  getProgress,
-  type LessonProgress,
-  listReview,
-  markProgress,
-  markReview,
-  type ReviewItem,
-} from "./api";
+import type { EgitimBolumu } from "../session";
+import type { LessonProgress } from "./api";
 import { CATALOG, type LessonMeta, PLANNED } from "./catalog";
-import { Code, ExerciseCard, formatValue } from "./Exercises";
+import { type Dizin, dizinYukle } from "./dizin";
+import type { SoruGecmisi } from "./durum";
+import { Code, ExerciseCard, formatValue, type YanitKaydi } from "./Exercises";
 import { type AdimBilgisi, izBilgisi } from "./izBilgisi.ts";
+import { useOgrenme } from "./ogrenme";
+import { soruOzeti } from "./soru";
 import { BetikSahnesi, SorguSahnesi, SqlBolumu } from "./tsql/Gorunum";
 import type { LessonContent, Trace } from "./types";
 import { demoSteps, keyLabel } from "./types";
@@ -32,6 +30,14 @@ import "../projects/projects.css";
 
 const PREVIEW_SESSION: SessionKey = { profileId: "onizleme", epoch: 0 };
 const NONE: LessonProgress = { completed: false, review: false };
+
+const Yanlislar = lazy(() => import("./Yanlislar"));
+
+/** Eğitimler ekranının bölümleri (0.8.7). Ders açıkken gösterilmez. */
+const BOLUMLER: [EgitimBolumu, string][] = [
+  ["dersler", "Dersler"],
+  ["yanlislar", "Yanlışlarım"],
+];
 
 /** Eğitimler. Katalog küçüktür; ders içeriği yalnız açılınca, modül parçası olarak yüklenir. */
 export default function Lessons(props: {
@@ -43,6 +49,8 @@ export default function Lessons(props: {
   preview?: boolean;
   /** Dersten dönülecek proje (0.6C.11). */
   returnTo?: string;
+  /** Açılacak bölüm (0.8.7); verilmezse ders listesi. */
+  bolum?: EgitimBolumu;
 }) {
   const profile = useProfileState();
   const session = profile.session ?? (IN_TAURI ? null : PREVIEW_SESSION);
@@ -64,9 +72,20 @@ export default function Lessons(props: {
       editor: getSettings().editor.kind,
     });
   const [content, setContent] = useState<LessonContent | null>(null);
-  const [progress, setProgress] = useState<Record<string, LessonProgress>>({});
   const [error, setError] = useState<string | null>(null);
-  const [review, setReview] = useState<ReviewItem[] | null>(null);
+  const [bolum, setBolum] = useState<EgitimBolumu>(props.bolum ?? "dersler");
+  const [dizin, setDizin] = useState<Dizin | null>(null);
+  const ogrenme = useOgrenme(session);
+  const progress = useMemo(
+    () =>
+      Object.fromEntries(
+        (ogrenme.durum?.progress ?? []).map((p) => [
+          p.lessonId,
+          { completed: p.completed, review: p.review },
+        ]),
+      ),
+    [ogrenme.durum],
+  );
   const kaydirma = useRef<HTMLDivElement>(null);
 
   // C++ laboratuvarından "Derse dön" ile gelindiyse önceki kaydırma konumu geri yüklenir.
@@ -101,28 +120,10 @@ export default function Lessons(props: {
     };
   }, [open]);
 
-  // Ders açılınca, bu profilde bekleyen yanlış örnekler okunur.
+  // Ders dışındaki bölümler dizini kullanır; ders listesi onsuz da açılır.
   useEffect(() => {
-    if (!open) return setReview(null);
-    if (!session) return setReview([]);
-    listReview(session, open.id)
-      .then(setReview)
-      .catch(() => {
-        setReview([]);
-        setError("Tekrar bekleyen örnekler okunamadı.");
-      });
-  }, [open, session]);
-
-  useEffect(() => {
-    if (!session) return;
-    void Promise.all(CATALOG.map((l) => getProgress(session, l.id)))
-      .then((list) =>
-        setProgress(
-          Object.fromEntries(CATALOG.map((l, i) => [l.id, list[i] ?? NONE])),
-        ),
-      )
-      .catch(() => setError("Ders ilerlemesi okunamadı."));
-  }, [session]);
+    dizinYukle().then(setDizin, () => setError("Eğitim dizini yüklenemedi."));
+  }, []);
 
   useEffect(() => {
     if (!session) return;
@@ -132,17 +133,6 @@ export default function Lessons(props: {
       )
       .catch(() => setError("Proje durumları okunamadı."));
   }, [session]);
-
-  const mark = (id: string, change: Partial<LessonProgress>) => {
-    if (!session) return;
-    const next = { ...(progress[id] ?? NONE), ...change };
-    markProgress(session, id, next)
-      .then((p) => {
-        setProgress((all) => ({ ...all, [id]: p }));
-        setError(null);
-      })
-      .catch(() => setError("İşaret kaydedilemedi. Yeniden dene."));
-  };
 
   return (
     <Shell
@@ -166,10 +156,27 @@ export default function Lessons(props: {
       }
     >
       <div className="pb-lessons" ref={kaydirma}>
-        {error && (
+        {(error ?? ogrenme.hata) && (
           <p className="pb-notice pb-notice-warn" role="alert">
-            {error}
+            {error ?? ogrenme.hata}
           </p>
+        )}
+        {!open && !props.preview && (
+          <nav className="pb-egitim-bolumleri" aria-label="Eğitim bölümleri">
+            {BOLUMLER.map(([id, ad]) => (
+              <button
+                key={id}
+                type="button"
+                aria-current={bolum === id ? "page" : undefined}
+                onClick={() => {
+                  setBolum(id);
+                  if (kaydirma.current) kaydirma.current.scrollTop = 0;
+                }}
+              >
+                {ad}
+              </button>
+            ))}
+          </nav>
         )}
         {returnProject && (
           <p className="pb-notice pb-return" role="note">
@@ -190,18 +197,32 @@ export default function Lessons(props: {
               lesson={content}
               progress={progress[open.id] ?? NONE}
               canMark={!!session}
-              onMark={(c) => mark(open.id, c)}
-              review={review}
+              onMark={(c) => ogrenme.isaretle(open.id, c)}
+              gecmis={ogrenme.durum?.history ?? null}
               onOpenCpp={session && IN_TAURI ? cppAc : undefined}
-              onReview={(exerciseId, seed, generator) => {
-                if (!session) return;
-                markReview(session, open.id, exerciseId, seed, generator).catch(
-                  () => setError("Yanlış örnek kaydedilemedi."),
-                );
-              }}
+              onAttempt={(exerciseId, generator, y) =>
+                ogrenme.deneme({
+                  lessonId: open.id,
+                  exerciseId,
+                  generator,
+                  ...y,
+                })
+              }
             />
           ) : (
             <p className="pb-lesson-summary">Ders yükleniyor…</p>
+          )
+        ) : bolum !== "dersler" ? (
+          dizin && ogrenme.durum ? (
+            <Suspense
+              fallback={<p className="pb-lesson-page">Bölüm yükleniyor…</p>}
+            >
+              {bolum === "yanlislar" && (
+                <Yanlislar dizin={dizin} ogrenme={ogrenme} onDers={setOpen} />
+              )}
+            </Suspense>
+          ) : (
+            <p className="pb-lesson-page">Bölüm yükleniyor…</p>
           )
         ) : (
           <Catalog
@@ -505,18 +526,30 @@ function SectionView({
   );
 }
 
+/** Her alıştırmanın en son yanlış kalan ve içeriği değişmemiş örneği. */
+function bekleyenSorular(l: LessonContent, gecmis: SoruGecmisi[]) {
+  return l.exercises.flatMap((g) => {
+    const h = gecmis.find(
+      (x) =>
+        x.lessonId === l.id &&
+        x.exerciseId === g.id &&
+        x.generator === g.version &&
+        !x.lastOk &&
+        (!x.digest || soruOzeti(g.make(x.seed)) === x.digest),
+    );
+    return h ? [h] : [];
+  });
+}
+
 function LessonView(props: {
   meta: LessonMeta;
   lesson: LessonContent;
   progress: LessonProgress;
   canMark: boolean;
   onMark: (c: Partial<LessonProgress>) => void;
-  review: ReviewItem[] | null;
-  onReview: (
-    exerciseId: string,
-    seed: number | null,
-    generator: number,
-  ) => void;
+  /** Profildeki soru geçmişi; okunana kadar null. */
+  gecmis: SoruGecmisi[] | null;
+  onAttempt: (exerciseId: string, generator: number, y: YanitKaydi) => void;
   /** C++ laboratuvarında hazır örneği açar (profil açıkken). */
   onOpenCpp?: (ornek: string) => void;
 }) {
@@ -545,8 +578,12 @@ function LessonView(props: {
       ))}
     </details>
   );
-  const pending = (props.review ?? []).filter((r) =>
-    l.exercises.some((g) => g.id === r.exerciseId && g.version === r.generator),
+  // Kartlar açılıştaki geçmişe göre kurulur; soru çözülürken yeniden kurulmaz.
+  const [ilkGecmis, setIlkGecmis] = useState(props.gecmis);
+  if (!ilkGecmis && props.gecmis) setIlkGecmis(props.gecmis);
+  const pending = useMemo(
+    () => bekleyenSorular(l, ilkGecmis ?? []),
+    [l, ilkGecmis],
   );
   return (
     <article className="pb-lesson-page" aria-labelledby="pb-lesson-title">
@@ -639,7 +676,7 @@ function LessonView(props: {
           {`Tekrar bekleyen örnek: ${pending.length}. Yanlış yanıtladığın örnekler aşağıda yeniden açıldı.`}
         </p>
       )}
-      {props.review === null ? (
+      {!ilkGecmis ? (
         <p className="pb-lesson-summary">Uygulamalar hazırlanıyor…</p>
       ) : (
         l.exercises.map((g) => {
@@ -650,7 +687,7 @@ function LessonView(props: {
               gen={g}
               initialSeed={saved?.seed ?? 0}
               fromReview={!!saved}
-              onReview={(seed) => props.onReview(g.id, seed, g.version)}
+              onAttempt={(y) => props.onAttempt(g.id, g.version, y)}
             />
           );
         })

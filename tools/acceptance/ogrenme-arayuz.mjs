@@ -1,0 +1,100 @@
+// 0.8.7–0.8.8 arayüz sınaması (taklit arka uç): yanlış sorular, pratik, ilerleme, sözlük ve arama.
+// Kullanım: node tools/acceptance/ogrenme-arayuz.mjs <ekran-klasörü> [senaryo…]
+import assert from "node:assert/strict";
+import { join, resolve } from "node:path";
+import { taklitAc } from "./cpp-taklit.mjs";
+
+const ekran = resolve(process.argv[2]);
+const DERS = "cpp.c03-aritmetik";
+const tasma = (t) => t.d(`(() => { const p = document.querySelector(".pb-lessons"); return p.scrollWidth - p.clientWidth; })()`);
+const durum = (t) => t.d("window.__taklit.d.ogrenme");
+const bolum = async (t, ad) => {
+	await t.tikla(`[...document.querySelectorAll(".pb-egitim-bolumleri button")].find((b) => b.innerText === ${JSON.stringify(ad)})`);
+	await t.bekle(`!document.body.innerText.includes("Bölüm yükleniyor")`);
+};
+const secim = (ad) => `[...document.querySelectorAll(".pb-secim")].find((l) => l.querySelector("span").innerText === ${JSON.stringify(ad)}).querySelector("select, input")`;
+const sec = async (t, ad, v) => {
+	await t.bekle(secim(ad));
+	await t.d(`(() => { const e = ${secim(ad)}; Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), "value").set.call(e, ${JSON.stringify(v)}); e.dispatchEvent(new Event(e.tagName === "SELECT" ? "change" : "input", { bubbles: true })); })()`);
+	await t.d("new Promise((r) => setTimeout(r, 80))");
+};
+const kartDugme = (kart, ad) => `[...(${kart})?.querySelectorAll("button") ?? []].find((b) => b.innerText.trim() === ${JSON.stringify(ad)})`;
+
+/** Dersteki ikinci alıştırma (saniye → dakika) çıktı sorusudur; doğru yanıtı "2 dk 15 sn". */
+async function yanlislar() {
+	const t = await taklitAc({ gorunum: { screen: "lessons", lesson: DERS } });
+	const kart = `document.querySelectorAll(".pb-ex")[1]`;
+	const yaz = async (k, v) => {
+		await t.d(`(() => { const e = (${k}).querySelector("textarea"); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), "value").set.call(e, ${JSON.stringify(v)}); e.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+		await t.tikla(kartDugme(k, "Kontrol et"));
+	};
+	try {
+		await t.bekle(`(${kart})?.querySelector("textarea")`);
+		await yaz(kart, "2 dk 25 sn");
+		await t.bekle(`window.__taklit.d.ogrenme.history.length === 1`);
+		// Uygulama kapanıp açılmış gibi: sayfa yeniden yüklenir, kayıt profilden okunur.
+		await t.git({ screen: "lessons", bolum: "yanlislar" });
+		await t.bekle(`document.querySelector(".pb-yanlis")`);
+		assert.match(await t.d(`document.querySelector(".pb-yanlis").innerText`), /Henüz düzeltilmedi[\s\S]*1 yanlış · 1 deneme/);
+		await t.tikla(t.metin("Tekrar çöz"));
+		await t.bekle(`document.querySelector(".pb-yanlis-kart textarea")`);
+		const k = `document.querySelector(".pb-yanlis-kart .pb-ex")`;
+		assert.match(await t.d(`document.querySelector(".pb-yanlis-kart").innerText`), /Son yanlışının nedeni: .+/);
+		await t.cek(join(ekran, "yanlislar.png"));
+		await yaz(k, "2 dk 15 sn");
+		// Çözülen soru listeden düşer ama sonucu ekranda kalır.
+		await t.bekle(`document.querySelector(".pb-yanlis-acik")`);
+		await sec(t, "Göster", "duzeltilen");
+		await t.bekle(`document.querySelector(".pb-yanlis")?.innerText.includes("Düzeltildi")`);
+		const [h] = (await durum(t)).history;
+		assert.deepEqual([h.wrongCount, h.attempts, h.firstOk, h.lastOk], [1, 2, false, true]);
+		// Filtreler: başka dil seçilince boş, konu seçimi dile bağlı.
+		assert.equal(await t.d(`${secim("Konu")}.disabled`), true);
+		await sec(t, "Dil", "tsql");
+		await t.bekle(`document.body.innerText.includes("Bu seçime uyan soru yok.")`);
+		await sec(t, "Dil", "cpp");
+		await sec(t, "Konu", "C03");
+		await sec(t, "Zorluk", "Orta");
+		await t.bekle(`document.querySelectorAll(".pb-yanlis").length === 1`);
+		await t.tikla(t.metin("Derse git"));
+		await t.bekle(`document.querySelector("#pb-lesson-title")`);
+		await t.tikla(`document.querySelector('[aria-label^="Geri"]')`);
+		await t.bekle(`document.querySelector(".pb-filtreler")`);
+		assert.deepEqual(t.hatalar, []);
+		assert.equal(await t.d("window.__taklit.bilinmeyen ?? null"), null);
+		return "yanlışlar: kayıt kalıcı, aynı soru yeniden çözülüyor, düzeltme geçmişi silmiyor, filtreler çalışıyor";
+	} finally { await t.kapat(); }
+}
+
+/** İçeriği değişen, kaldırılan ve kaydedilemeyen sorular. */
+async function degisen() {
+	const t = await taklitAc({ gorunum: { screen: "lessons" }, w: 700, h: 900 });
+	try {
+		const temel = { seed: 0, attempts: 1, wrongCount: 1, firstOk: false, lastOk: false, helped: false, reason: "eski", lastAt: "2026-12-01T10:00:00Z" };
+		await t.d(`(() => { const d = window.__taklit.d; d.ogrenme = { progress: [], activity: [], history: [
+			{ ...${JSON.stringify(temel)}, lessonId: "${DERS}", exerciseId: "orta-tahmin", generator: 1, digest: "deadbeef" },
+			{ ...${JSON.stringify(temel)}, lessonId: "cpp.kaldirilan", exerciseId: "yok", generator: 1, digest: null } ] };
+			sessionStorage.setItem("taklit", JSON.stringify(d)); })()`);
+		const id = await t.d(`import("/src/lessons/dizin.ts").then((m) => m.dizinYukle()).then((d) => d.dersler["${DERS}"].sorular[1])`);
+		await t.d(`(() => { const d = window.__taklit.d; Object.assign(d.ogrenme.history[0], { exerciseId: ${JSON.stringify(id.id)}, generator: ${id.surum} }); sessionStorage.setItem("taklit", JSON.stringify(d)); })()`);
+		await t.git({ screen: "lessons", bolum: "yanlislar" });
+		await t.bekle(`document.body.innerText.includes("1 eski kayıt")`);
+		await t.tikla(t.metin("Tekrar çöz"));
+		await t.bekle(`document.body.innerText.includes("Bu sorunun içeriği güncellendi")`);
+		assert.ok((await tasma(t)) <= 0, "dar pencerede yana taşma olmamalı");
+		await t.cek(join(ekran, "yanlislar-dar.png"));
+		await t.d(`window.__taklit.denemeHatasi = "disk dolu"`);
+		await t.d(`(() => { const e = document.querySelector(".pb-yanlis-kart textarea"); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), "value").set.call(e, "x"); e.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+		await t.tikla(kartDugme(`document.querySelector(".pb-yanlis-kart")`, "Kontrol et"));
+		await t.bekle(`document.querySelector("[role=alert]")?.innerText.includes("Yanıt kaydedilemedi")`);
+		return "değişen içerik eski soru gibi gösterilmiyor; kayıt hatası bildiriliyor; 700 pikselde taşma yok";
+	} finally { await t.kapat(); }
+}
+
+const senaryolar = { yanlislar, degisen };
+const istenen = process.argv.slice(3);
+const sonuc = await Promise.allSettled(
+	Object.entries(senaryolar).filter(([ad]) => !istenen.length || istenen.includes(ad)).map(([ad, f]) => f().catch((e) => { throw Error(`${ad}: ${e.message}`); })),
+);
+for (const s of sonuc) console.log(s.status === "fulfilled" ? `GEÇTİ ${s.value}` : `KALDI ${s.reason.message}`);
+process.exit(sonuc.some((s) => s.status === "rejected") ? 1 : 0);

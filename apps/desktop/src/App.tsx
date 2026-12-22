@@ -169,6 +169,7 @@ export function App({ initialView }: { initialView: View }) {
           onOpenSql={openSql}
           lesson={view.lesson}
           returnTo={view.returnTo}
+          bolum={view.bolum}
         />
       </Suspense>
     );

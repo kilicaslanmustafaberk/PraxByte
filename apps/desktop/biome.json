@@ -4,6 +4,9 @@
     "indentStyle": "space",
     "lineEnding": "lf"
   },
+  "files": {
+    "includes": ["**", "!src/lessons/dizin.json"]
+  },
   "linter": {
     "enabled": true,
     "rules": {

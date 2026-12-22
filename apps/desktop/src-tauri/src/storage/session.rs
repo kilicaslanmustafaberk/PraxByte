@@ -274,6 +274,7 @@ impl Profiles {
         self.with_active(key, |db| db.review_list(lesson))
     }
 
+    #[cfg(test)]
     pub fn review_mark(
         &self,
         key: &SessionKey,
@@ -283,6 +284,28 @@ impl Profiles {
         generator: u32,
     ) -> Result<()> {
         self.with_active(key, |db| db.review_mark(lesson, exercise, seed, generator))
+    }
+
+    pub fn learning_state(&self, key: &SessionKey) -> Result<super::LearningState> {
+        self.with_active(key, |db| db.learning_state())
+    }
+
+    pub fn exercise_attempt(&self, key: &SessionKey, a: &super::Attempt) -> Result<()> {
+        self.with_active(key, |db| db.exercise_attempt(a))
+    }
+
+    pub fn lesson_visit(
+        &self,
+        key: &SessionKey,
+        lesson: &str,
+        section: Option<&str>,
+        seen: bool,
+    ) -> Result<()> {
+        self.with_active(key, |db| db.lesson_visit(lesson, section, seen))
+    }
+
+    pub fn lesson_bookmark(&self, key: &SessionKey, lesson: &str, on: bool) -> Result<()> {
+        self.with_active(key, |db| db.lesson_bookmark(lesson, on))
     }
 
     pub fn project_list(&self, key: &SessionKey) -> Result<Vec<super::ProjectSummary>> {

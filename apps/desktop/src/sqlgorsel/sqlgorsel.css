@@ -123,6 +123,9 @@
   fill: var(--muted);
   font-size: 12px;
 }
+.pb-sg-kutu text {
+  fill: var(--text);
+}
 .pb-sg-cizgi[data-secili] path {
   stroke: var(--accent);
   stroke-width: 2.5;
@@ -140,9 +143,6 @@
 .pb-sg-kutu[data-secili] rect {
   stroke: var(--accent);
   stroke-width: 2;
-}
-.pb-sg-kutu text {
-  fill: var(--text);
 }
 .pb-sg-kutu .pb-sg-kutu-ad {
   font-weight: 600;

@@ -10,7 +10,12 @@ export type View =
   | { screen: "start" }
   | { screen: "notes" }
   /** lesson: açılacak ders; returnTo: dersten dönülecek proje (0.6C.11). */
-  | { screen: "lessons"; lesson?: string; returnTo?: string }
+  | {
+      screen: "lessons";
+      lesson?: string;
+      returnTo?: string;
+      bolum?: EgitimBolumu;
+    }
   | { screen: "editor"; editor: EditorKind }
   | { screen: "project"; projectId: string; editor: EditorKind }
   /** 0.6C.14H hibrit 8086 laboratuvarı (gerçek NASM ve MartyPC). */
@@ -19,6 +24,16 @@ export type View =
   | { screen: "cpplab"; editor: EditorKind }
   /** 0.8.4 görsel SQL ortamı (hazır örnekler). */
   | { screen: "sqllab" };
+
+const BOLUMLER = [
+  "dersler",
+  "pratik",
+  "yanlislar",
+  "ilerleme",
+  "sozluk",
+] as const;
+/** Eğitimler ekranının bölümü (0.8.7). */
+export type EgitimBolumu = (typeof BOLUMLER)[number];
 
 const VIEW_KEY = "praxbyte.gorunum";
 const OPENS_KEY = "praxbyte.acilislar";
@@ -64,6 +79,7 @@ export function readView(): View {
       screen: "lessons",
       ...(typeof v.lesson === "string" ? { lesson: v.lesson } : {}),
       ...(typeof v.returnTo === "string" ? { returnTo: v.returnTo } : {}),
+      ...(v.bolum && BOLUMLER.includes(v.bolum) ? { bolum: v.bolum } : {}),
     };
   if (
     v?.screen === "project" &&

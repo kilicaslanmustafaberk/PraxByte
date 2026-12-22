@@ -470,9 +470,20 @@ export async function checkAll() {
       status.diller[t.id.split(".")[0]].konular[t.id]?.teknikDogrulama !==
       "dogrulandi",
   ).length;
+  // Dizin (0.8.7): pratik, yanlışlar, sözlük ve arama bu özetle çalışır; derslerden geri kalamaz.
+  const { DIZIN_YOLU, dizinMetni, dizinUret } = await import("./dizin.mjs");
+  const dizin = readFileSync(DIZIN_YOLU, "utf8").replace(/\r\n/g, "\n");
+  if (dizin !== dizinMetni(await dizinUret()))
+    errors.push(
+      "Eğitim dizini derslerden farklı: node tools/egitim/dizin.mjs çalıştırılmalı",
+    );
+  // Müfredat konusu olmayan dersler (birleşik pekiştirme) ders sayısını konu sayısından büyük yapar.
+  const konuDersleri = new Set(topics.map((t) => t.uygulamaDersi));
   return {
     errors,
     warnings,
+    lessons: CATALOG.length,
+    extraLessons: CATALOG.filter((m) => !konuDersleri.has(m.id)).length,
     topics: topics.length,
     projects: projects.length,
     pendingReview,
@@ -485,7 +496,7 @@ if (
 ) {
   const r = await checkAll();
   console.log(
-    `Konu: ${r.topics} · proje: ${r.projects} · hata: ${r.errors.length} · uyarı: ${r.warnings.length} · insan incelemesi bekleyen konu: ${r.pendingReview}`,
+    `Ders: ${r.lessons} (${r.extraLessons} birleşik pekiştirme) · konu: ${r.topics} · proje: ${r.projects} · hata: ${r.errors.length} · uyarı: ${r.warnings.length} · insan incelemesi bekleyen konu: ${r.pendingReview}`,
   );
   for (const e of r.errors) console.log(`HATA  ${e}`);
   for (const w of r.warnings) console.log(`UYARI ${w}`);

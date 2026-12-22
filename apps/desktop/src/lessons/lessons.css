@@ -470,6 +470,10 @@
   color: var(--muted);
   text-decoration: line-through;
 }
+.pb-sql-tablo tr[data-durum="silindi"] td {
+  color: var(--warn);
+  text-decoration: line-through;
+}
 .pb-sql-tablo tr[data-durum="kaldi"] td:last-child {
   color: var(--accent);
 }
@@ -520,10 +524,6 @@
   color: var(--muted);
   font-style: italic;
 }
-.pb-sql-tablo tr[data-durum="silindi"] td {
-  color: var(--warn);
-  text-decoration: line-through;
-}
 .pb-sql-tablo tr:is([data-durum="eklendi"], [data-durum="degisti"]) {
   background: var(--hover);
   box-shadow: inset 3px 0 0 var(--accent);
@@ -569,4 +569,110 @@
 .pb-demo-regs tr[data-changed] td:last-child {
   color: var(--accent);
   font-weight: 600;
+}
+
+/* Eğitim bölümleri, yanlışlar ve pratik (0.8.7). */
+.pb-egitim-bolumleri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 16px 32px 0;
+}
+.pb-egitim-bolumleri button {
+  padding: 6px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.pb-egitim-bolumleri button:hover {
+  color: var(--text);
+}
+.pb-egitim-bolumleri button[aria-current="page"] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+.pb-filtreler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+.pb-secim {
+  display: flex;
+  flex: 1 1 150px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  max-width: 260px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pb-secim select,
+.pb-secim input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pb-secim select {
+  /* Sabit yükseklik: "ş" ve "ç" harflerinin alt kuyruğu kesilmesin. */
+  height: 38px;
+  padding-block: 0;
+}
+.pb-secim select:disabled {
+  color: var(--muted);
+}
+.pb-sayilar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+.pb-sayilar div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 10px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+}
+.pb-sayilar dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pb-sayilar dd {
+  margin: 0;
+  font-size: 20px;
+}
+.pb-yanlis {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.pb-yanlis .pb-lesson-badges {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.pb-lesson-list > li + li {
+  margin-top: 8px;
+}
+.pb-yanlis-kart {
+  margin: 8px 0 16px;
+  padding-left: 14px;
+  border-left: 2px solid var(--accent-dim);
 }

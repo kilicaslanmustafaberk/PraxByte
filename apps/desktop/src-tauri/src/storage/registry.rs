@@ -372,6 +372,7 @@ impl Registry {
         let version = db::migrate(&mut conn, PROFILE_MIGRATIONS)?;
         // 0.7.3D: şema sürümü değiştirmeyen ek tablo; eski sürümlerle uyum için (drafts.rs).
         super::drafts::cpp_tablosunu_hazirla(&mut conn)?;
+        super::ogrenme::hazirla(&mut conn)?;
         // Kayıt kurtarma için ad ve avatar kopyası profil dosyasında güncel tutulur.
         conn.execute(
             "UPDATE profile_meta SET display_name = ?1, avatar = ?2 WHERE singleton = 1",

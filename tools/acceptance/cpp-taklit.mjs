@@ -132,6 +132,13 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 		},
 	};
 	window.__taklit = t;
+	const ogr = () => (d.ogrenme ??= { progress: [], history: [], activity: [] });
+	const etkin = (lessonId) => {
+		const o = ogr();
+		let a = o.activity.find((x) => x.lessonId === lessonId);
+		if (!a) o.activity.push((a = { lessonId, lastAt: null, section: null, seen: false, bookmark: false }));
+		return a;
+	};
 	const izinli = (o) => {
 		if (o !== oturum) throw { tur: "eskiOturum", mesaj: "C++ oturumu kapandı." };
 	};
@@ -166,7 +173,31 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 		},
 		backup_restore: async ({ name }) => { await bekle(20); if (t.geriHatasi) throw t.geriHatasi; d.geriYuklenen = name; d.epoch += 1; yaz(); },
 		backup_delete: ({ name }) => { d.yedekler = d.yedekler.filter((y) => y.ad !== name); yaz(); },
-		note_list: () => [], lesson_progress: () => [], exercise_review_list: () => [],
+		note_list: () => [], lesson_progress: () => [],
+		// Öğrenme kayıtları (0.8.7): saklama kuralı Rust'ta ve durum.ts testlerinde sınanır.
+		learning_state: () => { if (t.ogrenmeHatasi) throw t.ogrenmeHatasi; return ogr(); },
+		exercise_attempt: ({ attempt: a }) => {
+			if (t.denemeHatasi) throw t.denemeHatasi;
+			const o = ogr();
+			const e = o.history.find((h) => ["lessonId", "exerciseId", "seed", "generator"].every((k) => h[k] === a[k]));
+			o.history = [{
+				...a, ok: undefined, attempts: (e?.attempts ?? 0) + 1, wrongCount: (e?.wrongCount ?? 0) + (a.ok ? 0 : 1),
+				firstOk: e ? e.firstOk : a.ok && !a.helped, lastOk: a.ok, helped: a.ok && a.helped,
+				reason: a.ok ? (e?.reason ?? null) : a.reason, lastAt: new Date().toISOString(),
+			}, ...o.history.filter((h) => h !== e)];
+			yaz();
+		},
+		lesson_visit: ({ lessonId, section, seen }) => {
+			const a = etkin(lessonId);
+			a.lastAt = new Date().toISOString(); a.section = section ?? a.section; a.seen ||= seen; yaz();
+		},
+		lesson_bookmark: ({ lessonId, on }) => { etkin(lessonId).bookmark = on; yaz(); },
+		lesson_mark: ({ lessonId, completed, review }) => {
+			const o = ogr();
+			o.progress = [{ lessonId, completed, review }, ...o.progress.filter((p) => p.lessonId !== lessonId)];
+			yaz();
+			return { completed, review };
+		},
 		project_list: () => Object.values(d.projeler).map((p) => p.summary),
 		project_open: ({ projectId }) => d.projeler[projectId] ?? null,
 		project_save: ({ projectId, contentVersion, revision, code }) => {

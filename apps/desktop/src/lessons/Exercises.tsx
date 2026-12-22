@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { bin, hex2, hex4 } from "./sim8086";
+import { soruOzeti } from "./soru.ts";
 import { SorguMetni, TabloGorunumu } from "./tsql/Gorunum";
 import {
   type ChoiceExercise,
@@ -48,15 +49,28 @@ const label = (k: string) => {
   return `${m[1]?.toLowerCase() === "b" ? "bayt" : "sözcük"} [${m[2]}]`;
 };
 
+/** Bir yanıt denetiminin kaydı; öğrencinin yanıtı kayda girmez (K35). */
+export interface YanitKaydi {
+  seed: number;
+  ok: boolean;
+  /** Çözüm, bu yanıttan önce açılmıştı. */
+  helped: boolean;
+  digest: string;
+  reason: string | null;
+}
+
 /**
  * Aynı soru aynı tohumla yeniden açılır; "Yeni örnek" aynı beceriyi başka bir kurguyla ya da
- * farklı verilerle sorar. Yanlış yanıtlanan örnek profilde saklanır (onReview), doğru çözülünce kaldırılır.
+ * farklı verilerle sorar. Her yanıt denetimi `onAttempt` ile bildirilir; yanlış yanıtlanan soru
+ * doğru çözülene kadar tekrar bekler.
  */
 export function ExerciseCard(props: {
   gen: ExerciseGenerator;
   initialSeed: number;
   fromReview: boolean;
-  onReview: (seed: number | null) => void;
+  onAttempt: (y: YanitKaydi) => void;
+  /** Pratikte soru sabittir; yeni örnek düğmesi gösterilmez. */
+  sabit?: boolean;
 }) {
   const { gen } = props;
   const [seed, setSeed] = useState(props.initialSeed);
@@ -64,23 +78,30 @@ export function ExerciseCard(props: {
   const [pending, setPending] = useState(
     props.fromReview ? props.initialSeed : null,
   );
-  const ex = gen.make(seed);
+  // Çözümü açılan soru yeniden çözülse de "çözüme bakarak" sayılır.
+  const cozumuAcilan = useRef(new Set<number>());
+  const ex = useMemo(() => gen.make(seed), [gen, seed]);
   return (
     <ExerciseBody
       key={`${seed}-${round}`}
       ex={ex}
       fromReview={pending === seed}
       onRetry={() => setRound((r) => r + 1)}
-      onNew={() => setSeed(nextSeed(gen, seed, drawSeed))}
-      onWrong={() => {
-        setPending(seed);
-        props.onReview(seed);
-      }}
-      onCorrect={() => {
-        if (pending === seed) {
-          setPending(null);
-          props.onReview(null);
-        }
+      onNew={
+        props.sabit ? undefined : () => setSeed(nextSeed(gen, seed, drawSeed))
+      }
+      onSolution={() => cozumuAcilan.current.add(seed)}
+      onCheck={(v) => {
+        const ok = v.status === "ok";
+        if (!ok) setPending(seed);
+        else if (pending === seed) setPending(null);
+        props.onAttempt({
+          seed,
+          ok,
+          helped: cozumuAcilan.current.has(seed),
+          digest: soruOzeti(ex),
+          reason: ok ? null : v.message,
+        });
       }}
     />
   );
@@ -90,9 +111,9 @@ function ExerciseBody(props: {
   ex: Exercise;
   fromReview: boolean;
   onRetry: () => void;
-  onNew: () => void;
-  onWrong: () => void;
-  onCorrect: () => void;
+  onNew?: () => void;
+  onSolution: () => void;
+  onCheck: (v: Verdict) => void;
 }) {
   const { ex } = props;
   const [result, setResult] = useState<Verdict | null>(null);
@@ -103,6 +124,8 @@ function ExerciseBody(props: {
   const [outText, setOutText] = useState("");
   const [satirlar, setSatirlar] = useState<Set<number>>(new Set());
   const [hicbiri, setHicbiri] = useState(false);
+  // Aynı yanıtı arka arkaya denetlemek yeni bir deneme sayılmaz.
+  const sonYanit = useRef<string | null>(null);
 
   const check = () => {
     const v =
@@ -117,18 +140,26 @@ function ExerciseBody(props: {
               : ex.kind === "rows"
                 ? checkRows(ex, [...satirlar], hicbiri)
                 : checkWrite(ex, lines);
+    if (v.status !== "notice") {
+      const yanit = JSON.stringify([
+        given,
+        lines,
+        outText,
+        [...satirlar].sort(),
+        hicbiri,
+      ]);
+      if (yanit === sonYanit.current) return;
+      sonYanit.current = yanit;
+      props.onCheck(v);
+    }
     if (v.status === "wrong") {
       const hint = ex.hints[Math.min(wrong, ex.hints.length - 1)];
       setWrong((w) => w + 1);
-      props.onWrong();
       setResult({
         status: "wrong",
         message: `Henüz değil. ${v.message}${hint ? ` İpucu: ${hint}` : ""}`,
       });
-    } else {
-      if (v.status === "ok") props.onCorrect();
-      setResult(v);
-    }
+    } else setResult(v);
   };
 
   const titleId = `pb-ex-${ex.id}`;
@@ -268,16 +299,21 @@ function ExerciseBody(props: {
         <button
           type="button"
           className="pb-button"
-          onClick={() => setShowSolution(true)}
+          onClick={() => {
+            props.onSolution();
+            setShowSolution(true);
+          }}
         >
           Çözümü göster
         </button>
         <button type="button" className="pb-button" onClick={props.onRetry}>
           Aynı soruyu tekrar çöz
         </button>
-        <button type="button" className="pb-button" onClick={props.onNew}>
-          Yeni örnek
-        </button>
+        {props.onNew && (
+          <button type="button" className="pb-button" onClick={props.onNew}>
+            Yeni örnek
+          </button>
+        )}
       </div>
       {result && (
         <p

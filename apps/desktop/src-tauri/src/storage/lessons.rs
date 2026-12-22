@@ -21,7 +21,7 @@ pub struct ReviewItem {
     pub generator: u32,
 }
 
-fn check_id(id: &str) -> Result<()> {
+pub(super) fn check_id(id: &str) -> Result<()> {
     let ok = !id.is_empty()
         && id.len() <= 64
         && id
@@ -81,7 +81,9 @@ impl ProfileDb {
         Ok(rows.collect::<std::result::Result<_, _>>()?)
     }
 
-    /// `seed` varsa yanlış örnek kaydedilir (öncekinin yerine), yoksa kayıt silinir.
+    /// `seed` varsa yanlış örnek kaydedilir (öncekinin yerine), yoksa kayıt silinir. 0.8.7'den beri
+    /// arayüz `exercise_attempt` kullanır; bu işlev eski sürümlerin yazdığı kaydı sınamak içindir.
+    #[cfg(test)]
     pub(super) fn review_mark(
         &mut self,
         lesson: &str,

@@ -365,17 +365,48 @@ async fn exercise_review_list(
         .map_err(|e| e.to_string())
 }
 
+/// Ders işaretleri, soru geçmişi ve ders ziyaretleri tek yanıtta (0.8.7).
 #[tauri::command]
-async fn exercise_review_mark(
+async fn learning_state(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+) -> Result<storage::LearningState, String> {
+    profiles.learning_state(&session).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn exercise_attempt(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    attempt: storage::Attempt,
+) -> Result<(), String> {
+    profiles
+        .exercise_attempt(&session, &attempt)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn lesson_visit(
     profiles: State<'_, Profiles>,
     session: storage::SessionKey,
     lesson_id: String,
-    exercise_id: String,
-    seed: Option<u32>,
-    generator: u32,
+    section: Option<String>,
+    seen: bool,
 ) -> Result<(), String> {
     profiles
-        .review_mark(&session, &lesson_id, &exercise_id, seed, generator)
+        .lesson_visit(&session, &lesson_id, section.as_deref(), seen)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn lesson_bookmark(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    lesson_id: String,
+    on: bool,
+) -> Result<(), String> {
+    profiles
+        .lesson_bookmark(&session, &lesson_id, on)
         .map_err(|e| e.to_string())
 }
 
@@ -933,7 +964,10 @@ fn main() {
             lesson_progress,
             lesson_mark,
             exercise_review_list,
-            exercise_review_mark,
+            learning_state,
+            exercise_attempt,
+            lesson_visit,
+            lesson_bookmark,
             project_list,
             project_open,
             project_save,

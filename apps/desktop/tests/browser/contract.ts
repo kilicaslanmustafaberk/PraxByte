@@ -11,6 +11,7 @@ import {
   THEME_LABELS,
   type ThemeId,
 } from "../../src/editor/types";
+import type { YanitKaydi } from "../../src/lessons/Exercises";
 import { loadProject } from "../../src/projects/catalog";
 import { createRunner } from "../../src/projects/runner";
 import { SAMPLES } from "../../src/prototype/samples";
@@ -632,7 +633,7 @@ async function cppSuite() {
   };
   const status = () =>
     host.querySelector<HTMLElement>("[role=status]")?.className ?? "";
-  const reviews: (number | null)[] = [];
+  const denemeler: YanitKaydi[] = [];
   const mount = (gen: unknown) =>
     flushSync(() =>
       root.render(
@@ -641,7 +642,7 @@ async function cppSuite() {
           gen: gen as any,
           initialSeed: 0,
           fromReview: false,
-          onReview: (s: number | null) => reviews.push(s),
+          onAttempt: (y: YanitKaydi) => denemeler.push(y),
           key: Math.random(),
         }),
       ),
@@ -657,11 +658,21 @@ async function cppSuite() {
       setValue(ta, "2 dk 25 sn");
       press("Kontrol et");
       check("çıktı: yanlış cevap açıklanır", status().includes("pb-ex-wrong"));
-      check("çıktı: yanlış cevap tekrar listesine", reviews.at(-1) === 0);
+      check(
+        "çıktı: yanlış cevap nedeniyle kaydedilir",
+        denemeler.at(-1)?.seed === 0 &&
+          denemeler.at(-1)?.ok === false &&
+          !!denemeler.at(-1)?.reason,
+      );
+      press("Kontrol et");
+      check("çıktı: aynı yanıt ikinci kez sayılmaz", denemeler.length === 1);
       setValue(ta, "2 dk 15 sn\n");
       press("Kontrol et");
       check("çıktı: doğru cevap kabul", status().includes("pb-ex-ok"));
-      check("çıktı: doğru cevap tekrardan çıkar", reviews.at(-1) === null);
+      check(
+        "çıktı: doğru cevap yardımsız kaydedilir",
+        denemeler.at(-1)?.ok === true && denemeler.at(-1)?.helped === false,
+      );
     }
     press("Çözümü göster");
     check(

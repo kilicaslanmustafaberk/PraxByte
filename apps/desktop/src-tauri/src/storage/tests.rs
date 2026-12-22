@@ -1967,3 +1967,179 @@ fn eski_semali_yedek_geri_yuklenince_guncellenir_yenisi_reddedilir() {
     let e = y.olustur(YedekTuru::Elle).unwrap_err();
     assert!(e.to_string().contains("daha yeni bir sürümle"), "{e}");
 }
+
+fn deneme(ex: &str, seed: u32, ok: bool) -> Attempt {
+    Attempt {
+        lesson_id: "cpp.c01-degisken".into(),
+        exercise_id: ex.into(),
+        seed,
+        generator: 2,
+        digest: "0a1b2c3d".into(),
+        ok,
+        helped: false,
+        reason: (!ok).then(|| "Yeniden bakman gereken: çğışöü.".into()),
+    }
+}
+
+/// 0.8.7A: doğru çözüm yanlış geçmişini silmez; ilk deneme sonucu sonradan değişmez.
+#[test]
+fn soru_gecmisi_yanlisi_korur_ve_profile_ozeldir() {
+    let t = TestDir::new("soru-gecmisi");
+    let (s, ka, kb) = note_session(&t);
+    s.exercise_attempt(&ka, &deneme("kolay-a", 7, false))
+        .unwrap();
+    s.exercise_attempt(&ka, &deneme("kolay-a", 7, false))
+        .unwrap();
+    s.exercise_attempt(&ka, &deneme("kolay-a", 8, true))
+        .unwrap();
+    // Aynı alıştırmanın başka bir örneği doğru çözülünce bekleyen yanlış kaybolmaz.
+    assert_eq!(
+        s.review_list(&ka, "cpp.c01-degisken").unwrap(),
+        vec![ReviewItem {
+            exercise_id: "kolay-a".into(),
+            seed: 7,
+            generator: 2
+        }]
+    );
+    s.exercise_attempt(&ka, &deneme("kolay-a", 7, true))
+        .unwrap();
+    assert!(s.review_list(&ka, "cpp.c01-degisken").unwrap().is_empty());
+    let bul = |k: &SessionKey, seed| {
+        let h = s.learning_state(k).unwrap().history;
+        h.into_iter().find(|h| h.seed == seed).unwrap()
+    };
+    let y = bul(&ka, 7);
+    assert_eq!(
+        (y.attempts, y.wrong_count, y.first_ok, y.last_ok),
+        (3, 2, false, true)
+    );
+    assert_eq!(y.reason.as_deref(), Some("Yeniden bakman gereken: çğışöü."));
+    let d = bul(&ka, 8);
+    assert_eq!(
+        (d.attempts, d.wrong_count, d.first_ok, d.last_ok),
+        (1, 0, true, true)
+    );
+    // Çözüme bakılarak verilen doğru yanıt "ilk denemede doğru" sayılmaz.
+    let mut h = deneme("orta-b", 1, true);
+    h.helped = true;
+    s.exercise_attempt(&ka, &h).unwrap();
+    let h = bul(&ka, 1);
+    assert_eq!((h.first_ok, h.last_ok, h.helped), (false, true, true));
+    // Profil ayrımı ve eski oturum.
+    assert_eq!(s.learning_state(&kb).err(), Some(StorageError::StaleDraft));
+    let kb2 = s.open(&kb.profile_id).unwrap().session;
+    assert_eq!(s.learning_state(&kb2).unwrap(), LearningState::default());
+    assert_eq!(
+        s.exercise_attempt(&ka, &deneme("kolay-a", 7, true)).err(),
+        Some(StorageError::StaleDraft)
+    );
+    let ka2 = s.open(&ka.profile_id).unwrap().session;
+    assert_eq!(s.learning_state(&ka2).unwrap().history.len(), 3);
+}
+
+#[test]
+fn gecersiz_deneme_ve_ziyaret_reddedilir() {
+    let t = TestDir::new("gecersiz-deneme");
+    let (s, k, _) = note_session(&t);
+    let bozuk: [fn(&mut Attempt); 5] = [
+        |a| a.lesson_id = "Kötü".into(),
+        |a| a.exercise_id = String::new(),
+        |a| a.generator = 0,
+        |a| a.digest = "zz".into(),
+        |a| a.reason = Some("a".repeat(601)),
+    ];
+    for f in bozuk {
+        let mut a = deneme("kolay-a", 1, false);
+        f(&mut a);
+        assert_eq!(
+            s.exercise_attempt(&k, &a).err(),
+            Some(StorageError::InvalidLesson)
+        );
+    }
+    assert!(
+        s.lesson_visit(&k, "cpp.c01-degisken", Some(&"a".repeat(201)), false)
+            .is_err()
+    );
+    assert_eq!(s.learning_state(&k).unwrap(), LearningState::default());
+}
+
+/// 0.8.7C: konum ve "incelendi" bilgisi korunur; yer imi tek başına ziyaret sayılmaz.
+#[test]
+fn ders_ziyareti_ve_yer_imi_korunur() {
+    let t = TestDir::new("ders-ziyareti");
+    let (s, k, _) = note_session(&t);
+    s.lesson_bookmark(&k, "tsql.t05-join", true).unwrap();
+    s.lesson_visit(&k, "cpp.c01-degisken", Some("Değişken nedir?"), true)
+        .unwrap();
+    s.lesson_visit(&k, "cpp.c01-degisken", None, false).unwrap();
+    let k = s.open(&k.profile_id).unwrap().session;
+    let a = s.learning_state(&k).unwrap().activity;
+    assert_eq!(a.len(), 2);
+    assert_eq!(a[0].section.as_deref(), Some("Değişken nedir?"));
+    assert!(a[0].seen && !a[0].bookmark && a[0].last_at.is_some());
+    assert!(a[1].bookmark && a[1].last_at.is_none());
+}
+
+/// Önceki sürümün bıraktığı yanlış örnekler geçmişe bir kez aktarılır; şema sürümü değişmez.
+#[test]
+fn eski_yanlis_ornekler_gecmise_aktarilir() {
+    let t = TestDir::new("eski-yanlis");
+    let (s, k, _) = note_session(&t);
+    let l = "cpp.c01-degisken";
+    let done = LessonProgress {
+        completed: true,
+        review: false,
+    };
+    s.lesson_mark(&k, l, done).unwrap();
+    s.close_active().unwrap();
+    let yol = profile_path(&t.root(), &ProfileId::parse(&k.profile_id).unwrap());
+    let eski = |sql: &str| {
+        let c = db::connect(&yol, false).unwrap();
+        c.execute_batch(sql).unwrap();
+        assert_eq!(db::user_version(&c).unwrap(), 7);
+    };
+    // 0.8.6 profili: yeni tablolar yok, bekleyen bir yanlış örnek var.
+    eski(
+        "DROP TABLE exercise_history; DROP TABLE lesson_activity;
+         INSERT INTO exercise_review VALUES ('cpp.c01-degisken','kolay-a',9,2,'2026-12-01T00:00:00.000Z');",
+    );
+    let k = s.open(&k.profile_id).unwrap().session;
+    let st = s.learning_state(&k).unwrap();
+    assert!(st.progress[0].completed);
+    assert_eq!(st.history.len(), 1);
+    assert_eq!((st.history[0].seed, st.history[0].last_ok), (9, false));
+    assert_eq!(st.history[0].digest, None);
+    // Yeni sürümde düzeltilir, sonra eski sürümde yeniden yanlış yapılır.
+    s.exercise_attempt(&k, &deneme("kolay-a", 9, true)).unwrap();
+    s.close_active().unwrap();
+    eski(
+        "INSERT INTO exercise_review VALUES ('cpp.c01-degisken','kolay-a',9,2,'2099-01-01T00:00:00.000Z');",
+    );
+    for _ in 0..2 {
+        let k = s.open(&k.profile_id).unwrap().session;
+        let h = s.learning_state(&k).unwrap().history;
+        assert_eq!(h.len(), 1);
+        assert_eq!(
+            (h[0].attempts, h[0].wrong_count, h[0].last_ok),
+            (3, 2, false)
+        );
+    }
+}
+
+#[test]
+fn soru_gecmisi_yedekten_geri_gelir() {
+    let t = TestDir::new("gecmis-yedek");
+    let (s, k, _) = note_session(&t);
+    s.exercise_attempt(&k, &deneme("kolay-a", 7, false))
+        .unwrap();
+    s.lesson_bookmark(&k, "cpp.c01-degisken", true).unwrap();
+    let once = s.learning_state(&k).unwrap();
+    let y = s.backup_create(&k, YedekTuru::Elle).unwrap();
+    let ad = s.backup_list(&k.profile_id).unwrap()[0].ad.clone();
+    drop(y);
+    s.exercise_attempt(&k, &deneme("kolay-a", 7, true)).unwrap();
+    s.lesson_bookmark(&k, "cpp.c01-degisken", false).unwrap();
+    s.backup_restore(&k.profile_id, &ad).unwrap();
+    let k = s.open(&k.profile_id).unwrap().session;
+    assert_eq!(s.learning_state(&k).unwrap(), once);
+}
