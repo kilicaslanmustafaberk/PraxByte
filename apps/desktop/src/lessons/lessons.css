@@ -90,16 +90,21 @@
   font-size: 14px;
   list-style: none;
   counter-reset: pb-line;
+  /* Uzun satır yandaki tablonun üstüne taşmasın; blok kendi içinde kayar. */
+  overflow-x: auto;
 }
 .pb-code li {
   display: flex;
   align-items: center;
+  width: max-content;
+  min-width: 100%;
   padding: 1px 12px;
   border-left: 3px solid transparent;
   counter-increment: pb-line;
 }
 .pb-code li::before {
   content: counter(pb-line);
+  flex: none;
   width: 2em;
   color: var(--muted);
 }

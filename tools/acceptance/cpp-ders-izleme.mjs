@@ -18,6 +18,11 @@ async function dongu() {
 		assert.match(await t.d(bilgi), /Döngü turu 2 Koşul sutun <= satir → 3 <= 2 → yanlış/);
 		await t.d(`document.querySelector("#pb-trace-title").scrollIntoView()`);
 		await t.cek(join(ekran, "ders-izleme.png"));
+		// Uzun kod satırı yandaki değişken tablosunun üstüne taşmamalı; satır numaraları hizalı kalmalı.
+		const kod = await t.d(`(() => { const b = document.querySelector(".pb-demo .pb-code"); return {
+			kayar: getComputedStyle(b).overflowX,
+			solLar: [...new Set([...b.querySelectorAll("code")].map((c) => Math.round(c.getBoundingClientRect().left)))].length }; })()`);
+		assert.deepEqual(kod, { kayar: "auto", solLar: 1 });
 		const sira = await t.d(`[...document.querySelectorAll(".pb-lesson-page > h2, .pb-lesson-page > section > h2, .pb-lesson-page > details > summary")].map((e) => e.innerText)`);
 		const yer = ["Adım adım izleme", "Ayrıntılar", "Gerçek hayatta", "Uygulamalar", "Sık yapılan hatalar"].map((x) => sira.indexOf(x));
 		assert.ok(yer.every((x, i) => x >= 0 && (!i || x > yer[i - 1])), sira.join(" | "));
