@@ -170,8 +170,7 @@ test("boş ve okunamayan giriş yanlış sayılmaz", () => {
         assert.equal(checkPredict(e, {}).status, "notice");
       if (e.kind === "output")
         assert.equal(checkOutput(e, "  ").status, "notice");
-      if (e.kind === "fill")
-        assert.equal(checkFill(e, []).status, "notice");
+      if (e.kind === "fill") assert.equal(checkFill(e, []).status, "notice");
       if (e.kind === "write") {
         assert.equal(checkWrite(e, []).status, "notice");
         assert.equal(checkWrite(e, ["%%%"]).status, "notice");
