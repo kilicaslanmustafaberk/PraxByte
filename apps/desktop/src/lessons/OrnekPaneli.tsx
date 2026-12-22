@@ -1,7 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import { useProfileState } from "../profile/store";
 import { AkisSemasi } from "./AkisSemasi";
-import { akisAdimi, akisCikar } from "./akis";
+import { akisAdimi, akisCikar, degiskenDurumu } from "./akis";
 import { CATALOG } from "./catalog";
 import { Code, formatValue } from "./Exercises";
 import { type AdimBilgisi, izBilgisi } from "./izBilgisi.ts";
@@ -225,7 +225,6 @@ function TraceView({ trace }: { trace: Trace }) {
   const akis = useMemo(() => akisCikar(trace), [trace]);
   const step = trace.steps[i];
   if (!step) return null;
-  const prev = trace.steps[Math.max(0, i - 1)] ?? step;
   const b = bilgi[i];
   return (
     <>
@@ -276,14 +275,12 @@ function TraceView({ trace }: { trace: Trace }) {
               </thead>
               <tbody>
                 {trace.vars.map((k) => {
-                  const a = i === 0 ? undefined : prev.vars[k];
-                  const b = step.vars[k];
-                  const changed = i > 0 && a !== b;
+                  const v = degiskenDurumu(trace.steps, i, k);
                   return (
-                    <tr key={k} data-changed={changed || undefined}>
+                    <tr key={k} data-changed={v.degisti || undefined}>
                       <th scope="row">{k}</th>
-                      <td>{i === 0 ? "–" : (a ?? "henüz yok")}</td>
-                      <td>{`${b ?? "henüz yok"}${changed ? " · değişti" : ""}`}</td>
+                      <td>{v.once}</td>
+                      <td>{`${v.sonra}${v.degisti ? " · değişti" : ""}`}</td>
                     </tr>
                   );
                 })}

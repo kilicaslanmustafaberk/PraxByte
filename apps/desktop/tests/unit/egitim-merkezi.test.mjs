@@ -9,7 +9,11 @@ import {
   normalizeSettings,
   toDocument,
 } from "../../src/app/settings.ts";
-import { akisAdimi, akisCikar } from "../../src/lessons/akis.ts";
+import {
+  akisAdimi,
+  akisCikar,
+  degiskenDurumu,
+} from "../../src/lessons/akis.ts";
 import { CATALOG } from "../../src/lessons/catalog.ts";
 import { IZ_ADLARI } from "../../src/lessons/cpp/izAdlari.ts";
 import {
@@ -258,4 +262,17 @@ test("ders stilleri yalnız ortak girişten yüklenir; sıra ekrandan ekrana de�
     giris.indexOf('@import "./lessons.css"') <
       giris.indexOf('@import "./egitim.css"'),
   );
+});
+
+test("izlemede görünmeyen değişken 'henüz yok' ya da 'değişti' diye anlatılmaz", () => {
+  const adimlar = [{}, { a: "0" }, { p: "3" }, { a: "0" }, { a: "3" }].map(
+    (vars) => ({ vars }),
+  );
+  const durum = (i, ad) => Object.values(degiskenDurumu(adimlar, i, ad));
+  assert.deepEqual(durum(0, "a"), ["–", "henüz yok", false]);
+  assert.deepEqual(durum(1, "a"), ["henüz yok", "0", true]);
+  assert.deepEqual(durum(2, "a"), ["0", "burada yok", false]);
+  assert.deepEqual(durum(2, "p"), ["henüz yok", "3", true]);
+  assert.deepEqual(durum(3, "a"), ["burada yok", "0", false]);
+  assert.deepEqual(durum(4, "a"), ["0", "3", true]);
 });

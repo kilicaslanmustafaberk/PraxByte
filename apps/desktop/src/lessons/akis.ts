@@ -78,3 +78,29 @@ export function akisAdimi(
   if (a.tur === "for") p.unshift(donus ? "guncelleme" : "baslangic");
   return p;
 }
+
+/**
+ * Bir değişkenin adımdaki "önce" ve "sonra" metni. İz, o satırda erişilemeyen değişkeni boş bırakır:
+ * hiç oluşmadıysa "henüz yok", daha önce değeri vardıysa (başka fonksiyona girildi ya da kapsamı
+ * bitti) "burada yok" yazılır. Görünmez olmak değer değişikliği sayılmaz.
+ */
+export function degiskenDurumu(
+  adimlar: readonly { vars: Record<string, string> }[],
+  i: number,
+  ad: string,
+): { once: string; sonra: string; degisti: boolean } {
+  const son = (n: number) =>
+    adimlar.reduce(
+      (bulunan, a, k) => (k <= n && a.vars[ad] !== undefined ? k : bulunan),
+      -1,
+    );
+  const metin = (n: number) =>
+    adimlar[n]?.vars[ad] ?? (son(n) < 0 ? "henüz yok" : "burada yok");
+  const simdi = adimlar[i]?.vars[ad];
+  return {
+    once: i === 0 ? "–" : metin(i - 1),
+    sonra: metin(i),
+    degisti:
+      i > 0 && simdi !== undefined && simdi !== adimlar[son(i - 1)]?.vars[ad],
+  };
+}
