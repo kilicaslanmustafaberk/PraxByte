@@ -43,6 +43,21 @@ test("bozuk veya eski belge açılışı engellemez", () => {
   assert.equal(s.layout.bottom, 600);
 });
 
+test("erişilebilirlik ayarı doğrulanır; eski kayıtta varsayılanla tamamlanır", () => {
+  const doc = toDocument(DEFAULT_SETTINGS);
+  const oku = (accessibility) =>
+    normalizeSettings({ ...doc, accessibility }).accessibility;
+  assert.deepEqual(oku(undefined), { uiScale: 100, contrast: "normal" });
+  assert.deepEqual(oku({ uiScale: 125, contrast: "yuksek" }), {
+    uiScale: 125,
+    contrast: "yuksek",
+  });
+  assert.deepEqual(oku({ uiScale: 900, contrast: "x" }), {
+    uiScale: 100,
+    contrast: "normal",
+  });
+});
+
 test("laboratuvar ayarı doğrulanır: sınırlar, sekme ve son dosyalar", () => {
   const doc = toDocument(DEFAULT_SETTINGS);
   const s = normalizeSettings({
@@ -95,6 +110,7 @@ test("laboratuvar yazı ölçeği ve kod takibi doğrulanır", () => {
 test("belge yalnız izinli üst düzey alanları taşır", () => {
   const doc = toDocument(DEFAULT_SETTINGS);
   assert.deepEqual(Object.keys(doc).sort(), [
+    "accessibility",
     "completion",
     "editor",
     "explanations",

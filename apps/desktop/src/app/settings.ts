@@ -55,7 +55,17 @@ export interface Settings {
   notebook: { listWidth: number; trashDays: TrashDays };
   /** 0.6C.14H 8086 laboratuvarı: panel düzeni ve görünüm tercihleri (kod içermez). */
   lab: LabSettings;
+  /** 0.8.14: bütün arayüzün yazı boyutu (yüzde) ve renk karşıtlığı. */
+  accessibility: { uiScale: UiScale; contrast: Contrast };
 }
+
+export const UI_SCALES = [100, 110, 125, 150] as const;
+export type UiScale = (typeof UI_SCALES)[number];
+export type Contrast = "normal" | "yuksek";
+export const DEFAULT_ACCESSIBILITY = {
+  uiScale: 100 as UiScale,
+  contrast: "normal" as Contrast,
+};
 
 export type LabBottomTab =
   "bellek" | "yigin" | "makine" | "port" | "sorunlar" | "gecmis";
@@ -149,6 +159,7 @@ export const DEFAULT_SETTINGS: Settings = {
   layout: { ...DEFAULT_LAYOUT },
   notebook: { ...DEFAULT_NOTEBOOK },
   lab: { ...DEFAULT_LAB, layout: { ...DEFAULT_LAB_LAYOUT }, recent: [] },
+  accessibility: { ...DEFAULT_ACCESSIBILITY },
 };
 
 const THEMES: readonly ThemeId[] = [
@@ -186,6 +197,7 @@ export function normalizeSettings(input: unknown): Settings {
   const nb = obj(root.notebook);
   const lab = obj(root.lab);
   const ll = obj(lab.layout);
+  const er = obj(root.accessibility);
   const monitor =
     typeof w.monitor === "string" && w.monitor && w.monitor.length <= 128
       ? w.monitor
@@ -277,6 +289,14 @@ export function normalizeSettings(input: unknown): Settings {
       uiScale: oneOf(lab.uiScale, LAB_UI_SCALES, d.lab.uiScale),
       followCode: bool(lab.followCode, d.lab.followCode),
       flagTable: bool(lab.flagTable, d.lab.flagTable),
+    },
+    accessibility: {
+      uiScale: oneOf(er.uiScale, UI_SCALES, d.accessibility.uiScale),
+      contrast: oneOf(
+        er.contrast,
+        ["normal", "yuksek"] as const,
+        d.accessibility.contrast,
+      ),
     },
   };
 }

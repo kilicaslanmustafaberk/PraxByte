@@ -133,7 +133,7 @@ impl Neden {
             Neden::GeriAdim => "Bir komut geri alındı.".into(),
             Neden::Islemci(d) => d.aciklama().into(),
             Neden::AdimSiniri => "Tek çalıştırmadaki komut sınırına ulaşıldı. Program sonsuz \
-                                  döngüde olabilir; devam edebilir ya da sıfırlayabilirsiniz."
+                                  döngüde olabilir; devam edebilir ya da sıfırlayabilirsin."
                 .into(),
             Neden::BosKesme { vektor, kaynak, geri_alindi } => {
                 let v = *vektor;
@@ -150,7 +150,7 @@ impl Neden {
                 };
                 let son = if *geri_alindi {
                     "PraxByte denetimsiz yürütmeyi önlemek için komutu geri aldı ve programı durdurdu \
-                     (eğitim tercihi). Geri adım atabilir ya da sıfırlayabilirsiniz."
+                     (eğitim tercihi). Geri adım atabilir ya da sıfırlayabilirsin."
                 } else {
                     "Geçmiş yetersiz olduğu için kesmeye giriş geri alınamadı; işlemci vektör adresinde \
                      durduruldu ve oradaki baytlar yürütülmedi. Sıfırlayın."
@@ -160,7 +160,7 @@ impl Neden {
                      Laboratuvarda BIOS, DOS ve aygıt yoktur; vektör tablosunu yalnız programınız doldurur. \
                      Gerçek 8086 bu durumda 0000:0000 adresindeki baytları komut olarak yürütürdü. {son} \
                      Kendi kesme yordamınızı kullanmak için yordamın adresini 0000:{:04X}h konumuna \
-                     (önce ofset, sonra kesim) yazın.",
+                     (önce ofset, sonra kesim) yaz.",
                     v as u16 * 4
                 )
             }

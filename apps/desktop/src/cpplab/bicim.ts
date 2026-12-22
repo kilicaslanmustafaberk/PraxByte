@@ -524,13 +524,13 @@ export function hataBasligi(h: CppHata): string {
     case "yalitim":
       return "Güvenli çalışma alanı hazırlanamadı.";
     case "profil":
-      return "Profil oturumu doğrulanamadı. Bir profille yeniden giriş yapın.";
+      return "Profil oturumu doğrulanamadı. Bir profille yeniden giriş yap.";
     case "eskiOturum":
-      return "Laboratuvar oturumu kapandı. Ekranı yeniden açın.";
+      return "Laboratuvar oturumu kapandı. Ekranı yeniden aç.";
     case "derlemeYok":
       return "Önce kodun başarıyla derlenmesi gerekiyor.";
     case "eskiSurum":
-      return "Kod bu sırada değişti. Yeniden derleyin.";
+      return "Kod bu sırada değişti. Yeniden derle.";
     case "kayit":
       return "Dosya kaydedilemedi; kod derlenmedi. Yazdıkların editörde duruyor.";
     case "wasiYok":

@@ -46,6 +46,7 @@ fn main() {
             "window_toggle_fullscreen",
             "window_move_to_monitor",
             "window_minimize",
+            "window_set_zoom",
             "close_request_seen",
             "app_exit",
             "profile_list",

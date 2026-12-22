@@ -35,12 +35,12 @@
 }
 .pb-project-sub {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   margin: 8px 0 4px;
 }
 .pb-project-model {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   margin-bottom: 8px;
 }
 .pb-project-table {
@@ -156,7 +156,7 @@ ol.pb-req-list {
   gap: 8px;
   flex-wrap: wrap;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .pb-project-card-actions {
   display: flex;
@@ -185,6 +185,14 @@ ol.pb-req-list {
 .pb-cpp-project h1 {
   margin: 4px 0 8px;
   font-size: 1.4rem;
+}
+.pb-cpp-project h2 {
+  margin-bottom: 6px;
+  font-size: 18px;
+}
+.pb-cpp-project p,
+.pb-cpp-project li {
+  line-height: 1.55;
 }
 .pb-cpp-project-actions {
   display: flex;

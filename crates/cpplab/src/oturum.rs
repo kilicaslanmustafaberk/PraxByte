@@ -63,7 +63,7 @@ impl From<PaketHata> for CppHata {
                 " C++ dil paketi kurulu değil. Kod derlenmedi; başka bir derleyici aranmaz."
             }
             PaketHata::Surum { .. } => " Bu PraxByte sürümü yalnız beklenen paket sürümüyle çalışır.",
-            _ => " Paket değiştirilmiş ya da eksik. Güvenlik için kod derlenmedi; paketi yeniden kurun.",
+            _ => " Paket değiştirilmiş ya da eksik. Güvenlik için kod derlenmedi; paketi yeniden kur.",
         };
         CppHata::yeni(kod, format!("{e}.{ek}"))
     }
@@ -481,7 +481,7 @@ impl CppLab {
                 "diskDolu",
                 format!(
                     "Önceki derlemelerden kalan {kalan} geçici öğe silinemedi. Başka bir program \
-                     dosyaları açık tutuyor olabilir. PraxByte'ı kapatıp yeniden açın."
+                     dosyaları açık tutuyor olabilir. PraxByte'ı kapatıp yeniden aç."
                 ),
             ));
         }
@@ -490,7 +490,7 @@ impl CppLab {
                 "diskDolu",
                 format!(
                     "Derleme için diskte en az {} MB boş alan gerekir; şu anda {} MB var. \
-                     Yer açıp yeniden deneyin.",
+                     Yer açıp yeniden dene.",
                     self.ayar.en_az_bos_alan >> 20,
                     n >> 20
                 ),
@@ -871,7 +871,7 @@ impl CppLab {
                 _ => {
                     return Err(CppHata::yeni(
                         "derlemeYok",
-                        "Çalıştırılacak güncel bir derleme yok. Önce kodu derleyin.",
+                        "Çalıştırılacak güncel bir derleme yok. Önce kodu derle.",
                     ))
                 }
             }
@@ -981,7 +981,7 @@ fn wasi_hatasi(e: &PaketHata) -> CppHata {
             "wasiBozuk",
             format!(
                 "Kendi kodunu çalıştırma paketi değiştirilmiş ya da eksik ({e}). Güvenlik için \
-                 kod derlenmedi; paketi yeniden kurun."
+                 kod derlenmedi; paketi yeniden kur."
             ),
         ),
     }
@@ -990,7 +990,7 @@ fn wasi_hatasi(e: &PaketHata) -> CppHata {
 fn eski_oturum() -> CppHata {
     CppHata::yeni(
         "eskiOturum",
-        "C++ oturumu kapalı ya da yenisiyle değişti. Oturumu yeniden açın.",
+        "C++ oturumu kapalı ya da yenisiyle değişti. Oturumu yeniden aç.",
     )
 }
 

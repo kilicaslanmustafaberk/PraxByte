@@ -47,6 +47,7 @@
             "allow-window-toggle-fullscreen",
             "allow-window-move-to-monitor",
             "allow-window-minimize",
+            "allow-window-set-zoom",
             "allow-close-request-seen",
             "allow-app-exit",
             "allow-profile-list",

@@ -229,7 +229,7 @@ function StepDemo(props: RightPanelProps) {
           <p className="pb-callout">
             {current
               ? current.explanation
-              : "Başlangıçta AX ve CX'e henüz değer atanmadı. Adım at ile ilk komutu inceleyin."}
+              : "Başlangıçta AX ve CX'e henüz değer atanmadı. Adım at ile ilk komutu incele."}
           </p>
           <p className="pb-muted pb-small">
             Önceden doğrulanmış örnek durumlar gösterilir. Kod çalıştırılmaz; bu

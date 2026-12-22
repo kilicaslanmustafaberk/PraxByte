@@ -216,7 +216,7 @@ fn forbidden_word(w: &str) -> Option<&'static str> {
     let bnd_reg = w.len() == 4 && w.starts_with("bnd") && (b'0'..=b'3').contains(&w.as_bytes()[3]);
     let size_prefix = matches!(w, "a16" | "a32" | "a64" | "o16" | "o32" | "o64" | "asp" | "osp");
     if mask_reg || bnd_reg || size_prefix {
-        return Some("Bu ad NASM'de sonraki işlemcilerin yazmacı olarak ayrılmıştır; etiket için başka bir ad seçin (örneğin `kayit1`).");
+        return Some("Bu ad NASM'de sonraki işlemcilerin yazmacı olarak ayrılmıştır; etiket için başka bir ad seç (örneğin `kayit1`).");
     }
     let st_reg = w.len() == 3 && w.starts_with("st") && w.as_bytes()[2].is_ascii_digit();
     if w.starts_with("xmm") || w.starts_with("ymm") || st_reg {
@@ -226,7 +226,7 @@ fn forbidden_word(w: &str) -> Option<&'static str> {
         "ptr" => Some("PTR MASM sözdizimidir. NASM'de `byte [si]` ya da `word [bx]` yazılır."),
         "offset" => Some("OFFSET MASM sözdizimidir. NASM'de etiket adı doğrudan adres verir."),
         "dword" | "qword" | "tword" | "oword" | "yword" | "zword" => {
-            Some("8086'da bellek işlenenleri en çok 16 bittir: `byte` ya da `word` kullanın.")
+            Some("8086'da bellek işlenenleri en çok 16 bittir: `byte` ya da `word` kullan.")
         }
         "far" | "seg" | "wrt" | "strict" | "rel" | "abs" | "nosplit" | "to" => {
             Some("Bu NASM özelliği ilk sürümde desteklenmiyor.")
@@ -316,7 +316,7 @@ fn tokenize(s: &str, n: usize) -> Result<Vec<Tok>, Diag> {
             return Err(reject(
                 n,
                 "DENETIM:ONISLEMCI",
-                "`%` kullanılamaz: önişlemci yönergeleri, makrolar ve AT&T yazmaç biçimi (%ax) kapalıdır. NASM Intel sözdizimini kullanın.",
+                "`%` kullanılamaz: önişlemci yönergeleri, makrolar ve AT&T yazmaç biçimi (%ax) kapalıdır. NASM Intel sözdizimini kullan.",
             ));
         } else {
             return Err(reject(
@@ -412,7 +412,7 @@ fn check_size(m: &str, ops: &[Tok], n: usize) -> Result<(), Diag> {
     Err(reject(
         n,
         "DENETIM:BOYUT_BELIRSIZ",
-        "İşlem boyutu belirsiz: bellek işleneninden önce `byte` ya da `word` yazın.",
+        "İşlem boyutu belirsiz: bellek işleneninden önce `byte` ya da `word` yaz.",
     ))
 }
 
@@ -526,7 +526,7 @@ fn check_line(
             n,
             "DENETIM:ASCII",
             format!(
-                "`{c}` karakteri yalnız yorumda kullanılabilir. Komut, etiket ve metinlerde ASCII kullanın."
+                "`{c}` karakteri yalnız yorumda kullanılabilir. Komut, etiket ve metinlerde ASCII kullan."
             ),
         ));
     }
@@ -941,7 +941,7 @@ pub fn turkce(msg: &str) -> String {
     } else if m.contains("redefined") || m.contains("defined more than once") {
         "Aynı etiket birden fazla kez tanımlanmış."
     } else if m.contains("operation size not specified") {
-        "İşlem boyutu belirsiz: `byte` ya da `word` yazın."
+        "İşlem boyutu belirsiz: `byte` ya da `word` yaz."
     } else if m.contains("mismatch in operand sizes") {
         "İşlenen boyutları uyuşmuyor (8 bit ile 16 bit karışık)."
     } else if m.contains("invalid effective address") || m.contains("impossible combination of address sizes") {
@@ -967,7 +967,7 @@ pub fn turkce(msg: &str) -> String {
     } else if m.contains("limit") {
         "NASM işlem sınırı aşıldı."
     } else {
-        "NASM tanısı (özgün iletiye bakın)."
+        "NASM tanısı (özgün iletiye bak)."
     };
     t.into()
 }
@@ -1100,7 +1100,7 @@ pub fn assemble_cancel(src: &str, lim: &Limits, cancel: &AtomicBool) -> Result<P
         K::CiktiSiniri(m) => Failure::Sinir(format!("NASM çıktısı çok büyük: {m}")),
         K::DiskSiniri(m) => Failure::Sinir(format!("Derleme çalışma alanı disk sınırını aştı: {m}")),
         K::Butunluk(m) => Failure::Butunluk(format!(
-            "NASM ikilisi doğrulanamadı, derleme yapılmadı ({m}). Uygulamayı yeniden kurun; geliştirmede crates\\lab8086\\nasm\\hazirla-nasm.ps1 çalıştırın."
+            "NASM ikilisi doğrulanamadı, derleme yapılmadı ({m}). Uygulamayı yeniden kur; geliştirmede crates\\lab8086\\nasm\\hazirla-nasm.ps1 çalıştır."
         )),
         K::Yalitim(m) => Failure::Yalitim(format!("Yalıtım kurulamadı, derleme yapılmadı ({m}).")),
         K::Sistem(m) => Failure::Sistem(m),

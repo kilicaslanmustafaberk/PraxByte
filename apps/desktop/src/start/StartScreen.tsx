@@ -25,9 +25,10 @@ const CalismaOzeti = lazy(() => import("./CalismaOzeti"));
 const messages = {
   idle: "",
   checking: "Bağlantı kontrol ediliyor…",
-  connected: "Rust çekirdeği yanıt verdi. Bağlantı doğrulandı.",
+  connected: "Her şey yolunda. Uygulamanın bölümleri birbiriyle konuşuyor.",
   unexpected: "Beklenmeyen bir yanıt alındı. Bağlantı doğrulanamadı.",
-  failed: "Rust çekirdeğine ulaşılamadı. Lütfen yeniden deneyin.",
+  failed:
+    "PraxByte’ın çalışma bölümü yanıt vermedi. Uygulamayı kapatıp yeniden aç.",
 };
 
 interface StartScreenProps {
@@ -134,7 +135,7 @@ export function StartScreen({
             <h1 ref={title} tabIndex={-1} id="pb-home-title">
               PraxByte
             </h1>
-            <p>Kişisel yazılım laboratuvarınıza hoş geldiniz.</p>
+            <p>Kişisel yazılım laboratuvarına hoş geldin.</p>
           </div>
         </section>
         <div className="pb-actions">
@@ -244,7 +245,7 @@ export function StartScreen({
               <Icon name="check" size={22} />
             </div>
             <h2 id="pb-system-title">Sistem durumu</h2>
-            <p>Arayüzün Rust çekirdeğiyle konuşabildiğini denetler.</p>
+            <p>Uygulamanın düzgün çalıştığını denetler.</p>
             <button
               type="button"
               className="pb-button pb-card-action"

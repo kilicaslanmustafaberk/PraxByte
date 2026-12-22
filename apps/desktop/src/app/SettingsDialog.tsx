@@ -27,7 +27,15 @@ import type {
   Settings,
   WindowMode,
 } from "./settings";
-import { DEFAULT_NOTEBOOK, type TrashDays } from "./settings";
+import {
+  type Contrast,
+  DEFAULT_ACCESSIBILITY,
+  DEFAULT_NOTEBOOK,
+  DEFAULT_SETTINGS,
+  type TrashDays,
+  UI_SCALES,
+  type UiScale,
+} from "./settings";
 import {
   flushSettings,
   type SaveState,
@@ -35,7 +43,8 @@ import {
   useSettings,
 } from "./settingsStore";
 
-type Section = "editor" | "behavior" | "assist" | "notes" | "backup" | "window";
+type Section =
+  "access" | "editor" | "behavior" | "assist" | "notes" | "backup" | "window";
 
 const SECTIONS: Record<Section, string> = {
   editor: "Editör ve tema",
@@ -43,6 +52,7 @@ const SECTIONS: Record<Section, string> = {
   assist: "Tamamlama ve açıklama",
   notes: "Not defteri",
   backup: "Yedekler",
+  access: "Erişilebilirlik",
   window: "Pencere",
 };
 
@@ -240,6 +250,83 @@ export function SettingsDialog(props: SettingsDialogProps) {
           aria-labelledby={`pb-set-tab-${section}`}
           className="pb-settings-panel"
         >
+          {section === "access" && (
+            <>
+              <Field label="Arayüz yazı boyutu">
+                <select
+                  value={s.accessibility.uiScale}
+                  onChange={(e) =>
+                    set((d) => {
+                      d.accessibility.uiScale = Number(
+                        e.target.value,
+                      ) as UiScale;
+                    })
+                  }
+                >
+                  {UI_SCALES.map((y) => (
+                    <option key={y} value={y}>
+                      %{y}
+                      {y === 100 ? " (varsayılan)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <p className="pb-field-note">
+                Bütün yazıları, düğmeleri ve simgeleri birlikte büyütür.
+                {!IN_TAURI && " Yalnız masaüstü uygulamasında çalışır."}
+              </p>
+              <Field label="Kod yazı boyutu">
+                <select
+                  value={s.editor.fontSize}
+                  onChange={(e) =>
+                    set((d) => {
+                      d.editor.fontSize = Number(e.target.value);
+                    })
+                  }
+                >
+                  {FONT_SIZES.map((px) => (
+                    <option key={px} value={px}>
+                      {px} px
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Choice<Contrast>
+                legend="Renk karşıtlığı"
+                value={s.accessibility.contrast}
+                options={[
+                  { value: "normal", label: "Normal" },
+                  {
+                    value: "yuksek",
+                    label: "Yüksek",
+                    note: "Yazılar ve kenarlıklar zeminden daha belirgin ayrılır.",
+                  },
+                ]}
+                onChange={(v) =>
+                  set((d) => {
+                    d.accessibility.contrast = v;
+                  })
+                }
+              />
+              <p className="pb-field-note">
+                Kod renklerinin karşıtlığı “Editör ve tema” bölümündeki temadan
+                seçilir. PraxByte hareketli geçiş kullanmaz; bu yüzden hareketi
+                azaltmak için ayrı bir ayar yoktur.
+              </p>
+              <button
+                type="button"
+                className="pb-button"
+                onClick={() =>
+                  set((d) => {
+                    d.accessibility = { ...DEFAULT_ACCESSIBILITY };
+                    d.editor.fontSize = DEFAULT_SETTINGS.editor.fontSize;
+                  })
+                }
+              >
+                Bu bölümü varsayılana döndür
+              </button>
+            </>
+          )}
           {section === "editor" && (
             <>
               <Choice<EditorKind>

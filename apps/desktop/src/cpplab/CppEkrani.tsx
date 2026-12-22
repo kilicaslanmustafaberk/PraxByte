@@ -291,7 +291,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     if (!session) {
       setOturum({
         tur: "profil",
-        mesaj: "C++ laboratuvarı için bir profille giriş yapın.",
+        mesaj: "C++ laboratuvarı için bir profille giriş yap.",
       });
       return () => {
         canli = false;
@@ -907,6 +907,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
           } as CSSProperties
         }
       >
+        <h1 className="pb-sr">C++ laboratuvarı</h1>
         <div
           className="lab-arac"
           role="toolbar"

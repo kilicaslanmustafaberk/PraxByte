@@ -852,6 +852,17 @@ fn window_minimize(window: WebviewWindow) -> Result<(), String> {
     window.minimize().map_err(|e| e.to_string())
 }
 
+/// Ayarlar > Erişilebilirlik > Arayüz yazı boyutu: bütün arayüzü yakınlaştırır.
+#[tauri::command]
+fn window_set_zoom(window: WebviewWindow, percent: u32) -> Result<(), String> {
+    if ![100, 110, 125, 150].contains(&percent) {
+        return Err("Desteklenmeyen yazı boyutu.".into());
+    }
+    window
+        .set_zoom(f64::from(percent) / 100.0)
+        .map_err(|e| e.to_string())
+}
+
 /// Arayüz kapatma isteğini aldı ve çıkış panelini gösterdi.
 #[tauri::command]
 fn close_request_seen(state: State<AppState>) {
@@ -964,6 +975,7 @@ fn main() {
             window_toggle_fullscreen,
             window_move_to_monitor,
             window_minimize,
+            window_set_zoom,
             close_request_seen,
             app_exit,
             profile_list,

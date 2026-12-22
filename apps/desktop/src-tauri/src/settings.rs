@@ -16,7 +16,7 @@ const CORRUPT_NAME: &str = "ayarlar.bozuk.json";
 /// Ayar belgesi için üst sınır; kod veya büyük veri yazılmasını da engeller.
 pub const MAX_BYTES: usize = 32 * 1024;
 /// Üst düzeyde izinli anahtarlar.
-pub const ALLOWED_KEYS: [&str; 8] = [
+pub const ALLOWED_KEYS: [&str; 9] = [
     "version",
     "window",
     "editor",
@@ -25,6 +25,7 @@ pub const ALLOWED_KEYS: [&str; 8] = [
     "layout",
     "notebook",
     "lab",
+    "accessibility",
 ];
 /// Ölçüm ve testlerin kullanıcının gerçek ayarlarına dokunmaması için klasör değiştirme.
 pub const DIR_OVERRIDE_ENV: &str = "PRAXBYTE_AYAR_KLASORU";
@@ -201,7 +202,7 @@ mod tests {
 
     #[test]
     fn validate_rejects_unknown_keys_wrong_version_and_large_documents() {
-        assert!(validate(&json!({ "version": 1, "editor": {} })).is_ok());
+        assert!(validate(&json!({ "version": 1, "editor": {}, "accessibility": {} })).is_ok());
         assert!(validate(&json!({ "version": 2 })).is_err());
         assert!(validate(&json!({ "version": 1, "code": "int main(){}" })).is_err());
         assert!(validate(&json!([1, 2])).is_err());

@@ -294,7 +294,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
           setMesaj({
             tur: "hata",
             metin:
-              "Dosya kaydedilemedi. Kodunuz editörde duruyor; Ctrl+S ile yeniden deneyin.",
+              "Dosya kaydedilemedi. Kodun editörde duruyor; Ctrl+S ile yeniden dene.",
           }),
       ),
     [session],
@@ -345,7 +345,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
         setMesaj({
           tur: "hata",
           metin:
-            "Açık dosya kaydedilemedi; geçiş yapılmadı. Kodunuz editörde duruyor.",
+            "Açık dosya kaydedilemedi; geçiş yapılmadı. Kodun editörde duruyor.",
         });
         return;
       }
@@ -539,7 +539,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
     if (!session) {
       setOturum({
         tur: "hata",
-        metin: "Laboratuvar için bir profille giriş yapın.",
+        metin: "Laboratuvar için bir profille giriş yap.",
       });
       return;
     }
@@ -762,11 +762,11 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
     geriVar: (gorunum?.adim ?? 0) > 0,
     imlecKomutta: komutSatirlari.has(imlec),
   });
-  // Derlenmemiş kaynakta derle dışındaki yürütme düğmeleri "önce derleyin" nedenini gösterir.
+  // Derlenmemiş kaynakta derle dışındaki yürütme düğmeleri "önce derle" nedenini gösterir.
   if (derlenen === null && oturum === "acik") {
     for (const k of Object.keys(durum) as Islem[])
       if (k !== "derle" && k !== "duraklat" && k !== "durdur" && durum[k].etkin)
-        durum[k] = { etkin: false, neden: "Önce programı derleyin (F7)." };
+        durum[k] = { etkin: false, neden: "Önce programı derle (F7)." };
   }
 
   const calistir = useCallback(
@@ -1076,7 +1076,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
         setMesaj({
           tur: "hata",
           metin:
-            "Dosya kaydedilemedi; laboratuvardan çıkılmadı. Kodunuz editörde duruyor.",
+            "Dosya kaydedilemedi; laboratuvardan çıkılmadı. Kodun editörde duruyor.",
         });
         return;
       }
@@ -1162,9 +1162,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
         <>
           <span className={`lab-durum lab-durum-${dm.tur}`} role="status">
             {dm.metin}
-            {eskimis &&
-              derlenen !== null &&
-              " · kaynak değişti, yeniden derleyin"}
+            {eskimis && derlenen !== null && " · kaynak değişti, yeniden derle"}
           </span>
           {gorunum && (
             <span>
@@ -1226,6 +1224,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
         className="lab-ekran"
         style={{ "--lab-olcek": lab.uiScale / 100 } as CSSProperties}
       >
+        <h1 className="pb-sr">Assembly 8086 laboratuvarı</h1>
         <div
           className="lab-arac"
           role="toolbar"
@@ -1390,7 +1389,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
                   {eskimis && derlenen !== null && (
                     <span className="lab-eskimis" role="status">
                       <Icon name="warning" size={14} /> Kaynak değişti: son
-                      derleme eski, çalıştırmak için yeniden derleyin (F7)
+                      derleme eski, çalıştırmak için yeniden derle (F7)
                     </span>
                   )}
                 </div>
@@ -1512,7 +1511,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
           dugme="Yeniden adlandır"
           ilk={labAdi(acik)}
           denetle={(ad) =>
-            ad === labAdi(acik) ? "Yeni bir ad yazın." : adDenetle(ad, dosyalar)
+            ad === labAdi(acik) ? "Yeni bir ad yaz." : adDenetle(ad, dosyalar)
           }
           onKapat={() => setPencere(null)}
           onTamam={async (ad) => {

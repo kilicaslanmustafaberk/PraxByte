@@ -994,6 +994,7 @@ function EditorWorkspace({
       editorNote={editorNote}
       onReopenEditor={() => openWith(kind)}
     >
+      <h1 className="pb-sr">Kod laboratuvarı</h1>
       {problem && (
         <DraftDialog
           file={sample.fileName}

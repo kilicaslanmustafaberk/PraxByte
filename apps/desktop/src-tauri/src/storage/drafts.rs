@@ -438,7 +438,7 @@ impl ProfileDb {
         )?;
         if cop as usize >= CPP_TRASH_LIMIT {
             return Err(StorageError::CppFile(
-                "Çöp kutusu dolu (64 dosya). Önce çöp kutusundan kalıcı olarak silin.",
+                "Çöp kutusu dolu (64 dosya). Önce çöp kutusundan kalıcı olarak sil.",
             ));
         }
         tx.execute(

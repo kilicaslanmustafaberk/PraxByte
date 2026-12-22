@@ -24,7 +24,7 @@ fn write_copy(path: &Path, code: &str) -> Result<(), ()> {
 
 pub fn save(owner: usize, code: &str) -> Result<bool, ()> {
     let mut name = vec![0u16; 32768];
-    let title: Vec<_> = "Kurtarma kopyası • Yeni bir dosya seçin\0"
+    let title: Vec<_> = "Kurtarma kopyası • Yeni bir dosya seç\0"
         .encode_utf16()
         .collect();
     let filter: Vec<_> = "Metin (*.txt)\0*.txt\0\0".encode_utf16().collect();

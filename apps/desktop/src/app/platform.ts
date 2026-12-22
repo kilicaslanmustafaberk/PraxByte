@@ -35,6 +35,10 @@ export interface WindowInfo {
   monitors: MonitorInfo[];
 }
 
+/** Bütün arayüzü yakınlaştırır (yüzde); yalnız izinli değerler Rust tarafında kabul edilir. */
+export const setUiZoom = (percent: number) =>
+  call<void>("window_set_zoom", { percent });
+
 export async function loadSettingsDocument(): Promise<LoadedSettings> {
   if (!IN_TAURI) return { document: null, recovered: false };
   try {

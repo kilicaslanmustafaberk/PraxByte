@@ -97,7 +97,7 @@
 .pb-note-meta,
 .pb-note-hint {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .pb-note-trash-link {
   display: inline-flex;
@@ -178,7 +178,7 @@
   border-left: 3px solid var(--accent);
   border-radius: 6px;
   background: var(--hover);
-  font-size: 12px;
+  font-size: 13px;
 }
 .pb-notes-status {
   display: flex;

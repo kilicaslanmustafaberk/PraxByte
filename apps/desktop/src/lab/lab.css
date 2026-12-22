@@ -73,7 +73,7 @@
 }
 
 .lab-kimlik {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   border: 1px solid var(--border-soft);
   border-radius: 4px;
@@ -110,7 +110,7 @@
   gap: 10px;
   min-width: 0;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .lab-eskimis {
   display: inline-flex;
@@ -126,7 +126,7 @@
 .lab-kucuk {
   min-height: 26px;
   padding: 2px 9px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .lab-mini {
   width: 24px;
@@ -137,16 +137,21 @@
   cursor: default;
 }
 .lab-not {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
+}
+.lab-editor-bilgi > .lab-not {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .lab-soluk {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .lab-hata-metin {
   color: var(--error);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .lab-bilgi-metin {
   color: var(--teal);
@@ -163,7 +168,7 @@
   background: var(--panel-2);
   color: var(--text);
   font-family: Consolas, "Cascadia Mono", monospace;
-  font-size: 12.5px;
+  font-size: 13px;
   width: 140px;
 }
 .lab-dar {
@@ -207,7 +212,7 @@
 .lab-bolum-bas h2 {
   flex: 1;
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -266,12 +271,12 @@
 }
 .lab-oge-ad code {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   margin-left: 4px;
 }
 .lab-kayit-isaret {
   color: var(--warn);
-  font-size: 10px;
+  font-size: 13px;
 }
 .lab-kesme {
   display: flex;
@@ -279,7 +284,7 @@
 }
 .lab-kesme-nokta {
   color: var(--error);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 /* Sağ panel: yazmaçlar */
@@ -295,7 +300,7 @@
   border: none;
   background: none;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 13px;
   padding: 2px 7px;
   cursor: pointer;
 }
@@ -309,7 +314,7 @@
   gap: 4px 12px;
 }
 .lab-yazmac-sutun h3 {
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
   margin: 4px 0 2px;
@@ -326,7 +331,7 @@
 }
 .lab-yazmac .lab-eski {
   grid-column: 2 / -1;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--warn);
 }
 .lab-ad {
@@ -363,7 +368,7 @@
 .lab-bayraklar {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .lab-bayraklar th,
 .lab-bayraklar td {
@@ -375,7 +380,7 @@
 .lab-bayraklar thead th {
   color: var(--muted);
   font-weight: 500;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .lab-bayraklar tbody th {
   color: var(--teal);
@@ -384,7 +389,7 @@
 .lab-ing {
   display: block;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .lab-bayraklar td.lab-anlam {
   white-space: normal;
@@ -416,7 +421,7 @@
 }
 .lab-son-ham {
   font-family: Consolas, "Cascadia Mono", monospace;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -435,7 +440,7 @@
   border-radius: 8px;
   background: #4a2523;
   color: var(--error);
-  font-size: 11px;
+  font-size: 13px;
 }
 .lab-sekme-icerik {
   min-height: 0;
@@ -457,7 +462,7 @@
 }
 .lab-tablo {
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13px;
   min-width: 100%;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: farklı tablolar; seçiciler çakışmaz */
@@ -512,7 +517,7 @@
   gap: 16px;
   padding: 0 10px;
   font-family: Consolas, "Cascadia Mono", monospace;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 20px;
   height: 20px;
   white-space: pre;
@@ -579,7 +584,7 @@
 .lab-sorun-ozgun {
   grid-column: 4;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-family: Consolas, "Cascadia Mono", monospace;
   overflow-wrap: anywhere;
 }
@@ -668,7 +673,7 @@
 }
 .lab-rehber h2 {
   margin: 0 0 6px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -683,7 +688,7 @@
   grid-template-columns: max-content 1fr;
   gap: 2px 10px;
   margin: 0 0 10px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .lab-kisayollar dd {
   margin: 0;
@@ -691,7 +696,7 @@
 }
 kbd {
   font-family: Consolas, "Cascadia Mono", monospace;
-  font-size: 0.92em;
+  font-size: 13px;
   padding: 0 4px;
   border: 1px solid var(--border);
   border-radius: 3px;
@@ -727,7 +732,7 @@ kbd {
   border-radius: 3px;
   color: var(--text);
   font-family: system-ui, sans-serif;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.35;
   white-space: normal;
   pointer-events: none;
@@ -743,7 +748,7 @@ kbd {
   padding: 6px 8px;
   border-left: 2px solid var(--accent-dim);
   background: var(--panel-2);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.45;
 }
 .lab-yazmac-bilgi p {
@@ -761,14 +766,14 @@ kbd {
   border-collapse: collapse;
   margin-top: 4px;
   font-family: Consolas, "Cascadia Mono", monospace;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: ayrı bileşen; seçiciler çakışmaz */
 .lab-bit-tablo th {
   font-weight: 600;
   color: var(--muted);
   text-align: center;
-  font-size: 11px;
+  font-size: 13px;
 }
 .lab-bit-tablo td {
   width: 17px;
@@ -777,7 +782,7 @@ kbd {
 }
 .lab-bit-no td {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 .lab-bit {
   border: 1px solid var(--border-soft);
@@ -811,7 +816,7 @@ kbd {
   background: var(--panel-2);
   color: var(--text);
   font-family: Consolas, "Cascadia Mono", monospace;
-  font-size: 12.5px;
+  font-size: 13px;
   cursor: default;
 }
 .lab-cip-ad {
@@ -833,7 +838,7 @@ kbd {
 }
 .lab-bayrak-anahtar {
   margin: 4px 0 0;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 /* Son işlem: veri akışı */
@@ -842,7 +847,7 @@ kbd {
 }
 .lab-son-kisa {
   font-family: Consolas, "Cascadia Mono", monospace;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--accent);
   white-space: nowrap;
   overflow: hidden;
@@ -852,7 +857,7 @@ kbd {
 .lab-akis {
   margin: 4px 0 6px;
   font-family: Consolas, "Cascadia Mono", monospace;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .lab-akis-satir {
   display: flex;
@@ -889,12 +894,12 @@ kbd {
   margin: 4px 0 0;
   font-family: system-ui, sans-serif;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .lab-son-ham-kutu h3,
 .lab-son-alt h3 {
   margin: 6px 0 2px;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -922,7 +927,7 @@ kbd {
   align-items: center;
   padding: 0 10px;
   height: 24px;
-  font-size: 12.5px;
+  font-size: 13px;
   white-space: nowrap;
 }
 .lab-gecmis-bas {
@@ -964,7 +969,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .lab-bellek-degisen {
   padding-top: 0;

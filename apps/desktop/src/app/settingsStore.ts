@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { type SessionKey, saveProfileSettings } from "../profile/api";
+import { gorunumUygula } from "./gorunum";
 import { loadSettingsDocument, saveSettingsDocument } from "./platform";
 import {
   DEFAULT_SETTINGS,
@@ -56,6 +57,7 @@ const PROFILE_KEYS = [
   "layout",
   "notebook",
   "lab",
+  "accessibility",
 ];
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
@@ -65,6 +67,7 @@ let snapshot: { settings: Settings; saveState: SaveState; recovered: boolean } =
 
 function emit() {
   snapshot = { settings: current, saveState, recovered };
+  gorunumUygula(current.accessibility);
   for (const l of listeners) l();
 }
 

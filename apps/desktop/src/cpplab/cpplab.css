@@ -16,7 +16,7 @@
 .cpp-ayrinti {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .cpp-ayrinti summary {
   cursor: pointer;
@@ -93,7 +93,7 @@
 }
 .cpp-not {
   margin: 0 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -162,7 +162,7 @@
 }
 .cpp-son {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 .cpp-tuzak {
   display: grid;
@@ -469,7 +469,7 @@
   display: flex;
   gap: 14px;
   padding: 2px 12px 6px 14px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .cpp-aciklama {
   margin: 4px 4px 8px 14px;
@@ -501,7 +501,7 @@
 }
 .cpp-kayit {
   flex: none;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .cpp-kayit[data-durum="Kaydedildi"] {
@@ -524,7 +524,7 @@
 }
 .cpp-konsol-arac .lab-dugme {
   height: 26px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .cpp-etkilesim-secim {
   display: flex;
@@ -537,7 +537,7 @@
 }
 .cpp-etkilesim-secim legend {
   padding: 0 0 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .cpp-etkilesim-secim label {
@@ -553,13 +553,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .cpp-girdi-islem select {
   flex: 1 1 130px;
   min-width: 0;
   padding: 3px 6px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .cpp-ekran .lab-dugme:disabled {
   color: var(--muted);

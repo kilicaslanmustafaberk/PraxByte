@@ -48,7 +48,7 @@ export const LabDosyalar = memo(function LabDosyalar(p: Props) {
             title={
               dosyaAcik
                 ? "Yeniden adlandır"
-                : "Yeniden adlandırmak için bir çalışma dosyası açın"
+                : "Yeniden adlandırmak için bir çalışma dosyası aç"
             }
             aria-label="Yeniden adlandır"
             aria-disabled={!dosyaAcik}
@@ -60,7 +60,7 @@ export const LabDosyalar = memo(function LabDosyalar(p: Props) {
             type="button"
             className="pb-icon-button lab-mini"
             title={
-              dosyaAcik ? "Dosyayı sil" : "Silmek için bir çalışma dosyası açın"
+              dosyaAcik ? "Dosyayı sil" : "Silmek için bir çalışma dosyası aç"
             }
             aria-label="Dosyayı sil"
             aria-disabled={!dosyaAcik}
@@ -76,7 +76,7 @@ export const LabDosyalar = memo(function LabDosyalar(p: Props) {
         )}
         {p.dosyalar.length === 0 ? (
           <p className="lab-soluk">
-            Henüz dosya yok. Yeni dosya oluşturun ya da bir örneği kopyalayın.
+            Henüz dosya yok. Yeni dosya oluştur ya da bir örneği kopyala.
           </p>
         ) : (
           <ul className="lab-liste">
@@ -117,7 +117,7 @@ export const LabDosyalar = memo(function LabDosyalar(p: Props) {
                 className="lab-oge"
                 aria-current={o.id === p.acik ? "true" : undefined}
                 onClick={() => p.onAc(o.id)}
-                title="Salt okunur açılır; düzenlemek için kopyalayın"
+                title="Salt okunur açılır; düzenlemek için kopyala"
               >
                 <Icon name="book" size={14} />
                 <span className="lab-oge-ad">{o.ad}</span>
@@ -144,7 +144,7 @@ export const LabDosyalar = memo(function LabDosyalar(p: Props) {
         </div>
         {p.kesmeNoktalari.length === 0 ? (
           <p className="lab-soluk">
-            Satır numarasının solundaki oluğa tıklayın ya da F9'a basın.
+            Satır numarasının solundaki oluğa tıkla ya da F9'a bas.
           </p>
         ) : (
           <ul className="lab-liste">

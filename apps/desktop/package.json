@@ -1,6 +1,6 @@
 {
   "name": "praxbyte-desktop",
-  "version": "0.8.10-aday",
+  "version": "0.8.15-aday",
   "private": true,
   "type": "module",
   "scripts": {

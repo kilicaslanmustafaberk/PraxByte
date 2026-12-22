@@ -1027,6 +1027,7 @@ function Workspace({
       onNavigate={go}
       onEditorSwitch={switchEditor}
     >
+      <h1 className="pb-sr">{meta.title}</h1>
       {(notice || initial.contentVersion !== content.version) && (
         <p className="pb-notice pb-project-notice" role="status">
           {notice ??

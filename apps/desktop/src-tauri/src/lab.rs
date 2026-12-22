@@ -231,7 +231,7 @@ impl LabState {
             Err(RecvTimeoutError::Timeout) => Err(HataDto::yeni(
                 "zamanAsimi",
                 format!(
-                    "Laboratuvar {} saniye içinde yanıt vermedi. Oturumu kapatıp yeniden açabilirsiniz.",
+                    "Laboratuvar {} saniye içinde yanıt vermedi. Oturumu kapatıp yeniden açabilirsin.",
                     sure.as_secs()
                 ),
             )),
@@ -968,7 +968,7 @@ impl From<LabHata> for HataDto {
         match e {
             LabHata::EskiOturum { .. } => HataDto::yeni(
                 "eskiOturum",
-                "Bu laboratuvar oturumu artık geçerli değil. Laboratuvarı yeniden açın.".into(),
+                "Bu laboratuvar oturumu artık geçerli değil. Laboratuvarı yeniden aç.".into(),
             ),
             LabHata::GecersizDurum { asama: a, komut } => {
                 let mut h = HataDto::yeni(
@@ -1034,7 +1034,7 @@ impl From<LabHata> for HataDto {
             }
             LabHata::IslemciHatasi(m) => HataDto::yeni(
                 "islemciHatasi",
-                format!("{m} Laboratuvar oturumu kapatıldı; yeniden açabilirsiniz."),
+                format!("{m} Laboratuvar oturumu kapatıldı; yeniden açabilirsin."),
             ),
             LabHata::Sistem(m) => HataDto::yeni("sistem", m),
         }

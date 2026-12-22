@@ -1,6 +1,6 @@
 [package]
 name = "praxbyte"
-version = "0.8.10-aday"
+version = "0.8.15-aday"
 edition = "2024"
 rust-version = "1.92"
 publish = false

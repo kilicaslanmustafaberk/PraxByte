@@ -346,7 +346,7 @@ async function senaryo(a, editor, on) {
     E("ilk durum Derlenmedi, Çalıştır kapalı ve nedenli"),
     /Derlenmedi/.test(await durum(a)) &&
       !(await dugmeEtkin(a, "calistir")) &&
-      /derleyin/.test(
+      /derle \(F7\)|yeniden derle|önce derle/i.test(
         await d(a, `document.querySelector('[data-islem="calistir"]').title`),
       ),
   );
@@ -837,7 +837,7 @@ async function senaryo(a, editor, on) {
   const ad = await dugmeEtkin(a, "adim");
   denetle(
     E("kaynak değişince uyarı ve çalıştırma engeli"),
-    eskimis && !ca && !ad && /derleyin/.test(baslik ?? ""),
+    eskimis && !ca && !ad && /derle \(F7\)|yeniden derle|önce derle/i.test(baslik ?? ""),
     `eskimis=${!!eskimis} calistir=${ca} adim=${ad} ${baslik} | ${await durum(a)}`,
   );
 

@@ -295,14 +295,14 @@ export function dugmeler(b: Baglam): Record<Islem, DugmeDurumu> {
   if (a === "hata")
     return hepsi(
       kapali(
-        "Laboratuvar oturumu bir hatayla durdu; ekrandan çıkıp yeniden girin.",
+        "Laboratuvar oturumu bir hatayla durdu; ekrandan çıkıp yeniden gir.",
       ),
     );
   const yuklu = a === "hazir" || a === "duraklatildi";
-  const eski = "Kaynak değişti; önce derleyin (F7).";
-  const program = "Önce programı derleyin (F7).";
+  const eski = "Kaynak değişti; önce derle (F7).";
+  const program = "Önce programı derle (F7).";
   const calisiyor = "Program çalışıyor; önce duraklatın (F6).";
-  // Kaynak eskiyse eski makine kodu hiçbir yolla yürütülmez; neden her zaman "derleyin"dir.
+  // Kaynak eskiyse eski makine kodu hiçbir yolla yürütülmez; neden her zaman "derle"dir.
   const yurut = (izin: boolean, neden: string): DugmeDurumu =>
     b.eskimis && a !== "calisiyor"
       ? kapali(eski)
@@ -317,7 +317,7 @@ export function dugmeler(b: Baglam): Record<Islem, DugmeDurumu> {
       : a === "derleniyor"
         ? "Derleme sürüyor."
         : a === "bitti"
-          ? "Program bitti; Sıfırla ya da Geri adım kullanın."
+          ? "Program bitti; Sıfırla ya da Geri adım kullan."
           : program;
   return {
     derle:
@@ -328,12 +328,12 @@ export function dugmeler(b: Baglam): Record<Islem, DugmeDurumu> {
           : acik,
     calistir:
       a === "duraklatildi"
-        ? kapali("Program duraklatıldı; Devam et (F5) kullanın.")
+        ? kapali("Program duraklatıldı; Devam et (F5) kullan.")
         : yurut(a === "hazir", neden()),
     duraklat: a === "calisiyor" ? acik : kapali("Program çalışmıyor."),
     devam: yurut(
       a === "duraklatildi",
-      a === "hazir" ? "Program başlamadı; Çalıştır (F5) kullanın." : neden(),
+      a === "hazir" ? "Program başlamadı; Çalıştır (F5) kullan." : neden(),
     ),
     durdur:
       a === "calisiyor" || a === "duraklatildi" || a === "bitti"
