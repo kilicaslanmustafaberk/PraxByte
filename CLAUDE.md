@@ -4,6 +4,8 @@
 
 AGENTS.md, KARARLAR.md ve RAPORLAMA.md önceliklidir. Bu bölüm yalnız Claude Code eklentilerinin nasıl kullanılacağını belirler.
 
+Arayüz ve metin işlerinde kalite ölçütleri: TASARIM_STANDARTLARI.md, ERISILEBILIRLIK.md, KULLANICI_DENEYIMI.md, DIL_VE_ANLATIM.md.
+
 ## Sohbet dili (Caveman)
 
 - Sohbet yanıtları kısa ve Türkçe olsun. Gereksiz açıklama ve tekrar olmasın.
