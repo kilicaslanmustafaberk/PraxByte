@@ -1447,7 +1447,7 @@ const LISTE: LessonContent[] = [
       {
         heading: "Karşılaştırınca ne olur?",
         paragraphs: [
-          "“Bilinmeyen sayı 3 değerinden büyük mü?” sorusunun cevabı evet de değildir, hayır da: bilinmiyor. SQL bu üçüncü sonuca UNKNOWN der. WHERE yalnız cevabı “doğru” olan satırları aldığı için NULL olan satır elenir.",
+          "“Bilinmeyen sayı 3 değerinden büyük mü?” sorusunun cevabı evet de değildir, hayır da: bilinmiyor. SQL bu üçüncü sonuca UNKNOWN der. Sorguda satır seçen koşul WHERE sözcüğüyle yazılır (T02 konusu). WHERE yalnız cevabı “doğru” olan satırları aldığı için NULL olan satır elenir.",
           "İki NULL bile eşit sayılmaz: iki öğrencinin de ortalaması bilinmiyorsa “ortalamaları aynı” diyemeyiz.",
         ],
         table: {
@@ -1760,7 +1760,7 @@ const LISTE: LessonContent[] = [
       {
         heading: "MySQL ile SQL Server arasında sık görülen farklar",
         paragraphs: [
-          "Temel SELECT, FROM ve WHERE yazımı ikisinde de aynıdır. Farklar daha çok yardımcı yazımlardadır. İnternette bulduğun sorguda LIMIT ya da ters tırnak (`) görürsen büyük olasılıkla MySQL için yazılmıştır.",
+          "Temel yazım ikisinde de aynıdır: SELECT istenen sütunları, FROM tabloyu, WHERE satır koşulunu, ORDER BY sıralamayı söyler. Bunları şimdi ezberlemen gerekmiyor; hepsinin kendi dersi var. Farklar daha çok yardımcı yazımlardadır. İnternette bulduğun sorguda LIMIT ya da ters tırnak (`) görürsen büyük olasılıkla MySQL için yazılmıştır.",
         ],
         table: {
           head: ["İş", "SQL Server (T-SQL)", "MySQL"],

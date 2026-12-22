@@ -489,6 +489,7 @@ const LISTE: LessonContent[] = [
       {
         heading: "Takma ad nerede kullanılabilir?",
         paragraphs: [
+          "Önce iki yeni sözcük: WHERE Fiyat > 50, yalnız fiyatı 50 üstünde olan satırları bırakır. ORDER BY Fiyat, sonucu fiyata göre sıralar. Bu derste ikisini tanıman yeterli; ayrıntıları T02 ve T03 bölümlerinde.",
           "SQL Server sorguyu mantıksal olarak şu sırayla işler: FROM, WHERE, SELECT, ORDER BY. Takma ad SELECT adımında doğar. Bu yüzden WHERE içinde kullanılamaz, ORDER BY içinde kullanılabilir.",
           "Takma adda boşluk istiyorsan köşeli parantez kullan: AS [Yıllık maaş].",
         ],

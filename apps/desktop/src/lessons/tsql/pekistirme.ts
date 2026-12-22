@@ -3,6 +3,7 @@
  * Her aile, dersin ilk iki ailesinden farklı bir düşünme biçimi ister: sınıflandırma, sonuçtan sorguya
  * gitme, iki sorguyu karşılaştırma, bozuk sorguyu düzeltme ya da tasarımın sonucunu hesaplama.
  */
+
 import {
   type Exercise,
   type ExerciseGenerator,
@@ -12,6 +13,7 @@ import {
   pick,
   pickDistinct,
 } from "../types.ts";
+import { onBilgiEkle } from "./onbilgi.ts";
 import {
   adetSor,
   adSutunlari,
@@ -1884,6 +1886,6 @@ export const uygulama = (
       `${on}-${id}`,
       ek ? 2 : 1,
       duzey,
-      ek ? [...aile, ek] : aile,
+      onBilgiEkle(id, ek ? [...aile, ek] : aile),
     );
   });
