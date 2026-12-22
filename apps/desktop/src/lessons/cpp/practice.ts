@@ -1,6 +1,8 @@
-import type { LessonContent, Source } from "../types.ts";
+import type { Family, LessonContent, Source } from "../types.ts";
 import { generator, int } from "../types.ts";
 import { at, choice, fprog, outEx, st } from "./common.ts";
+import { ILERI, type Ileri, type Soru } from "./ileri.ts";
+import { ILERI2 } from "./ileri2.ts";
 import { EK_TERIMLER, TANIMLAR } from "./terimler.ts";
 
 type Case = [
@@ -10,6 +12,12 @@ type Case = [
   explanation: string,
   misconception: string,
 ];
+function ileriVerisi(topic: string): Ileri {
+  const v = ILERI[topic] ?? ILERI2[topic];
+  if (!v) throw new RangeError(`Alıştırma verisi yok: ${topic}`);
+  return v;
+}
+
 export function practice(
   topic: string,
   why: string,
@@ -24,6 +32,7 @@ export function practice(
 ): LessonContent {
   const id = topic.toLowerCase().replace(/\.(?=[^.]+$)/, "-");
   const [tr, , meaning] = term;
+  const ileri = ileriVerisi(topic);
   function sample(i: number, x: number, chain = false) {
     const a = cases[i],
       b = cases[(i + 1) % 3];
@@ -54,6 +63,102 @@ export function practice(
       ...(chain ? [b[3], `sonraki(${y}) → ${z}`] : []),
     ];
     return { code, output, solution, y, z };
+  }
+  /** Sık yanlış hesabın vereceği çıktı ve özel açıklaması (0.8.9A). */
+  function tuzaklar(i: number, x: number, chain: boolean) {
+    const j = (i + 1) % 3;
+    const b = cases[j];
+    const { y } = sample(i, x);
+    const yaz = (a: number, son: number) => [chain ? `${a} ${son}` : String(a)];
+    return [
+      ...(ileri.yanlis[i] ?? []).map(([f, message]) => ({
+        output: yaz(f(x), b ? b[2](f(x)) : 0),
+        message: chain ? `İlk çağrı: ${message}` : message,
+      })),
+      ...(chain ? (ileri.yanlis[j] ?? []) : []).map(([f, message]) => ({
+        output: yaz(y, f(y)),
+        message: `İkinci çağrı: ${message}`,
+      })),
+    ];
+  }
+  const cikti = (i: number, chain: boolean): Family => ({
+    name: cases[i]?.[0] ?? "",
+    make: (r) => {
+      const x = int(r, 2, 24);
+      const { code, output, solution } = sample(i, x, chain);
+      return outEx(
+        cases[i]?.[0] ?? "",
+        code,
+        output,
+        solution,
+        [chain ? "İlk dönüş değeri ikinci çağrının girdisidir." : meaning],
+        tuzaklar(i, x, chain),
+      );
+    },
+  });
+  const secmeli = (s: Soru, hint: string): Family => ({
+    name: s.ad,
+    make: (r) => ({
+      kind: "choice",
+      title: s.ad,
+      prompt: s.p,
+      code: s.kod ?? [],
+      questions: [choice(r, "Cevap", s.a, s.w)],
+      hints: [hint],
+      solution: [s.a, s.neden],
+      ...(s.hatali ? { badCode: true } : {}),
+      ...(s.hatali === "derleme" ? { compileError: true } : {}),
+    }),
+  });
+  /** Kolay: kavram; Orta: çıktı tahmini ve eksik kod; Zor: hata bulma, çözüm seçme, iki aşamalı izleme. */
+  function alistirmalar() {
+    const t = ileri.tamamla;
+    const tamamla: Family = {
+      name: t.ad,
+      make: (r) => {
+        const n = int(r, 2, 24);
+        return {
+          kind: "fill",
+          title: t.ad,
+          prompt: t.p,
+          code: t.kod(n),
+          accept: t.kabul,
+          answer: t.kabul.map((k) => k[0] ?? ""),
+          expected: t.cikti(n),
+          traps: t.tuzak,
+          hints: [meaning],
+          solution: [t.neden],
+        };
+      },
+    };
+    const [hata, secim] = ileri.zor;
+    return [
+      generator(
+        `ilke-${id}`,
+        2,
+        "Kolay",
+        ileri.kolay.map((s) => secmeli(s, meaning)),
+      ),
+      generator(`sonuc-${id}`, 2, "Orta", [
+        cikti(0, false),
+        tamamla,
+        cikti(1, false),
+        cikti(2, false),
+      ]),
+      generator(`zincir-${id}`, 2, "Zor", [
+        secmeli(
+          hata,
+          "Satırları sırayla izle; her adımda neyin değiştiğini yaz.",
+        ),
+        cikti(0, true),
+        secmeli(
+          secim,
+          "Seçenekleri tek tek dene: hangisi sorundaki koşulu bozuyor?",
+        ),
+        cikti(1, true),
+        cikti(2, true),
+      ]),
+    ];
   }
   const { code, output, y, z } = sample(0, 6, true);
   const start = at(code, "int giris = 6;");
@@ -113,45 +218,7 @@ export function practice(
         ),
       ],
     },
-    exercises: [
-      generator(
-        `ilke-${id}`,
-        1,
-        "Kolay",
-        cases.map(([name, , , right, wrong], i) => ({
-          name,
-          make: (r) => ({
-            kind: "choice",
-            title: name,
-            prompt: "Bu program için hangi açıklama doğru?",
-            code: sample(i, 5).code,
-            questions: [choice(r, tr, right, { [wrong]: right })],
-            hints: [meaning],
-            solution: [right],
-          }),
-        })),
-      ),
-      ...(["Orta", "Zor"] as const).map((level, j) =>
-        generator(
-          (j ? "zincir-" : "sonuc-") + id,
-          1,
-          level,
-          cases.map(([name], i) => ({
-            name,
-            make: (r) => {
-              const { code, output, solution } = sample(
-                i,
-                int(r, 2, 24),
-                j === 1,
-              );
-              return outEx(name, code, output, solution, [
-                j ? "İlk dönüş değeri ikinci çağrının girdisidir." : meaning,
-              ]);
-            },
-          })),
-        ),
-      ),
-    ],
+    exercises: alistirmalar(),
     sources,
   };
 }
