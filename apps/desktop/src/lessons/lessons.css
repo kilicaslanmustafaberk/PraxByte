@@ -385,3 +385,29 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* 0.7.11C adım izleme: satır, tur ve koşul */
+.pb-iz-bilgi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.pb-iz-bilgi > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pb-iz-bilgi dt {
+  color: var(--muted);
+}
+.pb-iz-bilgi dd {
+  margin: 0;
+}
+.pb-iz-bilgi [data-sonuc="true"] strong {
+  color: var(--accent);
+}
+.pb-iz-bilgi [data-sonuc="false"] strong {
+  color: var(--warn);
+}

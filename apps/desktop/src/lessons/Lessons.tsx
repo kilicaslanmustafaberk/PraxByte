@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { navigate } from "../app/navigation";
 import { IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
@@ -23,6 +23,7 @@ import {
 } from "./api";
 import { CATALOG, type LessonMeta, PLANNED } from "./catalog";
 import { Code, ExerciseCard, formatValue } from "./Exercises";
+import { type AdimBilgisi, izBilgisi } from "./izBilgisi.ts";
 import type { LessonContent, Trace } from "./types";
 import { demoSteps, keyLabel } from "./types";
 import "./lessons.css";
@@ -504,6 +505,28 @@ function LessonView(props: {
 }) {
   const { lesson: l, meta: m, progress: p } = props;
   const cppOrnekleri = DERS_ORNEKLERI[m.id] ?? [];
+  // C++ derslerinde sıra: anlatım, izleme, teknik ayrıntı, gerçek kullanım, uygulama, hatalar.
+  const cpp = m.course.id === "cpp";
+  const hatalar = l.mistakes.length > 0 && (
+    <details className="pb-lesson-details">
+      <summary>Sık yapılan hatalar</summary>
+      {l.mistakes.map((x) => (
+        <section key={x.mistake} className="pb-lesson-mistake">
+          <h3>{x.mistake}</h3>
+          <p>{`Neden olur? ${x.why}`}</p>
+          <p>{`Nasıl düzeltilir? ${x.fix}`}</p>
+        </section>
+      ))}
+    </details>
+  );
+  const ayrintilar = l.details.length > 0 && (
+    <details className="pb-lesson-details">
+      <summary>Ayrıntılar</summary>
+      {l.details.map((s) => (
+        <SectionView key={s.heading} s={s} level={3} />
+      ))}
+    </details>
+  );
   const pending = (props.review ?? []).filter((r) =>
     l.exercises.some((g) => g.id === r.exerciseId && g.version === r.generator),
   );
@@ -533,18 +556,7 @@ function LessonView(props: {
           </dl>
         </details>
       )}
-      {l.mistakes.length > 0 && (
-        <details className="pb-lesson-details">
-          <summary>Sık yapılan hatalar</summary>
-          {l.mistakes.map((x) => (
-            <section key={x.mistake} className="pb-lesson-mistake">
-              <h3>{x.mistake}</h3>
-              <p>{`Neden olur? ${x.why}`}</p>
-              <p>{`Nasıl düzeltilir? ${x.fix}`}</p>
-            </section>
-          ))}
-        </details>
-      )}
+      {cpp ? ayrintilar : hatalar}
       {l.realWorld.length > 0 && (
         <details className="pb-lesson-details">
           <summary>Gerçek hayatta</summary>
@@ -553,14 +565,7 @@ function LessonView(props: {
           ))}
         </details>
       )}
-      {l.details.length > 0 && (
-        <details className="pb-lesson-details">
-          <summary>Ayrıntılar</summary>
-          {l.details.map((s) => (
-            <SectionView key={s.heading} s={s} level={3} />
-          ))}
-        </details>
-      )}
+      {!cpp && ayrintilar}
       {cppOrnekleri.length > 0 && (
         <section className="pb-demo pb-cpp-bag" aria-labelledby="pb-cpp-bag">
           <h2 id="pb-cpp-bag">C++ laboratuvarında incele</h2>
@@ -622,6 +627,7 @@ function LessonView(props: {
           );
         })
       )}
+      {cpp && hatalar}
       {l.labLater && l.labLater.length > 0 && (
         <details className="pb-lesson-details">
           <summary>Laboratuvar için bekleyen uygulamalar</summary>
@@ -779,11 +785,56 @@ function Demo({ lesson }: { lesson: LessonContent }) {
 }
 
 /** C++ satır izleme: hazır değerler adım adım gösterilir; kod çalıştırılmaz. */
+/** Kaçıncı turda olunduğu ve koşulun neden doğru ya da yanlış olduğu. */
+function IzBilgisi({ b, satir }: { b: AdimBilgisi; satir: number }) {
+  const cok = b.turlar.length > 1;
+  return (
+    <dl className="pb-iz-bilgi">
+      <div>
+        <dt>Çalışan satır</dt>
+        <dd>{satir + 1}</dd>
+      </div>
+      {b.turlar.map((t, n) => (
+        <div key={t.satir}>
+          <dt>
+            {!cok
+              ? "Döngü turu"
+              : n === 0
+                ? "Dış döngü turu"
+                : n === b.turlar.length - 1
+                  ? "İç döngü turu"
+                  : "Ara döngü turu"}
+          </dt>
+          <dd>{t.tur}</dd>
+        </div>
+      ))}
+      {b.kosul && (
+        <div data-sonuc={b.kosul.sonuc}>
+          <dt>Koşul</dt>
+          <dd>
+            <code>{b.kosul.kosul}</code>
+            {b.kosul.degerli && (
+              <>
+                {" → "}
+                <code>{b.kosul.degerli}</code>
+              </>
+            )}
+            {" → "}
+            <strong>{b.kosul.sonuc ? "doğru" : "yanlış"}</strong>
+          </dd>
+        </div>
+      )}
+    </dl>
+  );
+}
+
 function TraceView({ trace }: { trace: Trace }) {
   const [i, setI] = useState(0);
+  const bilgi = useMemo(() => izBilgisi(trace), [trace]);
   const step = trace.steps[i];
   if (!step) return null;
   const prev = trace.steps[Math.max(0, i - 1)] ?? step;
+  const b = bilgi[i];
   return (
     <section className="pb-demo" aria-labelledby="pb-trace-title">
       <h2 id="pb-trace-title">Adım adım izleme</h2>
@@ -795,6 +846,7 @@ function TraceView({ trace }: { trace: Trace }) {
       <div className="pb-demo-grid">
         <Code lines={trace.code} active={step.line} />
         <div>
+          {b && step.line !== null && <IzBilgisi b={b} satir={step.line} />}
           {trace.vars.length > 0 && (
             <table className="pb-demo-regs">
               <caption>{`Adım ${i} / ${trace.steps.length - 1}`}</caption>

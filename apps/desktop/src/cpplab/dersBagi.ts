@@ -25,7 +25,14 @@ export const DERS_ORNEKLERI: Readonly<Record<string, readonly string[]>> =
       "cpp.c05-break-continue": ["asal-sayi", "sepet-toplami"],
       "cpp.c06-karakterler": ["fiyat-okuma"],
       "cpp.c08-hata-ayiklayici": ["dizi-siniri"],
-      "cpp.c10-bellek-hatalari": ["dizi-siniri"],
+      "cpp.c10-bellek-hatalari": ["dizi-siniri", "dinamik-bellek"],
+      "cpp.c02-cin": ["cin-ve-getline"],
+      "cpp.c03-tur-donusumleri": ["tamsayi-bolme"],
+      "cpp.c09-pointer-dizi": ["pointer-temel"],
+      "cpp.c13-kalitim": ["kalitim-sekiller"],
+      "cpp.c13-soyut-sinif": ["kalitim-sekiller"],
+      "cpp.c19-akilli-pointerlar": ["dinamik-bellek"],
+      "cpp.c20-structured-binding": ["kelime-sayaci"],
     };
     for (const [ad, b] of Object.entries(ORNEK_BILGI)) {
       if (!b.ders) continue;

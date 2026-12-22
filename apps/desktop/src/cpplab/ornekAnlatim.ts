@@ -300,6 +300,211 @@ export const ORNEK_ANLATIMI: Readonly<Record<string, OrnekAnlatimi>> = {
     dene: [d("Yüksekliği 2 yap.", "2", " *", "***")],
     hatalar: ["\\n'i iç döngüye koymak: her yıldız ayrı satıra düşer."],
   },
+  "yildiz-sekilleri": {
+    kullanim: "Çok satırlı metin çıktısı ve hizalama: fiş, tablo, takvim.",
+    adimlar: [
+      "Her satır için iki soru sorulur: kaç boşluk, kaç yıldız?",
+      "satirYaz bu iki sayıyı alıp bir satır yazar.",
+      "Sağa dayalı üçgende boşluk n − satır, yıldız satır kadardır; ikisinin toplamı hep n olur.",
+      "Ters üçgende satır sayacı n’den 1’e iner.",
+    ],
+    dene: [
+      d(
+        "Boyutu 1 yap; bütün şekiller tek yıldıza iner.",
+        "1",
+        "Kare",
+        "*",
+        "Sola dayalı üçgen",
+        "*",
+        "Sağa dayalı üçgen",
+        "*",
+        "Ters üçgen",
+        "*",
+      ),
+    ],
+    hatalar: [
+      "Boşluk ile yıldız döngüsünü iç içe yazmak: ikisi art arda çalışmalıdır.",
+      "Ters üçgende ++satir yazmak: koşul hep doğru kalır, döngü beklenen yerde bitmez.",
+    ],
+  },
+  "cin-ve-getline": {
+    kullanim: "Önce numara, sonra ad soyad isteyen her kayıt programı.",
+    adimlar: [
+      "std::cin >> numara sayıyı alır, satır sonunu girdide bırakır.",
+      "İlk getline yalnız o satır sonuna kadar olan kısmı okur; bu yüzden metin boştur.",
+      "İkinci getline ad soyadı boşluğuyla birlikte alır.",
+      "Aynı ad >> ile okununca ilk boşlukta durulur.",
+    ],
+    dene: [
+      d(
+        "Sayının yanına bir şey yaz; ilk getline onu yakalar.",
+        "42 kapı\nCan Er\nCan Er",
+        "Sayıdan kalan: [ kapı]",
+        "getline ile: [Can Er]",
+        ">> ile: [Can]",
+        "Numara: 42",
+      ),
+      d(
+        "Ad satırını boş bırak.",
+        "7\n\n",
+        "Sayıdan kalan: []",
+        "Ad satırı eksik.",
+      ),
+    ],
+    hatalar: [
+      "Sayıdan hemen sonra getline çağırıp adı beklemek: gelen metin boş olur. Kalan satırı önce oku ya da std::ws kullan.",
+    ],
+  },
+  "tamsayi-bolme": {
+    kullanim: "Paylaştırma, sayfa sayısı hesabı, dakikayı saate çevirme.",
+    adimlar: [
+      "/ iki tamsayıyla tam bölümü verir.",
+      "% bölmeden kalanı verir.",
+      "double yanlis satırında bölme yine int ile yapılır; double yalnız sonucu saklar.",
+      "static_cast<double>(elma) bölmeden önce çalışır, bu yüzden küsurat korunur.",
+    ],
+    dene: [
+      d(
+        "Tam bölünen iki sayı ver.",
+        "20 5",
+        "Kişi başı tam elma: 4",
+        "Artan elma: 0",
+        "Geç dönüşüm: 4.00",
+        "Bölmeden önce dönüşüm: 4.00",
+      ),
+      d(
+        "Bölünen küçük olsun; oran hesabında en sık görülen tuzak budur.",
+        "3 4",
+        "Kişi başı tam elma: 0",
+        "Artan elma: 3",
+        "Geç dönüşüm: 0.00",
+        "Bölmeden önce dönüşüm: 0.75",
+      ),
+    ],
+    hatalar: [
+      "Sonucu double değişkene koymanın yeteceğini sanmak.",
+      "Böleni denetlememek: tamsayıda sıfıra bölmek tanımsız davranıştır.",
+    ],
+  },
+  "pointer-temel": {
+    kullanim:
+      "“Bulursan yerini söyle, bulamazsan yok de” biçimindeki arama fonksiyonları.",
+    adimlar: [
+      "&stok, stok değişkeninin adresidir; p bu adresi tutar.",
+      "*p o adresteki değerdir. *p = 25 yazınca stok 25 olur.",
+      "bul, elemanın adresini ya da nullptr döndürür.",
+      "yer - raflar iki adres arasındaki eleman sayısını, yani sırayı verir.",
+    ],
+    dene: [
+      d(
+        "Dizide olmayan bir sayı ara; nullptr dalı çalışır.",
+        "99",
+        "*p = 10",
+        "stok = 25",
+        "99 bulunamadı.",
+      ),
+      d(
+        "İlk elemanı ara.",
+        "40",
+        "*p = 10",
+        "stok = 25",
+        "40 bulundu, sırası 0",
+        "Raflar: 0 15 60",
+      ),
+    ],
+    hatalar: [
+      "nullptr denetimi yapmadan *yer yazmak.",
+      "Fonksiyondan yerel değişkenin adresini döndürmek: fonksiyon bitince o değişken yoktur.",
+    ],
+  },
+  "dinamik-bellek": {
+    kullanim:
+      "Boyutu program çalışırken belli olan listeler; ömrü bir blokla sınırlı kaynaklar.",
+    adimlar: [
+      "new int[n] n tamsayılık yer alır; delete[] aynı yeri geri verir.",
+      "vector aynı işi yapar, geri vermeyi unutma ihtimali yoktur.",
+      "unique_ptr kutunun sahibidir; süslü parantez bitince kutu kendiliğinden silinir.",
+      "Çıktıda “silindi” satırının “Blok bitti” satırından önce geldiğine bak.",
+    ],
+    dene: [
+      d(
+        "n değerini 1 yap.",
+        "1",
+        "Karelerin toplamı: 1",
+        "vector boyutu: 1",
+        "Kutu 1 oluştu",
+        "Blok içinde kutu 1 kullanılıyor",
+        "Kutu 1 silindi",
+        "Blok bitti",
+      ),
+    ],
+    hatalar: [
+      "new[] ile alınanı delete ile silmek: köşeli parantez unutulmamalıdır.",
+      "delete[] sonrasında aynı pointer’ı kullanmak ya da ikinci kez silmek.",
+      "Yeni kodda gereksiz yere new kullanmak: önce vector ve unique_ptr düşünülmelidir.",
+    ],
+  },
+  "kalitim-sekiller": {
+    kullanim:
+      "Farklı ödeme türleri, farklı bildirim kanalları, çizim programındaki nesneler.",
+    adimlar: [
+      "Sekil yalnız ne yapılabileceğini söyler; = 0 gövdenin türetilmiş sınıfta yazılacağını bildirir.",
+      "Dikdortgen ve Daire aynı fonksiyonları kendilerine göre yazar.",
+      "Liste taban sınıf pointer’ları tutar.",
+      "s->alan() çağrısında nesnenin gerçek türündeki fonksiyon çalışır.",
+    ],
+    dene: [],
+    hatalar: [
+      "Taban sınıfın destructor’ını virtual yapmamak: nesne taban pointer’ıyla silinirse davranış tanımsızdır.",
+      "override yazmamak: imza yanlışsa derleyici bunu söyleyemez.",
+      "Nesneleri vector<Sekil> içinde değer olarak tutmaya çalışmak.",
+    ],
+  },
+  ozyineleme: {
+    kullanim: "Klasör ağacını gezmek, iç içe yorumları listelemek.",
+    adimlar: [
+      "Her çağrı kendi n değerini ayrı tutar.",
+      "n 1 olunca yeni çağrı yapılmaz; dönüşler başlar.",
+      "Bekleyen çağrılar ters sırayla tamamlanır ve sonucu çarpar.",
+    ],
+    dene: [
+      d(
+        "0 ver; ilk çağrı hemen döner.",
+        "0",
+        "faktoriyel(0) çağrıldı",
+        "1 döndü",
+        "0! = 1",
+      ),
+    ],
+    hatalar: [
+      "Durma koşulunu yazmamak: çağrılar yığını doldurur ve program durur.",
+      "n - 1 yerine n ile çağırmak: durma koşuluna hiç ulaşılmaz.",
+    ],
+  },
+  "kelime-sayaci": {
+    kullanim:
+      "Anket oylarını saymak, ürün satış adedi, metinde kelime sıklığı.",
+    adimlar: [
+      "Her kelime map’te anahtardır, değeri kaç kez görüldüğüdür.",
+      "sayac[kelime] yoksa 0 ile oluşur, ++ onu artırır.",
+      "map anahtarları sıralı gezer; çıktı bu yüzden sıralıdır.",
+      "En büyük değer gezerken bulunur.",
+    ],
+    dene: [
+      d(
+        "Büyük-küçük harf farkının ayrı kelime sayıldığını gör.",
+        "Ev ev EV",
+        "EV: 1",
+        "Ev: 1",
+        "ev: 1",
+        "Toplam 3 kelime, 3 farklı",
+        "En çok geçen: EV",
+      ),
+    ],
+    hatalar: [
+      "Yalnız var mı diye bakarken sayac[k] yazmak: yok olan anahtarı oluşturur. Bunun için contains ya da find kullan.",
+    ],
+  },
   "not-ortalamasi": {
     kullanim: "Sınıf ortalaması, haftalık ortalama sıcaklık.",
     adimlar: [

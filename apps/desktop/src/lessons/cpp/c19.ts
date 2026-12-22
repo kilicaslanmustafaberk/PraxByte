@@ -1,5 +1,163 @@
-import { core, ref } from "./common.ts";
+import type { Trace } from "../types.ts";
+import { core, ref, st } from "./common.ts";
 import { practice } from "./practice.ts";
+
+const RAII_IZI: Trace = {
+  code: [
+    "#include <iostream>",
+    "",
+    "struct Yer {",
+    "    int& bos;",
+    "    explicit Yer(int& n) : bos(n) { --bos; }",
+    "    Yer(const Yer&) = delete;",
+    "    Yer& operator=(const Yer&) = delete;",
+    "    ~Yer() { ++bos; }",
+    "};",
+    "",
+    "int main() {",
+    "    int bos = 2;",
+    "    for (int istek = 1; istek <= 2; ++istek) {",
+    "        Yer y(bos);",
+    "        if (istek == 1) {",
+    "            continue;",
+    "        }",
+    '        std::cout << "Istek " << istek << ", bos yer " << bos << "\\n";',
+    "    }",
+    '    std::cout << "Sonunda bos yer " << bos << "\\n";',
+    "    return 0;",
+    "}",
+  ],
+  vars: ["bos", "istek"],
+  steps: [
+    st(
+      null,
+      {},
+      [],
+      "Otoparkta 2 boş yer var. Yer nesnesi oluşurken bir yer ayırır, yok olurken geri verir.",
+    ),
+    st(11, { bos: "2" }, [], "bos = 2."),
+    st(12, { bos: "2", istek: "1" }, [], "Birinci istek başlar."),
+    st(
+      13,
+      { bos: "1", istek: "1" },
+      [],
+      "y oluşur: constructor bir yer ayırır, bos 1 olur.",
+    ),
+    st(14, { bos: "1", istek: "1" }, [], "Birinci istek yarıda bırakılacak."),
+    st(
+      15,
+      { bos: "1", istek: "1" },
+      [],
+      "continue gövdenin kalanını atlar. Geri verme satırı yazmadık; bunu y'nin destructor'ı yapacak.",
+    ),
+    st(
+      12,
+      { bos: "2", istek: "2" },
+      [],
+      "Gövdeden çıkarken y yok oldu ve yer geri verildi: bos yeniden 2. Şimdi ikinci istek başlar.",
+    ),
+    st(
+      13,
+      { bos: "1", istek: "2" },
+      [],
+      "Yeni bir y oluşur, yine bir yer ayrılır.",
+    ),
+    st(
+      14,
+      { bos: "1", istek: "2" },
+      [],
+      "istek 1 olmadığı için bu bloğa girilmez.",
+    ),
+    st(
+      17,
+      { bos: "1", istek: "2" },
+      ["Istek 2, bos yer 1"],
+      "İş yapılırken 1 yer boştur.",
+    ),
+    st(
+      12,
+      { bos: "2", istek: "3" },
+      ["Istek 2, bos yer 1"],
+      "Bu kez gövde normal bitti; y yine yok oldu, yer geri geldi. Döngü sona erer.",
+    ),
+    st(
+      19,
+      { bos: "2" },
+      ["Istek 2, bos yer 1", "Sonunda bos yer 2"],
+      "İki çıkış yolunda da ayrılan yer unutulmadı. RAII'nin yararı budur.",
+    ),
+  ],
+};
+
+const ORTAK_SAHIP_IZI: Trace = {
+  code: [
+    "#include <iostream>",
+    "#include <memory>",
+    "",
+    "int main() {",
+    "    auto a = std::make_shared<int>(5);",
+    '    std::cout << "sahip " << a.use_count() << "\\n";',
+    "    {",
+    "        auto b = a;",
+    "        *b = 8;",
+    '        std::cout << "sahip " << a.use_count() << "\\n";',
+    "    }",
+    '    std::cout << "deger " << *a << ", sahip " << a.use_count() << "\\n";',
+    "    return 0;",
+    "}",
+  ],
+  vars: ["*a", "a.use_count()"],
+  steps: [
+    st(
+      null,
+      {},
+      [],
+      "Bir tamsayının sahibi önce tek, sonra iki pointer olacak.",
+    ),
+    st(
+      4,
+      { "*a": "5", "a.use_count()": "1" },
+      [],
+      "make_shared 5 değerini ayırır. Tek sahip a'dır.",
+    ),
+    st(
+      5,
+      { "*a": "5", "a.use_count()": "1" },
+      ["sahip 1"],
+      "Sahip sayısı yazılır.",
+    ),
+    st(
+      7,
+      { "*a": "5", "a.use_count()": "2" },
+      ["sahip 1"],
+      "b aynı nesneyi gösterir. Değer kopyalanmaz, yalnız sahip sayısı artar.",
+    ),
+    st(
+      8,
+      { "*a": "8", "a.use_count()": "2" },
+      ["sahip 1"],
+      "b üzerinden yazılan değer a üzerinden de görünür; çünkü nesne tektir.",
+    ),
+    st(
+      9,
+      { "*a": "8", "a.use_count()": "2" },
+      ["sahip 1", "sahip 2"],
+      "İki sahip var.",
+    ),
+    st(
+      11,
+      { "*a": "8", "a.use_count()": "1" },
+      ["sahip 1", "sahip 2", "deger 8, sahip 1"],
+      "Blok bitince b yok oldu ama nesne silinmedi; a hâlâ sahibi. main bitince son sahip de gider ve nesne kendiliğinden silinir.",
+    ),
+  ],
+};
+
+/** Üretilen kısa izleme yerine, konuyu adım adım gösteren ayrı program. */
+const IZLER: Record<string, Trace> = {
+  "cpp.c19-raii": RAII_IZI,
+  "cpp.c19-akilli-pointerlar": ORTAK_SAHIP_IZI,
+};
 
 const lessons = [
   practice(
@@ -213,4 +371,6 @@ const lessons = [
     ],
   ),
 ];
-export const LESSONS = Object.fromEntries(lessons.map((l) => [l.id, l]));
+export const LESSONS = Object.fromEntries(
+  lessons.map((l) => [l.id, { ...l, trace: IZLER[l.id] ?? l.trace }]),
+);

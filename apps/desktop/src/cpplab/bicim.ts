@@ -159,6 +159,70 @@ export const ORNEK_BILGI: Record<string, OrnekBilgisi> = {
     hedef: "İç içe döngüler: satır ve sütun sayacı.",
     ders: "cpp.c05-ic-ice-donguler",
   },
+  "yildiz-sekilleri": {
+    ad: "Yıldızlarla kare ve üçgenler",
+    grup: "Döngüler",
+    aciklama:
+      "Aynı satır fonksiyonuyla kare, sola ve sağa dayalı üçgen ile ters üçgen çizer.",
+    hedef: "Şekli “kaç boşluk, kaç yıldız” sorusuna indirgemek.",
+    ders: "cpp.c05-ic-ice-donguler",
+  },
+  "cin-ve-getline": {
+    ad: "cin ile getline farkı",
+    grup: "Başlangıç",
+    aciklama:
+      "Sayıdan sonra getline kullanınca neden boş satır geldiğini ve >> ile getline farkını gösterir.",
+    hedef: ">> boşlukta durur, getline satırın tamamını okur.",
+    ders: "cpp.c06-getline",
+  },
+  "tamsayi-bolme": {
+    ad: "Tamsayı bölmesi ve kalan",
+    grup: "Başlangıç",
+    aciklama:
+      "17 elma 5 kişiye bölününce tam payı, artanı ve küsuratlı sonucu yazar.",
+    hedef: "int / int küsuratı atar; dönüşüm bölmeden önce yapılmalıdır.",
+    ders: "cpp.c03-aritmetik",
+  },
+  "pointer-temel": {
+    ad: "Pointer ile değer değiştirme",
+    grup: "Fonksiyonlar ve ileri konular",
+    aciklama:
+      "Pointer üzerinden değer okur ve değiştirir; bulunamayan değer için nullptr döndürür.",
+    hedef: "Adres, * ile erişim ve nullptr denetimi.",
+    ders: "cpp.c09-pointer-mantigi",
+  },
+  "dinamik-bellek": {
+    ad: "new, vector ve unique_ptr",
+    grup: "Fonksiyonlar ve ileri konular",
+    aciklama:
+      "Belleği elle almayı, vector’ü ve unique_ptr’ı aynı programda karşılaştırır.",
+    hedef: "Alınan belleği kimin, ne zaman geri verdiğini görmek.",
+    ders: "cpp.c10-dinamik-bellek",
+  },
+  "kalitim-sekiller": {
+    ad: "Kalıtım ve çok biçimlilik",
+    grup: "Fonksiyonlar ve ileri konular",
+    aciklama:
+      "Farklı şekilleri tek listede tutar; her şekil kendi alanını hesaplar.",
+    hedef: "virtual, override ve taban sınıf üzerinden kullanım.",
+    ders: "cpp.c13-cok-bicimlilik",
+  },
+  ozyineleme: {
+    ad: "Özyineleme: çağrıları izle",
+    grup: "Fonksiyonlar ve ileri konular",
+    aciklama:
+      "Faktöriyeli kendini çağıran fonksiyonla hesaplar; her çağrıyı içeriden yazar.",
+    hedef: "Durma koşulu ve çağrıların ters sırayla dönmesi.",
+    ders: "cpp.c07-ozyineleme",
+  },
+  "kelime-sayaci": {
+    ad: "map ile kelime sayacı",
+    grup: "Küçük uygulamalar",
+    aciklama:
+      "Girilen kelimelerin kaç kez geçtiğini sayar ve en çok geçeni yazar.",
+    hedef: "std::map ile anahtar–değer eşlemesi.",
+    ders: "cpp.c16-map",
+  },
   "not-ortalamasi": {
     ad: "Not ortalaması",
     grup: "Diziler",

@@ -1,5 +1,153 @@
-import { ref } from "./common.ts";
+import type { Trace } from "../types.ts";
+import { ref, st } from "./common.ts";
 import { practice } from "./practice.ts";
+
+const SIRALAMA_IZI: Trace = {
+  code: [
+    "#include <iostream>",
+    "",
+    "int main() {",
+    "    int a[3] = {3, 1, 2};",
+    "    for (int tur = 0; tur < 2; ++tur) {",
+    "        for (int i = 0; i < 2 - tur; ++i) {",
+    "            if (a[i] > a[i + 1]) {",
+    "                int gecici = a[i];",
+    "                a[i] = a[i + 1];",
+    "                a[i + 1] = gecici;",
+    "            }",
+    "        }",
+    "    }",
+    '    std::cout << a[0] << " " << a[1] << " " << a[2] << "\\n";',
+    "    return 0;",
+    "}",
+  ],
+  vars: ["tur", "i", "gecici", "a[0]", "a[1]", "a[2]"],
+  steps: [
+    st(
+      null,
+      {},
+      [],
+      "3, 1, 2 küçükten büyüğe sıralanacak. Komşular karşılaştırılır; soldaki büyükse yer değiştirirler.",
+    ),
+    st(
+      3,
+      { "a[0]": "3", "a[1]": "1", "a[2]": "2" },
+      [],
+      "Dizi 3 1 2 olarak başlar.",
+    ),
+    st(
+      4,
+      { tur: "0", "a[0]": "3", "a[1]": "1", "a[2]": "2" },
+      [],
+      "Birinci tur: en büyük değer en sona taşınacak.",
+    ),
+    st(
+      5,
+      { tur: "0", i: "0", "a[0]": "3", "a[1]": "1", "a[2]": "2" },
+      [],
+      "1. ve 2. eleman karşılaştırılacak: 3 ile 1.",
+    ),
+    st(
+      6,
+      { tur: "0", i: "0", "a[0]": "3", "a[1]": "1", "a[2]": "2" },
+      [],
+      "3 > 1 doğru: yer değiştirmeleri gerekir.",
+    ),
+    st(
+      7,
+      { tur: "0", i: "0", gecici: "3", "a[0]": "3", "a[1]": "1", "a[2]": "2" },
+      [],
+      "gecici = 3. Saklanmazsa bu değer bir sonraki satırda kaybolur.",
+    ),
+    st(
+      8,
+      { tur: "0", i: "0", gecici: "3", "a[0]": "1", "a[1]": "1", "a[2]": "2" },
+      [],
+      "Küçük olan 1 sola yazılır. Dizide şimdi iki tane 1 var.",
+    ),
+    st(
+      9,
+      { tur: "0", i: "0", gecici: "3", "a[0]": "1", "a[1]": "3", "a[2]": "2" },
+      [],
+      "Saklanan 3 sağa yazılır; yer değiştirme tamamlanır.",
+    ),
+    st(
+      5,
+      { tur: "0", i: "1", "a[0]": "1", "a[1]": "3", "a[2]": "2" },
+      [],
+      "2. ve 3. eleman karşılaştırılacak: 3 ile 2.",
+    ),
+    st(
+      6,
+      { tur: "0", i: "1", "a[0]": "1", "a[1]": "3", "a[2]": "2" },
+      [],
+      "3 > 2 doğru: yer değiştirmeleri gerekir.",
+    ),
+    st(
+      7,
+      { tur: "0", i: "1", gecici: "3", "a[0]": "1", "a[1]": "3", "a[2]": "2" },
+      [],
+      "gecici = 3. Saklanmazsa bu değer bir sonraki satırda kaybolur.",
+    ),
+    st(
+      8,
+      { tur: "0", i: "1", gecici: "3", "a[0]": "1", "a[1]": "2", "a[2]": "2" },
+      [],
+      "Küçük olan 2 sola yazılır. Dizide şimdi iki tane 2 var.",
+    ),
+    st(
+      9,
+      { tur: "0", i: "1", gecici: "3", "a[0]": "1", "a[1]": "2", "a[2]": "3" },
+      [],
+      "Saklanan 3 sağa yazılır; yer değiştirme tamamlanır.",
+    ),
+    st(
+      5,
+      { tur: "0", i: "2", "a[0]": "1", "a[1]": "2", "a[2]": "3" },
+      [],
+      "Birinci tur bitti: en büyük değer (3) son sırada.",
+    ),
+    st(
+      4,
+      { tur: "1", "a[0]": "1", "a[1]": "2", "a[2]": "3" },
+      [],
+      "İkinci tur. Son eleman yerinde olduğu için bir karşılaştırma yeter.",
+    ),
+    st(
+      5,
+      { tur: "1", i: "0", "a[0]": "1", "a[1]": "2", "a[2]": "3" },
+      [],
+      "1. ve 2. eleman karşılaştırılacak: 1 ile 2.",
+    ),
+    st(
+      6,
+      { tur: "1", i: "0", "a[0]": "1", "a[1]": "2", "a[2]": "3" },
+      [],
+      "1 > 2 yanlış: sıra zaten doğru, dokunulmaz.",
+    ),
+    st(
+      5,
+      { tur: "1", i: "1", "a[0]": "1", "a[1]": "2", "a[2]": "3" },
+      [],
+      "Bu turun karşılaştırması bitti.",
+    ),
+    st(
+      4,
+      { tur: "2", "a[0]": "1", "a[1]": "2", "a[2]": "3" },
+      [],
+      "tur 2 oldu; dış döngü biter. İki turda dizi sıralandı.",
+    ),
+    st(
+      13,
+      { "a[0]": "1", "a[1]": "2", "a[2]": "3" },
+      ["1 2 3"],
+      "Sıralı dizi yazılır.",
+    ),
+  ],
+};
+
+/** Üretilen kısa izleme yerine, konuyu adım adım gösteren ayrı program. */
+const IZLER: Record<string, Trace> = { "cpp.c22-siralama": SIRALAMA_IZI };
 
 const lessons = [
   practice(
@@ -162,4 +310,6 @@ const lessons = [
     ],
   ),
 ];
-export const LESSONS = Object.fromEntries(lessons.map((l) => [l.id, l]));
+export const LESSONS = Object.fromEntries(
+  lessons.map((l) => [l.id, { ...l, trace: IZLER[l.id] ?? l.trace }]),
+);
