@@ -1,3 +1,4 @@
+import { tuzakBasligi } from "./tuzak.ts";
 import type { CalismaSonucu, CppHata, DerlemeSonucu } from "./types.ts";
 
 /**
@@ -413,6 +414,11 @@ export function cikisKodu(cikis: number): string {
 }
 
 export function calismaDurumu(c: CalismaSonucu): DurumMetni {
+  if (c.tuzak)
+    return {
+      asama: c.tuzak.neden === "bellekSiniri" ? "sinir" : "hata",
+      metin: `Program durduruldu: ${tuzakBasligi(c.tuzak, c.stderr)}.`,
+    };
   if (c.durum === "bitti") {
     if (c.cikis === 0)
       return { asama: "basarili", metin: "Program başarıyla bitti." };
@@ -455,6 +461,18 @@ export function hataBasligi(h: CppHata): string {
       return "Kod bu sırada değişti. Yeniden derleyin.";
     case "kayit":
       return "Dosya kaydedilemedi; kod derlenmedi. Yazdıkların editörde duruyor.";
+    case "wasiYok":
+      return "Kendi kodunu çalıştıran C++ paketi bulunamadı.";
+    case "wasiSurum":
+      return "Kendi kodunu çalıştıran C++ paketinin sürümü bu uygulamaya uygun değil.";
+    case "wasiBozuk":
+      return "Kendi kodunu çalıştıran C++ paketi eksik ya da değiştirilmiş. Paketi yeniden kur.";
+    case "wasiEksik":
+      return "Kendi kodunu derlemek için gereken Microsoft Visual C++ kitaplığı bulunamadı.";
+    case "guvenilmeyen":
+      return "Bu kod yerel derleyiciyle çalıştırılamaz.";
+    case "kaynakBuyuk":
+      return "Dosya çok büyük; en çok 256 KiB derlenebilir.";
     case "dosyaYok":
       return "Çalışma dosyası bulunamadı.";
     default:
@@ -471,6 +489,19 @@ export function hataya(e: unknown): CppHata {
   if (e && typeof e === "object" && "tur" in e && "mesaj" in e)
     return e as CppHata;
   return { tur: "sistem", mesaj: e instanceof Error ? e.message : String(e) };
+}
+
+/** Kodun nerede çalıştığını öğrenciye anlatan kısa etiket ve açıklama (0.7.10B). */
+export function ortamBilgisi(ogrenci: boolean): { ad: string; not: string } {
+  return ogrenci
+    ? {
+        ad: "Güvenli ortam · WebAssembly",
+        not: "Kendi dosyan WebAssembly'ye çevrilir ve bilgisayarının dosyalarına, ağına ve programlarına erişemeyen kapalı bir ortamda çalışır. Dil ve standart kütüphane aynıdır; işletim sistemi özellikleri (windows.h, system, iş parçacıkları) yoktur.",
+      }
+    : {
+        ad: "Yerel derleyici · hazır örnek",
+        not: "Hazır örnek LLVM-MinGW ile Windows programına çevrilir ve yalıtılmış bir süreçte çalışır.",
+      };
 }
 
 export function sureMetni(ms: number): string {

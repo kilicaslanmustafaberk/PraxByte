@@ -144,6 +144,16 @@
   margin: 4px 0 0;
   font-size: 12px;
 }
+.cpp-tuzak {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--error);
+  font-size: 13px;
+}
+
 .cpp-hata {
   margin-bottom: 8px;
   color: var(--error);

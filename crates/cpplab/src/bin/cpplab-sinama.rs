@@ -9,6 +9,7 @@
 //! cpplab-sinama guvenlik [--paket D] [--kok D] güvenlik ve dayanıklılık sınamaları
 //! cpplab-sinama olcum [--tekrar N] [--paket D] ölçümler (LLVM, yalıtımlı ve yalıtımsız)
 //! cpplab-sinama paket-uret <kaynak> <hedef>    çekirdek dil paketi + lisans dosyaları + bildirim
+//! cpplab-sinama wasi-paket-uret <wasi-sdk> <koşucu.exe> <hedef>  öğrenci kodu paketi (0.7.10C)
 //! cpplab-sinama paket-sina <paket>             eksik/yanlış sürüm/değişmiş/taşınmış senaryoları
 //! cpplab-sinama wasi --wasi <paket>            öğrenci kodu hattı: kütüphane, sınırlar, yasaklar (0.7.10)
 //! cpplab-sinama senaryo --klasor <D> [--wasi <paket>]  proje senaryoları
@@ -116,12 +117,15 @@ fn main() {
         "etkilesim" => etkilesim(),
         "olcum" => olcum(),
         "paket-uret" => paket_uret(),
+        "wasi-paket-uret" => wasi_paket_uret(),
         "paket-sina" => paket_sina(),
         "isci" => isci(),
         "kos" => kos(),
         "yetenek" => {
-            let y = Yetenek::tureti(YETENEK).expect("yetenek");
-            println!("{} {}", y.ad, y.metin());
+            for ad in [YETENEK, wasi::YETENEK_ARAC, wasi::YETENEK_KOSUCU] {
+                let y = Yetenek::tureti(ad).expect("yetenek");
+                println!("{} {}", y.ad, y.metin());
+            }
             0
         }
         "temizle" => {
@@ -2197,6 +2201,89 @@ fn paket_uret() -> i32 {
         b.dosyalar.len(),
         toplam as f64 / 1048576.0,
         t.elapsed().as_secs_f64(),
+        kum::sha256(metin.as_bytes()).unwrap()
+    );
+    0
+}
+
+/// WASI SDK'dan pakete giren dosyalar: derleyici, bağlayıcı, C++20 başlıkları ve istisnalı
+/// (`eh`) kitaplıklar. C++03 başlık kopyası, istisnasız sürüm, LTO ve paylaşımlı kitaplıklar girmez.
+fn wasi_cekirdek_mi(r: &str) -> bool {
+    const LIB: &str = "share/wasi-sysroot/lib/wasm32-wasip1/";
+    if let Some(l) = r.strip_prefix(LIB) {
+        return [
+            "crt1-command.o",
+            "libc.a",
+            "libc-printscan-long-double.a",
+            "eh/libc++.a",
+            "eh/libc++abi.a",
+            "eh/libunwind.a",
+        ]
+        .contains(&l);
+    }
+    matches!(r, "bin/clang.exe" | "bin/wasm-ld.exe" | "VERSION")
+        || r.starts_with("lib/clang/23/include/")
+        || r == "lib/clang/23/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a"
+        || (r.starts_with("share/wasi-sysroot/include/")
+            && !r.contains("/__cxx03/")
+            && !r.contains("/v1/experimental/"))
+}
+
+fn wasi_paket_uret() -> i32 {
+    let a: Vec<PathBuf> = std::env::args().skip(2).map(PathBuf::from).collect();
+    let [kaynak, kosucu, hedef] = a.as_slice() else {
+        println!("kullanım: wasi-paket-uret <wasi-sdk> <koşucu.exe> <hedef>");
+        return 2;
+    };
+    if hedef.exists() {
+        println!("Hedef zaten var: {}", hedef.display());
+        return 1;
+    }
+    let kopyala = |k: &Path, rel: &str| {
+        let h = hedef.join(rel);
+        std::fs::create_dir_all(h.parent().unwrap()).expect("klasör");
+        std::fs::copy(k, &h).expect(rel);
+    };
+    for rel in paket::dosyalari_listele(kaynak).expect("kaynak") {
+        if wasi_cekirdek_mi(&rel) {
+            kopyala(&kaynak.join(&rel), &rel);
+        }
+    }
+    kopyala(kosucu, "kosucu/praxbyte-wasi-kosucu.exe");
+    let lisans = Path::new(env!("CARGO_MANIFEST_DIR")).join("lisans");
+    for l in ["WASI-BILDIRIMLERI.txt", "KOSUCU-BILDIRIMLERI.txt"] {
+        kopyala(&lisans.join(l), l);
+    }
+    std::fs::write(
+        hedef.join("PRAXBYTE-BENIOKU.txt"),
+        "PraxByte öğrenci kodu paketi (dağıtım için henüz onaylanmadı)\n\
+         Kaynak: https://github.com/WebAssembly/wasi-sdk/releases/tag/wasi-sdk-35 (LLVM 23.1.6)\n\
+         Yalnız wasm32-wasip1 hedefi, clang, wasm-ld, başlıklar ve gereken kitaplıklar alındı.\n\
+         clang ve wasm-ld, Microsoft Visual C++ çalışma kitaplığını ister; kitaplık pakette yoktur.\n\
+         Lisanslar: WASI-BILDIRIMLERI.txt ve KOSUCU-BILDIRIMLERI.txt.\n",
+    )
+    .expect("beni oku");
+    let alanlar = [
+        ("paket", "cpp-wasi-x64"),
+        ("surum", paket::WASI_SURUM),
+        ("llvm", "23.1.6"),
+        ("hedef", "wasm32-wasip1"),
+        ("derleyici", "bin/clang.exe"),
+        ("baglayici", "bin/wasm-ld.exe"),
+        ("kosucu", "kosucu/praxbyte-wasi-kosucu.exe"),
+    ];
+    let b = paket::bildirim_uret(
+        hedef,
+        alanlar.map(|(k, v)| (k.to_string(), v.to_string())).into(),
+    )
+    .expect("bildirim");
+    let metin = b.metin();
+    std::fs::write(hedef.join(paket::BILDIRIM), &metin).expect("bildirim");
+    let toplam: u64 = b.dosyalar.iter().map(|d| d.boyut).sum();
+    println!(
+        "{} dosya, {:.1} MiB. Bildirim SHA-256: {}",
+        b.dosyalar.len(),
+        toplam as f64 / 1048576.0,
         kum::sha256(metin.as_bytes()).unwrap()
     );
     0

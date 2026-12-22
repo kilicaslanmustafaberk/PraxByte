@@ -12,11 +12,17 @@
 //! - İş bittiğinde oturum kapanmış, profil değişmiş ya da iş başka bir istekle geçilmişse sonuç
 //!   eski sayılır ve atılır (`eskiOturum` / `eskiIstek`).
 //! - Yalıtım kurulamazsa hiçbir şey çalışmaz; yalıtımsız yedek yol yoktur.
+//! - Yerel derleyici (`derle`) yalnız `sabit` modülündeki incelenmiş örnekleri kabul eder.
+//!   Öğrenci dosyası (`derle_ogrenci`) yalnız WebAssembly'ye çevrilir ve koşucuda çalışır
+//!   (0.7.10B). WASI paketi yoksa ya da bozuksa öğrenci kodu çalışmaz; yerel yola dönülmez.
+//!   Paket, ilk öğrenci derlemesinde tam doğrulanır ve oturum boyunca kilitlenir.
 
 use crate::arac::{self, Arac, Hat, YETENEK};
 use crate::kum::{self, Calisma, Durum, KumHata, Sinir, Yetenek};
 use crate::paket::{self, Derinlik, PaketHata};
+use crate::sabit;
 use crate::tani::{self, Tani};
+use crate::wasi::{self, Tuzak, WasiArac, WasiHat, Yetenekler};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
@@ -79,8 +85,17 @@ impl From<KumHata> for CppHata {
 /// Oturumun hangi profil oturumuna ait olduğu (profil kimliği, dönem). Tauri katmanı verir.
 pub type ProfilBagi = (String, u64);
 
+/// Öğrenci kodunun derleyici ve koşucu paketi (0.7.10B).
+#[derive(Clone, Debug)]
+pub struct WasiAyar {
+    pub paket: PathBuf,
+    pub bildirim_ozeti: String,
+    pub surum: String,
+}
+
 #[derive(Clone, Debug)]
 pub struct Ayar {
+    pub wasi: WasiAyar,
     pub paket: PathBuf,
     pub bildirim_ozeti: String,
     pub surum: String,
@@ -94,6 +109,11 @@ impl Ayar {
     /// Ürün ayarı: Program Files altındaki paket, sabit sürüm ve bildirim özeti.
     pub fn urun() -> Result<Ayar, String> {
         Ok(Ayar {
+            wasi: WasiAyar {
+                paket: crate::konum::wasi_yolu()?,
+                bildirim_ozeti: paket::WASI_BILDIRIM_OZETI.into(),
+                surum: paket::WASI_SURUM.into(),
+            },
             paket: crate::konum::paket_yolu()?,
             bildirim_ozeti: paket::BILDIRIM_OZETI.into(),
             surum: paket::SURUM.into(),
@@ -127,6 +147,8 @@ pub struct DerlemeSonucu {
     pub tanilar: Vec<Tani>,
     pub ham_tani: String,
     pub sure_ms: u64,
+    /// Kaynağın çevrildiği ortam: `yerel` (sabit örnek) ya da `wasi` (öğrenci dosyası).
+    pub ortam: &'static str,
 }
 
 /// Çalıştırma sonucu.
@@ -140,6 +162,8 @@ pub struct CalismaSonucu {
     pub stderr: String,
     pub sure_ms: u64,
     pub tepe_bellek: usize,
+    /// WebAssembly ortamı programı durdurduysa nedeni ve satırı.
+    pub tuzak: Option<Tuzak>,
 }
 
 /// Durum olayı: `derleniyor`, `calisiyor`, `bitti`.
@@ -194,14 +218,30 @@ struct EtkinIs {
 /// Etkileşimli çalıştırmada tek seferde gönderilebilecek en büyük girdi parçası (bayt).
 pub const GIRDI_PARCASI_EN_COK: usize = 4096;
 
+/// Derleme çıktısı. Tür, programın hangi yolla çalışacağını belirler; öğrenci derlemesi
+/// hiçbir zaman `Yerel` üretmez.
+#[derive(Clone)]
+enum Cikti {
+    Yerel(Arc<Vec<u8>>),
+    Wasi(Arc<Vec<u8>>),
+}
+
+struct WasiOrtam {
+    arac: WasiArac,
+    yetenek: Yetenekler,
+    _kilit: paket::Kilit,
+}
+
 struct Oturum {
     id: u64,
     profil: ProfilBagi,
     arac: Arc<Arac>,
     yetenek: Arc<Yetenek>,
     _kilit: Arc<paket::Kilit>,
-    /// Son başarılı derlemenin istek kimliği ve EXE'si.
-    son_exe: Option<(u64, Arc<Vec<u8>>)>,
+    /// İlk öğrenci derlemesinde doğrulanıp açılır.
+    wasi: Option<Arc<WasiOrtam>>,
+    /// Son başarılı derlemenin istek kimliği ve çıktısı.
+    son_exe: Option<(u64, Cikti)>,
     etkin: Option<EtkinIs>,
 }
 
@@ -290,6 +330,15 @@ impl CppLab {
         }
     }
 
+    /// Öğrenci kodu paketinin hızlı denetimi; sorun yoksa `None`. Tam denetim ilk öğrenci
+    /// derlemesinde yapılır.
+    pub fn ogrenci_paketi_sorunu(&self) -> Option<CppHata> {
+        let a = &self.ayar.wasi;
+        paket::dogrula(&a.paket, &a.bildirim_ozeti, &a.surum, Derinlik::Hizli)
+            .err()
+            .map(|e| wasi_hatasi(&e))
+    }
+
     /// Etkin oturum kimliği.
     pub fn etkin_oturum(&self) -> Option<u64> {
         self.kilit().oturum.as_ref().map(|o| o.id)
@@ -356,6 +405,7 @@ impl CppLab {
             arac: Arc::new(arac),
             yetenek: Arc::new(yetenek),
             _kilit: kilit,
+            wasi: None,
             son_exe: None,
             etkin: None,
         });
@@ -508,12 +558,82 @@ impl CppLab {
         }
     }
 
-    /// Kaynağı derler ve bağlar. Engelleyen işlem: iş havuzunda çağrılır.
+    /// Sabit örneği yerel derleyiciyle derler. Başka kaynak burada, çağıran ne derse desin,
+    /// reddedilir. Engelleyen işlem: iş havuzunda çağrılır.
     pub fn derle(
         &self,
         oturum: u64,
         profil: &ProfilBagi,
         kaynak: &str,
+        olay: &dyn Fn(Olay),
+    ) -> Result<DerlemeSonucu, CppHata> {
+        self.derle_ic(oturum, profil, kaynak, false, olay)
+    }
+
+    /// Öğrenci dosyasını (değiştirilmemiş örnek kopyası dahil) WebAssembly'ye derler.
+    pub fn derle_ogrenci(
+        &self,
+        oturum: u64,
+        profil: &ProfilBagi,
+        kaynak: &str,
+        olay: &dyn Fn(Olay),
+    ) -> Result<DerlemeSonucu, CppHata> {
+        self.derle_ic(oturum, profil, kaynak, true, olay)
+    }
+
+    /// Oturumun WASI ortamı; ilk kullanımda paket kilitlenir ve tam doğrulanır.
+    fn wasi_ortami(&self, b: &IsBileti) -> Result<Arc<WasiOrtam>, CppHata> {
+        let a = &self.ayar.wasi;
+        let dogrula = |d| {
+            paket::dogrula(&a.paket, &a.bildirim_ozeti, &a.surum, d).map_err(|e| wasi_hatasi(&e))
+        };
+        let liste = dogrula(Derinlik::Hizli)?;
+        if let Some(w) = self
+            .kilit()
+            .oturum
+            .as_ref()
+            .filter(|o| o.id == b.oturum)
+            .and_then(|o| o.wasi.clone())
+        {
+            return Ok(w);
+        }
+        if let Some(d) = crate::konum::eksik_vc_kitapligi() {
+            return Err(CppHata::yeni(
+                "wasiEksik",
+                format!(
+                    "Kendi kodunu derlemek için Microsoft Visual C++ çalışma kitaplığı gerekiyor \
+                     ({d} bulunamadı). Kod derlenmedi."
+                ),
+            ));
+        }
+        let kilit = paket::kilitle(&liste).map_err(|e| wasi_hatasi(&e))?;
+        let d = dogrula(Derinlik::Tam)?;
+        let w = Arc::new(WasiOrtam {
+            arac: WasiArac::yeni(&d.kok).map_err(|e| CppHata::yeni("wasiBozuk", e))?,
+            yetenek: Yetenekler::yeni().map_err(KumHata::Yalitim)?,
+            _kilit: kilit,
+        });
+        if let Some(o) = self.kilit().oturum.as_mut().filter(|o| o.id == b.oturum) {
+            o.wasi = Some(w.clone());
+        }
+        Ok(w)
+    }
+
+    fn wasi_hat<'a>(&self, w: &'a WasiOrtam) -> WasiHat<'a> {
+        WasiHat {
+            arac: &w.arac,
+            yetenek: &w.yetenek,
+            derleme_siniri: self.ayar.derleme_siniri.clone(),
+            pid: None,
+        }
+    }
+
+    fn derle_ic(
+        &self,
+        oturum: u64,
+        profil: &ProfilBagi,
+        kaynak: &str,
+        ogrenci: bool,
         olay: &dyn Fn(Olay),
     ) -> Result<DerlemeSonucu, CppHata> {
         if kaynak.len() > KAYNAK_EN_COK {
@@ -522,26 +642,46 @@ impl CppLab {
                 format!("Kaynak {} KiB'tan büyük olamaz.", KAYNAK_EN_COK / 1024),
             ));
         }
+        if !ogrenci && !sabit::izinli(kaynak) {
+            return Err(CppHata::yeni(
+                "guvenilmeyen",
+                "Yerel derleyici yalnız PraxByte'ın sabit örneklerini derler. Kod derlenmedi.",
+            ));
+        }
         let b = self.is_al(oturum, profil, None)?;
         olay(Olay {
             oturum,
             istek: b.istek,
             tur: "derleniyor",
         });
-        // Her derlemeden önce hızlı denetim (oturumda tam denetim yapıldı, dosyalar kilitli).
-        paket::dogrula(
-            &self.ayar.paket,
-            &self.ayar.bildirim_ozeti,
-            &self.ayar.surum,
-            Derinlik::Hizli,
-        )?;
         let t0 = Instant::now();
-        let is = Calisma::yeni(&self.ayar.gecici_kok)
-            .map_err(|e| CppHata::yeni("sistem", format!("iş klasörü: {e}")))?;
-        let d = arac::derle(&self.hat(&b), &is, kaynak.as_bytes(), &b.iptal)?;
-        drop(is);
+        let is_ac = || {
+            Calisma::yeni(&self.ayar.gecici_kok)
+                .map_err(|e| CppHata::yeni("sistem", format!("iş klasörü: {e}")))
+        };
+        let (cikti, durum, tani) = if ogrenci {
+            let w = self.wasi_ortami(&b)?;
+            // Paket doğrulanırken oturum kapanmış ya da istek geçilmiş olabilir.
+            self.gecerli(&b)?;
+            let is = is_ac()?;
+            let d = wasi::derle(&self.wasi_hat(&w), &is, kaynak.as_bytes(), &b.iptal)?;
+            let durum = d.bagla.as_ref().unwrap_or(&d.derle).durum;
+            (d.wasm.map(|m| Cikti::Wasi(Arc::new(m))), durum, d.tani)
+        } else {
+            // Her derlemeden önce hızlı denetim (oturumda tam denetim yapıldı, dosyalar kilitli).
+            paket::dogrula(
+                &self.ayar.paket,
+                &self.ayar.bildirim_ozeti,
+                &self.ayar.surum,
+                Derinlik::Hizli,
+            )?;
+            let is = is_ac()?;
+            let d = arac::derle(&self.hat(&b), &is, kaynak.as_bytes(), &b.iptal)?;
+            let durum = d.bagla.as_ref().unwrap_or(&d.derle).durum;
+            (d.exe.map(|m| Cikti::Yerel(Arc::new(m))), durum, d.tani)
+        };
         self.gecerli(&b)?;
-        let mut ham = d.tani.clone();
+        let mut ham = tani.clone();
         if ham.len() > HAM_TANI_EN_COK {
             let mut n = HAM_TANI_EN_COK;
             while !ham.is_char_boundary(n) {
@@ -549,15 +689,15 @@ impl CppLab {
             }
             ham.truncate(n);
         }
-        let durum = d.bagla.as_ref().unwrap_or(&d.derle).durum;
         let sonuc = DerlemeSonucu {
             oturum,
             istek: b.istek,
-            basarili: d.basarili(),
+            basarili: cikti.is_some(),
             durum: durum_adi(durum),
-            tanilar: tani::ayristir(&d.tani, kaynak),
+            tanilar: tani::ayristir(&tani, kaynak),
             ham_tani: ham,
             sure_ms: t0.elapsed().as_millis() as u64,
+            ortam: if ogrenci { "wasi" } else { "yerel" },
         };
         {
             let mut ic = self.kilit();
@@ -570,7 +710,7 @@ impl CppLab {
                 if o.etkin.as_ref().map(|e| e.istek) != Some(b.istek) {
                     return Err(CppHata::yeni("eskiIstek", "Derleme geçersiz oldu."));
                 }
-                o.son_exe = d.exe.map(|e| (b.istek, Arc::new(e)));
+                o.son_exe = cikti.map(|c| (b.istek, c));
             }
         }
         olay(Olay {
@@ -657,7 +797,7 @@ impl CppLab {
             ));
         }
         let b = self.is_al(oturum, profil, Some(derleme))?;
-        let exe = {
+        let (cikti, ortam) = {
             let ic = self.kilit();
             let o = ic
                 .oturum
@@ -665,7 +805,7 @@ impl CppLab {
                 .filter(|o| o.id == oturum)
                 .ok_or_else(eski_oturum)?;
             match &o.son_exe {
-                Some((id, e)) if *id == derleme => e.clone(),
+                Some((id, e)) if *id == derleme => (e.clone(), o.wasi.clone()),
                 _ => {
                     return Err(CppHata::yeni(
                         "derlemeYok",
@@ -681,16 +821,12 @@ impl CppLab {
         });
         let is = Calisma::yeni(&self.ayar.gecici_kok)
             .map_err(|e| CppHata::yeni("sistem", format!("iş klasörü: {e}")))?;
-        let s = match canli {
-            None => arac::calistir(
-                &self.hat(&b),
-                &is,
-                &exe,
-                girdi.as_bytes(),
-                &[],
-                &b.iptal,
-                None,
-            )?,
+        let mut sinir = match cikti {
+            Cikti::Yerel(_) => self.ayar.calistirma_siniri.clone(),
+            Cikti::Wasi(_) => wasi::calistirma_siniri(&self.ayar.calistirma_siniri),
+        };
+        let etkilesim = match canli {
+            None => None,
             Some(canli) => {
                 let (gonder, al) = std::sync::mpsc::channel();
                 if !girdi.is_empty() {
@@ -708,16 +844,39 @@ impl CppLab {
                         e.girdi = Some(gonder);
                     }
                 }
-                let sinir = Sinir {
-                    sure: Sinir::etkilesimli().sure,
-                    ..self.ayar.calistirma_siniri.clone()
-                };
-                let e = kum::Etkilesim {
+                sinir.sure = Sinir::etkilesimli().sure;
+                Some(kum::Etkilesim {
                     girdi: Mutex::new(Some(al)),
                     olay: canli,
-                };
-                arac::calistir_etkilesimli(&self.hat(&b), &is, &exe, &[], &sinir, &e, &b.iptal, None)?
+                })
             }
+        };
+        let (s, tuzak) = match (&cikti, etkilesim) {
+            (Cikti::Wasi(m), e) => {
+                let w = ortam.ok_or_else(eski_oturum)?;
+                let g = if e.is_some() { &[] } else { girdi.as_bytes() };
+                wasi::calistir(&self.wasi_hat(&w), &is, m, g, &sinir, e, &b.iptal)?
+            }
+            (Cikti::Yerel(exe), None) => {
+                let g = girdi.as_bytes();
+                (
+                    arac::calistir(&self.hat(&b), &is, exe, g, &[], &b.iptal, None)?,
+                    None,
+                )
+            }
+            (Cikti::Yerel(exe), Some(e)) => (
+                arac::calistir_etkilesimli(
+                    &self.hat(&b),
+                    &is,
+                    exe,
+                    &[],
+                    &sinir,
+                    &e,
+                    &b.iptal,
+                    None,
+                )?,
+                None,
+            ),
         };
         drop(is);
         self.gecerli(&b)?;
@@ -735,7 +894,33 @@ impl CppLab {
             stderr: String::from_utf8_lossy(&s.stderr).into_owned(),
             sure_ms: s.sure.as_millis() as u64,
             tepe_bellek: s.tepe_bellek,
+            tuzak,
         })
+    }
+}
+
+/// Öğrenci kodu paketinin sorunları ayrı kodlarla bildirilir; hazır örnekler etkilenmez.
+fn wasi_hatasi(e: &PaketHata) -> CppHata {
+    match e {
+        PaketHata::Yok(_) => CppHata::yeni(
+            "wasiYok",
+            "Kendi kodunu çalıştırma paketi kurulu değil. Kod derlenmedi; hazır örnekler ve \
+             dersler çalışmaya devam eder.",
+        ),
+        PaketHata::Surum { beklenen, bulunan } => CppHata::yeni(
+            "wasiSurum",
+            format!(
+                "Kendi kodunu çalıştırma paketinin sürümü {bulunan}; bu PraxByte sürümü \
+                 {beklenen} bekliyor. Kod derlenmedi."
+            ),
+        ),
+        _ => CppHata::yeni(
+            "wasiBozuk",
+            format!(
+                "Kendi kodunu çalıştırma paketi değiştirilmiş ya da eksik ({e}). Güvenlik için \
+                 kod derlenmedi; paketi yeniden kurun."
+            ),
+        ),
     }
 }
 

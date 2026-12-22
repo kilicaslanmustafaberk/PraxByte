@@ -3,7 +3,10 @@
 // bağımlılıkları ile yordamsal makrolar hariç). npm: package-lock içindeki üretim bağımlılıkları.
 // Metinler yerel paket kaynaklarından birebir alınır; bulunamayan metin uydurulmaz, listelenir.
 // Bu teknik bir dökümdür, hukukî görüş değildir.
-// Kullanım: node tools/surum/lisanslar.mjs <çıktı klasörü>
+// Paketinde metin bulunmayan bileşenin resmî deposundan alınan metni tools/surum/ek-lisanslar
+// içindedir; KAYNAKLAR.md her metnin adresini ve sürümünü gösterir.
+// Kullanım: node tools/surum/lisanslar.mjs <çıktı klasörü> [--kosucu]
+// --kosucu (0.7.10): masaüstü uygulaması yerine WebAssembly koşucusunun bağımlılıkları.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -14,6 +17,14 @@ const kok = fileURLToPath(new URL("../../", import.meta.url));
 const hedef = resolve(process.argv[2] ?? "");
 if (!process.argv[2]) throw Error("çıktı klasörü gerekli");
 const LISANS = /^(licen[cs]e|copying|notice|unlicense|copyright)|third.?party/i;
+const KOSUCU = process.argv.includes("--kosucu");
+const EK = fileURLToPath(new URL("ek-lisanslar/", import.meta.url));
+const ekMetin = (ad, surum, bulunan) => {
+	const dosya = `${ad}-${surum}.txt`;
+	return bulunan.length || !existsSync(join(EK, dosya))
+		? bulunan
+		: [{ dosya: "resmî depodan", metin: readFileSync(join(EK, dosya), "utf8") }];
+};
 const metinler = (k) =>
 	existsSync(k)
 		? readdirSync(k, { withFileTypes: true })
@@ -24,7 +35,7 @@ const metinler = (k) =>
 const m = JSON.parse(
 	execFileSync("cargo", [
 		"metadata", "--offline", "--locked", "--format-version", "1", "--filter-platform", "x86_64-pc-windows-msvc",
-		"--manifest-path", join(kok, "apps/desktop/src-tauri/Cargo.toml"),
+		"--manifest-path", join(kok, KOSUCU ? "crates/wasi-kosucu/Cargo.toml" : "apps/desktop/src-tauri/Cargo.toml"),
 	], { encoding: "utf8", maxBuffer: 1 << 28 }),
 );
 const paket = new Map(m.packages.map((p) => [p.id, p]));
@@ -42,12 +53,12 @@ while (sira.length) {
 const bilesen = [...gorulen]
 	.map((id) => paket.get(id))
 	.filter((p) => p.source)
-	.map((p) => ({ tur: "Rust", ad: p.name, surum: p.version, lisans: p.license ?? "belirtilmemiş", kaynak: p.repository ?? "", metin: metinler(dirname(p.manifest_path)) }));
+	.map((p) => ({ tur: "Rust", ad: p.name, surum: p.version, lisans: p.license ?? "belirtilmemiş", kaynak: p.repository ?? "", metin: ekMetin(p.name, p.version, metinler(dirname(p.manifest_path))) }));
 const kilit = JSON.parse(readFileSync(join(kok, "apps/desktop/package-lock.json"), "utf8"));
 for (const [yol, p] of Object.entries(kilit.packages))
-	if (yol && !p.dev && !p.optional && !p.devOptional) {
+	if (!KOSUCU && yol && !p.dev && !p.optional && !p.devOptional) {
 		const k = join(kok, "apps/desktop", yol);
-		bilesen.push({ tur: "npm", ad: yol.split("node_modules/").pop(), surum: p.version, lisans: p.license ?? "belirtilmemiş", kaynak: p.resolved ?? "", metin: metinler(k) });
+		bilesen.push({ tur: "npm", ad: yol.split("node_modules/").pop(), surum: p.version, lisans: p.license ?? "belirtilmemiş", kaynak: p.resolved ?? "", metin: ekMetin(yol.split("node_modules/").pop(), p.version, metinler(k)) });
 	}
 bilesen.sort((a, b) => a.tur.localeCompare(b.tur) || a.ad.localeCompare(b.ad));
 

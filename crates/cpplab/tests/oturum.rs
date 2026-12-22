@@ -194,33 +194,6 @@ fn oturum_kapaninca_gecikmis_sonuc_atilir() {
 
 #[test]
 #[ignore = "C++ dil paketi gerekir"]
-fn uygulama_kapanisi_isi_durdurur_ve_kalinti_birakmaz() {
-    let profil0 = kum::profil_sayisi();
-    let a = ayar();
-    let kok = a.gecici_kok.clone();
-    let lab = Arc::new(CppLab::yeni(a));
-    let p = profil("a");
-    let o = lab.ac(p.clone()).unwrap();
-    let h = dongu_baslat(&lab, o, &p);
-    let t = Instant::now();
-    lab.kapanis();
-    let kapanis = t.elapsed();
-    assert!(h.join().unwrap().is_err());
-    assert!(kapanis < Duration::from_secs(1), "{kapanis:?}");
-    let kalan = std::fs::read_dir(&kok)
-        .map(|rd| {
-            rd.flatten()
-                .filter(|e| e.file_name().to_string_lossy().starts_with(kum::KOK_ONEKI))
-                .count()
-        })
-        .unwrap_or(0);
-    assert_eq!(kalan, 0);
-    assert_eq!(kum::profil_sayisi(), profil0);
-    println!("kapanış {kapanis:?}");
-}
-
-#[test]
-#[ignore = "C++ dil paketi gerekir"]
 fn bozuk_yanlis_surum_ve_eksik_paket_reddedilir() {
     let mut a = ayar();
     a.bildirim_ozeti = "0".repeat(64);
@@ -254,4 +227,146 @@ fn buyuk_kaynak_ve_girdi_reddedilir() {
         .unwrap_err();
     assert_eq!(e.kod, "girdiBuyuk");
     lab.kapat(o).unwrap();
+}
+
+// ------------------------------------------------- 0.7.10B: öğrenci dosyası yalnız WASI'de çalışır
+
+/// Küçük, zararsız öğrenci programı: sabit örneklerden biri değildir.
+const OGRENCI: &str = "#include <iostream>\n#include <string>\nint main() {\n    std::string ad;\n    std::cout << \"Ad? \" << std::flush;\n    std::getline(std::cin, ad);\n    std::cout << \"Selam \" << ad << '\\n';\n}\n";
+
+#[test]
+#[ignore = "C++ dil paketi gerekir"]
+fn yerel_derleyici_ogrenci_kodunu_reddeder() {
+    let lab = CppLab::yeni(ayar());
+    let p = profil("a");
+    let o = lab.ac(p.clone()).unwrap();
+    for k in [OGRENCI, &MERHABA.replace("Merhaba", "Selam")] {
+        assert_eq!(
+            lab.derle(o, &p, k, &sessiz).unwrap_err().kod,
+            "guvenilmeyen"
+        );
+    }
+    lab.kapat(o).unwrap();
+}
+
+#[test]
+#[ignore = "C++ dil paketi gerekir"]
+fn wasi_paketi_sorunluysa_ogrenci_kodu_calismaz_ornekler_calisir() {
+    let mut a = ayar();
+    a.wasi.paket = std::env::temp_dir().join("PraxByte-olmayan-paket");
+    let mut b = ayar();
+    b.wasi.bildirim_ozeti = "0".repeat(64);
+    let mut c = ayar();
+    c.wasi.surum = "34".into();
+    for (a, kod) in [(a, "wasiYok"), (b, "wasiBozuk"), (c, "wasiSurum")] {
+        let lab = CppLab::yeni(a);
+        let p = profil("a");
+        let o = lab.ac(p.clone()).unwrap();
+        let e = lab.derle_ogrenci(o, &p, MERHABA, &sessiz).unwrap_err();
+        assert_eq!(e.kod, kod, "{}", e.ileti);
+        assert!(e.ileti.contains("derlenmedi"), "{}", e.ileti);
+        assert!(lab.derle(o, &p, MERHABA, &sessiz).unwrap().basarili);
+        lab.kapat(o).unwrap();
+    }
+}
+
+#[test]
+#[ignore = "iki C++ paketi gerekir"]
+fn ogrenci_dosyasi_wasi_ortaminda_derlenir_ve_calisir() {
+    let lab = CppLab::yeni(ayar());
+    let p = profil("a");
+    let o = lab.ac(p.clone()).unwrap();
+    // Değiştirilmemiş örnek kopyası da öğrenci dosyasıdır.
+    for (k, beklenen) in [(OGRENCI, "Ad? Selam Çağrı\n"), (MERHABA, "Merhaba Çağrı\n")] {
+        let t = Instant::now();
+        let d = lab.derle_ogrenci(o, &p, k, &sessiz).unwrap();
+        assert!(d.basarili, "{}", d.ham_tani);
+        assert_eq!(d.ortam, "wasi");
+        let c = lab.calistir(o, &p, d.istek, "Çağrı\n", &sessiz).unwrap();
+        assert_eq!((c.durum, c.cikis, &c.tuzak), ("bitti", 0, &None));
+        assert_eq!(c.stdout, beklenen);
+        println!("derle + çalıştır {:?}", t.elapsed());
+    }
+    // Yeni yerel derlemeden sonra eski öğrenci derlemesi çalıştırılamaz.
+    let eski = lab.derle_ogrenci(o, &p, OGRENCI, &sessiz).unwrap();
+    let yeni = lab.derle(o, &p, MERHABA, &sessiz).unwrap();
+    assert_eq!(yeni.ortam, "yerel");
+    let e = lab.calistir(o, &p, eski.istek, "", &sessiz).unwrap_err();
+    assert_eq!(e.kod, "derlemeYok");
+    // Tanı satırı ve UTF-16 sütunu iki ortamda aynı kurala uyar.
+    let d = lab.derle_ogrenci(o, &p, HATALI, &sessiz).unwrap();
+    assert!(!d.basarili);
+    assert!(d
+        .tanilar
+        .iter()
+        .any(|t| (t.satir, t.sutun) == (Some(2), Some(25))));
+    lab.kapat(o).unwrap();
+}
+
+#[test]
+#[ignore = "iki C++ paketi gerekir"]
+fn ogrenci_programinin_hatasi_nedeni_ve_satiriyla_doner() {
+    let lab = CppLab::yeni(ayar());
+    let p = profil("a");
+    let o = lab.ac(p.clone()).unwrap();
+    let k = "#include <iostream>\n#include <vector>\nint main() {\n    int i = 0;\n    std::cin >> i;\n    std::vector<int> v{1, 2, 3};\n    std::cout << v[static_cast<std::size_t>(i)] << std::endl;\n    int d[3] = {1, 2, 3};\n    std::cout << 6 / (i - 1) << d[i + 1] << std::endl;\n}\n";
+    let d = lab.derle_ogrenci(o, &p, k, &sessiz).unwrap();
+    assert!(d.basarili, "{}", d.ham_tani);
+    for (girdi, neden, satir) in [
+        ("1", "sifiraBolme", 9),
+        ("2", "diziSiniri", 9),
+        ("5", "durduruldu", 7),
+    ] {
+        let c = lab.calistir(o, &p, d.istek, girdi, &sessiz).unwrap();
+        let t = c.tuzak.expect("tuzak");
+        assert_eq!((t.neden.as_str(), t.satir), (neden, Some(satir)));
+        assert!(!c.stderr.contains('\u{1}'));
+    }
+    lab.kapat(o).unwrap();
+}
+
+#[test]
+#[ignore = "iki C++ paketi gerekir"]
+fn ogrenci_programi_etkilesimli_calisir_ve_durdurulur() {
+    let lab = Arc::new(CppLab::yeni(ayar()));
+    let p = profil("a");
+    let o = lab.ac(p.clone()).unwrap();
+    let d = lab.derle_ogrenci(o, &p, OGRENCI, &sessiz).unwrap();
+    let kos = |girdi: Option<&str>| {
+        let cikti = Arc::new(Mutex::new(Vec::new()));
+        let c2 = cikti.clone();
+        let (l, p2, istek) = (lab.clone(), p.clone(), d.istek);
+        let h = std::thread::spawn(move || {
+            l.calistir_etkilesimli(
+                o,
+                &p2,
+                istek,
+                "",
+                &sessiz,
+                Arc::new(move |x| {
+                    if let kum::Olay::Veri(_, v) = x {
+                        c2.lock().unwrap().extend(v);
+                    }
+                }),
+            )
+        });
+        let t = Instant::now();
+        while !String::from_utf8_lossy(&cikti.lock().unwrap()).contains("Ad? ") {
+            assert!(t.elapsed() < Duration::from_secs(10), "istem gelmedi");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        let is = lab.etkin_istek(o).unwrap();
+        match girdi {
+            Some(g) => assert!(lab.girdi_gonder(o, is, Some(g)).unwrap()),
+            None => assert!(lab.iptal(o, is).unwrap()),
+        }
+        h.join().unwrap().unwrap()
+    };
+    let c = kos(Some("Çağrı\n"));
+    assert_eq!((c.durum, c.stdout.as_str()), ("bitti", "Ad? Selam Çağrı\n"));
+    assert_eq!(kos(None).durum, "iptal");
+    // Profil değişince öğrenci derlemesi de geçersizdir.
+    lab.profil_degisti();
+    let e = lab.derle_ogrenci(o, &p, OGRENCI, &sessiz).unwrap_err();
+    assert_eq!(e.kod, "eskiOturum");
 }

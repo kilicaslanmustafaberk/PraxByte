@@ -47,7 +47,7 @@ export function ornekler() {
 }
 
 /** Sayfada çalışır. Durum sessionStorage'dadır; belge değişince (Monaco) korunur. */
-function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi }) {
+function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHatasi }) {
 	const ANAHTAR = "taklit";
 	const bas = () => ({
 		aktif: null, revizyon: 1, taslaklar: {}, cop: {}, ayar: null, projeler: {}, epoch: 0,
@@ -97,15 +97,16 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi }) {
 		yay("pb-cpp-olay", { oturum, istek: n, tur: "bitti" });
 		return { n, iptal: bu.iptal };
 	};
-	const derle = async (kaynak) => {
+	const derle = async (kaynak, ortam) => {
 		t.derlenen.push(kaynak);
+		t.ortamlar = [...(t.ortamlar ?? []), ortam];
 		const { n, iptal } = await yurut("derleniyor", t.derlemeMs);
 		const satirlar = kaynak.split("\n");
 		const i = satirlar.findIndex((x) => /\byok\b/.test(x));
 		const ok = !iptal && i < 0;
 		exe = ok ? { n, kaynak } : null;
 		return {
-			oturum, istek: n, basarili: ok, durum: iptal ? "iptal" : "bitti", sureMs: t.derlemeMs,
+			oturum, istek: n, basarili: ok, durum: iptal ? "iptal" : "bitti", sureMs: t.derlemeMs, ortam,
 			hamTani: i < 0 ? "" : `ornek.cpp:${i + 1}: error: use of undeclared identifier 'yok'`,
 			tanilar: i < 0 ? [] : [{
 				tur: "hata", satir: i + 1, sutun: satirlar[i].search(/\byok\b/) + 1,
@@ -118,6 +119,7 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi }) {
 		/** Program davranışı: (kaynak, girdi) → { stdout, cikis, durum } */
 		program(kaynak, girdi) {
 			if (/for \(;;\)/.test(kaynak)) return { ms: 3000, durum: "zamanAsimi", cikis: 1, stdout: "" };
+			if (/\/ sifir/.test(kaynak)) return { stdout: "önce\n", cikis: 201, tuzak: { neden: "sifiraBolme", satir: kaynak.split("\n").findIndex((x) => /\/ sifir/.test(x)) + 1 } };
 			const s = senaryo?.[girdi];
 			if (s && kaynak.includes("// doğru")) return s;
 			if (s && kaynak.includes("// yanlış")) return { ...s, stdout: s.stdout.replace("İndirim: 5", "İndirim: 4") };
@@ -168,20 +170,21 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi }) {
 			yaz();
 			return [p.summary, null];
 		},
-		cpp_durum: () => ({ hazir: !paketHatasi, surum: "20261215", llvm: "23.1.8", dosya: 1, bayt: 1, hata: paketHatasi, kullaniciKodu: t.izin }),
+		cpp_durum: () => ({ hazir: !paketHatasi, surum: "20261215", llvm: "23.1.8", dosya: 1, bayt: 1, hata: paketHatasi, kullaniciKodu: t.izin, ogrenciHata: ogrenciHatasi }),
 		cpp_ornekler: () => ornekler.map(({ ad, kaynak, girdi }) => ({ ad, kaynak, girdi })),
 		cpp_ac: async () => { await bekle(30); if (paketHatasi) throw paketHatasi; oturum = ++istek; return oturum; },
 		cpp_kapat: ({ oturum: o }) => { izinli(o); if (suren) suren.iptal = true; oturum = null; },
 		cpp_derle: ({ oturum: o, kaynak }) => {
 			izinli(o);
 			if (!ornekler.some((x) => x.kaynak === kaynak)) throw { tur: "kapali", mesaj: "kapalı" };
-			return derle(kaynak);
+			return derle(kaynak, "yerel");
 		},
 		cpp_dosya_derle: async ({ oturum: o, belge, revizyon }) => {
 			if (!t.izin) throw { tur: "kapali", mesaj: "kapalı" };
 			izinli(o);
+			if (ogrenciHatasi) throw ogrenciHatasi;
 			if (revizyon !== d.revizyon) throw { tur: "eskiSurum", mesaj: "sürüm değişti" };
-			return { ...(await derle(d.taslaklar[belge].code)), belge, revizyon };
+			return { ...(await derle(d.taslaklar[belge].code, "wasi")), belge, revizyon };
 		},
 		cpp_calistir: async ({ oturum: o, derleme, girdi, etkilesimli }) => {
 			izinli(o);
@@ -197,13 +200,13 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi }) {
 				const { n, iptal } = await is;
 				const stdout = iptal ? "Adınız: " : `Adınız: Merhaba ${t.gelen}`;
 				if (!iptal) yay("pb-cpp-akis", { oturum, tur: "cikti", veri: b(`Merhaba ${t.gelen}`) });
-				return { oturum, istek: n, durum: iptal ? "iptal" : "bitti", cikis: iptal ? 1 : 0, stdout, stderr: "", sureMs: 5, tepeBellek: 1 };
+				return { oturum, istek: n, durum: iptal ? "iptal" : "bitti", cikis: iptal ? 1 : 0, stdout, stderr: "", sureMs: 5, tepeBellek: 1, tuzak: null };
 			}
 			const p = t.program(exe.kaynak, girdi);
 			const { n, iptal } = await yurut("calisiyor", p.ms ?? t.calismaMs);
 			return {
 				oturum, istek: n, durum: iptal ? "iptal" : (p.durum ?? "bitti"), cikis: iptal ? 1 : p.cikis,
-				stdout: iptal ? "" : p.stdout.replaceAll("\n", "\r\n"), stderr: "", sureMs: 5, tepeBellek: 1,
+				stdout: iptal ? "" : p.stdout.replaceAll("\n", "\r\n"), stderr: "", sureMs: 5, tepeBellek: 1, tuzak: p.tuzak ?? null,
 			};
 		},
 		cpp_girdi: ({ metin }) => { if (metin !== null) t.gelen += metin; if (suren) suren.bitir = true; return true; },
@@ -223,7 +226,7 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi }) {
 	};
 }
 
-export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, paketHatasi = null, gorunum, w = 1920, h = 1080 } = {}) {
+export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, paketHatasi = null, ogrenciHatasi = null, gorunum, w = 1920, h = 1080 } = {}) {
 	// Vite, masaüstü projesinin kendi bağımlılığıdır; oradan yüklenir.
 	const { createServer } = await import(
 		pathToFileURL(join(masaustu, "node_modules/vite/dist/node/index.js")).href
@@ -282,7 +285,7 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, pake
 	await boyut(w, h);
 	const ilk = { aktif: true, gorunum };
 	await gonder("Page.addScriptToEvaluateOnNewDocument", {
-		source: `if (location.protocol === "http:") { (${sahteArkaUc})(${JSON.stringify({ izin, ornekler: ornekler(), senaryo, dosyalar, paketHatasi })});
+		source: `if (location.protocol === "http:") { (${sahteArkaUc})(${JSON.stringify({ izin, ornekler: ornekler(), senaryo, dosyalar, paketHatasi, ogrenciHatasi })});
 			if (!sessionStorage.getItem("taklit-ilk")) {
 				sessionStorage.setItem("taklit-ilk", "1");
 				window.__taklit.d.aktif = ${JSON.stringify(ilk.aktif)} ? "p1" : null;

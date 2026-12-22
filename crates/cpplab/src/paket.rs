@@ -285,6 +285,11 @@ pub const SURUM: &str = "20261215";
 /// (`cpplab-sinama paket-uret`) bu değer bilinçli olarak güncellenir.
 pub const BILDIRIM_OZETI: &str = "1D6F219DC764E2F9043AE69BE5CDCAEF8E16CE4085492851633B16248BDEE9CD";
 
+/// Öğrenci kodu paketinin (WASI SDK 35 + koşucu) sürümü ve güven kökü (0.7.10).
+pub const WASI_SURUM: &str = "35-1";
+pub const WASI_BILDIRIM_OZETI: &str =
+    "98D4A9469FD8A3D4C67DC88C7CAFCCFE256DA650CCACD121D9B6846CEDC69E37";
+
 /// Oturum ve sürmekte olan iş boyunca bildirimi ve girdileri yalnız okumaya paylaşır.
 /// Dizin ağacının korunması için ayrıca Program Files izinleri gerekir.
 pub struct Kilit {
@@ -347,6 +352,18 @@ mod tests {
         assert!(b.contains(&format!("$BildirimOzeti = '{BILDIRIM_OZETI}'")));
         let y = crate::kum::Yetenek::tureti(crate::arac::YETENEK).unwrap();
         assert!(b.contains(&format!("$YetenekSid = '{}'", y.metin())));
+        let w = crate::wasi::Yetenekler::yeni().unwrap();
+        for s in [
+            format!("$BildirimOzeti = '{WASI_BILDIRIM_OZETI}'"),
+            format!("$YetenekSid = '{}'", w.arac.metin()),
+            format!("$KosucuSid = '{}'", w.kosucu.metin()),
+        ] {
+            assert!(b.contains(&s), "{s}");
+        }
+        let k = include_str!("../kur/Kaldir-CppPaketi.ps1");
+        for g in [crate::konum::GORELI, crate::konum::WASI_GORELI] {
+            assert!(b.contains(g[2]) && k.contains(g[2]));
+        }
     }
 
     #[test]

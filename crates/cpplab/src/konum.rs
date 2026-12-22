@@ -23,6 +23,11 @@ pub const GORELI: &[&str] = &["PraxByte", "Paketler", "cpp-llvm-mingw-20261215"]
 /// Geliştirme derlemesinde paket yolunu değiştiren değişken.
 pub const GELISTIRME_DEGISKENI: &str = "PRAXBYTE_CPP_PAKET";
 
+/// Öğrenci kodunun WASI paketi (0.7.10B); aynı üst klasördedir.
+pub const WASI_GORELI: &[&str] = &["PraxByte", "Paketler", "cpp-wasi-35"];
+/// Geliştirme derlemesinde WASI paketinin yolunu değiştiren değişken.
+pub const WASI_GELISTIRME_DEGISKENI: &str = "PRAXBYTE_WASI_PAKET";
+
 #[repr(C)]
 struct Guid {
     a: u32,
@@ -85,6 +90,26 @@ pub fn paket_yolu() -> Result<PathBuf, String> {
         return Ok(y.into());
     }
     urun_yolu()
+}
+
+/// WASI paketinin yolu. Release derlemesinde her zaman Program Files altındadır.
+pub fn wasi_yolu() -> Result<PathBuf, String> {
+    #[cfg(debug_assertions)]
+    if let Some(y) = std::env::var_os(WASI_GELISTIRME_DEGISKENI) {
+        return Ok(y.into());
+    }
+    let mut p = program_files()?;
+    p.extend(WASI_GORELI);
+    Ok(p)
+}
+
+/// WASI SDK'nın clang ve wasm-ld programları Microsoft Visual C++ çalışma kitaplığını ister.
+/// Eksik olan ilk dosyanın adı. Dosya aranır, yüklenmez.
+pub fn eksik_vc_kitapligi() -> Option<&'static str> {
+    let kok = std::env::var_os("SystemRoot").map(PathBuf::from)?;
+    ["MSVCP140.dll", "VCRUNTIME140.dll", "VCRUNTIME140_1.dll"]
+        .into_iter()
+        .find(|d| !kok.join("System32").join(d).is_file())
 }
 
 #[cfg(test)]

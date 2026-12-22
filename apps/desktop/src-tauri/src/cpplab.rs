@@ -12,6 +12,8 @@
 //!   oturumun olayları atılır.
 //! - Güvenlik kabulü tamamlanana kadar öğrenci kodu derlenmez: `KULLANICI_KODU` kapalıdır ve
 //!   yalnız `sabit` modülündeki incelenmiş örnekler kabul edilir (kullanıcı kararı, 20.12.2026).
+//! - İki yol ayrıdır (0.7.10B): sabit örnek yerel derleyiciye, kayıtlı öğrenci dosyası yalnız
+//!   WebAssembly ortamına gider. Dosyanın içeriği sabit örnekle aynı olsa bile yol değişmez.
 
 use crate::storage::{Profiles, SessionKey, StorageError};
 use praxbyte_cpplab::oturum::{
@@ -115,9 +117,13 @@ pub fn canli_yayici<R: Runtime>(
 }
 
 
-/// Öğrenci kodunun derlenip çalıştırılmasına izin. Güvenlik kabulüne kadar kapalı kalır;
-/// açılması ayrı kullanıcı kararıdır.
-pub const KULLANICI_KODU: bool = false;
+/// Öğrenci kodunun derlenip çalıştırılmasına izin. Güvenlik kabulüne kadar üründe kapalı kalır;
+/// açılması ayrı kullanıcı kararıdır. Yalnız `ogrenci-sinama` özelliğiyle yapılan hata ayıklama
+/// derlemesinde açılır; o özellikle release derlemesi yapılamaz.
+pub const KULLANICI_KODU: bool = cfg!(feature = "ogrenci-sinama");
+
+#[cfg(all(not(debug_assertions), feature = "ogrenci-sinama"))]
+compile_error!("ogrenci-sinama özelliği ürün (release) derlemesinde kullanılamaz.");
 
 /// Tauri durumunda tutulan C++ laboratuvarı. Ürün ayarı kurulamazsa (Program Files
 /// çözülemedi) her istek bu hatayla reddedilir.
@@ -164,9 +170,10 @@ impl CppState {
     }
 }
 
-/// Kaynağın bu aşamada derlenebilir olup olmadığı.
+/// Ön yüzden gelen metin yalnız sabit örnekse yerel derleyiciye gider. Öğrenci kodu açık olsa
+/// bile bu yoldan geçmez; o yalnız [`dosya_kaynagi`] ile okunur ve WebAssembly'ye çevrilir.
 pub fn kaynak_izinli(kaynak: &str) -> Result<(), CppHataDto> {
-    if KULLANICI_KODU || sabit::izinli(kaynak) {
+    if sabit::izinli(kaynak) {
         Ok(())
     } else {
         Err(kapali())
@@ -268,6 +275,20 @@ pub struct PaketDurumuDto {
     pub hata: Option<CppHataDto>,
     /// Öğrenci kodu derlenebilir mi (güvenlik kabulüne kadar false).
     pub kullanici_kodu: bool,
+    /// Öğrenci kodu açıkken onun paketindeki sorun. Kapalıyken ya da sorun yokken boştur.
+    pub ogrenci_hata: Option<CppHataDto>,
+}
+
+/// Paketlerin durumu; süreç başlatmaz.
+pub fn paket_durumu(lab: &CppLab) -> PaketDurumuDto {
+    PaketDurumuDto {
+        ogrenci_hata: if KULLANICI_KODU {
+            lab.ogrenci_paketi_sorunu().map(Into::into)
+        } else {
+            None
+        },
+        ..lab.paket_durumu().into()
+    }
 }
 
 impl From<PaketDurumu> for PaketDurumuDto {
@@ -286,6 +307,7 @@ impl From<PaketDurumu> for PaketDurumuDto {
                 bayt: Some(bayt),
                 hata: None,
                 kullanici_kodu: KULLANICI_KODU,
+                ogrenci_hata: None,
             },
             PaketDurumu::Sorunlu(h) => PaketDurumuDto {
                 hazir: false,
@@ -295,6 +317,7 @@ impl From<PaketDurumu> for PaketDurumuDto {
                 bayt: None,
                 hata: Some(h.into()),
                 kullanici_kodu: KULLANICI_KODU,
+                ogrenci_hata: None,
             },
         }
     }
@@ -335,6 +358,8 @@ pub struct DerlemeDto {
     pub tanilar: Vec<TaniDto>,
     pub ham_tani: String,
     pub sure_ms: u64,
+    /// `yerel` (hazır örnek) ya da `wasi` (öğrenci dosyası).
+    pub ortam: &'static str,
 }
 
 impl From<DerlemeSonucu> for DerlemeDto {
@@ -347,6 +372,7 @@ impl From<DerlemeSonucu> for DerlemeDto {
             tanilar: d.tanilar.iter().map(TaniDto::from).collect(),
             ham_tani: d.ham_tani,
             sure_ms: d.sure_ms,
+            ortam: d.ortam,
         }
     }
 }
@@ -360,6 +386,13 @@ pub struct DosyaDerlemeDto {
     pub revizyon: i64,
 }
 
+/// WebAssembly ortamının programı durdurma nedeni ve öğrencinin dosyasındaki satır.
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct TuzakDto {
+    pub neden: String,
+    pub satir: Option<u32>,
+}
+
 #[derive(Serialize, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct CalismaDto {
@@ -371,6 +404,7 @@ pub struct CalismaDto {
     pub stderr: String,
     pub sure_ms: u64,
     pub tepe_bellek: usize,
+    pub tuzak: Option<TuzakDto>,
 }
 
 impl From<CalismaSonucu> for CalismaDto {
@@ -384,6 +418,10 @@ impl From<CalismaSonucu> for CalismaDto {
             stderr: c.stderr,
             sure_ms: c.sure_ms,
             tepe_bellek: c.tepe_bellek,
+            tuzak: c.tuzak.map(|t| TuzakDto {
+                neden: t.neden,
+                satir: t.satir,
+            }),
         }
     }
 }

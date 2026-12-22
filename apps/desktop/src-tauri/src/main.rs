@@ -566,7 +566,7 @@ fn cpp_havuz_hatasi(e: impl std::fmt::Display) -> CppHataDto {
 #[tauri::command]
 async fn cpp_durum(cpp: State<'_, CppState>) -> Result<PaketDurumuDto, CppHataDto> {
     let lab = cpp.lab()?.clone();
-    tauri::async_runtime::spawn_blocking(move || PaketDurumuDto::from(lab.paket_durumu()))
+    tauri::async_runtime::spawn_blocking(move || cpplab::paket_durumu(&lab))
         .await
         .map_err(cpp_havuz_hatasi)
 }
@@ -619,7 +619,8 @@ async fn cpp_derle(
 }
 
 /// 0.7.7B: kaydedilmiş dosyayı derler. Ön yüz metin göndermez; yalnız belge kimliği ve kayıt
-/// sürümü verir. `KULLANICI_KODU` kapalıyken her istek reddedilir.
+/// sürümü verir. `KULLANICI_KODU` kapalıyken her istek reddedilir. Dosya hiçbir durumda yerel
+/// derleyiciye gitmez (0.7.10B).
 #[tauri::command]
 async fn cpp_dosya_derle(
     app: AppHandle,
@@ -641,7 +642,7 @@ async fn cpp_dosya_derle(
     let key = (session.profile_id, session.epoch);
     let derleme = tauri::async_runtime::spawn_blocking(move || {
         let yay = cpplab::pencereye(app, lab.clone());
-        lab.derle(oturum, &key, &kaynak, &yay)
+        lab.derle_ogrenci(oturum, &key, &kaynak, &yay)
     })
     .await
     .map_err(cpp_havuz_hatasi)??;

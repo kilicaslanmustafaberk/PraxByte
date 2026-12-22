@@ -22,7 +22,15 @@ export type CppHataTuru =
   /** Kayıt, derleme istenen sürümden sonra değişti (0.7.7B). */
   | "eskiSurum"
   | "dosyaYok"
-  | "kayit";
+  | "kayit"
+  | "kaynakBuyuk"
+  /** Yerel derleyici yalnız hazır örnekleri kabul eder (0.7.10B). */
+  | "guvenilmeyen"
+  /** Öğrenci kodu paketi yok, sürümü farklı, bozuk ya da sistem kitaplığı eksik. */
+  | "wasiYok"
+  | "wasiSurum"
+  | "wasiBozuk"
+  | "wasiEksik";
 
 export interface CppHata {
   tur: CppHataTuru | string;
@@ -38,6 +46,8 @@ export interface PaketDurumu {
   hata: CppHata | null;
   /** Öğrenci kodu derlenebilir mi. Güvenlik kabulüne kadar false. */
   kullaniciKodu: boolean;
+  /** Öğrenci kodu açıkken onun paketindeki sorun. */
+  ogrenciHata: CppHata | null;
 }
 
 export interface Tani {
@@ -58,12 +68,20 @@ export interface DerlemeSonucu {
   tanilar: Tani[];
   hamTani: string;
   sureMs: number;
+  /** Hazır örnek yerel derleyiciyle, öğrenci dosyası WebAssembly ortamında çalışır. */
+  ortam: "yerel" | "wasi";
 }
 
 /** Kaydedilmiş dosyadan derleme (0.7.7B): sonuç hangi kayıt sürümüne ait. */
 export interface DosyaDerlemeSonucu extends DerlemeSonucu {
   belge: string;
   revizyon: number;
+}
+
+/** WebAssembly ortamının programı durdurma nedeni (0.7.10B). */
+export interface Tuzak {
+  neden: string;
+  satir: number | null;
 }
 
 export interface CalismaSonucu {
@@ -76,6 +94,7 @@ export interface CalismaSonucu {
   stderr: string;
   sureMs: number;
   tepeBellek: number;
+  tuzak: Tuzak | null;
 }
 
 /** Rust'taki izinli sabit örnek (0.7.3B). `kaynak` derlemeye birebir gönderilir. */

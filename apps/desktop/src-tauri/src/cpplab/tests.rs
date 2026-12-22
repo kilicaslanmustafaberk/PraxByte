@@ -3,6 +3,11 @@ use praxbyte_cpplab::kum::Sinir;
 
 fn bos_ayar(paket: std::path::PathBuf) -> Ayar {
     Ayar {
+        wasi: praxbyte_cpplab::oturum::WasiAyar {
+            paket: paket.join("yok"),
+            bildirim_ozeti: praxbyte_cpplab::paket::WASI_BILDIRIM_OZETI.into(),
+            surum: praxbyte_cpplab::paket::WASI_SURUM.into(),
+        },
         paket,
         bildirim_ozeti: praxbyte_cpplab::paket::BILDIRIM_OZETI.into(),
         surum: praxbyte_cpplab::paket::SURUM.into(),
@@ -14,10 +19,32 @@ fn bos_ayar(paket: std::path::PathBuf) -> Ayar {
 
 #[test]
 fn ogrenci_kodu_kapali_yalniz_sabit_ornekler_izinli() {
-    const { assert!(!KULLANICI_KODU) };
+    // Ürün derlemesinde kapalıdır; yalnız açıkça seçilen sınama özelliği açar.
+    const { assert!(KULLANICI_KODU == cfg!(feature = "ogrenci-sinama")) };
     assert!(kaynak_izinli(sabit::MERHABA).is_ok());
+    // Yerel derleyici yolu, öğrenci kodu açık olsa bile yalnız sabit örneği kabul eder.
     let e = kaynak_izinli("int main() { return 0; }\n").unwrap_err();
     assert_eq!(e.tur, "kapali");
+}
+
+fn cpplab_paket_durumu(st: &CppState) -> PaketDurumuDto {
+    paket_durumu(st.lab().unwrap())
+}
+
+/// Komutların hangi yola gittiği: dosya komutu yalnız `derle_ogrenci`, metin komutu yalnız
+/// `derle` çağırır.
+#[test]
+fn dosya_komutu_yerel_derleyiciye_gitmez() {
+    let main = include_str!("../main.rs");
+    let govde = |ad: &str| {
+        let bas = main.find(&format!("async fn {ad}(")).unwrap();
+        let son = main[bas..].find("#[tauri::command]").unwrap();
+        &main[bas..bas + son]
+    };
+    let dosya = govde("cpp_dosya_derle");
+    assert!(dosya.contains(".derle_ogrenci(") && !dosya.contains(".derle("));
+    let metin = govde("cpp_derle");
+    assert!(metin.contains(".derle(") && metin.contains("kaynak_izinli("));
 }
 
 #[test]
@@ -27,7 +54,13 @@ fn paket_yoksa_durum_turkce_hata_verir_ve_baska_derleyici_aranmaz() {
     ));
     let d = PaketDurumuDto::from(st.lab().unwrap().paket_durumu());
     assert!(!d.hazir);
-    assert!(!d.kullanici_kodu);
+    assert_eq!(d.kullanici_kodu, KULLANICI_KODU);
+    let o = cpplab_paket_durumu(&st);
+    if KULLANICI_KODU {
+        assert_eq!(o.ogrenci_hata.unwrap().tur, "wasiYok");
+    } else {
+        assert!(o.ogrenci_hata.is_none());
+    }
     let h = d.hata.unwrap();
     assert_eq!(h.tur, "paketYok");
     assert!(h.mesaj.contains("C++ dil paketi"), "{}", h.mesaj);
@@ -63,6 +96,7 @@ fn dto_alanlari_on_yuz_sozlesmesiyle_ayni() {
         "bayt",
         "hata",
         "kullaniciKodu",
+        "ogrenciHata",
     ] {
         assert!(j.get(k).is_some(), "{k}");
     }
@@ -85,9 +119,17 @@ fn dto_alanlari_on_yuz_sozlesmesiyle_ayni() {
         stderr: String::new(),
         sure_ms: 3,
         tepe_bellek: 4,
+        tuzak: Some(TuzakDto {
+            neden: "sifiraBolme".into(),
+            satir: Some(5),
+        }),
     })
     .unwrap();
     assert!(c.get("sureMs").is_some() && c.get("tepeBellek").is_some());
+    assert_eq!(
+        c["tuzak"],
+        serde_json::json!({"neden": "sifiraBolme", "satir": 5})
+    );
 }
 
 #[test]
@@ -159,7 +201,7 @@ fn dosya_kaynagi_izin_surum_ve_profile_bagli() {
 
     // Kapalıyken dosya var olsa da olmasa da yanıt aynıdır.
     for ad in ["cpp-ödev", "cpp-yok", "../x"] {
-        let e = dosya_kaynagi(KULLANICI_KODU, &p, &k, ad, r1).unwrap_err();
+        let e = dosya_kaynagi(false, &p, &k, ad, r1).unwrap_err();
         assert_eq!(e.tur, "kapali");
     }
     let oku = |k: &SessionKey, ad: &str, r| dosya_kaynagi(true, &p, k, ad, r);
@@ -203,8 +245,10 @@ fn kayitli_dosya_gercek_paketle_derlenir_ve_tanisi_dogru_sutundadir() {
 
     let r1 = p.save_draft(&k, 0, &taslak("cpp-ödev", sabit::MERHABA)).unwrap();
     let kaynak = dosya_kaynagi(true, &p, &k, "cpp-ödev", r1).unwrap();
-    let d = lab.derle(o, &bag, &kaynak, &|_| {}).unwrap();
+    // Dosya bir sabit örneğin birebir kopyası olsa da öğrenci yolundan gider.
+    let d = lab.derle_ogrenci(o, &bag, &kaynak, &|_| {}).unwrap();
     assert!(d.basarili, "{}", d.ham_tani);
+    assert_eq!(d.ortam, "wasi");
     let c = lab.calistir(o, &bag, d.istek, "Çağrı", &|_| {}).unwrap();
     assert_eq!((c.durum, c.cikis), ("bitti", 0));
     assert!(c.stdout.contains("Çağrı"), "{}", c.stdout);
@@ -213,7 +257,7 @@ fn kayitli_dosya_gercek_paketle_derlenir_ve_tanisi_dogru_sutundadir() {
     let hatali = "int main() {\n    const char* s = \"ğüşİ😀\"; yok;\n}\n";
     let r2 = p.save_draft(&k, r1, &taslak("cpp-ödev", hatali)).unwrap();
     let kaynak = dosya_kaynagi(true, &p, &k, "cpp-ödev", r2).unwrap();
-    let d = lab.derle(o, &bag, &kaynak, &|_| {}).unwrap();
+    let d = lab.derle_ogrenci(o, &bag, &kaynak, &|_| {}).unwrap();
     assert!(!d.basarili);
     let t = d.tanilar.iter().find(|t| t.tur.ad() == "hata").unwrap();
     let satir = hatali.lines().nth(1).unwrap();

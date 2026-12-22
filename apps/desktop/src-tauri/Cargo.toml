@@ -28,6 +28,9 @@ praxbyte-lab8086 = { path = "../../../crates/lab8086", default-features = false 
 praxbyte-cpplab = { path = "../../../crates/cpplab" }
 
 [features]
+# Öğrenci kodunun derlendiği sınama derlemesi (0.7.10B). Yalnız `tauri build --debug` ve
+# `cargo test` için; release derlemesinde derleme hatası verir, üründe açılamaz.
+ogrenci-sinama = []
 # Yalnız `cargo test --features lab-hata-enjeksiyonu` için. Release derlemesinde derleme hatası verir.
 lab-hata-enjeksiyonu = ["praxbyte-lab8086/hata-enjeksiyonu"]
 

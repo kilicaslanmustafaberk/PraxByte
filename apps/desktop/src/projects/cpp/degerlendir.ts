@@ -9,6 +9,7 @@
  */
 import { cikisKodu, coktu } from "../../cpplab/bicim.ts";
 import { aciklama } from "../../cpplab/tani.ts";
+import { tuzakAciklamasi, tuzakBasligi } from "../../cpplab/tuzak.ts";
 import type { CalismaSonucu, DerlemeSonucu } from "../../cpplab/types.ts";
 import type {
   CaseResult,
@@ -59,7 +60,9 @@ const DURUM: Record<string, string> = {
 function senaryoSonucu(s: Senaryo, c: CalismaSonucu): CppCaseResult {
   let mesaj: string | null = null;
   const fark = ilkFark(s, c.stdout);
-  if (c.durum !== "bitti")
+  if (c.tuzak)
+    mesaj = `Program durduruldu: ${tuzakBasligi(c.tuzak, c.stderr)}. ${tuzakAciklamasi(c.tuzak, c.stderr).oneri}`;
+  else if (c.durum !== "bitti")
     mesaj = DURUM[c.durum] ?? `Program durduruldu (${c.durum}).`;
   else if (coktu(c.cikis))
     mesaj =

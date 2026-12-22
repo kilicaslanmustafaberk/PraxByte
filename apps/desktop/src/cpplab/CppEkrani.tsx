@@ -16,6 +16,7 @@ import { loadEditorModule } from "../editor/loadEditor";
 import {
   type CodeEditor,
   type CursorPosition,
+  type Diagnostic,
   EDITOR_LABELS,
   type EditorEvents,
   type EditorKind,
@@ -40,6 +41,7 @@ import {
   hataBasligi,
   hataya,
   ornekAdi,
+  ortamBilgisi,
   sureMetni,
 } from "./bicim.ts";
 import { Dosyalarim, HazirOrnekler } from "./CppSol";
@@ -54,6 +56,7 @@ import { GirdiDefteri } from "./girdiler.ts";
 import { type Damga, dosyayiDerle, KaynakTakibi } from "./kaynakTakibi.ts";
 import { kopyaAdi } from "./liste.ts";
 import { aciklama } from "./tani.ts";
+import { tuzakAciklamasi, tuzakBasligi } from "./tuzak.ts";
 import type {
   CalismaSonucu,
   CppHata,
@@ -66,10 +69,10 @@ import "../lab/lab.css";
 import "./cpplab.css";
 
 /**
- * C++ laboratuvarı ekranı (0.7.3B). Yalnız Rust'taki üç sabit örnek gerçek LLVM-MinGW ile
- * derlenip yalıtılmış süreçte çalıştırılır. Derlemeye gönderilen metin editörden değil,
- * `cpp_ornekler` listesinden gelir; Rust da her kaynağı ayrıca birebir karşılaştırır. Editör
- * hazır örneklerde salt okunur. Ayrı profil dosyaları yalnız düzenleme içindir. Sağ panel (değişkenler, bellek, çağrı yığını)
+ * C++ laboratuvarı ekranı (0.7.3B). Hazır örnekler gerçek LLVM-MinGW ile derlenip yalıtılmış
+ * süreçte çalıştırılır; gönderilen metin editörden değil, `cpp_ornekler` listesinden gelir ve
+ * Rust her kaynağı birebir karşılaştırır. Editör hazır örneklerde salt okunur. Öğrenci dosyası
+ * yalnız Rust izin verirse, kaydından okunarak WebAssembly ortamında çalışır (0.7.10B). Sağ panel (değişkenler, bellek, çağrı yığını)
  * hata ayıklayıcı aşamasında eklenecek; şimdilik boş panel gösterilmez.
  */
 
@@ -217,6 +220,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   /** Öğrenci dosyası yalnız Rust izin verirse derlenir (güvenlik kabulüne kadar kapalı). */
   const dosyaDerlenir = !!dosya && paket?.kullaniciKodu === true;
   const derlenebilir = !!ornek || dosyaDerlenir;
+  const ortam = ortamBilgisi(!!dosya);
   const mesgul = asama === "derleniyor" || asama === "calisiyor";
 
   // ------------------------------------------------------------ Girdi (belge başına ayrı)
@@ -360,20 +364,36 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   useEffect(() => {
     if (!editorHazir) return;
     // Kod değişince konumlar kayar; eski işaretler yanlış satırı gösterirdi.
-    editorRef.current?.setDiagnostics(
-      (eskidi ? [] : (derleme?.tanilar ?? []))
+    const tuzak = eskidi ? null : (calisma?.tuzak ?? null);
+    editorRef.current?.setDiagnostics([
+      ...(tuzak?.satir
+        ? [
+            {
+              line: tuzak.satir,
+              severity: "error" as const,
+              message: `${tuzakBasligi(tuzak, calisma?.stderr)}\n${tuzakAciklamasi(tuzak, calisma?.stderr).oneri}`,
+            },
+          ]
+        : []),
+      ...(eskidi ? [] : (derleme?.tanilar ?? []))
         .filter((t) => t.satir !== null)
-        .map((t) => ({
-          line: t.satir ?? 1,
-          ...(t.sutun !== null
-            ? { startColumn: t.sutun, endColumn: t.sutun + 1 }
-            : {}),
-          severity:
-            t.tur === "hata" ? "error" : t.tur === "uyari" ? "warning" : "info",
-          message: [aciklama(t.ileti), t.ileti].filter(Boolean).join("\n"),
-        })),
-    );
-  }, [editorHazir, derleme, eskidi]);
+        .map(
+          (t): Diagnostic => ({
+            line: t.satir ?? 1,
+            ...(t.sutun !== null
+              ? { startColumn: t.sutun, endColumn: t.sutun + 1 }
+              : {}),
+            severity:
+              t.tur === "hata"
+                ? "error"
+                : t.tur === "uyari"
+                  ? "warning"
+                  : "info",
+            message: [aciklama(t.ileti), t.ileti].filter(Boolean).join("\n"),
+          }),
+        ),
+    ]);
+  }, [editorHazir, derleme, calisma, eskidi]);
 
   useEffect(() => {
     const el = alan.current;
@@ -719,9 +739,11 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       ? "Çalışıyor · girdi bekliyor olabilir"
       : durum;
   const altGercek = Math.min(Math.max(altBoy, ALT_EN_AZ), altEnCok);
-  const derleyici = paket?.hazir
-    ? `LLVM-MinGW ${paket.surum ?? ""} · Clang ${paket.llvm ?? ""}`.trim()
-    : "LLVM-MinGW";
+  const derleyici = dosya
+    ? ortam.ad
+    : paket?.hazir
+      ? `LLVM-MinGW ${paket.surum ?? ""} · Clang ${paket.llvm ?? ""}`.trim()
+      : "LLVM-MinGW";
 
   return (
     <Shell
@@ -744,9 +766,15 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       actions={
         <span
           className="lab-kimlik"
-          title="Gerçek derleme: kod LLVM-MinGW ile derlenir ve yalıtılmış bir süreçte çalışır. Bu aşamada yalnız hazır örnekler çalıştırılabilir."
+          title={
+            dosya && !dosyaDerlenir
+              ? "Kendi dosyaların şimdilik yalnız düzenlenir ve saklanır; çalıştırma güvenlik incelemesinden sonra açılacak."
+              : ortam.not
+          }
         >
-          Gerçek derleyici · C++20
+          {dosya && !dosyaDerlenir
+            ? "Düzenleme · C++20"
+            : `${ortam.ad} · C++20`}
         </span>
       }
       status={
@@ -755,7 +783,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
             {durumMetni}
           </span>
           <span>C++20</span>
-          <span>{derleyici}</span>
+          {derlenebilir && <span title={ortam.not}>{derleyici}</span>}
           {derleme && <span>Derleme {sureMetni(derleme.sureMs)}</span>}
           {calisma && <span>Çalışma {sureMetni(calisma.sureMs)}</span>}
           <span className="pb-status-push" />
@@ -894,6 +922,21 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
               <details className="cpp-ayrinti">
                 <summary>Teknik ayrıntı</summary>
                 <pre>{serit.mesaj}</pre>
+              </details>
+            </div>
+          </div>
+        )}
+        {dosyaDerlenir && paket?.ogrenciHata && !serit && (
+          <div className="lab-uyari-serit cpp-serit" role="alert">
+            <Icon name="warning" size={16} />
+            <div>
+              <span>
+                {hataBasligi(paket.ogrenciHata)} Kendi dosyan düzenlenir ve
+                kaydedilir ama çalıştırılamaz; hazır örnekler etkilenmez.
+              </span>
+              <details className="cpp-ayrinti">
+                <summary>Teknik ayrıntı</summary>
+                <pre>{paket.ogrenciHata.mesaj}</pre>
               </details>
             </div>
           </div>
@@ -1138,6 +1181,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                           canli={canli}
                           bekliyor={bekliyor}
                           gonder={girdiGonder}
+                          satiraGit={satiraGit}
                         />
                       )}
                       {derlenebilir && sekme === "sorunlar" && (
@@ -1228,6 +1272,7 @@ function Konsol(p: {
   canli: CanliParca[] | null;
   bekliyor: boolean;
   gonder: (metin: string | null) => void;
+  satiraGit: (satir: number, sutun: number | null) => void;
 }) {
   const c = p.calisma;
   const [satir, setSatir] = useState("");
@@ -1403,8 +1448,24 @@ function Konsol(p: {
             {!c.stdout && !c.stderr && (
               <p className="cpp-bos">Program çıktı üretmedi.</p>
             )}
+            {c.tuzak && (
+              <div className="cpp-tuzak" role="alert">
+                <strong>{tuzakAciklamasi(c.tuzak, c.stderr).ad}</strong>
+                <span>{tuzakAciklamasi(c.tuzak, c.stderr).oneri}</span>
+                {c.tuzak.satir !== null && (
+                  <button
+                    type="button"
+                    className="pb-link"
+                    onClick={() => p.satiraGit(c.tuzak?.satir ?? 1, null)}
+                  >
+                    {c.tuzak.satir}. satıra git
+                  </button>
+                )}
+              </div>
+            )}
             <p className={`cpp-son cpp-durum-${calismaDurumu(c).asama}`}>
-              {calismaDurumu(c).metin} Çıkış kodu {cikisKodu(c.cikis)} ·{" "}
+              {calismaDurumu(c).metin}
+              {c.tuzak ? "" : ` Çıkış kodu ${cikisKodu(c.cikis)}`} ·{" "}
               {sureMetni(c.sureMs)}
             </p>
           </>

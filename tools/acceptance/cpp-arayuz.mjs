@@ -250,6 +250,49 @@ async function serbest(t) {
 	gecti("geri yükleme sürerken yazılan metin kaybolmaz ve sürüm çakışması vermez");
 }
 
+/** 0.7.10B: örnek yerel derleyicide, kopyası WebAssembly ortamında; durma nedeni satırıyla. */
+async function ortam(t) {
+	const kimlik = `${t.q(".lab-kimlik")}.innerText`;
+	assert.match(await t.d(kimlik), /Yerel derleyici · hazır örnek/);
+	await t.tus("F7");
+	await t.bekle("__taklit.ortamlar?.length === 1");
+	await t.tikla(t.metin("Kopyala ve düzenle"));
+	await t.bekle(`${kimlik}.includes("WebAssembly")`);
+	await t.bekle(hazir);
+	await t.tus("F7");
+	await t.bekle("__taklit.ortamlar.length === 2");
+	assert.deepEqual(await t.d("__taklit.ortamlar"), ["yerel", "wasi"]);
+	gecti("değiştirilmemiş kopya da öğrenci dosyası sayılır ve güvenli ortama gider");
+	await akis(t).yeniDosya("bolme");
+	await t.bekle(`${acikDosya} === "bolme.cpp"`);
+	await t.d(`document.querySelector(".cm-content").focus()`);
+	await t.yaz("int main() {\nint sifir = 0;\nreturn 1 / sifir;\n}\n");
+	await t.tus("F5");
+	await t.bekle(t.q(".cpp-tuzak"));
+	assert.match(await t.d(`${t.q(".cpp-tuzak")}.innerText`), /Sıfıra bölme[\s\S]*3\. satıra git/);
+	assert.ok(await t.d(`document.querySelectorAll(".cm-lintRange, .cm-lint-marker").length > 0`));
+	assert.ok(!(await t.d(`${t.q(".cpp-cikti")}.innerText.includes("201")`)));
+	await t.cek(join(ekran, "lab-tuzak.png"));
+	await t.tikla(t.metin("3. satıra git"));
+	assert.match(await t.d("document.body.innerText"), /Satır 3, Sütun/);
+	gecti("durma nedeni Türkçe, satır editörde işaretli ve satıra gidiliyor");
+}
+
+/** 0.7.10B: öğrenci paketi yokken yalnız öğrenci dosyası çalışmaz. */
+async function ogrenciPaketsiz(t) {
+	await t.tikla(t.metin("Kopyala ve düzenle"));
+	await t.bekle(`document.body.innerText.includes("Kendi kodunu çalıştıran C++ paketi bulunamadı")`);
+	await t.tus("F5");
+	await t.bekle(t.q(".cpp-hata"));
+	assert.equal(await t.d("__taklit.derlenen.length"), 0);
+	await t.cek(join(ekran, "lab-ogrenci-paketi-yok.png"));
+	await t.tikla(ornek("raii"));
+	await t.bekle(hazir);
+	await t.tus("F5");
+	await t.bekle(t.q(".cpp-stdout"));
+	gecti("öğrenci paketi yokken dosya yerel derleyiciye gitmez, hazır örnek çalışır");
+}
+
 /** 0.7.9A: başlama olayı gelmeden başka örnek seçilirse laboratuvar kilitli kalmaz. */
 async function yaris(t) {
 	await t.bekle(`${ornek("raii")} && !${ornek("raii")}.disabled`);
@@ -326,7 +369,8 @@ const cok = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`ödev-${St
 const r = await Promise.allSettled([calistir(dosyalar), calistir(konsol), calistir(anlatim), calistir(hazirlik),
 	calistir(function paketYok(t) { return paketsiz(t, "C++ dil paketi bulunamadı."); }, { paketHatasi: { tur: "paketYok", mesaj: "klasör yok" } }, false),
 	calistir(function paketBozuk(t) { return paketsiz(t, "Dil paketi doğrulanamadı."); }, { paketHatasi: { tur: "paketBozuk", mesaj: "özet farklı" } }, false),
-	calistir(serbest, { izin: true }), calistir(yaris),
+	calistir(serbest, { izin: true }), calistir(yaris), calistir(ortam, { izin: true }),
+	calistir(ogrenciPaketsiz, { izin: true, ogrenciHatasi: { tur: "wasiYok", mesaj: "klasör yok" } }),
 	calistir(boyutlar, { dosyalar: cok })]);
 for (const x of r) if (x.status === "rejected") console.log("KALDI ", x.reason);
 process.exit(r.every((x) => x.status === "fulfilled") ? 0 : 1);
