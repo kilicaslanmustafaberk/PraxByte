@@ -172,10 +172,6 @@
   border-bottom: 1px solid var(--border-soft);
   text-align: left;
 }
-.pb-demo-regs tr[data-changed] td:last-child {
-  color: var(--accent);
-  font-weight: 600;
-}
 .pb-ex-head {
   display: flex;
   align-items: center;
@@ -470,12 +466,12 @@
   background: var(--hover);
   box-shadow: inset 3px 0 0 var(--accent);
 }
-.pb-sql-tablo tr[data-durum="kaldi"] td:last-child {
-  color: var(--accent);
-}
 .pb-sql-tablo tr[data-durum="elendi"] td {
   color: var(--muted);
   text-decoration: line-through;
+}
+.pb-sql-tablo tr[data-durum="kaldi"] td:last-child {
+  color: var(--accent);
 }
 .pb-sql-tablo tr[data-durum="elendi"] td:last-child {
   text-decoration: none;
@@ -511,4 +507,10 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
   gap: 0 16px;
   align-items: start;
+}
+
+/* Seçici önceliği sırası için T-SQL tablo kurallarından sonra durur. */
+.pb-demo-regs tr[data-changed] td:last-child {
+  color: var(--accent);
+  font-weight: 600;
 }
