@@ -280,6 +280,8 @@ export const bSatirlar = (
     tablo: Tablo;
     cevap: number[];
     neden: string[];
+    /** Sorgudaki anahtar; bağımsız denetim için. */
+    pk?: string;
     degisen?: Tablo;
   },
 ): Family => ({
@@ -304,7 +306,9 @@ export const bSatirlar = (
       solution: u.neden,
       ...(u.degisen
         ? { denetim: { tablolar: { [u.degisen.ad]: u.degisen.satirlar } } }
-        : {}),
+        : u.pk
+          ? { denetim: { satirPk: u.pk } }
+          : {}),
     };
   },
 });

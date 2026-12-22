@@ -95,6 +95,8 @@ export interface Denetim {
   iletiler?: string[];
   /** Beklenen kısıt hatası; null, komutun kabul edildiğini söyler. */
   hata?: "CHECK" | "UNIQUE" | "NOT NULL" | "FOREIGN KEY" | null;
+  /** Satır işaretleme sorusunda, işaretlenen tablonun sorgudaki anahtarı (ör. u.UrunId). */
+  satirPk?: string;
   /** Yalnız gerçek SQL Server'da denenebilir. */
   yalnizSunucu?: boolean;
 }

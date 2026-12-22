@@ -32,10 +32,10 @@ const moduller = doc.seviyeler.flatMap((s) =>
 const tsql = CATALOG.filter((m) => m.course.id === "tsql");
 const adlar = (q) => sorguSonucu(q).satirlar.map((r) => r[0]);
 
-test("26 T-SQL dersi ve planlanan 9 modül müfredatla aynı", () => {
+test("32 T-SQL dersi ve planlanan 8 modül müfredatla aynı", () => {
   const konular = moduller.flatMap((m) => m.konular);
   const yazilan = konular.filter((k) => k.uygulamaDersi);
-  assert.equal(tsql.length, 26);
+  assert.equal(tsql.length, 32);
   assert.deepEqual(
     tsql.map((m) => [m.id, m.title]),
     yazilan.map((k) => [k.uygulamaDersi, k.baslik]),

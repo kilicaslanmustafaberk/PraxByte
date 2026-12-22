@@ -27,6 +27,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   T03: () => import("./tsql/t03.ts"),
   T04: () => import("./tsql/t04.ts"),
   T05: () => import("./tsql/t05.ts"),
+  T06: () => import("./tsql/t06.ts"),
   A00: () => import("./asm8086/a00.ts"),
   A01: () => import("./asm8086/a01.ts"),
   A02: () => import("./asm8086/a02.ts"),
@@ -1664,6 +1665,60 @@ export const CATALOG: LessonMeta[] = [
     "Eksik değerlerin sayıma ve ortalamaya etkisini gör.",
     TSQL,
   ),
+  lesson(
+    "Temel",
+    "T06",
+    "Tabloları birleştirme",
+    "tsql.t06-inner-join",
+    "INNER JOIN",
+    "İki tabloyu ortak anahtarla eşleştir, tek listede göster.",
+    TSQL,
+  ),
+  lesson(
+    "Temel",
+    "T06",
+    "Tabloları birleştirme",
+    "tsql.t06-left-join",
+    "LEFT JOIN",
+    "Karşılığı olmayan kayıtları da koru ya da yalnız onları bul.",
+    TSQL,
+  ),
+  lesson(
+    "Temel",
+    "T06",
+    "Tabloları birleştirme",
+    "tsql.t06-diger-birlestirmeler",
+    "RIGHT, FULL ve CROSS JOIN",
+    "İki tarafı koru ya da bütün çiftleri üret.",
+    TSQL,
+  ),
+  lesson(
+    "Temel",
+    "T06",
+    "Tabloları birleştirme",
+    "tsql.t06-self-join",
+    "SELF JOIN",
+    "Tabloyu kendisiyle birleştir; çalışanı yöneticisinin yanında göster.",
+    TSQL,
+  ),
+  lesson(
+    "Temel",
+    "T06",
+    "Tabloları birleştirme",
+    "tsql.t06-coklu-birlestirme",
+    "Çoklu birleştirme",
+    "Üç ve dört tabloyu anahtarları izleyerek zincirle.",
+    TSQL,
+  ),
+  lesson(
+    "Temel",
+    "T06",
+    "Tabloları birleştirme",
+    "tsql.t06-cogalan-satir-hatasi",
+    "Çoğalan satır hatası",
+    "Birleştirmenin toplamları nasıl şişirdiğini gör ve önle.",
+    TSQL,
+  ),
   /* T04+ son */
 ];
 
@@ -1680,18 +1735,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: TSQL,
-    level: "Temel",
-    code: "T06",
-    title: "Tabloları birleştirme",
-    topics: [
-      "INNER JOIN",
-      "LEFT JOIN",
-      "Çoklu birleştirme",
-      "Çoğalan satır hatası",
-    ],
-  },
   {
     course: TSQL,
     level: "Orta",

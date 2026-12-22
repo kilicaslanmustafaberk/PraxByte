@@ -1189,9 +1189,13 @@
        "id": "tsql.T06.inner-join",
        "baslik": "INNER JOIN",
        "hedefler": [
-        "INNER JOIN konusunu küçük bir iş sorusunda kullanır."
+        "FK ile PK arasında doğru ON koşulunu yazar.",
+        "Sonuca giren satırları belirler."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T00.yabanci-anahtar",
+        "tsql.T05.group-by"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 3,
        "sureDk": 40,
@@ -1199,22 +1203,42 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/performance/joins"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/from-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T06.inner-join.01",
-         "baslik": "INNER JOIN"
+         "baslik": "Eşleşme koşulu"
+        },
+        {
+         "id": "tsql.T06.inner-join.02",
+         "baslik": "Takma ad ve belirsiz sütun"
+        },
+        {
+         "id": "tsql.T06.inner-join.03",
+         "baslik": "Eşleşmeyen satırlar"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t06-inner-join"
       },
       {
        "id": "tsql.T06.left-join",
        "baslik": "LEFT JOIN",
        "hedefler": [
-        "LEFT JOIN konusunu küçük bir iş sorusunda kullanır."
+        "LEFT JOIN sonucundaki NULL’ları açıklar.",
+        "Karşılığı olmayan kayıtları bulur."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T06.inner-join"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 3,
        "sureDk": 40,
@@ -1222,60 +1246,203 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/from-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/performance/joins"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T06.left-join.01",
-         "baslik": "LEFT JOIN"
+         "baslik": "Korunan tablo"
+        },
+        {
+         "id": "tsql.T06.left-join.02",
+         "baslik": "Eşi olmayanı bulma"
+        },
+        {
+         "id": "tsql.T06.left-join.03",
+         "baslik": "ON ile WHERE farkı"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t06-left-join"
+      },
+      {
+       "id": "tsql.T06.diger-birlestirmeler",
+       "baslik": "RIGHT, FULL ve CROSS JOIN",
+       "hedefler": [
+        "Birleştirme türünü isteğe göre seçer.",
+        "CROSS JOIN sonucunun satır sayısını hesaplar."
+       ],
+       "onBilgi": [
+        "tsql.T06.left-join"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/from-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/performance/joins"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T06.diger-birlestirmeler.01",
+         "baslik": "RIGHT JOIN"
+        },
+        {
+         "id": "tsql.T06.diger-birlestirmeler.02",
+         "baslik": "FULL JOIN"
+        },
+        {
+         "id": "tsql.T06.diger-birlestirmeler.03",
+         "baslik": "CROSS JOIN"
+        }
+       ],
+       "uygulamaDersi": "tsql.t06-diger-birlestirmeler"
+      },
+      {
+       "id": "tsql.T06.self-join",
+       "baslik": "SELF JOIN",
+       "hedefler": [
+        "Aynı tabloya iki takma ad vererek birleştirir.",
+        "Eşit değerli çiftleri bulur."
+       ],
+       "onBilgi": [
+        "tsql.T06.left-join"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/from-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/performance/joins"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T06.self-join.01",
+         "baslik": "İki takma ad"
+        },
+        {
+         "id": "tsql.T06.self-join.02",
+         "baslik": "Hiyerarşi"
+        },
+        {
+         "id": "tsql.T06.self-join.03",
+         "baslik": "Çiftleri karşılaştırma"
+        }
+       ],
+       "uygulamaDersi": "tsql.t06-self-join"
       },
       {
        "id": "tsql.T06.coklu-birlestirme",
        "baslik": "Çoklu birleştirme",
        "hedefler": [
-        "Çoklu birleştirme konusunu küçük bir iş sorusunda kullanır."
+        "Ara tablo üzerinden çoka çok ilişkiyi okur.",
+        "Zincirde korunan satırları izler."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T06.left-join"
+       ],
        "ilgiliOnceki": [],
-       "zorluk": 3,
+       "zorluk": 4,
        "sureDk": 40,
        "uygulamaTurleri": [
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/from-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/performance/joins"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T06.coklu-birlestirme.01",
-         "baslik": "Çoklu birleştirme"
+         "baslik": "Ara tablo"
+        },
+        {
+         "id": "tsql.T06.coklu-birlestirme.02",
+         "baslik": "Birleştirme zinciri"
+        },
+        {
+         "id": "tsql.T06.coklu-birlestirme.03",
+         "baslik": "Karışık türler"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t06-coklu-birlestirme"
       },
       {
        "id": "tsql.T06.cogalan-satir-hatasi",
        "baslik": "Çoğalan satır hatası",
        "hedefler": [
-        "Çoğalan satır hatası konusunu küçük bir iş sorusunda kullanır."
+        "Satır çoğalmasını önceden hesaplar.",
+        "Şişen toplamın nedenini açıklar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T06.coklu-birlestirme"
+       ],
        "ilgiliOnceki": [],
-       "zorluk": 3,
+       "zorluk": 4,
        "sureDk": 40,
        "uygulamaTurleri": [
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/performance/joins"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/count-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T06.cogalan-satir-hatasi.01",
-         "baslik": "Çoğalan satır hatası"
+         "baslik": "Bire çok ilişki"
+        },
+        {
+         "id": "tsql.T06.cogalan-satir-hatasi.02",
+         "baslik": "İki çok tarafı"
+        },
+        {
+         "id": "tsql.T06.cogalan-satir-hatasi.03",
+         "baslik": "Önce topla, sonra birleştir"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t06-cogalan-satir-hatasi"
       }
      ]
     }

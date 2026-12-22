@@ -1445,31 +1445,51 @@
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T06.inner-join": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t06-inner-join",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T06.left-join": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t06-left-join",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T06.diger-birlestirmeler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t06-diger-birlestirmeler",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T06.self-join": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t06-self-join",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T06.coklu-birlestirme": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t06-coklu-birlestirme",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T06.cogalan-satir-hatasi": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t06-cogalan-satir-hatasi",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T07.alt-sorgular": {

@@ -257,6 +257,13 @@ function yeniDenetle(e, yer) {
 		if (d.iletiler && JSON.stringify(d.iletiler.filter((x) => !/^Hata \d+:/.test(x))) !== JSON.stringify(c.iletiler)) hatalar.push(`${yer}: iletiler farklı\n${sql.join("\n")}\nbeklenen ${d.iletiler}\nbulunan ${c.iletiler}`);
 		if (d.hata !== undefined && d.hata !== c.hata) hatalar.push(`${yer}: kısıt hatası ${c.hata}, beklenen ${d.hata}\n${sql.join("\n")}`);
 	}, { ...d, cevap: e.questions?.[0]?.answer });
+	if (e.kind === "rows" && d.satirPk) {
+		const sql = e.code.join("\n").replace(/SELECT (?:DISTINCT )?[^\n]*(?=\nFROM (?!.*\)))/, `SELECT ${d.satirPk}`).split("\n");
+		return dene(sql, (c) => {
+			const a = String([...new Set(c.sonuclar.at(-1).satirlar.map((x) => x[0]))].sort()), b = String(e.answer.map((i) => e.tablo.satirlar[i][0]).sort());
+			if (a !== b) hatalar.push(`${yer}: satır cevabı farklı: ${a} / ${b}\n${sql.join("\n")}`);
+		}, { anahtarlar: e.answer.map((i) => e.tablo.satirlar[i][0]) });
+	}
 	if (e.kind === "fill") {
 		const metin = e.code.join("\n");
 		let ilk;
