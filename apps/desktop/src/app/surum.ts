@@ -1,0 +1,8 @@
+/**
+ * Görünen sürüm (0.8.8D). Tek kaynak `package.json`'dur; Tauri onu okur, `Cargo.toml` ile eşitliği
+ * birim testi denetler. "-aday" ekli derleme kararlı sürüm değildir ve arayüzde öyle yazılır.
+ */
+export const surumYazisi = (surum: string): string =>
+  surum.endsWith("-aday")
+    ? `v${surum.slice(0, -"-aday".length)} · aday (deneme) sürümü`
+    : `v${surum}`;

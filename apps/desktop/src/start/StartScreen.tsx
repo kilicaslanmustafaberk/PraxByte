@@ -11,6 +11,7 @@ import {
 import logo from "../../../../Marka/PraxByte.svg";
 import { Shell } from "../app/Shell";
 import { useSettings } from "../app/settingsStore";
+import { surumYazisi } from "../app/surum";
 import { EDITOR_LABELS, THEME_LABELS } from "../editor/types";
 import { type OgrenmeDurumu, sonDersler } from "../lessons/durum";
 import { ogrenmeDurumu } from "../lessons/ogrenme";
@@ -91,7 +92,7 @@ export function StartScreen({
 
   useEffect(() => {
     getVersion().then(
-      (value) => setVersion(`v${value}`),
+      (value) => setVersion(surumYazisi(value)),
       () => setVersion("Sürüm okunamadı"),
     );
   }, []);
