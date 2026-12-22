@@ -72,6 +72,8 @@ fn main() {
             "exercise_review_list",
             "learning_state",
             "exercise_attempt",
+            "practice_load",
+            "practice_save",
             "lesson_visit",
             "lesson_bookmark",
             "project_list",

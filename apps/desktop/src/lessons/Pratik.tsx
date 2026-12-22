@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
-import { readSession, writeSession } from "../session";
+import { IN_TAURI } from "../app/platform";
+import type { SessionKey } from "../profile/api";
 import { CATALOG, type LessonMeta } from "./catalog";
 import {
   type Dizin,
@@ -11,7 +12,14 @@ import {
 import { DILLER, konular, Secim } from "./Filtreler";
 import type { Ogrenme } from "./ogrenme";
 import {
-  gecerliOturum,
+  type PratikKaydi,
+  pratikAcik,
+  pratikAcikMi,
+  pratikOku,
+  pratikYaz,
+} from "./pratikKaydi";
+import {
+  EN_COK_SORU,
   havuz,
   type Kaynak,
   oturumSonucu,
@@ -19,13 +27,12 @@ import {
   type PratikSecimi,
   type PratikSorusu,
   siradaki,
+  sonSoruyuCikar,
   yanitIsle,
 } from "./pratikPlani";
 import SoruKarti from "./SoruKarti";
 import { soruGecerli, soruOzeti } from "./soru";
 
-/** Süren oturum yalnız uygulama açıkken durur; verilen yanıtlar profile zaten işlenmiştir. */
-const ANAHTAR = "praxbyte.pratik";
 const TURLER = Object.keys(TUR_ADLARI) as SoruTuru[];
 
 const rastgele = () => {
@@ -33,11 +40,6 @@ const rastgele = () => {
   crypto.getRandomValues(a);
   return (a[0] ?? 0) / 4294967296;
 };
-
-function acikOturum(): PratikOturumu | null {
-  const o = readSession<unknown>(ANAHTAR);
-  return gecerliOturum(o) ? o : null;
-}
 
 const varsayilan = (dil: string): PratikSecimi => ({
   dil,
@@ -48,18 +50,54 @@ const varsayilan = (dil: string): PratikSecimi => ({
   kaynak: "tum",
 });
 
-/** Karışık pratik (0.8.7B). Süre, puan ve günlük hedef yoktur. */
-export default function Pratik(props: {
+interface Props {
+  session: SessionKey | null;
   dizin: Dizin;
   ogrenme: Ogrenme;
   dil: string;
   onDers: (m: LessonMeta) => void;
   onYanlislar: () => void;
-}) {
-  const { dizin, ogrenme } = props;
-  const [oturum, setOturum] = useState(acikOturum);
+}
+
+/**
+ * Karışık pratik (0.8.7B). Süre, puan ve günlük hedef yoktur. Oturum profilde saklanır (0.8.9D):
+ * uygulama kapanıp açılınca öğrenci sürdürür, bitirir ya da yenisini başlatır.
+ */
+export default function Pratik(props: Props) {
+  const { session } = props;
+  const [ilk, setIlk] = useState<{
+    kayit: PratikKaydi | null;
+    hata: boolean;
+  } | null>(null);
+  useEffect(() => {
+    let canli = true;
+    pratikOku(session).then(
+      (kayit) => canli && setIlk({ kayit, hata: false }),
+      () => canli && setIlk({ kayit: null, hata: true }),
+    );
+    return () => {
+      canli = false;
+    };
+  }, [session]);
+  if (!ilk) return <p className="pb-lesson-page">Pratik hazırlanıyor…</p>;
+  return <Ekran {...props} ilk={ilk.kayit} okunamadi={ilk.hata} />;
+}
+
+function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
+  const { dizin, ogrenme, session } = props;
+  const [oturum, setOturum] = useState<PratikOturumu | null>(() =>
+    props.ilk && pratikAcikMi() ? props.ilk.oturum : null,
+  );
+  /** Önceki açılıştan kalan oturum; öğrenci seçene kadar değişmez. */
+  const [yarim, setYarim] = useState<PratikKaydi | null>(() =>
+    props.ilk && !props.ilk.oturum.bitti && !pratikAcikMi() ? props.ilk : null,
+  );
+  const [yeniKur, setYeniKur] = useState(false);
+  const [not, setNot] = useState<string | null>(null);
+  const [kayitHatasi, setKayitHatasi] = useState(false);
+  const sonDurum = useRef(oturum);
   const [secim, setSecim] = useState<PratikSecimi>(
-    () => oturum?.secim ?? varsayilan(props.dil),
+    () => (oturum ?? yarim?.oturum)?.secim ?? varsayilan(props.dil),
   );
   const [bekliyor, setBekliyor] = useState(false);
   const [uyari, setUyari] = useState<string | null>(null);
@@ -74,9 +112,19 @@ export default function Pratik(props: {
     baslik.current?.scrollIntoView({ block: "center" });
   }, [adim]);
 
-  const kaydet = (o: PratikOturumu | null) => {
-    writeSession(ANAHTAR, o);
+  const goster = (o: PratikOturumu | null) => {
+    sonDurum.current = o;
+    pratikAcik(!!o);
     setOturum(o);
+    setYarim(null);
+    setYeniKur(false);
+  };
+  const kaydet = (o: PratikOturumu | null) => {
+    goster(o);
+    pratikYaz(session, o).then(
+      () => setKayitHatasi(false),
+      () => setKayitHatasi(true),
+    );
   };
   const gecmis = ogrenme.durum?.history ?? [];
   const calisilan = useMemo(() => {
@@ -99,8 +147,13 @@ export default function Pratik(props: {
     try {
       const n = o.sorular.length;
       let yeni: PratikSorusu | null = null;
-      if (o.liste) yeni = o.liste[n] ?? null;
-      else {
+      let liste = o.liste;
+      if (liste) {
+        // İçeriği değişen soru, eski sonucuyla karışmasın diye listeden düşer.
+        while (liste[n] && !(await degismedi(liste[n])))
+          liste = liste.filter((_, k) => k !== n);
+        yeni = liste[n] ?? null;
+      } else {
         const aday =
           o.secim === secim
             ? adaylar
@@ -128,16 +181,23 @@ export default function Pratik(props: {
           if (ex && ozet && ozet !== soruOzeti(ex)) continue;
           // Yeni değerlerle aynı soru çıkarsa başka değer denenir; son denemede kabul edilir.
           const yinelenen = !!ex && ozetler.has(soruOzeti(ex));
-          if (ex && soruGecerli(ex) && (!yinelenen || deneme >= 20)) yeni = s;
+          if (ex && soruGecerli(ex) && (!yinelenen || deneme >= 20))
+            yeni = { ...s, ozet: soruOzeti(ex) };
         }
       }
+      // Soru hazırlanırken verilen yanıt kaybolmasın.
+      const g = sonDurum.current;
+      const temel = {
+        ...(g && n && g.sorular[n - 1] === o.sorular[n - 1] ? g : o),
+        ...(liste ? { liste } : {}),
+      };
       if (yeni)
         kaydet({
-          ...o,
-          sorular: [...o.sorular, yeni],
-          yanitlar: [...o.yanitlar, null],
+          ...temel,
+          sorular: [...temel.sorular, yeni],
+          yanitlar: [...temel.yanitlar, null],
         });
-      else if (n) kaydet({ ...o, bitti: true });
+      else if (n) kaydet({ ...temel, bitti: true });
       else setUyari("Bu seçime uyan soru bulunamadı. Seçimi genişlet.");
     } catch {
       setUyari("Soru hazırlanamadı. Yeniden dene.");
@@ -153,6 +213,43 @@ export default function Pratik(props: {
       bitti: false,
       ...(liste ? { liste } : {}),
     });
+
+  /** Yarım kalan oturumu sürdürür; içeriği değişmiş soru eski hâliyle gösterilmez. */
+  const surdur = async (o: PratikOturumu) => {
+    setBekliyor(true);
+    setUyari(null);
+    try {
+      const n = o.sorular.length;
+      const son = o.sorular[n - 1] as PratikSorusu;
+      const yanitli = !!o.yanitlar[n - 1];
+      if (await degismedi(son)) {
+        if (yanitli)
+          setNot(
+            "Bu soruyu yanıtlamıştın; sonucun sayıldı. İstersen yeniden çözebilir ya da sonrakine geçebilirsin.",
+          );
+        goster(o);
+        return;
+      }
+      setNot(
+        "Ders içeriği güncellendiği için kaldığın sorunun yerine başka bir soru hazırlandı.",
+      );
+      const hedef = o.liste?.length ?? o.secim.adet;
+      if (!yanitli) await ekle(sonSoruyuCikar(o));
+      else if (hedef > 0 && n >= hedef) kaydet({ ...o, bitti: true });
+      else await ekle(o);
+    } catch {
+      setUyari("Soru hazırlanamadı. Yeniden dene.");
+    } finally {
+      setBekliyor(false);
+    }
+  };
+
+  const kayitUyarisi = kayitHatasi && (
+    <p className="pb-notice pb-notice-warn" role="alert">
+      Pratik oturumu kaydedilemedi. Uygulamayı kapatırsan son adımlar
+      kaybolabilir.
+    </p>
+  );
 
   if (oturum?.bitti)
     return (
@@ -176,7 +273,7 @@ export default function Pratik(props: {
     const soru = oturum.sorular[n - 1] as PratikSorusu;
     const yanit = oturum.yanitlar[n - 1] ?? null;
     const hedef = oturum.liste?.length ?? oturum.secim.adet;
-    const son = hedef > 0 && n >= hedef;
+    const son = (hedef > 0 && n >= hedef) || n >= EN_COK_SORU;
     const m = CATALOG.find((l) => l.id === soru.ders);
     return (
       <div className="pb-lesson-page">
@@ -187,25 +284,37 @@ export default function Pratik(props: {
           {`Soru ${n}${hedef ? ` / ${hedef}` : ""}`}
           {m && ` · ${m.course.title} · ${m.module.title}`}
         </p>
+        {not && (
+          <p className="pb-notice" role="note">
+            {not}
+          </p>
+        )}
         <SoruKarti
-          key={n}
+          key={`${n}|${soru.ders}|${soru.soru}|${soru.seed}`}
           soru={soru}
+          ozet={soru.ozet}
           tekrar={oturum.secim.kaynak === "yanlis" || !!oturum.liste}
           sabit
           onAttempt={(q, y) => {
-            kaydet({
+            const yeni = {
               ...oturum,
               yanitlar: [
                 ...oturum.yanitlar.slice(0, -1),
                 yanitIsle(yanit, y.ok, y.helped),
               ],
-            });
-            ogrenme.deneme({
-              lessonId: q.ders,
-              exerciseId: q.soru,
-              generator: q.surum,
-              ...y,
-            });
+            };
+            goster(yeni);
+            ogrenme.deneme(
+              {
+                lessonId: q.ders,
+                exerciseId: q.soru,
+                generator: q.surum,
+                ...y,
+              },
+              yeni,
+            );
+            // Profil yoksa yanıt kaydı da yoktur; oturum önizlemede tutulur.
+            if (!IN_TAURI) void pratikYaz(session, yeni);
           }}
         />
         {uyari && (
@@ -213,13 +322,17 @@ export default function Pratik(props: {
             {uyari}
           </p>
         )}
+        {kayitUyarisi}
         <div className="pb-ex-actions">
           {!son && (
             <button
               type="button"
               className="pb-button pb-button-primary"
               disabled={bekliyor}
-              onClick={() => void ekle(oturum)}
+              onClick={() => {
+                setNot(null);
+                void ekle(oturum);
+              }}
             >
               {yanit ? "Sonraki soru" : "Boş bırak ve geç"}
             </button>
@@ -242,6 +355,73 @@ export default function Pratik(props: {
             </button>
           )}
         </div>
+      </div>
+    );
+  }
+
+  if (yarim && !yeniKur) {
+    const o = yarim.oturum;
+    const t = oturumSonucu(o, CATALOG).toplam;
+    const hedef = o.liste?.length ?? o.secim.adet;
+    // Ekranda duran son soru henüz boş geçilmiş sayılmaz.
+    const bekleyen = o.yanitlar.at(-1) ? 0 : 1;
+    const sayilar = [
+      `${t.dogru} doğru`,
+      `${t.yanlis} yanlış`,
+      ...(t.cozumle ? [`${t.cozumle} çözüme bakılan`] : []),
+      `${t.bos - bekleyen} boş`,
+    ];
+    return (
+      <div className="pb-lesson-page">
+        <h1 ref={baslik} tabIndex={-1}>
+          Karışık pratik
+        </h1>
+        <section className="pb-card pb-yarim" aria-labelledby="pb-yarim">
+          <h2 id="pb-yarim">Yarım kalan pratiğin var</h2>
+          <p>
+            {[
+              DILLER.find(([id]) => id === o.secim.dil)?.[1] ?? o.secim.dil,
+              hedef
+                ? `${hedef} sorunun ${o.sorular.length}. sorusu`
+                : `serbest pratik, ${o.sorular.length}. soru`,
+              ...sayilar,
+            ].join(" · ")}
+          </p>
+          <p className="pb-lesson-summary">
+            {`Son çalışma: ${new Date(yarim.updatedAt).toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short" })}`}
+          </p>
+          {uyari && (
+            <p className="pb-notice pb-notice-warn" role="alert">
+              {uyari}
+            </p>
+          )}
+          <div className="pb-ex-actions">
+            <button
+              type="button"
+              className="pb-button pb-button-primary"
+              disabled={bekliyor}
+              onClick={() => void surdur(o)}
+            >
+              Pratiğe devam et
+            </button>
+            <button
+              type="button"
+              className="pb-button"
+              disabled={bekliyor}
+              onClick={() => setYeniKur(true)}
+            >
+              Yeni pratik başlat
+            </button>
+            <button
+              type="button"
+              className="pb-button"
+              disabled={bekliyor}
+              onClick={() => kaydet({ ...o, bitti: true })}
+            >
+              Yarım kalan pratiği sonlandır
+            </button>
+          </div>
+        </section>
       </div>
     );
   }
@@ -270,6 +450,29 @@ export default function Pratik(props: {
         Seçtiğin konulardan karışık sorular çöz. Süre sınırı yok; istediğin
         soruyu boş geçebilir, istediğin an bitirebilirsin.
       </p>
+      {props.okunamadi && (
+        <p className="pb-notice pb-notice-warn" role="alert">
+          Yarım kalan pratik kaydı okunamadı. Yeni bir pratik başlatırsan onun
+          yerine geçer.
+        </p>
+      )}
+      {yarim && (
+        <div className="pb-notice" role="note">
+          <p>
+            Yarım kalan pratiğin duruyor. “Pratiğe başla” düğmesine basınca
+            yerine yenisi geçer; verdiğin yanıtlar ve yanlışların profilinde
+            kalır.
+          </p>
+          <button
+            type="button"
+            className="pb-button"
+            onClick={() => setYeniKur(false)}
+          >
+            Yarım kalan pratiğe dön
+          </button>
+        </div>
+      )}
+      {kayitUyarisi}
       <div className="pb-filtreler">
         <Secim
           ad="Dil"
@@ -358,7 +561,10 @@ export default function Pratik(props: {
         type="button"
         className="pb-button pb-button-primary"
         disabled={bekliyor || farkli.size === 0}
-        onClick={() => basla(secim)}
+        onClick={() => {
+          setNot(null);
+          basla(secim);
+        }}
       >
         Pratiğe başla
       </button>
@@ -369,6 +575,12 @@ export default function Pratik(props: {
 async function uretec(s: PratikSorusu) {
   const c = await CATALOG.find((l) => l.id === s.ders)?.load();
   return c?.exercises.find((g) => g.id === s.soru && g.version === s.surum);
+}
+
+/** Soru, hazırlandığı günkü içerikle aynı mı? */
+async function degismedi(s: PratikSorusu) {
+  const g = await uretec(s);
+  return !!g && (!s.ozet || soruOzeti(g.make(s.seed)) === s.ozet);
 }
 
 function Sonuc(props: {

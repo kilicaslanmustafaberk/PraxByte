@@ -8,6 +8,8 @@ import {
   denemeIsle,
   type OgrenmeDurumu,
 } from "./durum";
+import { sirayla } from "./pratikKaydi";
+import type { PratikOturumu } from "./pratikPlani";
 
 /** Tarayıcı önizlemesi: kayıtlar yalnız bu sayfanın belleğinde durur. */
 let onizleme: OgrenmeDurumu = BOS_DURUM;
@@ -50,7 +52,8 @@ export interface Ogrenme {
   /** Okunana kadar null. */
   durum: OgrenmeDurumu | null;
   hata: string | null;
-  deneme: (a: Deneme) => void;
+  /** `pratik` verilirse yanıt, pratik oturumuyla aynı işlemde yazılır. */
+  deneme: (a: Deneme, pratik?: PratikOturumu) => void;
   ziyaret: (ders: string, bolum: string | null, incelendi: boolean) => void;
   yerImi: (ders: string, acik: boolean) => void;
   isaretle: (ders: string, p: Partial<LessonProgress>) => void;
@@ -97,13 +100,20 @@ export function useOgrenme(session: SessionKey | null): Ogrenme {
   );
 
   const deneme = useCallback(
-    (a: Deneme) => {
+    (a: Deneme, pratik?: PratikOturumu) => {
       const attempt = {
         ...a,
         reason: a.reason ? [...a.reason].slice(0, REASON_LIMIT).join("") : null,
       };
       yaz(
-        () => cagir("exercise_attempt", { session, attempt }),
+        () =>
+          sirayla(() =>
+            cagir("exercise_attempt", {
+              session,
+              attempt,
+              practice: pratik ?? null,
+            }),
+          ),
         (d) => ({
           ...d,
           history: denemeIsle(d.history, attempt, new Date().toISOString()),

@@ -146,6 +146,97 @@ async function pratik() {
 	} finally { await t.kapat(); }
 }
 
+/** 0.8.9D: uygulama kapanıp açılınca oturum sürer. Yeni açılış, oturum deposunun boşalmasıdır. */
+async function yarim() {
+	const t = await taklitAc({ gorunum: { screen: "lessons" } });
+	const kayit = () => t.d(`structuredClone(window.__taklit.d.pratik ?? null)`);
+	const kapatAc = async (degistir = "") => {
+		await t.d(`(() => { const d = window.__taklit.d; ${degistir}; for (const k of ["praxbyte.pratik-acik", "praxbyte.pratik"]) sessionStorage.removeItem(k);
+			for (const k of Object.keys(sessionStorage)) { try { const v = JSON.parse(sessionStorage.getItem(k)); if (v && "taslaklar" in v) sessionStorage.setItem(k, JSON.stringify(d)); } catch {} } })()`);
+		await t.git({ screen: "lessons" });
+		await bolum(t, "Pratik");
+	};
+	const kutular = () => t.d(`Object.fromEntries([...document.querySelectorAll(".pb-sayilar div")].map((d) => [d.querySelector("dt").innerText, Number(d.querySelector("dd").innerText)]))`);
+	const yanitla = async () => {
+		await t.d(`document.querySelectorAll(".pb-ex fieldset").forEach((f) => f.querySelector("input").click())`);
+		await t.tikla(t.metin("Kontrol et"));
+	};
+	try {
+		await bolum(t, "Pratik");
+		await sec(t, "Dil", "cpp");
+		await sec(t, "Soru sayısı", "5");
+		await isaret(t, "C03 · İşlemler");
+		await isaret(t, "Seçmeli");
+		await t.tikla(t.metin("Pratiğe başla"));
+		await t.bekle(`document.querySelector(".pb-ex fieldset")`);
+		await t.tikla(t.metin("Boş bırak ve geç"));
+		await t.bekle(`document.body.innerText.includes("Soru 2 / 5") && document.querySelector(".pb-ex fieldset")`);
+		await yanitla();
+		await t.bekle(`window.__taklit.d.pratik?.oturum.yanitlar[1]`);
+		const once = await kayit();
+		assert.equal(once.oturum.sorular.length, 2);
+		assert.ok(once.oturum.sorular.every((s) => /^[0-9a-f]{8}$/.test(s.ozet)));
+		assert.deepEqual(Object.keys(once.oturum.yanitlar[1]).sort(), ["duzeldi", "ilk"], "yalnız sonuç saklanır");
+
+		await kapatAc();
+		await t.bekle(`document.querySelector(".pb-yarim")`);
+		const metin = await t.d(`document.querySelector(".pb-yarim").innerText`);
+		assert.match(metin, /5 sorunun 2\. sorusu/);
+		assert.match(metin, /1 boş/);
+		await t.cek(join(ekran, "pratik-yarim.png"));
+		// Yeni pratik formu eski oturumu silmez; geri dönülebilir.
+		await t.tikla(t.metin("Yeni pratik başlat"));
+		await t.bekle(t.metin("Pratiğe başla"));
+		assert.deepEqual((await kayit()).oturum, once.oturum);
+		await t.cek(join(ekran, "pratik-yeni-uyari.png"));
+		await t.tikla(t.metin("Yarım kalan pratiğe dön"));
+		await t.tikla(t.metin("Pratiğe devam et"));
+		await t.bekle(`document.body.innerText.includes("Soru 2 / 5") && document.querySelector(".pb-ex fieldset")`);
+		assert.ok(await t.d(`document.body.innerText.includes("Bu soruyu yanıtlamıştın")`));
+		// Aynı soruyu yeniden yanıtlamak oturumda ikinci kez sayılmaz.
+		await yanitla();
+		await t.bekle(`window.__taklit.d.ogrenme.history[0].attempts === 2`);
+		assert.deepEqual((await kayit()).oturum, once.oturum);
+		await t.tikla(t.metin("Sonraki soru"));
+		await t.bekle(`window.__taklit.d.pratik.oturum.sorular.length === 3`);
+
+		// İçerik değişirse bekleyen soru eski hâliyle gösterilmez; sayı artmaz.
+		await kapatAc(`d.pratik.oturum.sorular[2].ozet = "00000000"`);
+		const eski = (await kayit()).oturum.sorular[2];
+		assert.equal(eski.ozet, "00000000");
+		await t.tikla(t.metin("Pratiğe devam et"));
+		await t.bekle(`document.body.innerText.includes("Soru 3 / 5") && document.querySelector(".pb-ex")`);
+		assert.ok(await t.d(`document.body.innerText.includes("Ders içeriği güncellendiği için")`));
+		const yeni = (await kayit()).oturum;
+		assert.equal(yeni.sorular.length, 3);
+		assert.notEqual(yeni.sorular[2].ozet, "00000000");
+
+		// Sonlandırma sonucu gösterir; sonraki açılışta yarım oturum kalmaz.
+		await kapatAc();
+		await t.tikla(t.metin("Yarım kalan pratiği sonlandır"));
+		await t.bekle(`document.querySelector(".pb-sayilar")`);
+		const k = await kutular();
+		assert.equal(k.Boş, 2);
+		assert.equal(k.Doğru + k.Yanlış, 1);
+		await kapatAc();
+		await t.bekle(t.metin("Pratiğe başla"));
+		assert.equal(await t.d(`!!document.querySelector(".pb-yarim")`), false);
+
+		// Serbest pratik de sürer.
+		await sec(t, "Dil", "tsql");
+		await sec(t, "Soru sayısı", "0");
+		await t.tikla(t.metin("Pratiğe başla"));
+		await t.bekle(`document.querySelector(".pb-ex")`);
+		await kapatAc();
+		await t.bekle(`document.querySelector(".pb-yarim")?.innerText.includes("serbest pratik, 1. soru")`);
+		await t.boyut(700, 900);
+		await bekletme(200);
+		assert.ok((await tasma(t)) <= 0, "dar pencerede yana taşma olmamalı");
+		assert.deepEqual(t.hatalar, []);
+		return "yarım pratik: kapat-aç, tek sayım, içerik değişimi, yeni başlatma, sonlandırma ve serbest oturum";
+	} finally { await t.kapat(); }
+}
+
 const alan = `document.querySelector(".pb-lessons")`;
 const bekletme = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -294,7 +385,7 @@ async function arama() {
 	} finally { await t.kapat(); }
 }
 
-const senaryolar = { yanlislar, degisen, pratik, ilerleme, sozluk, arama };
+const senaryolar = { yanlislar, degisen, pratik, yarim, ilerleme, sozluk, arama };
 const istenen = process.argv.slice(3);
 const sonuc = await Promise.allSettled(
 	Object.entries(senaryolar).filter(([ad]) => !istenen.length || istenen.includes(ad)).map(([ad, f]) => f().catch((e) => { throw Error(`${ad}: ${e.message}`); })),

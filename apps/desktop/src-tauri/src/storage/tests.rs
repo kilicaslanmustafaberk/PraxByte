@@ -4,6 +4,7 @@ use super::db::{self, Migration};
 use super::registry::{PROFILE_MIGRATIONS, REGISTRY_MIGRATIONS, validate_name};
 use super::session::profile_document;
 use super::*;
+use super::pratik::IlkSonuc;
 use super::{LessonProgress, ReviewItem};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -1986,11 +1987,11 @@ fn deneme(ex: &str, seed: u32, ok: bool) -> Attempt {
 fn soru_gecmisi_yanlisi_korur_ve_profile_ozeldir() {
     let t = TestDir::new("soru-gecmisi");
     let (s, ka, kb) = note_session(&t);
-    s.exercise_attempt(&ka, &deneme("kolay-a", 7, false))
+    s.exercise_attempt(&ka, &deneme("kolay-a", 7, false), None)
         .unwrap();
-    s.exercise_attempt(&ka, &deneme("kolay-a", 7, false))
+    s.exercise_attempt(&ka, &deneme("kolay-a", 7, false), None)
         .unwrap();
-    s.exercise_attempt(&ka, &deneme("kolay-a", 8, true))
+    s.exercise_attempt(&ka, &deneme("kolay-a", 8, true), None)
         .unwrap();
     // Aynı alıştırmanın başka bir örneği doğru çözülünce bekleyen yanlış kaybolmaz.
     assert_eq!(
@@ -2001,7 +2002,7 @@ fn soru_gecmisi_yanlisi_korur_ve_profile_ozeldir() {
             generator: 2
         }]
     );
-    s.exercise_attempt(&ka, &deneme("kolay-a", 7, true))
+    s.exercise_attempt(&ka, &deneme("kolay-a", 7, true), None)
         .unwrap();
     assert!(s.review_list(&ka, "cpp.c01-degisken").unwrap().is_empty());
     let bul = |k: &SessionKey, seed| {
@@ -2022,7 +2023,7 @@ fn soru_gecmisi_yanlisi_korur_ve_profile_ozeldir() {
     // Çözüme bakılarak verilen doğru yanıt "ilk denemede doğru" sayılmaz.
     let mut h = deneme("orta-b", 1, true);
     h.helped = true;
-    s.exercise_attempt(&ka, &h).unwrap();
+    s.exercise_attempt(&ka, &h, None).unwrap();
     let h = bul(&ka, 1);
     assert_eq!((h.first_ok, h.last_ok, h.helped), (false, true, true));
     // Profil ayrımı ve eski oturum.
@@ -2030,7 +2031,7 @@ fn soru_gecmisi_yanlisi_korur_ve_profile_ozeldir() {
     let kb2 = s.open(&kb.profile_id).unwrap().session;
     assert_eq!(s.learning_state(&kb2).unwrap(), LearningState::default());
     assert_eq!(
-        s.exercise_attempt(&ka, &deneme("kolay-a", 7, true)).err(),
+        s.exercise_attempt(&ka, &deneme("kolay-a", 7, true), None).err(),
         Some(StorageError::StaleDraft)
     );
     let ka2 = s.open(&ka.profile_id).unwrap().session;
@@ -2052,7 +2053,7 @@ fn gecersiz_deneme_ve_ziyaret_reddedilir() {
         let mut a = deneme("kolay-a", 1, false);
         f(&mut a);
         assert_eq!(
-            s.exercise_attempt(&k, &a).err(),
+            s.exercise_attempt(&k, &a, None).err(),
             Some(StorageError::InvalidLesson)
         );
     }
@@ -2110,7 +2111,7 @@ fn eski_yanlis_ornekler_gecmise_aktarilir() {
     assert_eq!((st.history[0].seed, st.history[0].last_ok), (9, false));
     assert_eq!(st.history[0].digest, None);
     // Yeni sürümde düzeltilir, sonra eski sürümde yeniden yanlış yapılır.
-    s.exercise_attempt(&k, &deneme("kolay-a", 9, true)).unwrap();
+    s.exercise_attempt(&k, &deneme("kolay-a", 9, true), None).unwrap();
     s.close_active().unwrap();
     eski(
         "INSERT INTO exercise_review VALUES ('cpp.c01-degisken','kolay-a',9,2,'2099-01-01T00:00:00.000Z');",
@@ -2130,16 +2131,116 @@ fn eski_yanlis_ornekler_gecmise_aktarilir() {
 fn soru_gecmisi_yedekten_geri_gelir() {
     let t = TestDir::new("gecmis-yedek");
     let (s, k, _) = note_session(&t);
-    s.exercise_attempt(&k, &deneme("kolay-a", 7, false))
+    s.exercise_attempt(&k, &deneme("kolay-a", 7, false), None)
         .unwrap();
     s.lesson_bookmark(&k, "cpp.c01-degisken", true).unwrap();
     let once = s.learning_state(&k).unwrap();
     let y = s.backup_create(&k, YedekTuru::Elle).unwrap();
     let ad = s.backup_list(&k.profile_id).unwrap()[0].ad.clone();
     drop(y);
-    s.exercise_attempt(&k, &deneme("kolay-a", 7, true)).unwrap();
+    s.exercise_attempt(&k, &deneme("kolay-a", 7, true), None).unwrap();
     s.lesson_bookmark(&k, "cpp.c01-degisken", false).unwrap();
     s.backup_restore(&k.profile_id, &ad).unwrap();
     let k = s.open(&k.profile_id).unwrap().session;
     assert_eq!(s.learning_state(&k).unwrap(), once);
+}
+
+fn pratik_oturumu(yanit: Option<IlkSonuc>) -> PracticeSession {
+    let soru = |seed| pratik::Soru {
+        ders: "cpp.c01-degisken".into(),
+        soru: "kolay-a".into(),
+        surum: 2,
+        seed,
+        ozet: Some("0a1b2c3d".into()),
+    };
+    PracticeSession {
+        secim: pratik::Secim {
+            dil: "cpp".into(),
+            moduller: vec!["C01".into()],
+            zorluk: "Kolay".into(),
+            turler: vec![],
+            adet: 5,
+            kaynak: "tum".into(),
+        },
+        liste: None,
+        sorular: vec![soru(3), soru(7)],
+        // İlk soru boş geçildi.
+        yanitlar: vec![
+            None,
+            yanit.map(|ilk| pratik::Yanit {
+                ilk,
+                duzeldi: false,
+            }),
+        ],
+        bitti: false,
+    }
+}
+
+/// 0.8.9D: yanıt ve oturum birlikte yazılır; kapanış, profil değişimi ve yedek kaydı korur.
+#[test]
+fn yarim_pratik_kapanista_profilde_ve_yedekte_korunur() {
+    let t = TestDir::new("yarim-pratik");
+    let (s, ka, kb) = note_session(&t);
+    assert_eq!(s.practice_load(&ka).unwrap(), None);
+    s.practice_save(&ka, Some(&pratik_oturumu(None))).unwrap();
+    let yanitli = pratik_oturumu(Some(IlkSonuc::Yanlis));
+    s.exercise_attempt(&ka, &deneme("kolay-a", 7, false), Some(&yanitli))
+        .unwrap();
+    // Geçersiz oturum yanıtı da yazdırmaz: ikisi tek işlemdir.
+    let mut bozuk = yanitli.clone();
+    bozuk.yanitlar.pop();
+    assert!(
+        s.exercise_attempt(&ka, &deneme("kolay-a", 7, false), Some(&bozuk))
+            .is_err()
+    );
+    assert_eq!(s.learning_state(&ka).unwrap().history[0].attempts, 1);
+    // Beklenmedik kapanış: profil kapatılmadan süreç yeniden başlar.
+    drop(s);
+    let s = Profiles::new(Some(t.root()));
+    let kb = s.open(&kb.profile_id).unwrap().session;
+    assert_eq!(s.practice_load(&kb).unwrap(), None);
+    let k = s.open(&ka.profile_id).unwrap().session;
+    let kayit = s.practice_load(&k).unwrap().unwrap();
+    assert_eq!(kayit.oturum, yanitli);
+    assert!(kayit.updated_at.ends_with('Z'));
+    // Yedek oturumu içerir.
+    s.backup_create(&k, YedekTuru::Elle).unwrap();
+    let ad = s.backup_list(&k.profile_id).unwrap()[0].ad.clone();
+    s.practice_save(&k, None).unwrap();
+    assert_eq!(s.practice_load(&k).unwrap(), None);
+    s.backup_restore(&k.profile_id, &ad).unwrap();
+    let k = s.open(&k.profile_id).unwrap().session;
+    assert_eq!(s.practice_load(&k).unwrap(), Some(kayit));
+}
+
+/// K35: arayüz fazladan bir alan (örneğin öğrencinin yanıtı) gönderirse kayıt reddedilir.
+#[test]
+fn pratik_kaydi_yanit_metni_almaz_ve_bozuk_kayit_yok_sayilir() {
+    let mut v = serde_json::to_value(pratik_oturumu(Some(IlkSonuc::Dogru))).unwrap();
+    assert!(serde_json::from_value::<PracticeSession>(v.clone()).is_ok());
+    v["yanitlar"][1]["metin"] = "42".into();
+    assert!(serde_json::from_value::<PracticeSession>(v).is_err());
+
+    let t = TestDir::new("pratik-bozuk");
+    let (s, k, _) = note_session(&t);
+    let hatali: [fn(&mut PracticeSession); 5] = [
+        |o| o.sorular[0].ders = "Kötü".into(),
+        |o| o.sorular[0].surum = 0,
+        |o| o.sorular[0].ozet = Some("uzun bir metin".into()),
+        |o| o.secim.dil = "a".repeat(65),
+        |o| o.liste = Some(vec![o.sorular[0].clone(); 1001]),
+    ];
+    for f in hatali {
+        let mut o = pratik_oturumu(None);
+        f(&mut o);
+        assert!(s.practice_save(&k, Some(&o)).is_err());
+    }
+    s.close_active().unwrap();
+    let yol = profile_path(&t.root(), &ProfileId::parse(&k.profile_id).unwrap());
+    db::connect(&yol, false)
+        .unwrap()
+        .execute_batch(r#"INSERT INTO practice_session VALUES (1, '{"yeni":1}', 'x')"#)
+        .unwrap();
+    let k = s.open(&k.profile_id).unwrap().session;
+    assert_eq!(s.practice_load(&k).unwrap(), None);
 }

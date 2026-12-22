@@ -8,6 +8,7 @@ import {
   havuz,
   oturumSonucu,
   siradaki,
+  sonSoruyuCikar,
   yanitIsle,
 } from "../../src/lessons/pratikPlani.ts";
 import { soruGecerli } from "../../src/lessons/soru.ts";
@@ -179,4 +180,20 @@ test("sonuç ilk yanıta göre; boş, çözüme bakılan ve düzelen ayrı sayı
     { ...o, sorular: [] },
   ])
     assert.equal(gecerliOturum(bozuk), false);
+});
+
+test("içeriği değişen son soru çıkarılır; sayılan yanıtlar ve hazır liste korunur", () => {
+  const s = (seed) => ({ ders: "cpp.x", soru: "a", surum: 1, seed });
+  const o = {
+    secim: {},
+    liste: [s(1), s(2), s(3)],
+    sorular: [s(1), s(2)],
+    yanitlar: [{ ilk: "dogru", duzeldi: false }, null],
+    bitti: false,
+  };
+  const y = sonSoruyuCikar(o);
+  assert.deepEqual(y.sorular, [s(1)]);
+  assert.deepEqual(y.yanitlar, [o.yanitlar[0]]);
+  assert.deepEqual(y.liste, [s(1), s(3)]);
+  assert.equal(o.sorular.length, 2);
 });

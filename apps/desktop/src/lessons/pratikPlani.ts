@@ -26,7 +26,12 @@ export interface PratikSorusu {
   soru: string;
   surum: number;
   seed: number;
+  /** Sorunun içerik özeti; ders içeriği değişmişse soru yeniden gösterilmez. */
+  ozet?: string;
 }
+
+/** Bir oturumdaki en çok soru; serbest pratik de burada biter. */
+export const EN_COK_SORU = 1000;
 
 export interface Aday {
   ders: string;
@@ -235,6 +240,17 @@ export function oturumSonucu(o: PratikOturumu, dersler: LessonMeta[]) {
       const y = o.yanitlar[i];
       return y && y.ilk !== "dogru";
     }),
+  };
+}
+
+/** Yanıtlanmamış, içeriği değişmiş son soruyu çıkarır; yerine yenisi hazırlanır. */
+export function sonSoruyuCikar(o: PratikOturumu): PratikOturumu {
+  const i = o.sorular.length - 1;
+  return {
+    ...o,
+    sorular: o.sorular.slice(0, i),
+    yanitlar: o.yanitlar.slice(0, i),
+    ...(o.liste ? { liste: o.liste.filter((_, k) => k !== i) } : {}),
   };
 }
 

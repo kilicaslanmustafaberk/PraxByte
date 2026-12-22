@@ -290,8 +290,25 @@ impl Profiles {
         self.with_active(key, |db| db.learning_state())
     }
 
-    pub fn exercise_attempt(&self, key: &SessionKey, a: &super::Attempt) -> Result<()> {
-        self.with_active(key, |db| db.exercise_attempt(a))
+    pub fn exercise_attempt(
+        &self,
+        key: &SessionKey,
+        a: &super::Attempt,
+        pratik: Option<&super::PracticeSession>,
+    ) -> Result<()> {
+        self.with_active(key, |db| db.exercise_attempt(a, pratik))
+    }
+
+    pub fn practice_load(&self, key: &SessionKey) -> Result<Option<super::SavedPractice>> {
+        self.with_active(key, |db| db.practice_load())
+    }
+
+    pub fn practice_save(
+        &self,
+        key: &SessionKey,
+        o: Option<&super::PracticeSession>,
+    ) -> Result<()> {
+        self.with_active(key, |db| db.practice_save(o))
     }
 
     pub fn lesson_visit(

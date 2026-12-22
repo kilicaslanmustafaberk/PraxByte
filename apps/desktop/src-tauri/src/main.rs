@@ -379,9 +379,30 @@ async fn exercise_attempt(
     profiles: State<'_, Profiles>,
     session: storage::SessionKey,
     attempt: storage::Attempt,
+    practice: Option<storage::PracticeSession>,
 ) -> Result<(), String> {
     profiles
-        .exercise_attempt(&session, &attempt)
+        .exercise_attempt(&session, &attempt, practice.as_ref())
+        .map_err(|e| e.to_string())
+}
+
+/// Yarım kalan pratik oturumu (0.8.9D).
+#[tauri::command]
+async fn practice_load(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+) -> Result<Option<storage::SavedPractice>, String> {
+    profiles.practice_load(&session).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn practice_save(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    practice: Option<storage::PracticeSession>,
+) -> Result<(), String> {
+    profiles
+        .practice_save(&session, practice.as_ref())
         .map_err(|e| e.to_string())
 }
 
@@ -966,6 +987,8 @@ fn main() {
             exercise_review_list,
             learning_state,
             exercise_attempt,
+            practice_load,
+            practice_save,
             lesson_visit,
             lesson_bookmark,
             project_list,

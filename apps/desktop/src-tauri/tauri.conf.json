@@ -73,6 +73,8 @@
             "allow-exercise-review-list",
             "allow-learning-state",
             "allow-exercise-attempt",
+            "allow-practice-load",
+            "allow-practice-save",
             "allow-lesson-visit",
             "allow-lesson-bookmark",
             "allow-project-list",

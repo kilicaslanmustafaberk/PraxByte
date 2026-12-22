@@ -303,6 +303,7 @@ export default function Lessons(props: {
             >
               {bolum === "pratik" && (
                 <Pratik
+                  session={session}
                   dizin={dizin}
                   ogrenme={ogrenme}
                   dil={sonDil(ogrenme.durum)}

@@ -177,8 +177,14 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 		note_list: () => [], lesson_progress: () => [],
 		// Öğrenme kayıtları (0.8.7): saklama kuralı Rust'ta ve durum.ts testlerinde sınanır.
 		learning_state: () => { if (t.ogrenmeHatasi) throw t.ogrenmeHatasi; return ogr(); },
-		exercise_attempt: ({ attempt: a }) => {
+		practice_load: () => { if (t.pratikHatasi) throw t.pratikHatasi; return d.pratik ?? null; },
+		practice_save: ({ practice }) => {
+			if (t.pratikHatasi) throw t.pratikHatasi;
+			d.pratik = practice && { oturum: practice, updatedAt: new Date().toISOString() }; yaz();
+		},
+		exercise_attempt: ({ attempt: a, practice }) => {
 			if (t.denemeHatasi) throw t.denemeHatasi;
+			if (practice) d.pratik = { oturum: practice, updatedAt: new Date().toISOString() };
 			const o = ogr();
 			const e = o.history.find((h) => ["lessonId", "exerciseId", "seed", "generator"].every((k) => h[k] === a[k]));
 			o.history = [{

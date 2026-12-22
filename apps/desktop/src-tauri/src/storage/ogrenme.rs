@@ -125,6 +125,7 @@ impl Attempt {
 pub(super) fn hazirla(conn: &mut Connection) -> Result<()> {
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
     tx.execute_batch(TABLES)?;
+    tx.execute_batch(super::pratik::TABLE)?;
     tx.execute(
         "UPDATE exercise_history SET last_ok = 0, attempts = attempts + 1,
            wrong_count = wrong_count + 1, reason = NULL, last_at = r.updated_at
@@ -207,7 +208,13 @@ impl ProfileDb {
 
     /// Denemeyi geçmişe işler ve "tekrar bekleyen örnek" kaydını aynı işlemde günceller.
     /// Doğru çözüm yanlış sayısını silmez; yalnız son durumu değiştirir.
-    pub(super) fn exercise_attempt(&mut self, a: &Attempt) -> Result<()> {
+    /// Pratikte verilen yanıt, oturum kaydıyla birlikte yazılır: uygulama arada kapanırsa ikisi de
+    /// yazılmış ya da ikisi de yazılmamış olur ve yanıt iki kez sayılmaz.
+    pub(super) fn exercise_attempt(
+        &mut self,
+        a: &Attempt,
+        pratik: Option<&super::PracticeSession>,
+    ) -> Result<()> {
         a.validate()?;
         let tx = self
             .conn
@@ -252,6 +259,9 @@ impl ProfileDb {
                 if a.ok { None } else { a.reason.as_deref() },
             ],
         )?;
+        if pratik.is_some() {
+            super::pratik::yaz(&tx, pratik)?;
+        }
         tx.commit()?;
         Ok(())
     }
