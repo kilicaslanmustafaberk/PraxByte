@@ -49,6 +49,7 @@ import {
   saveProject,
   type VersionMeta,
 } from "./api";
+import { CppDenetim } from "./CppDenetim";
 import { loadProject, projectMeta } from "./catalog";
 import { quickProblems } from "./evaluate";
 import { createRunner } from "./runner";
@@ -218,6 +219,10 @@ function CppProject({
             content={content}
             reqState={new Map()}
             onLesson={onLesson}
+          />
+          <CppDenetim
+            content={content}
+            session={profile.session ?? (IN_TAURI ? null : PREVIEW_SESSION)}
           />
           <HelpPanel
             content={content}

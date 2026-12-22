@@ -1,0 +1,345 @@
+// C++ ekranları için taklit masaüstü köprüsü (0.7.7C). Vite sunucusu ve başsız Edge açar; sayfaya
+// `window.__TAURI_INTERNALS__` yerine bellekte çalışan sahte bir arka uç koyar. Gerçek derleme
+// yapmaz ve gerçek profil verisine dokunmaz: yalnız arayüz akışını sınar. Öğrenci kodunun açık
+// olduğu akış yalnız burada, `izin: true` ile denenir; üründe Rust sabiti kapalıdır.
+import { spawn } from "node:child_process";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const kok = fileURLToPath(new URL("../..", import.meta.url));
+const masaustu = join(kok, "apps/desktop");
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Rust'taki sabit örnek listesi (ad, kaynak, girdi, çıktı); depodaki dosyalardan okunur. */
+export function ornekler() {
+	const s = readFileSync(join(kok, "crates/cpplab/src/sabit.rs"), "utf8").replace(/\r\n/g, "\n");
+	const ham = (ad) => new RegExp(`${ad}: &str = r#"([\\s\\S]*?)"#;`).exec(s)[1];
+	const coz = (t) => JSON.parse(`"${t.replace(/\\\n\s*/g, "")}"`);
+	const liste = [
+		{ ad: "merhaba", kaynak: ham("MERHABA"), girdi: "", cikti: "Merhaba Dünya\n" },
+		{
+			ad: "derleme-hatasi",
+			kaynak: "int main() {\n    int çğü = 1; return yok;\n}\n",
+			girdi: "",
+			cikti: "",
+		},
+		{ ad: "sonsuz-dongu", kaynak: ham("SONSUZ_DONGU"), girdi: "", cikti: "" },
+	];
+	const kalip =
+		/\(\s*"([a-z0-9-]+)",\s*include_str!\("[^"]+"\),\s*"((?:[^"\\]|\\[\s\S])*)",\s*"((?:[^"\\]|\\[\s\S])*)",?\s*\)/g;
+	for (const [, ad, girdi, cikti] of s.matchAll(kalip))
+		liste.push({
+			ad,
+			kaynak: readFileSync(join(kok, `crates/cpplab/ornekler/${ad}.cpp`), "utf8").replace(/\r\n/g, "\n"),
+			girdi: coz(girdi),
+			cikti: coz(cikti),
+		});
+	return liste;
+}
+
+/** Sayfada çalışır. Durum sessionStorage'dadır; belge değişince (Monaco) korunur. */
+function sahteArkaUc({ izin, ornekler, senaryo, dosyalar }) {
+	const ANAHTAR = "taklit";
+	const bas = () => ({
+		aktif: null, revizyon: 1, taslaklar: {}, cop: {}, ayar: null, projeler: {}, epoch: 0,
+	});
+	const d = JSON.parse(sessionStorage.getItem(ANAHTAR) ?? "null") ?? bas();
+	if (!d.kuruldu) {
+		d.kuruldu = true;
+		for (const [ad, code] of Object.entries(dosyalar ?? {}))
+			d.taslaklar[`cpp-${ad}`] = {
+				id: `cpp-${ad}`, code,
+				context: { language: "cpp", step: 0, view: { anchor: { line: 1, column: 1 }, head: { line: 1, column: 1 }, scrollTop: 0 } },
+			};
+	}
+	const yaz = () => sessionStorage.setItem(ANAHTAR, JSON.stringify(d));
+	const dinleyen = new Map();
+	const geri = new Map();
+	let no = 1;
+	let istek = 0;
+	let oturum = null;
+	let exe = null;
+	let suren = null;
+	const yay = (event, payload) => {
+		for (const [id, l] of dinleyen)
+			if (l.event === event) geri.get(l.handler)?.({ event, id, payload });
+	};
+	const profil = {
+		id: "p1", displayName: "Taklit Öğrenci", avatar: 0, createdAt: "2026-01-01T00:00:00Z",
+		lastUsedAt: "2026-01-01T00:00:00Z", schemaVersion: 6,
+	};
+	const acik = () => ({ profile: profil, settings: d.ayar, session: { profileId: "p1", epoch: d.epoch }, lastDocument: null });
+	const surum = (r) => {
+		if (t.kayitHatasi) throw "Kayıt başarısız (taklit).";
+		if (r !== d.revizyon) throw "Oturum veya kayıt sürümü değişti. Yeni kayıt korunuyor.";
+		d.revizyon += 1;
+		yaz();
+		return d.revizyon;
+	};
+	const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+	/** İşi olaylarıyla birlikte yürütür; iptal edilirse "iptal" döner. */
+	const yurut = async (tur, ms) => {
+		const n = ++istek;
+		suren = { n, iptal: false };
+		const bu = suren;
+		yay("pb-cpp-olay", { oturum, istek: n, tur });
+		const son = performance.now() + ms;
+		while (performance.now() < son && !bu.iptal && !(bu.bitir)) await bekle(10);
+		yay("pb-cpp-olay", { oturum, istek: n, tur: "bitti" });
+		return { n, iptal: bu.iptal };
+	};
+	const derle = async (kaynak) => {
+		t.derlenen.push(kaynak);
+		const { n, iptal } = await yurut("derleniyor", t.derlemeMs);
+		const satirlar = kaynak.split("\n");
+		const i = satirlar.findIndex((x) => /\byok\b/.test(x));
+		const ok = !iptal && i < 0;
+		exe = ok ? { n, kaynak } : null;
+		return {
+			oturum, istek: n, basarili: ok, durum: iptal ? "iptal" : "bitti", sureMs: t.derlemeMs,
+			hamTani: i < 0 ? "" : `ornek.cpp:${i + 1}: error: use of undeclared identifier 'yok'`,
+			tanilar: i < 0 ? [] : [{
+				tur: "hata", satir: i + 1, sutun: satirlar[i].search(/\byok\b/) + 1,
+				ileti: "use of undeclared identifier 'yok'", secenek: null, kaynak: "derleyici",
+			}],
+		};
+	};
+	const t = {
+		derlenen: [], calisan: [], derlemeMs: 60, calismaMs: 30, kayitHatasi: false, izin, d,
+		/** Program davranışı: (kaynak, girdi) → { stdout, cikis, durum } */
+		program(kaynak, girdi) {
+			if (/for \(;;\)/.test(kaynak)) return { ms: 3000, durum: "zamanAsimi", cikis: 1, stdout: "" };
+			const s = senaryo?.[girdi];
+			if (s && kaynak.includes("// doğru")) return s;
+			if (s && kaynak.includes("// yanlış")) return { ...s, stdout: s.stdout.replace("İndirim: 5", "İndirim: 4") };
+			const o = ornekler.find((x) => x.kaynak === kaynak);
+			if (o?.ad === "merhaba") return { stdout: `Merhaba ${girdi.split("\n")[0]}\n`, cikis: 0 };
+			return { stdout: o?.cikti ?? "taklit çıktı\n", cikis: 0 };
+		},
+	};
+	window.__taklit = t;
+	const izinli = (o) => {
+		if (o !== oturum) throw { tur: "eskiOturum", mesaj: "C++ oturumu kapandı." };
+	};
+	const komut = {
+		settings_load: () => ({ document: null, recovered: false }),
+		window_info: () => ({ mode: "windowed", monitors: [] }),
+		app_flags: () => ({ measurement: false }),
+		system_check: () => ({}),
+		profile_list: () => ({ status: "ready", profiles: [profil], autoOpen: null, active: d.aktif, message: null }),
+		profile_open: () => { d.aktif = "p1"; d.epoch += 1; yaz(); return acik(); },
+		profile_active: () => (d.aktif ? acik() : null),
+		profile_close: () => { d.aktif = null; oturum = null; yaz(); },
+		profile_settings_save: ({ document }) => { d.ayar = document; yaz(); },
+		workspace_load: () => ({ revision: d.revizyon, lastDocument: null, drafts: Object.values(d.taslaklar) }),
+		draft_save: ({ revision, draft }) => { const r = surum(revision); d.taslaklar[draft.id] = draft; yaz(); return r; },
+		draft_delete: ({ revision, id }) => { const r = surum(revision); d.cop[id] = d.taslaklar[id]; delete d.taslaklar[id]; yaz(); return r; },
+		cpp_file_rename: ({ revision, old, new: y }) => { const r = surum(revision); d.taslaklar[y] = { ...d.taslaklar[old], id: y }; delete d.taslaklar[old]; yaz(); return r; },
+		cpp_file_trash: () => Object.keys(d.cop).map((id) => ({ id, deletedAt: "2026-12-22T10:00:00Z" })),
+		cpp_file_restore: ({ revision, id }) => { const r = surum(revision); d.taslaklar[id] = d.cop[id]; delete d.cop[id]; yaz(); return r; },
+		cpp_file_purge: ({ revision, id }) => { const r = surum(revision); delete d.cop[id]; yaz(); return r; },
+		note_list: () => [], lesson_progress: () => [], exercise_review_list: () => [],
+		project_list: () => Object.values(d.projeler).map((p) => p.summary),
+		project_open: ({ projectId }) => d.projeler[projectId] ?? null,
+		project_save: ({ projectId, contentVersion, revision, code }) => {
+			const p = d.projeler[projectId];
+			if ((p?.revision ?? 0) !== revision) throw "Proje başka bir kayıtla değişti.";
+			d.projeler[projectId] = {
+				summary: p?.summary ?? { projectId, status: "devam", helpLevel: 0, updatedAt: "", completedAt: null },
+				contentVersion, code, revision: revision + 1, lastEval: null, versions: [],
+			};
+			yaz();
+			return { revision: revision + 1, updatedAt: "", recovery: null };
+		},
+		project_record: ({ projectId, lastEval, passed }) => {
+			const p = d.projeler[projectId];
+			if (lastEval && JSON.parse(lastEval).revision !== p.revision) throw "eski";
+			if (lastEval) p.lastEval = lastEval;
+			if (passed) p.summary.status = "tamam";
+			yaz();
+			return [p.summary, null];
+		},
+		cpp_durum: () => ({ hazir: true, surum: "20261215", llvm: "23.1.8", dosya: 1, bayt: 1, hata: null, kullaniciKodu: t.izin }),
+		cpp_ornekler: () => ornekler.map(({ ad, kaynak, girdi }) => ({ ad, kaynak, girdi })),
+		cpp_ac: async () => { await bekle(30); oturum = ++istek; return oturum; },
+		cpp_kapat: ({ oturum: o }) => { izinli(o); if (suren) suren.iptal = true; oturum = null; },
+		cpp_derle: ({ oturum: o, kaynak }) => {
+			izinli(o);
+			if (!ornekler.some((x) => x.kaynak === kaynak)) throw { tur: "kapali", mesaj: "kapalı" };
+			return derle(kaynak);
+		},
+		cpp_dosya_derle: async ({ oturum: o, belge, revizyon }) => {
+			if (!t.izin) throw { tur: "kapali", mesaj: "kapalı" };
+			izinli(o);
+			if (revizyon !== d.revizyon) throw { tur: "eskiSurum", mesaj: "sürüm değişti" };
+			return { ...(await derle(d.taslaklar[belge].code)), belge, revizyon };
+		},
+		cpp_calistir: async ({ oturum: o, derleme, girdi, etkilesimli }) => {
+			izinli(o);
+			if (exe?.n !== derleme) throw { tur: "derlemeYok", mesaj: "Güncel bir derleme yok." };
+			t.calisan.push({ girdi, etkilesimli });
+			const b = (m) => [...new TextEncoder().encode(m)];
+			if (etkilesimli) {
+				t.gelen = girdi;
+				const is = yurut("calisiyor", 120000);
+				yay("pb-cpp-akis", { oturum, tur: "cikti", veri: b("Adınız: ") });
+				if (!girdi) yay("pb-cpp-akis", { oturum, tur: "bekliyor", veri: [] });
+				else suren.bitir = true;
+				const { n, iptal } = await is;
+				const stdout = iptal ? "Adınız: " : `Adınız: Merhaba ${t.gelen}`;
+				if (!iptal) yay("pb-cpp-akis", { oturum, tur: "cikti", veri: b(`Merhaba ${t.gelen}`) });
+				return { oturum, istek: n, durum: iptal ? "iptal" : "bitti", cikis: iptal ? 1 : 0, stdout, stderr: "", sureMs: 5, tepeBellek: 1 };
+			}
+			const p = t.program(exe.kaynak, girdi);
+			const { n, iptal } = await yurut("calisiyor", p.ms ?? t.calismaMs);
+			return {
+				oturum, istek: n, durum: iptal ? "iptal" : (p.durum ?? "bitti"), cikis: iptal ? 1 : p.cikis,
+				stdout: iptal ? "" : p.stdout.replaceAll("\n", "\r\n"), stderr: "", sureMs: 5, tepeBellek: 1,
+			};
+		},
+		cpp_girdi: ({ metin }) => { if (metin !== null) t.gelen += metin; if (suren) suren.bitir = true; return true; },
+		cpp_iptal: () => { if (suren) suren.iptal = true; return true; },
+		"plugin:event|listen": ({ event, handler }) => { const id = no++; dinleyen.set(id, { event, handler }); return id; },
+		"plugin:event|unlisten": ({ eventId }) => { dinleyen.delete(eventId); },
+	};
+	window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener: (_e, id) => dinleyen.delete(id) };
+	window.__TAURI_INTERNALS__ = {
+		metadata: { currentWindow: { label: "main" }, currentWebview: { label: "main" } },
+		transformCallback: (f) => { const id = no++; geri.set(id, f); return id; },
+		unregisterCallback: (id) => geri.delete(id),
+		invoke: async (k, a = {}) => {
+			if (!(k in komut)) { t.bilinmeyen = [...(t.bilinmeyen ?? []), k]; return null; }
+			return structuredClone(await komut[k](structuredClone(a)));
+		},
+	};
+}
+
+export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, gorunum, w = 1920, h = 1080 } = {}) {
+	// Vite, masaüstü projesinin kendi bağımlılığıdır; oradan yüklenir.
+	const { createServer } = await import(
+		pathToFileURL(join(masaustu, "node_modules/vite/dist/node/index.js")).href
+	);
+	const server = await createServer({
+		root: masaustu, configFile: join(masaustu, "vite.config.ts"), logLevel: "error",
+		server: { host: "127.0.0.1", port: 0, strictPort: false },
+	});
+	await server.listen();
+	const adres = `http://127.0.0.1:${server.httpServer.address().port}/`;
+	const edge = [
+		process.env.PRAXBYTE_TEST_EDGE,
+		"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+		"C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+	].find((p) => p && existsSync(p));
+	const klasor = mkdtempSync(join(tmpdir(), "pb-cpp-taklit-"));
+	const surec = spawn(edge, [
+		"--headless=new", `--user-data-dir=${klasor}`, "--remote-debugging-port=0", "--no-first-run",
+		"--no-default-browser-check", "--disable-extensions", "--disable-background-networking",
+		"--disable-sync", "about:blank",
+	], { stdio: "ignore" });
+	let port;
+	const portDosyasi = join(klasor, "DevToolsActivePort");
+	for (let i = 0; i < 100 && !port; i++) {
+		await sleep(100);
+		if (existsSync(portDosyasi)) port = readFileSync(portDosyasi, "utf8").split("\n")[0];
+	}
+	const hedef = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === "page");
+	const ws = new WebSocket(hedef.webSocketDebuggerUrl);
+	await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+	let no = 0;
+	const bekleyen = new Map();
+	const hatalar = [];
+	ws.addEventListener("message", (e) => {
+		const m = JSON.parse(e.data);
+		if (m.method === "Runtime.exceptionThrown")
+			hatalar.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+		if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error")
+			hatalar.push(m.params.args.map((a) => a.value ?? a.description).join(" "));
+		bekleyen.get(m.id)?.(m);
+		bekleyen.delete(m.id);
+	});
+	const gonder = (method, params = {}) =>
+		new Promise((r) => { bekleyen.set(++no, r); ws.send(JSON.stringify({ id: no, method, params })); });
+	const d = async (ifade) => {
+		const r = await gonder("Runtime.evaluate", { expression: ifade, awaitPromise: true, returnByValue: true });
+		const x = r.result?.exceptionDetails;
+		if (x) throw Error(`${x.exception?.description ?? x.text} · ${ifade}`);
+		return r.result?.result?.value;
+	};
+	await gonder("Page.enable");
+	await gonder("Runtime.enable");
+	await gonder("Emulation.setFocusEmulationEnabled", { enabled: true });
+	const boyut = (gen, yuk, olcek = 1) =>
+		gonder("Emulation.setDeviceMetricsOverride", { width: gen, height: yuk, deviceScaleFactor: olcek, mobile: false });
+	await boyut(w, h);
+	const ilk = { aktif: true, gorunum };
+	await gonder("Page.addScriptToEvaluateOnNewDocument", {
+		source: `if (location.protocol === "http:") { (${sahteArkaUc})(${JSON.stringify({ izin, ornekler: ornekler(), senaryo, dosyalar })});
+			if (!sessionStorage.getItem("taklit-ilk")) {
+				sessionStorage.setItem("taklit-ilk", "1");
+				window.__taklit.d.aktif = ${JSON.stringify(ilk.aktif)} ? "p1" : null;
+				window.__taklit.d.epoch = 1;
+				sessionStorage.setItem("taklit", JSON.stringify(window.__taklit.d));
+				sessionStorage.setItem("praxbyte.gorunum", ${JSON.stringify(JSON.stringify(gorunum))});
+				localStorage.setItem("cpp-guide-p1", "atlandi");
+			} }`,
+	});
+	const git = async (g) => {
+		if (g) await d(`sessionStorage.setItem("praxbyte.gorunum", ${JSON.stringify(JSON.stringify(g))})`);
+		await gonder("Page.navigate", { url: adres });
+		await sleep(500);
+	};
+	await git();
+	const q = (s) => `document.querySelector(${JSON.stringify(s)})`;
+	const metin = (t) => `[...document.querySelectorAll("button")].find((b) => b.innerText.trim() === ${JSON.stringify(t)})`;
+	const bekle = async (ifade, tur = 200) => {
+		for (let i = 0; i < tur; i++) {
+			if (await d(`!!(${ifade})`).catch(() => false)) return;
+			await sleep(50);
+		}
+		throw Error(`Beklenen durum yok: ${ifade}${hatalar.length ? ` · ${hatalar.join(" | ")}` : ""}`);
+	};
+	const tikla = async (ifade) => {
+		await bekle(`${ifade} && !${ifade}.disabled`);
+		await d(`${ifade}.click()`);
+		await sleep(80);
+	};
+	const VK = { F5: 116, F7: 118, F11: 122, Escape: 27, Enter: 13, Tab: 9, s: 83, f: 70, ArrowUp: 38, ArrowDown: 40, "+": 187, "-": 189, 0: 48 };
+	return {
+		d, q, metin, bekle, tikla, git, boyut, gonder, hatalar,
+		/** Değiştirici: 2 = Ctrl, 8 = Shift. */
+		tus: async (key, modifiers = 0) => {
+			for (const type of ["keyDown", "keyUp"])
+				await gonder("Input.dispatchKeyEvent", {
+					type, key, code: key.length === 1 ? `Key${key.toUpperCase()}` : key, windowsVirtualKeyCode: VK[key], modifiers,
+					...(key === "Enter" && type === "keyDown" ? { text: "\r" } : {}),
+				});
+			await sleep(80);
+		},
+		yaz: async (text) => { await gonder("Input.insertText", { text }); await sleep(60); },
+		/** React'in izlediği alana değer verir. */
+		deger: (s, v) =>
+			d(`(() => { const e = ${q(s)}; Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), "value").set.call(e, ${JSON.stringify(v)}); e.dispatchEvent(new Event(e.tagName === "SELECT" ? "change" : "input", { bubbles: true })); })()`),
+		cek: async (yol) => {
+			const r = await gonder("Page.captureScreenshot", { format: "png" });
+			mkdirSync(join(yol, ".."), { recursive: true });
+			writeFileSync(yol, Buffer.from(r.result.data, "base64"));
+		},
+		kapat: async () => {
+			await gonder("Browser.close").catch(() => {});
+			ws.close();
+			await server.close();
+			await sleep(700);
+			if (surec.exitCode === null) surec.kill();
+			rmSync(klasor, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
+		},
+	};
+}

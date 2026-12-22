@@ -107,6 +107,7 @@ fn main() {
         "hazirla" => hazirla(),
         "sabit" => sabit(),
         "kutuphane" => kutuphane(),
+        "senaryo" => senaryo(),
         "guvenlik" => guvenlik(),
         "etkilesim" => etkilesim(),
         "olcum" => olcum(),
@@ -126,7 +127,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "komut: hazirla | sabit | kutuphane | guvenlik | olcum | paket-uret | paket-sina | temizle"
+                "komut: hazirla | sabit | kutuphane | senaryo | guvenlik | olcum | paket-uret | paket-sina | temizle"
             );
             2
         }
@@ -705,6 +706,43 @@ fn etkilesim() -> i32 {
     let gecen = r.satirlar.iter().filter(|x| x.0).count();
     println!("{gecen}/{} etkileşim sınaması geçti", r.satirlar.len());
     i32::from(gecen != r.satirlar.len())
+}
+
+/// 0.7.7C proje senaryoları: `--klasor` içindeki her `ad.cpp` derlenir, `ad/NN.girdi`
+/// dosyalarıyla çalıştırılır; `ad.derleme`, `NN.cikti` ve `NN.sonuc` yazılır. Yalnız depodaki
+/// örnek çözümler ve onların bozulmuş kopyaları içindir; karşılaştırmayı çağıran betik yapar.
+fn senaryo() -> i32 {
+    let kok = PathBuf::from(arg("--klasor").expect("--klasor gerekli"));
+    let (a, y) = arac_al("llvm");
+    let h = hat(&a, y.as_ref(), true);
+    let mut kaynaklar: Vec<PathBuf> = std::fs::read_dir(&kok)
+        .expect("klasör")
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "cpp"))
+        .collect();
+    kaynaklar.sort();
+    let iptal = std::sync::Arc::new(AtomicBool::new(false));
+    for k in kaynaklar {
+        let is = Calisma::yeni(&kok_yolu()).expect("iş kökü");
+        let d = arac::derle(&h, &is, &std::fs::read(&k).expect("kaynak"), &iptal).expect("derle");
+        let ozet = format!("{}\n{}", u8::from(d.basarili()), d.tani);
+        std::fs::write(k.with_extension("derleme"), ozet).expect("yaz");
+        let Some(exe) = d.exe.as_ref() else { continue };
+        let mut girdiler: Vec<PathBuf> = std::fs::read_dir(k.with_extension(""))
+            .expect("girdiler")
+            .filter_map(|e| e.ok().map(|e| e.path()))
+            .filter(|p| p.extension().is_some_and(|x| x == "girdi"))
+            .collect();
+        girdiler.sort();
+        for g in girdiler {
+            let r = arac::calistir(&h, &is, exe, &std::fs::read(&g).expect("girdi"), &[], &iptal, None)
+                .expect("calistir");
+            std::fs::write(g.with_extension("cikti"), &r.stdout).expect("yaz");
+            let durum = praxbyte_cpplab::oturum::durum_adi(r.durum);
+            std::fs::write(g.with_extension("sonuc"), format!("{durum} {}", r.cikis)).expect("yaz");
+        }
+    }
+    0
 }
 
 fn kutuphane() -> i32 {
