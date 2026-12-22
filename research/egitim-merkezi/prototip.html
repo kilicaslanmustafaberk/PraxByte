@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>PraxByte tasarım prototipi</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<style>/* Renkler apps/desktop/src/style.css ile aynıdır; yeni renk eklenmez. */
+:root{color-scheme:dark;--bg:#101211;--menu:#151816;--panel:#1b1e1c;--panel-2:#171a18;--hover:#232825;--border:#303632;--soft:#262b28;--text:#e6eae7;--muted:#a3ada6;--accent:#a6ee91;--ink:#11200f;--dim:#4d6e47;--warn:#e8be72;--error:#f28b82;--teal:#4fd8d0;--blue:#78b7ff;font:15px/1.5 "Segoe UI Variable","Segoe UI",sans-serif;background:var(--bg);color:var(--text);scrollbar-color:#4a544d transparent}
+*{box-sizing:border-box;scrollbar-width:thin}
+body,h1,h2,h3,p,pre,ol,ul,dl,dd,figure,fieldset{margin:0;padding:0}
+body{height:100vh;overflow:hidden}
+#kok{height:100%;display:flex;flex-direction:column}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;text-align:left;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+#ana:focus{outline:none}
+h1{font-size:24px;line-height:1.25;font-weight:650}
+h2{font-size:18px;line-height:1.35;font-weight:620}
+h3{font-size:15px;font-weight:620}
+small{font-size:13px;color:var(--muted)}
+.ik{flex:none;vertical-align:-3px}
+.gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.soluk{color:var(--muted)}
+.ust-not{color:var(--accent);font-size:13px;font-weight:600}
+.birincil,.ikincil{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 18px;border-radius:8px;font-weight:620;white-space:nowrap}
+.birincil{background:var(--accent);color:var(--ink)}
+.birincil:hover{background:#b9f5a7}
+.ikincil{border:1px solid var(--border);background:var(--panel-2)}
+.ikincil:hover:not(:disabled){background:var(--hover);border-color:var(--dim)}
+.metin{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:var(--accent)}
+.metin:hover:not(:disabled){text-decoration:underline}
+.simge{display:grid;place-items:center;width:36px;height:36px;border-radius:8px}
+.simge:hover{background:var(--hover)}
+.dugmeler{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px}
+.kapak{display:block;width:100%;height:100%}
+.ilerleme{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);white-space:nowrap}
+progress{appearance:none;flex:1;min-width:80px;max-width:260px;height:6px;border:0;border-radius:3px;background:var(--border);overflow:hidden}
+progress::-webkit-progress-bar{background:var(--border)}
+progress::-webkit-progress-value{background:var(--accent);border-radius:3px}
+.ara{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:var(--panel-2);color:var(--muted)}
+.ara:focus-within{border-color:var(--accent)}
+.ara input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text)}
+.suz{display:flex;flex-wrap:wrap;gap:4px}
+.suz button{min-height:34px;padding:4px 14px;border-radius:17px;color:var(--muted)}
+.suz button:hover{background:var(--hover)}
+.suz .secili{background:var(--hover);color:var(--text);box-shadow:inset 0 0 0 1px var(--dim)}
+.baslik{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.baslik h1{margin-right:auto}
+.satir{display:block;width:100%;padding:12px;border-bottom:1px solid var(--soft)}
+.satir b,.satir span{display:block}
+.satir span{color:var(--muted);font-size:14px}
+.satir:hover{background:var(--hover)}
+.sonuc h2{margin-bottom:8px}
+.sonuc{max-width:900px}
+.etiket{font-size:13px;color:var(--accent);white-space:nowrap}
+.im{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border:1.5px solid #59635c;border-radius:50%}
+.im.tamam{background:var(--dim);border-color:var(--dim);color:#fff}
+.im.burada{border-color:var(--accent);color:var(--accent)}
+.ders-satir{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:6px 10px;border-radius:6px}
+.ders-satir:hover{background:var(--hover)}
+.ders-ad{flex:1;min-width:0}
+.modul{border-bottom:1px solid var(--soft)}
+.modul summary{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 6px;cursor:pointer;list-style:none;border-radius:6px}
+.modul summary:hover{background:var(--hover)}
+.modul summary>.ik{color:var(--muted)}
+.modul[open] summary>.ik{transform:rotate(90deg)}
+.modul>div{padding:0 0 10px 26px}
+.mno{color:var(--muted);font:600 13px Consolas,monospace;width:28px}
+.mad{flex:1;font-weight:600}
+.msay{color:var(--muted);font-size:13px;white-space:nowrap}
+.seviye{margin-top:20px}
+.arac{display:flex;gap:12px;align-items:center;width:100%;padding:10px;border-radius:8px;min-height:56px}
+.arac .ik{color:var(--accent)}
+.arac b,.arac small{display:block;font-weight:600}
+.arac small{font-weight:400}
+button.arac:hover{background:var(--hover)}
+.kod{margin:12px 0;padding:12px 0;overflow-x:auto;border:1px solid var(--soft);border-radius:8px;background:#0c0e0d;font:14px/1.6 Consolas,monospace}
+.kod code{display:block;min-width:max-content;font:inherit}
+.ks{display:block;padding-right:16px;border-left:3px solid transparent;white-space:pre}
+.ks i{display:inline-block;width:36px;padding-right:12px;text-align:right;color:#7d8780;font-style:normal;user-select:none}
+.ks.vurgu{background:#263529;border-color:var(--accent)}
+.r-m{color:var(--warn)}.r-y{color:var(--muted)}.r-a{color:var(--blue)}.r-s{color:#b8e6a8}.r-k{color:var(--teal)}
+.cikti{margin:12px 0;padding:8px 12px;border-left:3px solid var(--dim);background:var(--panel-2)}
+.cikti span{font-size:13px;color:var(--muted)}
+.cikti pre{font:14px/1.55 Consolas,monospace;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{padding:8px 12px;border-bottom:1px solid var(--soft);text-align:left;font-weight:400}
+thead th{color:var(--muted);font-size:13px}
+td code{font:14px Consolas,monospace}
+.okuma{max-width:76ch;font-size:16px;line-height:1.65}
+.okuma p,.a-ders>p{margin-top:8px}
+.okuma h2,.okuma h3{margin-top:28px}
+.okuma section h3{margin-top:12px}
+.giris{font-size:16px;line-height:1.65;color:#cdd5cf}
+.izleme header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.izleme header span{color:var(--muted);font-size:13px}
+.degisken table{margin:0;font:14px Consolas,monospace}
+.degisken caption{text-align:left;font:600 13px "Segoe UI",sans-serif;color:var(--muted);padding:4px 12px}
+.degisken th[scope=row]{color:var(--teal)}
+.degisti td:last-child{color:var(--accent);font-weight:700}
+.degisti td:last-child::before{content:"→ "}
+.adim-not{min-height:48px;margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--hover)}
+.alistirma{margin-top:32px}
+.alistirma header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.alistirma header h2{margin:0}
+.soru-sec{display:flex;gap:4px}
+.soru-sec button{min-height:32px;padding:4px 12px;border-radius:6px;color:var(--muted);font-size:14px}
+.soru-sec .secili{background:var(--hover);color:var(--text);box-shadow:inset 0 -2px var(--accent)}
+.cevaplar fieldset{border:0;margin-top:12px}
+.cevaplar input:not([type=radio]),textarea{border:1px solid #59635c;border-radius:6px;background:var(--bg);padding:8px 10px}
+.cevaplar textarea,.not textarea{display:block;width:100%;resize:vertical}
+.cevaplar textarea{font-family:Consolas,monospace;margin-top:4px}
+.secenek{display:flex;gap:10px;align-items:baseline;padding:6px 0}
+.secenek input{accent-color:var(--accent)}
+.geri{display:flex;gap:10px;align-items:baseline;padding:10px 12px;border-left:3px solid var(--warn);background:var(--panel)}
+.geri.iyi{border-color:var(--accent)}
+.hatalar div{padding:10px 0;border-bottom:1px solid var(--soft)}
+.hatalar dt{font-weight:620}
+.okuma ul,.a-ders ul{padding-left:20px;margin-top:8px}
+.ayrintilar details{border-bottom:1px solid var(--soft)}
+.ayrintilar summary{padding:10px 4px;cursor:pointer}
+.ayrintilar details[open]{padding-bottom:16px}
+.not{margin-top:24px}
+.not textarea{margin-top:8px}
+.not h2{margin:0}
+.onceki-sonraki{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.komsu{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 10px;border-radius:8px}
+.komsu:hover{background:var(--hover)}
+.komsu small{display:block}
+.komsu.sag{text-align:right}
+.bos-ders{display:grid;gap:12px;justify-items:start;padding:24px 0 40px;max-width:70ch}
+.uyari{padding:10px 14px;border-left:3px solid var(--warn);background:var(--panel);margin:16px 0}
+.gelecek{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:24px}
+.gelecek .yapay .ik{color:var(--muted)}
+.serit-ust{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;padding:4px 16px;background:#2a2417;color:#f0dcb3;font-size:13px}
+.serit-ust div{display:flex;gap:2px}
+.serit-ust button{padding:3px 10px;border-radius:5px;min-height:26px}
+.serit-ust button:hover{background:#3d3420}
+.serit-ust .secili{background:var(--warn);color:#221a08;font-weight:620}
+.temiz .serit-ust{display:none}
+.bildirim p{padding:0}
+.bildirim:has(p){position:fixed;right:24px;bottom:24px;display:flex;align-items:center;gap:16px;max-width:520px;padding:12px 16px;border:1px solid var(--dim);border-radius:8px;background:var(--panel)}
+.uyg{flex:1;min-height:0;display:flex}
+main{flex:1;min-width:0;min-height:0;overflow:auto}
+.marka{display:flex;align-items:center;gap:10px}
+.marka b{font-size:18px}
+.geri-don{margin-bottom:4px}
+
+/* ------------------------------------------------ A: tek sütun, üst menü, kutu yerine çizgi */
+.t-A{flex-direction:column}
+.t-A .ust{display:flex;align-items:center;gap:32px;height:60px;padding:0 32px;border-bottom:1px solid var(--soft)}
+.t-A .ust nav{display:flex;gap:4px;margin-right:auto}
+.t-A .ust nav button{padding:8px 14px;border-radius:6px;color:var(--muted)}
+.t-A .ust nav button:hover{color:var(--text)}
+.t-A .ust nav .secili{color:var(--text);box-shadow:inset 0 -2px var(--accent);border-radius:0}
+.t-A .ust .ara{width:280px}
+.t-A main>*{max-width:920px;margin-inline:auto}
+.t-A main{padding:40px 32px 64px}
+.t-A main>.metin{display:flex;width:920px;max-width:100%}
+.t-A main>h2{margin-top:40px}
+.t-A .devam{display:flex;align-items:center;justify-content:space-between;gap:32px;margin-block:24px 32px;padding:24px 0;border-block:1px solid var(--border)}
+.t-A .devam p:last-child{color:var(--muted)}
+.a-satir{display:flex;align-items:center;gap:24px;width:100%;padding:20px 0;border-bottom:1px solid var(--soft)}
+.a-satir:hover b{color:var(--accent)}
+.a-satir .kapak{width:168px;height:104px;flex:none;border-radius:8px}
+.a-bilgi{flex:1;display:grid;gap:4px}
+.a-bilgi b{font-size:18px}
+.a-bilgi>span{color:var(--muted)}
+.a-git{color:var(--accent);font-weight:620;white-space:nowrap}
+.a-arac{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.t-A main>.a-ders{max-width:76ch;font-size:16px;line-height:1.65}
+.a-ders h1{margin-top:4px}
+.a-ders>section,.a-ders>h3{margin-top:36px}
+.a-ders .izleme{padding:20px 0;border-block:1px solid var(--border)}
+.ders-ust{display:flex;gap:24px;margin-bottom:28px;font-size:15px}
+.ders-ust :last-child{margin-left:auto}
+.a-ders .onceki-sonraki{margin-top:40px;padding-top:20px;border-top:1px solid var(--border)}
+.t-A .degisken{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.cekmece{position:fixed;left:0;top:0;bottom:0;width:380px;padding:20px;overflow:auto;background:var(--menu);border-right:1px solid var(--border);z-index:5;font-size:15px;line-height:1.5}
+.cekmece header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cekmece .modul>div{padding-left:0}
+
+/* ------------------------------------------------ B: geniş yan menü, büyük kapaklar, paneller */
+.yan{display:flex;flex-direction:column;width:232px;padding:20px 12px;background:var(--menu);border-right:1px solid var(--soft)}
+.yan .marka{padding:0 10px 20px}
+.yan nav{display:grid;gap:2px}
+.yan nav button,.yan-alt button{display:flex;align-items:center;gap:14px;width:100%;min-height:42px;padding:8px 12px;border-radius:8px}
+.yan button:hover{background:var(--hover)}
+.yan .secili{background:#2b3a2a;color:var(--accent);font-weight:620}
+.yan hr{width:100%;border:0;border-top:1px solid var(--soft);margin:10px 0}
+.yan-alt{margin-top:auto}
+.yan.dar{width:64px}
+.yan.dar b,.yan.dar span{display:none}
+.yan.dar button{justify-content:center;padding:8px 0}
+.b-sag{flex:1;min-width:0;display:flex;flex-direction:column}
+.t-B .ust{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 32px;border-bottom:1px solid var(--soft)}
+.t-B .ust .ara{width:460px}
+.cevrimdisi{color:var(--muted);font-size:13px}
+.t-B main{padding:24px 32px 32px}
+.t-B main>*{max-width:1680px;margin-inline:auto}
+.t-B main>.metin{display:flex;width:100%}
+.b-devam{position:relative;margin-block:20px 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#121513}
+.b-devam .kapak{position:absolute;inset:0;left:35%;width:65%}
+.b-devam>div{position:relative;display:grid;justify-items:start;gap:8px;padding:32px;min-height:220px;align-content:center;max-width:62%;background:linear-gradient(90deg,#121513 60%,#12151300)}
+.b-devam p{max-width:52ch}
+.b-devam h2{font-size:24px}
+.b-devam .birincil{margin-top:10px}
+.b-kartlar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.b-kart{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--panel)}
+.b-kart:hover{border-color:var(--accent)}
+.b-kart .kapak{height:auto;aspect-ratio:16/8.4}
+.b-kart-ic{display:flex;flex-direction:column;gap:6px;flex:1;padding:18px 20px}
+.b-kart-ic>b{font-size:18px}
+.b-sayi{color:var(--muted);font-size:13px}
+.b-git{margin-top:auto;padding-top:10px;color:var(--accent);font-weight:620}
+.sekmeler{display:flex;gap:4px;margin-block:12px 20px;border-bottom:1px solid var(--border)}
+.sekmeler button{padding:10px 16px;color:var(--muted)}
+.sekmeler button:hover{color:var(--text)}
+.sekmeler .secili{color:var(--accent);font-weight:620;box-shadow:inset 0 -3px var(--accent)}
+.panel,.b-yan{border:1px solid var(--border);border-radius:12px;background:var(--panel-2)}
+.panel{padding:18px 20px}
+.panel.dar{max-width:900px;margin-left:0}
+.b-iki{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(400px,1fr);gap:20px;align-items:start}
+.b-iki>div{display:grid;gap:20px}
+.panel>.metin{margin-top:12px}
+.b-yan{overflow:hidden}
+.b-yan .kapak{height:auto;aspect-ratio:2.5}
+.b-yan>div{display:grid;gap:8px;justify-items:start;padding:18px 20px}
+.b-yan .ilerleme{width:100%;margin-top:8px}
+.b-arac{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}
+.b-uc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.b-uc .seviye{margin:0;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--panel-2)}
+.t-B.e-ders main{padding:0;overflow:hidden}
+.t-B.e-ders main>*{max-width:none}
+.b-ders{display:grid;grid-template:minmax(0,1fr) auto/280px minmax(0,1fr) minmax(420px,560px);height:100%}
+.b-ders:not(:has(.b-calisma)){grid-template-columns:280px minmax(0,1fr)}
+.b-dersler{display:flex;flex-direction:column;padding:12px;border-right:1px solid var(--soft);min-height:0;font-size:14px}
+.kay{flex:1;overflow:auto;position:relative}
+.b-dersler .modul>div{padding-left:0}
+.b-ders article{overflow:auto;padding:24px 32px 40px}
+.b-ders .okuma{margin-inline:auto}
+.metin.dar-liste{display:none}
+.b-calisma{overflow:auto;padding:20px;border-left:1px solid var(--soft);background:var(--menu)}
+.b-ders .onceki-sonraki{grid-column:1/-1;padding:8px 20px;border-top:1px solid var(--soft);background:var(--menu)}
+
+/* ------------------------------------------------ C: konu haritası ve bağlantılar */
+.ray{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:92px;padding:14px 6px;background:var(--menu);border-right:1px solid var(--soft)}
+.ray button{display:grid;justify-items:center;gap:3px;padding:10px 2px;border-radius:8px;text-align:center}
+.ray small{font-size:13px;letter-spacing:-.2px}
+.ray button:hover{background:var(--hover)}
+.ray .secili{color:var(--accent)}
+.ray .secili small{color:var(--accent)}
+.c-sag{flex:1;min-width:0;display:flex}
+.t-C main{padding:24px 32px 40px}
+.t-C main>*{max-width:1760px;margin-inline:auto}
+.t-C .baslik .ara{width:360px}
+.c-seritler{display:grid;gap:18px;margin-top:20px}
+.c-serit{display:grid;grid-template-columns:minmax(320px,470px) minmax(0,1fr);border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--panel-2)}
+.c-serit.son{border-color:var(--dim)}
+.c-tanit{position:relative;min-height:236px}
+.c-tanit .kapak{position:absolute;inset:0}
+.c-tanit>div{position:absolute;inset:auto 0 0;padding:56px 20px 16px;background:linear-gradient(#0f121100,#0f1211e8 55%)}
+.baslik-dugme{font-weight:650;font-size:20px}
+.baslik-dugme:hover{color:var(--accent)}
+.c-yol-alan{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:20px 24px}
+.c-yol{width:100%;height:auto;max-height:170px}
+.iz{fill:none;stroke:#3a423d;stroke-width:3;stroke-linejoin:round}
+.iz.gecilen{stroke:var(--dim);stroke-width:5}
+.c-yol circle{fill:var(--panel);stroke:#707b73;stroke-width:2.5}
+.c-yol .tamam{fill:var(--dim);stroke:var(--accent)}
+.c-yol .burada{fill:var(--accent);stroke:#e6ffe0;stroke-width:3}
+.bant line{stroke:#59635c;stroke-width:1.5}
+.bant text{fill:var(--muted);font-size:14px}
+.c-alt{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.c-alt p{flex:1;min-width:240px}
+.c-merkez{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;margin-top:18px;align-items:start}
+.c-harita{overflow:auto;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--panel-2) radial-gradient(#252a27 1px,transparent 1.5px) 0 0/22px 22px}
+.c-harita-ic{position:relative;margin-inline:auto}
+.c-harita-ic>svg{position:absolute;inset:0}
+.serit-ad{position:absolute;left:20px;font-weight:620}
+.c-modul{position:absolute;display:flex;align-items:center;gap:10px;padding:6px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--panel);line-height:1.25}
+.c-modul b{display:block;font-weight:600;font-size:14px}
+.c-modul:hover{border-color:var(--accent)}
+.c-modul.sec{background:#2b3a2a;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.c-modul.once{border-color:var(--blue)}
+.c-modul.sonra{border-color:var(--teal);border-style:dashed}
+.c-modul em{position:absolute;top:-10px;right:10px;padding:0 8px;border-radius:9px;background:#22302c;color:var(--teal);font:600 13px/19px "Segoe UI",sans-serif}
+.c-modul.once em{background:#1f2c3a;color:var(--blue)}
+.c-secili{display:grid;gap:8px;justify-items:start;padding:18px 20px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
+.c-secili h3{margin-top:8px;font-size:14px;color:var(--muted)}
+.c-dersler{width:100%;margin-top:4px}
+.c-bag{display:flex;flex-wrap:wrap;gap:6px}
+.c-bag button{display:flex;align-items:center;gap:8px;min-height:34px;padding:4px 12px;border:1px solid var(--border);border-radius:17px;font-size:14px}
+.c-bag button:hover{background:var(--hover)}
+.c-ek{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:28px}
+.c-konum{display:flex;align-items:center;gap:28px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--soft)}
+.c-konum ol{flex:1;display:flex;list-style:none}
+.c-konum li{flex:1;position:relative}
+.c-konum li+li::before{content:"";position:absolute;top:15px;right:calc(50% + 14px);left:calc(-50% + 14px);height:3px;background:#3a423d}
+.c-konum .tamam+li::before{background:var(--dim)}
+.c-konum li button{display:grid;justify-items:center;gap:4px;width:100%;padding:4px;text-align:center;font-size:14px;color:var(--muted)}
+.c-konum i{display:grid;place-items:center;width:24px;height:24px;border:2px solid #707b73;border-radius:50%;background:var(--bg)}
+.c-konum .tamam i{background:var(--dim);border-color:var(--dim);color:#fff}
+.c-konum .burada i{background:var(--accent);border-color:var(--accent)}
+.c-konum .burada button{color:var(--text);font-weight:620}
+.c-ders>.giris{max-width:90ch;margin:8px 0 18px}
+.t-C .izleme{padding:18px 20px;border:1px solid var(--border);border-radius:12px;background:var(--panel-2)}
+.t-C .izleme-ic{display:grid;grid-template-columns:minmax(330px,430px) minmax(0,1.3fr) minmax(250px,.8fr);gap:24px;align-items:center}
+.akis svg{display:block;width:100%;height:auto}
+.dugum rect{fill:var(--panel);stroke:#59635c;stroke-width:1.5}
+.dugum text{fill:var(--muted);font-size:15px;text-anchor:middle}
+.dugum .k{fill:var(--text);font:600 16px Consolas,monospace}
+.dugum.etkin rect{fill:#2b3a2a;stroke:var(--accent);stroke-width:3}
+.dugum.etkin text{fill:var(--accent)}
+.ok{fill:none;stroke:#59635c;stroke-width:2}
+.ok.etkin{stroke:var(--accent);stroke-width:3.5}
+.akis .et{fill:var(--muted);font-size:15px}
+.c-alt-iki{display:grid;grid-template-columns:minmax(0,76ch) minmax(320px,560px);font-size:16px;gap:72px;margin-top:8px}
+.c-bagli{padding-top:28px;display:grid;gap:24px;align-content:start}
+.c-bagli h3{margin-top:12px;font-size:14px;color:var(--muted)}
+.c-ders .onceki-sonraki{margin-top:32px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* ------------------------------------------------ Dar pencere */
+@media (max-width:1300px){
+.b-ders{grid-template-columns:minmax(0,1fr) minmax(380px,.9fr)}.b-dersler{display:none}.metin.dar-liste{display:inline-flex}.b-ders:not(:has(.b-calisma)){grid-template-columns:minmax(0,1fr)}
+.yan{width:200px}.b-iki{grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr)}.b-yan .kapak{aspect-ratio:3}.b-arac{grid-template-columns:1fr}.b-devam>div{max-width:75%}
+.c-merkez{grid-template-columns:minmax(0,1fr) 320px}.t-C .izleme-ic{grid-template-columns:390px minmax(0,1fr)}.t-C .izleme-ic .degisken{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.c-alt-iki{grid-template-columns:minmax(0,1fr) 320px;gap:32px}
+.c-serit{grid-template-columns:300px minmax(0,1fr)}.t-C .baslik .ara{width:280px}.b-uc{grid-template-columns:1fr}.a-arac{grid-template-columns:1fr 1fr}
+.t-A .ust{gap:16px}.t-A .ust nav button{padding:8px}.t-A .ust .ara{width:200px}}
+@media (max-width:1000px){
+.yan{width:64px}.yan b,.yan span{display:none}.yan button{justify-content:center}.b-kartlar{grid-template-columns:1fr 1fr}.t-B .ust .ara{width:300px}
+.b-iki,.c-merkez,.c-alt-iki,.c-ek,.c-serit{grid-template-columns:minmax(0,1fr)}.c-tanit{min-height:180px}
+.b-ders,.b-ders:not(:has(.b-calisma)){display:block;overflow:auto}.b-ders article{overflow:visible}.b-calisma{border-left:0;border-top:1px solid var(--soft)}
+.t-C .izleme-ic{grid-template-columns:minmax(0,1fr)}.akis{max-width:430px}.c-konum ol{display:none}.c-konum{justify-content:space-between}
+.t-A .ust nav{display:none}.t-A .ust{justify-content:space-between}.t-A .devam{flex-direction:column;align-items:flex-start}}
+/* Çok geniş ekranda yazı biraz büyür, satır uzunluğu sabit kalır. */
+@media (min-width:2300px){:root{font-size:17px}.okuma,.t-A main>.a-ders,.giris{font-size:18px}.t-A main>*{max-width:1080px}.t-A main>.metin{width:1080px}h1{font-size:28px}h2{font-size:20px}.b-ders{grid-template-columns:340px minmax(0,1fr) 720px}.kod,.cikti pre,.degisken table{font-size:16px}.b-kart-ic>b,.a-bilgi b{font-size:20px}small,.ust-not,.b-sayi,.msay,.ilerleme{font-size:15px}.c-merkez{grid-template-columns:minmax(0,1fr) 480px}.c-alt-iki{font-size:18px}}
+@media (prefers-reduced-motion:no-preference){button,summary .ik{transition:background-color .12s,border-color .12s,transform .12s}}
+</style></head>
+<body><div id="kok"></div><script>const VERI = {"egitimler":[{"id":"asm8086","ad":"Assembly 8086","sayi":67,"moduller":[{"kod":"A00","ad":"Başlangıç","seviye":"Temel","dersler":[{"id":"asm8086.a00-program-ve-islemci","ad":"Program, işlemci ve komut","ozet":"Programın ne olduğunu, işlemci, bellek ve yazmacın görevlerini, makine kodu ile assembly arasındaki ilişkiyi öğren."},{"id":"asm8086.a00-yurutme-sirasi","ad":"Komutların sırayla yürütülmesi","ozet":"İşlemcinin bir komutu nasıl getirip çözdüğünü ve yürüttüğünü, IP yazmacının sıradaki komutu nasıl gösterdiğini öğren."},{"id":"asm8086.a00-satir-yapisi","ad":"Assembly satırının yapısı","ozet":"Bir satırdaki etiket, komut adı, işlenen ve yorumu ayır; NASM yönergelerini işlemci komutlarından ayırt et."},{"id":"asm8086.a00-egitim-ortami","ad":"Eğitim ortamı ve program iskeleti","ozet":"Çevirici, bağlayıcı, hata ayıklayıcı ve emülatörün görevlerini; bu uygulamanın neyi gösterip neyi göstermediğini öğren."}]},{"kod":"A01","ad":"Sayılar ve veri","seviye":"Temel","dersler":[{"id":"asm8086.a01-bit-bayt-sozcuk","ad":"Bit, bayt ve sözcük","ozet":"Verinin birimlerini, n bitle kaç değer yazılabildiğini ve bir değerin hangi birime sığdığını öğren."},{"id":"asm8086.a01-ikilik-onaltilik","ad":"İkilik ve onaltılık sayılar","ozet":"Onluk, ikilik ve onaltılık arasında dönüşüm yap; NASM'de sayıların nasıl yazıldığını öğren."},{"id":"asm8086.a01-isaretli-isaretsiz","ad":"İşaretli ve işaretsiz yorum","ozet":"Aynı bit dizisini işaretsiz ve ikiye tümleyen işaretli sayı olarak okumayı öğren."},{"id":"asm8086.a01-mantik-temeli","ad":"Mantık işlemlerinin temeli","ozet":"VE, VEYA, ÖZEL VEYA ve DEĞİL işlemlerini bit bit hesapla; maske ile bit okumayı, açmayı ve kapatmayı öğren."}]},{"kod":"A02","ad":"Yazmaçlar","seviye":"Temel","dersler":[{"id":"asm8086.a02-genel-yazmaclar","ad":"Genel amaçlı yazmaçlar","ozet":"AX, BX, CX, DX ve 8 bitlik yarılarını, yazmaç ile bellek arasındaki farkı ve örtük kullanımları öğren."},{"id":"asm8086.a02-isaretci-indis","ad":"İşaretçi ve indis yazmaçları","ozet":"SP, BP, SI ve DI'nın görevlerini; yığının nasıl büyüdüğünü ve indislerin nasıl ilerlediğini öğren."},{"id":"asm8086.a02-segment-ip-flags","ad":"Segment yazmaçları, IP ve bayraklar","ozet":"CS, DS, SS, ES'nin, IP'nin ve FLAGS yazmacındaki bayrakların genel görevini öğren."}]},{"kod":"A03","ad":"Veri aktarımı","seviye":"Temel","dersler":[{"id":"asm8086.01-mov","ad":"MOV: hedef, kaynak ve kopyalama","ozet":"MOV ile bir değerin hedefe nasıl kopyalandığını, kaynağın neden değişmediğini ve satır sırasının neden önemli olduğunu öğren."},{"id":"asm8086.a03-boyut","ad":"8 ve 16 bitlik aktarım","ozet":"İşlenen boylarının neden uyuşması gerektiğini ve bir yarıya ya da bütüne yazmanın etkisini öğren."},{"id":"asm8086.a03-gecersiz-bicimler","ad":"Geçersiz MOV biçimleri","ozet":"Anlık değerin hedef olamayacağını, segment yazmaçlarının nasıl yükleneceğini ve geçersiz biçimleri tanımayı öğren."}]},{"kod":"A04","ad":"Toplama ve bayraklar","seviye":"Temel","dersler":[{"id":"asm8086.a04-add","ad":"ADD: toplama","ozet":"ADD komutunun toplamı hedefe nasıl yazdığını, kaynağın neden değişmediğini ve sığmayan toplamda ne olduğunu öğren."},{"id":"asm8086.a04-bayraklar","ad":"Durum bayrakları","ozet":"Bir toplamadan sonra CF, ZF, SF, OF, AF ve PF bayraklarını bulmayı ve CF ile OF farkını öğren."}]},{"kod":"A05","ad":"Çıkarma","seviye":"Temel","dersler":[{"id":"asm8086.a05-sub","ad":"SUB ve ödünç","ozet":"SUB ile çıkarmayı, sıranın önemini, eksi sonucun nasıl saklandığını ve ödünç bayrağını öğren."},{"id":"asm8086.a05-neg","ad":"NEG ile işaret değiştirme","ozet":"NEG ile bir sayının eksisini almayı, ikiye tümleyeni ve NEG sonrası bayrakları öğren."}]},{"kod":"A06","ad":"Bir artırma","seviye":"Temel","dersler":[{"id":"asm8086.a06-inc","ad":"INC ve elde bayrağı","ozet":"INC ile sayaç artırmayı ve INC ile ADD … , 1 arasındaki CF farkını öğren."}]},{"kod":"A07","ad":"Bir azaltma","seviye":"Temel","dersler":[{"id":"asm8086.a07-dec","ad":"DEC ve sıfır geçişi","ozet":"DEC ile geri saymayı, sayaç 0'a inince ZF'yi ve sıfırın altına geçişi öğren."}]},{"kod":"B1","ad":"Birleşik uygulama: Aktarım ve aritmetik","seviye":"Temel","dersler":[{"id":"asm8086.birlesik-aktarim-aritmetik","ad":"Aktarım ve aritmetik bir arada","ozet":"MOV, ADD, SUB, NEG, INC ve DEC'i bayraklarla birlikte kullanan üç uygulama."}]},{"kod":"A08","ad":"Koşullar","seviye":"Temel","dersler":[{"id":"asm8086.a08-cmp-test","ad":"CMP ve TEST","ozet":"CMP ve TEST komutlarının sonucu saklamadan bayrakları nasıl ayarladığını, eşitlik, büyüklük ve bit sınamasını öğren."},{"id":"asm8086.a08-atlamalar","ad":"JMP ve koşullu atlamalar","ozet":"Etiketleri, JMP'yi ve işaretli/işaretsiz karşılaştırma için doğru koşullu atlamayı seçmeyi öğren."},{"id":"asm8086.a08-karar-kaliplari","ad":"Karar kalıpları","ozet":"Tek dallı ve iki dallı kararları karşılaştırma ve atlamalarla kurmayı öğren."}]},{"kod":"A09","ad":"Döngüler","seviye":"Temel","dersler":[{"id":"asm8086.a09-loop","ad":"LOOP ile sayaçlı döngü","ozet":"LOOP komutunun CX'i azaltıp sınamasını, gövdenin kaç kez çalıştığını ve CX = 0 tuzağını öğren."},{"id":"asm8086.a09-jcxz-loopx","ad":"JCXZ, LOOPE ve LOOPNE","ozet":"Boş döngüyü JCXZ ile atlamayı, LOOPE/LOOPNE ile sayaç bitmeden durmayı öğren."},{"id":"asm8086.a09-dongu-kaliplari","ad":"Döngü kalıpları","ozet":"Başta ve sonda sınanan döngüleri, LOOP'suz sayaçlı döngüyü ve sonsuz döngü hatalarını öğren."}]},{"kod":"B2","ad":"Birleşik uygulama: Karar ve döngü","seviye":"Temel","dersler":[{"id":"asm8086.birlesik-karar-dongu","ad":"Karar ve döngü bir arada","ozet":"Karşılaştırma, koşullu atlama ve döngü kalıplarını birlikte kullanan üç uygulama: sayma, çıkararak bölme, ortak bölen."}]},{"kod":"A10","ad":"Bellek ve segmentler","seviye":"Orta","dersler":[{"id":"asm8086.a10-bellek-duzeni","ad":"Bellek düzeni ve bayt sırası","ozet":"Sözcüklerin bellekte küçük uçlu saklanmasını, bellek dökümü okumayı ve tek/çift adresi öğren."},{"id":"asm8086.a10-segment-ofset","ad":"Segment ve ofset","ozet":"Fiziksel adresi segment × 16 + ofset olarak hesaplamayı, varsayılan segmentleri ve segment yazmaçlarını yüklemeyi öğren."},{"id":"asm8086.a10-veri-tanimi","ad":"Değişken ve dizi tanımlama","ozet":"DB, DW, TIMES, RESB ve EQU ile veri tanımlamayı ve verinin bellekteki yerleşimini öğren."}]},{"kod":"A11","ad":"Adresleme","seviye":"Orta","dersler":[{"id":"asm8086.a11-adresleme-modlari","ad":"Adresleme biçimleri","ozet":"Doğrudan, yazmaç dolaylı, tabanlı, indisli ve tabanlı-indisli adreslemeyi ve etkin adres hesabını öğren."},{"id":"asm8086.a11-bellek-mov","ad":"Bellekle MOV ve kısıtları","ozet":"Bellek ile yazmaç arasında aktarımı, bellekten belleğe MOV olmadığını ve byte/word belirtecini öğren."},{"id":"asm8086.a11-lea","ad":"LEA: adresi hesaplama","ozet":"Adres ile değer arasındaki farkı, LEA ile tablo adresi yüklemeyi ve bayrak bozmadan adres hesabını öğren."},{"id":"asm8086.a11-xchg","ad":"XCHG: iki değeri takas etme","ozet":"XCHG ile yazmaç ve bellek takasını, geçici yazmaçla üç MOV takasını öğren."},{"id":"asm8086.a11-dizi-erisimi","ad":"Dizilerde eleman erişimi","ozet":"n. öğenin adresini hesaplamayı ve diziyi döngüyle gezmeyi öğren."},{"id":"asm8086.a11-xlat","ad":"XLAT: tablodan değer çevirme","ozet":"BX'in gösterdiği tablodan AL indisli baytı XLAT ile okumayı öğren."},{"id":"asm8086.a11-lds-les","ad":"LDS ve LES: uzak işaretçi","ozet":"32 bitlik uzak işaretçiyi LDS ve LES ile segment ve ofset olarak yüklemeyi öğren."}]},{"kod":"B3","ad":"Birleşik uygulama: Bellek ve adresleme","seviye":"Orta","dersler":[{"id":"asm8086.birlesik-bellek-adresleme","ad":"Bellek ve adresleme bir arada","ozet":"Segment:ofset, dizi erişimi, XLAT ve döngüleri birlikte kullanan üç uygulama: dizi toplamı, en büyük öğe, sayıyı metne çevirme."}]},{"kod":"A12","ad":"Bit işlemleri","seviye":"Orta","dersler":[{"id":"asm8086.a12-mantik","ad":"AND, OR, XOR ve NOT","ozet":"Maske ile tek bir biti kurmayı, temizlemeyi ve çevirmeyi; mantık komutlarının bayraklara etkisini öğren."},{"id":"asm8086.a12-kaydirma","ad":"Kaydırma komutları","ozet":"SHL, SHR ve SAR ile 2'nin kuvvetleriyle çarpma ve bölmeyi, CF'yi ve 8086'da 1 ya da CL sayacını öğren."},{"id":"asm8086.a12-dondurme","ad":"Döndürme komutları","ozet":"ROL, ROR, RCL ve RCR ile bitlerin ve CF'nin yolunu; CLC, STC ve CMC ile CF'yi hazırlamayı öğren."}]},{"kod":"A13","ad":"Geniş aritmetik","seviye":"Orta","dersler":[{"id":"asm8086.a13-adc-sbb","ad":"ADC ve SBB","ozet":"Eldeyle toplama ve ödünçle çıkarma; iki sözcükle 32 bitlik toplama ve çıkarmayı öğren."},{"id":"asm8086.a13-carpma","ad":"MUL ve IMUL","ozet":"İşaretsiz ve işaretli çarpmayı, çarpımın AX ya da DX:AX'te oluştuğunu ve 8086'da tek işlenen kuralını öğren."},{"id":"asm8086.a13-bolme","ad":"DIV, IDIV, CBW ve CWD","ozet":"Bölüneni hazırlamayı, bölüm ile kalanın yerini, sıfıra bölme ve taşma hatasını önlemeyi öğren."}]},{"kod":"B4","ad":"Birleşik uygulama: Bit işlemleri ve geniş aritmetik","seviye":"Orta","dersler":[{"id":"asm8086.birlesik-bit-genis","ad":"Bit işlemleri ve geniş aritmetik bir arada","ozet":"Kaydırma, döndürme, elde ve bölmeyi birlikte kullanan uygulamalar: onaltılık yazdırma, 32 bitlik sayıyı 10'a bölme, bit sayma."}]},{"kod":"A14","ad":"Yığın ve yordamlar","seviye":"Orta","dersler":[{"id":"asm8086.a14-yigin","ad":"Yığın, PUSH ve POP","ozet":"Yığının SS:SP ile aşağı doğru büyümesini, PUSH/POP sırasını ve PUSHF/POPF ile bayrak saklamayı öğren."},{"id":"asm8086.a14-call-ret","ad":"CALL ve RET","ozet":"Yordam çağırmayı, dönüş adresinin yığına yazılmasını, yakın/uzak çağrı farkını ve RET n'yi öğren."},{"id":"asm8086.a14-parametre","ad":"Parametre, yerel değişken ve yazmaç koruma","ozet":"Parametreleri yığından BP çerçevesiyle okumayı, yerel değişkenleri ve yazmaç korumayı öğren."},{"id":"asm8086.a14-ozyineleme","ad":"Özyineleme","ozet":"Kendini çağıran yordamın yığını nasıl kullandığını ve bitiş koşulunun önemini öğren."}]},{"kod":"A15","ad":"Dizi komutları","seviye":"Orta","dersler":[{"id":"asm8086.a15-yon-ve-rep","ad":"Yön bayrağı ve REP","ozet":"Dizi komutlarının DS:SI/ES:DI düzenini, CLD/STD ile yönü ve REP ile CX kez tekrarı öğren."},{"id":"asm8086.a15-movs-lods-stos","ad":"MOVS, LODS ve STOS","ozet":"Bellek bloğunu kopyalamayı, diziyi tek değerle doldurmayı ve öğe öğe dönüştürmeyi öğren."},{"id":"asm8086.a15-cmps-scas","ad":"CMPS ve SCAS","ozet":"Dizileri karşılaştırmayı, karakter aramayı ve REPE/REPNE çıkışında sonucu ZF ile anlamayı öğren."}]},{"kod":"B5","ad":"Birleşik uygulama: Yordamlar ve dizi komutları","seviye":"Orta","dersler":[{"id":"asm8086.birlesik-yordam-dizi","ad":"Yordamlar ve dizi komutları bir arada","ozet":"Dizi komutlarını yordamlara yerleştiren uygulamalar: uzunluk, kopya, karşılaştırma, karakter sayma ve yazmaç koruma."}]},{"kod":"A16","ad":"Kesmeler ve giriş/çıkış","seviye":"İleri","dersler":[{"id":"asm8086.a16-kesme","ad":"Kesme mekanizması ve kesme tablosu","ozet":"Kesme anında yığına yazılanları, kesme işaretçi tablosunu, ayrılmış tipleri ve IRET ile dönüşü öğren."},{"id":"asm8086.a16-int","ad":"INT, INTO ve tek adım","ozet":"Yazılım kesmesini, taşmada kesmeyi (INTO) ve tuzak bayrağıyla (TF) tek adım çalışmayı öğren."},{"id":"asm8086.a16-port","ad":"IN, OUT ve portlar","ozet":"Ayrı G/Ç adres alanını, IN ve OUT biçimlerini, DX ile büyük portları ve yoklama döngüsünü öğren."},{"id":"asm8086.a16-hizmet","ad":"Eğitim ortamının hizmetleri","ozet":"İşlemci komutunu DOS ve BIOS hizmetlerinden ayır; kendi hizmet yordamını kurup çağır."}]},{"kod":"A17","ad":"Uyumluluk ve makine kodu","seviye":"İleri","dersler":[{"id":"asm8086.a17-makine","ad":"Makine kodu okuma","ozet":"İşlem kodu, D ve W bitleri, MOD-REG-R/M baytı ve anlık değer baytlarıyla basit MOV ve ADD komutlarını kodla ve çöz."},{"id":"asm8086.a17-sinir","ad":"8086 sınırları ve sonraki x86 farkları","ozet":"Sonraki işlemcilere ait yazmaç, komut ve biçimleri tanı; onları 8086 komutlarıyla yeniden yaz."},{"id":"asm8086.a17-yonerge","ad":"Çevirici yönergeleri","ozet":"BITS, CPU, ORG ve EQU yönergelerini, yordam etiketlerini ve yerel etiketleri kullan."},{"id":"asm8086.a17-sure","ad":"Komut süreleri ve basit iyileştirme","ozet":"Tablo 2-21'deki saat değerleriyle aynı işi yapan kodları karşılaştır; MUL yerine kaydırma gibi basit iyileştirmeler yap."}]},{"kod":"A18","ad":"Ondalık (BCD) aritmetik","seviye":"İleri","dersler":[{"id":"asm8086.a18-bcd","ad":"BCD gösterimi","ozet":"Ondalık rakamların 4 bitte saklandığı paketli ve paketsiz BCD'yi, ASCII rakamlarla ilişkisini ve geçersiz baytları öğren."},{"id":"asm8086.a18-duzeltme","ad":"DAA, DAS, AAA, AAS, AAM ve AAD","ozet":"İkilik işlemden sonra BCD sonucu düzelten altı komutu, ne zaman kullanıldıklarını ve bayraklara etkilerini öğren."}]},{"kod":"A19","ad":"İşlemci denetimi","seviye":"İleri","dersler":[{"id":"asm8086.a19-bayrak","ad":"Bayrak denetim komutları","ozet":"CLC, STC, CMC, CLD, STD, CLI ve STI ile bayrakları doğrudan kur; LAHF ve SAHF ile beş durum bayrağını AH üzerinden taşı."},{"id":"asm8086.a19-eszaman","ad":"HLT, WAIT, LOCK ve ESC","ozet":"İşlemciyi durdurmayı, yardımcı işlemciyle eşzamanlamayı ve veri yolu kilidiyle semafor kurmayı tanı."}]},{"kod":"B6","ad":"Birleşik uygulama: Kesme, G/Ç ve işlemci denetimi","seviye":"İleri","dersler":[{"id":"asm8086.birlesik-ileri","ad":"Kesme, G/Ç, BCD ve işlemci denetimi bir arada","ozet":"Port okuma ve yazma, BCD sayaçlar, kesme yordamları, kilit ve HLT ile küçük denetleyici programları: sayaç, kasa, tartı, gösterge."}]}],"projeler":[{"id":"asm8086.proje.otopark","ad":"Otopark sayacı","ozet":"Giriş ve çıkış olaylarıyla sınırlı kapasiteli bir otoparkın doluluğunu tut; dolu otoparka araç alma, boş otoparktan araç çıkarma."},{"id":"asm8086.proje.depo-sayim","ad":"Depo sayım denetimi","ozet":"Kayıtlı stok listesiyle sayım listesini bir yordamla karşılaştır; farklı ürünlerin konumlarını yaz, yığını ve yazmaçları koru."},{"id":"asm8086.proje.sensor-tamponu","ad":"Sensör tamponu","ozet":"Sanal sensör portundan gelen ölçümleri döngüsel tamponda sakla; tampon dolunca en eski ölçümün üzerine yaz, çevre belleği koru."}]},{"id":"cpp","ad":"C++","sayi":87,"moduller":[{"kod":"C00","ad":"Programlama mantığı","seviye":"Temel","dersler":[{"id":"cpp.c00-program-ve-algoritma","ad":"Programlama ve algoritma mantığı","ozet":"Bilgisayarın talimatları nasıl izlediğini, algoritmanın özelliklerini, sözde kodu ve adımları elle izlemeyi öğren."},{"id":"cpp.c00-problem-cozme","ad":"Problem çözme ve akış","ozet":"Problemi alt problemlere bölmeyi, sıra-karar-tekrar yapılarını, akış şemasını ve örnek veriyle elle sınamayı öğren."},{"id":"cpp.c00-derleme","ad":"Kaynak koddan çalışan programa","ozet":"Ön işlemci, derleyici ve bağlayıcının görevini; derleme, bağlama, çalışma zamanı ve mantık hatalarının farkını öğren."}]},{"kod":"C01","ad":"İlk program","seviye":"Temel","dersler":[{"id":"cpp.c01-ilk-program","ad":"İlk C++ programı","ozet":"#include, main, süslü parantez, std::cout ve return 0 satırlarının her birinin ne işe yaradığını öğren."},{"id":"cpp.c01-cout","ad":"cout ile çıktı","ozet":"\u003c\u003c ile metin ve sayıları sırayla yazdırmayı, yeni satırı ve kaçış dizilerini öğren."},{"id":"cpp.c01-calisma-sirasi","ad":"Programın çalışma sırası","ozet":"Deyimlerin yukarıdan aşağı yürütülmesini, noktalı virgülü ve yorum satırlarını izle."}]},{"kod":"C02","ad":"Değişkenler ve veri","seviye":"Temel","dersler":[{"id":"cpp.c02-degiskenler","ad":"Değişkenler","ozet":"Değişken tanımlamayı, başlatmayı, atamayı ve başlatılmamış değişkenin neden tehlikeli olduğunu öğren."},{"id":"cpp.c02-veri-turleri","ad":"Temel veri türleri ve değer aralıkları","ozet":"int, double, char ve bool türlerini; boyutların platforma bağlılığını, işaretsiz sayıları ve taşmayı öğren."},{"id":"cpp.c02-sabitler","ad":"Sabitler","ozet":"const ve constexpr ile değişmeyen değerler tanımla; sihirli sayılardan kaçın."},{"id":"cpp.c02-cin","ad":"cin ile kullanıcı girdisi","ozet":"cin ve >> ile klavyeden sayı ve karakter okumayı, boşlukların ve hatalı girdinin etkisini öğren."}]},{"kod":"C03","ad":"İşlemler","seviye":"Temel","dersler":[{"id":"cpp.c03-aritmetik","ad":"Aritmetik işlemler","ozet":"Dört işlemi, tamsayı bölmesini, kalanı, bileşik atamayı; sıfıra bölme ve taşmanın tehlikesini öğren."},{"id":"cpp.c03-tur-donusumleri","ad":"Tür dönüşümleri","ozet":"Örtük dönüşümü, static_cast'i, daraltmayı ve işaretli-işaretsiz karşılaştırma tuzağını öğren."},{"id":"cpp.c03-oncelik","ad":"Operatör öncelikleri ve değerlendirme sırası","ozet":"Bir ifadenin hangi sırayla hesaplandığını; öncelik, birleşme yönü ve tanımsız ifadeleri öğren."}]},{"kod":"C04","ad":"Karar yapıları","seviye":"Temel","dersler":[{"id":"cpp.c04-karsilastirma-mantiksal","ad":"Karşılaştırma ve mantıksal operatörler","ozet":"\u003c, ==, != gibi karşılaştırmaları, bool sonucu, &&, || ve ! işleçlerini, kısa devre değerlendirmeyi ve ondalıklı eşitlik tuzağını öğren."},{"id":"cpp.c04-if-else","ad":"if, else if ve else","ozet":"Koşula göre farklı satırları çalıştırmayı, else if zincirinin sırasını, iç içe koşulları ve = ile == karışıklığını öğren."},{"id":"cpp.c04-switch-case","ad":"switch-case","ozet":"Bir değişkenin sabit değerlerine göre seçim yapmayı, break ve düşmeyi, [[fallthrough]] işaretini, default etiketini ve switch ile if arasındaki farkı öğren."},{"id":"cpp.c04-kosul-ifadesi","ad":"Koşul işleci ?:","ozet":"koşul ? a : b ile iki değerden birini seçmeyi, if ile farkını, cout içinde parantezi ve iki seçeneğin ortak türünü öğren."}]},{"kod":"C05","ad":"Döngüler","seviye":"Temel","dersler":[{"id":"cpp.c05-while-dowhile","ad":"while ve do-while","ozet":"Koşul doğru oldukça tekrarlamayı; döngünün başlangıç, koşul, gövde ve güncelleme parçalarını, do-while ile en az bir turu ve sonsuz döngünün nedenlerini öğren."},{"id":"cpp.c05-for-dongusu","ad":"for döngüsü","ozet":"Sayaçlı döngüyü tek satırda yazmayı, geriye ve atlayarak saymayı, bir eksik/fazla hatasını ve aralık tabanlı for'a girişi öğren."},{"id":"cpp.c05-ic-ice-donguler","ad":"İç içe döngüler","ozet":"Bir döngünün içinde başka bir döngüyle satır ve sütun dolaşmayı, toplam tekrar sayısını, yıldız üçgeni ve piramit gibi desenleri öğren."},{"id":"cpp.c05-break-continue","ad":"break ve continue","ozet":"Döngüyü ortasında bitirmeyi (break), bir turu atlamayı (continue), gözcü değerle okumayı ve iç içe döngüden bayrakla çıkmayı öğren."},{"id":"cpp.c05-dongu-kaliplari","ad":"Döngü kalıpları","ozet":"Sayaç, toplayıcı, en büyük ve en küçük değer ile arama kalıplarını; doğru başlangıç değerini ve ortalama hesabını öğren."}]},{"kod":"C06","ad":"Diziler ve metinler","seviye":"Temel","dersler":[{"id":"cpp.c06-diziler","ad":"Diziler","ozet":"Aynı türden değerleri indisle erişilen dizilerde tutmayı, döngüyle dolaşmayı, std::array'i ve sınır dışı erişimin neden tanımsız davranış olduğunu öğren."},{"id":"cpp.c06-cok-boyutlu-diziler","ad":"Çok boyutlu diziler","ozet":"Satır ve sütunla erişilen iki boyutlu dizileri, iç içe döngüyle satır ve sütun toplamlarını ve tablonun bellekte satır satır yerleşimini öğren."},{"id":"cpp.c06-karakterler","ad":"Karakterler","ozet":"char türünün bir sayı kodu olduğunu, karakter aritmetiğini, \u003ccctype> fonksiyonlarını, kaçış dizilerini ve Türkçe karakterlerin kodlama sınırını öğren."},{"id":"cpp.c06-string-temel","ad":"string ile metin","ozet":"std::string ile metin tutmayı, birleştirmeyi, size ve indisle erişimi, sözlük sırasıyla karşılaştırmayı, find ve substr ile aramayı öğren."},{"id":"cpp.c06-getline","ad":"getline ile satır okuma","ozet":"Boşluk içeren satırları getline ile okumayı, >> sonrası kalan satır sonu sorununu std::ws ile çözmeyi ve girdiyi satır satır işlemeyi öğren."}]},{"kod":"C07","ad":"Fonksiyonlar","seviye":"Temel","dersler":[{"id":"cpp.c07-fonksiyon-temel","ad":"Fonksiyonlar","ozet":"Fonksiyon tanımlayıp çağırmayı, void fonksiyonları, prototipin neden gerektiğini ve çağrıldıkça atlayıp dönen program akışını öğren."},{"id":"cpp.c07-parametre-donus","ad":"Parametreler ve dönüş değerleri","ozet":"Parametre ve argümanı, değerle aktarımın kopya oluşturduğunu, return ile sonuç döndürmeyi ve birden çok return kullanmayı öğren."},{"id":"cpp.c07-kapsam-yasam-suresi","ad":"Kapsam ve yaşam süresi","ozet":"Blok kapsamını, yerel ve genel değişkeni, gölgelemeyi ve static yerel değişkenin çağrılar arasında değerini korumasını öğren."},{"id":"cpp.c07-asiri-yukleme","ad":"Fonksiyon aşırı yükleme ve varsayılan argüman","ozet":"Aynı adlı fonksiyonlardan hangisinin seçildiğini, varsayılan argümanları ve belirsiz çağrının neden derlenmediğini öğren."},{"id":"cpp.c07-ozyineleme","ad":"Özyineleme","ozet":"Temel durum ve özyinelemeli adımı, çağrı yığınını adım adım, yığın taşmasını ve özyinelemenin döngüyle farkını öğren."}]},{"kod":"C08","ad":"Hata ayıklama temelleri","seviye":"Temel","dersler":[{"id":"cpp.c08-derleyici-iletileri","ad":"Derleyici iletilerini okuma","ozet":"Derleyici iletisinde dosya, satır, kod ve nedeni bulmayı; hata ile uyarıyı ayırmayı, ilk hatadan başlamayı ve uyarıların gösterdiği gizli hataları öğren."},{"id":"cpp.c08-hata-ayiklayici","ad":"Hata ayıklayıcı ile izleme","ozet":"Kesme noktası koymayı, adım adım ilerlemeyi, değişken izlemeyi ve çağrı yığınını kullanarak hatanın yerini gözlemle daraltmayı öğren."},{"id":"cpp.c08-assert-ve-test","ad":"assert ve basit sınama","ozet":"assert ile varsayım denetlemeyi, beklenen ve gözlenen sonucu karşılaştıran sınamalar yazmayı ve sınır değerleriyle hata yakalamayı öğren."}]},{"kod":"C09","ad":"Referans ve pointer","seviye":"Orta","dersler":[{"id":"cpp.c09-referanslar","ad":"Referanslar","ozet":"Referansın bir nesnenin ikinci adı olduğunu, referansla parametre aktarımını, const referansı ve sallanan referans tehlikesini öğren."},{"id":"cpp.c09-pointer-mantigi","ad":"Pointer mantığı","ozet":"Adres kavramını, pointer tanımını, & ve * işleçlerini, nullptr denetimini ve pointer ile referans arasındaki farkı temsilî adreslerle adım adım öğren."},{"id":"cpp.c09-pointer-dizi","ad":"Pointer ve diziler","ozet":"Dizi adının pointer'a dönüşmesini, pointer aritmetiğini, sonun bir ötesi kuralını ve sınır dışı erişimin tanımsız davranış olduğunu öğren."},{"id":"cpp.c09-const-dogrulugu","ad":"const doğruluğu","ozet":"const nesneleri, const'a pointer ile const pointer farkını ve yalnız okuyan fonksiyonlarda const referans ve const pointer parametre kullanmayı öğren."}]},{"kod":"C10","ad":"Bellek yönetimi","seviye":"Orta","dersler":[{"id":"cpp.c10-bellek-bolgeleri","ad":"Bellek bölgeleri","ozet":"Otomatik, statik ve dinamik yaşam sürelerini, yığın ile öbek farkını ve static yerel değişkenin çağrılar arasında değerini nasıl koruduğunu öğren."},{"id":"cpp.c10-dinamik-bellek","ad":"new ve delete","ozet":"new ve delete ile çalışırken bellek ayırmayı, new[] ve delete[] eşleşmesini, sahipliği ve neden std::vector ile std::unique_ptr'nin tercih edildiğini öğren."},{"id":"cpp.c10-bellek-hatalari","ad":"Bellek hataları ve tanımsız davranış","ozet":"Bellek sızıntısı, sallanan pointer, çift silme, sınır dışı erişim ve başlatılmamış değişken hatalarını tanımayı, tanımsız davranışı ve bu hatalardan korunmayı öğren."}]},{"kod":"C11","ad":"Kullanıcı tanımlı türler","seviye":"Orta","dersler":[{"id":"cpp.c11-struct","ad":"struct","ozet":"Birbirine ait verileri struct ile tek türde toplamayı, üyelere erişmeyi, toplu başlatmayı, struct dizilerini ve struct'ları fonksiyonlara doğru aktarmayı öğren."},{"id":"cpp.c11-enum","ad":"enum ve enum class","ozet":"Kapsamsız enum ile enum class farkını, alttaki türü, değer atamayı ve enum değerlerini switch ile durum makinelerinde kullanmayı öğren."},{"id":"cpp.c11-union-variant","ad":"union ve std::variant","ozet":"union'ın etkin üye kuralını, std::variant ile tür güvenli seçenekleri, index, holds_alternative, get ve std::visit'e girişi öğren."}]},{"kod":"C12","ad":"Sınıflar ve nesneler","seviye":"Orta","dersler":[{"id":"cpp.c12-sinif-nesne","ad":"Sınıflar ve nesneler","ozet":"Sınıf ile nesne farkını, üye fonksiyonları, this pointer'ını ve aynı sınıftan üretilen nesnelerin kendi verilerini nasıl taşıdığını öğren."},{"id":"cpp.c12-constructor-destructor","ad":"Constructor ve destructor","ozet":"Constructor ve destructor'ı, üye başlatma listesini, varsayılan constructor kuralını ve nesnelerin oluşma ve yok olma sırasını öğren."},{"id":"cpp.c12-kapsulleme","ad":"Kapsülleme","ozet":"public ve private ile veriyi gizlemeyi, değişmez kuralı erişim fonksiyonlarıyla korumayı ve const üye fonksiyonları öğren."},{"id":"cpp.c12-statik-uyeler","ad":"static üyeler","ozet":"Sınıfa ait static veri üyelerini, inline static başlatmayı ve nesne olmadan çağrılan static üye fonksiyonları öğren."}]},{"kod":"C13","ad":"Kalıtım ve çok biçimlilik","seviye":"Orta","dersler":[{"id":"cpp.c13-kalitim","ad":"Kalıtım","ozet":"Taban ve türetilmiş sınıfı, protected erişimi, kurulum ve yıkım sırasını ve kalıtım ile bileşim arasındaki farkı öğren."},{"id":"cpp.c13-cok-bicimlilik","ad":"Çok biçimlilik ve sanal fonksiyonlar","ozet":"virtual ve override ile çok biçimliliği, sanal destructor gereksinimini ve nesne dilimlemeyi öğren."},{"id":"cpp.c13-soyut-sinif","ad":"Soyut sınıflar ve arayüzler","ozet":"Saf sanal fonksiyonları, soyut sınıfları ve programı bir arayüze göre yazmayı öğren."}]},{"kod":"C14","ad":"Operatör aşırı yükleme","seviye":"Orta","dersler":[{"id":"cpp.c14-operator-asiri-yukleme","ad":"Operatör aşırı yükleme","ozet":"İşleç fonksiyonlarını, üye ve üye olmayan işleçleri, \u003c\u003c ile yazdırmayı ve işleçlerin beklenen anlamını korumayı öğren."},{"id":"cpp.c14-karsilastirma-uzay-gemisi","ad":"Karşılaştırma ve \u003c=> (C++20)","ozet":"C++20'deki == kuralını, \u003c=> işlecini, = default karşılaştırmaları ve strong ile partial sıralama farkını öğren."}]},{"kod":"C15","ad":"Dosya ve hata yönetimi","seviye":"Orta","dersler":[{"id":"cpp.c15-dosya-islemleri","ad":"Dosya işlemleri","ozet":"ofstream ile yazmayı, ifstream ile okumayı, açılma denetimini, satır satır okumayı ve dosyanın RAII ile kapanmasını öğren."},{"id":"cpp.c15-istisnalar","ad":"Hata ve istisna yönetimi","ozet":"throw, try ve catch ile hata yönetimini, std::exception ailesini, yığının çözülmesini ve noexcept sözünü öğren."},{"id":"cpp.c15-hata-stratejileri","ad":"Hata bildirme yolları","ozet":"Dönüş kodu, std::optional ve istisna arasında seçim yapmayı, C++23'teki std::expected'ın ne getirdiğini öğren."}]},{"kod":"C16","ad":"STL kapsayıcıları","seviye":"Orta","dersler":[{"id":"cpp.c16-vector","ad":"vector","ozet":"std::vector ile büyüyebilen dizileri, push_back ve size'ı, [] ile at farkını, kapasiteyi ve geçersiz kalan referansları öğren."},{"id":"cpp.c16-array-deque-list","ad":"array, deque ve list","ozet":"std::array, std::deque ve std::list'in nasıl çalıştığını ve hangi durumda hangisinin seçileceğini öğren."},{"id":"cpp.c16-map","ad":"map ve unordered_map","ozet":"std::map ve std::unordered_map ile anahtara göre değer tutmayı, aramayı, [] işlecinin yan etkisini ve silmeyi öğren."},{"id":"cpp.c16-set","ad":"set ve diğer kapsayıcılar","ozet":"std::set ile benzersiz değerleri, std::stack ile son giren ilk çıkar, std::queue ile ilk giren ilk çıkar kuralını ve kapsayıcı seçimini öğren."}]},{"kod":"C17","ad":"Iterator, algoritmalar ve lambda","seviye":"Orta","dersler":[{"id":"cpp.c17-iterator","ad":"Iterator","ozet":"begin ve end ile iterator kullanmayı, yarı açık aralığı, iterator türlerini ve kapsayıcı değişince iterator'ların geçersizleşmesini öğren."},{"id":"cpp.c17-algoritmalar","ad":"Standart algoritmalar","ozet":"sort, find, count, accumulate, min_element ve max_element gibi standart algoritmaları ve aralık sınırlarını öğren."},{"id":"cpp.c17-lambda","ad":"Lambda ifadeleri","ozet":"Lambda yazımını, değerle ve referansla yakalamayı, lambdaları algoritmalarla kullanmayı ve sallanan yakalamanın tehlikesini öğren."},{"id":"cpp.c17-ranges","ad":"Ranges (C++20)","ozet":"C++20 ranges algoritmalarını, views::filter ve transform ile zincirlemeyi ve görünümlerin tembel değerlendirilmesini öğren."}]},{"kod":"C18","ad":"Şablonlar","seviye":"İleri","dersler":[{"id":"cpp.c18-fonksiyon-sablonu","ad":"Fonksiyon şablonları (template)","ozet":"template ile her türle çalışan fonksiyonlar yazmayı, tür çıkarımını, açık tür belirtmeyi ve şablon hatalarını öğren."},{"id":"cpp.c18-sinif-sablonu","ad":"Sınıf şablonları","ozet":"Sınıf şablonlarını, tür olmayan şablon parametrelerini ve kurucudan tür çıkarımını (CTAD) öğren."},{"id":"cpp.c18-concepts","ad":"Concepts (C++20)","ozet":"C++20 concept'leriyle şablonları kısıtlamayı, requires yazımını, standart concept'leri ve kısaltılmış şablonları öğren."}]},{"kod":"C19","ad":"Kaynak yönetimi","seviye":"İleri","dersler":[{"id":"cpp.c19-raii","ad":"RAII","ozet":"Dosya kapatma ya da kilit bırakma işini her çıkışa elle yazarsan erken dönüşte bir yolu unutabilirsin. Temizliği nesnenin ömrüne bağla."},{"id":"cpp.c19-akilli-pointerlar","ad":"Akıllı pointer'lar","ozet":"Bir nesneyi kimin yok edeceğini türle göster. Tek sorumlu yeterliyse unique_ptr seç."},{"id":"cpp.c19-tasima","ad":"Kopyalama ve taşıma (move semantics)","ozet":"Büyük bir tamponu başka bir nesneye verirken ikinci bir depoya ihtiyacın olup olmadığını belirle."},{"id":"cpp.c19-sifir-uc-bes","ad":"Sıfır, üç ve beş kuralı","ozet":"Bir sınıfa özel yıkıcı eklemeden önce kopya ve taşımanın kaynağa ne yapacağını kararlaştır."}]},{"kod":"C20","ad":"Modern C++ yaklaşımları","seviye":"İleri","dersler":[{"id":"cpp.c20-auto","ad":"auto ve tür çıkarımı","ozet":"Uzun bir tür adını yinelemeden yerel değişken kur. Çıkarılan türü ve kopya maliyetini önce tahmin et."},{"id":"cpp.c20-structured-binding","ad":"Yapısal bağlama (structured bindings)","ozet":"Bir işlem birden fazla sonuç döndürüyorsa first ve second yerine anlamlı yerel adlar seç."},{"id":"cpp.c20-constexpr-consteval","ad":"constexpr ve consteval fonksiyonlar","ozet":"Bir tablo boyutunun derleme sırasında doğrulanmasını sağla. Aynı hesabın çalışma anında da gerekip gerekmediğini ayır."},{"id":"cpp.c20-span-string-view","ad":"std::span ve std::string_view","ozet":"Dizi ya da metnin yalnız bir bölümünü kopyalamadan işle. Veriyi kimin sakladığını ayrıca takip et."},{"id":"cpp.c20-cpp23","ad":"C++23 ile gelen faydalı özellikler","ozet":"Bir örneğin hangi standart kitaplığı istediğini tanı. Buradaki çalışan karşılıklar C++20 kullanır."}]},{"kod":"C21","ad":"Temel veri yapıları","seviye":"İleri","dersler":[{"id":"cpp.c21-bagli-liste","ad":"Bağlı liste","ozet":"Sık sık başa kayıt ekleyen bir geçmiş listesinde elemanları kaydırmadan bağlantıyı değiştir."},{"id":"cpp.c21-yigin-kuyruk","ad":"Yığın ve kuyruk","ozet":"İşlerin geliş sırasıyla mı yoksa en yeniden başlayarak mı işleneceğini belirle."},{"id":"cpp.c21-agac-temelleri","ad":"Ağaç ve ikili arama ağacı","ozet":"Sıralı veride ararken tek karşılaştırmayla bir alt ağacı elemenin koşulunu öğren."},{"id":"cpp.c21-karma-tablo","ad":"Karma (hash) tablo mantığı","ozet":"Bir ürün kodunu dizide tek tek aramadan stok kaydına eriş. Aynı kovaya düşen iki kodu ayırt et."}]},{"kod":"C22","ad":"Arama, sıralama ve karmaşıklık","seviye":"İleri","dersler":[{"id":"cpp.c22-arama","ad":"Arama algoritmaları","ozet":"Tek sorgu ile sık tekrarlanan sorgular için arama maliyetlerini karşılaştır."},{"id":"cpp.c22-siralama","ad":"Sıralama algoritmaları","ozet":"Karışık kayıtları düzenlerken her turda hangi bölümün sıralı kaldığını izle."},{"id":"cpp.c22-karmasiklik","ad":"Temel karmaşıklık analizi","ozet":"Veri iki katına çıktığında işlem sayısının nasıl büyüdüğünü hesapla."}]},{"kod":"C23","ad":"Gerçek programlama","seviye":"İleri","dersler":[{"id":"cpp.c23-coklu-dosya","ad":"Birden çok dosyalı program","ozet":"Bir işlevin nasıl çağrıldığını gövdesinden ayır. Böylece farklı kaynak dosyaları aynı bildirimi kullanabilir."},{"id":"cpp.c23-tanimsiz-davranis","ad":"Tanımsız davranış ve güvenli kod","ozet":"Bir programın bir kez beklenen sonucu vermesiyle standart tarafından tanımlanmış olmasını ayır."},{"id":"cpp.c23-kod-duzeni","ad":"Kod düzeni ve C++ Core Guidelines","ozet":"İş kuralını adıyla anlat. Bir okuyucu hesapla ilgili kararı tek bir yerde bulabilsin."}]}],"projeler":[{"id":"cpp.proje.market-fisi","ad":"Market fişi hesaplayıcı","ozet":"Ürün adı, adet ve fiyatı okuyup ara toplam, indirim ve KDV'li toplamı kuruş hassasiyetiyle yazdır; geçersiz satırı reddet."},{"id":"cpp.proje.ogrenci-notlari","ad":"Öğrenci not sistemi","ozet":"Öğrenci kayıtlarını struct ve vector ile tut, ortalama ve harf notu hesapla, kayıtları yazıp veri kaybetmeden geri oku."},{"id":"cpp.proje.envanter","ad":"Envanter yönetimi","ozet":"Sınıf, map, istisna ve akıllı pointer ile stok ekleme, çıkarma, arama ve raporlama yapan program; stok eksiye düşmez."}]},{"id":"tsql","ad":"SQL ve T-SQL","sayi":65,"moduller":[{"kod":"T00","ad":"Veritabanına başlangıç","seviye":"Temel","dersler":[{"id":"tsql.t00-veri-ve-veritabani","ad":"Veri, veritabanı ve DBMS","ozet":"Bilginin nerede durduğunu ve onu kimin yönettiğini ayır."},{"id":"tsql.t00-tablo-satir-sutun","ad":"İlişkisel model: tablo, satır ve sütun","ozet":"Satır bir kayıt, sütun bir özelliktir. Bir tabloyu hücre hücre okumayı öğren."},{"id":"tsql.t00-veri-turleri","ad":"Veri türleri","ozet":"Para, metin ve tarih için doğru türü seç; sabit değerleri doğru yaz."},{"id":"tsql.t00-birincil-anahtar","ad":"Birincil anahtar (primary key)","ozet":"Aynı adlı iki kaydı karıştırmadan her satırı tek başına tanıt."},{"id":"tsql.t00-yabanci-anahtar","ad":"Yabancı anahtar (foreign key) ve ilişkiler","ozet":"Bir satırdaki numaranın diğer tabloda hangi kaydı gösterdiğini izle."},{"id":"tsql.t00-null","ad":"NULL: bilinmeyen değer","ozet":"Boş hücrenin sıfır ya da boş metin olmadığını gör."},{"id":"tsql.t00-sql-ve-araclar","ad":"SQL, T-SQL, SQL Server, SSMS ve MySQL","ozet":"Dil, sunucu ve aracı ayır; MySQL için yazılmış sorguyu tanı."}]},{"kod":"T01","ad":"SELECT ile okuma","seviye":"Temel","dersler":[{"id":"tsql.t01-select-from","ad":"SELECT ve FROM","ozet":"Hangi sütunlar, hangi tablodan? İlk sorgunu yaz."},{"id":"tsql.t01-hesap-ve-takma-ad","ad":"Hesaplanan sütun ve takma ad","ozet":"Sorguda hesap yap ve sonuca anlaşılır bir başlık ver."},{"id":"tsql.t01-distinct","ad":"DISTINCT ile tekrarları kaldırma","ozet":"Farklı değerlerin listesini çıkar; iki sütunla ne değiştiğini gör."}]},{"kod":"T02","ad":"WHERE ile süzme","seviye":"Temel","dersler":[{"id":"tsql.t02-where","ad":"WHERE ve karşılaştırma işleçleri","ozet":"Her satıra aynı soruyu sor, yalnız “doğru” diyenleri al."},{"id":"tsql.t02-and-or-not","ad":"AND, OR ve NOT","ozet":"Koşulları birleştir ve parantezin sonucu nasıl değiştirdiğini gör."},{"id":"tsql.t02-in-between","ad":"IN ve BETWEEN","ozet":"Listeyi ve aralığı kısa yaz; sınırların dâhil olduğunu unutma."},{"id":"tsql.t02-like","ad":"LIKE ile metin arama","ozet":"Metnin yalnız bir kısmını biliyorsan desenle ara."},{"id":"tsql.t02-is-null","ad":"IS NULL ve IS NOT NULL","ozet":"Eksik bilgileri bul ve süzmede kaybolan satırları geri kazan."}]},{"kod":"T03","ad":"Sıralama ve ilk satırlar","seviye":"Temel","dersler":[{"id":"tsql.t03-order-by","ad":"ORDER BY ile sıralama","ozet":"Sonucu bir ya da iki ölçüte göre diz."},{"id":"tsql.t03-top","ad":"TOP ile ilk satırlar","ozet":"“En pahalı üç ürün” isteğini doğru yaz; eşitlikte ne olduğunu gör."}]},{"kod":"T04","ad":"Hazır fonksiyonlar","seviye":"Temel","dersler":[{"id":"tsql.t04-metin-fonksiyonlari","ad":"Metin fonksiyonları","ozet":"Metnin uzunluğunu bul, parçasını al, metinleri birleştir."},{"id":"tsql.t04-sayi-fonksiyonlari","ad":"Sayı fonksiyonları","ozet":"Yuvarla, böl, kalanı bul; tam sayı bölmesinin tuzağından kaçın."},{"id":"tsql.t04-tarih-fonksiyonlari","ad":"Tarih fonksiyonları","ozet":"Tarihe gün ekle, iki tarihin farkını bul, gecikmeyi hesapla."},{"id":"tsql.t04-cast-ve-convert","ad":"CAST ve CONVERT","ozet":"Değerin türünü değiştir; kesme, yuvarlama ve hatayı önceden gör."},{"id":"tsql.t04-coalesce-ve-case","ad":"COALESCE ve CASE","ozet":"NULL yerine değer koy, koşula göre etiket üret."}]},{"kod":"T05","ad":"Gruplama ve özet","seviye":"Temel","dersler":[{"id":"tsql.t05-count-sum-ve-avg","ad":"COUNT, SUM, AVG, MIN ve MAX","ozet":"Çok satırdan tek sayı üret: say, topla, ortala, en küçüğü ve en büyüğü bul."},{"id":"tsql.t05-group-by","ad":"GROUP BY","ozet":"Satırları gruplara ayır, her grup için ayrı özet çıkar."},{"id":"tsql.t05-having","ad":"HAVING","ozet":"Grupları özetlerine göre süz; WHERE ile farkını gör."},{"id":"tsql.t05-ozet-fonksiyonlarinda-null","ad":"Özet fonksiyonlarında NULL","ozet":"Eksik değerlerin sayıma ve ortalamaya etkisini gör."}]},{"kod":"T06","ad":"Tabloları birleştirme","seviye":"Temel","dersler":[{"id":"tsql.t06-inner-join","ad":"INNER JOIN","ozet":"İki tabloyu ortak anahtarla eşleştir, tek listede göster."},{"id":"tsql.t06-left-join","ad":"LEFT JOIN","ozet":"Karşılığı olmayan kayıtları da koru ya da yalnız onları bul."},{"id":"tsql.t06-diger-birlestirmeler","ad":"RIGHT, FULL ve CROSS JOIN","ozet":"İki tarafı koru ya da bütün çiftleri üret."},{"id":"tsql.t06-self-join","ad":"SELF JOIN","ozet":"Tabloyu kendisiyle birleştir; çalışanı yöneticisinin yanında göster."},{"id":"tsql.t06-coklu-birlestirme","ad":"Çoklu birleştirme","ozet":"Üç ve dört tabloyu anahtarları izleyerek zincirle."},{"id":"tsql.t06-cogalan-satir-hatasi","ad":"Çoğalan satır hatası","ozet":"Birleştirmenin toplamları nasıl şişirdiğini gör ve önle."}]},{"kod":"T07","ad":"Alt sorgu ve CTE","seviye":"Orta","dersler":[{"id":"tsql.t07-alt-sorgular","ad":"Alt sorgular","ozet":"Bir sorgunun sonucunu başka bir sorgunun içinde kullan."},{"id":"tsql.t07-exists-ve-not-exists","ad":"EXISTS ve NOT EXISTS","ozet":"Karşılığı olan ya da hiç olmayan kayıtları güvenle bul."},{"id":"tsql.t07-kume-islemleri","ad":"UNION, INTERSECT ve EXCEPT","ozet":"İki sonucu alt alta birleştir, ortağını ya da farkını al."},{"id":"tsql.t07-with-ile-cte","ad":"WITH ile CTE","ozet":"Ara sonuca ad ver, uzun sorguyu adım adım kur."}]},{"kod":"T08","ad":"Pencere fonksiyonları","seviye":"Orta","dersler":[{"id":"tsql.t08-row-number-ve-rank","ad":"ROW_NUMBER, RANK ve DENSE_RANK","ozet":"Satırları birleştirmeden sırala, her grubun ilklerini bul."},{"id":"tsql.t08-over-ile-ara-toplam","ad":"OVER ile birikimli toplam","ozet":"Ayrıntı satırlarını koruyarak toplam ve bakiye hesapla."},{"id":"tsql.t08-sayfalama-offset-ve-fetch","ad":"OFFSET ve FETCH ile sayfalama","ozet":"Uzun sonucu sayfa sayfa iste."}]},{"kod":"T09","ad":"Veri değiştirme","seviye":"Orta","dersler":[{"id":"tsql.t09-insert","ad":"INSERT ile ekleme","ozet":"Tek ya da birden çok satır ekle; kuralların neyi geri çevirdiğini gör."},{"id":"tsql.t09-update","ad":"UPDATE ile değiştirme","ozet":"Seçtiğin satırların değerini değiştir, öncesini ve sonrasını karşılaştır."},{"id":"tsql.t09-delete","ad":"DELETE ile silme","ozet":"Satırları koşulla kaldır; bağlı kayıtların neden engel olduğunu gör."},{"id":"tsql.t09-where-unutmanin-sonucu","ad":"WHERE’i unutmanın sonucu","ozet":"Bütün tabloyu değiştiren kazayı gör, güvenli değişiklik sırasını uygula."},{"id":"tsql.t09-output-ve-truncate","ad":"OUTPUT ve TRUNCATE","ozet":"Etkilenen satırların eski ve yeni hâlini gör; tabloyu boşaltmanın iki yolunu karşılaştır."}]},{"kod":"T10","ad":"Tablo tasarımı","seviye":"Orta","dersler":[{"id":"tsql.t10-create-table","ad":"CREATE TABLE","ozet":"Sütun, tür ve anahtarlarıyla yeni bir tablo kur."},{"id":"tsql.t10-check-unique-ve-default","ad":"CHECK, UNIQUE ve DEFAULT","ozet":"Hatalı veriyi tablonun kendisi geri çevirsin."},{"id":"tsql.t10-alter-table-ve-drop","ad":"ALTER TABLE ve DROP","ozet":"Dolu bir tablonun yapısını veri kaybetmeden değiştir."},{"id":"tsql.t10-iliski-turleri-ve-er","ad":"İlişki türleri ve ER çizimi","ozet":"Bire bir, bire çok ve çoka çok ilişkileri tanı, anahtarı doğru yere koy."},{"id":"tsql.t10-normallestirme","ad":"Normalleştirme","ozet":"Her bilgiyi tek yerde tut: 1NF, 2NF ve 3NF."}]},{"kod":"T11","ad":"İşlemler (transaction)","seviye":"Orta","dersler":[{"id":"tsql.t11-begin-commit-ve-rollback","ad":"BEGIN, COMMIT ve ROLLBACK","ozet":"Birbirine bağlı değişiklikleri birlikte onayla ya da birlikte geri al."},{"id":"tsql.t11-yalitim-duzeyleri","ad":"Yalıtım düzeyleri","ozet":"Başka oturumun değişikliğini ne zaman göreceğini belirle."},{"id":"tsql.t11-kilitlenme-deadlock","ad":"Kilitlenme (deadlock)","ozet":"İki oturumun birbirini neden beklediğini gör, sırayı düzelt."}]},{"kod":"T12","ad":"T-SQL ile programlama","seviye":"İleri","dersler":[{"id":"tsql.t12-degisken-ve-if","ad":"Değişken ve IF","ozet":"Değeri değişkende tut, duruma göre farklı komut çalıştır."},{"id":"tsql.t12-while-dongusu","ad":"WHILE döngüsü","ozet":"Koşul doğru oldukça yinele; ne zaman gerekmediğini de bil."},{"id":"tsql.t12-gecici-tablo-ve-tablo-degiskeni","ad":"Geçici tablo ve tablo değişkeni","ozet":"Ara sonucu sakla ve birkaç komutta kullan."},{"id":"tsql.t12-gorunum-view","ad":"Görünüm (view)","ozet":"Sık kullandığın sorguya ad ver ve tablo gibi oku."},{"id":"tsql.t12-sakli-yordam-stored-procedure","ad":"Saklı yordam (stored procedure)","ozet":"Parametre alan betiği sunucuda sakla ve EXEC ile çağır."},{"id":"tsql.t12-kullanici-tanimli-fonksiyon","ad":"Kullanıcı tanımlı fonksiyon","ozet":"Tekrarlanan hesabı bir kez tanımla, SELECT içinde kullan."},{"id":"tsql.t12-tetikleyici","ad":"Tetikleyici (trigger)","ozet":"Tablo değişince kendiliğinden çalışan betiği güvenle kur."}]},{"kod":"T13","ad":"Dizin ve başarım","seviye":"İleri","dersler":[{"id":"tsql.t13-dizin-index","ad":"Dizin (index)","ozet":"Aranan satırı bütün tabloyu okumadan bul."},{"id":"tsql.t13-sorgu-plani-okuma","ad":"Sorgu planı okuma","ozet":"Yavaşlığın yerini plandaki satır sayılarından bul."},{"id":"tsql.t13-aranabilir-sargable-kosul","ad":"Aranabilir (sargable) koşul","ozet":"Koşulu, dizinde arama yapılabilecek biçimde yaz."}]},{"kod":"T14","ad":"Hata yönetimi","seviye":"İleri","dersler":[{"id":"tsql.t14-try-ve-catch","ad":"TRY ve CATCH","ozet":"Hatayı yakala, yarım kalan işi geri al."},{"id":"tsql.t14-throw","ad":"THROW","ozet":"Kendi iş kuralını hataya çevir, yakaladığın hatayı ilet."},{"id":"tsql.t14-xact-abort-ve-xact-state","ad":"XACT_ABORT ve XACT_STATE","ozet":"Hatadan sonra işlemin durumunu bil ve güvenle kapat."}]}],"projeler":[{"id":"tsql.proje.ogrenci-raporlari","ad":"Üniversite öğrenci raporları","ozet":"Öğrenci, not ve devamsızlık tablolarından altı rapor; eksik notlar ve öğrencisi olmayan bölüm doğru ele alınır."},{"id":"tsql.proje.satis-ve-stok","ad":"Market satış ve stok analizi","ozet":"Ciro, satılmayan ürün, stok farkı ve birikimli toplam raporları; ardından stoğu eksiye düşürmeyen güvenli sipariş."},{"id":"tsql.proje.personel-yonetimi","ad":"Personel ve departman yönetimi","ozet":"Ekip, maaş ve izin raporları; geçersiz girişi reddeden maaş artışı ve izin yordamları."}]}],"baglar":{"cpp.c00-program-ve-algoritma":{"once":[],"sonra":["cpp.c00-problem-cozme","cpp.c00-derleme"]},"cpp.c00-problem-cozme":{"once":["cpp.c00-program-ve-algoritma"],"sonra":[]},"cpp.c00-derleme":{"once":["cpp.c00-program-ve-algoritma"],"sonra":["cpp.c01-ilk-program"]},"cpp.c01-ilk-program":{"once":["cpp.c00-derleme"],"sonra":["cpp.c01-cout"]},"cpp.c01-cout":{"once":["cpp.c01-ilk-program"],"sonra":["cpp.c01-calisma-sirasi"]},"cpp.c01-calisma-sirasi":{"once":["cpp.c01-cout"],"sonra":["cpp.c02-degiskenler"]},"cpp.c02-degiskenler":{"once":["cpp.c01-calisma-sirasi"],"sonra":["cpp.c02-veri-turleri","cpp.c02-cin"]},"cpp.c02-veri-turleri":{"once":["cpp.c02-degiskenler"],"sonra":["cpp.c02-sabitler","cpp.c03-aritmetik"]},"cpp.c02-sabitler":{"once":["cpp.c02-veri-turleri"],"sonra":["cpp.c20-constexpr-consteval"]},"cpp.c02-cin":{"once":["cpp.c02-degiskenler"],"sonra":["cpp.c03-aritmetik","cpp.c06-getline"]},"cpp.c03-aritmetik":{"once":["cpp.c02-veri-turleri","cpp.c02-cin"],"sonra":["cpp.c03-tur-donusumleri","cpp.c03-oncelik"]},"cpp.c03-tur-donusumleri":{"once":["cpp.c03-aritmetik"],"sonra":[]},"cpp.c03-oncelik":{"once":["cpp.c03-aritmetik"],"sonra":["cpp.c04-karsilastirma-mantiksal"]},"cpp.c04-karsilastirma-mantiksal":{"once":["cpp.c03-oncelik"],"sonra":["cpp.c04-if-else"]},"cpp.c04-if-else":{"once":["cpp.c04-karsilastirma-mantiksal"],"sonra":["cpp.c04-switch-case","cpp.c04-kosul-ifadesi","cpp.c05-while-dowhile"]},"cpp.c04-switch-case":{"once":["cpp.c04-if-else"],"sonra":["cpp.c11-enum"]},"cpp.c04-kosul-ifadesi":{"once":["cpp.c04-if-else"],"sonra":[]},"cpp.c05-while-dowhile":{"once":["cpp.c04-if-else"],"sonra":["cpp.c05-for-dongusu"]},"cpp.c05-for-dongusu":{"once":["cpp.c05-while-dowhile"],"sonra":["cpp.c05-ic-ice-donguler","cpp.c05-break-continue","cpp.c06-diziler","cpp.c16-vector"]},"cpp.c05-ic-ice-donguler":{"once":["cpp.c05-for-dongusu"],"sonra":["cpp.c06-cok-boyutlu-diziler"]},"cpp.c05-break-continue":{"once":["cpp.c05-for-dongusu"],"sonra":["cpp.c05-dongu-kaliplari"]},"cpp.c05-dongu-kaliplari":{"once":["cpp.c05-break-continue"],"sonra":["cpp.c07-fonksiyon-temel","cpp.c22-arama"]},"cpp.c06-diziler":{"once":["cpp.c05-for-dongusu"],"sonra":["cpp.c06-cok-boyutlu-diziler","cpp.c06-karakterler","cpp.c09-pointer-dizi","cpp.c11-struct"]},"cpp.c06-cok-boyutlu-diziler":{"once":["cpp.c06-diziler","cpp.c05-ic-ice-donguler"],"sonra":[]},"cpp.c06-karakterler":{"once":["cpp.c06-diziler"],"sonra":["cpp.c06-string-temel"]},"cpp.c06-string-temel":{"once":["cpp.c06-karakterler"],"sonra":["cpp.c06-getline","cpp.c20-span-string-view"]},"cpp.c06-getline":{"once":["cpp.c06-string-temel","cpp.c02-cin"],"sonra":["cpp.c15-dosya-islemleri"]},"cpp.c07-fonksiyon-temel":{"once":["cpp.c05-dongu-kaliplari"],"sonra":["cpp.c07-parametre-donus","cpp.c08-derleyici-iletileri","cpp.c11-struct","cpp.c16-vector"]},"cpp.c07-parametre-donus":{"once":["cpp.c07-fonksiyon-temel"],"sonra":["cpp.c07-kapsam-yasam-suresi","cpp.c07-asiri-yukleme","cpp.c09-referanslar","cpp.c20-constexpr-consteval"]},"cpp.c07-kapsam-yasam-suresi":{"once":["cpp.c07-parametre-donus"],"sonra":["cpp.c07-ozyineleme"]},"cpp.c07-asiri-yukleme":{"once":["cpp.c07-parametre-donus"],"sonra":["cpp.c18-fonksiyon-sablonu"]},"cpp.c07-ozyineleme":{"once":["cpp.c07-kapsam-yasam-suresi"],"sonra":["cpp.c21-agac-temelleri","cpp.c22-siralama"]},"cpp.c08-derleyici-iletileri":{"once":["cpp.c07-fonksiyon-temel"],"sonra":["cpp.c08-hata-ayiklayici"]},"cpp.c08-hata-ayiklayici":{"once":["cpp.c08-derleyici-iletileri"],"sonra":["cpp.c08-assert-ve-test"]},"cpp.c08-assert-ve-test":{"once":["cpp.c08-hata-ayiklayici"],"sonra":[]},"cpp.c09-referanslar":{"once":["cpp.c07-parametre-donus"],"sonra":["cpp.c09-pointer-mantigi"]},"cpp.c09-pointer-mantigi":{"once":["cpp.c09-referanslar"],"sonra":["cpp.c09-pointer-dizi","cpp.c09-const-dogrulugu","cpp.c10-bellek-bolgeleri"]},"cpp.c09-pointer-dizi":{"once":["cpp.c09-pointer-mantigi","cpp.c06-diziler"],"sonra":[]},"cpp.c09-const-dogrulugu":{"once":["cpp.c09-pointer-mantigi"],"sonra":[]},"cpp.c10-bellek-bolgeleri":{"once":["cpp.c09-pointer-mantigi"],"sonra":["cpp.c10-dinamik-bellek"]},"cpp.c10-dinamik-bellek":{"once":["cpp.c10-bellek-bolgeleri"],"sonra":["cpp.c10-bellek-hatalari","cpp.c19-raii"]},"cpp.c10-bellek-hatalari":{"once":["cpp.c10-dinamik-bellek"],"sonra":["cpp.c23-tanimsiz-davranis"]},"cpp.c11-struct":{"once":["cpp.c06-diziler","cpp.c07-fonksiyon-temel"],"sonra":["cpp.c11-enum","cpp.c12-sinif-nesne"]},"cpp.c11-enum":{"once":["cpp.c11-struct","cpp.c04-switch-case"],"sonra":["cpp.c11-union-variant"]},"cpp.c11-union-variant":{"once":["cpp.c11-enum"],"sonra":[]},"cpp.c12-sinif-nesne":{"once":["cpp.c11-struct"],"sonra":["cpp.c12-constructor-destructor","cpp.c18-sinif-sablonu","cpp.c23-coklu-dosya"]},"cpp.c12-constructor-destructor":{"once":["cpp.c12-sinif-nesne"],"sonra":["cpp.c12-kapsulleme","cpp.c15-istisnalar"]},"cpp.c12-kapsulleme":{"once":["cpp.c12-constructor-destructor"],"sonra":["cpp.c12-statik-uyeler","cpp.c13-kalitim","cpp.c14-operator-asiri-yukleme","cpp.c15-dosya-islemleri"]},"cpp.c12-statik-uyeler":{"once":["cpp.c12-kapsulleme"],"sonra":[]},"cpp.c13-kalitim":{"once":["cpp.c12-kapsulleme"],"sonra":["cpp.c13-cok-bicimlilik"]},"cpp.c13-cok-bicimlilik":{"once":["cpp.c13-kalitim"],"sonra":["cpp.c13-soyut-sinif"]},"cpp.c13-soyut-sinif":{"once":["cpp.c13-cok-bicimlilik"],"sonra":[]},"cpp.c14-operator-asiri-yukleme":{"once":["cpp.c12-kapsulleme"],"sonra":["cpp.c14-karsilastirma-uzay-gemisi"]},"cpp.c14-karsilastirma-uzay-gemisi":{"once":["cpp.c14-operator-asiri-yukleme"],"sonra":[]},"cpp.c15-dosya-islemleri":{"once":["cpp.c06-getline","cpp.c12-kapsulleme"],"sonra":[]},"cpp.c15-istisnalar":{"once":["cpp.c12-constructor-destructor"],"sonra":["cpp.c15-hata-stratejileri","cpp.c19-raii"]},"cpp.c15-hata-stratejileri":{"once":["cpp.c15-istisnalar"],"sonra":["cpp.c20-cpp23"]},"cpp.c16-vector":{"once":["cpp.c05-for-dongusu","cpp.c07-fonksiyon-temel"],"sonra":["cpp.c16-array-deque-list","cpp.c16-map","cpp.c17-iterator","cpp.c18-fonksiyon-sablonu","cpp.c20-auto","cpp.c20-span-string-view","cpp.c21-yigin-kuyruk","cpp.c22-arama"]},"cpp.c16-array-deque-list":{"once":["cpp.c16-vector"],"sonra":[]},"cpp.c16-map":{"once":["cpp.c16-vector"],"sonra":["cpp.c16-set","cpp.c20-structured-binding","cpp.c21-karma-tablo"]},"cpp.c16-set":{"once":["cpp.c16-map"],"sonra":[]},"cpp.c17-iterator":{"once":["cpp.c16-vector"],"sonra":["cpp.c17-algoritmalar"]},"cpp.c17-algoritmalar":{"once":["cpp.c17-iterator"],"sonra":["cpp.c17-lambda"]},"cpp.c17-lambda":{"once":["cpp.c17-algoritmalar"],"sonra":["cpp.c17-ranges"]},"cpp.c17-ranges":{"once":["cpp.c17-lambda"],"sonra":[]},"cpp.c18-fonksiyon-sablonu":{"once":["cpp.c07-asiri-yukleme","cpp.c16-vector"],"sonra":["cpp.c18-sinif-sablonu"]},"cpp.c18-sinif-sablonu":{"once":["cpp.c18-fonksiyon-sablonu","cpp.c12-sinif-nesne"],"sonra":["cpp.c18-concepts"]},"cpp.c18-concepts":{"once":["cpp.c18-sinif-sablonu"],"sonra":[]},"cpp.c19-raii":{"once":["cpp.c15-istisnalar","cpp.c10-dinamik-bellek"],"sonra":["cpp.c19-akilli-pointerlar"]},"cpp.c19-akilli-pointerlar":{"once":["cpp.c19-raii"],"sonra":["cpp.c19-tasima","cpp.c21-bagli-liste"]},"cpp.c19-tasima":{"once":["cpp.c19-akilli-pointerlar"],"sonra":["cpp.c19-sifir-uc-bes"]},"cpp.c19-sifir-uc-bes":{"once":["cpp.c19-tasima"],"sonra":[]},"cpp.c20-auto":{"once":["cpp.c16-vector"],"sonra":["cpp.c20-structured-binding"]},"cpp.c20-structured-binding":{"once":["cpp.c16-map","cpp.c20-auto"],"sonra":[]},"cpp.c20-constexpr-consteval":{"once":["cpp.c02-sabitler","cpp.c07-parametre-donus"],"sonra":[]},"cpp.c20-span-string-view":{"once":["cpp.c06-string-temel","cpp.c16-vector"],"sonra":[]},"cpp.c20-cpp23":{"once":["cpp.c15-hata-stratejileri"],"sonra":[]},"cpp.c21-bagli-liste":{"once":["cpp.c19-akilli-pointerlar"],"sonra":["cpp.c21-agac-temelleri"]},"cpp.c21-yigin-kuyruk":{"once":["cpp.c16-vector"],"sonra":[]},"cpp.c21-agac-temelleri":{"once":["cpp.c21-bagli-liste","cpp.c07-ozyineleme"],"sonra":[]},"cpp.c21-karma-tablo":{"once":["cpp.c16-map"],"sonra":[]},"cpp.c22-arama":{"once":["cpp.c05-dongu-kaliplari","cpp.c16-vector"],"sonra":["cpp.c22-siralama"]},"cpp.c22-siralama":{"once":["cpp.c22-arama","cpp.c07-ozyineleme"],"sonra":["cpp.c22-karmasiklik"]},"cpp.c22-karmasiklik":{"once":["cpp.c22-siralama"],"sonra":[]},"cpp.c23-coklu-dosya":{"once":["cpp.c12-sinif-nesne"],"sonra":["cpp.c23-kod-duzeni"]},"cpp.c23-tanimsiz-davranis":{"once":["cpp.c10-bellek-hatalari"],"sonra":[]},"cpp.c23-kod-duzeni":{"once":["cpp.c23-coklu-dosya"],"sonra":[]},"asm8086.a00-program-ve-islemci":{"once":[],"sonra":["asm8086.a00-yurutme-sirasi","asm8086.a00-satir-yapisi","asm8086.a01-bit-bayt-sozcuk"]},"asm8086.a00-yurutme-sirasi":{"once":["asm8086.a00-program-ve-islemci"],"sonra":["asm8086.a02-segment-ip-flags","asm8086.a08-atlamalar"]},"asm8086.a00-satir-yapisi":{"once":["asm8086.a00-program-ve-islemci"],"sonra":["asm8086.a00-egitim-ortami","asm8086.01-mov"]},"asm8086.a00-egitim-ortami":{"once":["asm8086.a00-satir-yapisi"],"sonra":[]},"asm8086.a01-bit-bayt-sozcuk":{"once":["asm8086.a00-program-ve-islemci"],"sonra":["asm8086.a01-ikilik-onaltilik","asm8086.a02-genel-yazmaclar","asm8086.a10-bellek-duzeni"]},"asm8086.a01-ikilik-onaltilik":{"once":["asm8086.a01-bit-bayt-sozcuk"],"sonra":["asm8086.a01-isaretli-isaretsiz","asm8086.a01-mantik-temeli","asm8086.a02-genel-yazmaclar","asm8086.a04-add","asm8086.a18-bcd","asm8086.a17-makine"]},"asm8086.a01-isaretli-isaretsiz":{"once":["asm8086.a01-ikilik-onaltilik"],"sonra":["asm8086.a04-bayraklar","asm8086.a05-neg","asm8086.a12-kaydirma","asm8086.a13-carpma"]},"asm8086.a01-mantik-temeli":{"once":["asm8086.a01-ikilik-onaltilik"],"sonra":["asm8086.a08-cmp-test","asm8086.a12-mantik"]},"asm8086.a02-genel-yazmaclar":{"once":["asm8086.a01-bit-bayt-sozcuk","asm8086.a01-ikilik-onaltilik"],"sonra":["asm8086.a02-isaretci-indis","asm8086.a02-segment-ip-flags","asm8086.01-mov","asm8086.a03-boyut"]},"asm8086.a02-isaretci-indis":{"once":["asm8086.a02-genel-yazmaclar"],"sonra":["asm8086.a11-adresleme-modlari","asm8086.a14-yigin"]},"asm8086.a02-segment-ip-flags":{"once":["asm8086.a02-genel-yazmaclar","asm8086.a00-yurutme-sirasi"],"sonra":["asm8086.a03-gecersiz-bicimler","asm8086.a04-bayraklar","asm8086.a10-segment-ofset"]},"asm8086.01-mov":{"once":["asm8086.a02-genel-yazmaclar","asm8086.a00-satir-yapisi"],"sonra":["asm8086.a03-boyut","asm8086.a03-gecersiz-bicimler","asm8086.a04-add","asm8086.a10-bellek-duzeni"]},"asm8086.a03-boyut":{"once":["asm8086.01-mov","asm8086.a02-genel-yazmaclar"],"sonra":["asm8086.a11-bellek-mov","asm8086.a16-port"]},"asm8086.a03-gecersiz-bicimler":{"once":["asm8086.01-mov","asm8086.a02-segment-ip-flags"],"sonra":[]},"asm8086.a04-add":{"once":["asm8086.01-mov","asm8086.a01-ikilik-onaltilik"],"sonra":["asm8086.a04-bayraklar"]},"asm8086.a04-bayraklar":{"once":["asm8086.a04-add","asm8086.a01-isaretli-isaretsiz","asm8086.a02-segment-ip-flags"],"sonra":["asm8086.a05-sub","asm8086.a06-inc","asm8086.a12-mantik","asm8086.a13-adc-sbb","asm8086.a18-duzeltme","asm8086.a19-bayrak"]},"asm8086.a05-sub":{"once":["asm8086.a04-bayraklar"],"sonra":["asm8086.a05-neg","asm8086.a07-dec","asm8086.a08-cmp-test","asm8086.a13-adc-sbb"]},"asm8086.a05-neg":{"once":["asm8086.a05-sub","asm8086.a01-isaretli-isaretsiz"],"sonra":[]},"asm8086.a06-inc":{"once":["asm8086.a04-bayraklar"],"sonra":["asm8086.a07-dec"]},"asm8086.a07-dec":{"once":["asm8086.a06-inc","asm8086.a05-sub"],"sonra":["asm8086.a09-loop"]},"asm8086.a08-cmp-test":{"once":["asm8086.a05-sub","asm8086.a01-mantik-temeli"],"sonra":["asm8086.a08-atlamalar","asm8086.a15-cmps-scas"]},"asm8086.a08-atlamalar":{"once":["asm8086.a08-cmp-test","asm8086.a00-yurutme-sirasi"],"sonra":["asm8086.a08-karar-kaliplari","asm8086.a09-loop","asm8086.a14-call-ret"]},"asm8086.a08-karar-kaliplari":{"once":["asm8086.a08-atlamalar"],"sonra":["asm8086.a09-dongu-kaliplari"]},"asm8086.a09-loop":{"once":["asm8086.a08-atlamalar","asm8086.a07-dec"],"sonra":["asm8086.a09-jcxz-loopx","asm8086.a09-dongu-kaliplari","asm8086.a11-dizi-erisimi","asm8086.a15-yon-ve-rep"]},"asm8086.a09-jcxz-loopx":{"once":["asm8086.a09-loop"],"sonra":[]},"asm8086.a09-dongu-kaliplari":{"once":["asm8086.a09-loop","asm8086.a08-karar-kaliplari"],"sonra":["asm8086.a17-sure"]},"asm8086.a10-bellek-duzeni":{"once":["asm8086.a01-bit-bayt-sozcuk","asm8086.01-mov"],"sonra":["asm8086.a10-segment-ofset","asm8086.a10-veri-tanimi"]},"asm8086.a10-segment-ofset":{"once":["asm8086.a10-bellek-duzeni","asm8086.a02-segment-ip-flags"],"sonra":["asm8086.a11-adresleme-modlari","asm8086.a11-lds-les","asm8086.a14-yigin"]},"asm8086.a10-veri-tanimi":{"once":["asm8086.a10-bellek-duzeni"],"sonra":["asm8086.a11-dizi-erisimi","asm8086.a17-yonerge"]},"asm8086.a11-adresleme-modlari":{"once":["asm8086.a10-segment-ofset","asm8086.a02-isaretci-indis"],"sonra":["asm8086.a11-bellek-mov","asm8086.a11-dizi-erisimi","asm8086.a14-parametre","asm8086.a15-yon-ve-rep","asm8086.a17-makine"]},"asm8086.a11-bellek-mov":{"once":["asm8086.a11-adresleme-modlari","asm8086.a03-boyut"],"sonra":["asm8086.a11-lea","asm8086.a11-xchg"]},"asm8086.a11-lea":{"once":["asm8086.a11-bellek-mov"],"sonra":["asm8086.a11-xlat","asm8086.a11-lds-les"]},"asm8086.a11-xchg":{"once":["asm8086.a11-bellek-mov"],"sonra":[]},"asm8086.a11-dizi-erisimi":{"once":["asm8086.a11-adresleme-modlari","asm8086.a09-loop","asm8086.a10-veri-tanimi"],"sonra":["asm8086.a11-xlat"]},"asm8086.a11-xlat":{"once":["asm8086.a11-lea","asm8086.a11-dizi-erisimi"],"sonra":[]},"asm8086.a11-lds-les":{"once":["asm8086.a11-lea","asm8086.a10-segment-ofset"],"sonra":[]},"asm8086.a12-mantik":{"once":["asm8086.a01-mantik-temeli","asm8086.a04-bayraklar"],"sonra":["asm8086.a12-kaydirma"]},"asm8086.a12-kaydirma":{"once":["asm8086.a12-mantik","asm8086.a01-isaretli-isaretsiz"],"sonra":["asm8086.a12-dondurme","asm8086.a17-sinir"]},"asm8086.a12-dondurme":{"once":["asm8086.a12-kaydirma"],"sonra":[]},"asm8086.a13-adc-sbb":{"once":["asm8086.a04-bayraklar","asm8086.a05-sub"],"sonra":["asm8086.a13-carpma"]},"asm8086.a13-carpma":{"once":["asm8086.a13-adc-sbb","asm8086.a01-isaretli-isaretsiz"],"sonra":["asm8086.a13-bolme","asm8086.a17-sinir"]},"asm8086.a13-bolme":{"once":["asm8086.a13-carpma"],"sonra":["asm8086.a18-duzeltme"]},"asm8086.a14-yigin":{"once":["asm8086.a10-segment-ofset","asm8086.a02-isaretci-indis"],"sonra":["asm8086.a14-call-ret","asm8086.a17-sinir"]},"asm8086.a14-call-ret":{"once":["asm8086.a14-yigin","asm8086.a08-atlamalar"],"sonra":["asm8086.a14-parametre","asm8086.a16-kesme","asm8086.a17-yonerge"]},"asm8086.a14-parametre":{"once":["asm8086.a14-call-ret","asm8086.a11-adresleme-modlari"],"sonra":["asm8086.a14-ozyineleme"]},"asm8086.a14-ozyineleme":{"once":["asm8086.a14-parametre"],"sonra":[]},"asm8086.a15-yon-ve-rep":{"once":["asm8086.a11-adresleme-modlari","asm8086.a09-loop"],"sonra":["asm8086.a15-movs-lods-stos"]},"asm8086.a15-movs-lods-stos":{"once":["asm8086.a15-yon-ve-rep"],"sonra":["asm8086.a15-cmps-scas"]},"asm8086.a15-cmps-scas":{"once":["asm8086.a15-movs-lods-stos","asm8086.a08-cmp-test"],"sonra":[]},"asm8086.a18-bcd":{"once":["asm8086.a01-ikilik-onaltilik"],"sonra":["asm8086.a18-duzeltme"]},"asm8086.a18-duzeltme":{"once":["asm8086.a18-bcd","asm8086.a04-bayraklar","asm8086.a13-bolme"],"sonra":[]},"asm8086.a16-kesme":{"once":["asm8086.a14-call-ret"],"sonra":["asm8086.a16-int","asm8086.a19-bayrak"]},"asm8086.a16-int":{"once":["asm8086.a16-kesme"],"sonra":["asm8086.a16-hizmet"]},"asm8086.a16-port":{"once":["asm8086.a03-boyut"],"sonra":[]},"asm8086.a16-hizmet":{"once":["asm8086.a16-int"],"sonra":[]},"asm8086.a19-bayrak":{"once":["asm8086.a04-bayraklar","asm8086.a16-kesme"],"sonra":["asm8086.a19-eszaman"]},"asm8086.a19-eszaman":{"once":["asm8086.a19-bayrak"],"sonra":[]},"asm8086.a17-makine":{"once":["asm8086.a11-adresleme-modlari","asm8086.a01-ikilik-onaltilik"],"sonra":["asm8086.a17-sure"]},"asm8086.a17-sinir":{"once":["asm8086.a12-kaydirma","asm8086.a13-carpma","asm8086.a14-yigin"],"sonra":[]},"asm8086.a17-yonerge":{"once":["asm8086.a10-veri-tanimi","asm8086.a14-call-ret"],"sonra":[]},"asm8086.a17-sure":{"once":["asm8086.a17-makine","asm8086.a09-dongu-kaliplari"],"sonra":[]},"tsql.t00-veri-ve-veritabani":{"once":[],"sonra":["tsql.t00-tablo-satir-sutun","tsql.t00-sql-ve-araclar"]},"tsql.t00-tablo-satir-sutun":{"once":["tsql.t00-veri-ve-veritabani"],"sonra":["tsql.t00-veri-turleri","tsql.t00-birincil-anahtar","tsql.t01-select-from"]},"tsql.t00-veri-turleri":{"once":["tsql.t00-tablo-satir-sutun"],"sonra":["tsql.t00-null","tsql.t01-hesap-ve-takma-ad","tsql.t10-create-table"]},"tsql.t00-birincil-anahtar":{"once":["tsql.t00-tablo-satir-sutun"],"sonra":["tsql.t00-yabanci-anahtar","tsql.t09-insert"]},"tsql.t00-yabanci-anahtar":{"once":["tsql.t00-birincil-anahtar"],"sonra":["tsql.t06-inner-join","tsql.t09-delete","tsql.t10-create-table"]},"tsql.t00-null":{"once":["tsql.t00-veri-turleri"],"sonra":["tsql.t01-distinct","tsql.t02-where","tsql.t02-is-null","tsql.t09-insert","tsql.t12-degisken-ve-if"]},"tsql.t00-sql-ve-araclar":{"once":["tsql.t00-veri-ve-veritabani"],"sonra":["tsql.t01-select-from"]},"tsql.t01-select-from":{"once":["tsql.t00-tablo-satir-sutun","tsql.t00-sql-ve-araclar"],"sonra":["tsql.t01-hesap-ve-takma-ad","tsql.t01-distinct","tsql.t02-where"]},"tsql.t01-hesap-ve-takma-ad":{"once":["tsql.t01-select-from","tsql.t00-veri-turleri"],"sonra":[]},"tsql.t01-distinct":{"once":["tsql.t01-select-from","tsql.t00-null"],"sonra":["tsql.t07-kume-islemleri"]},"tsql.t02-where":{"once":["tsql.t01-select-from","tsql.t00-null"],"sonra":["tsql.t02-and-or-not","tsql.t02-like","tsql.t03-order-by","tsql.t04-tarih-fonksiyonlari","tsql.t05-count-sum-ve-avg","tsql.t09-update","tsql.t12-degisken-ve-if","tsql.t13-dizin-index"]},"tsql.t02-and-or-not":{"once":["tsql.t02-where"],"sonra":["tsql.t02-in-between","tsql.t02-is-null"]},"tsql.t02-in-between":{"once":["tsql.t02-and-or-not"],"sonra":[]},"tsql.t02-like":{"once":["tsql.t02-where"],"sonra":[]},"tsql.t02-is-null":{"once":["tsql.t00-null","tsql.t02-and-or-not"],"sonra":["tsql.t04-coalesce-ve-case"]},"tsql.t03-order-by":{"once":["tsql.t02-where"],"sonra":["tsql.t03-top","tsql.t04-metin-fonksiyonlari","tsql.t04-sayi-fonksiyonlari","tsql.t08-row-number-ve-rank","tsql.t08-sayfalama-offset-ve-fetch"]},"tsql.t03-top":{"once":["tsql.t03-order-by"],"sonra":["tsql.t08-sayfalama-offset-ve-fetch"]},"tsql.t04-metin-fonksiyonlari":{"once":["tsql.t03-order-by"],"sonra":["tsql.t04-cast-ve-convert"]},"tsql.t04-sayi-fonksiyonlari":{"once":["tsql.t03-order-by"],"sonra":[]},"tsql.t04-tarih-fonksiyonlari":{"once":["tsql.t02-where"],"sonra":[]},"tsql.t04-cast-ve-convert":{"once":["tsql.t04-metin-fonksiyonlari"],"sonra":["tsql.t05-count-sum-ve-avg"]},"tsql.t04-coalesce-ve-case":{"once":["tsql.t02-is-null"],"sonra":["tsql.t05-ozet-fonksiyonlarinda-null"]},"tsql.t05-count-sum-ve-avg":{"once":["tsql.t02-where","tsql.t04-cast-ve-convert"],"sonra":["tsql.t05-group-by","tsql.t07-alt-sorgular"]},"tsql.t05-group-by":{"once":["tsql.t05-count-sum-ve-avg"],"sonra":["tsql.t05-having","tsql.t05-ozet-fonksiyonlarinda-null","tsql.t06-inner-join","tsql.t12-gorunum-view"]},"tsql.t05-having":{"once":["tsql.t05-group-by"],"sonra":[]},"tsql.t05-ozet-fonksiyonlarinda-null":{"once":["tsql.t05-group-by","tsql.t04-coalesce-ve-case"],"sonra":[]},"tsql.t06-inner-join":{"once":["tsql.t00-yabanci-anahtar","tsql.t05-group-by"],"sonra":["tsql.t06-left-join","tsql.t07-alt-sorgular","tsql.t12-gorunum-view","tsql.t13-sorgu-plani-okuma"]},"tsql.t06-left-join":{"once":["tsql.t06-inner-join"],"sonra":["tsql.t06-diger-birlestirmeler","tsql.t06-self-join","tsql.t06-coklu-birlestirme","tsql.t07-exists-ve-not-exists"]},"tsql.t06-diger-birlestirmeler":{"once":["tsql.t06-left-join"],"sonra":[]},"tsql.t06-self-join":{"once":["tsql.t06-left-join"],"sonra":[]},"tsql.t06-coklu-birlestirme":{"once":["tsql.t06-left-join"],"sonra":["tsql.t06-cogalan-satir-hatasi","tsql.t10-iliski-turleri-ve-er"]},"tsql.t06-cogalan-satir-hatasi":{"once":["tsql.t06-coklu-birlestirme"],"sonra":["tsql.t07-with-ile-cte"]},"tsql.t07-alt-sorgular":{"once":["tsql.t05-count-sum-ve-avg","tsql.t06-inner-join"],"sonra":["tsql.t07-exists-ve-not-exists","tsql.t07-kume-islemleri","tsql.t07-with-ile-cte"]},"tsql.t07-exists-ve-not-exists":{"once":["tsql.t07-alt-sorgular","tsql.t06-left-join"],"sonra":[]},"tsql.t07-kume-islemleri":{"once":["tsql.t07-alt-sorgular","tsql.t01-distinct"],"sonra":[]},"tsql.t07-with-ile-cte":{"once":["tsql.t07-alt-sorgular","tsql.t06-cogalan-satir-hatasi"],"sonra":["tsql.t08-row-number-ve-rank","tsql.t12-gecici-tablo-ve-tablo-degiskeni"]},"tsql.t08-row-number-ve-rank":{"once":["tsql.t07-with-ile-cte","tsql.t03-order-by"],"sonra":["tsql.t08-over-ile-ara-toplam"]},"tsql.t08-over-ile-ara-toplam":{"once":["tsql.t08-row-number-ve-rank"],"sonra":[]},"tsql.t08-sayfalama-offset-ve-fetch":{"once":["tsql.t03-order-by","tsql.t03-top"],"sonra":[]},"tsql.t09-insert":{"once":["tsql.t00-birincil-anahtar","tsql.t00-null"],"sonra":["tsql.t09-update","tsql.t10-create-table"]},"tsql.t09-update":{"once":["tsql.t09-insert","tsql.t02-where"],"sonra":["tsql.t09-delete","tsql.t12-sakli-yordam-stored-procedure"]},"tsql.t09-delete":{"once":["tsql.t09-update","tsql.t00-yabanci-anahtar"],"sonra":["tsql.t09-where-unutmanin-sonucu","tsql.t09-output-ve-truncate"]},"tsql.t09-where-unutmanin-sonucu":{"once":["tsql.t09-delete"],"sonra":["tsql.t11-begin-commit-ve-rollback"]},"tsql.t09-output-ve-truncate":{"once":["tsql.t09-delete"],"sonra":["tsql.t12-tetikleyici"]},"tsql.t10-create-table":{"once":["tsql.t00-veri-turleri","tsql.t00-yabanci-anahtar","tsql.t09-insert"],"sonra":["tsql.t10-check-unique-ve-default","tsql.t10-iliski-turleri-ve-er","tsql.t12-gecici-tablo-ve-tablo-degiskeni","tsql.t13-dizin-index"]},"tsql.t10-check-unique-ve-default":{"once":["tsql.t10-create-table"],"sonra":["tsql.t10-alter-table-ve-drop","tsql.t11-begin-commit-ve-rollback"]},"tsql.t10-alter-table-ve-drop":{"once":["tsql.t10-check-unique-ve-default"],"sonra":[]},"tsql.t10-iliski-turleri-ve-er":{"once":["tsql.t10-create-table","tsql.t06-coklu-birlestirme"],"sonra":["tsql.t10-normallestirme"]},"tsql.t10-normallestirme":{"once":["tsql.t10-iliski-turleri-ve-er"],"sonra":[]},"tsql.t11-begin-commit-ve-rollback":{"once":["tsql.t09-where-unutmanin-sonucu","tsql.t10-check-unique-ve-default"],"sonra":["tsql.t11-yalitim-duzeyleri","tsql.t14-try-ve-catch"]},"tsql.t11-yalitim-duzeyleri":{"once":["tsql.t11-begin-commit-ve-rollback"],"sonra":["tsql.t11-kilitlenme-deadlock"]},"tsql.t11-kilitlenme-deadlock":{"once":["tsql.t11-yalitim-duzeyleri"],"sonra":[]},"tsql.t12-degisken-ve-if":{"once":["tsql.t00-null","tsql.t02-where"],"sonra":["tsql.t12-while-dongusu","tsql.t12-gecici-tablo-ve-tablo-degiskeni","tsql.t12-sakli-yordam-stored-procedure","tsql.t14-try-ve-catch"]},"tsql.t12-while-dongusu":{"once":["tsql.t12-degisken-ve-if"],"sonra":[]},"tsql.t12-gecici-tablo-ve-tablo-degiskeni":{"once":["tsql.t07-with-ile-cte","tsql.t10-create-table","tsql.t12-degisken-ve-if"],"sonra":[]},"tsql.t12-gorunum-view":{"once":["tsql.t06-inner-join","tsql.t05-group-by"],"sonra":[]},"tsql.t12-sakli-yordam-stored-procedure":{"once":["tsql.t12-degisken-ve-if","tsql.t09-update"],"sonra":["tsql.t12-kullanici-tanimli-fonksiyon","tsql.t12-tetikleyici"]},"tsql.t12-kullanici-tanimli-fonksiyon":{"once":["tsql.t12-sakli-yordam-stored-procedure"],"sonra":[]},"tsql.t12-tetikleyici":{"once":["tsql.t12-sakli-yordam-stored-procedure","tsql.t09-output-ve-truncate"],"sonra":[]},"tsql.t13-dizin-index":{"once":["tsql.t10-create-table","tsql.t02-where"],"sonra":["tsql.t13-sorgu-plani-okuma","tsql.t13-aranabilir-sargable-kosul"]},"tsql.t13-sorgu-plani-okuma":{"once":["tsql.t13-dizin-index","tsql.t06-inner-join"],"sonra":[]},"tsql.t13-aranabilir-sargable-kosul":{"once":["tsql.t13-dizin-index"],"sonra":[]},"tsql.t14-try-ve-catch":{"once":["tsql.t11-begin-commit-ve-rollback","tsql.t12-degisken-ve-if"],"sonra":["tsql.t14-throw"]},"tsql.t14-throw":{"once":["tsql.t14-try-ve-catch"],"sonra":["tsql.t14-xact-abort-ve-xact-state"]},"tsql.t14-xact-abort-ve-xact-state":{"once":["tsql.t14-throw"],"sonra":[]}},"ders":{"id":"cpp.c05-for-dongusu","neden":"Kaç tur döneceği baştan belli olan tekrarlar çok yaygındır: 1'den 10'a kadar, 12 ay boyunca, 5 öğrenci için. for döngüsü başlangıç, koşul ve güncellemeyi tek satırda toplayarak bu tür döngüleri daha az hatayla yazar.","kullanim":"Çarpım tablosu, faktöriyel, belirli sayıda ölçümün ortalaması, aylık taksit tabloları ve dizilerin elemanlarını dolaşmak for ile yazılır.","giris":[{"heading":"for satırının üç bölümü","paragraphs":["for (başlangıç; koşul; güncelleme) { gövde } yazımında başlangıç bir kez, döngüye girmeden çalışır. Koşul her turdan önce denetlenir. Güncelleme her turun sonunda, gövdeden sonra çalışır.","for (int i = 1; i \u003c= 3; i++) şöyle okunur: i'yi 1 yap; i 3'ten küçük ya da eşit oldukça gövdeyi çalıştır; her turdan sonra i'yi 1 artır."],"code":["#include \u003ciostream>","","int main() {","    for (int i = 1; i \u003c= 3; i++) {","        std::cout \u003c\u003c \"Tur \" \u003c\u003c i \u003c\u003c \"\\n\";","    }","    return 0;","}"],"output":["Tur 1","Tur 2","Tur 3"]},{"heading":"for ile while aynı işi yapar","paragraphs":["Her for döngüsü bir while döngüsüne çevrilebilir. for, dört parçayı (başlangıç, koşul, gövde, güncelleme) tek yerde gösterdiği için sayaçlı döngülerde daha okunurdur."],"table":{"head":["Parça","for","while"],"rows":[["Başlangıç","int i = 1;","int i = 1; (döngüden önce)"],["Koşul","i \u003c= 3;","while (i \u003c= 3)"],["Gövde","{ ... }","{ ... }"],["Güncelleme","i++","i++; (gövdenin sonunda)"]]}},{"heading":"Sayaçlı döngü: çarpım tablosu","paragraphs":["Sayaç değişkeni (i) gövdede kullanılabilir. Aşağıdaki program 7'nin çarpım tablosunun ilk 5 satırını yazar."],"code":["#include \u003ciostream>","","int main() {","    int sayi = 7;","    for (int i = 1; i \u003c= 5; i++) {","        std::cout \u003c\u003c sayi \u003c\u003c \" x \" \u003c\u003c i \u003c\u003c \" = \" \u003c\u003c sayi * i \u003c\u003c \"\\n\";","    }","    return 0;","}"],"output":["7 x 1 = 7","7 x 2 = 14","7 x 3 = 21","7 x 4 = 28","7 x 5 = 35"]},{"heading":"Geriye ve atlayarak saymak","paragraphs":["Güncelleme yalnız i++ olmak zorunda değildir: i-- geriye sayar, i += 2 ikişer atlar. Koşulun güncellemeyle uyumlu olması gerekir: geriye sayarken koşul i >= 1 gibi olmalıdır."],"code":["#include \u003ciostream>","","int main() {","    for (int i = 10; i >= 1; i -= 3) {","        std::cout \u003c\u003c i \u003c\u003c \"\\n\";","    }","    return 0;","}"],"output":["10","7","4","1"]}],"ayrinti":[{"heading":"Bir eksik / bir fazla hatası","paragraphs":["Döngü hatalarının en yaygını sınırın bir eksik ya da bir fazla olmasıdır (off-by-one error). 1'den 10'a kadar saymak için i = 1 ve i \u003c= 10 ya da i = 0 ve i \u003c 10 (değer olarak i + 1) kullanılır; i = 1 ve i \u003c 10 yazılırsa 10 dışarıda kalır.","Emin olmak için küçük bir sınırla (ör. 3) tabloyu elle doldur: ilk ve son turda i kaç?"]},{"heading":"Sayaç değişkeninin kapsamı","paragraphs":["for satırında tanımlanan i yalnız döngünün içinde vardır. Döngüden sonra i kullanılırsa derleyici \"tanımlanmamış ad\" hatası verir. Değere döngüden sonra da ihtiyaç varsa değişken döngüden önce tanımlanır."]},{"heading":"Aralık tabanlı for (giriş)","paragraphs":["C++11'den beri bir değer listesinin her elemanını sırayla dolaşan kısa bir yazım vardır: for (int x : liste). Sayaç, koşul ve güncelleme yazılmaz; döngü listenin sonunda kendiliğinden biter. Diziler dersinde daha çok kullanılacak."],"code":["#include \u003cinitializer_list>","#include \u003ciostream>","","int main() {","    int toplam = 0;","    for (int fiyat : {120, 45, 80}) {","        toplam += fiyat;","    }","    std::cout \u003c\u003c toplam \u003c\u003c \"\\n\";","    return 0;","}"],"output":["245"]},{"heading":"Büyük sonuçlar için tür seçimi","paragraphs":["Faktöriyel gibi hızlı büyüyen değerler int sınırını kolayca aşar: 13! = 6 227 020 800, 32 bitlik int'e sığmaz ve işaretli taşma tanımsız davranıştır. Bu yüzden izlemede fakt long long tanımlandı; o da 20!'den sonra yetmez."]}],"izleme":{"code":["#include \u003ciostream>","","int main() {","    int n = 4;","    long long fakt = 1;","    for (int i = 1; i \u003c= n; i++) {","        fakt *= i;","    }","    std::cout \u003c\u003c n \u003c\u003c \"! = \" \u003c\u003c fakt \u003c\u003c \"\\n\";","    return 0;","}"],"vars":["n","fakt","i"],"steps":[{"line":null,"vars":{},"out":[],"note":"4! = 1 × 2 × 3 × 4 hesaplanacak."},{"line":3,"vars":{"n":"4"},"out":[],"note":"n = 4."},{"line":4,"vars":{"n":"4","fakt":"1"},"out":[],"note":"fakt = 1 (çarpmanın etkisiz elemanı)."},{"line":5,"vars":{"n":"4","fakt":"1","i":"1"},"out":[],"note":"Başlangıç: i = 1. Koşul: 1 \u003c= 4 doğru → 1. tur."},{"line":6,"vars":{"n":"4","fakt":"1","i":"1"},"out":[],"note":"fakt *= i → 1 × 1 = 1."},{"line":5,"vars":{"n":"4","fakt":"1","i":"2"},"out":[],"note":"Güncelleme: i++ → 2. Koşul: 2 \u003c= 4 doğru → 2. tur."},{"line":6,"vars":{"n":"4","fakt":"2","i":"2"},"out":[],"note":"fakt = 1 × 2 = 2."},{"line":5,"vars":{"n":"4","fakt":"2","i":"3"},"out":[],"note":"i → 3. 3 \u003c= 4 doğru → 3. tur."},{"line":6,"vars":{"n":"4","fakt":"6","i":"3"},"out":[],"note":"fakt = 2 × 3 = 6."},{"line":5,"vars":{"n":"4","fakt":"6","i":"4"},"out":[],"note":"i → 4. 4 \u003c= 4 doğru → 4. tur (son tur)."},{"line":6,"vars":{"n":"4","fakt":"24","i":"4"},"out":[],"note":"fakt = 6 × 4 = 24."},{"line":5,"vars":{"n":"4","fakt":"24","i":"5"},"out":[],"note":"i → 5. 5 \u003c= 4 yanlış: döngü biter. i bundan sonra kullanılamaz."},{"line":8,"vars":{"n":"4","fakt":"24"},"out":["4! = 24"],"note":"Döngüden sonraki satır sonucu yazar. Gövde 4 kez çalıştı."}]},"terimler":[{"tr":"Sayaçlı döngü","en":"counting loop","meaning":"Bir sayacın başlangıçtan sınıra kadar değiştiği döngü."},{"tr":"Güncelleme ifadesi","en":"increment / iteration expression","meaning":"for satırında her turdan sonra çalışan ifade (ör. i++)."},{"tr":"Bir eksik/fazla hatası","en":"off-by-one error","meaning":"Döngünün bir tur eksik ya da fazla dönmesi."},{"tr":"Aralık tabanlı for","en":"range-based for","meaning":"Bir listenin her elemanını sırayla dolaşan for yazımı."}],"hatalar":[{"mistake":"\u003c ile \u003c= karıştırmak","why":"i \u003c 10 ile 10 hiç işlenmez; i \u003c= 10 ile işlenir. Fark tek bir turdur ve kolay gözden kaçar.","fix":"İlk ve son turda i'nin değerini yazıp denetle."},{"mistake":"for satırına noktalı virgül koymak","why":"for (...); boş bir gövdeyi döndürür; asıl blok döngüden sonra bir kez çalışır.","fix":"for satırını doğrudan { ile bitir."},{"mistake":"Güncelleme yönünü ters yazmak","why":"Geriye sayarken i++ yazılırsa koşul hep doğru kalabilir.","fix":"Koşul ve güncellemenin aynı yöne baktığını denetle."},{"mistake":"Döngü içinde sayacı da değiştirmek","why":"Gövdede i'yi değiştirmek tur sayısını öngörülemez yapar.","fix":"Sayacı yalnız for satırındaki güncellemeyle değiştir."}],"gercek":["Kredi hesaplayıcıları 12 ya da 24 ay için for döngüsüyle taksit tablosu üretir.","Bir okul yazılımı sınıftaki her öğrenci için not ortalamasını for ile hesaplar.","Fabrika raporu, vardiyadaki 8 saatin her biri için üretim miktarını for ile toplar."],"kaynaklar":["cppreference: for döngüsü","cppreference: Aralık tabanlı for","C++ Core Guidelines"],"sorular":[{"kind":"predict","title":"Gövde kaç kez çalışır?","prompt":"Döngü bittiğinde sayac kaç olur?","code":["#include \u003ciostream>","","int main() {","    int sayac = 0;","    for (int i = 3; i \u003c 9; i += 3) {","        sayac++;","    }","    return 0;","}"],"fields":[{"key":"sayac","label":"sayac","answer":2,"format":"signed"}],"id":"kolay-for","seed":1,"level":"Kolay","family":"tur sayısı","ipucu":["i'nin aldığı değerleri yaz ve koşulu sağlayanları say."],"cozum":["i: 3, 6 → 2 tur.","Sonraki değer 9, koşulu sağlamaz."],"tuzak":[{"values":{"sayac":3},"message":"Koşulun yanlış olduğu son denetimde gövde çalışmaz; o denetim tur sayılmaz."}]},{"kind":"output","title":"Çarpım tablosu","prompt":"Program ekrana ne yazar?","code":["#include \u003ciostream>","","int main() {","    int sayi = 9;","    for (int i = 2; i \u003c= 3; i++) {","        std::cout \u003c\u003c sayi \u003c\u003c \" x \" \u003c\u003c i \u003c\u003c \" = \" \u003c\u003c sayi * i \u003c\u003c \"\\n\";","    }","    return 0;","}"],"expected":["9 x 2 = 18","9 x 3 = 27"],"id":"kolay-for","seed":3,"level":"Kolay","family":"çarpım tablosu","ipucu":["İlk turda ve son turda i kaç?"],"cozum":["i 2'den 3'e kadar (3 dahil) 2 değer alır."],"tuzak":[{"output":["9 x 2 = 18"],"message":"Koşul i \u003c= 3; 3 de dahildir."}]},{"kind":"choice","title":"1'den N'ye kadar","prompt":"Gövdede std::cout \u003c\u003c i; yazılıyor. Ekrana 1'den 10'a kadar (ikisi dahil) sayıları yazan for satırı hangisi?","code":[],"questions":[{"id":"q","label":"Doğru satır","options":["for (int i = 0; i \u003c 10; i++)","for (int i = 1; i \u003c= 10; i++)","for (int i = 0; i \u003c= 10; i++)","for (int i = 1; i \u003c= 10; i--)"],"answer":"for (int i = 1; i \u003c= 10; i++)","why":{"for (int i = 0; i \u003c 10; i++)":"0'dan 10 - 1'e kadar yazar; sayı adedi doğru ama değerler bir eksik.","for (int i = 0; i \u003c= 10; i++)":"0'dan başlar ve son değer olarak 10 de yazılır; toplam 10 + 1 sayı yazar.","for (int i = 1; i \u003c= 10; i--)":"i azalır; i \u003c= 10 hep doğru kalır ve döngü bitmez."}}],"id":"orta-for","seed":3,"level":"Orta","family":"doğru sınır","ipucu":["İlk turda ve son turda i'nin değerini bul."],"cozum":["for (int i = 1; i \u003c= 10; i++): i 1'den başlar ve 10 de koşulu sağlar."],"tuzak":[]}],"karsilastirma":{"id":"donguler","baslik":"Döngüler ve toplama","amac":"1'den 5'e kadar olan sayıları toplamak.","fark":"Assembly ve C++'ta adımları sen yazarsın. SQL'de ne istediğini söylersin; satırların nasıl gezileceğini SQL Server seçer.","yanilgi":"SQL'de her iş için WHILE yazmak. T-SQL'de WHILE vardır, ama satır toplamak için SUM daha kısa ve genellikle daha hızlıdır.","diller":{"asm8086":{"aciklama":"LOOP, CX'i bir azaltır ve sıfır değilse başa döner.","kod":["MOV AX, 0","MOV CX, 5","tekrar:","ADD AX, CX","LOOP tekrar"],"sonuc":"AX = 15","ders":"asm8086.a09-loop"},"cpp":{"aciklama":"Sayaç, koşul ve artış aynı satırdadır.","kod":["int toplam = 0;","for (int i = 1; i \u003c= 5; ++i) {","    toplam += i;","}","std::cout \u003c\u003c toplam;"],"sonuc":"15","ders":"cpp.c05-for-dongusu"},"tsql":{"aciklama":"Döngü yazılmaz; bütün satırlar tek komutta toplanır.","kod":["SELECT SUM(n)","FROM (VALUES (1), (2), (3), (4), (5))","     AS Sayi(n);"],"sonuc":"15","ders":"tsql.t05-count-sum-ve-avg"}}}}};
+const SIMGE = {
+  home: "M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5",
+  undo: "M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-4",
+  redo: "M15 6l5 5-5 5M20 11H10a5 5 0 0 0 0 10h4",
+  panelLeft: "M4 5h16v14H4zM9.5 5v14",
+  panelRight: "M4 5h16v14H4zM14.5 5v14",
+  panelBottom: "M4 5h16v14H4zM4 14.5h16",
+  expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  reset: "M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5",
+  previous: "M15 6l-6 6 6 6",
+  next: "M9 6l6 6-6 6",
+  restart: "M5 5v14M19 6l-9 6 9 6z",
+  file: "M6 3h8l4 4v14H6zM14 3v4h4",
+  code: "M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16",
+  note: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4",
+  book: "M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2z",
+  plus: "M12 5v14M5 12h14",
+  search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20",
+  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6",
+  settings:
+    "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7 7 0 0 1-2.1 1.2l-.3 2h-4l-.3-2a7 7 0 0 1-2.1-1.2l-1.9.7-2-3.4 1.6-1.2a7 7 0 0 1 0-3l-1.6-1.2 2-3.4 1.9.7a7 7 0 0 1 2.1-1.2l.3-2h4l.3 2a7 7 0 0 1 2.1 1.2l1.9-.7 2 3.4-1.6 1.2a7 7 0 0 1 0 3z",
+  help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01",
+  fullscreen: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  exitFullscreen: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
+  chevronDown: "M6 9l6 6 6-6",
+  back: "M15 5l-7 7 7 7",
+  forward: "M9 5l7 7-7 7",
+  close: "M6 6l12 12M18 6 6 18",
+  layout: "M4 5h16v14H4zM10 5v14M10 12h10",
+  desktop: "M3 5h18v11H3zM8 20h8M12 16v4",
+  exit: "M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  warning: "M12 4 2.5 20h19zM12 10v4.5M12 17.5h.01",
+  play: "M8 5v14l11-7z",
+  // 8086 laboratuvarı (0.6C.14H)
+  chip: "M7 7h10v10H7zM10 10h4v4h-4zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
+  pause: "M8 5v14M16 5v14",
+  stop: "M6 6h12v12H6z",
+  build: "M4 20l8-8M14 4l6 6-4 4-6-6zM12 6l6 6",
+  stepInto: "M12 3v11M7.5 9.5 12 14l4.5-4.5M12 20.5h.01",
+  stepOver: "M4 13a8 8 0 0 1 15.2-3.2M20 4.5v5.5h-5.5M12 19.5h.01",
+  stepBack: "M20 13A8 8 0 0 0 4.8 9.8M4 4.5v5.5h5.5M12 19.5h.01",
+  runToCursor: "M5 5v14l8-7zM17 5v14",
+  save: "M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6",
+  edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
+  copy: "M8 8h11v12H8zM5 16V4h11",
+  lightbulb:
+    "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z",
+};
+/* Özgün kapak çizimleri: hepsi aynı eşölçülü (izometrik) çizim yardımcılarıyla üretilir. */
+const iso = (x, y, z = 0) => [(x - y) * 0.866, (x + y) * 0.5 - z];
+const nokta = (p) => p.map((n) => n.toFixed(1)).join(",");
+const cokgen = (ps, dolgu, ek = "") => `<polygon points="${ps.map(nokta).join(" ")}" fill="${dolgu}" ${ek}/>`;
+/** Üst, sol ve sağ yüzü ayrı tonda kutu. */
+function kutu(x, y, z, w, d, h, [ust, sol, sag], ek = "") {
+	const a = iso(x, y, z + h), b = iso(x + w, y, z + h), c = iso(x + w, y + d, z + h), e = iso(x, y + d, z + h);
+	const b0 = iso(x + w, y, z), c0 = iso(x + w, y + d, z), e0 = iso(x, y + d, z);
+	return cokgen([e, c, c0, e0], sol) + cokgen([b, c, c0, b0], sag) + cokgen([a, b, c, e], ust, ek);
+}
+const yol = (ps, renk, k = 2, o = 1) =>
+	`<polyline points="${ps.map((p) => nokta(iso(...p))).join(" ")}" fill="none" stroke="${renk}" stroke-width="${k}" stroke-linejoin="round" stroke-linecap="round" opacity="${o}"/>`;
+const halka = (x, y, renk, z = 0) => {
+	const [a, b] = iso(x, y, z);
+	return `<ellipse cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" rx="5" ry="3" fill="#101211" stroke="${renk}" stroke-width="2"/>`;
+};
+/** Üst yüzeye yatırılmış yazı. */
+const yaziUst = (x, y, z, metin, boy, renk) => {
+	const [a, b] = iso(x, y, z);
+	return `<text transform="matrix(.866 .5 -.866 .5 ${a.toFixed(1)} ${b.toFixed(1)})" font-family="Consolas,monospace" font-weight="700" font-size="${boy}" fill="${renk}" text-anchor="middle" dominant-baseline="middle">${metin}</text>`;
+};
+
+function cizimAsm() {
+	const y = "#7fcf6c", t = "#4fd8d0";
+	let s = "";
+	// Kart üzerindeki yollar: her yol bir bacağa bağlanır.
+	for (let i = 0; i < 8; i++) {
+		const x = -98 + i * 28;
+		const u = 60 + ((i * 37) % 70);
+		const r = i % 3 === 1 ? t : y;
+		s += yol([[x, 62], [x, 62 + u], [x + (i % 2 ? 40 : -40), 102 + u], [x + (i % 2 ? 40 : -40), 230]], r, 2, 0.75);
+		s += yol([[x, -62], [x, -62 - u], [x + (i % 2 ? -36 : 36), -98 - u], [x + (i % 2 ? -36 : 36), -240]], r, 2, 0.6);
+		if (i % 2) s += halka(x + 40, 190 - i * 4, r) + halka(x - 36, -190 + i * 5, r);
+	}
+	const kucuk = [["#2b302d", "#1a1d1b", "#222624"], [-215, -70, 34, 22], [-230, 60, 26, 40], [190, 40, 40, 26], [170, -110, 26, 26], [-60, 190, 44, 22], [95, 175, 24, 34], [60, -215, 40, 24]];
+	for (const [x, yy, w, d] of kucuk.slice(1)) s += kutu(x, yy, 0, w, d, 12, kucuk[0]);
+	const metal = ["#c9cfca", "#8b938d", "#6e766f"];
+	for (let i = 0; i < 8; i++) s += kutu(-104 + i * 28, -66, 0, 11, 14, 20, metal);
+	s += `<g>${kutu(-122, -52, 12, 244, 104, 30, ["#3a3f3c", "#1d201e", "#282c2a"], 'stroke="#535a55" stroke-width="1"')}</g>`;
+	for (let i = 0; i < 8; i++) s += kutu(-104 + i * 28, 52, 0, 11, 12, 22, metal);
+	s += yaziUst(4, 0, 42, "8086", 46, "#dfe5e0");
+	const [cx, cy] = iso(-104, 30, 42);
+	s += `<ellipse cx="${cx}" cy="${cy}" rx="7" ry="4" fill="#1d201e" stroke="#5d655f"/>`;
+	return s;
+}
+function cizimCpp() {
+	let s = "";
+	const tus = [["#2d3230", "#191c1a", "#222624"], ["#33403a", "#1b231e", "#263029"]];
+	// Klavye
+	for (let r = 0; r < 4; r++) for (let k = 0; k < 7; k++) s += kutu(-150 + k * 46, 66 + r * 42, 0, 39, 35, 11, tus[(r === 1 && k === 3) || (r === 2 && k === 5) ? 1 : 0]);
+	s += yaziUst(-150 + 3 * 46 + 19, 66 + 42 + 17, 11, "{ }", 17, "#a6ee91");
+	s += yaziUst(-150 + 5 * 46 + 19, 66 + 84 + 17, 11, "↵", 20, "#a6ee91");
+	// Dik duran editör ekranı
+	const x0 = -165, x1 = 165, y = 20, h = 235;
+	const P = (x, z) => iso(x, y, z);
+	s += cokgen([iso(x0, y - 14, 8), iso(x1, y - 14, 8), iso(x1, y - 14, h), iso(x0, y - 14, h)], "#161917");
+	s += cokgen([P(x1, 8), iso(x1, y - 14, 8), iso(x1, y - 14, h), P(x1, h)], "#3a403c");
+	s += cokgen([P(x0, h), P(x1, h), iso(x1, y - 14, h), iso(x0, y - 14, h)], "#4a524d");
+	s += cokgen([P(x0, 8), P(x1, 8), P(x1, h), P(x0, h)], "#151816", 'stroke="#4d554f" stroke-width="1.5"');
+	s += cokgen([P(x0, h - 26), P(x1, h - 26), P(x1, h), P(x0, h)], "#232825");
+	["#f28b82", "#e8be72", "#a6ee91"].forEach((r, i) => {
+		const [a, b] = P(x0 + 16 + i * 14, h - 13);
+		s += `<ellipse cx="${a}" cy="${b}" rx="4" ry="4.5" fill="${r}"/>`;
+	});
+	const satir = [
+		[["#78b7ff", "for "], ["#e6eae7", "(int i = 1; i <= 3; i++)"]],
+		[["#e6eae7", "{"]],
+		[["#e6eae7", "  std::cout << "], ["#e8be72", '"C++ "'], ["#e6eae7", " << i;"]],
+		[["#e6eae7", "}"]],
+		[["#a3ada6", "// C++ 1  C++ 2  C++ 3"]],
+	];
+	satir.forEach((l, i) => {
+		const [a, b] = P(x0 + 18, h - 56 - i * 30);
+		s += `<text transform="matrix(.866 .5 0 1 ${a.toFixed(1)} ${b.toFixed(1)})" font-family="Consolas,monospace" font-size="19" font-weight="600" xml:space="preserve">${l.map(([r, m]) => `<tspan fill="${r}">${m.replaceAll("<", "&lt;")}</tspan>`).join("")}</text>`;
+	});
+	return s;
+}
+function cizimSql() {
+	let s = "";
+	const cizgi = "#78b7ff", y = "#a6ee91";
+	// Tablolar: başlık satırı ve hücreler
+	const tablo = (x, yy, sut, sat, secili) => {
+		let t = kutu(x, yy, 0, sut * 38, sat * 26, 7, ["#1d211f", "#141715", "#191c1a"], 'stroke="#4d554f"');
+		for (let r = 0; r < sat; r++) for (let k = 0; k < sut; k++) {
+			const a = 3, d = [iso(x + k * 38 + a, yy + r * 26 + a, 7), iso(x + k * 38 + 38 - a, yy + r * 26 + a, 7), iso(x + k * 38 + 38 - a, yy + r * 26 + 26 - a, 7), iso(x + k * 38 + a, yy + r * 26 + 26 - a, 7)];
+			t += cokgen(d, r === 0 ? "#3b5876" : r === secili ? "#3f5c3a" : "#2a2f2c");
+		}
+		return t;
+	};
+	s += yol([[-20, -40], [-120, -40], [-120, 60]], cizgi, 2.5, 0.9) + yol([[40, 20], [40, 130]], cizgi, 2.5, 0.9) + yol([[60, -40], [150, -40], [150, 20]], y, 2.5, 0.9);
+	s += yol([[-260, -40], [-20, -40]], cizgi, 2, 0.25) + yol([[40, -260], [40, -40]], cizgi, 2, 0.25);
+	s += tablo(-235, 60, 5, 4, 2) + tablo(-30, 130, 4, 4, 1) + tablo(125, 20, 4, 4, 3);
+	// Silindir: üç katman
+	const [cx, cy] = iso(10, -50, 0);
+	const R = 84, r = 42;
+	for (let i = 0; i < 3; i++) {
+		const b = cy - i * 58 - 4, u = b - 48;
+		s += `<path d="M${cx - R} ${u}V${b}A${R} ${r} 0 0 0 ${cx + R} ${b}V${u}Z" fill="url(#silindir)"/>`;
+		s += `<path d="M${cx - R} ${b}A${R} ${r} 0 0 0 ${cx + R} ${b}" fill="none" stroke="${i ? "#78b7ff" : "#a6ee91"}" stroke-width="2.5" opacity=".85"/>`;
+		s += `<ellipse cx="${cx}" cy="${u}" rx="${R}" ry="${r}" fill="${i === 2 ? "#59615c" : "#2a2f2c"}" stroke="#79827c" stroke-width="1"/>`;
+	}
+	return s;
+}
+const CIZIM = { asm8086: [cizimAsm, "translate(0 -6)"], cpp: [cizimCpp, "translate(4 27) scale(.5)"], tsql: [cizimSql, "translate(-6 16) scale(.62)"] };
+/** Tek bir kapak; `genis` sahnenin ne kadar uzaktan görüneceğini belirler. */
+function kapak(id, { genis = 520, yuksek = 300, sinif = "" } = {}) {
+	const [ciz, kay] = CIZIM[id];
+	const isik = { asm8086: "#24402a", cpp: "#22382f", tsql: "#1d3346" }[id];
+	return `<svg class="kapak ${sinif}" viewBox="${-genis / 2} ${-yuksek / 2} ${genis} ${yuksek}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<defs><radialGradient id="isik-${id}" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="${isik}"/><stop offset="1" stop-color="#121513"/></radialGradient>
+<linearGradient id="silindir"><stop offset="0" stop-color="#3a413d"/><stop offset=".3" stop-color="#8b958f"/><stop offset=".55" stop-color="#4a524d"/><stop offset="1" stop-color="#1c1f1d"/></linearGradient></defs>
+<rect x="-1500" y="-1000" width="3000" height="2000" fill="url(#isik-${id})"/><g transform="${kay}">${ciz()}</g></svg>`;
+}
+
+/* Prototip: durum yalnız bellekte tutulur; kapatılınca sıfırlanır. */
+const $ = (s) => document.querySelector(s);
+const kac = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+const ik = (ad, b = 18) => `<svg class="ik" viewBox="0 0 24 24" width="${b}" height="${b}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${SIMGE[ad]}"/></svg>`;
+const LOGO = `<svg viewBox="14 6 100 118" width="26" height="30" aria-hidden="true"><path fill="#A6EE91" fill-rule="evenodd" d="M22 26 37 11H91L106 26V63L90 79H47V99L22 120ZM51 23V36L68 46L51 56V69L85 49V43Z"/></svg>`;
+
+const BILGI = {
+	asm8086: { kisa: "Assembly 8086", simge: "chip", tanim: "İşlemcinin içini gör: yazmaçlar, bellek ve komutlar.", lab: "Assembly laboratuvarı" },
+	cpp: { kisa: "C++", simge: "code", tanim: "İlk programından sınıflara ve veri yapılarına adım adım.", lab: "C++ laboratuvarı" },
+	tsql: { kisa: "SQL ve T-SQL", simge: "tablo", tanim: "Tablolardan doğru bilgiyi getir, tablo tasarla.", lab: "Görsel SQL" },
+};
+SIMGE.tablo = "M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9";
+SIMGE.yerimi = "M6 4h12v16l-6-4.5L6 20z";
+SIMGE.liste = "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01";
+SIMGE.tekrar = "M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5";
+SIMGE.klasor = "M3 6h7l2 2.5h9V19H3z";
+const SEVIYE = ["Temel", "Orta", "İleri"];
+const E = Object.fromEntries(VERI.egitimler.map((e) => [e.id, e]));
+const DERS = {};
+for (const e of VERI.egitimler) {
+	e.dersler = e.moduller.flatMap((m) => m.dersler.map((d) => ({ ...d, modul: m, egitim: e.id })));
+	e.dersler.forEach((d, i) => { DERS[d.id] = { ...d, sira: i }; });
+}
+const ORNEK_DERS = VERI.ders.id;
+
+/* ---------------------------------------------------------------- Durum */
+const durum = { tasarim: "B", ekran: "egitimler", egitim: "cpp", ders: ORNEK_DERS, sekme: "genel", kim: "devam", arama: "", suz: "tumu", adim: 5, acikModul: null, secModul: null, liste: false, mesaj: "", soru: 0, gelecek: false, kisi: false };
+let biten = new Set(), sonDers = {}, yerimi = new Set(), notlar = {}, yanit = {};
+function kisiKur(kim) {
+	biten = new Set(); sonDers = {}; yerimi = new Set(); notlar = {}; yanit = {};
+	if (kim === "yeni") return;
+	const a = E.asm8086.dersler, c = E.cpp.dersler;
+	for (const d of a.slice(0, 15)) biten.add(d.id);
+	for (const d of c.slice(0, DERS[ORNEK_DERS].sira)) biten.add(d.id);
+	sonDers = { asm8086: a[15].id, cpp: ORNEK_DERS };
+	yerimi.add(c[DERS[ORNEK_DERS].sira - 1].id);
+	notlar[ORNEK_DERS] = "Sınırı <= ile yazınca son değer de işleniyor.";
+}
+const sayac = (id) => E[id].dersler.filter((d) => biten.has(d.id)).length;
+const siradaki = (id) => DERS[sonDers[id] ?? E[id].dersler.find((d) => !biten.has(d.id))?.id ?? E[id].dersler[0].id];
+const basladi = (id) => !!sonDers[id] || sayac(id) > 0;
+const modulBitti = (m) => m.dersler.every((d) => biten.has(d.id));
+const modulSayi = (m) => m.dersler.filter((d) => biten.has(d.id)).length;
+
+/* ---------------------------------------------------------------- Ortak parçalar */
+const git = (ek, metin, sinif = "", nit = "") => `<button type="button" class="${sinif}" data-git='${kac(JSON.stringify(ek)).replaceAll("'", "&#39;")}' ${nit}>${metin}</button>`;
+const is = (ad, metin, sinif = "", deger = "", nit = "") => `<button type="button" class="${sinif}" data-is="${ad}" data-deger="${kac(deger)}" ${nit}>${metin}</button>`;
+const derseGit = (id, metin, sinif) => git({ ekran: "ders", ders: id, egitim: DERS[id].egitim, adim: 0, liste: false }, metin, sinif);
+const ilerleme = (id) => {
+	const n = sayac(id), t = E[id].sayi;
+	return n ? `<div class="ilerleme"><progress value="${n}" max="${t}" aria-label="${BILGI[id].kisa} ilerlemesi"></progress><span>${n} / ${t} ders</span></div>` : `<div class="ilerleme bos"><span>${t} ders · henüz başlamadın</span></div>`;
+};
+const aramaKutusu = (ad = "Ders veya konu ara") => `<label class="ara">${ik("search", 17)}<input id="ara" type="search" placeholder="${ad}" aria-label="${ad}" value="${kac(durum.arama)}" autocomplete="off"></label>`;
+const sade = (s) => s.toLocaleLowerCase("tr").replaceAll("ı", "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function aramaSonucu(egitim) {
+	const q = sade(durum.arama.trim());
+	if (!q) return "";
+	const l = Object.values(DERS).filter((d) => (!egitim || d.egitim === egitim) && sade(`${d.ad} ${d.ozet} ${d.modul.ad}`).includes(q)).slice(0, 8);
+	return `<section class="sonuc" aria-label="Arama sonuçları"><h2>“${kac(durum.arama)}” için ${l.length ? "dersler" : "sonuç yok"}</h2>${l.length ? "" : "<p>Daha kısa bir sözcük dene, ör. “döngü”.</p>"}
+	${l.map((d) => derseGit(d.id, `<b>${kac(d.ad)}</b><span>${BILGI[d.egitim].kisa} · ${kac(d.modul.ad)}</span>`, "satir")).join("")}</section>`;
+}
+const isaret = (id) => biten.has(id) ? `<span class="im tamam" title="Tamamlandı">${ik("check", 14)}<span class="gizli">Tamamlandı</span></span>` : Object.values(sonDers).includes(id) ? `<span class="im burada" title="Kaldığın yer">${ik("play", 13)}<span class="gizli">Kaldığın yer</span></span>` : `<span class="im"></span>`;
+const dersSatiri = (d, ek = "") => derseGit(d.id, `${isaret(d.id)}<span class="ders-ad">${kac(d.ad)}</span>${Object.values(sonDers).includes(d.id) ? '<span class="etiket">Kaldığın yer</span>' : ek}${yerimi.has(d.id) ? `<span class="etiket" title="Yer imi">${ik("yerimi", 14)}</span>` : ""}`, "ders-satir");
+/** Basit C++ renklendirme. */
+const renk = (s) => kac(s).replace(/(&quot;.*?&quot;)|(\/\/.*$)|(#include)|\b(int|long|for|if|return|while|double|const|bool)\b|\b(\d+)\b|(std::\w+)/g, (m, a, b, c, d, e, f) => `<span class="${a ? "r-m" : b ? "r-y" : c || d ? "r-a" : e ? "r-s" : "r-k"}">${m}</span>`);
+const kod = (l, vurgu = -1) => `<pre class="kod" tabindex="0"><code>${l.map((s, i) => `<span class="ks${i === vurgu ? " vurgu" : ""}"><i>${i + 1}</i>${renk(s) || " "}</span>`).join("")}</code></pre>`;
+const cikti = (l) => `<div class="cikti"><span>Beklenen çıktı</span><pre>${kac(l.join("\n"))}</pre></div>`;
+const tabloHtml = (t) => `<table><thead><tr>${t.head.map((h) => `<th scope="col">${kac(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((h, i) => (i ? `<td><code>${kac(h)}</code></td>` : `<th scope="row">${kac(h)}</th>`)).join("")}</tr>`).join("")}</tbody></table>`;
+const bolum = (b) => `<h3>${kac(b.heading)}</h3>${b.paragraphs.map((p) => `<p>${kac(p)}</p>`).join("")}${b.table ? tabloHtml(b.table) : ""}${b.code ? kod(b.code) : ""}${b.output ? cikti(b.output) : ""}`;
+
+function izleme({ akis = false } = {}) {
+	const z = VERI.ders.izleme, i = Math.min(durum.adim, z.steps.length - 1), a = z.steps[i], once = z.steps[i - 1];
+	return `<section class="izleme" id="izleme" aria-label="Adım adım izleme"><header><h2>Adım adım izle</h2><span>${i ? `Adım ${i} / ${z.steps.length - 1}` : "Başlangıç"}</span></header>
+	<div class="izleme-ic">${akis ? akisSemasi(i) : ""}<div>${kod(z.code, a.line ?? -1)}</div>
+	<div class="degisken"><table><caption>Değişkenler</caption><thead><tr><th scope="col">Ad</th><th scope="col">Önce</th><th scope="col">Şimdi</th></tr></thead><tbody>${z.vars.map((v) => {
+		const o = once?.vars[v] ?? "–", s = a.vars[v] ?? "–";
+		return `<tr class="${o !== s ? "degisti" : ""}"><th scope="row">${v}</th><td>${o}</td><td>${s}${o !== s ? '<span class="gizli"> değişti</span>' : ""}</td></tr>`;
+	}).join("")}</tbody></table><div class="cikti"><span>Ekran</span><pre>${kac(a.out.join("\n")) || " "}</pre></div></div></div>
+	<p class="adim-not" role="status">${kac(a.note)}</p>
+	<div class="dugmeler">${is("adim", `${ik("previous", 16)} Geri`, "ikincil", "-1", i ? "" : "disabled")}${is("adim", `Sonraki adım ${ik("next", 16)}`, "ikincil", "1", i < z.steps.length - 1 ? "" : "disabled")}${is("adim", "Başa dön", "metin", "0", i ? "" : "disabled")}</div></section>`;
+}
+/** for döngüsünün akışı; etkin kutu izleme adımıyla birlikte değişir. */
+function akisSemasi(i) {
+	const z = VERI.ders.izleme.steps, a = z[i], ilk = z.findIndex((s) => s.line === 5);
+	const son = a.line === 5 && !z.slice(i + 1).some((s) => s.line === 5);
+	const et = a.line === 6 ? ["govde"] : a.line === 8 ? ["sonra"] : a.line === 5 ? (i === ilk ? ["bas", "kosul", "evet"] : son ? ["gunc", "kosul", "hayir"] : ["gunc", "kosul", "evet"]) : [];
+	const k = (id, x, y, w, ad, m, n = "") => `<g class="dugum ${et.includes(id) ? "etkin" : ""}"><rect x="${x}" y="${y}" width="${w}" height="54" rx="${id === "kosul" ? 27 : 8}"/><text x="${x + w / 2}" y="${y + 22}">${ad}</text><text class="k" x="${x + w / 2}" y="${y + 42}">${kac(m)}</text>${n}</g>`;
+	const o = (id, d) => `<path class="ok ${et.includes(id) ? "etkin" : ""}" d="${d}" marker-end="url(#ucu)"/>`;
+	const iS = a.vars.i;
+	return `<figure class="akis"><svg viewBox="0 0 430 372" role="img" aria-label="for döngüsünün akışı: başlangıç, koşul, gövde, güncelleme"><defs><marker id="ucu" viewBox="0 0 8 8" refX="7" refY="4" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0 8 4 0 8z" fill="context-stroke"/></marker></defs>
+	${o("bas", "M125 58V92")}${o("evet", "M125 150V186")}${o("", "M125 244V282")}${o("gunc", "M205 309H242V123H209")}${o("hayir", "M45 123H22V346H266")}
+	<text class="et" x="134" y="174">doğru</text><text class="et" x="30" y="270">yanlış</text>
+	${k("bas", 45, 4, 160, "Başlangıç", "int i = 1")}${k("kosul", 45, 96, 160, "Koşul", iS ? `${iS} <= 4 mü?` : "i <= n")}${k("govde", 45, 190, 160, "Gövde", "fakt *= i")}${k("gunc", 45, 282, 160, "Güncelleme", "i++")}${k("sonra", 270, 314, 154, "Döngüden sonra", "cout << fakt")}</svg></figure>`;
+}
+function alistirma() {
+	const n = durum.soru, q = VERI.ders.sorular[n], y = yanit[n] ?? {};
+	let alan = "";
+	if (q.kind === "predict") alan = q.fields.map((f) => `<label>${f.label} = <input class="cevap" inputmode="numeric" value="${kac(y.deger?.[0] ?? "")}"></label>`).join("");
+	else if (q.kind === "output") alan = `<label>Programın yazacağı satırlar<textarea class="cevap" rows="${Math.min(6, q.expected.length + 1)}" spellcheck="false">${kac(y.deger?.[0] ?? "")}</textarea></label>`;
+	else alan = q.questions.map((s, i) => `<fieldset><legend>${kac(s.label)}</legend>${s.options.map((o) => `<label class="secenek"><input type="radio" class="cevap" name="s${i}" value="${kac(o)}" ${y.deger?.[i] === o ? "checked" : ""}> <span>${kac(o)}</span></label>`).join("")}</fieldset>`).join("");
+	return `<section class="alistirma" id="alistirma"><header><h2>Alıştırma</h2><div class="soru-sec" role="group" aria-label="Alıştırma seç">${VERI.ders.sorular.map((s, i) => is("soru", `${i + 1}. ${s.level}${yanit[i]?.dogru ? " ✓" : ""}`, i === n ? "secili" : "", i, i === n ? 'aria-current="true"' : "")).join("")}</div></header>
+	<h3>${kac(q.title)}</h3><p>${kac(q.prompt)}</p>${q.code.length ? kod(q.code) : ""}<div class="cevaplar">${alan}</div>
+	${y.sonuc ? `<p class="geri ${y.dogru ? "iyi" : "yeniden"}" role="status">${y.dogru ? ik("check", 16) : ik("lightbulb", 16)}<span>${kac(y.sonuc)}</span></p>` : ""}
+	<div class="dugmeler">${is("denetle", "Yanıtı denetle", "ikincil")}${is("ipucu", "İpucu", "metin")}${y.dogru === false ? is("cozum", "Çözümü göster", "metin") : ""}</div></section>`;
+}
+function denetle() {
+	const n = durum.soru, q = VERI.ders.sorular[n];
+	const el = [...document.querySelectorAll(".cevap")];
+	const deger = q.kind === "choice" ? q.questions.map((_, i) => el.find((e) => e.name === `s${i}` && e.checked)?.value ?? "") : el.map((e) => e.value);
+	if (deger.some((d) => !d.trim())) { yanit[n] = { deger, sonuc: "Önce yanıtını yaz ya da seç." }; return; }
+	const duz = (s) => s.split("\n").map((x) => x.trim()).filter(Boolean).join("\n");
+	const dogru = q.kind === "predict" ? q.fields.every((f, i) => Number(deger[i]) === f.answer) : q.kind === "output" ? duz(deger[0]) === duz(q.expected.join("\n")) : q.questions.every((s, i) => deger[i] === s.answer);
+	const tuzak = q.kind === "predict" ? q.tuzak.find((t) => Object.values(t.values)[0] === Number(deger[0]))?.message : q.kind === "output" ? q.tuzak.find((t) => duz(t.output.join("\n")) === duz(deger[0]))?.message : q.questions.map((s, i) => s.why?.[deger[i]]).find(Boolean);
+	yanit[n] = { deger, dogru, sonuc: dogru ? `Doğru. ${q.cozum[0] ?? ""}` : (tuzak ?? "Henüz değil. İpucuna bakıp yeniden dene.") };
+}
+const hatalar = () => `<section><h2>Sık yapılan hatalar</h2><dl class="hatalar">${VERI.ders.hatalar.map((h) => `<div><dt>${kac(h.mistake)}</dt><dd>${kac(h.why)} <b>Çözüm:</b> ${kac(h.fix)}</dd></div>`).join("")}</dl></section>`;
+const gercek = () => `<section><h2>Gerçek hayatta</h2><ul>${VERI.ders.gercek.map((g) => `<li>${kac(g)}</li>`).join("")}</ul></section>`;
+const ayrintilar = () => `<section class="ayrintilar"><h2>Teknik ayrıntılar</h2>${VERI.ders.ayrinti.map((a) => `<details><summary>${kac(a.heading)}</summary>${bolum({ ...a, heading: "" }).replace("<h3></h3>", "")}</details>`).join("")}</section>`;
+const notAlani = (id) => `<section class="not"><h2><label for="not">Ders notum</label></h2><textarea id="not" rows="4" placeholder="Kendi cümlelerinle yaz.">${kac(notlar[id] ?? "")}</textarea></section>`;
+const yerImi = (id) => is("yerimi", `${ik("yerimi", 17)} ${yerimi.has(id) ? "Yer imini kaldır" : "Yer imi ekle"}`, "metin", id, `aria-pressed="${yerimi.has(id)}"`);
+const labDugme = (id, sinif = "ikincil") => is("bilgi", `${ik("play", 16)} Laboratuvarda dene`, sinif, `Uygulamada bu düğme ${BILGI[id].lab} ekranını dersin örneğiyle açar.`);
+function komsu(id) {
+	const l = E[DERS[id].egitim].dersler, i = DERS[id].sira;
+	return [l[i - 1], l[i + 1]];
+}
+function oncekiSonraki(id) {
+	const [o, s] = komsu(id);
+	return `<nav class="onceki-sonraki" aria-label="Dersler arası geçiş">${o ? derseGit(o.id, `${ik("back", 17)}<span><small>Önceki</small>${kac(o.ad)}</span>`, "komsu") : "<span></span>"}
+	${is("bitir", biten.has(id) ? `${ik("check", 17)} Tamamlandı` : "Dersi tamamla", biten.has(id) ? "ikincil" : "birincil", id)}
+	${s ? derseGit(s.id, `<span><small>Sonraki</small>${kac(s.ad)}</span>${ik("forward", 17)}`, "komsu sag") : "<span></span>"}</nav>`;
+}
+const doluDegil = (d) => `<section class="bos-ders"><p>${kac(d.ozet)}</p><p class="soluk">Bu prototipte yalnız C++ “for döngüsü” dersi dolu. Diğer derslerin içeriği uygulamada hazırdır.</p>${derseGit(ORNEK_DERS, "Örnek dersi aç", "ikincil")}</section>`;
+const modulDersleri = (id, acik) => E[id].moduller.map((m) => `<details class="modul" ${m === acik ? "open" : ""}><summary><span class="mno">${m.kod}</span><span class="mad">${kac(m.ad)}</span><span class="msay">${modulBitti(m) ? `${ik("check", 15)}<span class="gizli">Tamamlandı</span>` : `${modulSayi(m) ? `${modulSayi(m)} / ` : ""}${m.dersler.length}<span class="gizli"> ders</span>`}</span></summary><div>${m.dersler.map((d) => dersSatiri(d)).join("")}</div></details>`).join("");
+const seviyeli = (id, acik) => SEVIYE.map((s) => {
+	const l = E[id].moduller.filter((m) => m.seviye === s);
+	return `<section class="seviye"><h3>${s} <small>${l.reduce((t, m) => t + m.dersler.length, 0)} ders</small></h3>${modulDersleriListe(l, acik)}</section>`;
+}).join("");
+const modulDersleriListe = (l, acik) => l.map((m) => `<details class="modul" name="modul" ${m.kod === acik?.kod ? "open" : ""}><summary>${ik("next", 16)}<span class="mno">${m.kod}</span><span class="mad">${kac(m.ad)}</span><span class="msay">${modulBitti(m) ? `<span class="im tamam">${ik("check", 14)}</span><span class="gizli">Tamamlandı</span>` : `${modulSayi(m) ? `${modulSayi(m)} / ` : ""}${m.dersler.length} ders`}</span></summary><div>${m.dersler.map((d) => dersSatiri(d)).join("")}</div></details>`).join("");
+const projeler = (id) => E[id].projeler.map((p) => is("bilgi", `<b>${kac(p.ad)}</b><span>${kac(p.ozet)}</span>`, "satir proje", `“${p.ad}” projesi uygulamada kendi çalışma alanında açılır.`)).join("");
+/** Merkezdeki ikincil araçlar: ad, simge, kısa durum. */
+const araclar = (id) => [
+	["Laboratuvar", "play", BILGI[id].lab],
+	["Karışık alıştırma", "tekrar", "Seçtiğin konulardan sorular"],
+	["Yanlışlarım", "warning", basladi(id) ? "3 soru tekrar bekliyor" : "Henüz yanlışın yok"],
+	["Ders notlarım", "note", Object.keys(notlar).some((k) => DERS[k].egitim === id) ? "1 derste not var" : "Henüz not yok"],
+	["Sözlük", "book", "Terimler ve kısa örnekler"],
+	["İlerleme", "layout", "Modüllere göre durum"],
+];
+const aracListe = (id) => araclar(id).map(([ad, s, m]) => is("bilgi", `${ik(s)}<span><b>${ad}</b><small>${m}</small></span>`, "arac", `“${ad}” uygulamadaki mevcut ekranı yalnız ${BILGI[id].kisa} için süzülmüş olarak açar.`)).join("");
+
+/* Çok eğitimli gelecek görünümü: adlar yalnız yerleşimi denemek içindir. */
+const GELECEK = [["Python", "Programlama"], ["Java", "Programlama"], ["C#", "Programlama"], ["Web temelleri", "Web"], ["Linux", "Sistem"], ["Ağ temelleri", "Ağ"], ["Elektronik", "Donanım"], ["Siber güvenlik", "Güvenlik"], ["Adli bilişim", "Güvenlik"], ["Yerel yapay zekâ", "Yapay zekâ"], ["Git", "Araçlar"], ["Algoritmalar", "Programlama"]];
+function gelecekHtml() {
+	const alanlar = [["Programlama", ["asm8086", "cpp"]], ["Veritabanı", ["tsql"]]];
+	for (const [, a] of GELECEK) if (!alanlar.some((x) => x[0] === a)) alanlar.push([a, []]);
+	return `<p class="uyari">${ik("warning", 16)} Yapay veri: bu görünüm yalnız eğitim sayısı artınca yerleşimin nasıl davrandığını gösterir. Bu eğitimler planlanmış ürün listesi değildir.</p>
+	<div class="gelecek">${alanlar.map(([a, l]) => `<section><h2>${a}</h2>${l.map((id) => git({ ekran: "merkez", egitim: id, gelecek: false }, `${ik(BILGI[id].simge)}<span><b>${BILGI[id].kisa}</b><small>${basladi(id) ? `${sayac(id)} / ${E[id].sayi} ders` : `${E[id].sayi} ders`}</small></span>`, "arac")).join("")}${GELECEK.filter((g) => g[1] === a).map(([ad]) => `<div class="arac yapay">${ik("book")}<span><b>${ad}</b><small>Yapay örnek</small></span></div>`).join("")}</section>`).join("")}</div>`;
+}
+const suzgec = () => `<div class="suz" role="group" aria-label="Eğitimleri süz">${[["tumu", "Tümü"], ["devam", "Devam edenler"], ["yeni", "Başlanmayanlar"]].map(([k, a]) => is("suz", a, durum.suz === k ? "secili" : "", k, `aria-pressed="${durum.suz === k}"`)).join("")}</div>`;
+const suzulen = () => VERI.egitimler.filter((e) => durum.suz === "tumu" || (durum.suz === "devam") === basladi(e.id)).map((e) => e.id);
+const suzBos = () => suzulen().length ? "" : `<p class="soluk">Bu süzgece uyan eğitim yok. “Tümü”nü seç.</p>`;
+const enSon = () => (sonDers.cpp ? "cpp" : sonDers.asm8086 ? "asm8086" : sonDers.tsql ? "tsql" : null);
+
+/* ================================================================ A: Sade ve odaklı */
+const A = {
+	kabuk: (ic) => `<header class="ust">${git({ ekran: "egitimler" }, `${LOGO}<b>PraxByte</b>`, "marka")}<nav aria-label="Ana gezinme">${menuA()}</nav>${aramaKutusu("Ders ara")}</header><main id="ana" tabindex="-1">${ic}</main>`,
+	egitimler() {
+		const s = enSon();
+		return `<h1>Eğitimler</h1>${s ? `<section class="devam"><div><p class="ust-not">Kaldığın yer · ${BILGI[s].kisa}</p><h2>${kac(siradaki(s).ad)}</h2><p>${kac(siradaki(s).ozet)}</p></div>${derseGit(siradaki(s).id, "Derse devam et", "birincil")}</section>` : `<section class="devam"><div><p class="ust-not">İlk adım</p><h2>Bir eğitim seç ve ilk derse başla</h2><p>Hiç program yazmadıysan C++ içindeki “Programlama mantığı” modülü iyi bir başlangıçtır.</p></div>${derseGit(E.cpp.dersler[0].id, "İlk dersi aç", "birincil")}</section>`}
+		${durum.arama ? aramaSonucu() : durum.gelecek ? gelecekHtml() : `${suzgec()}<div class="a-liste">${suzulen().map((id) => git({ ekran: "merkez", egitim: id }, `${kapak(id, { genis: 520, yuksek: 320 })}<span class="a-bilgi"><b>${E[id].ad}</b><span>${BILGI[id].tanim}</span>${ilerleme(id)}</span><span class="a-git">${basladi(id) ? "Devam et" : "Başla"} ${ik("forward", 16)}</span>`, "a-satir")).join("")}${suzBos()}</div>`}`;
+	},
+	merkez(id) {
+		const d = siradaki(id);
+		return `${git({ ekran: "egitimler" }, `${ik("back", 16)} Eğitimler`, "metin geri-don")}<h1>${E[id].ad}</h1><p class="giris">${BILGI[id].tanim}</p>
+		<section class="devam"><div><p class="ust-not">${basladi(id) ? "Kaldığın yer" : "İlk ders"} · ${kac(d.modul.ad)}</p><h2>${kac(d.ad)}</h2><p>${kac(d.ozet)}</p></div>${derseGit(d.id, basladi(id) ? "Derse devam et" : "Derse başla", "birincil")}</section>
+		${durum.arama ? aramaSonucu(id) : `<h2>Dersler</h2><p class="soluk">Sırayla ilerleyebilir ya da istediğin dersi açabilirsin.</p>${seviyeli(id, d.modul)}
+		<h2>Bitirme projeleri</h2>${projeler(id)}<h2>Bu eğitimin araçları</h2><div class="a-arac">${aracListe(id)}</div>`}`;
+	},
+	ders(id) {
+		const d = DERS[id], dolu = id === ORNEK_DERS;
+		return `<div class="a-ders"><div class="ders-ust">${git({ ekran: "merkez", egitim: d.egitim }, `${ik("back", 16)} ${BILGI[d.egitim].kisa}`, "metin")}${is("liste", `${ik("liste", 17)} Ders listesi`, "metin", "", `aria-expanded="${durum.liste}"`)}${yerImi(id)}</div>
+		${durum.liste ? `<aside class="cekmece" aria-label="Ders listesi"><header><h2>${BILGI[d.egitim].kisa} dersleri</h2>${is("liste", ik("close"), "simge", "", 'aria-label="Ders listesini kapat"')}</header>${modulDersleri(d.egitim, E[d.egitim].moduller.find((m) => m.kod === d.modul.kod))}</aside>` : ""}
+		<p class="ust-not">${kac(d.modul.ad)} · ${d.modul.dersler.findIndex((x) => x.id === id) + 1}. ders</p><h1>${kac(d.ad)}</h1>
+		${dolu ? `<p class="giris">${kac(VERI.ders.neden)}</p>${VERI.ders.giris.slice(0, 1).map(bolum).join("")}${izleme()}<div class="dugmeler">${labDugme(d.egitim)}</div>${VERI.ders.giris.slice(1).map(bolum).join("")}${alistirma()}${gercek()}${hatalar()}${ayrintilar()}${notAlani(id)}` : doluDegil(d)}${oncekiSonraki(id)}</div>`;
+	},
+};
+const menuA = () => [["Ana sayfa", 0], ["Eğitimler", 1], ["Laboratuvarlar", 0], ["Projeler", 0], ["Notlarım", 0]].map(([a, s]) => s ? git({ ekran: "egitimler" }, a, "secili", 'aria-current="page"') : is("bilgi", a, "", `“${a}” bu prototipin dışında; uygulamadaki ekran değişmez.`)).join("");
+
+/* ================================================================ B: Modern ve profesyonel */
+const SEKME = [["genel", "Genel bakış"], ["moduller", "Bütün dersler"], ["projeler", "Bitirme projeleri"], ["araclar", "Tekrar ve notlar"]];
+const B = {
+	kabuk: (ic, ders) => `<aside class="yan ${ders ? "dar" : ""}">${git({ ekran: "egitimler" }, `${LOGO}<b>PraxByte</b>`, "marka", 'aria-label="PraxByte"')}<nav aria-label="Ana gezinme">${[["Ana sayfa", "home"], ["Eğitimler", "book"], ["Laboratuvarlar", "chip"], ["Kod editörü", "code"], ["Projelerim", "klasor"], null, ["Tekrar merkezi", "tekrar"], ["Notlarım", "note"], ["Sözlük", "liste"]].map((m) => !m ? "<hr>" : m[0] === "Eğitimler" ? git({ ekran: "egitimler" }, `${ik(m[1], 20)}<span>${m[0]}</span>`, "secili", 'aria-current="page" title="Eğitimler"') : is("bilgi", `${ik(m[1], 20)}<span>${m[0]}</span>`, "", `“${m[0]}” bu prototipin dışında; uygulamadaki ekran değişmez.`, `title="${m[0]}"`)).join("")}</nav><div class="yan-alt">${is("bilgi", `${ik("settings", 20)}<span>Ayarlar</span>`, "", "Ayarlar bu prototipin dışında.", 'title="Ayarlar"')}</div></aside>
+	<div class="b-sag"><header class="ust">${aramaKutusu()}<span class="cevrimdisi">Çevrimdışı çalışır</span></header><main id="ana" tabindex="-1">${ic}</main></div>`,
+	egitimler() {
+		const s = enSon();
+		return `<div class="baslik"><h1>Eğitimler</h1>${suzgec()}</div>
+		${s && !durum.arama && !durum.gelecek ? `<section class="b-devam">${kapak(s, { genis: 1500, yuksek: 330, sinif: "sag-kapak" })}<div><p class="ust-not">Kaldığın yer · ${BILGI[s].kisa}</p><h2>${kac(siradaki(s).ad)}</h2><p>${kac(siradaki(s).ozet)}</p>${derseGit(siradaki(s).id, `Derse devam et ${ik("forward", 17)}`, "birincil")}</div></section>` : ""}
+		${durum.arama ? aramaSonucu() : durum.gelecek ? gelecekHtml() : `<div class="b-kartlar">${suzulen().map((id) => git({ ekran: "merkez", egitim: id, sekme: "genel" }, `${kapak(id)}<span class="b-kart-ic"><b>${E[id].ad}</b><span>${BILGI[id].tanim}</span><span class="b-sayi">${E[id].sayi} ders · ${E[id].moduller.length} modül · ${E[id].projeler.length} proje</span>${basladi(id) ? ilerleme(id) : ""}<span class="b-git">${basladi(id) ? `Devam et: ${kac(siradaki(id).ad)}` : "Başla"} ${ik("forward", 16)}</span></span>`, "b-kart")).join("")}${suzBos()}</div>`}`;
+	},
+	merkez(id) {
+		const d = siradaki(id), s = durum.sekme;
+		const sagKart = `<aside class="b-yan">${kapak(id, { genis: 720, yuksek: 288 })}<div><p class="ust-not">${basladi(id) ? "Kaldığın yer" : "İlk ders"}</p><h2>${kac(d.ad)}</h2><p>${kac(d.ozet)}</p>${derseGit(d.id, `${basladi(id) ? "Derse devam et" : "Derse başla"} ${ik("forward", 17)}`, "birincil")}${ilerleme(id)}</div></aside>`;
+		const govde = durum.arama ? aramaSonucu(id) : s === "genel" ? `<div class="b-iki"><section class="panel"><h2>Ders planı</h2>${modulDersleriListe(genelModuller(id), d.modul)}${git({ sekme: "moduller" }, `Bütün dersleri göster (${E[id].sayi})`, "metin")}</section><div>${sagKart}<section class="panel"><h2>Tekrar ve araçlar</h2><div class="b-arac">${aracListe(id)}</div></section></div></div>`
+			: s === "moduller" ? `<div class="b-uc">${seviyeli(id, null)}</div>` : s === "projeler" ? `<section class="panel dar">${projeler(id)}</section>` : `<section class="panel dar"><div class="b-arac">${aracListe(id)}</div></section>`;
+		return `${git({ ekran: "egitimler" }, `${ik("back", 16)} Tüm eğitimler`, "metin geri-don")}<h1>${E[id].ad}</h1><div class="sekmeler" role="tablist">${SEKME.map(([k, a]) => git({ sekme: k }, a, s === k ? "secili" : "", `role="tab" aria-selected="${s === k}"`)).join("")}</div>${govde}`;
+	},
+	ders(id) {
+		const d = DERS[id], dolu = id === ORNEK_DERS;
+		return `<div class="b-ders"><aside class="b-dersler" aria-label="Ders listesi">${git({ ekran: "merkez", egitim: d.egitim }, `${ik("back", 16)} ${BILGI[d.egitim].kisa}`, "metin")}<div class="kay">${modulDersleri(d.egitim, E[d.egitim].moduller.find((m) => m.kod === d.modul.kod))}</div></aside>
+		<article><div class="okuma">${git({ ekran: "merkez", egitim: d.egitim, sekme: "moduller" }, `${ik("liste", 16)} ${BILGI[d.egitim].kisa} dersleri`, "metin dar-liste")}<p class="ust-not">${kac(d.modul.ad)} · ${d.modul.dersler.findIndex((x) => x.id === id) + 1}. ders</p><div class="baslik"><h1>${kac(d.ad)}</h1>${yerImi(id)}</div>
+		${dolu ? `<p class="giris">${kac(VERI.ders.neden)}</p>${VERI.ders.giris.map(bolum).join("")}${alistirma()}${gercek()}${hatalar()}${ayrintilar()}` : doluDegil(d)}</div></article>
+		${dolu ? `<aside class="b-calisma">${izleme()}<div class="dugmeler">${labDugme(d.egitim)}</div>${notAlani(id)}</aside>` : ""}${oncekiSonraki(id)}</div>`;
+	},
+};
+/** Genel bakışta kaldığın modülün çevresindeki altı modül gösterilir. */
+function genelModuller(id) {
+	const l = E[id].moduller, i = l.findIndex((m) => m.kod === siradaki(id).modul.kod), b = Math.max(0, Math.min(i - 2, l.length - 8));
+	return l.slice(b, b + 8);
+}
+
+/* ================================================================ C: Görsel ve keşif odaklı */
+const C = {
+	kabuk: (ic) => `<aside class="ray">${git({ ekran: "egitimler" }, LOGO, "marka", 'aria-label="PraxByte"')}${[["Ana sayfa", "home"], ["Eğitimler", "book"], ["Laboratuvarlar", "chip"], ["Kod editörü", "code"], ["Notlarım", "note"]].map(([a, s]) => a === "Eğitimler" ? git({ ekran: "egitimler" }, `${ik(s, 20)}<small>${a}</small>`, "secili", 'aria-current="page"') : is("bilgi", `${ik(s, 20)}<small>${a}</small>`, "", `“${a}” bu prototipin dışında; uygulamadaki ekran değişmez.`)).join("")}</aside><div class="c-sag"><main id="ana" tabindex="-1">${ic}</main></div>`,
+	egitimler() {
+		const s = enSon();
+		return `<div class="baslik"><h1>Eğitimler</h1>${aramaKutusu()}${suzgec()}</div>${durum.arama ? aramaSonucu() : durum.gelecek ? gelecekHtml() : `<div class="c-seritler">${suzulen().map((id) => {
+			const d = siradaki(id);
+			return `<section class="c-serit ${id === s ? "son" : ""}"><div class="c-tanit">${kapak(id, { genis: 560, yuksek: 330 })}<div><h2>${git({ ekran: "merkez", egitim: id, secModul: null }, E[id].ad, "baslik-dugme")}</h2><p>${BILGI[id].tanim}</p></div></div>
+			<div class="c-yol-alan">${kucukYol(id)}<div class="c-alt"><p>${basladi(id) ? `<span class="ust-not">Kaldığın yer</span> <b>${kac(d.ad)}</b>` : `<span class="ust-not">İlk ders</span> <b>${kac(d.ad)}</b>`}<br><span class="soluk">${sayac(id) ? `${sayac(id)} / ` : ""}${E[id].sayi} ders · ${E[id].projeler.length} bitirme projesi</span></p>${git({ ekran: "merkez", egitim: id, secModul: null }, "Haritayı aç", "ikincil")}${derseGit(d.id, basladi(id) ? "Derse devam et" : "Başla", id === s || !s ? "birincil" : "ikincil")}</div></div></section>`;
+		}).join("")}${suzBos()}</div>`}`;
+	},
+	merkez(id) {
+		const m = E[id].moduller.find((x) => x.kod === (durum.secModul ?? siradaki(id).modul.kod));
+		const { once, sonra } = modulBag(id, m);
+		const bagL = (l, a) => l.length ? `<h3>${a}</h3><div class="c-bag">${l.map((k) => git({ secModul: k.kod }, `${isaretM(k)}${kac(k.ad)}`, "")).join("")}</div>` : "";
+		return `<div class="baslik">${git({ ekran: "egitimler" }, ik("back"), "simge", 'aria-label="Eğitimlere dön" title="Eğitimlere dön"')}<h1>${E[id].ad} haritası</h1>${aramaKutusu(`${BILGI[id].kisa} içinde ara`)}</div>
+		${durum.arama ? aramaSonucu(id) : `<div class="c-merkez"><section class="c-harita" aria-label="Modül haritası">${harita(id, m, once, sonra)}</section>
+		<aside class="c-secili"><p class="ust-not">${m.seviye} · ${m.kod}</p><h2>${kac(m.ad)}</h2><p class="soluk">${m.dersler.length} ders${modulSayi(m) ? `, ${modulSayi(m)} tamamlandı` : ""}</p>${derseGit((m.dersler.find((d) => Object.values(sonDers).includes(d.id)) ?? m.dersler.find((d) => !biten.has(d.id)) ?? m.dersler[0]).id, modulSayi(m) && !modulBitti(m) ? "Bu modüle devam et" : "Bu modülü aç", "birincil")}<div class="c-dersler">${m.dersler.map((d) => dersSatiri(d)).join("")}</div>${bagL(once, "Önce bilmen iyi olur")}${bagL(sonra, "Buradan sonra")}</aside></div>
+		<section class="c-ek"><div><h2>Bitirme projeleri</h2><div class="c-proje">${projeler(id)}</div></div><div><h2>Tekrar ve araçlar</h2><div class="b-arac">${aracListe(id)}</div></div></section>`}`;
+	},
+	ders(id) {
+		const d = DERS[id], dolu = id === ORNEK_DERS, b = VERI.baglar[id] ?? { once: [], sonra: [] };
+		const l = (x, a) => x.length ? `<h3>${a}</h3>${[...new Set(x)].slice(0, 4).map((k) => DERS[k] ? dersSatiri(DERS[k]) : "").join("")}` : "";
+		return `<div class="c-ders"><header class="c-konum">${git({ ekran: "merkez", egitim: d.egitim, secModul: d.modul.kod }, `${ik("back", 16)} ${BILGI[d.egitim].kisa} haritası`, "metin")}<ol aria-label="${kac(d.modul.ad)} dersleri">${d.modul.dersler.map((x) => `<li class="${x.id === id ? "burada" : biten.has(x.id) ? "tamam" : ""}">${derseGit(x.id, `<i>${biten.has(x.id) ? ik("check", 13) : ""}</i><span>${kac(x.ad)}</span>`, "")}</li>`).join("")}</ol>${yerImi(id)}</header>
+		<h1>${kac(d.ad)}</h1>${dolu ? `<p class="giris">${kac(VERI.ders.neden)}</p>${izleme({ akis: true })}<div class="c-alt-iki"><article class="okuma">${VERI.ders.giris.map(bolum).join("")}${alistirma()}${gercek()}${hatalar()}${ayrintilar()}</article><aside class="c-bagli"><section><h2>Konu bağlantıları</h2>${l(b.once, "Bu konudan önce")}${l(b.sonra, "Bu konunun açtığı dersler")}</section>${digerDil()}<div class="dugmeler">${labDugme(d.egitim)}</div>${notAlani(id)}</aside></div>` : doluDegil(d)}${oncekiSonraki(id)}</div>`;
+	},
+};
+const isaretM = (m) => modulBitti(m) ? `<span class="im tamam">${ik("check", 13)}</span>` : `<span class="im"></span>`;
+function digerDil() {
+	const k = VERI.ders.karsilastirma;
+	if (!k) return "";
+	return `<section><h2>Diğer dillerde</h2><p>${kac(k.fark)}</p>${["asm8086", "tsql"].map((x) => derseGit(k.diller[x].ders, `<b>${BILGI[x].kisa}</b><span>${kac(k.diller[x].aciklama)}</span>`, "satir")).join("")}</section>`;
+}
+/** Modüller arası bağlar, derslerin müfredattaki ön bilgi bağlarından çıkarılır. */
+function modulBag(id, m) {
+	const bul = (yon) => {
+		const s = new Set();
+		for (const d of m.dersler) for (const k of VERI.baglar[d.id]?.[yon] ?? []) if (DERS[k] && DERS[k].egitim === id && DERS[k].modul.kod !== m.kod) s.add(DERS[k].modul.kod);
+		return E[id].moduller.filter((x) => s.has(x.kod));
+	};
+	return { once: bul("once"), sonra: bul("sonra") };
+}
+function kucukYol(id) {
+	const l = E[id].moduller, su = siradaki(id).modul.kod, W = 1000, a = W / l.length;
+	const y = (i) => 44 + Math.sin(i * 0.9) * 16;
+	const ps = l.map((_, i) => [a * i + a / 2, y(i)]);
+	let bas = 0;
+	const bant = SEVIYE.map((s) => { const n = l.filter((m) => m.seviye === s).length, x = bas * a; bas += n; return `<g><line x1="${x + 4}" x2="${x + n * a - 4}" y1="86" y2="86"/><text x="${x + 6}" y="104">${s}</text></g>`; }).join("");
+	const kes = l.findIndex((m) => m.kod === su);
+	const cz = (p) => p.map((q, i) => `${i ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("");
+	return `<svg class="c-yol" viewBox="0 0 1000 110" role="img" aria-label="${l.length} modül; ${l.filter(modulBitti).length} tanesi tamamlandı"><path d="${cz(ps)}" class="iz"/>${basladi(id) ? `<path d="${cz(ps.slice(0, kes + 1))}" class="iz gecilen"/>` : ""}${ps.map(([x, yy], i) => `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${l[i].kod === su && basladi(id) ? 11 : 7}" class="${modulBitti(l[i]) ? "tamam" : l[i].kod === su && basladi(id) ? "burada" : ""}"><title>${kac(l[i].ad)}</title></circle>`).join("")}<g class="bant">${bant}</g></svg>`;
+}
+/** Harita: her seviye bir şerit, modüller yılan yolunda; seçili modülün bağları çizilir. */
+function harita(id, sec, once, sonra) {
+	const sut = 4, KW = 236, KH = 66, AX = 32, AY = 34, W = sut * KW + (sut - 1) * AX + 40;
+	let y = 0, svg = "", kutular = "";
+	const yer = {}, sira = [];
+	for (const s of SEVIYE) {
+		const l = E[id].moduller.filter((m) => m.seviye === s), sat = Math.ceil(l.length / sut);
+		kutular += `<div class="serit-ad" style="top:${y}px">${s} <small>${l.length} modül</small></div>`;
+		y += 34;
+		l.forEach((m, i) => {
+			const r = Math.floor(i / sut), k = r % 2 ? sut - 1 - (i % sut) : i % sut;
+			yer[m.kod] = [20 + k * (KW + AX), y + r * (KH + AY)];
+			sira.push(m);
+		});
+		y += sat * (KH + AY) + 4;
+	}
+	const orta = (k) => [yer[k][0] + KW / 2, yer[k][1] + KH / 2];
+	const cz = (l) => l.map((m, i) => `${i ? "L" : "M"}${orta(m.kod).join(" ")}`).join("");
+	const kes = sira.findIndex((m) => m.kod === siradaki(id).modul.kod);
+	svg += `<path class="iz" d="${cz(sira)}"/>${basladi(id) ? `<path class="iz gecilen" d="${cz(sira.slice(0, kes + 1))}"/>` : ""}`;
+	kutular += sira.map((m) => {
+		const c = [m.kod === sec.kod ? "sec" : "", once.includes(m) ? "once" : "", sonra.includes(m) ? "sonra" : "", modulBitti(m) ? "bitti" : ""].join(" ");
+		const rol = once.includes(m) ? "Önce" : sonra.includes(m) ? "Sonra" : "";
+		return git({ secModul: m.kod }, `${isaretM(m)}<span><b>${kac(m.ad)}</b><small>${m.dersler.length} ders${m.kod === sira[kes].kod && basladi(id) ? " · kaldığın yer" : ""}</small></span>${rol ? `<em>${rol}</em>` : ""}`, `c-modul ${c}`, `style="left:${yer[m.kod][0]}px;top:${yer[m.kod][1]}px;width:${KW}px;height:${KH}px" aria-pressed="${m.kod === sec.kod}"`);
+	}).join("");
+	return `<div class="c-harita-ic" style="width:${W}px;height:${y}px"><svg width="${W}" height="${y}" aria-hidden="true">${svg}</svg>${kutular}</div>`;
+}
+
+/* ---------------------------------------------------------------- Çizim ve olaylar */
+const T = { A, B, C };
+const AD = { A: "A · Sade", B: "B · Profesyonel", C: "C · Görsel" };
+function ciz({ odak = null, kaydir = false } = {}) {
+	const t = T[durum.tasarim], ic = durum.ekran === "egitimler" ? t.egitimler() : durum.ekran === "merkez" ? t.merkez(durum.egitim) : t.ders(durum.ders);
+	const yer = [...document.querySelectorAll("#ana, article, .kay, .b-calisma, .cekmece")].map((e) => [e.id || e.className, e.scrollTop]);
+	document.body.dataset.tasarim = durum.tasarim;
+	document.body.dataset.ekran = durum.ekran;
+	$("#kok").innerHTML = `<div class="serit-ust" role="region" aria-label="Prototip denetimleri"><b>Tasarım prototipi</b><div role="group" aria-label="Tasarım">${["A", "B", "C"].map((k) => git({ tasarim: k }, AD[k], durum.tasarim === k ? "secili" : "", `aria-pressed="${durum.tasarim === k}"`)).join("")}</div><div role="group" aria-label="Ekran">${git({ ekran: "egitimler", gelecek: false, arama: "" }, "1 Eğitimler", durum.ekran === "egitimler" && !durum.gelecek ? "secili" : "")}${git({ ekran: "merkez", egitim: "cpp", secModul: null, arama: "" }, "2 C++ merkezi", durum.ekran === "merkez" ? "secili" : "")}${git({ ekran: "ders", ders: ORNEK_DERS, arama: "" }, "3 Ders", durum.ekran === "ders" ? "secili" : "")}${git({ ekran: "egitimler", gelecek: true, arama: "" }, "Çok eğitimli görünüm", durum.gelecek ? "secili" : "")}</div><div role="group" aria-label="Örnek öğrenci">${git({ kim: "devam" }, "Devam eden öğrenci", durum.kim === "devam" ? "secili" : "")}${git({ kim: "yeni" }, "Yeni öğrenci", durum.kim === "yeni" ? "secili" : "")}</div><span>Örnek ilerleme; hiçbir şey kaydedilmez.</span></div><div class="uyg t-${durum.tasarim} e-${durum.ekran}">${t.kabuk(ic, durum.ekran === "ders")}</div><div class="bildirim" role="status">${durum.mesaj ? `<p>${kac(durum.mesaj)}</p>${is("kapat", "Tamam", "metin")}` : ""}</div>`;
+	for (const [k, s] of kaydir ? [] : yer) { const e = [...document.querySelectorAll("#ana, article, .kay, .b-calisma, .cekmece")].find((x) => (x.id || x.className) === k); if (e) e.scrollTop = s; }
+	if (kaydir) for (const e of document.querySelectorAll(".kay")) { const b = e.querySelector(".burada"); if (b) e.scrollTop = b.offsetTop - 200; }
+	if (odak) document.querySelector(odak)?.focus({ preventScroll: true });
+}
+const adres = () => `#${["tasarim", "ekran", "egitim", "ders", "sekme", "kim"].map((k) => durum[k]).join("/")}${durum.gelecek ? "/gelecek" : ""}`;
+function adrestenOku() {
+	const p = decodeURIComponent(location.hash.slice(1)).split("/");
+	if (!T[p[0]]) return;
+	["tasarim", "ekran", "egitim", "ders", "sekme", "kim"].forEach((k, i) => { if (p[i]) durum[k] = p[i]; });
+	durum.gelecek = p[6] === "gelecek";
+}
+document.addEventListener("click", (o) => {
+	const g = o.target.closest("[data-git]"), b = o.target.closest("[data-is]");
+	if (g) {
+		const y = JSON.parse(g.dataset.git), once = adres(), kim = durum.kim;
+		if (y.ekran && y.ekran !== "egitimler") y.gelecek = false;
+		if (y.ekran && y.arama === undefined) y.arama = "";
+		if (y.ders === ORNEK_DERS && y.adim === 0 && durum.ders !== ORNEK_DERS) durum.soru = 0;
+		Object.assign(durum, y, { mesaj: "" });
+		if (durum.kim !== kim) kisiKur(durum.kim);
+		if (y.ekran === "ders" && durum.kim) sonDers[DERS[durum.ders].egitim] = durum.ders;
+		if (adres() !== once) history.pushState(null, "", adres());
+		const ayni = y.secModul || y.sekme;
+		ciz({ odak: ayni && !y.ekran ? `[data-git='${g.dataset.git}']` : "#ana", kaydir: !ayni || !!y.ekran });
+	} else if (b) {
+		const v = b.dataset.deger, ad = b.dataset.is;
+		if (ad === "adim") durum.adim = v === "0" ? 0 : durum.adim + Number(v);
+		if (ad === "suz") durum.suz = v;
+		if (ad === "bilgi") durum.mesaj = v;
+		if (ad === "kapat") durum.mesaj = "";
+		if (ad === "liste") durum.liste = !durum.liste;
+		if (ad === "yerimi") yerimi.has(v) ? yerimi.delete(v) : yerimi.add(v);
+		if (ad === "bitir") biten.has(v) ? biten.delete(v) : biten.add(v);
+		if (ad === "soru") durum.soru = Number(v);
+		if (ad === "denetle") denetle();
+		if (ad === "ipucu") yanit[durum.soru] = { ...yanit[durum.soru], sonuc: `İpucu: ${VERI.ders.sorular[durum.soru].ipucu[0]}` };
+		if (ad === "cozum") yanit[durum.soru] = { ...yanit[durum.soru], sonuc: `Çözüm: ${VERI.ders.sorular[durum.soru].cozum.join(" ")}` };
+		ciz({ odak: `[data-is="${ad}"][data-deger="${CSS.escape(v)}"]:not(:disabled)` });
+	}
+});
+document.addEventListener("input", (o) => {
+	if (o.target.id === "ara") { durum.arama = o.target.value; const k = o.target.selectionStart; ciz({ odak: "#ara" }); $("#ara").setSelectionRange(k, k); }
+	if (o.target.id === "not") notlar[durum.ders] = o.target.value;
+});
+document.addEventListener("keydown", (o) => { if (o.key === "Escape" && (durum.liste || durum.arama || durum.mesaj)) { Object.assign(durum, { liste: false, arama: "", mesaj: "" }); ciz(); } });
+addEventListener("popstate", () => { const k = durum.kim; Object.assign(durum, { arama: "", mesaj: "", liste: false }); adrestenOku(); if (k !== durum.kim) kisiKur(durum.kim); ciz({ kaydir: true }); });
+adrestenOku();
+kisiKur(durum.kim);
+if (location.search.includes("temiz")) document.documentElement.classList.add("temiz");
+ciz({ kaydir: true });
+</script></body></html>
