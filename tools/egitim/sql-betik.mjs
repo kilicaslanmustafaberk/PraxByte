@@ -179,9 +179,9 @@ export function calistir(db, satirlar) {
 	const d = { satir: 0, acik: 0, bozuk: false, hata: null, abort: false, dene: 0 };
 	// Geçici tablo ve tablo değişkeni olağan tabloya çevrilir. Tablo değişkeni ROLLBACK'ten etkilenmez; o birleşim sınanamaz.
 	const metin = satirlar.join("\n");
-	const td = [...metin.matchAll(/DECLARE @(\w+) TABLE/gi)].map((m) => m[1]);
+	const td = [...metin.matchAll(/DECLARE @(\w+)(?: AS)? TABLE/gi)].map((m) => m[1]);
 	if (td.length && /ROLLBACK/i.test(metin)) throw new Desteklenmiyor("tablo değişkeni ve ROLLBACK");
-	const duz = (s) => { s = s.replace(/##?(\w+)/g, "tmp_$1"); for (const t of td) s = s.replace(new RegExp(`@${t}\\b`, "g"), `tv_${t}`); return s.replace(/DECLARE (tv_\w+) TABLE/i, "CREATE TABLE $1"); };
+	const duz = (s) => { s = s.replace(/##?(\w+)/g, "tmp_$1"); for (const t of td) s = s.replace(new RegExp(`@${t}\\b`, "g"), `tv_${t}`); return s.replace(/DECLARE (tv_\w+)(?: AS)? TABLE/i, "CREATE TABLE $1"); };
 	const T = satirlar.map(duz).map((s) => (s.startsWith("--") ? "" : s.replace(/^((?:[^'-]|'[^']*'|-(?!-))*)--.*$/, "$1")).trim()).filter(Boolean);
 	const ayristir = (L) => {
 	let i = 0;
@@ -214,7 +214,7 @@ export function calistir(db, satirlar) {
 			const govde = hepsi.slice(as + 1);
 			if (!blokMu(govde[0])) throw new Desteklenmiyor("BEGIN ile başlamayan gövde");
 			const par = [...hepsi.slice(0, as).join(" ").matchAll(/@(\w+) (\w+(?:\([\d, ]+\))?)(?: = (N?'[^']*'|[\w.-]+))?( OUTPUT)?/gi)].map((x) => ({ ad: x[1], tur: x[2], ilk: x[3], cikis: !!x[4] }));
-			return { k: m[1].toUpperCase(), ad: m[2], par, o: ayristir(govde.slice(1, -1)) };
+			return { k: m[1].toUpperCase(), ad: m[2], par, doner: /RETURNS (\w+(?:\([\d, ]+\))?)/i.exec(hepsi.slice(0, as).join(" "))?.[1], o: ayristir(govde.slice(1, -1)) };
 		}
 		if (/^(CREATE|ALTER) (OR ALTER )?(PROC|FUNCTION|TRIGGER)|^USE /i.test(s)) throw new Desteklenmiyor(s.split(" ").slice(0, 2).join(" "));
 		const p = [];
@@ -257,7 +257,7 @@ export function calistir(db, satirlar) {
 					const eski = [v, tur, d.satir];
 					[v, tur] = [{}, {}];
 					c.par.forEach((x, n) => { tur[x.ad] = x.tur; ata(x.ad, a[n]); });
-					try { yurut(c.o); } catch (e) { if (e?.donus === undefined) throw e; return e.donus; } finally { [v, tur, d.satir] = eski; }
+					try { yurut(c.o); } catch (e) { if (e?.donus === undefined) throw e; return e.donus === null ? null : donustur(e.donus, c.doner); } finally { [v, tur, d.satir] = eski; }
 					return null;
 				});
 				continue;

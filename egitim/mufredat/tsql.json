@@ -2367,55 +2367,185 @@
        "id": "tsql.T12.degisken-ve-if",
        "baslik": "Değişken ve IF",
        "hedefler": [
-        "Değişken ve IF konusunu küçük bir iş sorusunda kullanır."
+        "Değişkenin değerini adım adım izler.",
+        "NULL içeren koşulda hangi dalın çalışacağını bulur."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T00.null",
+        "tsql.T02.karsilastirma"
+       ],
        "ilgiliOnceki": [],
-       "zorluk": 5,
+       "zorluk": 4,
        "sureDk": 40,
        "uygulamaTurleri": [
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/variables-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/if-else-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T12.degisken-ve-if.01",
-         "baslik": "Değişken ve IF"
+         "baslik": "DECLARE ve SET"
+        },
+        {
+         "id": "tsql.T12.degisken-ve-if.02",
+         "baslik": "IF ve ELSE"
+        },
+        {
+         "id": "tsql.T12.degisken-ve-if.03",
+         "baslik": "Tablodan değişkene okuma"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t12-degisken-ve-if"
+      },
+      {
+       "id": "tsql.T12.while-dongusu",
+       "baslik": "WHILE döngüsü",
+       "hedefler": [
+        "Döngünün kaç tur döneceğini bulur.",
+        "Döngü yerine tek komut yazılabilecek durumu tanır."
+       ],
+       "onBilgi": [
+        "tsql.T12.degisken-ve-if"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/while-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/delete-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T12.while-dongusu.01",
+         "baslik": "Sayaç ve koşul"
+        },
+        {
+         "id": "tsql.T12.while-dongusu.02",
+         "baslik": "BREAK ve CONTINUE"
+        },
+        {
+         "id": "tsql.T12.while-dongusu.03",
+         "baslik": "Küme temelli düşünme"
+        }
+       ],
+       "uygulamaDersi": "tsql.t12-while-dongusu"
+      },
+      {
+       "id": "tsql.T12.gecici-tablo-ve-tablo-degiskeni",
+       "baslik": "Geçici tablo ve tablo değişkeni",
+       "hedefler": [
+        "Ara sonuç için uygun yapıyı seçer.",
+        "Geçici tablonun ne zaman kaybolduğunu bilir."
+       ],
+       "onBilgi": [
+        "tsql.T07.with-ile-cte",
+        "tsql.T10.create-table",
+        "tsql.T12.degisken-ve-if"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/data-types/table-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/tables/tables"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T12.gecici-tablo-ve-tablo-degiskeni.01",
+         "baslik": "SELECT INTO"
+        },
+        {
+         "id": "tsql.T12.gecici-tablo-ve-tablo-degiskeni.02",
+         "baslik": "Tablo değişkeni"
+        },
+        {
+         "id": "tsql.T12.gecici-tablo-ve-tablo-degiskeni.03",
+         "baslik": "Kapsam"
+        }
+       ],
+       "uygulamaDersi": "tsql.t12-gecici-tablo-ve-tablo-degiskeni"
       },
       {
        "id": "tsql.T12.gorunum-view",
        "baslik": "Görünüm (view)",
        "hedefler": [
-        "Görünüm (view) konusunu küçük bir iş sorusunda kullanır."
+        "Görünüm oluşturur ve okur.",
+        "Görünümün veri saklamadığını açıklar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T06.inner-join",
+        "tsql.T05.group-by"
+       ],
        "ilgiliOnceki": [],
-       "zorluk": 5,
+       "zorluk": 4,
        "sureDk": 40,
        "uygulamaTurleri": [
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/create-view-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T12.gorunum-view.01",
-         "baslik": "Görünüm (view)"
+         "baslik": "CREATE VIEW"
+        },
+        {
+         "id": "tsql.T12.gorunum-view.02",
+         "baslik": "Güncel veri"
+        },
+        {
+         "id": "tsql.T12.gorunum-view.03",
+         "baslik": "Sınırlar"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t12-gorunum-view"
       },
       {
        "id": "tsql.T12.sakli-yordam-stored-procedure",
        "baslik": "Saklı yordam (stored procedure)",
        "hedefler": [
-        "Saklı yordam (stored procedure) konusunu küçük bir iş sorusunda kullanır."
+        "Parametreli yordam yazar ve çağırır.",
+        "OUTPUT parametresiyle değer alır."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T12.degisken-ve-if",
+        "tsql.T09.update"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 5,
        "sureDk": 40,
@@ -2423,22 +2553,42 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/create-procedure-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/execute-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T12.sakli-yordam-stored-procedure.01",
-         "baslik": "Saklı yordam (stored procedure)"
+         "baslik": "Parametre"
+        },
+        {
+         "id": "tsql.T12.sakli-yordam-stored-procedure.02",
+         "baslik": "EXEC"
+        },
+        {
+         "id": "tsql.T12.sakli-yordam-stored-procedure.03",
+         "baslik": "OUTPUT"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t12-sakli-yordam-stored-procedure"
       },
       {
        "id": "tsql.T12.kullanici-tanimli-fonksiyon",
        "baslik": "Kullanıcı tanımlı fonksiyon",
        "hedefler": [
-        "Kullanıcı tanımlı fonksiyon konusunu küçük bir iş sorusunda kullanır."
+        "Skaler fonksiyonun sonucunu bulur.",
+        "Fonksiyon ile yordam arasında seçim yapar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T12.sakli-yordam-stored-procedure"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 5,
        "sureDk": 40,
@@ -2446,14 +2596,75 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/create-function-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/user-defined-functions/scalar-udf-inlining"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T12.kullanici-tanimli-fonksiyon.01",
-         "baslik": "Kullanıcı tanımlı fonksiyon"
+         "baslik": "Skaler fonksiyon"
+        },
+        {
+         "id": "tsql.T12.kullanici-tanimli-fonksiyon.02",
+         "baslik": "Tablo döndüren fonksiyon"
+        },
+        {
+         "id": "tsql.T12.kullanici-tanimli-fonksiyon.03",
+         "baslik": "Başarım"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t12-kullanici-tanimli-fonksiyon"
+      },
+      {
+       "id": "tsql.T12.tetikleyici",
+       "baslik": "Tetikleyici (trigger)",
+       "hedefler": [
+        "inserted ve deleted tablolarını küme olarak kullanır.",
+        "Kısıt yeterliyken tetikleyici yazmaz."
+       ],
+       "onBilgi": [
+        "tsql.T12.sakli-yordam-stored-procedure",
+        "tsql.T09.output-ve-truncate"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/create-trigger-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/triggers/use-the-inserted-and-deleted-tables"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T12.tetikleyici.01",
+         "baslik": "AFTER tetikleyicisi"
+        },
+        {
+         "id": "tsql.T12.tetikleyici.02",
+         "baslik": "inserted ve deleted"
+        },
+        {
+         "id": "tsql.T12.tetikleyici.03",
+         "baslik": "Çok satırlı değişiklik"
+        }
+       ],
+       "uygulamaDersi": "tsql.t12-tetikleyici"
       }
      ]
     },

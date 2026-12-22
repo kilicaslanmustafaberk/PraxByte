@@ -33,6 +33,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   T09: () => import("./tsql/t09.ts"),
   T10: () => import("./tsql/t10.ts"),
   T11: () => import("./tsql/t11.ts"),
+  T12: () => import("./tsql/t12.ts"),
   A00: () => import("./asm8086/a00.ts"),
   A01: () => import("./asm8086/a01.ts"),
   A02: () => import("./asm8086/a02.ts"),
@@ -1904,6 +1905,69 @@ export const CATALOG: LessonMeta[] = [
     "İki oturumun birbirini neden beklediğini gör, sırayı düzelt.",
     TSQL,
   ),
+  lesson(
+    "İleri",
+    "T12",
+    "T-SQL ile programlama",
+    "tsql.t12-degisken-ve-if",
+    "Değişken ve IF",
+    "Değeri değişkende tut, duruma göre farklı komut çalıştır.",
+    TSQL,
+  ),
+  lesson(
+    "İleri",
+    "T12",
+    "T-SQL ile programlama",
+    "tsql.t12-while-dongusu",
+    "WHILE döngüsü",
+    "Koşul doğru oldukça yinele; ne zaman gerekmediğini de bil.",
+    TSQL,
+  ),
+  lesson(
+    "İleri",
+    "T12",
+    "T-SQL ile programlama",
+    "tsql.t12-gecici-tablo-ve-tablo-degiskeni",
+    "Geçici tablo ve tablo değişkeni",
+    "Ara sonucu sakla ve birkaç komutta kullan.",
+    TSQL,
+  ),
+  lesson(
+    "İleri",
+    "T12",
+    "T-SQL ile programlama",
+    "tsql.t12-gorunum-view",
+    "Görünüm (view)",
+    "Sık kullandığın sorguya ad ver ve tablo gibi oku.",
+    TSQL,
+  ),
+  lesson(
+    "İleri",
+    "T12",
+    "T-SQL ile programlama",
+    "tsql.t12-sakli-yordam-stored-procedure",
+    "Saklı yordam (stored procedure)",
+    "Parametre alan betiği sunucuda sakla ve EXEC ile çağır.",
+    TSQL,
+  ),
+  lesson(
+    "İleri",
+    "T12",
+    "T-SQL ile programlama",
+    "tsql.t12-kullanici-tanimli-fonksiyon",
+    "Kullanıcı tanımlı fonksiyon",
+    "Tekrarlanan hesabı bir kez tanımla, SELECT içinde kullan.",
+    TSQL,
+  ),
+  lesson(
+    "İleri",
+    "T12",
+    "T-SQL ile programlama",
+    "tsql.t12-tetikleyici",
+    "Tetikleyici (trigger)",
+    "Tablo değişince kendiliğinden çalışan betiği güvenle kur.",
+    TSQL,
+  ),
   /* T04+ son */
 ];
 
@@ -1920,18 +1984,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: TSQL,
-    level: "İleri",
-    code: "T12",
-    title: "T-SQL ile programlama",
-    topics: [
-      "Değişken ve IF",
-      "Görünüm (view)",
-      "Saklı yordam (stored procedure)",
-      "Kullanıcı tanımlı fonksiyon",
-    ],
-  },
   {
     course: TSQL,
     level: "İleri",

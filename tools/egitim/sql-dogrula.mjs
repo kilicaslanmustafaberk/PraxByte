@@ -202,7 +202,7 @@ const say2 = { betik: 0, sunucu: 0 };
 let vt = null;
 function yurutBetik(satirlar, kur = []) {
 	vt ??= veritabani(TABLOLAR);
-	const okur = !kur.length && !/^\s*(INSERT|UPDATE|DELETE|TRUNCATE|CREATE|ALTER|DROP|BEGIN TRAN)/im.test(satirlar.join("\n"));
+	const okur = !kur.length && !/^\s*(INSERT|UPDATE|DELETE|TRUNCATE|CREATE|ALTER|DROP|INTO|BEGIN TRAN)/im.test(satirlar.join("\n"));
 	const db = vt;
 	if (!okur) vt = null; // veri değişti; sıradaki betik temiz veritabanıyla başlar
 	try {

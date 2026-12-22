@@ -157,6 +157,7 @@ export const bHucre = (
         ...ozetle(betik(q)),
         `Cevap: ${fields.map((f) => `${f.label} = ${f.answer}`).join(", ")}.`,
       ],
+      ...(betik(q).yalnizSunucu ? { denetim: { yalnizSunucu: true } } : {}),
     };
   },
 });

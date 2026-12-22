@@ -1653,31 +1653,59 @@
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T12.degisken-ve-if": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t12-degisken-ve-if",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T12.while-dongusu": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t12-while-dongusu",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T12.gecici-tablo-ve-tablo-degiskeni": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t12-gecici-tablo-ve-tablo-degiskeni",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T12.gorunum-view": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t12-gorunum-view",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T12.sakli-yordam-stored-procedure": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t12-sakli-yordam-stored-procedure",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T12.kullanici-tanimli-fonksiyon": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t12-kullanici-tanimli-fonksiyon",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T12.tetikleyici": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t12-tetikleyici",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T13.dizin-index": {
