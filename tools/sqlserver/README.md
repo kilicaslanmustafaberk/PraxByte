@@ -93,3 +93,7 @@ Beklentide söz edilmeyen kısıt hataları sorunun parçası olabilir. Sonuç t
 - [DROP TABLE](https://learn.microsoft.com/en-us/sql/t-sql/statements/drop-table-transact-sql?view=sql-server-ver17)
 - [Set or Change the Column Collation](https://learn.microsoft.com/en-us/sql/relational-databases/collations/set-or-change-the-column-collation?view=sql-server-ver16)
 - [FireInfoMessageEventOnUserErrors](https://learn.microsoft.com/en-us/dotnet/api/system.data.sqlclient.sqlconnection.fireinfomessageeventonusererrors?view=netframework-4.8.1)
+
+## Sözlük örnekleri
+
+`uret.mjs`, sözlükteki SQL terimlerinin örneklerini `terim-ornekleri.json` dosyasına da yazar. Örneklerin bir bölümü tek başına çalışan komut değil, kısa söz dizimi parçasıdır; geçici bir veritabanında elle denenir.

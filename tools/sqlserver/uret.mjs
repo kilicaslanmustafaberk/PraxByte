@@ -22,3 +22,10 @@ writeFileSync(join(cikti, "sinamalar.jsonl"), `${liste.map((x) => JSON.stringify
 const say = (f) => Object.entries(liste.reduce((a, x) => { a[f(x)] = (a[f(x)] ?? 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]);
 console.log(`${liste.length} sınama · SQL Server'da henüz hiçbiri çalıştırılmadı`);
 for (const [k, n] of say((x) => x.tur)) console.log(`${String(n).padStart(6)}  ${k}`);
+// Sözlükteki öncelikli terimlerin örnekleri (0.8.10C): elle, geçici bir veritabanında denenmek üzere.
+const { AYRINTILAR } = await import("../../apps/desktop/src/lessons/terimAyrintilari.ts");
+const { EKLER } = await import("../../apps/desktop/src/lessons/terimler.ts");
+const terimler = Object.keys(AYRINTILAR).filter((k) => k.startsWith("tsql|"))
+	.map((k) => ({ terim: k.slice(5), ornek: { ...EKLER[k], ...AYRINTILAR[k] }.ornek, durum: "çalıştırılmadı" }));
+yaz("terim-ornekleri.json", `${JSON.stringify(terimler, null, 2)}\n`);
+console.log(`${terimler.length} sözlük örneği · elle denenecek`);

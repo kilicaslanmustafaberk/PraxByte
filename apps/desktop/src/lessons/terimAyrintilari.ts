@@ -250,7 +250,7 @@ export const AYRINTILAR: Record<string, TerimEki> = {
   },
   "cpp|constructor": {
     neden: "Nesnenin eksik ya da geçersiz değerlerle ortaya çıkmasını önler.",
-    hata: "Kurucuya dönüş türü yazmak. void Hesap() kurucu değil, sıradan bir işlevdir ve derlenmez.",
+    hata: "Kurucuya dönüş türü yazmak. Hesap sınıfında void Hesap() yazmak derleme hatasıdır; kurucunun dönüş türü yoktur.",
   },
   "cpp|destructor": {
     neden:
@@ -390,7 +390,7 @@ export const AYRINTILAR: Record<string, TerimEki> = {
   },
   "tsql|row": {
     neden: "Tek bir kaydın bütün bilgilerini bir arada tutar.",
-    ornek: "(1, N'Kalem', 12.50) ; bir ürünün satırı",
+    ornek: "(1, N'Kalem', 12.50) -- bir ürünün satırı",
     hata: "“3. satır” diye kayıt aramak. Satırın numarası yoktur; kayıt anahtarıyla bulunur.",
     karisan: [
       [

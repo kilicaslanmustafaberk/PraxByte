@@ -606,7 +606,7 @@ export const EKLER: Record<string, TerimEki> = {
     ],
   },
   "tsql|schema": {
-    ornek: "dbo.Ogrenci // dbo şeması, Ogrenci tablosu",
+    ornek: "dbo.Ogrenci -- dbo şeması, Ogrenci tablosu",
     es: ["şema"],
     karisan: [["tsql|database", "Bir veritabanında birden çok şema olabilir."]],
   },
@@ -637,7 +637,7 @@ export const EKLER: Record<string, TerimEki> = {
     ],
   },
   "tsql|null": {
-    ornek: "WHERE Telefon IS NULL // = NULL hiçbir satırı getirmez",
+    ornek: "WHERE Telefon IS NULL -- = NULL hiçbir satırı getirmez",
     es: ["boş değer"],
     karisan: [
       [
