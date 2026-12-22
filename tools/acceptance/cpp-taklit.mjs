@@ -175,7 +175,7 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 		},
 		cpp_durum: () => ({ hazir: !paketHatasi, surum: "20261215", llvm: "23.1.8", dosya: 1, bayt: 1, hata: paketHatasi, kullaniciKodu: t.izin, ogrenciHata: ogrenciHatasi }),
 		cpp_ornekler: () => ornekler.map(({ ad, kaynak, girdi }) => ({ ad, kaynak, girdi })),
-		cpp_ac: async () => { await bekle(30); if (paketHatasi && (!t.izin || ogrenciHatasi)) throw paketHatasi; oturum = ++istek; return [oturum, paketHatasi]; },
+		cpp_ac: async () => { await bekle(t.acilisMs ?? 30); if (paketHatasi && (!t.izin || ogrenciHatasi)) throw paketHatasi; oturum = ++istek; return [oturum, paketHatasi]; },
 		cpp_kapat: ({ oturum: o }) => { izinli(o); if (suren) suren.iptal = true; oturum = null; },
 		cpp_derle: ({ oturum: o, kaynak }) => {
 			izinli(o);

@@ -67,6 +67,14 @@ async function acik() {
 	};
 	try {
 		await t.bekle(t.q(".pb-cpp-denetim select option"));
+		await t.d("__taklit.acilisMs = 900");
+		await t.deger(".pb-cpp-denetim select", "cpp-doğru-fiş");
+		await t.tikla(t.metin("Tümünü değerlendir"));
+		await t.tikla(t.metin("Durdur"));
+		await t.bekle(`!${t.metin("Durdur")}`, 400);
+		assert.equal(await t.d("__taklit.derlenen.length"), 0);
+		assert.match(await sonuc(), /durduruldu/);
+		gecti("oturum açılırken durdurulan değerlendirme derlemeye başlamaz");
 		await kos("yanlış-fiş");
 		assert.match(await sonuc(), /beklenen sonucu vermedi/);
 		assert.match(await t.d(`${t.q(".pb-cpp-sonuc")}.innerText`), /İndirim: 50\.00 TL[\s\S]*İndirim: 40\.00 TL/);
@@ -78,6 +86,8 @@ async function acik() {
 		gecti("yanlış program: beklenen ve yazılan satır yan yana");
 		await t.deger(".pb-cpp-denetim select", "cpp-bozuk");
 		assert.ok(!(await t.d(`!!${t.q(".pb-cpp-sonuc")}`)));
+		assert.doesNotMatch(await sonuc(), /Son değerlendirme/);
+		assert.doesNotMatch(await t.d(`${t.q(".pb-cpp-denetim-liste")}.innerText`), /Denenen durumlarda/);
 		gecti("dosya değişince önceki dosyanın sonucu silinir");
 		await kos("bozuk");
 		assert.match(await t.d(`${t.q(".pb-cpp-ozet")}.innerText`), /Derlenmedi/);

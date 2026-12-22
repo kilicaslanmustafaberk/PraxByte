@@ -84,14 +84,17 @@ export function CppDenetim({
   const [izin, setIzin] = useState(false);
   const [dosyalar, setDosyalar] = useState<Draft[]>([]);
   const [secili, setSecili] = useState("");
+  const [kayitKodu, setKayitKodu] = useState<string | null>(null);
   const [kayit, setKayit] = useState<Kayit | null>(null);
   const [hata, setHata] = useState("");
+  const [durduruldu, setDurduruldu] = useState(false);
   const [suren, setSuren] = useState<[number, number] | null>(null);
   const [rapor, setRapor] = useState<CppEvalReport | null>(null);
   const [aktariyor, setAktariyor] = useState(false);
   const sira = useRef<Promise<unknown>>(Promise.resolve());
   const canli = useRef(true);
   /** Rust'ta süren isteğin numarası; Durdur bunu iptal eder. */
+  const durdu = useRef(false);
   const etkin = useRef<number | null>(null);
 
   useEffect(() => {
@@ -111,12 +114,18 @@ export function CppDenetim({
     );
     if (session) {
       openProject(session, content.id).then(
-        (w) => canli.current && setKayit(oku(w?.lastEval)),
+        (w) => {
+          if (canli.current) {
+            setKayitKodu(w?.code ?? null);
+            setKayit(oku(w?.lastEval));
+          }
+        },
         () => canli.current && setHata("Denetim kaydı okunamadı."),
       );
     }
     return () => {
       canli.current = false;
+      durdu.current = true;
       yonetici.cancel();
       void servis.kapat().catch(() => {});
     };
@@ -142,6 +151,7 @@ export function CppDenetim({
 
   const sec = (id: string) => {
     setSecili(id);
+    setDurduruldu(false);
     // Önceki dosyanın sonucu yeni seçilen dosyanınmış gibi görünmesin.
     setRapor(null);
     if (!session) return;
@@ -232,6 +242,7 @@ export function CppDenetim({
           null,
         );
         if (canli.current) {
+          setKayitKodu(metin);
           setKayit(yeni);
           setHata("");
         }
@@ -253,16 +264,22 @@ export function CppDenetim({
     if (!session || suren) return;
     setHata("");
     setRapor(null);
+    durdu.current = false;
+    setDurduruldu(false);
     setSuren([0, 0]);
     try {
       // Laboratuvarda sonradan kaydedilmiş sürüm alınır; derlenen metin kaydedilen metindir.
       const w = await loadWorkspace(session);
+      if (durdu.current) return;
       const d = w.drafts.find((x) => x.id === secili);
       if (!d) throw { mesaj: "Seçilen çalışma dosyası bulunamadı." };
       if (servis.oturum === null)
         await servis.ac(session, (o) => {
           etkin.current = o.tur === "bitti" ? null : o.istek;
+          if (durdu.current && etkin.current !== null)
+            void servis.iptal(etkin.current).catch(() => {});
         });
+      if (durdu.current) return;
       const r = await yonetici.run(
         content.id,
         tanim,
@@ -293,13 +310,28 @@ export function CppDenetim({
       if (canli.current)
         setHata(m ? String(m) : "Değerlendirme yapılamadı. Yeniden dene.");
     } finally {
-      if (canli.current) setSuren(null);
+      if (canli.current) {
+        if (durdu.current) {
+          setHata("");
+          setDurduruldu(true);
+          setRapor(null);
+        }
+        setSuren(null);
+      }
     }
   };
   const acik = tanim.senaryolar.filter((s) => !s.gizli);
   const insan = new Map(tanim.insan.map((i) => [i.gereksinim, i.neden]));
+  // Kayıtlı kanıt yalnız aynı kaynak metni için geçerli.
+  const guncel =
+    !suren &&
+    !durduruldu &&
+    kayitKodu !== null &&
+    dosyalar.find((d) => d.id === secili)?.code === kayitKodu
+      ? kayit
+      : null;
   const sonuc = new Map(
-    (rapor?.requirements ?? kayit?.gereksinim ?? []).map((r) => [
+    (rapor?.requirements ?? guncel?.gereksinim ?? []).map((r) => [
       r.id,
       r.passed,
     ]),
@@ -371,7 +403,10 @@ export function CppDenetim({
               <button
                 type="button"
                 className="pb-button"
-                onClick={() => yonetici.cancel()}
+                onClick={() => {
+                  durdu.current = true;
+                  yonetici.cancel();
+                }}
               >
                 Durdur
               </button>
@@ -398,10 +433,12 @@ export function CppDenetim({
               ? suren[1]
                 ? `Deneniyor: ${suren[0]}/${suren[1]}`
                 : "Derleniyor…"
-              : (rapor?.message ??
-                (kayit?.toplam
-                  ? `Son değerlendirme: ${kayit.gecen}/${kayit.toplam} durum doğru.`
-                  : ""))}
+              : durduruldu
+                ? "Değerlendirme durduruldu."
+                : (rapor?.message ??
+                  (guncel?.toplam
+                    ? `Son değerlendirme: ${guncel.gecen}/${guncel.toplam} durum doğru.`
+                    : ""))}
           </output>
           {!!rapor?.problems.length && (
             <ul className="pb-cpp-sorunlar">
