@@ -537,6 +537,8 @@ export function hataBasligi(h: CppHata): string {
       return "Bu kod yerel derleyiciyle çalıştırılamaz.";
     case "kaynakBuyuk":
       return "Dosya çok büyük; en çok 256 KiB derlenebilir.";
+    case "diskDolu":
+      return "Derleme için yeterli disk alanı yok.";
     case "dosyaYok":
       return "Çalışma dosyası bulunamadı.";
     default:

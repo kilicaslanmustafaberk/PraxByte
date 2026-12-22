@@ -323,6 +323,12 @@ pub(crate) mod ffi {
         ) -> i32;
         pub fn GetExitCodeProcess(h: isize, code: *mut u32) -> i32;
         pub fn CloseHandle(h: isize) -> i32;
+        pub fn GetDiskFreeSpaceExW(
+            yol: *const u16,
+            kullanilabilir: *mut u64,
+            toplam: *mut u64,
+            bos: *mut u64,
+        ) -> i32;
         pub fn LocalFree(p: *mut c_void) -> *mut c_void;
         pub fn OpenProcess(access: u32, inherit: i32, pid: u32) -> isize;
         pub fn GetCurrentProcess() -> isize;
@@ -658,8 +664,8 @@ impl Drop for AcProfil {
     fn drop(&mut self) {
         unsafe {
             ffi::FreeSid(self.sid);
-            ffi::DeleteAppContainerProfile(wide(&self.ad).as_ptr());
         }
+        artik_birak(Artik::Profil(std::mem::take(&mut self.ad)));
     }
 }
 
@@ -835,8 +841,68 @@ impl Calisma {
 
 impl Drop for Calisma {
     fn drop(&mut self) {
-        sil(&self.kok);
+        artik_birak(Artik::Klasor(std::mem::take(&mut self.kok)));
     }
+}
+
+/// Silinmesi gereken iş klasörü veya AppContainer profili.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Artik {
+    Klasor(PathBuf),
+    Profil(String),
+}
+
+impl Artik {
+    /// Silme gerçekten tamamlandı mı? Sonuç işletim sisteminden okunur, varsayılmaz.
+    fn sil(&self) -> bool {
+        match self {
+            Artik::Klasor(p) => {
+                sil(p);
+                matches!(p.symlink_metadata(), Err(e) if e.kind() == std::io::ErrorKind::NotFound)
+            }
+            Artik::Profil(ad) => unsafe {
+                ffi::DeleteAppContainerProfile(wide(ad).as_ptr()) == 0
+            },
+        }
+    }
+}
+
+/// İş bitince silinemeyen klasör ve profiller. Virüs tarayıcısı gibi bir program dosyayı kısa
+/// süre açık tutabilir; bunlar unutulmaz, sonraki işten önce yeniden denenir. Uygulama kapanırsa
+/// kalanları açılıştaki `artiklari_temizle` toplar.
+static BEKLEYEN: Mutex<Vec<Artik>> = Mutex::new(Vec::new());
+
+fn artik_birak(a: Artik) {
+    for deneme in 1..=3 {
+        if a.sil() {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(10 * deneme));
+    }
+    BEKLEYEN.lock().unwrap_or_else(|e| e.into_inner()).push(a);
+}
+
+/// Daha önce silinemeyenleri yeniden dener; hâlâ silinemeyenleri döner.
+pub fn bekleyenleri_sil() -> Vec<Artik> {
+    let mut b = BEKLEYEN.lock().unwrap_or_else(|e| e.into_inner());
+    b.retain(|a| !a.sil());
+    b.clone()
+}
+
+/// Klasörün bulunduğu diskte bu kullanıcının kullanabileceği boş alan; okunamazsa `None`.
+pub fn bos_alan(yol: &Path) -> Option<u64> {
+    use std::os::windows::ffi::OsStrExt;
+    let w: Vec<u16> = yol.as_os_str().encode_wide().chain([0]).collect();
+    let mut n = 0u64;
+    let r = unsafe {
+        ffi::GetDiskFreeSpaceExW(
+            w.as_ptr(),
+            &mut n,
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+        )
+    };
+    (r != 0).then_some(n)
 }
 
 fn sil(p: &Path) {

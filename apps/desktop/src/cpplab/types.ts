@@ -30,7 +30,9 @@ export type CppHataTuru =
   | "wasiYok"
   | "wasiSurum"
   | "wasiBozuk"
-  | "wasiEksik";
+  | "wasiEksik"
+  /** Boş alan az ya da eski geçici klasörler silinemedi (0.7.14C). */
+  | "diskDolu";
 
 export interface CppHata {
   tur: CppHataTuru | string;

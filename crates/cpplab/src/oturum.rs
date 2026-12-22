@@ -93,6 +93,9 @@ pub struct WasiAyar {
     pub surum: String,
 }
 
+/// Silinemeyen iş klasörü ve profil sayısı buna ulaşınca yeni derleme yapılmaz.
+const ARTIK_SINIRI: usize = 20;
+
 #[derive(Clone, Debug)]
 pub struct Ayar {
     pub wasi: WasiAyar,
@@ -101,6 +104,9 @@ pub struct Ayar {
     pub surum: String,
     /// İş klasörlerinin oluşturulduğu üst klasör (kullanıcının geçici klasörü altında).
     pub gecici_kok: PathBuf,
+    /// Derleme başlamadan önce diskte bulunması gereken boş alan. Derleyicinin disk sınırı
+    /// (`Sinir::disk`) gözetimle uygulanır, kesin kota değildir; bu pay aşımın diski doldurmasını önler.
+    pub en_az_bos_alan: u64,
     pub derleme_siniri: Sinir,
     pub calistirma_siniri: Sinir,
 }
@@ -118,6 +124,7 @@ impl Ayar {
             bildirim_ozeti: paket::BILDIRIM_OZETI.into(),
             surum: paket::SURUM.into(),
             gecici_kok: std::env::temp_dir().join("PraxByte-Cpp"),
+            en_az_bos_alan: 512 << 20,
             derleme_siniri: Sinir::derleme(),
             calistirma_siniri: Sinir::calistirma(),
         })
@@ -462,6 +469,34 @@ impl CppLab {
     /// Uygulama kapanıyor: oturum kapatılır, süren işin bitmesi beklenir.
     pub fn kapanis(&self) {
         self.kapat_hepsi(true);
+        kum::bekleyenleri_sil();
+    }
+
+    /// Derleme öncesi disk denetimi: önce silinemeyen eski iş klasörleri yeniden silinir. Çok
+    /// sayıda klasör birikmişse ya da boş alan azsa derleme başlamaz.
+    fn disk_hazir(&self) -> Result<(), CppHata> {
+        let kalan = kum::bekleyenleri_sil().len();
+        if kalan >= ARTIK_SINIRI {
+            return Err(CppHata::yeni(
+                "diskDolu",
+                format!(
+                    "Önceki derlemelerden kalan {kalan} geçici öğe silinemedi. Başka bir program \
+                     dosyaları açık tutuyor olabilir. PraxByte'ı kapatıp yeniden açın."
+                ),
+            ));
+        }
+        match kum::bos_alan(&self.ayar.gecici_kok) {
+            Some(n) if n < self.ayar.en_az_bos_alan => Err(CppHata::yeni(
+                "diskDolu",
+                format!(
+                    "Derleme için diskte en az {} MB boş alan gerekir; şu anda {} MB var. \
+                     Yer açıp yeniden deneyin.",
+                    self.ayar.en_az_bos_alan >> 20,
+                    n >> 20
+                ),
+            )),
+            _ => Ok(()),
+        }
     }
 
     fn kapat_hepsi(&self, bekle: bool) {
@@ -682,6 +717,7 @@ impl CppLab {
         });
         let t0 = Instant::now();
         let is_ac = || {
+            self.disk_hazir()?;
             Calisma::yeni(&self.ayar.gecici_kok)
                 .map_err(|e| CppHata::yeni("sistem", format!("iş klasörü: {e}")))
         };

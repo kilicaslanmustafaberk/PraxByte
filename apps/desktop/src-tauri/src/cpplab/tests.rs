@@ -12,6 +12,7 @@ fn bos_ayar(paket: std::path::PathBuf) -> Ayar {
         bildirim_ozeti: praxbyte_cpplab::paket::BILDIRIM_OZETI.into(),
         surum: praxbyte_cpplab::paket::SURUM.into(),
         gecici_kok: std::env::temp_dir().join("PraxByte-Cpp-Tauri-Sinama"),
+        en_az_bos_alan: 0,
         derleme_siniri: Sinir::derleme(),
         calistirma_siniri: Sinir::calistirma(),
     }

@@ -70,3 +70,9 @@ GitHub kimlik bilgilerini profilden ve yedeklerden ayır. Yükleme, paylaşma ve
 - Dört yedek komutu (listele, al, geri yükle, sil) yalnız ana pencereye izinlidir. Arayüz yol göndermez; yalnız uygulamanın ürettiği biçimdeki yedek adı kabul edilir. Alma ve silme etkin profil oturumu ister. Başka bir profil açıkken geri yükleme yapılmaz.
 - Yedekteki profil kimliği, şema sürümü, SQLite bütünlüğü ve içerik özeti denetlenmeden geri yükleme başlamaz. Özet kazara bozulmayı yakalar; dosyayı ve adını birlikte değiştirebilen birine karşı koruma değildir.
 - Yedekler profil gibi şifresizdir ve aynı disktedir. Disk arızasına veya bilgisayarın kaybına karşı koruma sağlamaz; arayüz bunu söyler.
+
+## C++ temizlik ve disk sınırı · 0.7.14C
+
+- İş klasörü ve AppContainer profili silinince sonuç işletim sisteminden okunur. Silinemeyen öğe üç kez denenir, sonra listede tutulur ve sonraki derlemeden önce ve kapanışta yeniden denenir. 20 öğe birikirse yeni derleme yapılmaz. Uygulama aniden kapanırsa kalanları sonraki açılış temizler.
+- Derleme, geçici klasörün diskinde 512 MB boş alan yoksa başlamaz. Derleyicinin 128 MB sınırı gözetimle uygulanır; kısa süreli aşım mümkündür ve bu kesin bir kota değildir.
+- Açık kalan konular: yerel derleyici sürecinin `Global\` ad alanında nesne oluşturabilmesi, ağ arayüzü sınaması, Windows 10 ve temiz bilgisayar kabulü. Bunlar çözülmüş sayılmaz. Öğrenci kodunu çalıştırma üretimde kapalıdır.
