@@ -33,6 +33,7 @@ const BOLUMLER = [
   "yanlislar",
   "ilerleme",
   "sozluk",
+  "karsilastirma",
 ] as const;
 /** Eğitimler ekranının bölümü (0.8.7). */
 export type EgitimBolumu = (typeof BOLUMLER)[number];

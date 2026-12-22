@@ -832,3 +832,65 @@
 .pb-ders-notu [role="status"] {
   align-self: center;
 }
+
+/* Diller arası karşılaştırma: yer varsa yan yana, dar alanda alt alta. */
+.pb-genis {
+  max-width: 1320px;
+}
+.pb-genis > :not(.pb-kars) {
+  max-width: 796px;
+  margin-inline: auto;
+}
+.pb-genis > h3 {
+  margin-block: 20px 4px;
+  font-size: 15px;
+}
+.pb-dil-secimi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pb-dil-secimi legend {
+  margin-bottom: 4px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pb-dil-secimi label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 32px;
+}
+.pb-dil-secimi input {
+  accent-color: var(--accent);
+}
+.pb-kars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.pb-kars-dil {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.pb-kars-dil h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.pb-kars-dil .pb-io {
+  overflow-x: auto;
+  font-size: 13px;
+  white-space: pre;
+}
+.pb-kars-sonuc {
+  margin: 8px 0;
+}

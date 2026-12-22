@@ -40,6 +40,8 @@ import {
 } from "./durum";
 import { Code, ExerciseCard, formatValue, type YanitKaydi } from "./Exercises";
 import { type AdimBilgisi, izBilgisi } from "./izBilgisi.ts";
+import { karsilastirmaBaslangici } from "./Karsilastirma";
+import { dersKarsilastirmalari } from "./karsilastirmalar";
 import { useOgrenme } from "./ogrenme";
 import { soruOzeti } from "./soru";
 import { sozlukBaslangici } from "./sozlukDurumu";
@@ -54,6 +56,7 @@ const PREVIEW_SESSION: SessionKey = { profileId: "onizleme", epoch: 0 };
 const NONE: LessonProgress = { completed: false, review: false };
 
 const Ilerleme = lazy(() => import("./Ilerleme"));
+const Karsilastirma = lazy(() => import("./Karsilastirma"));
 const Pratik = lazy(() => import("./Pratik"));
 const Sozluk = lazy(() => import("./Sozluk"));
 const Yanlislar = lazy(() => import("./Yanlislar"));
@@ -65,6 +68,7 @@ const BOLUMLER: [EgitimBolumu, string][] = [
   ["yanlislar", "Yanlışlarım"],
   ["ilerleme", "İlerleme"],
   ["sozluk", "Sözlük"],
+  ["karsilastirma", "Diller arası"],
 ];
 
 /** Son çalışılan derslerin dili; kayıt yoksa ilk dil. */
@@ -122,6 +126,9 @@ export default function Lessons(props: {
   // Arama, ders açılıp geri dönülünce korunur.
   const [arama, setArama] = useState<AramaSecimi>(BOS_ARAMA);
   const [sozlukDurumu, setSozlukDurumu] = useState(() => sozlukBaslangici());
+  const [karsilastirma, setKarsilastirma] = useState(() =>
+    karsilastirmaBaslangici(),
+  );
   const ogrenme = useOgrenme(session);
   const progress = useMemo(
     () =>
@@ -346,6 +353,17 @@ export default function Lessons(props: {
                 )
               }
               onOpenCpp={session && IN_TAURI ? cppAc : undefined}
+              onKarsilastir={
+                props.preview
+                  ? undefined
+                  : (id) =>
+                      void gec(() => {
+                        setKarsilastirma({ ...karsilastirma, id });
+                        setBolum("karsilastirma");
+                        setOpen(null);
+                        if (kaydirma.current) kaydirma.current.scrollTop = 0;
+                      })
+              }
               onAttempt={(exerciseId, generator, y) =>
                 ogrenme.deneme({
                   lessonId: open.id,
@@ -389,6 +407,13 @@ export default function Lessons(props: {
                   durum={sozlukDurumu}
                   setDurum={setSozlukDurumu}
                   kap={kaydirma}
+                  onDers={setOpen}
+                />
+              )}
+              {bolum === "karsilastirma" && (
+                <Karsilastirma
+                  durum={karsilastirma}
+                  setDurum={setKarsilastirma}
                   onDers={setOpen}
                 />
               )}
@@ -775,6 +800,8 @@ function LessonView(props: {
   not: ReactNode;
   /** C++ laboratuvarında hazır örneği açar (profil açıkken). */
   onOpenCpp?: (ornek: string) => void;
+  /** Dersin konusunu diğer dillerle karşılaştırır. */
+  onKarsilastir?: (id: string) => void;
 }) {
   const { lesson: l, meta: m, progress: p } = props;
   const cppOrnekleri = DERS_ORNEKLERI[m.id] ?? [];
@@ -955,6 +982,23 @@ function LessonView(props: {
             ))}
           </ul>
         </details>
+      )}
+      {props.onKarsilastir && dersKarsilastirmalari(m.id).length > 0 && (
+        <section aria-labelledby="pb-diger-diller">
+          <h2 id="pb-diger-diller">Diğer dillerde nasıl?</h2>
+          <div className="pb-actions">
+            {dersKarsilastirmalari(m.id).map((k) => (
+              <button
+                key={k.id}
+                type="button"
+                className="pb-button"
+                onClick={() => props.onKarsilastir?.(k.id)}
+              >
+                {k.baslik}
+              </button>
+            ))}
+          </div>
+        </section>
       )}
       <section className="pb-lesson-marks" aria-label="Ders işaretleri">
         <button

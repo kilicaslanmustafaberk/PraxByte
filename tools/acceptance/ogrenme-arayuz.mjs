@@ -346,6 +346,40 @@ async function sozluk() {
 	} finally { await t.kapat(); }
 }
 
+async function karsilastirma() {
+	const t = await taklitAc({ gorunum: { screen: "lessons", lesson: "cpp.c05-for-dongusu" } });
+	const adlar = `[...document.querySelectorAll(".pb-kars-dil h3")].map((e) => e.innerText)`;
+	const sutun = `new Set([...document.querySelectorAll(".pb-kars-dil")].map((e) => Math.round(e.getBoundingClientRect().left))).size`;
+	try {
+		// Dersten karşılaştırmaya, oradan başka dilin dersine geçilir; seçim korunur.
+		await t.bekle(`document.querySelector("#pb-diger-diller")`);
+		await t.tikla(t.metin("Döngüler ve toplama"));
+		await t.bekle(`${adlar}.length === 3`);
+		assert.equal(await t.d(sutun), 3, "geniş ekranda yan yana");
+		assert.ok((await tasma(t)) <= 0);
+		assert.ok(!(await t.d(`document.querySelector(".pb-genis").innerText`)).includes("&& ("), "kaynak kod parçası görünmemeli");
+		await t.cek(join(ekran, "karsilastirma.png"));
+		await t.tikla(`document.querySelectorAll(".pb-dil-secimi input")[0]`);
+		await t.bekle(`${adlar}.length === 2`);
+		assert.equal(await t.d(`document.querySelectorAll(".pb-dil-secimi input:disabled").length`), 2, "en az iki dil kalır");
+		await sec(t, "Konu", "sabitler");
+		await t.bekle(`document.querySelector(".pb-kars").innerText.includes("Karşılığı yoktur")`);
+		await t.tikla(`document.querySelectorAll(".pb-kars-dil .pb-metin-dugme")[0]`);
+		await t.bekle(`document.querySelector("#pb-lesson-title")`);
+		await t.tikla(`document.querySelector('[aria-label^="Geri"]')`);
+		await t.bekle(`${secim("Konu")}?.value === "sabitler" && ${adlar}.length === 2`);
+		for (const g of [700, 420]) {
+			await t.boyut(g, 900);
+			await bekletme(200);
+			assert.equal(await t.d(sutun), 1, "dar pencerede alt alta");
+			assert.ok((await tasma(t)) <= 0, "yana taşma olmamalı");
+		}
+		await t.cek(join(ekran, "karsilastirma-dar.png"));
+		assert.deepEqual(t.hatalar, []);
+		return "karşılaştırma: dersten geçiş, dil seçimi, karşılığı olmayan konu, geri dönüş, dar pencere";
+	} finally { await t.kapat(); }
+}
+
 async function arama() {
 	const t = await taklitAc({ gorunum: { screen: "lessons" } });
 	try {
@@ -459,7 +493,7 @@ async function notlar() {
 	} finally { await t.kapat(); }
 }
 
-const senaryolar = { notlar, yanlislar, degisen, pratik, yarim, ilerleme, sozluk, arama };
+const senaryolar = { notlar, yanlislar, degisen, pratik, yarim, ilerleme, sozluk, karsilastirma, arama };
 const istenen = process.argv.slice(3);
 const sonuc = await Promise.allSettled(
 	Object.entries(senaryolar).filter(([ad]) => !istenen.length || istenen.includes(ad)).map(([ad, f]) => f().catch((e) => { throw Error(`${ad}: ${e.message}`); })),
