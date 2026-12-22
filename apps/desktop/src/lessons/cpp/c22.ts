@@ -199,6 +199,11 @@ const lessons = [
       ],
     ],
     [ref("algorithm/binary_search", "Arama algoritmaları")],
+    [
+      "Konum mu, varlık bilgisi mi?",
+      "İlk dizinin değerleri 1, 6 ve 7. Aranan 6 için önce indis 0 elenir. İndis 1 eşleştiğinde döngü durur. Sonraki işlev sayı olarak bu indisi alır ve 1, 3, 5 dizisinde 2 arar. Eşleşme olmadığı için 0 döner.",
+      "İlk işlevde 0 dönebilmesi ilk elemanın bulunduğu anlamına gelebilir. İkinci işlevin 0 değeri ise yanlış anlamına gelir. Katalogda yalnız ürünün varlığını soruyorsan binary_search uygundur. Ürünün konumu gerekiyorsa sıralı aralıkta lower_bound ile adayı bulup hem sonu hem eşitliği denetle.",
+    ],
   ),
   practice(
     "cpp.C22.siralama",
@@ -307,6 +312,11 @@ const lessons = [
     [
       ref("container/vector", "Erişim ve ekleme"),
       ref("algorithm/sort", "Karşılaştırma sayısı"),
+    ],
+    [
+      "Girdi iki katına çıkarsa",
+      "6 satırlı bir listenin her satırına bir etiket basarsan sayaç 6 olur. Her satırı altı sütunun her biriyle eşleştirirsen 6 × 6 = 36 işlem yaparsın. İkinci döngüde iç sayaç her dış turda sıfırdan başlar.",
+      "12 satırda etiket sayısı 12, kare tablodaki hücre sayısı 144 olur. Doğrusal büyümede işlem sayısı iki katına, karesel büyümede dört katına çıktı. İç döngü her zaman yalnız üç sütun gezseydi toplam 3n olurdu. İç içe iki döngü görmek tek başına karesel büyümeyi kanıtlamaz.",
     ],
   ),
 ];

@@ -45,6 +45,11 @@ const lessons = [
       ref("preprocessor/include", "Birden çok dosyalı program"),
       ref("language/definition", "Birden çok dosyalı program"),
     ],
+    [
+      "Hata hangi aşamada ortaya çıkar?",
+      "6 adet için ucret işlevi 18 üretir. ek bu tutara 2 ekler ve 20 döndürür. Çağrıyı derlemek için işlevin bildirimi yeterlidir. Programı oluştururken bağlayıcının ucret tanımına da ulaşması gerekir.",
+      "Bir ücret tarifesini değiştirirken başlıktaki parametre türünü koruyup gövdedeki çarpanı 4 yaparsan sonuçlar 24 ve 26 olur. Gövdenin bulunduğu dosyayı derleme dışında bırakırsan bildirim görünse bile bağlama başarısız olabilir. Bu dersin tek dosyalı örneğinde iki bölüm yan yana durur.",
+    ],
   ),
   practice(
     "cpp.C23.tanimsiz-davranis",
@@ -84,6 +89,11 @@ const lessons = [
     [
       ref("language/ub", "Tanımsız davranış ve güvenli kod"),
       core("ES.65", "Geçersiz pointer'ın içeriğine erişme"),
+    ],
+    [
+      "Seçilmeyen ifade neden önemli?",
+      "Dizinin üç elemanı var. Geçerli indisler 0, 1 ve 2. Giriş 6 olunca koşulun ikinci kısmı yanlış çıkar. Koşullu işleç yalnız seçilen ifadeyi değerlendirir. Böylece diziye erişilmeden 0 elde edilir. Sonraki çağrı buna 1 ekler.",
+      "Giriş 2 olsa diziden 6 okunur ve son değer 7 olur. Giriş −1 olsa ilk karşılaştırma başarısız olur ve güvenli dal seçilir. Benzer biçimde en büyük işaretli sayıya 1 eklemeden önce sınırı denetle. Önce taşırıp daha sonra sonucu sınamak güvenli değildir.",
     ],
   ),
   practice(
@@ -132,6 +142,11 @@ const lessons = [
     [
       core("NL", "Adlandırma ve düzen kuralları"),
       core("F.3", "Fonksiyonları kısa ve basit tut"),
+    ],
+    [
+      "Doğru sayı yanlış birimde olabilir",
+      "6 adet ürünün her biri 3 kuruşsa tutar 18 kuruştur. İzlemede bu 18, adet bekleyen indirimKurus işlevine girer. 18 de 6 da eşikten büyük olduğu için sonuç 2 çıkar. Bu tek deneme birim karışıklığını gizler.",
+      "2 adetle yeniden hesapla. Tutar 6 kuruş eder. İşleve 6 gönderirsen 2 kuruş indirim çıkar, oysa 2 adet eşik altında kalır. Gerçek kasada indirimKurus işlevine doğrudan ürün adedini gönder. Eşiğin iki yanını da dene. 4 adette indirim 0, 5 adette 2 kuruştur.",
     ],
   ),
 ];

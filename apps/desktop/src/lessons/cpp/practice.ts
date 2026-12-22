@@ -19,6 +19,7 @@ export function practice(
   definitions: string[],
   cases: [Case, Case, Case],
   sources: Source[],
+  inceleme?: [string, string, string],
 ): LessonContent {
   const id = topic.toLowerCase().replace(/\.(?=[^.]+$)/, "-");
   const [tr, en, meaning] = term;
@@ -69,6 +70,9 @@ export function practice(
     intro: [{ heading: tr, paragraphs: [meaning] }, ...sections.slice(0, 1)],
     details: [
       { heading: "Uygulama ilkeleri", paragraphs: [detail] },
+      ...(inceleme
+        ? [{ heading: inceleme[0], paragraphs: inceleme.slice(1) }]
+        : []),
       ...sections.slice(1),
     ],
     realWorld: [use],

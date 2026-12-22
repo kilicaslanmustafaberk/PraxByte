@@ -314,6 +314,11 @@ const lessons = [
       ref("language/move_constructor", "Kopyalama ve taşıma (move semantics)"),
       ref("utility/move", "Kopyalama ve taşıma (move semantics)"),
     ],
+    [
+      "Hangi nesne kaynağın sahibi?",
+      "İlk çağrıda a vektöründeki 6, b içine kopyalanır. b içindeki sayı 7 olunca a hâlâ 6 tutar. İkinci çağrıda ise 6 değerini taşıyan nesneye bir unique_ptr sahip olur. b kurulurken sahiplik aktarılır ve a boş kalır. Bu yüzden koşul *b + 2 dalını seçer ve sonuç 8 olur.",
+      "Bir resim düzenleyicisinde geri alma için özgün pikseller gerekiyorsa bağımsız kopya al. Bitmiş resmi yalnız kaydetme işine bırakacaksan sahipliği aktarabilirsin. Giriş 9 olsaydı ilk çağrı 9, ikinci çağrı 11 verirdi. Taşınan unique_ptr için bildiğin boşluk garantisini bütün türlere genelleme.",
+    ],
   ),
   practice(
     "cpp.C19.sifir-uc-bes",
@@ -368,6 +373,11 @@ const lessons = [
     [
       ref("language/rule_of_three", "Sıfır, üç ve beş kuralı"),
       core("C.20", "Varsayılan işlemleri tanımlamaktan kaçınabiliyorsan kaçın"),
+    ],
+    [
+      "Belgenin bir kopyasını düzenlemek",
+      "Altı nokta ile tek noktayı karıştırma. Belge a{{6}} tek elemanlı bir vektör kurar. Yeni b belgesinin ilk noktası 7 olduğunda özgün nokta 6 kalır. İkinci işlevde b zaten vardır. Atama 1 değerini 6 ile değiştirir ve dönüş ifadesi buna 1 ekler.",
+      "Noktalar yerine bir dosya tanıtıcısı sakladığını düşün. Aynı tanıtıcıyı iki kez kapatmak hatadır. Önce kaynağı bir sahip sınıfına bırakmayı dene. Kopya anlamlı değilse kopya kurucusunu ve kopya atamasını kapat. Taşımaya izin verirsen eski sahibin yıkıcısı da güvenle çalışabilmeli.",
     ],
   ),
 ];

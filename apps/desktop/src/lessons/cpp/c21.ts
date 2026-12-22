@@ -50,6 +50,11 @@ const lessons = [
       ],
     ],
     [ref("container/list", "Bağlı liste")],
+    [
+      "Bağları kaybetmeden başa ekleme",
+      "Önce 6 değerli düğümün tek sahibi bas olur. Yeni düğüm 2 tutar. Eski sahipliği yeni düğümün ileri alanına aktarınca zincir 2 → 6 biçimini alır. İki değer toplanır ve 8 bulunur.",
+      "İkinci işlevde liste 1 → 8 → 3 ile başlar. İlk düğüm çıkınca yeni baş 8 olur. Bir çalma listesinde sıradaki şarkıyı göstermek için önce listenin boş olmadığını denetle. Son şarkıyı da çıkardıysan front çağrısı geçersizdir.",
+    ],
   ),
   practice(
     "cpp.C21.yigin-kuyruk",
@@ -97,6 +102,11 @@ const lessons = [
     [
       ref("container/stack", "Yığın ve kuyruk"),
       ref("container/queue", "Yığın ve kuyruk"),
+    ],
+    [
+      "Geri alma ile yazıcı sırası",
+      "Düzenleyicide önce 6, sonra 7 numaralı işlemi yaptın. Geri alınacak ilk işlem yığının tepesindeki 7 olur. Şimdi yazıcıya önce 7, sonra 3 numaralı belge gelsin. Kuyruğun önünde 7 vardır. İki sonuç aynı olsa da seçilme nedenleri farklıdır.",
+      "Her iki yapıya da sırayla 6 ve 7 eklersen farkı görürsün. top son eklenen 7’yi, front ilk eklenen 6’yı verir. Öğeyi kullanıp çıkarmak için önce değerini kopyala, ardından pop çağır. Bu işlemden sonra yığında 6, kuyrukta 7 kalır.",
     ],
   ),
   practice(
@@ -151,6 +161,11 @@ const lessons = [
       ref("container/map", "Ağaç ve ikili arama ağacı"),
       ref("container/set", "Sıralı anahtarlar"),
     ],
+    [
+      "Kökten yaprağa bir arama",
+      "Kök 6, yeni değer 8. Büyük olduğu için sağ bağlantı yeni düğümü gösterir ve ilk sonuç 8 olur. İkinci işlev 8 kökünün soluna 7 değerini koyar. Sol çocuk kökten küçüktür.",
+      "Bir ürün numarası ararken kök 8 ve hedef 7 ise sola git. Hedef 9 olsaydı sağa bakardın. O yönde bağlantı yoksa arama sonuçsuz biter. Kaydın bulunamadığını bildirirken boş bağlantı üzerinden deger alanını okumaya çalışma.",
+    ],
   ),
   practice(
     "cpp.C21.karma-tablo",
@@ -202,6 +217,11 @@ const lessons = [
       ],
     ],
     [ref("container/unordered_map", "Karma (hash) tablo mantığı")],
+    [
+      "Anahtar ile kova aynı şey değildir",
+      "İlk tabloda 7 anahtarı henüz yok. m[7] bir int değeri oluşturur ve sıfırla başlatır. Önce 6 eklenir, sonra değer bir artırılır. İkinci tabloda karma işlevi her anahtara sıfır verir. Buna rağmen 1 ve 2 ayrı anahtarlardır. Değerleri 7 ve 3 olduğu için toplam 10 olur.",
+      "Bir ürünün kaydı var mı diye bakarken köşeli ayraç kullanırsan eksik ürünü sıfır stokla ekleyebilirsin. C++20 ile contains üyeliği değiştirmeden denetler. Birçok anahtar aynı kovaya düşerse doğru cevap yine bulunabilir ama arama uzar.",
+    ],
   ),
 ];
 export const LESSONS = Object.fromEntries(lessons.map((l) => [l.id, l]));

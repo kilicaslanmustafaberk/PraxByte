@@ -38,6 +38,11 @@ const lessons = [
       ],
     ],
     [ref("language/auto", "auto ve tür çıkarımı")],
+    [
+      "İki ad aynı sayıyı mı gösteriyor?",
+      "İlk işlevde x değerini ve a kopyasını iki ayrı kutuya yaz. Başlangıçta ikisi de 6. Artırımdan sonra a 7, x 6 olur ve toplam 13 çıkar. İkinci işlevde 13 ile başlayan tek kutuya hem x hem a adını ver. Artırınca ikisi de 14 okur ve toplam 28 olur.",
+      "Bir fiyat listesini dolaşırken her fiyatı güncellemek için auto& kullanırsın. Yalnız indirimli etiketi hesaplayıp özgün fiyatı korumak istediğinde sayı kopyası işe yarar. Örneğin giriş 2 olursa ilk toplam 5, ikinci toplam 12 olur.",
+    ],
   ),
   practice(
     "cpp.C20.structured-binding",
@@ -90,6 +95,11 @@ const lessons = [
         "Yapısal bağlama (structured bindings)",
       ),
     ],
+    [
+      "Alanların sırası ve kopyanın etkisi",
+      "İlk çiftin alanları 6 ve 3. Ayrıştırılmış bağlama (structured binding) kopya üzerinde yapılınca a değeri 9 olurken p.first 6 kalır. Toplam 15 olur. Sonraki adımda a doğrudan satir alanına bağlıdır. Sütun değeri 2 eklenince satır 17 olur.",
+      "Tabloda imleci bir satır aşağı taşırken yalnız satır alanını değiştirmek istersin. Bağlamadaki adları değiştirmen alan sırasını değiştirmez. İkinci örnekte & işaretini kaldırırsan kopya değişir ve işlev özgün satırı, yani 15 değerini döndürür.",
+    ],
   ),
   practice(
     "cpp.C20.constexpr-consteval",
@@ -132,6 +142,11 @@ const lessons = [
     [
       ref("language/constexpr", "constexpr ve consteval fonksiyonlar"),
       ref("language/consteval", "constexpr ve consteval fonksiyonlar"),
+    ],
+    [
+      "Boyut ne zaman biliniyor?",
+      "İlk işlev x değerini ikiyle çarpar. 6 için sonuç 12 olur. İkinci işlevde paket(2) derleme sırasında 6 üretir. Son toplam 12 + 6 olur. Bu toplamın çalışma sırasında yapılmasına izin vardır.",
+      "Sensörden gelen sayıyı iki katına çıkarmak için iki kullanılabilir. Paketin değişmez başlık boyutunu hesaplayan paket ise burada sabit girdi ister. paket(x) yazsaydın sıradan işlev parametresi x sabit ifade olmadığı için derleyici çağrıyı reddederdi. Ekranda 6 görmen bu kuralı değiştirmez.",
     ],
   ),
   practice(
@@ -186,6 +201,11 @@ const lessons = [
       ref("string/basic_string_view", "std::span ve std::string_view"),
       ref("container/span", "std::span ve std::string_view"),
     ],
+    [
+      "Görünüm ne kadar yaşar?",
+      "İlk dizide 6 ve 2 var. span aynı belleğe baktığı için s[0] üzerindeki toplama dizinin ilk elemanını 8 yapar. İkinci dizi 1, 8 ve 3 içerir. subspan(1) ilk elemanı dışarıda bırakır. Kalan görünümün ilk değeri 8 olur.",
+      "Bir günlük satırından tarih bölümünü string_view ile ayırabilirsin. Satırın saklandığı bellek bırakılırsa görünüm geçersiz olur. Tarihi daha sonra da kullanacaksan kendi string kopyanı oluştur. Benzer biçimde yerel diziye bakan span değerini işlevden döndürme.",
+    ],
   ),
   practice(
     "cpp.C20.cpp23",
@@ -236,6 +256,11 @@ const lessons = [
     [
       ref("io/print", "C++23 ile gelen faydalı özellikler"),
       ref("utility/expected", "C++23 ile gelen faydalı özellikler"),
+    ],
+    [
+      "Boş sonuç ve hata bilgisi",
+      "Bu izleme C++20 ile çalışır. 6 metne çevrilince tek karakter eder. Sonraki işlev 1 alır. Tek sayı olduğu için optional boş kalır ve value_or(1) yedek değeri verir. Giriş 42 olsaydı iki karakter elde edilir, çift olan 2 saklanır ve sonuç 2 olurdu.",
+      "Dosyadan ayar okurken değerin bulunmadığını bilmek bazen yeterlidir. Eksik dosya ile bozuk sayı için farklı ileti göstereceksen hata nedenini de taşı. C++23 içindeki expected bunun için değer veya hata saklar. Buradaki yedek değer tek başına hangi durumun oluştuğunu açıklamaz.",
     ],
   ),
 ];
