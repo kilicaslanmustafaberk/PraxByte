@@ -13,10 +13,10 @@ import {
   sabit,
   satirSor,
   secSor,
-  uygulama,
   ve,
   veya,
 } from "./ortak.ts";
+import { uygulama } from "./pekistirme.ts";
 import {
   type Deger,
   type Islec,

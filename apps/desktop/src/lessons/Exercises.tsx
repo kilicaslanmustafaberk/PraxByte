@@ -159,13 +159,35 @@ function ExerciseBody(props: {
           satirlar={ex.tablo.satirlar}
         />
       )}
+      {ex.tablolar && (
+        <div className="pb-sql-ikili">
+          {ex.tablolar.map((t) => (
+            <TabloGorunumu
+              key={t.ad}
+              ad={t.ad}
+              sutunlar={t.sutunlar}
+              satirlar={t.satirlar}
+            />
+          ))}
+        </div>
+      )}
+      {ex.sonuc && (
+        <TabloGorunumu
+          ad={`İstenen sonuç · ${ex.sonuc.satirlar.length} satır`}
+          sutunlar={ex.sonuc.sutunlar.map((s) => ({
+            ...s,
+            anahtar: undefined,
+          }))}
+          satirlar={ex.sonuc.satirlar}
+        />
+      )}
       {ex.kind === "write" ? (
         <WriteInput ex={ex} value={lines} onChange={setLines} onEnter={check} />
       ) : ex.kind === "fill" ? (
         <FillInput ex={ex} value={lines} onChange={setLines} onEnter={check} />
       ) : (
         ex.code.length > 0 &&
-        (ex.tablo ? (
+        (ex.tablo || ex.tablolar ? (
           <SorguMetni satirlar={ex.code} />
         ) : (
           <Code lines={ex.code} />

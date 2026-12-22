@@ -10,8 +10,8 @@ import {
   kk,
   ms,
   secSor,
-  uygulama,
 } from "./ortak.ts";
+import { uygulama } from "./pekistirme.ts";
 import { sorguSonucu, type Tablo } from "./tablo.ts";
 import { Calisan, Kitap, Ogrenci, Urun } from "./veri.ts";
 

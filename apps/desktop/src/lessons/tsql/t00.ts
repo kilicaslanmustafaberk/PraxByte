@@ -1,14 +1,7 @@
 /** T00: Veritabanına başlangıç. Daha önce hiç veritabanı kullanmamış öğrenci için. */
 import { int, type LessonContent, pick } from "../types.ts";
-import {
-  boslukSor,
-  dersler,
-  kk,
-  ms,
-  satirSor,
-  secSor,
-  uygulama,
-} from "./ortak.ts";
+import { boslukSor, dersler, kk, ms, satirSor, secSor } from "./ortak.ts";
+import { uygulama } from "./pekistirme.ts";
 import { type Deger, hucre, type Tablo } from "./tablo.ts";
 import {
   Bolum,

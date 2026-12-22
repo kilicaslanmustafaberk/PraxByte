@@ -3,7 +3,7 @@
  * Kimlik (`id`) değişmez: profildeki ilerleme işaretleri ve yanlış örnekler bu kimliğe bağlıdır.
  */
 import { check, hex4, type Init, mnemonic, read, run } from "./sim8086.ts";
-import type { Sorgu, Tablo } from "./tsql/tablo.ts";
+import type { SonucTablosu, Sorgu, Tablo } from "./tsql/tablo.ts";
 
 export interface Section {
   heading: string;
@@ -106,6 +106,10 @@ interface ExerciseBase {
   input?: string[];
   /** T-SQL: sorunun dayandığı tablo; sorudan önce gösterilir. */
   tablo?: Tablo;
+  /** T-SQL: birden çok tabloya dayanan soruda bütün tablolar (`tablo` yerine). */
+  tablolar?: Tablo[];
+  /** T-SQL: istenen sonuç; öğrenci bu sonucu veren sorguyu bulur. */
+  sonuc?: SonucTablosu;
 }
 
 export interface ChoiceQuestion {

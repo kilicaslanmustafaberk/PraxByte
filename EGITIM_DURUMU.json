@@ -1238,7 +1238,7 @@
    "konular": {
     "tsql.T00.veri-ve-veritabani": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t00-veri-ve-veritabani",
@@ -1246,7 +1246,7 @@
     },
     "tsql.T00.tablo-satir-sutun": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t00-tablo-satir-sutun",
@@ -1254,7 +1254,7 @@
     },
     "tsql.T00.veri-turleri": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t00-veri-turleri",
@@ -1262,7 +1262,7 @@
     },
     "tsql.T00.birincil-anahtar": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t00-birincil-anahtar",
@@ -1270,7 +1270,7 @@
     },
     "tsql.T00.yabanci-anahtar": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t00-yabanci-anahtar",
@@ -1278,7 +1278,7 @@
     },
     "tsql.T00.null": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t00-null",
@@ -1286,7 +1286,7 @@
     },
     "tsql.T00.sql-ve-araclar": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t00-sql-ve-araclar",
@@ -1294,7 +1294,7 @@
     },
     "tsql.T01.select-from": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t01-select-from",
@@ -1302,7 +1302,7 @@
     },
     "tsql.T01.hesap-ve-takma-ad": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t01-hesap-ve-takma-ad",
@@ -1310,7 +1310,7 @@
     },
     "tsql.T01.distinct": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t01-distinct",
@@ -1318,7 +1318,7 @@
     },
     "tsql.T02.karsilastirma": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t02-where",
@@ -1326,7 +1326,7 @@
     },
     "tsql.T02.and-or-not": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t02-and-or-not",
@@ -1334,7 +1334,7 @@
     },
     "tsql.T02.in-between": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t02-in-between",
@@ -1342,7 +1342,7 @@
     },
     "tsql.T02.like": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t02-like",
@@ -1350,7 +1350,7 @@
     },
     "tsql.T02.is-null": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t02-is-null",
@@ -1358,7 +1358,7 @@
     },
     "tsql.T03.order-by": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t03-order-by",
@@ -1366,7 +1366,7 @@
     },
     "tsql.T03.top": {
      "asama": "test-ediliyor",
-     "icerikSurumu": 1,
+     "icerikSurumu": 2,
      "teknikDogrulama": "kaynak-eslendi",
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t03-top",

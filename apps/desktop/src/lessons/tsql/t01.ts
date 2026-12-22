@@ -9,8 +9,8 @@ import {
   ms,
   rastgeleKarsi,
   secSor,
-  uygulama,
 } from "./ortak.ts";
+import { uygulama } from "./pekistirme.ts";
 import {
   type Secim,
   type Sorgu,

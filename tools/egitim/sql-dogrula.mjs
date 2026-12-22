@@ -142,6 +142,7 @@ function alistirmaDenetle(e, yer) {
 				let k = 0;
 				const dolu = metin.replace(/___/g, () => (k === b ? (k++, y) : e.answer[k++]));
 				if (/LIKE N?'[^']*\[/.test(dolu)) { kaydet(yer, dolu, "LIKE aralığı", { bosOlmamali: true, kabul: e.accept }); say.atlanan++; continue; }
+				if (/WITH TIES/i.test(dolu)) { kaydet(yer, dolu, "WITH TIES", { bosOlmamali: true, kabul: e.accept }); say.atlanan++; continue; }
 				say.bosluk++;
 				try {
 					const r = calistir(cevir([dolu])).join("\n");
@@ -155,13 +156,57 @@ function alistirmaDenetle(e, yer) {
 	}
 }
 
+/** 0.8.0C soru biçimleri: sonuçtan sorguya, iki sorguyu karşılaştırma ve satır satır koşul sonucu. */
+function secmeliDenetle(e, yer) {
+	const atla = (sql, neden, beklenti) => { kaydet(yer, sql, neden, beklenti); say.atlanan++; };
+	const ozel = (sql) => (/WITH TIES/.test(sql) ? "WITH TIES" : /LIKE N?'[^']*\[/.test(sql) ? "LIKE aralığı" : null);
+	const q = e.questions[0];
+	if (e.sonuc && !e.tablolar) {
+		const sirali = /ORDER BY/.test(q.answer);
+		const kimlik = (sql) => { const p = db.prepare(cevir([sql])); const ad = p.columns().map((c) => c.name); const r = calistir(cevir([sql])); return JSON.stringify([ad, sirali ? r : r.sort()]); };
+		const satir = e.sonuc.satirlar.map(yuvarla);
+		const hedef = JSON.stringify([e.sonuc.sutunlar.map((s) => s.ad), sirali ? satir : satir.sort()]);
+		for (const o of q.options) {
+			const neden = ozel(o);
+			if (neden) { atla(o, neden, { sonuc: e.sonuc.satirlar, ayniMi: o === q.answer }); continue; }
+			say.sorgu++;
+			if ((kimlik(o) === hedef) !== (o === q.answer)) hatalar.push(`${yer}: seçenek denetimi tutmadı: ${o}`);
+		}
+	}
+	if (e.code[0] === "-- A") {
+		const b = e.code.indexOf("-- B");
+		const iki = [e.code.slice(1, b), e.code.slice(b + 1)];
+		if (iki.some((x) => ozel(x.join(" ")))) return atla(iki.map((x) => x.join("\n")).join("\n"), "WITH TIES", { cevap: q.answer });
+		const pk = e.tablo.sutunlar[0].ad;
+		const [ka, kb] = iki.map((x) => new Set(calistir(cevir([`SELECT ${pk}`, ...x.slice(1)]))));
+		const a = [...ka].some((x) => !kb.has(x)), c = [...kb].some((x) => !ka.has(x));
+		const bas = a && c ? "Her sorguda" : a ? "A, B" : c ? "B, A" : "İki sorgu aynı";
+		say.sorgu++;
+		if (!q.answer.startsWith(bas)) hatalar.push(`${yer}: karşılaştırma ${bas}, cevap ${q.answer}\n${e.code.join("\n")}`);
+	}
+	if (q.options.includes("bilinmiyor")) {
+		const kosul = e.code[0].replace(/^WHERE /, "").replace(/\bN'/g, "'");
+		const pk = e.tablo.sutunlar[0].ad;
+		for (const x of e.questions) {
+			const id = e.tablo.satirlar[Number.parseInt(x.label, 10) - 1][0];
+			const v = JSON.parse(calistir(`SELECT (${kosul}) FROM ${e.tablo.ad} WHERE ${pk} = ${id}`)[0])[0];
+			say.sorgu++;
+			if ((v === null ? "bilinmiyor" : v ? "doğru" : "yanlış") !== x.answer) hatalar.push(`${yer}: ${x.label} için ${v}, cevap ${x.answer}\n${kosul}`);
+		}
+	}
+}
+
 const dersler = CATALOG.filter((m) => m.course.id === "tsql");
 for (const m of dersler) {
 	const l = await m.load();
 	for (const s of [...l.intro, ...l.details]) if (s.sql?.sorgu) sorguDenetle(s.sql.sorgu, `${m.id} / ${s.heading}`);
 	if (l.sahne) sorguDenetle(l.sahne, `${m.id} / sahne`);
 	for (const g of l.exercises)
-		for (let t = 0; t < TOHUM; t++) alistirmaDenetle(g.make(t), `${m.id}/${g.id}/${t}`);
+		for (let t = 0; t < TOHUM; t++) {
+			const e = g.make(t);
+			alistirmaDenetle(e, `${m.id}/${g.id}/${t}`);
+			if (e.kind === "choice") secmeliDenetle(e, `${m.id}/${g.id}/${t}`);
+		}
 }
 console.log(`${dersler.length} ders · ${say.sorgu} sonuç · ${say.sira} sıralama · ${say.bosluk} kabul edilen yazım denetlendi; ${say.atlanan} sorgu ve ${say.siraAtlanan} metin sıralaması kapsam dışı`);
 console.log("Not: SQLite ile bağımsız hesap karşılaştırmasıdır; gerçek SQL Server sınaması yapılmadı.");

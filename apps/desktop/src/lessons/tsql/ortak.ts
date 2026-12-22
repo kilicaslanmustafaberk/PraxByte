@@ -1,12 +1,10 @@
 /** T-SQL ders dosyalarının ortak yardımcıları: kaynaklar, kısa yazım ve alıştırma aileleri. */
 import { choice } from "../cpp/common.ts";
 import {
-  type Exercise,
-  type ExerciseGenerator,
   type Family,
-  generator,
   type LessonContent,
   pick,
+  pickDistinct,
   type Source,
 } from "../types.ts";
 import {
@@ -14,7 +12,9 @@ import {
   hucre,
   type Islec,
   type Kosul,
+  kosulMetni,
   kosulSonucu,
+  mantikAdi,
   type Sorgu,
   sabit,
   sorguAdimlari,
@@ -252,19 +252,181 @@ export const boslukSor = (
   },
 });
 
-export const uygulama = (
-  id: string,
-  kolay: Family[],
-  orta: Family[],
-  zor: Family[],
-): ExerciseGenerator[] =>
-  (
-    [
-      ["kolay", "Kolay", kolay],
-      ["orta", "Orta", orta],
-      ["zor", "Zor", zor],
-    ] as [string, Exercise["level"], Family[]][]
-  ).map(([on, duzey, aile]) => generator(`${on}-${id}`, 1, duzey, aile));
+/** Sonuçların karşılaştırılacak metni; sıra yalnız sorguda ORDER BY varsa önemlidir. */
+const sonucKimligi = (q: Sorgu): string => {
+  const s = sorguSonucu(q);
+  const satir = s.satirlar.map((x) => JSON.stringify(x));
+  return JSON.stringify([
+    s.sutunlar.map((x) => x.ad),
+    q.sirala?.length ? satir : satir.sort(),
+  ]);
+};
+export const tekSatir = (q: Sorgu) => sorguMetni(q).join(" ");
+
+/** "Bu sonucu hangi sorgu verir?" Sonucu doğru sorguyla aynı olan çeldirici elenir. */
+export const sonucaSorgu = (
+  ad: string,
+  ipucu: string,
+  uret: (r: R) => { dogru: Sorgu; yanlis: [Sorgu, string][] },
+): Family => ({
+  name: ad,
+  make: (r) => {
+    let s = uret(r);
+    let yanlis: Record<string, string> = {};
+    for (let i = 0; i < 60; i++) {
+      const hedef = sonucKimligi(s.dogru);
+      yanlis = Object.fromEntries(
+        s.yanlis
+          .filter(([q]) => sonucKimligi(q) !== hedef)
+          .map(([q, neden]) => [tekSatir(q), neden]),
+      );
+      if (
+        Object.keys(yanlis).length > 1 &&
+        sorguSonucu(s.dogru).satirlar.length
+      )
+        break;
+      s = uret(r);
+    }
+    return {
+      kind: "choice",
+      title: ad,
+      prompt: "Aşağıdaki sonucu hangi sorgu verir?",
+      code: [],
+      tablo: s.dogru.tablo,
+      sonuc: sorguSonucu(s.dogru),
+      questions: [choice(r, "Sorgu", tekSatir(s.dogru), yanlis)],
+      hints: [ipucu],
+      solution: [
+        `Doğru sorgu: ${tekSatir(s.dogru)}`,
+        ...sorguAdimlari(s.dogru)
+          .filter((a) => a.asama !== "WHERE" || a.not.startsWith("Süzme"))
+          .map((a) => `${a.asama}: ${a.not}`),
+      ],
+    };
+  },
+});
+
+/** İki sorgunun döndürdüğü satırları karşılaştırır. */
+export const ikiSorgu = (
+  ad: string,
+  ipucu: string,
+  uret: (r: R) => { a: Sorgu; b: Sorgu; neden: string },
+): Family => ({
+  name: ad,
+  make: (r) => {
+    const { a, b, neden } = uret(r);
+    const ka = [...sorguSonucu(a).kaynak].sort((x, y) => x - y);
+    const kb = [...sorguSonucu(b).kaynak].sort((x, y) => x - y);
+    const fazlaA = ka.filter((i) => !kb.includes(i));
+    const fazlaB = kb.filter((i) => !ka.includes(i));
+    const SEC = {
+      ayni: "İki sorgu aynı satırları döndürür.",
+      a: "A, B’nin bütün satırlarını ve en az bir satır daha döndürür.",
+      b: "B, A’nın bütün satırlarını ve en az bir satır daha döndürür.",
+      fark: "Her sorguda, diğerinde olmayan en az bir satır vardır.",
+    };
+    const dogru =
+      fazlaA.length && fazlaB.length
+        ? "fark"
+        : fazlaA.length
+          ? "a"
+          : fazlaB.length
+            ? "b"
+            : "ayni";
+    const adlar = (l: number[]) =>
+      l.map((i) => tanit(a.tablo, i)).join(", ") || "yok";
+    return {
+      kind: "choice",
+      title: ad,
+      prompt: "İki sorgunun döndürdüğü satırlar için hangisi doğrudur?",
+      code: ["-- A", ...sorguMetni(a), "-- B", ...sorguMetni(b)],
+      tablo: a.tablo,
+      questions: [
+        choice(
+          r,
+          "Karşılaştırma",
+          SEC[dogru],
+          Object.fromEntries(
+            Object.values(SEC)
+              .filter((x) => x !== SEC[dogru])
+              .map((x) => [
+                x,
+                "Her satırı iki koşulda ayrı ayrı dene ve iki listeyi yan yana yaz.",
+              ]),
+          ),
+        ),
+      ],
+      hints: [ipucu],
+      solution: [
+        `A sorgusunun satırları: ${adlar(ka)}.`,
+        `B sorgusunun satırları: ${adlar(kb)}.`,
+        neden,
+      ],
+    };
+  },
+});
+
+/** Birkaç durumu aynı sınıflara ayırtır: [durum, sınıf, neden]. */
+export const siniflaSor = (
+  ad: string,
+  soru: string,
+  ipucu: string,
+  uret: (r: R) => {
+    durumlar: [string, string, string][];
+    siniflar: string[];
+    tablo?: Tablo;
+    kod?: string[];
+    soru?: string;
+  },
+  adet = 3,
+): Family => ({
+  name: ad,
+  make: (r) => {
+    const u = uret(r);
+    const secilen = pickDistinct(r, u.durumlar, adet);
+    return {
+      kind: "choice",
+      title: ad,
+      prompt: u.soru ?? soru,
+      code: u.kod ?? [],
+      tablo: u.tablo,
+      questions: secilen.map(([durum, sinif, neden], i) => ({
+        id: `d${i}`,
+        label: durum,
+        options: u.siniflar,
+        answer: sinif,
+        why: Object.fromEntries(
+          u.siniflar.filter((x) => x !== sinif).map((x) => [x, neden]),
+        ),
+      })),
+      hints: [ipucu],
+      solution: secilen.map(([d, s, n]) => `${d} → ${s}. ${n}`),
+    };
+  },
+});
+
+/** Koşulu satırlar için "doğru / yanlış / bilinmiyor" olarak değerlendirtir. */
+export const satirMantigi = (
+  ad: string,
+  ipucu: string,
+  uret: (r: R) => { tablo: Tablo; kosul: Kosul },
+): Family =>
+  siniflaSor(ad, "WHERE koşulunun her satırdaki sonucunu seç.", ipucu, (r) => {
+    const { tablo, kosul } = uret(r);
+    return {
+      tablo,
+      kod: [`WHERE ${kosulMetni(tablo, kosul)}`],
+      siniflar: ["doğru", "yanlış", "bilinmiyor"],
+      durumlar: tablo.satirlar.map((s, i) => {
+        const k = kosulSonucu(tablo, kosul, s);
+        return [
+          tanit(tablo, i),
+          mantikAdi(k.sonuc),
+          `${k.adimlar.join("; ")}. ${k.sonuc === true ? "Satır döner." : "Satır dönmez."}`,
+        ];
+      }),
+    };
+  });
 
 /** Tek karşılaştırmalı koşul üretir; sayı ve tarih sütunlarından seçer. */
 export function rastgeleKarsi(

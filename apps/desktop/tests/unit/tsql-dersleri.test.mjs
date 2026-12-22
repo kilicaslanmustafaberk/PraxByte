@@ -234,3 +234,24 @@ test("satır seçme denetimi: boş cevap, fazla, eksik ve NULL uyarısı", () =>
   assert.match(checkRows(ex, [1, 2, 4], false).message, /1 satır fazla.*NULL/);
   assert.equal(checkRows({ ...ex, answer: [] }, [], true).status, "ok");
 });
+
+test("her düzeyde en az üç farklı aile var ve hazır sonuç yalnız doğru seçenekle anlatılır", async () => {
+  for (const m of tsql) {
+    const l = await m.load();
+    for (const g of l.exercises) {
+      assert.ok(g.families.length >= 3, `${m.id}/${g.id}`);
+      assert.equal(new Set(g.families).size, g.families.length);
+      for (let i = 0; i < 90; i++) {
+        const e = g.make(i);
+        const yer = `${m.id}/${g.id}/${i}`;
+        if (e.sonuc) assert.ok(e.sonuc.satirlar.length > 0, yer);
+        for (const q of e.questions ?? []) {
+          assert.ok(q.options.length >= 2, yer);
+          // Her yanlış seçenek neden yanlış olduğunu söyler.
+          for (const o of q.options)
+            if (o !== q.answer) assert.ok(q.why?.[o], `${yer}: ${o}`);
+        }
+      }
+    }
+  }
+});
