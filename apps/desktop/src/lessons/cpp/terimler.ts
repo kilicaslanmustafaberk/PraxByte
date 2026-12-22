@@ -212,3 +212,44 @@ export const EK_TERIMLER: Record<string, [string, string, string][]> = {
     ],
   ],
 };
+
+/** İlk terimin sözlük tanımı; ders girişindeki metin terimi doğrudan tanımlamıyorsa burada durur. */
+export const TANIMLAR: Record<string, string> = {
+  "cpp.C19.raii":
+    "Kaynağı nesnenin kurucusunda alıp yıkıcısında bırakma yöntemi; kapsam bitince temizlik kendiliğinden olur.",
+  "cpp.C19.akilli-pointerlar":
+    "Paylaşılan nesneyi yaşatmadan izleyen akıllı pointer (std::weak_ptr); erişmeden önce lock() ile denetlenir.",
+  "cpp.C19.tasima":
+    "Bir nesnenin tuttuğu kaynağı kopyalamak yerine başka bir nesneye devretme.",
+  "cpp.C19.sifir-uc-bes":
+    "Kaynağı hazır türlere bırakıp sınıfa özel kopya, taşıma ve yıkım kodu yazmama ilkesi.",
+  "cpp.C20.auto":
+    "Derleyicinin değişkenin türünü başlangıç ifadesinden belirlemesi; tür sonradan değişmez.",
+  "cpp.C20.structured-binding":
+    "Bir çiftin, yapının ya da dizinin öğelerine tek satırda ayrı adlar verme: auto [a, b] = ...",
+  "cpp.C20.constexpr-consteval":
+    "Değeri derleme sırasında hesaplanabilen ifade.",
+  "cpp.C20.span-string-view":
+    "Veriye sahip olmadan, onu kopyalamadan bir bölümüne bakan hafif nesne (std::span, std::string_view).",
+  "cpp.C20.cpp23":
+    "Derleyicinin ya da kitaplığın bir özelliği destekleyip desteklemediğini bildiren önişlemci adı (örneğin __cpp_lib_print).",
+  "cpp.C21.bagli-liste":
+    "Bağlı veri yapılarında bir değeri ve başka düğümlere bağlantıyı tutan parça.",
+  "cpp.C21.yigin-kuyruk":
+    "Yığın son gireni önce, kuyruk ilk gireni önce çıkaran veri yapısıdır.",
+  "cpp.C21.agac-temelleri":
+    "Her düğümün solunda küçük, sağında büyük anahtarların durduğu ikili ağaç.",
+  "cpp.C21.karma-tablo":
+    "Anahtardan bir sayı üreten fonksiyon; tablo bu sayıyla kaydın kovasını seçer.",
+  "cpp.C22.arama": "Sıralı aralıkta hedeften küçük olmayan ilk öğenin konumu.",
+  "cpp.C22.siralama":
+    "Sıralama sürerken dizinin baştan itibaren kendi içinde sıralanmış bölümü.",
+  "cpp.C22.karmasiklik":
+    "Girdi büyüdükçe işlem sayısının en çok hangi hızla arttığını gösteren yazım; saniye ölçmez.",
+  "cpp.C23.coklu-dosya":
+    "Bir kaynak dosyanın, eklediği başlıklarla birlikte ön işlemden geçip tek başına derlenen hâli.",
+  "cpp.C23.tanimsiz-davranis":
+    "Standardın sonucunu tanımlamadığı işlem; program öngörülemez davranabilir.",
+  "cpp.C23.kod-duzeni":
+    "Bir işlevin ya da sınıfın yalnız tek bir işten sorumlu olması ilkesi.",
+};

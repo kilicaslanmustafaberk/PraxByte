@@ -916,7 +916,11 @@ export const L_KAYDIRMA: LessonContent = {
       en: "arithmetic shift",
       meaning: "İşareti koruyan kaydırma (SAR).",
     },
-    { tr: "Dörtlü", en: "nibble", meaning: "Dört bit; bir onaltılık basamak." },
+    {
+      tr: "Yarım bayt",
+      en: "nibble",
+      meaning: "Dört bit; bir onaltılık rakam. Bu derste kısaca dörtlü denir.",
+    },
   ],
   mistakes: [
     {

@@ -1112,7 +1112,7 @@ const map: LessonContent = {
       heading: "Ekleme ve arama",
       paragraphs: [
         'stok["kalem"] = 10; anahtar yoksa ekler, varsa değeri değiştirir. stok.contains("defter") (C++20) anahtarın olup olmadığını söyler; stok.count("defter") da 0 ya da 1 döndürür. stok.at("kalem") değeri verir ve anahtar yoksa std::out_of_range fırlatır.',
-        "Adım adım izleme küçük bir stok tablosu kuruyor; dolaşırken anahtarların alfabetik geldiğine dikkat et.",
+        "Adım adım izleme küçük bir stok tablosu kuruyor; dolaşırken anahtarların alfabetik geldiğine dikkat et. for (const auto& kayit : stok) satırında auto, kaydın türünü (std::pair<const std::string, int>) derleyicinin belirlemesi demektir; const & ise kaydı kopyalamadan yalnız okur.",
       ],
     },
     {

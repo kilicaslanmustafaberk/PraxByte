@@ -1717,7 +1717,7 @@ const LISTE: LessonContent[] = [
     why: "Raporda NULL yerine “Belirtilmemiş” yazmak, notu “Geçti” ya da “Kaldı” diye göstermek istersin. İlkini ISNULL ve COALESCE, ikincisini CASE yapar.",
     use: "Okunur raporlar, kademeli fiyat, durum etiketleri ve eksik değer yönetimi.",
     terms: [
-      ["ISNULL", "is null", "Değer NULL ise yerine ikinci değeri verir."],
+      ["ISNULL", "ISNULL", "Değer NULL ise yerine ikinci değeri verir."],
       ["COALESCE", "coalesce", "Listedeki NULL olmayan ilk değeri verir."],
       [
         "CASE ifadesi",

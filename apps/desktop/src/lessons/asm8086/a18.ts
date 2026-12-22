@@ -530,7 +530,11 @@ export const L_BCD: LessonContent = {
       en: "unpacked BCD",
       meaning: "Her baytta bir rakam, düşük dörtlüde.",
     },
-    { tr: "Dörtlü", en: "nibble", meaning: "4 bit; bir onaltılık rakam." },
+    {
+      tr: "Yarım bayt",
+      en: "nibble",
+      meaning: "4 bit; bir onaltılık rakam. Bu derste kısaca dörtlü denir.",
+    },
   ],
   mistakes: [
     {

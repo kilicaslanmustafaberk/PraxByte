@@ -300,7 +300,9 @@ const P_HARD = generator("zor-akil-yurut", 1, "Zor", [
   {
     name: "makine kodu okuma",
     make(r, first) {
-      const v = first ? 10 : int(r, 1, 255);
+      const n = int(r, 1, 255);
+      // 184 = B8h: veri baytı işlem koduyla aynı görünür ve soru belirsizleşir.
+      const v = first ? 10 : n === 0xb8 ? 0xb7 : n;
       const hx = v.toString(16).toUpperCase().padStart(2, "0");
       return {
         kind: "choice",

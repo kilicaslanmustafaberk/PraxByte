@@ -981,7 +981,7 @@ export const L_CARPMA: LessonContent = {
     {
       heading: "Bayraklar",
       paragraphs: [
-        "Üst yarı (AH ya da DX) anlamlıysa CF = OF = 1 olur: MUL'da üst yarı sıfır değilse, IMUL'da üst yarı alt yarının işaret uzantısı değilse. AF, PF, SF ve ZF tanımsızdır; çarpımdan sonra ZF'ye güvenme.",
+        "Üst yarı (AH ya da DX) anlamlıysa CF = OF = 1 olur: MUL'da üst yarı sıfır değilse, IMUL'da üst yarı alt yarının işaretle genişletilmiş hâli değilse. AF, PF, SF ve ZF tanımsızdır; çarpımdan sonra ZF'ye güvenme.",
       ],
     },
     {
@@ -1011,7 +1011,7 @@ export const L_CARPMA: LessonContent = {
       "1 000 000 = 000F4240h: DX = 000Fh, AX = 4240h, CF = 1.",
       "AL = FCh (−4).",
       "CL = 3.",
-      "−12 = FFF4h: AX'e yazıldı; AH alt yarının işaret uzantısı, CF = 0. DX değişmedi.",
+      "−12 = FFF4h: AX'e yazıldı; AH alt yarının işaretle genişletilmiş hâli, CF = 0. DX değişmedi.",
     ],
     expect: { DX: 0x000f, AX: 0xfff4, CF: 0 },
   },
@@ -1032,7 +1032,7 @@ export const L_CARPMA: LessonContent = {
   ],
   terms: [
     {
-      tr: "Akümülatör",
+      tr: "Biriktirici",
       en: "accumulator",
       meaning: "Çarpma ve bölmede örtük kullanılan AL/AX.",
     },
@@ -1042,7 +1042,7 @@ export const L_CARPMA: LessonContent = {
       meaning: "Komutta yazılmayan ama kullanılan yazmaç.",
     },
     {
-      tr: "İşaret uzantısı",
+      tr: "İşaretli genişletme",
       en: "sign extension",
       meaning: "İşaret bitinin üst yarıya kopyalanması.",
     },

@@ -2647,7 +2647,7 @@ const getline: LessonContent = {
         "Girdiden satır sonuna kadar bütün karakterleri okuyan fonksiyon.",
     },
     {
-      tr: "Girdi akışı",
+      tr: "Giriş akışı",
       en: "input stream",
       meaning:
         "Klavyeden ya da dosyadan gelen karakterlerin sırayla okunduğu kaynak (std::cin).",

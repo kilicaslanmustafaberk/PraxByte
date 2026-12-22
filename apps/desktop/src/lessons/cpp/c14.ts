@@ -695,7 +695,7 @@ const uzayGemisi: LessonContent = {
     {
       heading: "Sonucu doğrudan kullanmak",
       paragraphs: [
-        "<=> sonucu 0 ile karşılaştırılır. int'ler için sonuç türü std::strong_ordering'dir.",
+        "<=> sonucu 0 ile karşılaştırılır. int'ler için sonuç türü std::strong_ordering'dir. auto, bu uzun tür adını yazmak yerine türü derleyicinin belirlemesini sağlar.",
       ],
       code: prog(
         [

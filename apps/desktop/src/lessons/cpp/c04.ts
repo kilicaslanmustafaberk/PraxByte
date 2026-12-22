@@ -1917,6 +1917,7 @@ const kosulIfadesi: LessonContent = {
       heading: "Tür uyumu",
       paragraphs: [
         "İki seçeneğin türü ortak bir türe çevrilebilmelidir. int ile double karşılaşırsa sonuç double olur: (kosul ? 7 : 2.5) ifadesinin türü double'dır ve koşul doğru olsa bile değer 7.0'dır.",
+        "Aşağıdaki auto, değişkenin türünü sağdaki ifadeden derleyicinin belirlemesi demektir; burada tür double olur. auto'nun ayrıntısı C20 modülündedir.",
         "Ortak türü olmayan seçenekler (ör. bir sayı ve bir metin) derleme hatası verir.",
       ],
       code: prog([

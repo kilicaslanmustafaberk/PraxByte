@@ -816,6 +816,7 @@ const dinamikBellek: LessonContent = {
       heading: "Neden kaçınılır?",
       paragraphs: [
         "C++ Core Guidelines R.11, new ve delete'i doğrudan çağırmaktan kaçınmayı önerir. Bir fonksiyon delete'e ulaşmadan return ya da istisna ile çıkarsa bellek sızar. Bunun yerine belleği kendiliğinden yöneten araçlar kullanılır: diziler için std::vector, tek nesne için std::unique_ptr. Bunlar kapsamdan çıkınca belleği kendileri geri verir.",
+        "Koddaki auto, p'nin türünü (std::unique_ptr<int>) derleyicinin sağdaki ifadeden belirlemesini sağlar. std::vector C16, akıllı pointer'lar C19 modülünde ayrıntılı işlenir; burada yalnız elle delete yazmadıklarına bak.",
       ],
       code: prog(
         [

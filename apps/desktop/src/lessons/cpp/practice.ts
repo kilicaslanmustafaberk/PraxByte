@@ -1,7 +1,7 @@
 import type { LessonContent, Source } from "../types.ts";
 import { generator, int } from "../types.ts";
 import { at, choice, fprog, outEx, st } from "./common.ts";
-import { EK_TERIMLER } from "./terimler.ts";
+import { EK_TERIMLER, TANIMLAR } from "./terimler.ts";
 
 type Case = [
   name: string,
@@ -67,7 +67,10 @@ export function practice(
     topic,
     why,
     use,
-    terms: [term, ...(EK_TERIMLER[topic] ?? [])].map(([tr, en, meaning]) => ({
+    terms: [
+      [term[0], term[1], TANIMLAR[topic] ?? meaning],
+      ...(EK_TERIMLER[topic] ?? []),
+    ].map(([tr = "", en = "", meaning = ""]) => ({
       tr,
       en,
       meaning,
@@ -76,7 +79,15 @@ export function practice(
     details: [
       { heading: "Uygulama ilkeleri", paragraphs: [detail] },
       ...(inceleme
-        ? [{ heading: inceleme[0], paragraphs: inceleme.slice(1) }]
+        ? [
+            {
+              heading: inceleme[0],
+              paragraphs: [
+                `“${cases[0][0]}” ve ardından “${cases[1][0]}” örneğindeki işlevlerin giriş 6 ile art arda çağrıldığını düşün.`,
+                ...inceleme.slice(1),
+              ],
+            },
+          ]
         : []),
       ...sections.slice(1),
     ],

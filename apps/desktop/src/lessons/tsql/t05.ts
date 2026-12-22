@@ -899,7 +899,7 @@ const LISTE: LessonContent[] = [
     use: "Sık alışveriş yapan müşteriler, yüksek toplamlı ürünler ve yinelenen kayıtları bulma.",
     terms: [
       ["HAVING", "having", "Grupları, hesaplanan özete göre süzer."],
-      ["Satır süzgeci", "WHERE", "Gruplamadan önce tek tek satırları eler."],
+      ["WHERE", "WHERE", "Gruplamadan önce tek tek satırları eler."],
       [
         "Mantıksal işlem sırası",
         "logical processing order",

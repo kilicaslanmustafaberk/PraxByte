@@ -1264,7 +1264,7 @@ const IO_EASY = generator("port-kolay", 1, "Kolay", [
           ),
         ],
         hints: [
-          "Veri yazmacı her zaman akümülatördür (AL ya da AX).",
+          "Veri yazmacı her zaman biriktiricidir (AL ya da AX).",
           "Port ya anlık bayt ya DX.",
         ],
         solution: [`${v}. Kurallar: veri AL/AX; port 0–255 anlık ya da DX.`],
@@ -1361,7 +1361,7 @@ const IO_EASY = generator("port-kolay", 1, "Kolay", [
               text: `${h2(p)} bayt`,
               why: "İşlenen port numarasıdır, uzunluk değil.",
             },
-            { text: "1 bayt, belleğe", why: "IN veriyi akümülatöre yazar." },
+            { text: "1 bayt, belleğe", why: "IN veriyi biriktiriciye yazar." },
           ]),
         ],
         hints: ["Genişliği hedef yazmaç belirler.", "AL bayt, AX sözcük."],
@@ -1705,7 +1705,7 @@ export const L_PORT: LessonContent = {
       meaning: "Aygıtın G/Ç adres alanındaki adresi.",
     },
     {
-      tr: "Akümülatör",
+      tr: "Biriktirici",
       en: "accumulator",
       meaning: "AL ya da AX; IN/OUT verisi yalnız bunlarla taşınır.",
     },

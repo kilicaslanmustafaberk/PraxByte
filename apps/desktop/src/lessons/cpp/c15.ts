@@ -726,7 +726,7 @@ const istisnalar: LessonContent = {
   ],
   details: [
     {
-      heading: "Yığının çözülmesi",
+      heading: "Yığın çözülmesi",
       paragraphs: [
         "İstisna fonksiyonlardan yukarı doğru ilerlerken çıkılan her kapsamdaki yerel nesnelerin destructor'ları çalışır (stack unwinding). Böylece RAII ile tutulan dosyalar ve bellek istisna olsa bile serbest bırakılır.",
       ],
@@ -841,7 +841,7 @@ const istisnalar: LessonContent = {
       meaning: "Belirli türdeki istisnayı ele alan blok.",
     },
     {
-      tr: "Yığının çözülmesi",
+      tr: "Yığın çözülmesi",
       en: "stack unwinding",
       meaning: "İstisna yukarı giderken yerel nesnelerin yok edilmesi.",
     },
