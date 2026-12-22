@@ -2,11 +2,11 @@
  "bicim": 1,
  "guncelleme": "2026-12-22",
  "aktifGorev": {
-  "asama": "0.8.0A",
+  "asama": "0.8.6",
   "durum": "test-ediliyor",
   "dil": "tsql",
-  "konu": "tsql.T00-T03",
-  "aciklama": "17 T-SQL dersi yazıldı. Kurallar Microsoft belgeleriyle karşılaştırıldı; gerçek SQL Server sınaması ve insan incelemesi bekliyor."
+  "konu": "tsql.T00-T14",
+  "aciklama": "65 T-SQL dersi, görsel SQL ortamı ve üç bitirme projesi yazıldı. Sonuçlar SQLite ile karşılaştırıldı; gerçek SQL Server sınaması ve insan incelemesi bekliyor."
  },
  "asamalar": {
   "planlandi": "Planlandı",
