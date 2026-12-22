@@ -91,6 +91,8 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 		const n = ++istek;
 		suren = { n, iptal: false };
 		const bu = suren;
+		// Gerçekte olaylar komuttan bağımsız bir yoldan ve gecikerek gelebilir.
+		if (t.olayGecikmesi) await bekle(t.olayGecikmesi);
 		yay("pb-cpp-olay", { oturum, istek: n, tur });
 		const son = performance.now() + ms;
 		while (performance.now() < son && !bu.iptal && !(bu.bitir)) await bekle(10);
@@ -199,7 +201,7 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 				else suren.bitir = true;
 				const { n, iptal } = await is;
 				const stdout = iptal ? "Adınız: " : `Adınız: Merhaba ${t.gelen}`;
-				if (!iptal) yay("pb-cpp-akis", { oturum, tur: "cikti", veri: b(`Merhaba ${t.gelen}`) });
+				if (!iptal && !t.sonParcaDuser) yay("pb-cpp-akis", { oturum, tur: "cikti", veri: b(`Merhaba ${t.gelen}`) });
 				return { oturum, istek: n, durum: iptal ? "iptal" : "bitti", cikis: iptal ? 1 : 0, stdout, stderr: "", sureMs: 5, tepeBellek: 1, tuzak: null };
 			}
 			const p = t.program(exe.kaynak, girdi);
@@ -209,7 +211,7 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 				stdout: iptal ? "" : p.stdout.replaceAll("\n", "\r\n"), stderr: "", sureMs: 5, tepeBellek: 1, tuzak: p.tuzak ?? null,
 			};
 		},
-		cpp_girdi: ({ metin }) => { if (metin !== null) t.gelen += metin; if (suren) suren.bitir = true; return true; },
+		cpp_girdi: ({ istek: i, metin }) => { if (suren?.n !== i) return false; if (metin !== null) t.gelen += metin; if (suren) suren.bitir = true; return true; },
 		cpp_iptal: () => { if (suren) suren.iptal = true; return true; },
 		"plugin:event|listen": ({ event, handler }) => { const id = no++; dinleyen.set(id, { event, handler }); return id; },
 		"plugin:event|unlisten": ({ eventId }) => { dinleyen.delete(eventId); },
@@ -269,8 +271,17 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, pake
 		bekleyen.get(m.id)?.(m);
 		bekleyen.delete(m.id);
 	});
+	// Yanıt gelmezse sınama sonsuza dek beklemez: bağlantı kapanınca ya da 30 saniyede hata verir.
 	const gonder = (method, params = {}) =>
-		new Promise((r) => { bekleyen.set(++no, r); ws.send(JSON.stringify({ id: no, method, params })); });
+		new Promise((r, hata) => {
+			const id = ++no;
+			const bitir = (f) => (x) => { clearTimeout(sure); ws.removeEventListener("close", kapandi); bekleyen.delete(id); f(x); };
+			const kapandi = () => bitir(hata)(Error(`Tarayıcı bağlantısı kapandı: ${method}`));
+			const sure = setTimeout(() => bitir(hata)(Error(`Tarayıcı yanıt vermedi: ${method}`)), 30_000);
+			ws.addEventListener("close", kapandi);
+			bekleyen.set(id, bitir(r));
+			ws.send(JSON.stringify({ id, method, params }));
+		});
 	const d = async (ifade) => {
 		const r = await gonder("Runtime.evaluate", { expression: ifade, awaitPromise: true, returnByValue: true });
 		const x = r.result?.exceptionDetails;
@@ -339,7 +350,7 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, pake
 		kapat: async () => {
 			await gonder("Browser.close").catch(() => {});
 			ws.close();
-			await server.close();
+			await Promise.race([server.close(), sleep(5000)]);
 			await sleep(700);
 			if (surec.exitCode === null) surec.kill();
 			rmSync(klasor, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });

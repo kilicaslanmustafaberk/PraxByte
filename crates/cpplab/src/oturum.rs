@@ -814,11 +814,6 @@ impl CppLab {
                 }
             }
         };
-        olay(Olay {
-            oturum,
-            istek: b.istek,
-            tur: "calisiyor",
-        });
         let is = Calisma::yeni(&self.ayar.gecici_kok)
             .map_err(|e| CppHata::yeni("sistem", format!("iş klasörü: {e}")))?;
         let mut sinir = match cikti {
@@ -851,6 +846,12 @@ impl CppLab {
                 })
             }
         };
+        // Girdi kanalı bağlandıktan sonra duyurulur: olayı gören arayüzün ilk satırı kaybolmaz.
+        olay(Olay {
+            oturum,
+            istek: b.istek,
+            tur: "calisiyor",
+        });
         let (s, tuzak) = match (&cikti, etkilesim) {
             (Cikti::Wasi(m), e) => {
                 let w = ortam.ok_or_else(eski_oturum)?;

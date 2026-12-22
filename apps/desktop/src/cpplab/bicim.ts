@@ -571,3 +571,11 @@ export function ortamBilgisi(ogrenci: boolean): { ad: string; not: string } {
 export function sureMetni(ms: number): string {
   return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)} sn`;
 }
+
+/**
+ * Canlı akışta ekrana ulaşmayan son çıktı parçası. Gelen metin tam çıktının başlangıcı değilse
+ * (ör. çıktı sınırında kesilmişse) hiçbir şey eklenmez; ekranda yineleme olmaz.
+ */
+export function eksikKuyruk(gelen: string, tam: string): string {
+  return tam.startsWith(gelen) ? tam.slice(gelen.length) : "";
+}

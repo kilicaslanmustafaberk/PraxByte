@@ -37,6 +37,7 @@ import {
   calismaDurumu,
   cikisKodu,
   derlemeDurumu,
+  eksikKuyruk,
   eskiYanitMi,
   hataBasligi,
   hataya,
@@ -178,6 +179,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const cozucu = useRef<{ cikti: TextDecoder; hata: TextDecoder } | null>(null);
   const [hata, setHata] = useState<CppHata | null>(null);
   const [durdurulabilir, setDurdurulabilir] = useState(false);
+  /** Etkin iş çalıştırmadır ve kimliği bellidir; canlı girdi ancak o zaman gönderilebilir. */
+  const [calisanIs, setCalisanIs] = useState(false);
   const [arama, setArama] = useState("");
   const [sekme, setSekme] = useState<Sekme>("konsol");
   const [defter] = useState(() => new GirdiDefteri(active?.id ?? null));
@@ -207,6 +210,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const gonderilen = useRef(0);
   /** Rust'ta süren isteğin numarası (olaylardan); Durdur bunu iptal eder. */
   const etkinIstek = useRef<number | null>(null);
+  /** Canlı kipte şimdiye kadar ekrana yazılan program çıktısı. */
+  const alinan = useRef({ cikti: "", hata: "" });
   /** 0.7.7B: sonuçların ait olduğu metin sürümü. */
   const takip = useRef(new KaynakTakibi());
   /** Son başarılı derlemenin kaynak damgası; metin değişmediyse yeniden derlenmez. */
@@ -293,7 +298,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
           }
           etkinIstek.current = o.istek;
           setDurdurulabilir(true);
-        } else if (o.tur === "bitti") {
+          setCalisanIs(o.tur === "calisiyor");
+        } else if (o.tur === "bitti" && o.istek === etkinIstek.current) {
           etkinIstek.current = null;
           setDurdurulabilir(false);
         }
@@ -429,13 +435,22 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     });
   }, []);
 
+  /** Programın yazdığı parçayı ekler ve ne kadarının geldiğini tutar. */
+  const parcaEkle = useCallback(
+    (tur: "cikti" | "hata", metin: string) => {
+      alinan.current[tur] += metin;
+      canliEkle(tur, metin);
+    },
+    [canliEkle],
+  );
+
   const akisIsle = useCallback(
     (a: CppAkis) => {
       const c = cozucu.current;
       if (!c) return;
       if (a.tur === "cikti" || a.tur === "hata")
         // Çok baytlı bir karakter iki parçaya bölünebilir; akış kipinde çözülür.
-        canliEkle(
+        parcaEkle(
           a.tur,
           c[a.tur].decode(Uint8Array.from(a.veri), { stream: true }),
         );
@@ -444,7 +459,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       else
         canliEkle("hata", "\nGirdi sınırı (16 KiB) aşıldı; girdi kapatıldı.\n");
     },
-    [canliEkle],
+    [canliEkle, parcaEkle],
   );
 
   const girdiGonder = useCallback(
@@ -532,6 +547,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       setDurum("Çalışıyor…");
       let c: CalismaSonucu;
       if (etkilesimli) {
+        alinan.current = { cikti: "", hata: "" };
         cozucu.current = { cikti: new TextDecoder(), hata: new TextDecoder() };
         // Bu kipte önceden yazılmış girdi gönderilmez; her satır çalışırken yazılır.
         setCanli([]);
@@ -540,8 +556,11 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
         });
         const k = cozucu.current;
         if (k && no === isNo.current) {
-          canliEkle("cikti", k.cikti.decode());
-          canliEkle("hata", k.hata.decode());
+          parcaEkle("cikti", k.cikti.decode());
+          parcaEkle("hata", k.hata.decode());
+          // Olay ile komut yanıtının sırası garanti değildir; geç kalan son parça sonuçtan alınır.
+          canliEkle("cikti", eksikKuyruk(alinan.current.cikti, c.stdout));
+          canliEkle("hata", eksikKuyruk(alinan.current.hata, c.stderr));
         }
         cozucu.current = null;
         setBekliyor(false);
@@ -574,6 +593,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     belgeAnahtari,
     etkilesimli,
     akisIsle,
+    parcaEkle,
     canliEkle,
   ]);
 
@@ -1250,6 +1270,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                           etkilesimli={etkilesimli}
                           setEtkilesimli={setEtkilesimli}
                           canli={canli}
+                          girdiAcik={durdurulabilir && calisanIs}
                           bekliyor={bekliyor}
                           gonder={girdiGonder}
                           satiraGit={satiraGit}
@@ -1358,13 +1379,14 @@ function Konsol(p: {
   etkilesimli: boolean;
   setEtkilesimli: (b: boolean) => void;
   canli: CanliParca[] | null;
+  girdiAcik: boolean;
   bekliyor: boolean;
   gonder: (metin: string | null) => void;
   satiraGit: (satir: number, sutun: number | null) => void;
 }) {
   const c = p.calisma;
   const [satir, setSatir] = useState("");
-  const calisiyor = p.asama === "calisiyor" && p.canli !== null;
+  const calisiyor = p.asama === "calisiyor" && p.canli !== null && p.girdiAcik;
   // Çalışırken yazma kipinde kutu açılınca doğrudan yazılabilir.
   const kutu = useRef<HTMLInputElement>(null);
   useEffect(() => {

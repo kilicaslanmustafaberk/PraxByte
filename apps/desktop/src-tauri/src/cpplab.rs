@@ -56,16 +56,21 @@ pub fn canli_yayici<R: Runtime>(
     lab: Arc<CppLab>,
     oturum: u64,
 ) -> (kum::OlayIsleyici, impl Fn()) {
+    yayici(move |tur, veri| {
+        if lab.etkin_oturum() == Some(oturum) {
+            let _ = app.emit_to("main", AKIS, AkisDto { oturum, tur, veri });
+        }
+    })
+}
+
+fn yayici(
+    yay: impl Fn(&'static str, Vec<u8>) + Send + Sync + 'static,
+) -> (kum::OlayIsleyici, impl Fn()) {
     let tampon = Arc::new(Mutex::new(Tampon {
         cikti: Vec::new(),
         hata: Vec::new(),
         son: Instant::now(),
     }));
-    let yay = move |tur: &'static str, veri: Vec<u8>| {
-        if lab.etkin_oturum() == Some(oturum) {
-            let _ = app.emit_to("main", AKIS, AkisDto { oturum, tur, veri });
-        }
-    };
     let yay = Arc::new(yay);
     let bosalt = {
         let yay = yay.clone();
@@ -80,6 +85,22 @@ pub fn canli_yayici<R: Runtime>(
         }
     };
     let bosalt = Arc::new(bosalt);
+    // Aralık dolmadan gelen parça tamponda kalır. Program ardından yeni girdi beklerse başka olay
+    // gelmeyebilir; bu iş parçacığı kalanı aralık dolunca gönderir. Tamponda veri yokken uyur,
+    // işleyici bırakılınca biter.
+    let (uyandir, uyan) = std::sync::mpsc::sync_channel::<()>(1);
+    {
+        let tampon = tampon.clone();
+        let bosalt = bosalt.clone();
+        std::thread::spawn(move || {
+            while uyan.recv().is_ok() {
+                std::thread::sleep(AKIS_ARALIGI);
+                if let Ok(mut t) = tampon.lock() {
+                    bosalt(&mut t);
+                }
+            }
+        });
+    }
     let isleyici: kum::OlayIsleyici = {
         let tampon = tampon.clone();
         let bosalt = bosalt.clone();
@@ -95,6 +116,9 @@ pub fn canli_yayici<R: Runtime>(
                         || t.cikti.len() + t.hata.len() >= AKIS_TAMPONU
                     {
                         bosalt(&mut t);
+                    } else {
+                        // Kanal doluysa zaten uyandırılmıştır.
+                        let _ = uyandir.try_send(());
                     }
                 }
                 kum::Olay::Bekliyor(b) => {

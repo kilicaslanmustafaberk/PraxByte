@@ -142,3 +142,11 @@ test("0.7.8B: güvenli programlama konuları derslere, hazırlık örnekleri pro
     for (const ad of adlar) assert.ok(ORNEK_ANLATIMI[ad], ad);
   assert.equal(PROJE_HAZIRLIK["cpp.proje.market-fisi"].length, 3);
 });
+
+test("canlı çıktının geç kalan son parçası sonuçtan tamamlanır, yinelenmez", async () => {
+  const { eksikKuyruk } = await import("../../src/cpplab/bicim.ts");
+  assert.equal(eksikKuyruk("Adınız: ", "Adınız: Merhaba Öz\n"), "Merhaba Öz\n");
+  assert.equal(eksikKuyruk("tam", "tam"), "");
+  assert.equal(eksikKuyruk("", "x"), "x");
+  assert.equal(eksikKuyruk("uzun akış", "kesik"), "");
+});

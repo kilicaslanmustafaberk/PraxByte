@@ -265,3 +265,24 @@ fn kayitli_dosya_gercek_paketle_derlenir_ve_tanisi_dogru_sutundadir() {
     assert_eq!((t.satir, t.sutun), (Some(2), Some(beklenen)));
     lab.kapanis();
 }
+
+/// 0.7.12: kısa aralıkla gelen son parça, ardından hiçbir olay gelmese de gönderilir. Eskiden
+/// program yeni girdi beklerken yanıtı ekranda görünmüyordu.
+#[test]
+fn canli_ciktinin_son_parcasi_yeni_olay_beklemeden_gonderilir() {
+    let (gonder, al) = std::sync::mpsc::channel();
+    let (isleyici, _son) = yayici(move |tur, veri| {
+        let _ = gonder.send((tur, veri));
+    });
+    let veri = |m: &str| kum::Olay::Veri(kum::Akis::Cikti, m.as_bytes().to_vec());
+    isleyici(kum::Olay::Bekliyor(true));
+    isleyici(veri("Toplam 17\n"));
+    isleyici(veri("Sayı: "));
+    let mut gelen = Vec::new();
+    while let Ok((tur, v)) = al.recv_timeout(Duration::from_millis(500)) {
+        if tur == "cikti" {
+            gelen.extend(v);
+        }
+    }
+    assert_eq!(String::from_utf8(gelen).unwrap(), "Toplam 17\nSayı: ");
+}

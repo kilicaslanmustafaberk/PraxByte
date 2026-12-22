@@ -153,6 +153,19 @@ async function konsol(t) {
 	await t.tus("Enter");
 	await t.bekle(`${t.q(".cpp-canli")}.innerText.includes("Merhaba Çağrı Öz")`);
 	assert.deepEqual(await t.d("__taklit.calisan.at(-1)"), { girdi: "", etkilesimli: true });
+	// 0.7.12: iş kimliği gelmeden kutu açılmaz; yoksa ilk satır sessizce kaybolurdu.
+	await t.d("__taklit.olayGecikmesi = 600");
+	await t.tus("F5");
+	await t.bekle(`document.querySelector("[role=status].lab-durum").innerText.includes("Çalışıyor")`);
+	assert.ok(!(await t.d(`!!${t.q("#cpp-canli-girdi")}`)), "kutu iş kimliğinden önce açıldı");
+	await t.bekle(t.q("#cpp-canli-girdi"));
+	await t.d("__taklit.olayGecikmesi = 0; __taklit.sonParcaDuser = true");
+	await t.deger("#cpp-canli-girdi", "ilk satır");
+	await t.tus("Enter");
+	// Son canlı parça gelmese de komut sonucundaki tam çıktıyla tamamlanır.
+	await t.bekle(`${t.q(".cpp-canli")}.innerText.includes("Merhaba ilk satır")`);
+	await t.d("__taklit.sonParcaDuser = false");
+	gecti("ilk canlı satır ve son çıktı parçası kaybolmaz");
 	await t.tikla(t.q("input[value=onceden]"));
 	assert.equal(await t.d(girdi), "Dünya");
 	gecti("iki girdi kipi ayrı; önceden yazılan metin canlı kipte gönderilmez ve kaybolmaz");
