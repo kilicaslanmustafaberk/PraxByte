@@ -95,3 +95,10 @@ Uygulama içi yedekler (0.7.14B, `storage/yedek.rs`): her profilin yedekleri ver
 - Eğitim dizini: `node tools/egitim/dizin.mjs`, ders başlıklarını, soru üreteçlerini ve terimleri `src/lessons/dizin.json` dosyasına yazar. Ders, terim ya da soru değişince yeniden üretilir; kalite aracı eski dizini hata sayar.
 - Sözlük ek bilgisi `src/lessons/terimler.ts`, arama `src/lessons/arama.ts` içindedir. İkisi de çevrimdışıdır.
 - Sürüm: tek kaynak `apps/desktop/package.json`. `-aday` eki kararlı olmayan derlemeyi gösterir.
+
+## Yarım pratik ve ders notları (0.8.10)
+
+- `practice_session` tablosu profil başına en çok bir pratik oturumu tutar. Alanlar Rust'ta tek tek tanımlıdır, bilinmeyen alan reddedilir; öğrencinin yanıtı ve soru metni saklanmaz (K35). Pratikte verilen yanıt, soru geçmişi ve oturum aynı işlemde yazılır.
+- Her soru üreteç kimliği, sürümü, tohumu ve içerik özetiyle saklanır. İçerik değişmişse yanıtlanmamış soru eski hâliyle gösterilmez, yerine yenisi hazırlanır.
+- Ders notu, `notes` tablosundaki sıradan bir nottur; `note_lessons` onu derse bağlar. Arama, çöp kutusu ve yedek mevcut not defterinden gelir.
+- İki tablo da `CREATE TABLE IF NOT EXISTS` ile eklenir; profil şeması 7 olarak kalır ve önceki sürümler profili açabilir.

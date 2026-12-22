@@ -94,6 +94,37 @@ try {
 	assert.equal(await yanlisSayisi(), 0);
 	gecti("aynı soru yeniden üretildi ve düzeltildi; liste boşaldı");
 
+	// 0.8.9D ve 0.8.10A: süreç zorla sonlandırılınca yarım pratik ve ders notu kaybolmaz.
+	await git({ screen: "lessons", lesson: DERS });
+	await tikla(q(".pb-ders-notu summary"));
+	await bekle(q(".pb-ders-notu-metin"));
+	await d(`${q(".pb-ders-notu-metin")}.focus()`);
+	await a.gonder("Input.insertText", { text: "Kalan işlemi: ğüşiöç İI" });
+	await bekle(`${q(".pb-ders-notu")}.innerText.includes("Kaydedildi")`);
+	await git({ screen: "lessons", bolum: "pratik" });
+	await tikla(metin("Pratiğe başla"));
+	await bekle(q(".pb-ex"));
+	await tikla(metin("Boş bırak ve geç"));
+	await bekle(`document.body.innerText.includes("Soru 2 / 10")`);
+	await sleep(500);
+	const soruMetni = await d(`${q(".pb-ex")}.innerText`);
+	a.proc.kill("SIGKILL");
+	await sleep(1500);
+	await ac();
+	await profileGir("Çağrı");
+	await git({ screen: "lessons", bolum: "pratik" });
+	await bekle(q(".pb-yarim"));
+	assert.match(await d(`${q(".pb-yarim")}.innerText`), /10 sorunun 2\. sorusu.*1 boş/);
+	await cek("pratik-yarim");
+	await tikla(metin("Pratiğe devam et"));
+	await bekle(`document.body.innerText.includes("Soru 2 / 10") && ${q(".pb-ex")}`);
+	assert.equal(await d(`${q(".pb-ex")}.innerText`), soruMetni);
+	await git({ screen: "lessons", lesson: DERS });
+	await tikla(q(".pb-ders-notu summary"));
+	await bekle(`${q(".pb-ders-notu-metin")}?.value === "Kalan işlemi: ğüşiöç İI"`);
+	await cek("ders-notu");
+	gecti("zorla kapatma sonrası yarım pratik aynı soruyla, ders notu aynı metinle duruyor");
+
 	for (const [gorunum, ad] of [["ilerleme", "ilerleme"], ["pratik", "pratik"], ["sozluk", "sozluk"], ["dersler", "dersler"]]) {
 		await git({ screen: "lessons", bolum: gorunum });
 		await bekle(`${q(".pb-filtreler")} || ${q(".pb-dil-karti")} || ${q(".pb-lesson-page h1")}`);
