@@ -36,6 +36,8 @@ export interface Gorunen {
   sutunlar: Sutun[];
   satirlar: Deger[][];
   durum?: SatirDurumu[];
+  /** Satırın neden kaldığı ya da elendiği; incelenmemiş satırda boştur. */
+  neden?: string[];
   /** Satırın grubu (renk ve ad için); 0'dan başlar. */
   grup?: number[];
   vurgu?: number[];
@@ -457,8 +459,13 @@ function calisma(q: Genis, kuru = false): Calisma {
   if (q.kosul && !kuru) {
     const durum: SatirDurumu[] = t.satirlar.map(() => "bekliyor");
     const kalan: Deger[][] = [];
+    const neden = t.satirlar.map(() => "");
+    const kullanilan = t.sutunlar
+      .filter((s) => metneGore(kosulMetni(t, q.kosul as Kosul), s.ad))
+      .map((s) => s.ad);
     t.satirlar.forEach((r, i) => {
       const s = kosulSonucu(t, q.kosul as Kosul, r);
+      neden[i] = s.adimlar.join("; ");
       durum[i] = s.sonuc === true ? "kaldi" : "elendi";
       if (s.sonuc === true) kalan.push(r);
       const d = [...durum];
@@ -467,14 +474,18 @@ function calisma(q: Genis, kuru = false): Calisma {
         asama: "WHERE",
         bolum: "WHERE",
         not: `${i + 1}. satır: ${s.adimlar.join("; ")}. ${s.sonuc === true ? "Satır kalır." : s.sonuc === null ? "Sonuç bilinmiyor; satır elenir." : "Satır elenir."}`,
-        tablolar: [goster(t, { durum: d })],
+        tablolar: [
+          goster(t, { durum: d, neden: [...neden], sutunVurgu: kullanilan }),
+        ],
       });
     });
     adimlar.push({
       asama: "WHERE",
       bolum: "WHERE",
       not: `Süzme bitti: ${t.satirlar.length} satırdan ${kalan.length} satır kaldı.`,
-      tablolar: [goster(t, { durum: [...durum] })],
+      tablolar: [
+        goster(t, { durum: [...durum], neden, sutunVurgu: kullanilan }),
+      ],
     });
     t = { ...t, satirlar: kalan };
   }
@@ -563,8 +574,10 @@ function calisma(q: Genis, kuru = false): Calisma {
   if (q.having && !kuru) {
     const durum: SatirDurumu[] = t.satirlar.map(() => "bekliyor");
     const kalan: Deger[][] = [];
+    const neden = t.satirlar.map(() => "");
     t.satirlar.forEach((r, i) => {
       const s = kosulSonucu(t, q.having as Kosul, r);
+      neden[i] = s.adimlar.join("; ");
       durum[i] = s.sonuc === true ? "kaldi" : "elendi";
       if (s.sonuc === true) kalan.push(r);
       const d = [...durum];
@@ -573,7 +586,7 @@ function calisma(q: Genis, kuru = false): Calisma {
         asama: "HAVING",
         bolum: "HAVING",
         not: `${i + 1}. grup: ${s.adimlar.join("; ")}. ${s.sonuc === true ? "Grup kalır." : "Grup elenir."}`,
-        tablolar: [{ ...t, durum: d }],
+        tablolar: [{ ...t, durum: d, neden: [...neden] }],
       });
     });
     t = { ...t, satirlar: kalan };

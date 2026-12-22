@@ -81,6 +81,8 @@ export function TabloGorunumu(props: {
   satirlar: Deger[][];
   turler?: boolean;
   durum?: SatirDurumu[];
+  /** Satırın neden kaldığı ya da elendiği. */
+  neden?: string[];
   vurgu?: number | number[] | null;
   grup?: number[];
   /** Vurgulanan sütunlar. */
@@ -124,6 +126,7 @@ export function TabloGorunumu(props: {
               </th>
             ))}
             {grup && <th scope="col">Grup</th>}
+            {props.neden && <th scope="col">Neden</th>}
             {durum && <th scope="col">Durum</th>}
           </tr>
         </thead>
@@ -159,6 +162,9 @@ export function TabloGorunumu(props: {
                 </td>
               ))}
               {grup && <td>{(grup[i] ?? 0) + 1}</td>}
+              {props.neden && (
+                <td className="pb-sql-neden">{props.neden[i]}</td>
+              )}
               {durum && <td>{DURUM_ADI[durum[i] ?? "bekliyor"]}</td>}
             </tr>
           ))}

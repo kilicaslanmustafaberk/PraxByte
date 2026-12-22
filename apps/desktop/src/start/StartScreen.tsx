@@ -27,6 +27,8 @@ interface StartScreenProps {
   onOpenLab: () => void;
   /** C++ laboratuvarı (0.7.3B); verilmezse düğme gösterilmez. */
   onOpenCppLab?: () => void;
+  /** Görsel SQL ortamı (0.8.4); verilmezse düğme gösterilmez. */
+  onOpenSql?: () => void;
 }
 
 /** Ana sayfa. Editör kodu yüklenmez; bellek bütçesi başlangıç ekranı için ölçülür. */
@@ -38,6 +40,7 @@ export function StartScreen({
   onOpenLessons,
   onOpenLab,
   onOpenCppLab,
+  onOpenSql,
 }: StartScreenProps) {
   const title = useRef<HTMLHeadingElement>(null);
   // Profil formu kaldırılınca odak belge gövdesinde kalabilir.
@@ -117,6 +120,11 @@ export function StartScreen({
           {onOpenCppLab && (
             <button type="button" className="pb-button" onClick={onOpenCppLab}>
               C++ laboratuvarı
+            </button>
+          )}
+          {onOpenSql && (
+            <button type="button" className="pb-button" onClick={onOpenSql}>
+              Görsel SQL ortamı
             </button>
           )}
           <button type="button" className="pb-button" onClick={onOpenNotes}>

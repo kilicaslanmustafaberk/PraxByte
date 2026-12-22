@@ -330,6 +330,11 @@ for (const m of dersler) {
 			if (e.kind === "choice") secmeliDenetle(e, `${m.id}/${g.id}/${t}`);
 		}
 }
+// Görsel SQL ortamının örnekleri (0.8.4)
+if (yalniz < 0 || process.argv[yalniz + 1] === "gorsel") {
+	const { VERITABANLARI } = await al("../sqlgorsel/veritabanlari.ts");
+	for (const v of VERITABANLARI) for (const x of v.ornekler) betikDenetle(x.betik(), `gorsel/${v.id}/${x.id}`);
+}
 console.log(`${dersler.length} ders · ${say.sorgu} sonuç · ${say.sira} sıralama · ${say.bosluk} kabul edilen yazım denetlendi; ${say.atlanan} sorgu ve ${say.siraAtlanan} metin sıralaması kapsam dışı`);
 console.log(`${say2.betik} betik SQLite ile yürütüldü; ${say2.sunucu} betik yalnız SQL Server'da sınanabilir`);
 console.log("Not: SQLite ile bağımsız hesap karşılaştırmasıdır; gerçek SQL Server sınaması yapılmadı.");

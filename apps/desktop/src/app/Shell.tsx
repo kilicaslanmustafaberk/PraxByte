@@ -33,8 +33,8 @@ export type Screen =
   "home" | "lessons" | "editor" | "lab" | "notes" | "profile";
 
 interface ShellProps {
-  /** "cpplab": gezinme çubuğunda ayrı düğmesi yok; bütün gezinme düğmeleri etkin kalır. */
-  screen: Screen | "cpplab";
+  /** "cpplab" ve "sqllab": gezinme çubuğunda ayrı düğmeleri yok; bütün gezinme düğmeleri etkin kalır. */
+  screen: Screen | "cpplab" | "sqllab";
   /** Başlık satırındaki konum (breadcrumb). */
   trail: string[];
   /** Başlık satırının sağındaki ekrana özel denetimler. */

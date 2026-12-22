@@ -476,6 +476,13 @@
 .pb-sql-tablo tr[data-durum="elendi"] td:last-child {
   text-decoration: none;
 }
+.pb-sql-tablo tr[data-durum] .pb-sql-neden {
+  min-width: 170px;
+  font-family: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: normal;
+}
 .pb-sql-anahtar {
   margin-right: 6px;
   padding: 0 5px;

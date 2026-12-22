@@ -16,7 +16,9 @@ export type View =
   /** 0.6C.14H hibrit 8086 laboratuvarı (gerçek NASM ve MartyPC). */
   | { screen: "lab"; editor: EditorKind }
   /** 0.7.3B C++ laboratuvarı (yalnız sabit örnekler). */
-  | { screen: "cpplab"; editor: EditorKind };
+  | { screen: "cpplab"; editor: EditorKind }
+  /** 0.8.4 görsel SQL ortamı (hazır örnekler). */
+  | { screen: "sqllab" };
 
 const VIEW_KEY = "praxbyte.gorunum";
 const OPENS_KEY = "praxbyte.acilislar";
@@ -51,7 +53,7 @@ export function readView(): View {
   ) {
     return v;
   }
-  if (v?.screen === "notes") return v;
+  if (v?.screen === "notes" || v?.screen === "sqllab") return v;
   if (
     (v?.screen === "lab" || v?.screen === "cpplab") &&
     (v.editor === "monaco" || v.editor === "codemirror")

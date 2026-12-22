@@ -16,10 +16,10 @@ async function katalog() {
 		await t.bekle(`document.querySelector('section[aria-label="SQL ve T-SQL"]')`);
 		const s = await t.d(`(() => { const b = document.querySelector('section[aria-label="SQL ve T-SQL"]'); b.scrollIntoView(); return {
 			ders: b.querySelectorAll("button.pb-lesson-card").length, plan: b.querySelectorAll(".pb-lesson-planned").length }; })()`);
-		assert.deepEqual(s, { ders: 17, plan: 11 });
+		assert.deepEqual(s, { ders: 65, plan: 0 });
 		await t.cek(join(ekran, "sql-katalog.png"));
 		assert.deepEqual(t.hatalar, []);
-		return "katalog: 17 ders, 11 planlanan modül";
+		return "katalog: 65 ders, planlanan modül yok";
 	} finally { await t.kapat(); }
 }
 

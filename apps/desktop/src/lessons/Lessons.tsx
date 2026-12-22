@@ -36,6 +36,8 @@ const NONE: LessonProgress = { completed: false, review: false };
 /** Eğitimler. Katalog küçüktür; ders içeriği yalnız açılınca, modül parçası olarak yüklenir. */
 export default function Lessons(props: {
   onNavigate: (screen: Screen) => void;
+  /** Görsel SQL ortamı (0.8.4); verilmezse bağlantı gösterilmez. */
+  onOpenSql?: () => void;
   /** Açılışta gösterilecek ders (ör. projeden gelindiyse). */
   lesson?: string;
   preview?: boolean;
@@ -208,6 +210,7 @@ export default function Lessons(props: {
             projects={projects}
             canTrack={!!session}
             onProject={openProject}
+            onOpenSql={props.onOpenSql}
           />
         )}
       </div>
@@ -235,6 +238,7 @@ function Catalog(props: {
   projects: Record<string, ProjectSummary>;
   canTrack: boolean;
   onProject: (id: string) => void;
+  onOpenSql?: () => void;
 }) {
   const courses = [...new Set(CATALOG.map((l) => l.course.title))];
   return (
@@ -255,6 +259,17 @@ function Catalog(props: {
         return (
           <section key={c} aria-label={c}>
             <h2>{c}</h2>
+            {props.onOpenSql && list[0]?.course.id === "tsql" && (
+              <p>
+                <button
+                  type="button"
+                  className="pb-button"
+                  onClick={props.onOpenSql}
+                >
+                  Görsel SQL ortamını aç
+                </button>
+              </p>
+            )}
             {levels.map((lv) => {
               const mods = [
                 ...new Set(

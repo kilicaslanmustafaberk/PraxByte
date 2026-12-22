@@ -1,0 +1,168 @@
+/* 0.8.4 görsel SQL ortamı: solda şema, ortada sorgu, sağda tablolar; her bölüm kendi içinde kayar. */
+.pb-sg {
+  display: grid;
+  grid-template-columns: minmax(230px, 290px) minmax(380px, 1fr) minmax(
+      460px,
+      1.5fr
+    );
+  height: 100%;
+  min-height: 0;
+}
+.pb-sg > * {
+  min-width: 0;
+  padding: 16px 18px;
+  overflow-y: auto;
+}
+.pb-sg > * + * {
+  border-left: 1px solid var(--border-soft);
+}
+.pb-sg label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pb-sg h1 {
+  margin: 14px 0 4px;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.pb-sg h2,
+.pb-sg h3 {
+  margin: 14px 0 6px;
+  font-size: 15px;
+}
+.pb-sg-sol details {
+  border-top: 1px solid var(--border-soft);
+}
+.pb-sg-sol summary {
+  padding: 7px 2px;
+  cursor: pointer;
+}
+.pb-sg-sol small {
+  color: var(--muted);
+}
+.pb-sg-sol ul {
+  margin: 0 0 8px;
+  padding: 0 0 0 14px;
+  list-style: none;
+}
+.pb-sg-sol li {
+  padding: 3px 0;
+  overflow-wrap: anywhere;
+}
+.pb-sg-sol li small {
+  display: block;
+}
+.pb-sg-sol details .pb-button {
+  margin-bottom: 10px;
+}
+.pb-sg-asama {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-sg-asama li + li::before {
+  margin-right: 6px;
+  color: var(--muted);
+  content: "›";
+}
+.pb-sg-asama button,
+.pb-sg-sekme button {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pb-sg-asama button:hover,
+.pb-sg-sekme button:hover {
+  background: var(--hover);
+}
+.pb-sg-asama [aria-current],
+.pb-sg-sekme [aria-selected="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.pb-sg-sekme {
+  display: flex;
+  gap: 6px;
+}
+.pb-sg-sag .pb-ex-actions {
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.pb-sg-orta .pb-demo-note {
+  margin: 12px 0;
+}
+.pb-sg-sol .pb-demo-note {
+  margin-top: 14px;
+}
+/* Adım açıklamasının uzunluğu değişse de düğmeler yerinden oynamasın. */
+.pb-sg-orta .pb-demo-text {
+  min-height: 5.6em;
+}
+.pb-sg-sema svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  font-size: 13px;
+}
+.pb-sg-cizgi path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+.pb-sg-cizgi text {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.pb-sg-cizgi[data-secili] path {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.pb-sg-cizgi[data-secili] text {
+  fill: var(--accent);
+}
+.pb-sg-kutu {
+  cursor: pointer;
+}
+.pb-sg-kutu rect {
+  fill: var(--panel);
+  stroke: var(--border);
+}
+.pb-sg-kutu[data-secili] rect {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.pb-sg-kutu text {
+  fill: var(--text);
+}
+.pb-sg-kutu .pb-sg-kutu-ad {
+  font-weight: 600;
+}
+.pb-sg-kutu [data-tur="PK"] {
+  fill: var(--accent);
+}
+.pb-sg-kutu [data-tur="FK"] {
+  fill: var(--warn);
+}
+@media (max-width: 1150px) {
+  .pb-sg {
+    grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
+    overflow-y: auto;
+  }
+  .pb-sg > * {
+    overflow-y: visible;
+  }
+  .pb-sg-sag {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border-soft);
+  }
+}

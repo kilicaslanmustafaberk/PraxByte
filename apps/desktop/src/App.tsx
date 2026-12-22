@@ -21,6 +21,8 @@ const ProjectWorkspace = lazy(() => import("./projects/ProjectWorkspace"));
 const LabEkrani = lazy(() => import("./lab/LabEkrani"));
 // C++ laboratuvarı da ayrı pakettir (0.7.3B).
 const CppEkrani = lazy(() => import("./cpplab/CppEkrani"));
+// Görsel SQL ortamı ayrı pakettir; editör yüklemez (0.8.4).
+const SqlEkrani = lazy(() => import("./sqlgorsel/SqlEkrani"));
 
 export function App({ initialView }: { initialView: View }) {
   const [view, setView] = useState<View>(initialView);
@@ -102,6 +104,12 @@ export function App({ initialView }: { initialView: View }) {
     } else void navigate(next);
   };
 
+  const openSql = () => {
+    const next: View = { screen: "sqllab" };
+    writeView(next);
+    setView(next);
+  };
+
   const loading = (text: string) => (
     <div className="loading-screen" role="status">
       {text}
@@ -132,6 +140,14 @@ export function App({ initialView }: { initialView: View }) {
     );
   }
 
+  if (view.screen === "sqllab") {
+    return (
+      <Suspense fallback={loading("Görsel SQL ortamı yükleniyor…")}>
+        <SqlEkrani onNavigate={go} onDers={learn} />
+      </Suspense>
+    );
+  }
+
   if (view.screen === "notes") {
     return (
       <Suspense fallback={loading("Not defteri yükleniyor…")}>
@@ -150,6 +166,7 @@ export function App({ initialView }: { initialView: View }) {
       <Suspense fallback={loading("Eğitimler yükleniyor…")}>
         <Lessons
           onNavigate={go}
+          onOpenSql={openSql}
           lesson={view.lesson}
           returnTo={view.returnTo}
         />
@@ -203,6 +220,7 @@ export function App({ initialView }: { initialView: View }) {
         onOpenLessons={() => go("lessons")}
         onOpenLab={() => go("lab")}
         onOpenCppLab={openCpp}
+        onOpenSql={openSql}
       />
     </>
   );
