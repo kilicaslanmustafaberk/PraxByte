@@ -711,7 +711,7 @@ fn notes_round_trip_turkish_search_and_stale_revision() {
     let t = TestDir::new("not-temel");
     let (s, k, _) = note_session(&t);
     assert!(s.note_list(&k, false, None).unwrap().notes.is_empty());
-    let n = s.note_create(&k).unwrap();
+    let n = s.note_create(&k, None).unwrap();
     assert_eq!(
         (n.title.as_str(), n.revision, n.format.as_str()),
         ("", 0, "text")
@@ -763,7 +763,7 @@ fn notes_round_trip_turkish_search_and_stale_revision() {
 fn notes_are_profile_scoped_and_old_session_is_refused() {
     let t = TestDir::new("not-profil");
     let (s, ka, kb) = note_session(&t);
-    let n = s.note_create(&ka).unwrap();
+    let n = s.note_create(&ka, None).unwrap();
     s.note_save(&ka, &n.id, 0, "Ayşe'nin notu", "gizli değil")
         .unwrap();
     // B'nin eski oturum anahtarı geçersiz (A sonradan açıldı).
@@ -793,8 +793,8 @@ fn notes_are_profile_scoped_and_old_session_is_refused() {
 fn trash_restore_purge_and_cleanup() {
     let t = TestDir::new("not-cop");
     let (s, k, _) = note_session(&t);
-    let a = s.note_create(&k).unwrap();
-    let b = s.note_create(&k).unwrap();
+    let a = s.note_create(&k, None).unwrap();
+    let b = s.note_create(&k, None).unwrap();
     s.note_open(&k, &a.id).unwrap();
     // Kalıcı silme yalnız çöpteki notta.
     assert_eq!(
@@ -1619,7 +1619,7 @@ fn alindi(r: Result<YedekSonucu>) -> YedekBilgisi {
 }
 
 fn not_yaz(p: &Profiles, key: &SessionKey, metin: &str) {
-    let n = p.note_create(key).unwrap();
+    let n = p.note_create(key, None).unwrap();
     p.note_save(key, &n.id, 0, metin, metin).unwrap();
 }
 
@@ -1856,7 +1856,7 @@ fn geri_yukleme_eski_icerigi_getirir_ve_ozgunu_saklar() {
     not_yaz(&p, &key, "sonra");
     p.backup_restore(&key.profile_id, &y.ad).unwrap();
     // Eski oturumun geç kalan kaydı geri yüklenen profili değiştiremez.
-    assert!(p.note_create(&key).is_err());
+    assert!(p.note_create(&key, None).is_err());
     let yeni = p.active().unwrap().unwrap().session;
     assert_ne!(yeni.epoch, key.epoch);
     assert_eq!(not_basliklari(&p, &yeni), ["ilk"]);
@@ -2243,4 +2243,49 @@ fn pratik_kaydi_yanit_metni_almaz_ve_bozuk_kayit_yok_sayilir() {
         .unwrap();
     let k = s.open(&k.profile_id).unwrap().session;
     assert_eq!(s.practice_load(&k).unwrap(), None);
+}
+
+/// 0.8.10A: ders notu sıradan bir nottur; bağ çöpte, yedekte ve profil ayrımında korunur.
+#[test]
+fn ders_notu_derse_bagli_kalir() {
+    let t = TestDir::new("ders-notu");
+    let (s, k, kb) = note_session(&t);
+    let ders = "cpp.c01-degisken";
+    assert!(s.note_create(&k, Some("Kötü ders")).is_err());
+    assert!(s.note_list(&k, false, None).unwrap().notes.is_empty());
+    let n = s.note_create(&k, Some(ders)).unwrap();
+    assert_eq!(n.lesson_id.as_deref(), Some(ders));
+    s.note_save(&k, &n.id, 0, "Değişkenler", "Çok ÖNEMLİ: ilk değer ver.")
+        .unwrap();
+    s.note_create(&k, None).unwrap();
+    let bagli = |k: &SessionKey, cop| {
+        let l = s.note_list(k, cop, Some("önemli")).unwrap().notes;
+        l.into_iter().map(|n| n.lesson_id).collect::<Vec<_>>()
+    };
+    assert_eq!(bagli(&k, false), [Some(ders.to_string())]);
+    // Çöpe taşıma bağı silmez; geri alınca derse döner.
+    s.note_action(&k, &n.id, "trash").unwrap();
+    assert!(bagli(&k, false).is_empty());
+    assert_eq!(bagli(&k, true), [Some(ders.to_string())]);
+    s.note_action(&k, &n.id, "restore").unwrap();
+    s.backup_create(&k, YedekTuru::Elle).unwrap();
+    let ad = s.backup_list(&k.profile_id).unwrap()[0].ad.clone();
+    s.note_action(&k, &n.id, "trash").unwrap();
+    s.note_action(&k, &n.id, "purge").unwrap();
+    assert!(bagli(&k, false).is_empty());
+    s.backup_restore(&k.profile_id, &ad).unwrap();
+    let kb = s.open(&kb.profile_id).unwrap().session;
+    assert!(s.note_list(&kb, false, None).unwrap().notes.is_empty());
+    let k = s.open(&k.profile_id).unwrap().session;
+    assert_eq!(bagli(&k, false), [Some(ders.to_string())]);
+    // Kalıcı silme bağı da siler.
+    s.note_action(&k, &n.id, "trash").unwrap();
+    s.note_empty_trash(&k).unwrap();
+    s.close_active().unwrap();
+    let yol = profile_path(&t.root(), &ProfileId::parse(&k.profile_id).unwrap());
+    let kalan: i64 = db::connect(&yol, false)
+        .unwrap()
+        .query_row("SELECT COUNT(*) FROM note_lessons", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(kalan, 0);
 }

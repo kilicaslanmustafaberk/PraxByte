@@ -10,6 +10,8 @@ export interface NoteSummary {
   title: string;
   updatedAt: string;
   deletedAt: string | null;
+  /** Notun bağlı olduğu ders (0.8.10A). */
+  lessonId: string | null;
 }
 export interface Note extends NoteSummary {
   body: string;
@@ -39,8 +41,8 @@ export const listNotes = (session: SessionKey, trash: boolean, query = "") =>
   call<NoteList>("note_list", { session, trash, query: query || null });
 export const openNote = (session: SessionKey, id: string) =>
   call<Note>("note_open", { session, id });
-export const createNote = (session: SessionKey) =>
-  call<Note>("note_create", { session });
+export const createNote = (session: SessionKey, lesson: string | null = null) =>
+  call<Note>("note_create", { session, lesson });
 export const saveNote = (
   session: SessionKey,
   id: string,
@@ -84,11 +86,12 @@ function mock(command: string, a: Record<string, unknown>): unknown {
             !q || foldTr(n.title).includes(q) || foldTr(n.body).includes(q),
         )
         .sort((x, y) => y.updatedAt.localeCompare(x.updatedAt))
-        .map(({ id, title, updatedAt, deletedAt }) => ({
+        .map(({ id, title, updatedAt, deletedAt, lessonId }) => ({
           id,
           title,
           updatedAt,
           deletedAt,
+          lessonId,
         }));
       return { notes, lastNote };
     }
@@ -105,6 +108,7 @@ function mock(command: string, a: Record<string, unknown>): unknown {
         createdAt: now(),
         updatedAt: now(),
         deletedAt: null,
+        lessonId: a.lesson as string | null,
       };
       store.set(n.id, n);
       lastNote = n.id;

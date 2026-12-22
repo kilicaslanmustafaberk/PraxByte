@@ -126,6 +126,7 @@ pub(super) fn hazirla(conn: &mut Connection) -> Result<()> {
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
     tx.execute_batch(TABLES)?;
     tx.execute_batch(super::pratik::TABLE)?;
+    tx.execute_batch(super::notes::LESSON_TABLE)?;
     tx.execute(
         "UPDATE exercise_history SET last_ok = 0, attempts = attempts + 1,
            wrong_count = wrong_count + 1, reason = NULL, last_at = r.updated_at

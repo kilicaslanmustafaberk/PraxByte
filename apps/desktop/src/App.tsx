@@ -167,6 +167,7 @@ export function App({ initialView }: { initialView: View }) {
           onOpenEditor={() => go("editor")}
           onOpenLessons={() => go("lessons")}
           onOpenLab={() => go("lab")}
+          onDers={learn}
         />
       </Suspense>
     );

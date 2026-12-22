@@ -1,11 +1,18 @@
 import type { DersOzeti } from "./durum";
 
 /** Dersin durumu (0.8.7C). Başlanmamış derste rozet gösterilmez. */
-export function DersRozetleri({ o }: { o: DersOzeti | undefined }) {
-  if (!o) return null;
+export function DersRozetleri({
+  o,
+  not,
+}: {
+  o: DersOzeti | undefined;
+  /** Derse bağlı kişisel not var (0.8.10A). */
+  not?: boolean;
+}) {
+  if (!o && !not) return null;
   return (
     <span className="pb-lesson-badges">
-      {o.durum !== "Başlanmadı" && (
+      {o && o.durum !== "Başlanmadı" && (
         <span
           className={
             o.durum === "Tamamlandı" ? "pb-badge pb-badge-done" : "pb-badge"
@@ -14,10 +21,11 @@ export function DersRozetleri({ o }: { o: DersOzeti | undefined }) {
           {o.durum}
         </span>
       )}
-      {o.tekrar && (
+      {o?.tekrar && (
         <span className="pb-badge pb-badge-warn">Tekrar gerekli</span>
       )}
-      {o.yerImi && <span className="pb-badge">Yer imi</span>}
+      {o?.yerImi && <span className="pb-badge">Yer imi</span>}
+      {not && <span className="pb-badge">Not</span>}
     </span>
   );
 }

@@ -6,6 +6,7 @@ import {
   updateSettings,
   useSettings,
 } from "../app/settingsStore";
+import { CATALOG } from "../lessons/catalog";
 import type { SessionKey } from "../profile/api";
 import { leaveProfile, useProfileState } from "../profile/store";
 import { createAutosave, type SaveStatus } from "../prototype/autosave";
@@ -39,6 +40,8 @@ interface Props {
   onOpenEditor: () => void;
   onOpenLessons: () => void;
   onOpenLab: () => void;
+  /** Ders notundan derse geçiş (0.8.10A). */
+  onDers: (lessonId: string) => void;
 }
 
 /** Not defteri (0.6C.4). Profil yoksa kalıcı kayıt yapılmaz ve bu açıkça söylenir. */
@@ -92,10 +95,12 @@ function Workspace({
   onOpenEditor,
   onOpenLessons,
   onOpenLab,
+  onDers,
 }: Props & { session: SessionKey }) {
   const { settings } = useSettings();
   const [mode, setMode] = useState<Mode>("notes");
   const [query, setQuery] = useState("");
+  const [yalnizDers, setYalnizDers] = useState(false);
   const [items, setItems] = useState<NoteSummary[] | null>(null);
   const [selected, setSelected] = useState<Note | null>(null);
   const [title, setTitle] = useState("");
@@ -244,6 +249,7 @@ function Workspace({
     void transition(async () => {
       const n = await createNote(session);
       setQuery("");
+      setYalnizDers(false);
       setMode("notes");
       await refresh("notes", "");
       load(n);
@@ -307,6 +313,10 @@ function Workspace({
 
   const trash = mode === "trash";
   const empty = items !== null && items.length === 0;
+  const gorunen = yalnizDers ? items?.filter((n) => n.lessonId) : items;
+  const dersAdi = (id: string | null | undefined) =>
+    CATALOG.find((l) => l.id === id)?.title;
+  const seciliDers = dersAdi(selected?.lessonId);
   const listWidth = settings.notebook.listWidth;
   const label = selected ? selected.title || UNTITLED : "";
 
@@ -385,15 +395,32 @@ function Workspace({
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
-          {query && empty && <p className="pb-note-hint">Sonuç bulunamadı.</p>}
-          {selected && items && !items.some((n) => n.id === selected.id) && (
-            <p className="pb-note-outside" role="status">
-              Açık not aramada görünmüyor: <strong>{title || UNTITLED}</strong>.
-              Düzenlemeye devam edebilirsin; kayıt sürer.
+          <label className="pb-note-ders-filtre">
+            <input
+              type="checkbox"
+              checked={yalnizDers}
+              onChange={(e) => setYalnizDers(e.target.checked)}
+            />
+            Yalnız ders notları
+          </label>
+          {yalnizDers && !empty && gorunen?.length === 0 && (
+            <p className="pb-note-hint">
+              Burada ders notu yok. Bir dersi açıp “Ders notum” bölümüne
+              yazabilirsin.
             </p>
           )}
+          {query && empty && <p className="pb-note-hint">Sonuç bulunamadı.</p>}
+          {selected &&
+            gorunen &&
+            !gorunen.some((n) => n.id === selected.id) && (
+              <p className="pb-note-outside" role="status">
+                Açık not bu listede görünmüyor:{" "}
+                <strong>{title || UNTITLED}</strong>. Düzenlemeye devam
+                edebilirsin; kayıt sürer.
+              </p>
+            )}
           <ul className="pb-note-items">
-            {items?.map((n) => (
+            {gorunen?.map((n) => (
               <li key={n.id}>
                 <button
                   type="button"
@@ -404,6 +431,9 @@ function Workspace({
                   <span className="pb-note-item-title">
                     {n.title || UNTITLED}
                   </span>
+                  {dersAdi(n.lessonId) && (
+                    <small>{`Ders: ${dersAdi(n.lessonId)}`}</small>
+                  )}
                   <small>
                     {when(trash && n.deletedAt ? n.deletedAt : n.updatedAt)}
                   </small>
@@ -501,6 +531,19 @@ function Workspace({
                     edit(t, body);
                   }}
                 />
+                {seciliDers && (
+                  <button
+                    type="button"
+                    className="pb-button"
+                    title={`Ders: ${seciliDers}`}
+                    onClick={() => {
+                      const id = selected.lessonId;
+                      if (id) void transition(async () => onDers(id));
+                    }}
+                  >
+                    Derse git
+                  </button>
+                )}
                 <button
                   type="button"
                   className="pb-icon-button"

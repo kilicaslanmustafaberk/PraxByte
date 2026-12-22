@@ -385,7 +385,81 @@ async function arama() {
 	} finally { await t.kapat(); }
 }
 
-const senaryolar = { yanlislar, degisen, pratik, yarim, ilerleme, sozluk, arama };
+/** 0.8.10A: derse bağlı not; otomatik kayıt, silme, geri alma, arama ve derse geçiş. */
+async function notlar() {
+	const t = await taklitAc({ gorunum: { screen: "lessons", lesson: DERS } });
+	const liste = () => t.d(`structuredClone(Object.values(window.__taklit.d.notlar ?? {}))`);
+	const kutu = `document.querySelector(".pb-ders-notu-metin")`;
+	const ac = async () => {
+		await t.bekle(`document.querySelector(".pb-ders-notu")`);
+		await t.d(`(() => { const s = document.querySelector(".pb-ders-notu summary"); s.scrollIntoView({ block: "center" }); s.click(); })()`);
+		await t.bekle(kutu);
+	};
+	try {
+		await t.bekle(`document.querySelector(".pb-ders-notu")`);
+		assert.equal(await t.d(`document.querySelector(".pb-ders-notu").open`), false, "bölüm kapalı başlar");
+		await ac();
+		await bekletme(300);
+		assert.equal((await liste()).length, 0, "yazmadan not oluşmaz");
+		await t.d(`${kutu}.focus()`);
+		await yazTus(t, "Çift tırnağa dikkat: ĞÜŞİÖÇ ığ");
+		await t.bekle(`document.querySelector(".pb-ders-notu").innerText.includes("Kaydedildi")`);
+		const [n] = await liste();
+		assert.deepEqual([n.body, n.lessonId], ["Çift tırnağa dikkat: ĞÜŞİÖÇ ığ", DERS]);
+		await t.cek(join(ekran, "ders-notu.png"));
+		// Bekleme süresi dolmadan çıkmak son tuşları kaybettirmez.
+		await yazTus(t, "!");
+		await t.tikla(`document.querySelector('[aria-label^="Geri"]')`);
+		await t.bekle(`document.querySelector("button.pb-lesson-card")`);
+		assert.match((await liste())[0].body, /ığ!$/);
+		await sec(t, "Durum", "notlu");
+		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length === 1`);
+		assert.ok(await t.d(`[...document.querySelectorAll("button.pb-lesson-card .pb-badge")].some((b) => b.innerText === "Not")`));
+		// Silme çöpe taşır ve geri alınır.
+		await t.tikla(`document.querySelector("button.pb-lesson-card")`);
+		await ac();
+		await t.tikla(t.metin("Notu sil"));
+		await t.bekle(t.metin("Geri al"));
+		assert.ok((await liste())[0].deletedAt);
+		assert.equal(await t.d(`${kutu}.value`), "");
+		await t.tikla(t.metin("Geri al"));
+		await t.bekle(`${kutu}.value.endsWith("ığ!")`);
+		// Kayıt başarısızsa dersten çıkılmaz.
+		await t.d(`window.__taklit.notHatasi = "Yazılamadı (taklit)."`);
+		await t.d(`${kutu}.focus()`);
+		await yazTus(t, "?");
+		await t.tikla(`document.querySelector('[aria-label^="Geri"]')`);
+		await t.bekle(`document.querySelector("#pb-draft-title")`);
+		await t.tikla(t.metin("Vazgeç"));
+		assert.ok(await t.d(`${kutu}.value.includes("?")`));
+		await t.d(`window.__taklit.notHatasi = null`);
+		// Not defteri: arama, ders süzgeci ve derse geçiş.
+		await t.tikla(t.metin("Not defterinde aç"));
+		await t.bekle(`document.querySelector(".pb-note-body")?.value.includes("ĞÜŞİÖÇ")`);
+		await t.tikla(t.metin("Yeni not"));
+		await t.bekle(`document.querySelectorAll(".pb-note-item").length === 2`);
+		await t.tikla(`document.querySelector(".pb-note-ders-filtre input")`);
+		await t.bekle(`document.querySelectorAll(".pb-note-item").length === 1`);
+		await t.d(`document.querySelector(".pb-note-search input").focus()`);
+		await yazTus(t, "ğüşiöç");
+		await bekletme(500);
+		assert.equal(await t.d(`document.querySelectorAll(".pb-note-item").length`), 1);
+		await t.tikla(`document.querySelector(".pb-note-item")`);
+		await t.bekle(t.metin("Derse git"));
+		await t.cek(join(ekran, "ders-notu-defter.png"));
+		await t.tikla(t.metin("Derse git"));
+		await t.bekle(`document.querySelector("#pb-lesson-title")`);
+		await ac();
+		await t.bekle(`${kutu}.value.includes("ĞÜŞİÖÇ")`);
+		await t.boyut(700, 900);
+		await bekletme(200);
+		assert.ok((await tasma(t)) <= 0, "dar pencerede yana taşma olmamalı");
+		assert.deepEqual(t.hatalar, []);
+		return "ders notu: otomatik kayıt, çıkışta yazma, silme ve geri alma, kayıt hatası, arama, derse geçiş";
+	} finally { await t.kapat(); }
+}
+
+const senaryolar = { notlar, yanlislar, degisen, pratik, yarim, ilerleme, sozluk, arama };
 const istenen = process.argv.slice(3);
 const sonuc = await Promise.allSettled(
 	Object.entries(senaryolar).filter(([ad]) => !istenen.length || istenen.includes(ad)).map(([ad, f]) => f().catch((e) => { throw Error(`${ad}: ${e.message}`); })),

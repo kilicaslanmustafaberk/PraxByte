@@ -22,6 +22,7 @@ const DURUMLAR: [string, string][] = [
   ["eksik", "Tamamlanmayanlar"],
   ["tekrar", "Tekrar gerekenler"],
   ["yerimi", "Yer imlerim"],
+  ["notlu", "Notu olanlar"],
 ];
 
 /** Ders listesinin üstündeki arama ve filtreler (0.8.8B). Seçim varken sonuç listesi de burada. */
@@ -29,6 +30,8 @@ export function DersArama(props: {
   dizin: Dizin;
   durum: OgrenmeDurumu | null;
   ozetler: Map<string, DersOzeti>;
+  /** Notu olan dersler. */
+  notlu: Set<string>;
   secim: AramaSecimi;
   setSecim: (s: AramaSecimi) => void;
   onDers: (l: LessonMeta) => void;
@@ -50,6 +53,7 @@ export function DersArama(props: {
     if (secim.durum === "tamam") return o?.durum === "Tamamlandı";
     if (secim.durum === "eksik") return o?.durum !== "Tamamlandı";
     if (secim.durum === "tekrar") return !!o?.tekrar;
+    if (secim.durum === "notlu") return props.notlu.has(l.id);
     if (secim.durum === "yerimi") return !!o?.yerImi;
     return true;
   });
@@ -146,7 +150,10 @@ export function DersArama(props: {
                   <span className="pb-lesson-num">{`${l.course.title} · ${l.module.title} · ${l.level}`}</span>
                   <strong>{l.title}</strong>
                   <span className="pb-lesson-summary">{l.summary}</span>
-                  <DersRozetleri o={ozetler.get(l.id)} />
+                  <DersRozetleri
+                    o={ozetler.get(l.id)}
+                    not={props.notlu.has(l.id)}
+                  />
                 </button>
               </li>
             ))}

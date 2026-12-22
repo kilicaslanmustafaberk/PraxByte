@@ -8,6 +8,13 @@ use serde::Serialize;
 pub const MAX_TITLE_CHARS: usize = 200;
 pub const MAX_BODY_CHARS: usize = 500_000;
 const MAX_QUERY_CHARS: usize = 200;
+/// Ders notu, derse bağlı sıradan bir nottur. Şema sürümü artırılmaz (bkz. `ogrenme.rs`); önceki
+/// sürümler notu bağsız gösterir ve siler, bağ da onunla birlikte silinir.
+pub(super) const LESSON_TABLE: &str = "CREATE TABLE IF NOT EXISTS note_lessons (
+    note_id TEXT PRIMARY KEY NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+    lesson_id TEXT NOT NULL
+      CHECK (length(lesson_id) BETWEEN 1 AND 64 AND lesson_id NOT GLOB '*[^a-z0-9.-]*')
+  ) STRICT;";
 const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 
 #[derive(Debug, Serialize)]
@@ -17,6 +24,8 @@ pub struct NoteSummary {
     pub title: String,
     pub updated_at: String,
     pub deleted_at: Option<String>,
+    /// Notun bağlı olduğu ders (0.8.10A).
+    pub lesson_id: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -30,6 +39,8 @@ pub struct Note {
     pub created_at: String,
     pub updated_at: String,
     pub deleted_at: Option<String>,
+    /// Notun bağlı olduğu ders (0.8.10A).
+    pub lesson_id: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -113,7 +124,8 @@ impl ProfileDb {
         };
         let body_col = if needle.is_some() { "body" } else { "''" };
         let sql = format!(
-            "SELECT id, title, updated_at, deleted_at, {body_col} FROM notes WHERE {filter}"
+            "SELECT id, title, updated_at, deleted_at, {body_col}, l.lesson_id
+             FROM notes LEFT JOIN note_lessons l ON l.note_id = id WHERE {filter}"
         );
         let mut stmt = self.conn.prepare(&sql)?;
         let mut rows = stmt.query([])?;
@@ -131,6 +143,7 @@ impl ProfileDb {
                 title,
                 updated_at: r.get(2)?,
                 deleted_at: r.get(3)?,
+                lesson_id: r.get(5)?,
             });
         }
         let last_note = self.conn.query_row(
@@ -146,8 +159,8 @@ impl ProfileDb {
         let note = self
             .conn
             .query_row(
-                "SELECT id,title,body,format,revision,created_at,updated_at,deleted_at
-                 FROM notes WHERE id=?1",
+                "SELECT id,title,body,format,revision,created_at,updated_at,deleted_at,l.lesson_id
+                 FROM notes LEFT JOIN note_lessons l ON l.note_id = id WHERE id=?1",
                 [id],
                 |r| {
                     Ok(Note {
@@ -159,6 +172,7 @@ impl ProfileDb {
                         created_at: r.get(5)?,
                         updated_at: r.get(6)?,
                         deleted_at: r.get(7)?,
+                        lesson_id: r.get(8)?,
                     })
                 },
             )
@@ -171,17 +185,28 @@ impl ProfileDb {
         Ok(note)
     }
 
-    pub(super) fn note_create(&self) -> Result<Note> {
-        let id: String = self
-            .conn
+    /// `lesson` verilirse not derse bağlanır.
+    pub(super) fn note_create(&mut self, lesson: Option<&str>) -> Result<Note> {
+        if let Some(l) = lesson {
+            super::lessons::check_id(l)?;
+        }
+        let tx = self.conn.transaction()?;
+        let id: String = tx
             .query_row("SELECT lower(hex(randomblob(16)))", [], |r| r.get(0))?;
-        self.conn.execute(
+        tx.execute(
             &format!(
                 "INSERT INTO notes (id,title,body,format,revision,created_at,updated_at)
                  VALUES (?1,'','','text',0,{NOW},{NOW})"
             ),
             [&id],
         )?;
+        if let Some(l) = lesson {
+            tx.execute(
+                "INSERT INTO note_lessons (note_id, lesson_id) VALUES (?1, ?2)",
+                [id.as_str(), l],
+            )?;
+        }
+        tx.commit()?;
         self.note_open(&id)
     }
 

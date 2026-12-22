@@ -2,29 +2,33 @@ import {
   lazy,
   type ReactNode,
   Suspense,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { navigate } from "../app/navigation";
-import { IN_TAURI } from "../app/platform";
+import { exitApp, IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
-import { getSettings } from "../app/settingsStore";
+import { flushSettings, getSettings } from "../app/settingsStore";
 import { ornekAdi } from "../cpplab/bicim.ts";
 import {
   DERS_ORNEKLERI,
   dersKaydirmasiAl,
   dersteAcmaKaydet,
 } from "../cpplab/dersBagi.ts";
+import { listNotes, type NoteSummary } from "../notes/api";
 import type { SessionKey } from "../profile/api";
-import { useProfileState } from "../profile/store";
+import { leaveProfile, useProfileState } from "../profile/store";
 import { listProjects, type ProjectSummary } from "../projects/api";
 import { PROJECTS, projectMeta } from "../projects/catalog";
+import { DraftDialog, type LeaveKind } from "../prototype/DraftDialog";
 import type { EgitimBolumu } from "../session";
 import type { LessonProgress } from "./api";
 import { CATALOG, type LessonMeta, PLANNED } from "./catalog";
 import { type AramaSecimi, aramaVar, BOS_ARAMA, DersArama } from "./DersArama";
+import DersNotu, { type NotKapisi } from "./DersNotu";
 import { DersRozetleri } from "./DersRozetleri";
 import { type Dizin, dizinYukle } from "./dizin";
 import {
@@ -104,11 +108,13 @@ export default function Lessons(props: {
     ? projectMeta(props.returnTo)
     : undefined;
   const openProject = (projectId: string) =>
-    void navigate({
-      screen: "project",
-      projectId,
-      editor: getSettings().editor.kind,
-    });
+    void gec(() =>
+      navigate({
+        screen: "project",
+        projectId,
+        editor: getSettings().editor.kind,
+      }),
+    );
   const [content, setContent] = useState<LessonContent | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [bolum, setBolum] = useState<EgitimBolumu>(props.bolum ?? "dersler");
@@ -128,6 +134,41 @@ export default function Lessons(props: {
     [ogrenme.durum],
   );
   const kaydirma = useRef<HTMLDivElement>(null);
+  const [notlar, setNotlar] = useState<NoteSummary[]>([]);
+  const notlariOku = useCallback(() => {
+    if (!session) return;
+    listNotes(session, false).then(
+      (l) => setNotlar(l.notes.filter((n) => n.lessonId)),
+      () => setError("Ders notları okunamadı."),
+    );
+  }, [session]);
+  useEffect(notlariOku, [notlariOku]);
+  const notlu = useMemo(
+    () => new Set(notlar.flatMap((n) => n.lessonId ?? [])),
+    [notlar],
+  );
+  const notKapisi = useRef<NotKapisi | null>(null);
+  const [notSorunu, setNotSorunu] = useState<{
+    run: () => void;
+    leave?: LeaveKind;
+  } | null>(null);
+  /** Dersten çıkmadan önce yazılmamış not kaydedilir; kaydedilemezse çıkılmaz. */
+  const gec = async (run: () => void, leave?: LeaveKind) => {
+    if (notKapisi.current?.bekliyor())
+      try {
+        await notKapisi.current.yaz();
+      } catch {
+        setNotSorunu({ run, leave });
+        return;
+      }
+    run();
+  };
+  const ayril = async (kind: LeaveKind) => {
+    if (kind === "exit") {
+      await flushSettings();
+      await exitApp();
+    } else await leaveProfile();
+  };
   const ozetler = useMemo(
     () =>
       dizin && ogrenme.durum
@@ -178,7 +219,9 @@ export default function Lessons(props: {
       ornek,
       kaydirma: kaydirma.current?.scrollTop ?? 0,
     });
-    void navigate({ screen: "cpplab", editor: getSettings().editor.kind });
+    void gec(() =>
+      navigate({ screen: "cpplab", editor: getSettings().editor.kind }),
+    );
   };
 
   useEffect(() => {
@@ -215,11 +258,14 @@ export default function Lessons(props: {
         open ? ["Eğitimler", open.course.title, open.title] : ["Eğitimler"]
       }
       unsavedFiles={() => []}
-      onBack={() => (open ? setOpen(null) : props.onNavigate("home"))}
+      onLeave={(kind) => void gec(() => void ayril(kind), kind)}
+      onBack={() =>
+        void gec(() => (open ? setOpen(null) : props.onNavigate("home")))
+      }
       backLabel={open ? "Geri: ders listesi" : "Geri: ana sayfa"}
       // K45: ders açıkken raydaki Eğitimler simgesi ders listesine döndürür.
       onNavigate={(s) =>
-        s === "lessons" ? setOpen(null) : props.onNavigate(s)
+        void gec(() => (s === "lessons" ? setOpen(null) : props.onNavigate(s)))
       }
       status={
         <span>
@@ -283,6 +329,22 @@ export default function Lessons(props: {
                   : null
               }
               onYerImi={(acik) => ogrenme.yerImi(open.id, acik)}
+              not={
+                session &&
+                !props.preview && (
+                  <DersNotu
+                    key={open.id}
+                    session={session}
+                    ders={open}
+                    notlar={notlar.filter((n) => n.lessonId === open.id)}
+                    kapi={notKapisi}
+                    onDegisti={notlariOku}
+                    onNotDefteri={() =>
+                      void gec(() => props.onNavigate("notes"))
+                    }
+                  />
+                )
+              }
               onOpenCpp={session && IN_TAURI ? cppAc : undefined}
               onAttempt={(exerciseId, generator, y) =>
                 ogrenme.deneme({
@@ -340,6 +402,7 @@ export default function Lessons(props: {
         ) : (
           <Catalog
             ozetler={ozetler}
+            notlu={notlu}
             onOpen={setOpen}
             projects={projects}
             canTrack={!!session}
@@ -352,6 +415,7 @@ export default function Lessons(props: {
                   dizin={dizin}
                   durum={ogrenme.durum}
                   ozetler={ozetler}
+                  notlu={notlu}
                   secim={arama}
                   setSecim={setArama}
                   onDers={setOpen}
@@ -366,6 +430,24 @@ export default function Lessons(props: {
           />
         )}
       </div>
+      {notSorunu && (
+        <DraftDialog
+          noun="not"
+          file={`Ders notu: ${open?.title ?? ""}`}
+          lostFiles={[`Ders notu: ${open?.title ?? ""}`]}
+          code={() => notKapisi.current?.metin() ?? ""}
+          restore={false}
+          leave={notSorunu.leave}
+          profile
+          onCancel={() => setNotSorunu(null)}
+          onRetry={() => {
+            const s = notSorunu;
+            setNotSorunu(null);
+            void gec(s.run, s.leave);
+          }}
+          onDiscard={(kind) => void ayril(kind)}
+        />
+      )}
     </Shell>
   );
 }
@@ -375,6 +457,7 @@ const lessonNumber = (m: LessonMeta) =>
 
 function Catalog(props: {
   ozetler: Map<string, DersOzeti>;
+  notlu: Set<string>;
   onOpen: (l: LessonMeta) => void;
   projects: Record<string, ProjectSummary>;
   canTrack: boolean;
@@ -448,7 +531,10 @@ function Catalog(props: {
                                 <span className="pb-lesson-summary">
                                   {l.summary}
                                 </span>
-                                <DersRozetleri o={props.ozetler.get(l.id)} />
+                                <DersRozetleri
+                                  o={props.ozetler.get(l.id)}
+                                  not={props.notlu.has(l.id)}
+                                />
                               </button>
                             </li>
                           ))}
@@ -685,6 +771,8 @@ function LessonView(props: {
   /** Profilsiz kullanımda null: yer imi saklanamaz. */
   yerImi: boolean | null;
   onYerImi: (acik: boolean) => void;
+  /** Derse bağlı kişisel not (0.8.10A). */
+  not: ReactNode;
   /** C++ laboratuvarında hazır örneği açar (profil açıkken). */
   onOpenCpp?: (ornek: string) => void;
 }) {
@@ -748,6 +836,7 @@ function LessonView(props: {
           </button>
         </p>
       )}
+      {props.not}
       <section className="pb-lesson-why" aria-label="Neden ve nerede">
         <p>{`Neden öğreniyoruz? ${l.why}`}</p>
         <p>{`Nerede kullanılır? ${l.use}`}</p>

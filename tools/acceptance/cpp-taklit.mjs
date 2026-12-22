@@ -174,7 +174,38 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 		},
 		backup_restore: async ({ name }) => { await bekle(20); if (t.geriHatasi) throw t.geriHatasi; d.geriYuklenen = name; d.epoch += 1; yaz(); },
 		backup_delete: ({ name }) => { d.yedekler = d.yedekler.filter((y) => y.ad !== name); yaz(); },
-		note_list: () => [], lesson_progress: () => [],
+		// Notlar: yalnız arayüz akışı için; saklama kuralı Rust'ta sınanır.
+		note_list: ({ trash, query }) => {
+			const q = query?.toLocaleLowerCase("tr") ?? "";
+			return {
+				lastNote: d.sonNot ?? null,
+				notes: Object.values(d.notlar ?? {}).filter((n) => !!n.deletedAt === trash && (n.title + n.body).toLocaleLowerCase("tr").includes(q))
+					.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+			};
+		},
+		note_open: ({ id }) => { d.sonNot = id; yaz(); return d.notlar[id]; },
+		note_create: ({ lesson }) => {
+			if (t.notHatasi) throw t.notHatasi;
+			const zaman = new Date().toISOString();
+			const id = String(Object.keys((d.notlar ??= {})).length + 1).padStart(32, "0");
+			d.notlar[id] = { id, title: "", body: "", format: "text", revision: 0, createdAt: zaman, updatedAt: zaman, deletedAt: null, lessonId: lesson ?? null };
+			yaz();
+			return d.notlar[id];
+		},
+		note_save: ({ id, revision, title, body }) => {
+			if (t.notHatasi) throw t.notHatasi;
+			const n = d.notlar[id];
+			if (n.revision !== revision || n.deletedAt) throw "Not başka bir kayıtla değişti.";
+			Object.assign(n, { title, body, revision: revision + 1, updatedAt: new Date().toISOString() });
+			yaz();
+			return { revision: n.revision, updatedAt: n.updatedAt };
+		},
+		note_action: ({ id, action }) => {
+			if (action === "purge") delete d.notlar[id];
+			else d.notlar[id].deletedAt = action === "trash" ? new Date().toISOString() : null;
+			yaz();
+		},
+		lesson_progress: () => [],
 		// Öğrenme kayıtları (0.8.7): saklama kuralı Rust'ta ve durum.ts testlerinde sınanır.
 		learning_state: () => { if (t.ogrenmeHatasi) throw t.ogrenmeHatasi; return ogr(); },
 		practice_load: () => { if (t.pratikHatasi) throw t.pratikHatasi; return d.pratik ?? null; },

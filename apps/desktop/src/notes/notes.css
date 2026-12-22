@@ -219,3 +219,9 @@
   color: var(--error);
   font-weight: 600;
 }
+.pb-note-ders-filtre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}

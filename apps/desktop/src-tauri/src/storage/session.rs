@@ -229,8 +229,8 @@ impl Profiles {
         self.with_active(key, |db| db.note_open(id))
     }
 
-    pub fn note_create(&self, key: &SessionKey) -> Result<Note> {
-        self.with_active(key, |db| db.note_create())
+    pub fn note_create(&self, key: &SessionKey, lesson: Option<&str>) -> Result<Note> {
+        self.with_active(key, |db| db.note_create(lesson))
     }
 
     pub fn note_save(

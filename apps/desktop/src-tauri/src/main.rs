@@ -296,8 +296,11 @@ async fn note_open(
 async fn note_create(
     profiles: State<'_, Profiles>,
     session: storage::SessionKey,
+    lesson: Option<String>,
 ) -> Result<storage::Note, String> {
-    profiles.note_create(&session).map_err(|e| e.to_string())
+    profiles
+        .note_create(&session, lesson.as_deref())
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
