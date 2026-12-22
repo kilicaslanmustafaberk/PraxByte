@@ -1,8 +1,10 @@
 //! Aktif profil durumu (Aşama 0.6C.2). Tauri komutları yalnız bu tipli işlevleri çağırır;
 //! arayüze SQL, dosya yolu veya dosya sistemi erişimi verilmez.
 
+use super::yedek::Yedekler;
 use super::{Draft, Note, NoteAction, NoteList, Saved, SessionKey, Workspace};
 use super::{ProfileDb, ProfileId, ProfileInfo, Registry, Result, StorageError};
+use super::{YedekBilgisi, YedekSonucu, YedekTuru};
 use serde::Serialize;
 use serde_json::Value;
 use std::path::PathBuf;
@@ -39,6 +41,8 @@ struct Inner {
 
 pub struct Profiles {
     root: Option<PathBuf>,
+    /// Yedekleme ve geri yükleme sırayla yapılır. Kilit sırası: önce bu, sonra `inner`.
+    backup: Mutex<()>,
     inner: Mutex<Inner>,
 }
 
@@ -57,6 +61,7 @@ impl Profiles {
     pub fn new(root: Option<PathBuf>) -> Self {
         Self {
             root,
+            backup: Mutex::new(()),
             inner: Mutex::new(Inner {
                 registry: None,
                 active: None,
@@ -328,6 +333,89 @@ impl Profiles {
         self.with_active(key, |db| {
             db.project_record(id, last_eval, passed, help_level)
         })
+    }
+
+    fn backup_lock(&self) -> std::sync::MutexGuard<'_, ()> {
+        self.backup.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    /// Kayıtlı profilin kimliği. Kayıtta olmayan kimlik için yedek işlemi yapılmaz.
+    fn known(&self, id: &str) -> Result<(PathBuf, ProfileId)> {
+        let id = ProfileId::parse(id)?;
+        let root = self.root.clone().ok_or(StorageError::Unavailable)?;
+        self.with_registry(|inner| {
+            let reg = inner.registry.as_ref().ok_or(StorageError::Unavailable)?;
+            reg.profile(&id).map(|_| ())
+        })?;
+        Ok((root, id))
+    }
+
+    /// Yedekler, en yeni önce. Açılamayan profilin yedekleri de listelenebilir.
+    pub fn backup_list(&self, id: &str) -> Result<Vec<YedekBilgisi>> {
+        let (root, id) = self.known(id)?;
+        let _guard = self.backup_lock();
+        Yedekler::yeni(&root, &id).listele()
+    }
+
+    /// Açık profilin yedeği. Kopyalama sırasında profil kilidi tutulmaz; not ve taslak kaydı bekletilmez.
+    pub fn backup_create(&self, key: &SessionKey, tur: YedekTuru) -> Result<YedekSonucu> {
+        self.verify(key)?;
+        let (root, id) = self.known(&key.profile_id)?;
+        let _guard = self.backup_lock();
+        Yedekler::yeni(&root, &id).olustur(tur)
+    }
+
+    pub fn backup_delete(&self, key: &SessionKey, name: &str) -> Result<()> {
+        self.verify(key)?;
+        let (root, id) = self.known(&key.profile_id)?;
+        let _guard = self.backup_lock();
+        Yedekler::yeni(&root, &id).sil(name)
+    }
+
+    /// Geri yükleme. Profil açıksa kapatılır ve yeni oturumla yeniden açılır; eski oturumun
+    /// geç gelen kayıtları reddedilir. Başka bir profil açıkken yapılmaz.
+    pub fn backup_restore(&self, id: &str, name: &str) -> Result<()> {
+        let (root, id) = self.known(id)?;
+        let _guard = self.backup_lock();
+        let mut inner = self.lock();
+        let was_active = match inner.active.as_ref() {
+            Some(db) if db.id() == &id => true,
+            Some(_) => {
+                return Err(StorageError::Backup(
+                    "Başka bir profil açıkken geri yükleme yapılamaz.".into(),
+                ));
+            }
+            None => false,
+        };
+        if let Some(db) = inner.active.take() {
+            db.close()?;
+        }
+        let y = Yedekler::yeni(&root, &id);
+        let done = y.geri_yukle(name);
+        let reg = inner.registry.as_mut().ok_or(StorageError::Unavailable)?;
+        let (db, result) = match done {
+            Err(e) => (reg.open_profile(&id).ok(), Err(e)),
+            Ok(once) => match reg.open_profile(&id) {
+                Ok(db) => (Some(db), Ok(())),
+                Err(e) if once.is_empty() => (None, Err(e)),
+                Err(e) => {
+                    let back = y.ozgune_don(&once);
+                    let msg = match back {
+                        Ok(()) => format!("Yedek açılamadı, özgün profil yerine kondu. {e}"),
+                        Err(b) => format!("Yedek açılamadı. {b}"),
+                    };
+                    (reg.open_profile(&id).ok(), Err(StorageError::Backup(msg)))
+                }
+            },
+        };
+        // İçerik değişmediyse oturum da aynı kalır; arayüzün kayıtları reddedilmez.
+        if result.is_ok() {
+            inner.epoch += 1;
+        }
+        if was_active {
+            inner.active = db;
+        }
+        result
     }
 
     pub fn close_active(&self) -> Result<()> {

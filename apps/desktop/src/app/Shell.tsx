@@ -321,6 +321,7 @@ export function Shell(props: ShellProps) {
           onEditorSwitch={props.onEditorSwitch}
           editorNote={props.editorNote ?? null}
           onReopenEditor={props.onReopenEditor}
+          atHome={props.screen === "home"}
         />
       )}
       {overlay === "help" && (

@@ -64,3 +64,9 @@ GitHub kimlik bilgilerini profilden ve yedeklerden ayır. Yükleme, paylaşma ve
 
 - Ders kimliği Rust'ta doğrulanır (küçük harf, rakam, nokta, tire; en çok 64). Yalnız iki işaret saklanır; ders içeriği veya alıştırma yanıtı profile yazılmaz. Kaynak bağlantıları açılmaz, yalnız metin olarak gösterilir.
 - 0.6C.6: Yanlış örnek kaydı yalnız ders ve soru kimliği, tohum ve üreteç sürümünü tutar; kullanıcı yanıtı saklanmaz. Kod tamamlama girdisi yalnız düzenli ifadeyle okunur, çalıştırılmaz.
+
+## Yedek sınırı · 0.7.14B
+
+- Dört yedek komutu (listele, al, geri yükle, sil) yalnız ana pencereye izinlidir. Arayüz yol göndermez; yalnız uygulamanın ürettiği biçimdeki yedek adı kabul edilir. Alma ve silme etkin profil oturumu ister. Başka bir profil açıkken geri yükleme yapılmaz.
+- Yedekteki profil kimliği, şema sürümü, SQLite bütünlüğü ve içerik özeti denetlenmeden geri yükleme başlamaz. Özet kazara bozulmayı yakalar; dosyayı ve adını birlikte değiştirebilen birine karşı koruma değildir.
+- Yedekler profil gibi şifresizdir ve aynı disktedir. Disk arızasına veya bilgisayarın kaybına karşı koruma sağlamaz; arayüz bunu söyler.

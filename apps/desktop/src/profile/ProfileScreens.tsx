@@ -17,6 +17,7 @@ import {
   type ProfileList,
 } from "./api";
 import { AVATARS, Avatar, avatarLabel } from "./avatars";
+import { BackupPanel } from "./BackupPanel";
 import { checkName, lastUsedText, NAME_MAX_CHARS, similarNames } from "./names";
 import { enterProfile, loggedOutThisSession } from "./store";
 
@@ -24,6 +25,7 @@ type Step =
   | { kind: "loading" }
   | { kind: "unreadable"; message: string }
   | { kind: "create"; first: boolean }
+  | { kind: "recover"; profile: ProfileInfo }
   | { kind: "select" };
 
 /**
@@ -34,6 +36,7 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
   const [step, setStep] = useState<Step>({ kind: "loading" });
   const [list, setList] = useState<ProfileList | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
 
   const load = async () => {
     setError(null);
@@ -62,6 +65,7 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
       onReady();
     } catch (e) {
       setError(`Profil açılamadı: ${String(e)}`);
+      setFailed(id);
       setStep({ kind: "select" });
     }
   };
@@ -72,7 +76,13 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
   }, []);
 
   const profiles = list?.profiles ?? [];
-  const trail = step.kind === "create" ? ["Profil oluştur"] : ["Profil seç"];
+  const failedProfile = profiles.find((p) => p.id === failed);
+  const trail =
+    step.kind === "create"
+      ? ["Profil oluştur"]
+      : step.kind === "recover"
+        ? ["Yedekten kurtar"]
+        : ["Profil seç"];
   return (
     <Shell
       screen="profile"
@@ -127,6 +137,34 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
             }}
           />
         )}
+        {step.kind === "recover" && (
+          <section
+            className="pb-profile-panel pb-profile-wide"
+            aria-labelledby="pb-prof-rec"
+          >
+            <h1 id="pb-prof-rec">
+              {step.profile.displayName}: yedekten kurtar
+            </h1>
+            <p className="pb-profile-lead">
+              Geri yükleme, açılamayan profil dosyasını silmez; yedeklerin
+              yanında saklar.
+            </p>
+            <BackupPanel
+              recover
+              profileId={step.profile.id}
+              onRestored={() => open(step.profile.id)}
+            />
+            <div className="pb-profile-actions">
+              <button
+                type="button"
+                className="pb-button"
+                onClick={() => setStep({ kind: "select" })}
+              >
+                Profil seçimine dön
+              </button>
+            </div>
+          </section>
+        )}
         {step.kind === "select" && (
           <section
             className="pb-profile-panel pb-profile-wide"
@@ -139,6 +177,17 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
               <p className="pb-profile-error" role="alert">
                 {error}
               </p>
+            )}
+            {failedProfile && (
+              <button
+                type="button"
+                className="pb-button"
+                onClick={() =>
+                  setStep({ kind: "recover", profile: failedProfile })
+                }
+              >
+                Bu profili yedekten kurtar
+              </button>
             )}
             <ul
               className="pb-profile-grid"

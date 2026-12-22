@@ -16,6 +16,8 @@ SQL Server Express LocalDB ve MySQL Community ayrı deneme alanlarına adaydır.
 
 Son üç geçerli yönetilen yedeği koru. Günlük, elle ve sürüm öncesi kopyaları profil başına tek listede saymak öneridir. Günlük değişiklik varsa bir otomatik kopya, ayrıca elle ve sürüm öncesinde kopya. Önce yeni dosyayı doğrula. Sonra en eski fazla kopyayı temizle. Başarısız yazmada mevcut üç kopyayı koru. Başka profil, bağımsız dışa aktarım veya ilgisiz dosya silinmez. Kurtarma için SECURITY belgesini uygula.
 
+Uygulama içi yedekler (0.7.14B, `storage/yedek.rs`): her profilin yedekleri veri klasöründe `yedekler/<profil kimliği>/` altındadır. Üç tür vardır. Otomatik yedek, profil açıldıktan sonra ve yalnız içerik değiştiyse günde bir kez alınır; son üç sağlam otomatik yedek tutulur. Elle alınan yedek ve geri yükleme öncesi kopya kendiliğinden silinmez, toplam 20 sınırına gelince yeni elle yedek reddedilir. Kopya `VACUUM INTO` ile `yarim-` adına yazılır, sahiplik, sürüm ve bütünlük denetiminden sonra tek adımda asıl adını alır. İçerik özeti dosya adındadır. Geri yüklemede özgün dosya önce kopyalanıp doğrulanır, sonra profil dosyası tek adımda değişir. `tools/surum/Profil-Yedegi.ps1` sürüm değişimi öncesindeki ayrı, bütün veri klasörünü kapsayan araçtır; uygulama onun yedeklerine dokunmaz.
+
 İnternet varsa haftada bir sürüm kontrolü, kuruluma kullanıcı karar verir. Uygulama kapalıyken arka plan hizmeti gerektirmeyen yaklaşımı tercih et. Bozuk paket ve başarısız geri yükleme mevcut çalışmayı bozmamalı.
 
 ## Masaüstü kabuğu · Aşama 0.6B.1

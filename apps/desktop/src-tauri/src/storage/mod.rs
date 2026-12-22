@@ -25,6 +25,8 @@ mod registry;
 mod session;
 #[cfg(test)]
 mod tests;
+mod yedek;
+pub use yedek::{YedekBilgisi, YedekSonucu, YedekTuru};
 
 #[allow(unused_imports)] // 0.6C.2 komutları kullanacak.
 pub use registry::{ProfileDb, ProfileId, ProfileInfo, Registry};
@@ -81,6 +83,8 @@ pub enum StorageError {
     /// Profil dosyası başka bir profile ait (karışma koruması).
     Mismatch,
     Sqlite(String),
+    /// Yedekleme veya geri yükleme yapılamadı; ileti doğrudan kullanıcıya gösterilir.
+    Backup(String),
 }
 
 impl fmt::Display for StorageError {
@@ -131,6 +135,7 @@ impl fmt::Display for StorageError {
             Self::NotFound => write!(f, "Profil bulunamadı."),
             Self::Mismatch => write!(f, "Profil dosyası bu profile ait değil; açılmadı."),
             Self::Sqlite(m) => write!(f, "Veritabanı işlemi başarısız: {m}"),
+            Self::Backup(m) => write!(f, "{m}"),
         }
     }
 }

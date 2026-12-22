@@ -152,6 +152,20 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 		cpp_file_trash: () => Object.keys(d.cop).map((id) => ({ id, deletedAt: "2026-12-22T10:00:00Z" })),
 		cpp_file_restore: async ({ revision, id }) => { const r = surum(revision); d.taslaklar[id] = d.cop[id]; delete d.cop[id]; yaz(); await bekle(t.yavasGeri ?? 0); return r; },
 		cpp_file_purge: ({ revision, id }) => { const r = surum(revision); delete d.cop[id]; yaz(); return r; },
+		// Yedekler (0.7.14B): yalnız arayüz akışı için; saklama kuralı Rust'ta sınanır.
+		backup_list: () => { if (t.yedekListeHatasi) throw t.yedekListeHatasi; return d.yedekler ?? []; },
+		backup_create: async ({ automatic }) => {
+			t.yedekIstekleri = [...(t.yedekIstekleri ?? []), automatic];
+			await bekle(t.yedekMs ?? 20);
+			if (t.yedekHatasi) throw t.yedekHatasi;
+			const n = (d.yedekler ?? []).length + 1;
+			const yedek = { ad: `${automatic ? "otomatik" : "elle"}-${n}`, tur: automatic ? "otomatik" : "elle", zaman: `2026-12-2${n}T10:00:00Z`, boyut: 90112 * n, saglam: true };
+			d.yedekler = [yedek, ...(d.yedekler ?? [])];
+			yaz();
+			return { durum: "alindi", yedek };
+		},
+		backup_restore: async ({ name }) => { await bekle(20); if (t.geriHatasi) throw t.geriHatasi; d.geriYuklenen = name; d.epoch += 1; yaz(); },
+		backup_delete: ({ name }) => { d.yedekler = d.yedekler.filter((y) => y.ad !== name); yaz(); },
 		note_list: () => [], lesson_progress: () => [], exercise_review_list: () => [],
 		project_list: () => Object.values(d.projeler).map((p) => p.summary),
 		project_open: ({ projectId }) => d.projeler[projectId] ?? null,

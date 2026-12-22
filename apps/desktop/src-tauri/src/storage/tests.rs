@@ -1363,7 +1363,8 @@ fn eski_aday_satirlari_tasinir_ve_cakismada_kaybolmaz() {
     let s = Profiles::new(Some(dir.root()));
     let a = s.create("Bir", 0).unwrap();
     let k = s.open(a.id.as_str()).unwrap().session;
-    s.save_draft(&k, 0, &cpp_draft("cpp-toplam", "yeni tablo")).unwrap();
+    s.save_draft(&k, 0, &cpp_draft("cpp-toplam", "yeni tablo"))
+        .unwrap();
     s.close_active().unwrap();
     {
         let conn = db::connect(&profile_path(&dir.root(), &a.id), false).unwrap();
@@ -1489,9 +1490,14 @@ fn cpp_yeniden_adlandirma_cop_ve_geri_yukleme() {
     assert_eq!(cop.len(), 1);
     assert_eq!(cop[0].id, "cpp-ödev");
     // Silinmiş dosyaya otomatik kayıt onu diriltmez.
-    assert!(s.save_draft(&k, r, &cpp_draft("cpp-ödev", "geç kayıt")).is_err());
+    assert!(
+        s.save_draft(&k, r, &cpp_draft("cpp-ödev", "geç kayıt"))
+            .is_err()
+    );
     // Çöpteki adla yeni dosya açılamaz; aynı adlı etkin dosya varken geri yükleme reddedilir.
-    r = s.save_draft(&k, r, &cpp_draft("cpp-ÖDEV", "başka")).unwrap();
+    r = s
+        .save_draft(&k, r, &cpp_draft("cpp-ÖDEV", "başka"))
+        .unwrap();
     assert!(s.cpp_restore(&k, r, "cpp-ödev").is_err());
     r = s.cpp_rename(&k, r, "cpp-ÖDEV", "cpp-odev2").unwrap();
     r = s.cpp_restore(&k, r, "cpp-ödev").unwrap();
@@ -1515,9 +1521,10 @@ fn cpp_sinirlari_64_dosya_cop_ve_20000_karakter() {
     let mut r = 0;
     let tam: String = "ğ".repeat(20_000);
     r = s.save_draft(&k, r, &cpp_draft("cpp-uzun", &tam)).unwrap();
-    assert!(s
-        .save_draft(&k, r, &cpp_draft("cpp-uzun", &format!("{tam}x")))
-        .is_err());
+    assert!(
+        s.save_draft(&k, r, &cpp_draft("cpp-uzun", &format!("{tam}x")))
+            .is_err()
+    );
     assert!(s.save_draft(&k, r, &cpp_draft("cpp-bos", "a\0b")).is_err());
     for i in 1..64 {
         r = s
@@ -1551,7 +1558,8 @@ fn bilinmeyen_taslak_turu_atlanir_ama_korunur() {
     let s = Profiles::new(Some(dir.root()));
     let a = s.create("Bir", 0).unwrap();
     let k = s.open(a.id.as_str()).unwrap().session;
-    s.save_draft(&k, 0, &lab_draft("lab-a", "mov ax,1")).unwrap();
+    s.save_draft(&k, 0, &lab_draft("lab-a", "mov ax,1"))
+        .unwrap();
     s.close_active().unwrap();
     let path = profile_path(&dir.root(), &a.id);
     {
@@ -1576,4 +1584,386 @@ fn bilinmeyen_taslak_turu_atlanir_ama_korunur() {
         )
         .unwrap();
     assert_eq!(n, 1);
+}
+
+// ---- 0.7.14B: profil yedekleri ----
+
+use super::yedek::{HATA_NOKTASI, Yedekler};
+
+fn yedek_klasoru(root: &Path, id: &str) -> PathBuf {
+    root.join("yedekler").join(id)
+}
+
+/// Bugün alınmış yedeği dünden kalmış gibi gösterir (günde bir otomatik yedek kuralı için).
+fn eskit(root: &Path, id: &str) {
+    for f in fs::read_dir(yedek_klasoru(root, id)).unwrap().flatten() {
+        let ad = f.file_name().into_string().unwrap();
+        let p: Vec<&str> = ad.split('-').collect();
+        if p[0] == "otomatik" && !p[2].starts_with("2020") {
+            let yeni = format!("{}-{}-20200101T101500Z-{}", p[0], p[1], p[3]);
+            fs::rename(f.path(), f.path().with_file_name(yeni)).unwrap();
+        }
+    }
+}
+
+fn otomatik(p: &Profiles, key: &SessionKey) -> Result<YedekSonucu> {
+    p.backup_create(key, YedekTuru::Otomatik)
+}
+
+fn alindi(r: Result<YedekSonucu>) -> YedekBilgisi {
+    match r.unwrap() {
+        YedekSonucu::Alindi { yedek } => yedek,
+        x => panic!("yedek alınmadı: {x:?}"),
+    }
+}
+
+fn not_yaz(p: &Profiles, key: &SessionKey, metin: &str) {
+    let n = p.note_create(key).unwrap();
+    p.note_save(key, &n.id, 0, metin, metin).unwrap();
+}
+
+fn not_basliklari(p: &Profiles, key: &SessionKey) -> Vec<String> {
+    let v = serde_json::to_value(p.note_list(key, false, None).unwrap()).unwrap();
+    let mut out: Vec<String> = v["notes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|n| n["title"].as_str().unwrap().to_owned())
+        .collect();
+    out.sort();
+    out
+}
+
+#[test]
+fn bes_yedekten_son_uc_otomatik_kalir() {
+    let t = TestDir::new("yedek-bes");
+    let (p, a, b) = note_session(&t);
+    let _ = b;
+    let key = p.open(&a.profile_id).unwrap().session;
+    let elle = alindi(p.backup_create(&key, YedekTuru::Elle));
+    let mut adlar = Vec::new();
+    for i in 1..=5 {
+        not_yaz(&p, &key, &format!("not {i}"));
+        adlar.push(alindi(otomatik(&p, &key)).ad);
+        // Aynı gün ikinci otomatik yedek alınmaz.
+        assert_eq!(otomatik(&p, &key).unwrap(), YedekSonucu::Guncel);
+        eskit(&t.root(), &key.profile_id);
+        let l = p.backup_list(&key.profile_id).unwrap();
+        let sayi = l.iter().filter(|y| y.tur == YedekTuru::Otomatik).count();
+        assert_eq!(sayi, i.min(3), "{i}. yedekten sonra");
+        assert!(l.iter().all(|y| y.saglam));
+    }
+    let l = p.backup_list(&key.profile_id).unwrap();
+    let siralar: Vec<&str> = l
+        .iter()
+        .filter(|y| y.tur == YedekTuru::Otomatik)
+        .map(|y| y.ad.split('-').nth(1).unwrap())
+        .collect();
+    let beklenen: Vec<&str> = adlar
+        .iter()
+        .rev()
+        .take(3)
+        .map(|a| a.split('-').nth(1).unwrap())
+        .collect();
+    assert_eq!(siralar, beklenen, "en yeni üç yedek kalmalı");
+    assert!(l.iter().any(|y| y.ad == elle.ad), "elle alınan silinmez");
+}
+
+#[test]
+fn basarisiz_dorduncu_yedek_ucunu_de_korur() {
+    let t = TestDir::new("yedek-hata");
+    let (p, a, _) = note_session(&t);
+    let key = p.open(&a.profile_id).unwrap().session;
+    for i in 1..=3 {
+        not_yaz(&p, &key, &format!("n{i}"));
+        alindi(otomatik(&p, &key));
+        eskit(&t.root(), &key.profile_id);
+    }
+    let once = p.backup_list(&key.profile_id).unwrap();
+    not_yaz(&p, &key, "n4");
+    for adim in ["kopya", "dogrulama", "tasima"] {
+        HATA_NOKTASI.set(Some(adim));
+        let e = otomatik(&p, &key).unwrap_err().to_string();
+        assert!(e.contains("önceki yedekler korunuyor"), "{e}");
+        assert!(e.contains("boş alan"), "{e}");
+        assert_eq!(p.backup_list(&key.profile_id).unwrap(), once, "{adim}");
+        // Yarım dosya geride kalmaz.
+        let kalan = fs::read_dir(yedek_klasoru(&t.root(), &key.profile_id))
+            .unwrap()
+            .count();
+        assert_eq!(kalan, 3, "{adim}");
+    }
+    alindi(otomatik(&p, &key));
+    assert_eq!(p.backup_list(&key.profile_id).unwrap().len(), 3);
+}
+
+#[test]
+fn bozuk_yedek_uc_yerden_birini_doldurmaz_ve_geri_yuklenmez() {
+    let t = TestDir::new("yedek-bozuk");
+    let (p, a, _) = note_session(&t);
+    let key = p.open(&a.profile_id).unwrap().session;
+    let klasor = yedek_klasoru(&t.root(), &key.profile_id);
+    for i in 1..=3 {
+        not_yaz(&p, &key, &format!("n{i}"));
+        alindi(otomatik(&p, &key));
+        eskit(&t.root(), &key.profile_id);
+    }
+    // En yeni yedeğin tek baytı değişir; SQLite başlığı bozulmaz ama özet tutmaz.
+    let bozuk = p.backup_list(&key.profile_id).unwrap()[0].ad.clone();
+    let mut veri = fs::read(klasor.join(&bozuk)).unwrap();
+    let son = veri.len() - 1;
+    veri[son] ^= 1;
+    fs::write(klasor.join(&bozuk), veri).unwrap();
+    let e = p.backup_restore(&key.profile_id, &bozuk).unwrap_err();
+    assert!(e.to_string().contains("bozulmuş"), "{e}");
+    let key = p.active().unwrap().unwrap().session;
+    assert_eq!(not_basliklari(&p, &key), ["n1", "n2", "n3"]);
+
+    not_yaz(&p, &key, "n4");
+    alindi(otomatik(&p, &key));
+    let l = p.backup_list(&key.profile_id).unwrap();
+    assert_eq!(l.iter().filter(|y| y.saglam).count(), 3);
+    assert_eq!(l.iter().filter(|y| !y.saglam).count(), 1);
+    eskit(&t.root(), &key.profile_id);
+    for i in 5..=6 {
+        not_yaz(&p, &key, &format!("n{i}"));
+        alindi(otomatik(&p, &key));
+        eskit(&t.root(), &key.profile_id);
+    }
+    let l = p.backup_list(&key.profile_id).unwrap();
+    assert!(l.len() == 3 && l.iter().all(|y| y.saglam), "{l:?}");
+}
+
+#[test]
+fn yarim_kalan_dosya_yedek_sayilmaz_ve_ilgisiz_dosya_korunur() {
+    let t = TestDir::new("yedek-yarim");
+    let (p, a, _) = note_session(&t);
+    let key = p.open(&a.profile_id).unwrap().session;
+    let klasor = yedek_klasoru(&t.root(), &key.profile_id);
+    fs::create_dir_all(&klasor).unwrap();
+    let eski = klasor.join("yarim-aaaa.tmp");
+    let taze = klasor.join("yarim-bbbb.tmp");
+    let ilgisiz = klasor.join("benim-notum.txt");
+    for f in [&eski, &taze, &ilgisiz] {
+        fs::write(f, "x").unwrap();
+    }
+    let dun = std::time::SystemTime::now() - std::time::Duration::from_secs(86_400);
+    for f in [&eski, &ilgisiz] {
+        let f = fs::OpenOptions::new().write(true).open(f).unwrap();
+        f.set_modified(dun).unwrap();
+    }
+    assert!(p.backup_list(&key.profile_id).unwrap().is_empty());
+    alindi(otomatik(&p, &key));
+    assert!(!eski.exists(), "eski yarım dosya temizlenir");
+    assert!(taze.exists(), "sürüyor olabilecek dosyaya dokunulmaz");
+    assert!(ilgisiz.exists());
+    assert_eq!(p.backup_list(&key.profile_id).unwrap().len(), 1);
+}
+
+#[test]
+fn yedekler_profile_ozeldir_ve_gecersiz_ad_reddedilir() {
+    let t = TestDir::new("yedek-profil");
+    let (p, a, b) = note_session(&t);
+    let ka = p.open(&a.profile_id).unwrap().session;
+    not_yaz(&p, &ka, "a");
+    let ya = alindi(otomatik(&p, &ka));
+    let kb = p.open(&b.profile_id).unwrap().session;
+    for i in 1..=4 {
+        not_yaz(&p, &kb, &format!("b{i}"));
+        alindi(otomatik(&p, &kb));
+        eskit(&t.root(), &kb.profile_id);
+    }
+    assert_eq!(
+        p.backup_list(&ka.profile_id).unwrap(),
+        std::slice::from_ref(&ya)
+    );
+    assert_eq!(p.backup_list(&kb.profile_id).unwrap().len(), 3);
+    // Eski oturum yedek alamaz; açık olmayan profil, başka profil açıkken geri yüklenemez.
+    assert!(otomatik(&p, &ka).is_err());
+    assert!(p.backup_restore(&ka.profile_id, &ya.ad).is_err());
+    // Başka profilin dosyası bu profilin klasörüne konsa bile sahiplik denetimi durdurur.
+    fs::copy(
+        yedek_klasoru(&t.root(), &ka.profile_id).join(&ya.ad),
+        yedek_klasoru(&t.root(), &kb.profile_id).join(&ya.ad),
+    )
+    .unwrap();
+    let e = p.backup_restore(&kb.profile_id, &ya.ad).unwrap_err();
+    assert!(e.to_string().contains("bu profile ait değil"), "{e}");
+    let kb = p.active().unwrap().unwrap().session;
+    for ad in [
+        "..\\profil.sqlite",
+        "../../profiller.sqlite",
+        "",
+        "elle-1.sqlite",
+    ] {
+        assert!(p.backup_restore(&kb.profile_id, ad).is_err(), "{ad}");
+        let kb = p.active().unwrap().unwrap().session;
+        assert!(p.backup_delete(&kb, ad).is_err(), "{ad}");
+    }
+    assert!(p.backup_list(&"0".repeat(32)).is_err());
+}
+
+#[test]
+fn ayni_anda_istenen_yedekler_karismaz() {
+    let t = TestDir::new("yedek-ayni-an");
+    let (p, a, _) = note_session(&t);
+    let key = p.open(&a.profile_id).unwrap().session;
+    not_yaz(&p, &key, "n");
+    let adlar: Vec<String> = std::thread::scope(|s| {
+        let isler: Vec<_> = (0..6)
+            .map(|_| s.spawn(|| alindi(p.backup_create(&key, YedekTuru::Elle)).ad))
+            .collect();
+        isler.into_iter().map(|i| i.join().unwrap()).collect()
+    });
+    let mut tekil = adlar.clone();
+    tekil.sort();
+    tekil.dedup();
+    assert_eq!(tekil.len(), 6, "aynı saniyede bile adlar ayrı");
+    let l = p.backup_list(&key.profile_id).unwrap();
+    assert!(l.len() == 6 && l.iter().all(|y| y.saglam));
+    // Otomatik istek aynı anda iki kez gelirse yalnız biri dosya üretir.
+    let sonuc: Vec<YedekSonucu> = std::thread::scope(|s| {
+        let isler: Vec<_> = (0..2)
+            .map(|_| s.spawn(|| otomatik(&p, &key).unwrap()))
+            .collect();
+        isler.into_iter().map(|i| i.join().unwrap()).collect()
+    });
+    let guncel = sonuc.iter().filter(|r| **r == YedekSonucu::Guncel).count();
+    assert_eq!(guncel, 1);
+}
+
+#[test]
+fn degismeyen_profil_yeniden_yedeklenmez() {
+    let t = TestDir::new("yedek-ayni");
+    let (p, a, _) = note_session(&t);
+    let key = p.open(&a.profile_id).unwrap().session;
+    alindi(otomatik(&p, &key));
+    eskit(&t.root(), &key.profile_id);
+    // Yeniden açılış profil dosyasına yazsa da içerik aynıdır.
+    let key = p.open(&key.profile_id).unwrap().session;
+    assert_eq!(otomatik(&p, &key).unwrap(), YedekSonucu::Degismedi);
+    assert_eq!(p.backup_list(&key.profile_id).unwrap().len(), 1);
+}
+
+#[test]
+fn geri_yukleme_eski_icerigi_getirir_ve_ozgunu_saklar() {
+    let t = TestDir::new("yedek-geri");
+    let (p, a, _) = note_session(&t);
+    let key = p.open(&a.profile_id).unwrap().session;
+    not_yaz(&p, &key, "ilk");
+    let y = alindi(p.backup_create(&key, YedekTuru::Elle));
+    not_yaz(&p, &key, "sonra");
+    p.backup_restore(&key.profile_id, &y.ad).unwrap();
+    // Eski oturumun geç kalan kaydı geri yüklenen profili değiştiremez.
+    assert!(p.note_create(&key).is_err());
+    let yeni = p.active().unwrap().unwrap().session;
+    assert_ne!(yeni.epoch, key.epoch);
+    assert_eq!(not_basliklari(&p, &yeni), ["ilk"]);
+    let once = p
+        .backup_list(&key.profile_id)
+        .unwrap()
+        .into_iter()
+        .find(|y| y.tur == YedekTuru::Once)
+        .unwrap();
+    assert!(once.saglam);
+    // Geri yükleme de geri alınabilir.
+    p.backup_restore(&key.profile_id, &once.ad).unwrap();
+    let yeni = p.active().unwrap().unwrap().session;
+    assert_eq!(not_basliklari(&p, &yeni), ["ilk", "sonra"]);
+    p.backup_delete(&yeni, &once.ad).unwrap();
+    assert!(p.backup_restore(&key.profile_id, &once.ad).is_err());
+}
+
+#[test]
+fn geri_yukleme_hatasinda_ozgun_profil_kalir() {
+    let t = TestDir::new("yedek-geri-hata");
+    let (p, a, _) = note_session(&t);
+    let key = p.open(&a.profile_id).unwrap().session;
+    not_yaz(&p, &key, "ilk");
+    let y = alindi(p.backup_create(&key, YedekTuru::Elle));
+    not_yaz(&p, &key, "sonra");
+    for adim in ["geri-kopya", "once-kopya", "degisim"] {
+        HATA_NOKTASI.set(Some(adim));
+        let e = p.backup_restore(&key.profile_id, &y.ad).unwrap_err();
+        assert!(e.to_string().contains("olduğu gibi"), "{e}");
+        // Başarısız geri yükleme oturumu düşürmez; arayüz kaydetmeyi sürdürebilir.
+        assert_eq!(not_basliklari(&p, &key), ["ilk", "sonra"], "{adim}");
+        let artik = fs::read_dir(t.root().join(&key.profile_id))
+            .unwrap()
+            .flatten()
+            .filter(|f| f.file_name() != PROFILE_FILE)
+            .count();
+        assert_eq!(artik, 0, "{adim}: profil klasöründe artık kaldı");
+    }
+}
+
+#[test]
+fn acilamayan_profil_yedekten_kurtarilir() {
+    let t = TestDir::new("yedek-kurtar");
+    let (p, a, b) = note_session(&t);
+    let key = p.open(&a.profile_id).unwrap().session;
+    not_yaz(&p, &key, "değerli");
+    let y = alindi(otomatik(&p, &key));
+    p.close_active().unwrap();
+    let yol = t.root().join(&key.profile_id).join(PROFILE_FILE);
+    fs::write(&yol, b"bu bir veritabani degil").unwrap();
+    assert!(p.open(&key.profile_id).is_err());
+    p.backup_restore(&key.profile_id, &y.ad).unwrap();
+    assert!(p.active().unwrap().is_none(), "kapalı profil kapalı kalır");
+    let key = p.open(&key.profile_id).unwrap().session;
+    assert_eq!(not_basliklari(&p, &key), ["değerli"]);
+    // Bozuk özgün dosya da birebir saklanır.
+    let once = p
+        .backup_list(&key.profile_id)
+        .unwrap()
+        .into_iter()
+        .find(|y| y.tur == YedekTuru::Once)
+        .unwrap();
+    let kopya = yedek_klasoru(&t.root(), &key.profile_id).join(once.ad);
+    assert_eq!(fs::read(kopya).unwrap(), b"bu bir veritabani degil");
+    // Dosyası tümüyle silinmiş profil de yedekten döner.
+    p.close_active().unwrap();
+    fs::remove_file(&yol).unwrap();
+    p.backup_restore(&key.profile_id, &y.ad).unwrap();
+    p.open(&key.profile_id).unwrap();
+    p.open(&b.profile_id).unwrap();
+}
+
+#[test]
+fn eski_semali_yedek_geri_yuklenince_guncellenir_yenisi_reddedilir() {
+    let t = TestDir::new("yedek-surum");
+    let mut reg = Registry::open(&t.root()).unwrap();
+    let id = reg.create_profile("Eski").unwrap().id;
+    drop(reg);
+    // Şema 3'te kalmış bir profil dosyası.
+    let yol = profile_path(&t.root(), &id);
+    fs::remove_file(&yol).unwrap();
+    let mut conn = db::connect(&yol, true).unwrap();
+    db::migrate(&mut conn, &PROFILE_MIGRATIONS[..3]).unwrap();
+    conn.execute(
+        "INSERT INTO profile_meta (singleton, profile_id, created_at) VALUES (1, ?1, 'x')",
+        [id.as_str()],
+    )
+    .unwrap();
+    drop(conn);
+    let root = t.root();
+    let y = Yedekler::yeni(&root, &id);
+    let YedekSonucu::Alindi { yedek: eski } = y.olustur(YedekTuru::Elle).unwrap() else {
+        panic!()
+    };
+    let p = Profiles::new(Some(t.root()));
+    let key = p.open(id.as_str()).unwrap().session;
+    not_yaz(&p, &key, "yeni sürüm notu");
+    p.backup_restore(id.as_str(), &eski.ad).unwrap();
+    let key = p.active().unwrap().unwrap().session;
+    assert!(not_basliklari(&p, &key).is_empty());
+    not_yaz(&p, &key, "şema yükseldi");
+
+    // Gelecekteki bir sürümün dosyası yedek olarak da kabul edilmez.
+    p.close_active().unwrap();
+    let conn = db::connect(&yol, false).unwrap();
+    conn.pragma_update(None, "user_version", 99).unwrap();
+    drop(conn);
+    let e = y.olustur(YedekTuru::Elle).unwrap_err();
+    assert!(e.to_string().contains("daha yeni bir sürümle"), "{e}");
 }

@@ -719,6 +719,62 @@ async fn cpp_kapat(cpp: State<'_, CppState>, oturum: u64) -> Result<(), CppHataD
         .map_err(CppHataDto::from)
 }
 
+// Profil yedekleri (0.7.14B). Dosya işleri iş havuzunda yapılır; pencere beklemez. Arayüz yol
+// göndermez, yalnız listeden aldığı yedek adını gönderir.
+async fn yedek_isi<T: Send + 'static>(
+    app: AppHandle,
+    is: impl FnOnce(&Profiles) -> storage::Result<T> + Send + 'static,
+) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(move || is(&app.state::<Profiles>()))
+        .await
+        .map_err(|_| "Yedekleme işlemi tamamlanamadı.".to_string())?
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn backup_list(
+    app: AppHandle,
+    profile_id: String,
+) -> Result<Vec<storage::YedekBilgisi>, String> {
+    yedek_isi(app, move |p| p.backup_list(&profile_id)).await
+}
+
+#[tauri::command]
+async fn backup_create(
+    app: AppHandle,
+    session: storage::SessionKey,
+    automatic: bool,
+) -> Result<storage::YedekSonucu, String> {
+    let tur = if automatic {
+        storage::YedekTuru::Otomatik
+    } else {
+        storage::YedekTuru::Elle
+    };
+    yedek_isi(app, move |p| p.backup_create(&session, tur)).await
+}
+
+#[tauri::command]
+async fn backup_restore(
+    app: AppHandle,
+    lab: State<'_, LabState>,
+    cpp: State<'_, CppState>,
+    profile_id: String,
+    name: String,
+) -> Result<(), String> {
+    lab.profil_degisti();
+    cpp.profil_degisti();
+    yedek_isi(app, move |p| p.backup_restore(&profile_id, &name)).await
+}
+
+#[tauri::command]
+async fn backup_delete(
+    app: AppHandle,
+    session: storage::SessionKey,
+    name: String,
+) -> Result<(), String> {
+    yedek_isi(app, move |p| p.backup_delete(&session, &name)).await
+}
+
 #[tauri::command]
 fn profile_settings_save(
     profiles: State<Profiles>,
@@ -885,6 +941,10 @@ fn main() {
             project_version_get,
             project_record,
             recovery_copy,
+            backup_list,
+            backup_create,
+            backup_restore,
+            backup_delete,
             profile_settings_save,
             profile_auto_open_set,
             lab_open,

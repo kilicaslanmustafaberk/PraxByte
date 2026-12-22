@@ -49,7 +49,7 @@ export function StartScreen({
   const [version, setVersion] = useState("Sürüm okunuyor…");
   const [status, setStatus] = useState<keyof typeof messages>("idle");
   const { settings } = useSettings();
-  const { active, lastDocument } = useProfileState();
+  const { active, lastDocument, backupError } = useProfileState();
   const last = localStorage.getItem("lesson-" + active?.id);
   const unsaved = readUnsaved();
 
@@ -126,6 +126,12 @@ export function StartScreen({
         {!active && (
           <p className="pb-notice pb-notice-warn">
             Profilsiz kullanımda kodun kalıcı olarak kaydedilmez.
+          </p>
+        )}
+        {backupError && (
+          <p className="pb-notice pb-notice-warn" role="alert">
+            Otomatik yedek alınamadı. {backupError} Ayrıntılar Ayarlar içindeki
+            Yedekler bölümünde.
           </p>
         )}
         {lastDocument && (

@@ -23,6 +23,28 @@ pub fn connect(path: &Path, create: bool) -> Result<Connection> {
     if create {
         flags |= OpenFlags::SQLITE_OPEN_CREATE;
     }
+    open(path, flags)
+}
+
+/// Yalnız okuma bağlantısı (yedek alma ve yedek doğrulama). Dosyayı değiştirmez, oluşturmaz.
+pub fn connect_read_only(path: &Path) -> Result<Connection> {
+    open(
+        path,
+        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )
+}
+
+/// Dosya adlarında kullanılan UTC zaman damgası (`20261222T101500Z`).
+pub fn utc_damga() -> Result<String> {
+    let conn = Connection::open_in_memory()?;
+    Ok(
+        conn.query_row("SELECT strftime('%Y%m%dT%H%M%SZ','now')", [], |r| {
+            r.get(0)
+        })?,
+    )
+}
+
+fn open(path: &Path, flags: OpenFlags) -> Result<Connection> {
     let conn = Connection::open_with_flags(path, flags)?;
     // K16 şifrelemesi geldiğinde anahtar burada, aşağıdaki komutlardan önce verilecek.
     conn.set_db_config(DbConfig::SQLITE_DBCONFIG_DEFENSIVE, true)?;

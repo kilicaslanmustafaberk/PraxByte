@@ -16,6 +16,7 @@ import {
   type SessionKey,
   setAutoOpen,
 } from "./api";
+import { BACKUPS_AVAILABLE, createBackup } from "./backup";
 
 /** Aktif profil (arayüz tarafı yansıması; asıl durum Rust'tadır). */
 interface State {
@@ -24,6 +25,8 @@ interface State {
   active: ProfileInfo | null;
   profileCount: number;
   autoOpen: boolean;
+  /** Son otomatik yedekleme hatası; yoksa null. */
+  backupError: string | null;
 }
 
 let state: State = {
@@ -32,6 +35,7 @@ let state: State = {
   active: null,
   profileCount: 0,
   autoOpen: false,
+  backupError: null,
 };
 const listeners = new Set<() => void>();
 const set = (next: Partial<State>) => {
@@ -63,6 +67,30 @@ export async function refreshProfileMeta() {
     });
 }
 
+/**
+ * Günde bir otomatik yedek (K09). Gerekip gerekmediğine Rust karar verir. Açılışı yavaşlatmamak
+ * için gecikmeli başlar; başarısız olursa ana sayfada ve Ayarlar'da gösterilir.
+ */
+const AUTO_BACKUP_DELAY = 4000;
+function scheduleAutoBackup(session: SessionKey | null | undefined) {
+  if (!session || !BACKUPS_AVAILABLE) return;
+  window.setTimeout(() => {
+    if (state.session !== session) return;
+    createBackup(session, true).then(
+      clearBackupError,
+      (e) => state.session === session && set({ backupError: String(e) }),
+    );
+  }, AUTO_BACKUP_DELAY);
+}
+export const clearBackupError = () => set({ backupError: null });
+
+/** Geri yüklemeden sonra profil ayarlarıyla birlikte yeniden okunur ve ana sayfa açılır. */
+export async function reloadRestoredProfile(id: string) {
+  await enterProfile(id);
+  writeView({ screen: "start" });
+  location.replace("/");
+}
+
 /** Sayfa yüklenirken: Rust'ta açık profil varsa (belge geçişi) devam edilir. */
 export async function resumeActiveProfile(): Promise<boolean> {
   const opened = await activeProfile().catch(() => null);
@@ -76,6 +104,7 @@ export async function resumeActiveProfile(): Promise<boolean> {
     session: opened.session ?? null,
     lastDocument: opened.lastDocument ?? null,
   });
+  scheduleAutoBackup(opened.session);
   void refreshProfileMeta();
   return true;
 }
@@ -98,6 +127,7 @@ export async function enterProfile(id: string, importDevice = false) {
   if (opened.session && days > 0)
     await cleanupTrash(opened.session, days).catch(() => undefined);
   await refreshProfileMeta();
+  scheduleAutoBackup(opened.session);
 }
 
 /**

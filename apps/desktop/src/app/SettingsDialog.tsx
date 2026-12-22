@@ -9,6 +9,9 @@ import {
   THEME_LABELS,
   type ThemeId,
 } from "../editor/types";
+import { BackupPanel } from "../profile/BackupPanel";
+import { BACKUPS_AVAILABLE } from "../profile/backup";
+import { reloadRestoredProfile, useProfileState } from "../profile/store";
 import { Dialog } from "../ui/Dialog";
 import { Icon } from "../ui/icons";
 import {
@@ -25,15 +28,21 @@ import type {
   WindowMode,
 } from "./settings";
 import { DEFAULT_NOTEBOOK, type TrashDays } from "./settings";
-import { type SaveState, updateSettings, useSettings } from "./settingsStore";
+import {
+  flushSettings,
+  type SaveState,
+  updateSettings,
+  useSettings,
+} from "./settingsStore";
 
-type Section = "editor" | "behavior" | "assist" | "notes" | "window";
+type Section = "editor" | "behavior" | "assist" | "notes" | "backup" | "window";
 
 const SECTIONS: Record<Section, string> = {
   editor: "Editör ve tema",
   behavior: "Editör davranışı",
   assist: "Tamamlama ve açıklama",
   notes: "Not defteri",
+  backup: "Yedekler",
   window: "Pencere",
 };
 
@@ -50,6 +59,8 @@ interface SettingsDialogProps {
   onEditorSwitch?: (kind: EditorKind) => void;
   editorNote: string | null;
   onReopenEditor?: () => void;
+  /** Geri yükleme yalnız ana sayfada yapılır; açık bir belgenin kaydı araya giremez. */
+  atHome?: boolean;
 }
 
 const set = (change: (s: Settings) => void) =>
@@ -128,6 +139,7 @@ function Field(props: { label: string; children: ReactNode }) {
 export function SettingsDialog(props: SettingsDialogProps) {
   const { settings: s, saveState, recovered } = useSettings();
   const [section, setSection] = useState<Section>("editor");
+  const profile = useProfileState().active;
   const [monitors, setMonitors] = useState<MonitorInfo[]>([]);
   const [windowError, setWindowError] = useState<string | null>(null);
 
@@ -575,6 +587,27 @@ export function SettingsDialog(props: SettingsDialogProps) {
               </button>
             </>
           )}
+          {section === "backup" &&
+            (profile && BACKUPS_AVAILABLE ? (
+              <BackupPanel
+                profileId={profile.id}
+                blocked={
+                  props.atHome
+                    ? undefined
+                    : "Geri yüklemek için önce ana sayfaya dön. Böylece açık çalışman kaydedilir."
+                }
+                onRestored={async () => {
+                  await flushSettings().catch(() => undefined);
+                  await reloadRestoredProfile(profile.id);
+                }}
+              />
+            ) : (
+              <p className="pb-field-note">
+                {profile
+                  ? "Tarayıcı önizlemesinde kalıcı profil tutulmadığı için yedek alınmaz."
+                  : "Yedekler profile özeldir. Yedek almak için bir profille giriş yap."}
+              </p>
+            ))}
           {section === "window" && (
             <>
               <Choice<WindowMode>
