@@ -47,6 +47,10 @@ const ASM = 'section[aria-label="Assembly 8086"]';
 const cards = (sec) =>
 	`document.querySelectorAll(${JSON.stringify(`${sec} button.pb-lesson-card`)})`;
 
+// Ders 1 tekrar işaretli, C03 tamamlandı; C12, C19 ve C23 yalnız açıldı (0.8.7C durumları).
+const ROZETLER =
+	"Devam ediyor|Tekrar gerekli|Tamamlandı|Devam ediyor|Devam ediyor|Devam ediyor";
+
 function helpers(a) {
 	const d = async (s) => (await a.deger(s)).ok;
 	async function wait(s) {
@@ -194,7 +198,7 @@ try {
 	await h.catalog();
 	const b1 = await h.badges(CPP);
 	const asmB = await h.badges(ASM);
-	if (b1 !== "Devam ediyor|Tekrar gerekli|Tamamlandı" || asmB !== "")
+	if (b1 !== ROZETLER || asmB !== "")
 		throw Error(`İşaretler beklenmedik: C++ "${b1}", Assembly "${asmB}"`);
 	console.log("C++ işaretleri Assembly'den ayrı OK");
 
@@ -223,7 +227,7 @@ try {
 	await h.offline();
 	await h.enterProfile("Deneme");
 	await h.catalog();
-	await h.badgesBe(CPP, "Devam ediyor|Tekrar gerekli|Tamamlandı");
+	await h.badgesBe(CPP, ROZETLER);
 	console.log("kapat/aç sonrası işaretler OK");
 } finally {
 	console.log("exit ms", await cdpCikis(a));
