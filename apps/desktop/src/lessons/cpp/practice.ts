@@ -1,6 +1,7 @@
 import type { LessonContent, Source } from "../types.ts";
 import { generator, int } from "../types.ts";
 import { at, choice, fprog, outEx, st } from "./common.ts";
+import { EK_TERIMLER } from "./terimler.ts";
 
 type Case = [
   name: string,
@@ -22,7 +23,7 @@ export function practice(
   inceleme?: [string, string, string],
 ): LessonContent {
   const id = topic.toLowerCase().replace(/\.(?=[^.]+$)/, "-");
-  const [tr, en, meaning] = term;
+  const [tr, , meaning] = term;
   function sample(i: number, x: number, chain = false) {
     const a = cases[i],
       b = cases[(i + 1) % 3];
@@ -66,7 +67,11 @@ export function practice(
     topic,
     why,
     use,
-    terms: [{ tr, en, meaning }],
+    terms: [term, ...(EK_TERIMLER[topic] ?? [])].map(([tr, en, meaning]) => ({
+      tr,
+      en,
+      meaning,
+    })),
     intro: [{ heading: tr, paragraphs: [meaning] }, ...sections.slice(0, 1)],
     details: [
       { heading: "Uygulama ilkeleri", paragraphs: [detail] },

@@ -33,6 +33,12 @@ export const msvc = (where: string, url: string): Source => ({
   url,
 });
 
+export const nist = (madde: string, title: string): Source => ({
+  title: "NIST Dictionary of Algorithms and Data Structures",
+  where: title,
+  url: `https://xlinux.nist.gov/dads/HTML/${madde}.html`,
+});
+
 /** İç girinti: 4 boşluk. */
 const IN = "    ";
 

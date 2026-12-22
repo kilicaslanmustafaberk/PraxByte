@@ -57,7 +57,16 @@
         "deger-hesaplama",
         "gunluk-senaryo"
        ],
-       "kaynaklar": [],
+       "kaynaklar": [
+        {
+         "kaynak": "nist-dads",
+         "bolum": "algorithm"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "P.1, P.3"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "cpp.C00.program-ve-algoritma.01",
@@ -76,7 +85,7 @@
          "baslik": "Sözde kod"
         }
        ],
-       "not": "Genel programlama kavramı; dile özgü birincil kaynak gerekmez.",
+       "not": "Genel programlama kavramı; C++ sayfaları yalnız ilgili deyim ve ilkeler için anılır.",
        "uygulamaDersi": "cpp.c00-program-ve-algoritma",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
@@ -98,7 +107,16 @@
         "problem-cozme",
         "gunluk-senaryo"
        ],
-       "kaynaklar": [],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/statements"
+        },
+        {
+         "kaynak": "cpp-core-guidelines",
+         "bolum": "P.1, P.3"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "cpp.C00.problem-cozme.01",
@@ -117,7 +135,7 @@
          "baslik": "Örnek veriyle elle sınama"
         }
        ],
-       "not": "Genel programlama kavramı; dile özgü birincil kaynak gerekmez.",
+       "not": "Genel programlama kavramı; C++ sayfaları yalnız ilgili deyim ve ilkeler için anılır.",
        "uygulamaDersi": "cpp.c00-problem-cozme",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
@@ -1772,7 +1790,16 @@
         "akis-izleme",
         "laboratuvar"
        ],
-       "kaynaklar": [],
+       "kaynaklar": [
+        {
+         "kaynak": "msvc-cpp-docs",
+         "bolum": "Visual Studio hata ayıklayıcısına genel bakış; Kesme noktaları"
+        },
+        {
+         "kaynak": "msvc-cpp-docs",
+         "bolum": "/Z7, /Zi, /ZI"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "cpp.C08.hata-ayiklayici.01",
@@ -1791,7 +1818,7 @@
          "baslik": "Çağrı yığını"
         }
        ],
-       "not": "Araç kullanımı; C++20 laboratuvarı hazır olunca uygulamalı işlenecek.",
+       "not": "Araç kullanımı; Visual Studio belgeleriyle eşlendi. Uygulamadaki laboratuvarda hata ayıklayıcı yoktur.",
        "uygulamaDersi": "cpp.c08-hata-ayiklayici",
        "ilgiliProje": "cpp.proje.market-fisi"
       },
@@ -4249,7 +4276,24 @@
         "deger-hesaplama",
         "problem-cozme"
        ],
-       "kaynaklar": [],
+       "kaynaklar": [
+        {
+         "kaynak": "nist-dads",
+         "bolum": "bigOnotation"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/vector"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "algorithm/sort"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "algorithm/binary_search"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "cpp.C22.karmasiklik.01",
@@ -4268,7 +4312,7 @@
          "baslik": "Bellek maliyeti"
         }
        ],
-       "not": "Algoritma analizi genel kavramdır; kapsayıcı maliyetleri ilgili cppreference sayfalarıyla eşlenecek.",
+       "not": "Büyük O tanımı NIST sözlüğüyle, kapsayıcı maliyetleri ilgili cppreference sayfalarıyla eşlendi.",
        "uygulamaDersi": "cpp.c22-karmasiklik",
        "ilgiliProje": "cpp.proje.envanter"
       }

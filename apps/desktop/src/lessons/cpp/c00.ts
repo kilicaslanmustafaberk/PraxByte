@@ -4,7 +4,7 @@
  */
 import type { LessonContent } from "../types.ts";
 import { generator, int, pick, pickDistinct, shuffle } from "../types.ts";
-import { choice, core, iso, lit, msvc, prog, ref } from "./common.ts";
+import { choice, core, iso, lit, msvc, nist, prog, ref } from "./common.ts";
 
 const STD_URL =
   "https://learn.microsoft.com/en-us/cpp/build/reference/std-specify-language-standard-version";
@@ -612,6 +612,7 @@ const programVeAlgoritma: LessonContent = {
     ]),
   ],
   sources: [
+    nist("algorithm", "Algoritma tanımı"),
     core("P.1", "Fikirleri doğrudan kodda ifade et (ilgili ilke)"),
     core("P.3", "Amacı açıkça göster (ilgili ilke)"),
   ],
@@ -1003,7 +1004,7 @@ const derleme: LessonContent = {
         },
       },
     ]),
-    generator("orta-hata-turu", 1, "Orta", [
+    generator("orta-hata-turu", 2, "Orta", [
       {
         name: "belirtiden tür",
         make: (r, first) => {
@@ -1061,6 +1062,87 @@ const derleme: LessonContent = {
             solution: [
               `1: ${a.kind}. ${KIND_WHY[a.kind]}`,
               `2: ${b.kind}. ${KIND_WHY[b.kind]}`,
+            ],
+          };
+        },
+      },
+      {
+        name: "eldeki dosyalardan aşama",
+        make: (r) => {
+          const ad = pick(r, ["fis", "notlar", "merhaba", "stok"]);
+          const v = pick(r, [
+            {
+              kind: "Derleme hatası",
+              files: [`${ad}.cpp`],
+              ne: "Derleme komutu hata verip durdu.",
+              iz: "Nesne dosyası (.obj) bile oluşmadı; demek ki derleyici kaynak kodu çeviremedi.",
+              ilk: "Derleyicinin bildirdiği satırı ve bir öncekini incelemek",
+            },
+            {
+              kind: "Bağlama hatası",
+              files: [`${ad}.cpp`, `${ad}.obj`],
+              ne: "Komut hata verip durdu; .exe dosyası oluşmadı.",
+              iz: ".obj oluştuğu için derleme bitmiştir; .exe olmadığı için parçalar birleştirilememiştir.",
+              ilk: "Bulunamayan parçanın (ör. main) adını ve yazımını kontrol etmek",
+            },
+            {
+              kind: "Çalışma zamanı hatası",
+              files: [`${ad}.cpp`, `${ad}.obj`, `${ad}.exe`],
+              ne: "Program açıldı, ilk satırı yazdı ve işini bitiremeden kapandı.",
+              iz: ".exe oluştuğu için derleme ve bağlama başarılıdır; program çalışırken durmuştur.",
+              ilk: "Programı kapatan girdiyi bulup o andaki işlemi incelemek",
+            },
+            {
+              kind: "Mantık hatası",
+              files: [`${ad}.cpp`, `${ad}.obj`, `${ad}.exe`],
+              ne: "Program sonuna kadar çalıştı; ama yazdığı toplam, elle hesaplanandan farklı.",
+              iz: "Bütün aşamalar tamamlanmış ve program normal bitmiştir; yanlış olan yalnız sonuçtur.",
+              ilk: "Hesabı örnek değerlerle elle yapıp koddaki formülle karşılaştırmak",
+            },
+          ]);
+          const adimlar: Record<string, string> = {
+            "Derleyicinin bildirdiği satırı ve bir öncekini incelemek":
+              "Bu adım derleme hatasında işe yarar; burada derleyici işini bitirmiş.",
+            "Bulunamayan parçanın (ör. main) adını ve yazımını kontrol etmek":
+              "Bu adım bağlama hatasında işe yarar; önce .obj ve .exe dosyalarından hangisinin oluştuğuna bak.",
+            "Programı kapatan girdiyi bulup o andaki işlemi incelemek":
+              "Bu adım, çalışırken duran programda işe yarar.",
+            "Hesabı örnek değerlerle elle yapıp koddaki formülle karşılaştırmak":
+              "Bu adım, program sonuna kadar çalışıp yanlış sonuç verdiğinde işe yarar.",
+          };
+          return {
+            kind: "choice",
+            title: "Eldeki dosyalardan aşamayı bul",
+            prompt: `${v.ne} Klasörde şu dosyalar var: ${v.files.join(", ")}. Hata hangi türdendir ve ilk ne yapılmalıdır?`,
+            code: [],
+            questions: [
+              {
+                id: "tur",
+                label: "Hata türü",
+                options: shuffle(r, Object.keys(KIND_WHY)),
+                answer: v.kind,
+                why: Object.fromEntries(
+                  Object.keys(KIND_WHY)
+                    .filter((k) => k !== v.kind)
+                    .map((k) => [k, v.iz]),
+                ),
+              },
+              {
+                id: "adim",
+                label: "İlk adım",
+                options: shuffle(r, Object.keys(adimlar)),
+                answer: v.ilk,
+                why: Object.fromEntries(
+                  Object.entries(adimlar).filter(([k]) => k !== v.ilk),
+                ),
+              },
+            ],
+            hints: [
+              "Derleyici .obj dosyasını, bağlayıcı .exe dosyasını üretir. Hangisi eksikse sorun ondan önceki aşamadadır.",
+            ],
+            solution: [
+              `${v.kind}. ${v.iz}`,
+              `İlk adım: ${v.ilk.charAt(0).toLocaleLowerCase("tr")}${v.ilk.slice(1)}.`,
             ],
           };
         },

@@ -1,5 +1,5 @@
 import type { Trace } from "../types.ts";
-import { ref, st } from "./common.ts";
+import { nist, ref, st } from "./common.ts";
 import { practice } from "./practice.ts";
 
 const SIRALAMA_IZI: Trace = {
@@ -310,6 +310,7 @@ const lessons = [
       ],
     ],
     [
+      nist("bigOnotation", "Büyük O gösterimi"),
       ref("container/vector", "Erişim ve ekleme"),
       ref("algorithm/sort", "Karşılaştırma sayısı"),
     ],

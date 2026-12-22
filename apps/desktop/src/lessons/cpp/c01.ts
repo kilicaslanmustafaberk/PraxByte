@@ -1451,7 +1451,7 @@ const calismaSirasi: LessonContent = {
         },
       },
     ]),
-    generator("zor-sira", 1, "Zor", [
+    generator("zor-sira", 2, "Zor", [
       {
         name: "metin içinde //",
         make: (r, first) => {
@@ -1535,6 +1535,74 @@ const calismaSirasi: LessonContent = {
             solution: [
               `4. satırda ${a} yazılır; /* return 0; */ yorumdur. 5. satırda ${b} aynı satıra eklenir ve satır biter.`,
               `6. satır yorumdur. 7. satırda ${c} yazılır, ardından gerçek return 0; main'i bitirir; ${d} yazılmaz.`,
+            ],
+          };
+        },
+      },
+      {
+        name: "istenen çıktıya göre satır çıkarma",
+        make: (r) => {
+          const [a, b, c, d] = pickDistinct(r, NAMES, 4) as [
+            string,
+            string,
+            string,
+            string,
+          ];
+          // Her satırın ekrana bastığı metin; satır sonu yalnız \n içeren satırlarda.
+          const parca = pick(r, [
+            [a, `${b}\n`, `${c}\n`, d],
+            [`${a}\n`, b, c, `${d}\n`],
+            [a, b, `${c}\n`, d],
+          ]);
+          const yaz = (atla: number) =>
+            parca
+              .filter((_, i) => i !== atla)
+              .join("")
+              .replace(/\n$/, "")
+              .split("\n");
+          const cikan = int(r, 0, 3);
+          const hedef = yaz(cikan);
+          const ad = (i: number) => `${i + 4}. satır`;
+          return {
+            kind: "choice",
+            title: "Hangi satır yorum yapılmalı?",
+            prompt: `Program şu çıktıyı versin istiyoruz: ${hedef
+              .map((l, i) => `${i + 1}. satırda “${l}”`)
+              .join(
+                ", ",
+              )}. Hangi satırın başına // koymak yeterlidir? (İlk satır 1. satırdır; boş satır da sayılır.)`,
+            code: prog(
+              parca.map((m) =>
+                m.endsWith("\n")
+                  ? `std::cout << ${lit(m.slice(0, -1))} << "\\n";`
+                  : `std::cout << ${lit(m)};`,
+              ),
+            ),
+            questions: [
+              choice(
+                r,
+                "Yorum yapılacak satır",
+                ad(cikan),
+                Object.fromEntries(
+                  [0, 1, 2, 3]
+                    .filter((i) => i !== cikan)
+                    .map((i) => [
+                      ad(i),
+                      `${ad(i)} çıkarılırsa çıktı ${yaz(i)
+                        .map((l) => `“${l}”`)
+                        .join(
+                          " ve ",
+                        )} olur. Satır sonunu hangi deyimin yazdığına da bak.`,
+                    ]),
+                ),
+              ),
+            ],
+            hints: [
+              "İstenen çıktıda hangi ad yok? O adla birlikte bir satır sonu da eksiliyor mu, kontrol et.",
+            ],
+            solution: [
+              `${ad(cikan)} yorum olunca yazdığı “${parca[cikan]?.trim()}” ekrana gelmez${parca[cikan]?.endsWith("\n") ? " ve onun \\n karakteri de çalışmaz; sonraki metin aynı satırda sürer" : "; satır sonları değişmez"}.`,
+              `Kalan deyimler yine yukarıdan aşağı çalışır: ${hedef.map((l) => `“${l}”`).join(", ")}.`,
             ],
           };
         },

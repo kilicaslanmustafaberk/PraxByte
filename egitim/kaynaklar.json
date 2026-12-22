@@ -110,6 +110,16 @@
    "dogrulamaTarihi": "2026-12-22",
    "durum": "kismen-dogrulandi",
    "not": "Yalnız LIMIT ve ters tırnak yazımı için, arama sonucundaki belge özetiyle doğrulandı; sayfaya doğrudan erişim engellendi."
+  },
+  {
+   "id": "nist-dads",
+   "tur": "ikincil",
+   "baslik": "NIST Dictionary of Algorithms and Data Structures",
+   "surum": "Çevrimiçi sözlük, 2026-12-22 erişimi",
+   "baglanti": "https://xlinux.nist.gov/dads/",
+   "dogrulamaTarihi": "2026-12-22",
+   "durum": "kismen-dogrulandi",
+   "not": "Yalnız algorithm ve bigOnotation maddeleri okundu; dile bağlı olmayan iki tanım için kullanılır. Bölüm alanı madde adıdır (HTML/<madde>.html)."
   }
  ]
 }
