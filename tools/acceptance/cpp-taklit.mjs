@@ -47,7 +47,7 @@ export function ornekler() {
 }
 
 /** Sayfada çalışır. Durum sessionStorage'dadır; belge değişince (Monaco) korunur. */
-function sahteArkaUc({ izin, ornekler, senaryo, dosyalar }) {
+function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi }) {
 	const ANAHTAR = "taklit";
 	const bas = () => ({
 		aktif: null, revizyon: 1, taslaklar: {}, cop: {}, ayar: null, projeler: {}, epoch: 0,
@@ -168,9 +168,9 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar }) {
 			yaz();
 			return [p.summary, null];
 		},
-		cpp_durum: () => ({ hazir: true, surum: "20261215", llvm: "23.1.8", dosya: 1, bayt: 1, hata: null, kullaniciKodu: t.izin }),
+		cpp_durum: () => ({ hazir: !paketHatasi, surum: "20261215", llvm: "23.1.8", dosya: 1, bayt: 1, hata: paketHatasi, kullaniciKodu: t.izin }),
 		cpp_ornekler: () => ornekler.map(({ ad, kaynak, girdi }) => ({ ad, kaynak, girdi })),
-		cpp_ac: async () => { await bekle(30); oturum = ++istek; return oturum; },
+		cpp_ac: async () => { await bekle(30); if (paketHatasi) throw paketHatasi; oturum = ++istek; return oturum; },
 		cpp_kapat: ({ oturum: o }) => { izinli(o); if (suren) suren.iptal = true; oturum = null; },
 		cpp_derle: ({ oturum: o, kaynak }) => {
 			izinli(o);
@@ -223,7 +223,7 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar }) {
 	};
 }
 
-export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, gorunum, w = 1920, h = 1080 } = {}) {
+export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, paketHatasi = null, gorunum, w = 1920, h = 1080 } = {}) {
 	// Vite, masaüstü projesinin kendi bağımlılığıdır; oradan yüklenir.
 	const { createServer } = await import(
 		pathToFileURL(join(masaustu, "node_modules/vite/dist/node/index.js")).href
@@ -282,7 +282,7 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, goru
 	await boyut(w, h);
 	const ilk = { aktif: true, gorunum };
 	await gonder("Page.addScriptToEvaluateOnNewDocument", {
-		source: `if (location.protocol === "http:") { (${sahteArkaUc})(${JSON.stringify({ izin, ornekler: ornekler(), senaryo, dosyalar })});
+		source: `if (location.protocol === "http:") { (${sahteArkaUc})(${JSON.stringify({ izin, ornekler: ornekler(), senaryo, dosyalar, paketHatasi })});
 			if (!sessionStorage.getItem("taklit-ilk")) {
 				sessionStorage.setItem("taklit-ilk", "1");
 				window.__taklit.d.aktif = ${JSON.stringify(ilk.aktif)} ? "p1" : null;

@@ -12,10 +12,10 @@ const hazir = `document.querySelector("[data-islem=calistir][aria-disabled=false
 const ornek = (a) => `document.querySelector("[data-ornek=${a}]")`;
 const acikDosya = `document.querySelector(".cpp-dosya[aria-current=true]")?.innerText`;
 
-async function calistir(is, secenek) {
+async function calistir(is, secenek, hazirMi = true) {
 	const t = await taklitAc({ gorunum, ...secenek });
 	try {
-		await t.bekle(hazir);
+		if (hazirMi) await t.bekle(hazir);
 		await is(t);
 		assert.deepEqual(t.hatalar, []);
 		assert.deepEqual(await t.d("__taklit.bilinmeyen ?? []"), []);
@@ -205,6 +205,27 @@ async function hazirlik(t) {
 	gecti("projeden hazırlık örneği açılır ve projeye dönülür");
 }
 
+/** 0.7.9: dil paketi yokken ya da bozukken dosyalar ve örnekler kullanılır, çalıştırma kapalıdır. */
+async function paketsiz(t, baslik) {
+	await t.bekle(`document.body.innerText.includes(${JSON.stringify(baslik)})`);
+	for (const i of ["derle", "calistir"])
+		assert.equal(await t.d(`${t.q(`[data-islem=${i}]`)}.getAttribute("aria-disabled")`), "true");
+	await t.tikla(ornek("vector-kullanimi"));
+	await t.bekle(`document.querySelector(".cm-content").innerText.includes("push_back")`);
+	await akis(t).yeniDosya("paketsiz");
+	await t.bekle(`${acikDosya} === "paketsiz.cpp"`);
+	await t.d(`document.querySelector(".cm-content").focus()`);
+	await t.yaz("// kalıcı\n");
+	await t.tus("s", 2);
+	await t.bekle(`${t.q(".cpp-kayit")}.innerText === "Kaydedildi"`);
+	assert.ok(await t.d(`__taklit.d.taslaklar["cpp-paketsiz"].code.includes("kalıcı")`));
+	await t.tus("F5");
+	await sleep(200);
+	assert.equal(await t.d("__taklit.calisan.length + __taklit.derlenen.length"), 0);
+	await t.cek(join(ekran, `lab-paketsiz-${baslik.includes("bulunamadı") ? "yok" : "bozuk"}.png`));
+	gecti(`"${baslik}" açıkça yazılır; örnek okuma ve dosya kaydı sürer, F5 bir şey çalıştırmaz`);
+}
+
 /** Yoğun liste: 40 dosya ve bütün örnek grupları açık; farklı ekran ve ölçeklerde taşma yok. */
 async function boyutlar(t) {
 	for (const [w, h, olcek] of [
@@ -236,6 +257,9 @@ async function boyutlar(t) {
 	gecti("6 ekran ve ölçekte taşma yok; dosyalar ve örnekler ayrı kayar");
 }
 const cok = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`ödev-${String(i + 1).padStart(2, "0")}`, "int main() {}\n"]));
-const r = await Promise.allSettled([calistir(dosyalar), calistir(konsol), calistir(anlatim), calistir(hazirlik), calistir(boyutlar, { dosyalar: cok })]);
+const r = await Promise.allSettled([calistir(dosyalar), calistir(konsol), calistir(anlatim), calistir(hazirlik),
+	calistir(function paketYok(t) { return paketsiz(t, "C++ dil paketi bulunamadı."); }, { paketHatasi: { tur: "paketYok", mesaj: "klasör yok" } }, false),
+	calistir(function paketBozuk(t) { return paketsiz(t, "Dil paketi doğrulanamadı."); }, { paketHatasi: { tur: "paketBozuk", mesaj: "özet farklı" } }, false),
+	calistir(boyutlar, { dosyalar: cok })]);
 for (const x of r) if (x.status === "rejected") console.log("KALDI ", x.reason);
 process.exit(r.every((x) => x.status === "fulfilled") ? 0 : 1);
