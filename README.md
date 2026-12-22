@@ -86,11 +86,7 @@ npm run desktop:dev
 `apps\desktop` klasöründe:
 
 ```powershell
-npm run typecheck
-npm run check
-npm run test:unit
-npm run test:browser
-cargo test --manifest-path src-tauri/Cargo.toml --locked
+npm test
 npm run desktop:build
 ```
 
