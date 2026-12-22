@@ -339,11 +339,24 @@ async function ortam(t) {
 }
 
 /** 0.7.10B: öğrenci paketi yokken yalnız öğrenci dosyası çalışmaz. */
+async function yalnizWasi(t) {
+    await t.bekle('document.body.innerText.includes("C++ dil paketi bulunamadı")');
+    assert.ok(!(await t.d(hazir)));
+    await t.tikla(t.metin("Kopyala ve düzenle"));
+    await t.bekle(hazir);
+    await t.tus("F5");
+    await t.bekle(t.q(".cpp-stdout"));
+    await t.tikla(ornek("raii"));
+    await t.bekle('document.body.innerText.includes("C++ dil paketi bulunamadı")');
+    assert.ok(!(await t.d(hazir)));
+    gecti("yalnız WASI ile dosya çalışır, hazır örnek kapalı kalır");
+}
+
 async function ogrenciPaketsiz(t) {
 	await t.tikla(t.metin("Kopyala ve düzenle"));
 	await t.bekle(`document.body.innerText.includes("Kendi kodunu çalıştıran C++ paketi bulunamadı")`);
 	await t.tus("F5");
-	await t.bekle(t.q(".cpp-hata"));
+	assert.ok(!(await t.d(hazir)));
 	assert.equal(await t.d("__taklit.derlenen.length"), 0);
 	await t.cek(join(ekran, "lab-ogrenci-paketi-yok.png"));
 	await t.tikla(ornek("raii"));
@@ -430,6 +443,7 @@ const r = await Promise.allSettled([calistir(dosyalar), calistir(konsol), calist
 	calistir(function paketYok(t) { return paketsiz(t, "C++ dil paketi bulunamadı."); }, { paketHatasi: { tur: "paketYok", mesaj: "klasör yok" } }, false),
 	calistir(function paketBozuk(t) { return paketsiz(t, "Dil paketi doğrulanamadı."); }, { paketHatasi: { tur: "paketBozuk", mesaj: "özet farklı" } }, false),
 	calistir(serbest, { izin: true }), calistir(yaris), calistir(ortam, { izin: true }), calistir(serbestYazma, { izin: true }),
+	calistir(yalnizWasi, { izin: true, paketHatasi: {tur:"paketYok", mesaj:"LLVM yok"} }, false),
 	calistir(ogrenciPaketsiz, { izin: true, ogrenciHatasi: { tur: "wasiYok", mesaj: "klasör yok" } }),
 	calistir(boyutlar, { dosyalar: cok })]);
 for (const x of r) if (x.status === "rejected") console.log("KALDI ", x.reason);

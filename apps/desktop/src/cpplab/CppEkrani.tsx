@@ -163,6 +163,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const { settings } = useSettings();
   const servis = useMemo(() => new CppServisi(), []);
 
+  const [yerelHata, setYerelHata] = useState<CppHata | null>(null);
   const [paket, setPaket] = useState<PaketDurumu | null>(null);
   const [ornekler, setOrnekler] = useState<SabitOrnek[] | CppHata | null>(null);
   const [secili, setSecili] = useState<string | null>(null);
@@ -226,7 +227,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const ornek = dosya ? null : (liste.find((o) => o.ad === secili) ?? null);
   /** Öğrenci dosyası yalnız Rust izin verirse derlenir (güvenlik kabulüne kadar kapalı). */
   const dosyaDerlenir = !!dosya && paket?.kullaniciKodu === true;
-  const derlenebilir = !!ornek || dosyaDerlenir;
+  const derlenebilir =
+    (!!ornek && !yerelHata) || (dosyaDerlenir && !paket?.ogrenciHata);
   const ortam = ortamBilgisi(!!dosya);
   const mesgul = asama === "derleniyor" || asama === "calisiyor";
 
@@ -307,7 +309,12 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
         }
       })
       .then(
-        () => canli && setOturum("acik"),
+        (hata) => {
+          if (canli) {
+            setYerelHata(hata);
+            setOturum("acik");
+          }
+        },
         (e) => canli && setOturum(hataya(e)),
       );
     return () => {
@@ -615,7 +622,13 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     temizle();
     setAsama("bos");
     setDurum(
-      ad || paket?.kullaniciKodu ? "Hazır" : "Düzenleme · çalıştırma kapalı",
+      ad
+        ? yerelHata
+          ? "Örnek · derleme kapalı"
+          : "Hazır"
+        : paket?.kullaniciKodu && !paket.ogrenciHata
+          ? "Hazır"
+          : "Düzenleme · çalıştırma kapalı",
     );
     setDurdurulabilir(false);
     etkinIstek.current = null;
@@ -782,7 +795,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const oturumHatasi = typeof oturum === "object" ? oturum : null;
   const ornekHatasi =
     ornekler && !Array.isArray(ornekler) ? (ornekler as CppHata) : null;
-  const serit = oturumHatasi ?? ornekHatasi;
+  const serit = oturumHatasi ?? ornekHatasi ?? (dosya ? null : yerelHata);
   const altEnCok = Math.max(ALT_EN_AZ, Math.round(alanBoyu * 0.7));
   // Çalıştırılamayan dosyada boş bir konsol yer kaplamaz; alan editöre kalır.
   const altVar = derlenebilir || !dosya;

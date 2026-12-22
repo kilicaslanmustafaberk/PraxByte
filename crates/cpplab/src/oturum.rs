@@ -232,12 +232,16 @@ struct WasiOrtam {
     _kilit: paket::Kilit,
 }
 
+struct YerelOrtam {
+    arac: Arac,
+    _kilit: Arc<paket::Kilit>,
+}
+
 struct Oturum {
     id: u64,
     profil: ProfilBagi,
-    arac: Arc<Arac>,
+    yerel: Result<Arc<YerelOrtam>, CppHata>,
     yetenek: Arc<Yetenek>,
-    _kilit: Arc<paket::Kilit>,
     /// İlk öğrenci derlemesinde doğrulanıp açılır.
     wasi: Option<Arc<WasiOrtam>>,
     /// Son başarılı derlemenin istek kimliği ve çıktısı.
@@ -264,8 +268,7 @@ struct IsBileti<'a> {
     istek: u64,
     iptal: Arc<AtomicBool>,
     bitis: Arc<Bitis>,
-    _kilit: Arc<paket::Kilit>,
-    arac: Arc<Arac>,
+    yerel: Result<Arc<YerelOrtam>, CppHata>,
     yetenek: Arc<Yetenek>,
 }
 
@@ -373,9 +376,10 @@ impl CppLab {
     }
 
     pub fn acmayi_bitir(&self, id: u64, profil: ProfilBagi) -> Result<u64, CppHata> {
-        if self.kilit().acilis != Some(id) {
-            return Err(eski_oturum());
-        }
+        self.paketlerle_ac(id, profil, false).map(|v| v.0)
+    }
+
+    fn yerel_ac(&self) -> Result<Arc<YerelOrtam>, CppHata> {
         let liste = paket::dogrula(
             &self.ayar.paket,
             &self.ayar.bildirim_ozeti,
@@ -391,6 +395,30 @@ impl CppLab {
         )?;
         let llvm = d.bildirim.alan("llvm").unwrap_or("").to_string();
         let arac = Arac::llvm(&d.kok, &llvm).map_err(|e| CppHata::yeni("paketBozuk", e))?;
+        Ok(Arc::new(YerelOrtam {
+            arac,
+            _kilit: kilit,
+        }))
+    }
+
+    /// Yerel paket hatası yalnız öğrenci yolu açıksa oturumu engellemeyebilir.
+    /// WASI tam doğrulaması ilk öğrenci derlemesinden önce yapılır.
+    pub fn paketlerle_ac(
+        &self,
+        id: u64,
+        profil: ProfilBagi,
+        ogrenci: bool,
+    ) -> Result<(u64, Option<CppHata>), CppHata> {
+        if self.kilit().acilis != Some(id) {
+            return Err(eski_oturum());
+        }
+        let yerel = self.yerel_ac();
+        let hata = yerel.as_ref().err().cloned();
+        if let Some(e) = &hata {
+            if !ogrenci || self.ogrenci_paketi_sorunu().is_some() {
+                return Err(e.clone());
+            }
+        }
         let yetenek = Yetenek::tureti(YETENEK).map_err(KumHata::Yalitim)?;
         std::fs::create_dir_all(&self.ayar.gecici_kok)
             .map_err(|e| CppHata::yeni("sistem", format!("geçici klasör: {e}")))?;
@@ -402,14 +430,13 @@ impl CppLab {
         ic.oturum = Some(Oturum {
             id,
             profil,
-            arac: Arc::new(arac),
+            yerel,
             yetenek: Arc::new(yetenek),
-            _kilit: kilit,
             wasi: None,
             son_exe: None,
             etkin: None,
         });
-        Ok(id)
+        Ok((id, hata))
     }
 
     /// Oturumu kapatır; süren iş iptal edilir ve bitmesi beklenir.
@@ -513,8 +540,7 @@ impl CppLab {
                     istek,
                     iptal,
                     bitis,
-                    _kilit: o._kilit.clone(),
-                    arac: o.arac.clone(),
+                    yerel: o.yerel.clone(),
                     yetenek: o.yetenek.clone(),
                 },
             )
@@ -547,15 +573,15 @@ impl CppLab {
         }
     }
 
-    fn hat<'a>(&self, b: &'a IsBileti) -> Hat<'a> {
-        Hat {
-            arac: &b.arac,
+    fn hat<'a>(&self, b: &'a IsBileti) -> Result<Hat<'a>, CppHata> {
+        Ok(Hat {
+            arac: &b.yerel.as_ref().map_err(Clone::clone)?.arac,
             yetenek: Some(&b.yetenek),
             yalitim: true,
             derleme_siniri: self.ayar.derleme_siniri.clone(),
             calistirma_siniri: self.ayar.calistirma_siniri.clone(),
             pid: None,
-        }
+        })
     }
 
     /// Sabit örneği yerel derleyiciyle derler. Başka kaynak burada, çağıran ne derse desin,
@@ -676,7 +702,7 @@ impl CppLab {
                 Derinlik::Hizli,
             )?;
             let is = is_ac()?;
-            let d = arac::derle(&self.hat(&b), &is, kaynak.as_bytes(), &b.iptal)?;
+            let d = arac::derle(&self.hat(&b)?, &is, kaynak.as_bytes(), &b.iptal)?;
             let durum = d.bagla.as_ref().unwrap_or(&d.derle).durum;
             (d.exe.map(|m| Cikti::Yerel(Arc::new(m))), durum, d.tani)
         };
@@ -861,13 +887,13 @@ impl CppLab {
             (Cikti::Yerel(exe), None) => {
                 let g = girdi.as_bytes();
                 (
-                    arac::calistir(&self.hat(&b), &is, exe, g, &[], &b.iptal, None)?,
+                    arac::calistir(&self.hat(&b)?, &is, exe, g, &[], &b.iptal, None)?,
                     None,
                 )
             }
             (Cikti::Yerel(exe), Some(e)) => (
                 arac::calistir_etkilesimli(
-                    &self.hat(&b),
+                    &self.hat(&b)?,
                     &is,
                     exe,
                     &[],

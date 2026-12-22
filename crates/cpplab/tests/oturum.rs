@@ -370,3 +370,26 @@ fn ogrenci_programi_etkilesimli_calisir_ve_durdurulur() {
     let e = lab.derle_ogrenci(o, &p, OGRENCI, &sessiz).unwrap_err();
     assert_eq!(e.kod, "eskiOturum");
 }
+
+#[test]
+#[ignore = "WASI paketi gerekir"]
+fn yalniz_wasi_ile_ornek_reddedilir_dosya_calisir() {
+    let mut a = ayar();
+    a.paket = a.gecici_kok.join("olmayan-llvm");
+    let lab = CppLab::yeni(a);
+    let p = profil("wasi");
+    assert_eq!(lab.ac(p.clone()).unwrap_err().kod, "paketYok");
+    let (o, hata) = lab
+        .paketlerle_ac(lab.acmayi_baslat(), p.clone(), true)
+        .unwrap();
+    assert_eq!(hata.unwrap().kod, "paketYok");
+    assert_eq!(
+        lab.derle(o, &p, MERHABA, &sessiz).unwrap_err().kod,
+        "paketYok"
+    );
+    let d = lab.derle_ogrenci(o, &p, MERHABA, &sessiz).unwrap();
+    assert!(d.basarili, "{}", d.ham_tani);
+    assert_eq!(d.ortam, "wasi");
+    let c = lab.calistir(o, &p, d.istek, "Çağrı\n", &sessiz).unwrap();
+    assert_eq!(c.stdout, "Merhaba Çağrı\n");
+}

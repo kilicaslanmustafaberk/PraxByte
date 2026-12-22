@@ -80,6 +80,7 @@ export function CppDenetim({
   const tanim = CPP_DEGERLENDIRME[content.id];
   const servis = useMemo(() => new CppServisi(), []);
   const yonetici = useMemo(() => new CppDegerlendirici(), []);
+  const [paketSorunu, setPaketSorunu] = useState("");
   const [izin, setIzin] = useState(false);
   const [dosyalar, setDosyalar] = useState<Draft[]>([]);
   const [secili, setSecili] = useState("");
@@ -96,8 +97,17 @@ export function CppDenetim({
   useEffect(() => {
     canli.current = true;
     servis.durum().then(
-      (d) => canli.current && setIzin(d.hazir && d.kullaniciKodu),
-      () => {},
+      (d) => {
+        if (!canli.current) return;
+        setIzin(d.kullaniciKodu && !d.ogrenciHata);
+        setPaketSorunu(d.ogrenciHata?.mesaj ?? "");
+      },
+      () => {
+        if (canli.current) {
+          setIzin(false);
+          setPaketSorunu("Dil paketi durumu okunamadı.");
+        }
+      },
     );
     if (session) {
       openProject(session, content.id).then(
@@ -414,6 +424,8 @@ export function CppDenetim({
           )}
           {rapor && <Sonuclar cases={rapor.cases} />}
         </>
+      ) : paketSorunu ? (
+        <p>Otomatik değerlendirme kapalı. {paketSorunu}</p>
       ) : (
         <p>
           Kendi programların şimdilik uygulamada çalıştırılmadığı için bu bölüm

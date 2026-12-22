@@ -56,7 +56,7 @@ async function kapali() {
 
 async function acik() {
 	const t = await taklitAc({
-		gorunum, izin: true, senaryo,
+		gorunum, izin: true, senaryo, paketHatasi: { tur: "paketYok", mesaj: "LLVM yok" },
 		dosyalar: { "doğru-fiş": "// doğru\nint main() {}\n", "yanlış-fiş": "// yanlış\nint main() {}\n", bozuk: "int main() { yok; }\n", döngü: "int main() { for (;;) {} }\n" },
 	});
 	const sonuc = () => t.d(`${t.q(".pb-cpp-denetim output")}.innerText`);

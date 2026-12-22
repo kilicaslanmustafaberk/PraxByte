@@ -86,7 +86,10 @@ export class CppServisi {
   }
 
   /** Oturum açar (paket tam doğrulanır) ve olaylara abone olur. */
-  async ac(profil: SessionKey, olay?: (o: CppOlay) => void): Promise<number> {
+  async ac(
+    profil: SessionKey,
+    olay?: (o: CppOlay) => void,
+  ): Promise<CppHata | null> {
     const donem = ++this.donem;
     await this.dinlemeyiBitir();
     if (!IN_TAURI) throw kullanilamaz();
@@ -97,7 +100,9 @@ export class CppServisi {
     });
     try {
       if (donem !== this.donem) throw eskiSonuc();
-      const id = await cagir<number>("cpp_ac", { session: profil });
+      const [id, yerelHata] = await cagir<[number, CppHata | null]>("cpp_ac", {
+        session: profil,
+      });
       if (donem !== this.donem) {
         await cagir<void>("cpp_kapat", { oturum: id }).catch(() => {});
         throw eskiSonuc();
@@ -106,7 +111,7 @@ export class CppServisi {
       this.sonDerleme = null;
       this.t.oturumAyarla(id);
       this.dinlemeBitir = bitir;
-      return id;
+      return yerelHata;
     } catch (e) {
       bitir();
       throw e;

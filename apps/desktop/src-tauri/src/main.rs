@@ -576,7 +576,7 @@ async fn cpp_ac(
     profiles: State<'_, Profiles>,
     cpp: State<'_, CppState>,
     session: storage::SessionKey,
-) -> Result<u64, CppHataDto> {
+) -> Result<(u64, Option<CppHataDto>), CppHataDto> {
     let profil_hatasi = |e: storage::StorageError| CppHataDto {
         tur: "profil".into(),
         mesaj: e.to_string(),
@@ -585,16 +585,18 @@ async fn cpp_ac(
     let lab = cpp.lab()?.clone();
     let key = (session.profile_id.clone(), session.epoch);
     let acilis = lab.acmayi_baslat();
-    let id = tauri::async_runtime::spawn_blocking(move || lab.acmayi_bitir(acilis, key))
-        .await
-        .map_err(cpp_havuz_hatasi)?
-        .map_err(CppHataDto::from)?;
+    let (id, hata) = tauri::async_runtime::spawn_blocking(move || {
+        lab.paketlerle_ac(acilis, key, cpplab::KULLANICI_KODU)
+    })
+    .await
+    .map_err(cpp_havuz_hatasi)?
+    .map_err(CppHataDto::from)?;
     // Açılış sırasında profil değiştiyse oturum hemen kapatılır.
     if let Err(e) = profiles.verify(&session) {
         let _ = cpp.lab()?.kapat(id);
         return Err(profil_hatasi(e));
     }
-    Ok(id)
+    Ok((id, hata.map(Into::into)))
 }
 
 #[tauri::command]
