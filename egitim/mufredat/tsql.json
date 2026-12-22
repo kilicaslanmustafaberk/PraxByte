@@ -1,0 +1,1780 @@
+{
+ "bicim": 1,
+ "dil": {
+  "id": "tsql",
+  "baslik": "SQL ve T-SQL",
+  "oncelikGrubu": 3
+ },
+ "kapsam": "Hedef ürün Microsoft SQL Server ve T-SQL. Öğrencinin daha önce veritabanı kullanmadığı varsayılır. Derslerdeki sonuçlar yazarın sorgu tanımından hesaplanır; gerçek SQL Server üzerinde henüz sınanmadı. Öğrencinin sorgusu bu aşamada çalıştırılmaz.",
+ "standart": {
+  "ana": "T-SQL (SQL Server 2025 belgeleri)",
+  "derleyiciNotu": "Çalıştırma ortamı seçilmedi (K19). SQLite ya da başka bir motor T-SQL yerine gösterilmez."
+ },
+ "zorlukOlcegi": {
+  "1": "Giriş",
+  "2": "Kolay",
+  "3": "Orta",
+  "4": "Zor",
+  "5": "İleri"
+ },
+ "uygulamaTurleri": {
+  "cikti-tahmini": "Sonucu tahmin etme",
+  "satir-secme": "Dönecek satırları seçme",
+  "hatali-kod": "Hatalı sorguyu bulma",
+  "eksik-kod": "Eksik sorguyu tamamlama",
+  "deger-hesaplama": "Değer hesaplama",
+  "gunluk-senaryo": "Günlük hayattan senaryo"
+ },
+ "seviyeler": [
+  {
+   "id": "tsql.temel",
+   "baslik": "Temel",
+   "sinir": "Tek tablodan ve birleştirilmiş tablolardan okuma, süzme, sıralama, hazır fonksiyon ve gruplama yapar. Veri değiştirme bu seviyede yoktur.",
+   "moduller": [
+    {
+     "id": "tsql.T00",
+     "kod": "T00",
+     "baslik": "Veritabanına başlangıç",
+     "amac": "Daha önce veritabanı kullanmamış öğrenciye tablo, anahtar, ilişki ve NULL kavramlarını tanıtmak.",
+     "modulUygulamasi": "Kendi okulunun ya da bir dükkânın bilgilerini kâğıt üzerinde tablolara ayır.",
+     "konular": [
+      {
+       "id": "tsql.T00.veri-ve-veritabani",
+       "baslik": "Veri, veritabanı ve DBMS",
+       "hedefler": [
+        "Veri, veritabanı ve DBMS kavramlarını ayırır.",
+        "Sorgunun kime gönderildiğini açıklar."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "gunluk-senaryo",
+        "deger-hesaplama"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "sql-server/what-is-sql-server"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T00.veri-ve-veritabani.01",
+         "baslik": "Veri ve kayıt"
+        },
+        {
+         "id": "tsql.T00.veri-ve-veritabani.02",
+         "baslik": "Veritabanı ve DBMS"
+        },
+        {
+         "id": "tsql.T00.veri-ve-veritabani.03",
+         "baslik": "Sunucu ve istemci"
+        }
+       ],
+       "uygulamaDersi": "tsql.t00-veri-ve-veritabani"
+      },
+      {
+       "id": "tsql.T00.tablo-satir-sutun",
+       "baslik": "İlişkisel model: tablo, satır ve sütun",
+       "hedefler": [
+        "Tablo, satır ve sütunu ayırır.",
+        "Bir hücrenin değerini anahtar ve sütun adıyla bulur."
+       ],
+       "onBilgi": [
+        "tsql.T00.veri-ve-veritabani"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "satir-secme",
+        "deger-hesaplama"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/tables/tables"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T00.tablo-satir-sutun.01",
+         "baslik": "Satır ve sütun"
+        },
+        {
+         "id": "tsql.T00.tablo-satir-sutun.02",
+         "baslik": "Tek konu, tek tablo"
+        },
+        {
+         "id": "tsql.T00.tablo-satir-sutun.03",
+         "baslik": "Satır sırası"
+        }
+       ],
+       "uygulamaDersi": "tsql.t00-tablo-satir-sutun"
+      },
+      {
+       "id": "tsql.T00.veri-turleri",
+       "baslik": "Veri türleri",
+       "hedefler": [
+        "Temel SQL Server türlerini amacına göre seçer.",
+        "Sayı, metin ve tarih sabitlerini doğru yazar."
+       ],
+       "onBilgi": [
+        "tsql.T00.tablo-satir-sutun"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "hatali-kod",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/data-types/data-types-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T00.veri-turleri.01",
+         "baslik": "Temel türler"
+        },
+        {
+         "id": "tsql.T00.veri-turleri.02",
+         "baslik": "Sabit değerler"
+        },
+        {
+         "id": "tsql.T00.veri-turleri.03",
+         "baslik": "Duyarlık ve ölçek"
+        }
+       ],
+       "uygulamaDersi": "tsql.t00-veri-turleri"
+      },
+      {
+       "id": "tsql.T00.birincil-anahtar",
+       "baslik": "Birincil anahtar (primary key)",
+       "hedefler": [
+        "Birincil anahtarın kurallarını açıklar.",
+        "Verilen tablo için uygun anahtarı seçer."
+       ],
+       "onBilgi": [
+        "tsql.T00.tablo-satir-sutun"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "satir-secme",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/tables/primary-and-foreign-key-constraints"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T00.birincil-anahtar.01",
+         "baslik": "Benzersizlik"
+        },
+        {
+         "id": "tsql.T00.birincil-anahtar.02",
+         "baslik": "NOT NULL kuralı"
+        },
+        {
+         "id": "tsql.T00.birincil-anahtar.03",
+         "baslik": "Bileşik anahtar"
+        }
+       ],
+       "uygulamaDersi": "tsql.t00-birincil-anahtar"
+      },
+      {
+       "id": "tsql.T00.yabanci-anahtar",
+       "baslik": "Yabancı anahtar (foreign key) ve ilişkiler",
+       "hedefler": [
+        "Yabancı anahtarın gösterdiği satırı bulur.",
+        "Bire çok ve çoka çok ilişkiyi ayırır."
+       ],
+       "onBilgi": [
+        "tsql.T00.birincil-anahtar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "satir-secme",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/tables/primary-and-foreign-key-constraints"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T00.yabanci-anahtar.01",
+         "baslik": "Bağı izleme"
+        },
+        {
+         "id": "tsql.T00.yabanci-anahtar.02",
+         "baslik": "Bire çok ilişki"
+        },
+        {
+         "id": "tsql.T00.yabanci-anahtar.03",
+         "baslik": "Çoka çok ilişki"
+        }
+       ],
+       "uygulamaDersi": "tsql.t00-yabanci-anahtar"
+      },
+      {
+       "id": "tsql.T00.null",
+       "baslik": "NULL: bilinmeyen değer",
+       "hedefler": [
+        "NULL ile 0 ve boş metni ayırır.",
+        "NULL içeren karşılaştırmanın sonucunu söyler."
+       ],
+       "onBilgi": [
+        "tsql.T00.veri-turleri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "satir-secme",
+        "deger-hesaplama"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/null-and-unknown-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T00.null.01",
+         "baslik": "NULL anlamı"
+        },
+        {
+         "id": "tsql.T00.null.02",
+         "baslik": "Üç değerli mantık"
+        },
+        {
+         "id": "tsql.T00.null.03",
+         "baslik": "NULL ile hesap"
+        }
+       ],
+       "uygulamaDersi": "tsql.t00-null"
+      },
+      {
+       "id": "tsql.T00.sql-ve-araclar",
+       "baslik": "SQL, T-SQL, SQL Server, SSMS ve MySQL",
+       "hedefler": [
+        "SQL, T-SQL, SQL Server ve SSMS görevlerini ayırır.",
+        "MySQL ile T-SQL arasındaki temel yazım farklarını tanır."
+       ],
+       "onBilgi": [
+        "tsql.T00.veri-ve-veritabani"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "eksik-kod",
+        "gunluk-senaryo"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "sql-server/what-is-sql-server"
+        },
+        {
+         "kaynak": "mysql-refman",
+         "bolum": "SELECT Statement ve Schema Object Names"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T00.sql-ve-araclar.01",
+         "baslik": "Dil ve lehçe"
+        },
+        {
+         "id": "tsql.T00.sql-ve-araclar.02",
+         "baslik": "Sunucu ve araç"
+        },
+        {
+         "id": "tsql.T00.sql-ve-araclar.03",
+         "baslik": "MySQL farkları"
+        }
+       ],
+       "uygulamaDersi": "tsql.t00-sql-ve-araclar"
+      }
+     ]
+    },
+    {
+     "id": "tsql.T01",
+     "kod": "T01",
+     "baslik": "SELECT ile okuma",
+     "amac": "Bir tablodan istenen sütunları okumak, hesaplamak ve tekrarları kaldırmak.",
+     "modulUygulamasi": "Market tablosundan etiket basmak için gereken sütunları seç.",
+     "konular": [
+      {
+       "id": "tsql.T01.select-from",
+       "baslik": "SELECT ve FROM",
+       "hedefler": [
+        "Bir tablodan istenen sütunları seçer.",
+        "Sonuç kümesinin boyutunu tahmin eder."
+       ],
+       "onBilgi": [
+        "tsql.T00.tablo-satir-sutun",
+        "tsql.T00.sql-ve-araclar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "eksik-kod",
+        "cikti-tahmini",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/select-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T01.select-from.01",
+         "baslik": "Sütun seçme"
+        },
+        {
+         "id": "tsql.T01.select-from.02",
+         "baslik": "Yıldız"
+        },
+        {
+         "id": "tsql.T01.select-from.03",
+         "baslik": "Yazım kuralları"
+        }
+       ],
+       "uygulamaDersi": "tsql.t01-select-from"
+      },
+      {
+       "id": "tsql.T01.hesap-ve-takma-ad",
+       "baslik": "Hesaplanan sütun ve takma ad",
+       "hedefler": [
+        "SELECT içinde aritmetik ifade yazar.",
+        "Takma adın nerede kullanılabildiğini açıklar."
+       ],
+       "onBilgi": [
+        "tsql.T01.select-from",
+        "tsql.T00.veri-turleri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "deger-hesaplama",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/select-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/data-types/precision-scale-and-length-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T01.hesap-ve-takma-ad.01",
+         "baslik": "Aritmetik ifade"
+        },
+        {
+         "id": "tsql.T01.hesap-ve-takma-ad.02",
+         "baslik": "AS ile takma ad"
+        },
+        {
+         "id": "tsql.T01.hesap-ve-takma-ad.03",
+         "baslik": "Ondalık basamaklar"
+        }
+       ],
+       "uygulamaDersi": "tsql.t01-hesap-ve-takma-ad"
+      },
+      {
+       "id": "tsql.T01.distinct",
+       "baslik": "DISTINCT ile tekrarları kaldırma",
+       "hedefler": [
+        "Tekrar eden sonuç satırlarını kaldırır.",
+        "DISTINCT sözcüğünün satırın tamamına baktığını açıklar."
+       ],
+       "onBilgi": [
+        "tsql.T01.select-from",
+        "tsql.T00.null"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/select-clause-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T01.distinct.01",
+         "baslik": "Tek sütun"
+        },
+        {
+         "id": "tsql.T01.distinct.02",
+         "baslik": "Birden çok sütun"
+        },
+        {
+         "id": "tsql.T01.distinct.03",
+         "baslik": "NULL"
+        }
+       ],
+       "uygulamaDersi": "tsql.t01-distinct"
+      }
+     ]
+    },
+    {
+     "id": "tsql.T02",
+     "kod": "T02",
+     "baslik": "WHERE ile süzme",
+     "amac": "Satırları koşula göre seçmek ve NULL değerinin etkisini öngörmek.",
+     "modulUygulamasi": "Kütüphane tablosunda üç farklı isteği WHERE koşuluna çevir.",
+     "konular": [
+      {
+       "id": "tsql.T02.karsilastirma",
+       "baslik": "WHERE ve karşılaştırma işleçleri",
+       "hedefler": [
+        "Tek koşullu WHERE yazar.",
+        "Sınır değerlerinde doğru işleci seçer."
+       ],
+       "onBilgi": [
+        "tsql.T01.select-from",
+        "tsql.T00.null"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "satir-secme",
+        "eksik-kod",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/where-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T02.karsilastirma.01",
+         "baslik": "Karşılaştırma işaretleri"
+        },
+        {
+         "id": "tsql.T02.karsilastirma.02",
+         "baslik": "Metin ve tarih"
+        },
+        {
+         "id": "tsql.T02.karsilastirma.03",
+         "baslik": "Sınır değerleri"
+        }
+       ],
+       "uygulamaDersi": "tsql.t02-where"
+      },
+      {
+       "id": "tsql.T02.and-or-not",
+       "baslik": "AND, OR ve NOT",
+       "hedefler": [
+        "Birden çok koşulu birleştirir.",
+        "İşleç önceliğini ve parantezi doğru kullanır."
+       ],
+       "onBilgi": [
+        "tsql.T02.karsilastirma"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "satir-secme",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/operator-precedence-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T02.and-or-not.01",
+         "baslik": "AND ve OR"
+        },
+        {
+         "id": "tsql.T02.and-or-not.02",
+         "baslik": "Öncelik ve parantez"
+        },
+        {
+         "id": "tsql.T02.and-or-not.03",
+         "baslik": "NOT ve bilinmiyor"
+        }
+       ],
+       "uygulamaDersi": "tsql.t02-and-or-not"
+      },
+      {
+       "id": "tsql.T02.in-between",
+       "baslik": "IN ve BETWEEN",
+       "hedefler": [
+        "IN ve BETWEEN yazar, uzun karşılığını bilir.",
+        "NOT IN içindeki NULL tuzağını açıklar."
+       ],
+       "onBilgi": [
+        "tsql.T02.and-or-not"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "satir-secme",
+        "eksik-kod",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/in-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/between-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T02.in-between.01",
+         "baslik": "IN"
+        },
+        {
+         "id": "tsql.T02.in-between.02",
+         "baslik": "BETWEEN"
+        },
+        {
+         "id": "tsql.T02.in-between.03",
+         "baslik": "NOT IN ve NULL"
+        }
+       ],
+       "uygulamaDersi": "tsql.t02-in-between"
+      },
+      {
+       "id": "tsql.T02.like",
+       "baslik": "LIKE ile metin arama",
+       "hedefler": [
+        "%, _ ve [ ] işaretleriyle desen yazar.",
+        "LIKE ile eşitlik farkını açıklar."
+       ],
+       "onBilgi": [
+        "tsql.T02.karsilastirma"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "satir-secme",
+        "eksik-kod",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/like-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T02.like.01",
+         "baslik": "Yüzde işareti"
+        },
+        {
+         "id": "tsql.T02.like.02",
+         "baslik": "Alt çizgi"
+        },
+        {
+         "id": "tsql.T02.like.03",
+         "baslik": "Harf kümesi"
+        }
+       ],
+       "uygulamaDersi": "tsql.t02-like"
+      },
+      {
+       "id": "tsql.T02.is-null",
+       "baslik": "IS NULL ve IS NOT NULL",
+       "hedefler": [
+        "NULL satırlarını doğru yazımla bulur.",
+        "NULL satırlarını isteğe göre sonuca katar."
+       ],
+       "onBilgi": [
+        "tsql.T00.null",
+        "tsql.T02.and-or-not"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "satir-secme",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/is-null-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T02.is-null.01",
+         "baslik": "IS NULL"
+        },
+        {
+         "id": "tsql.T02.is-null.02",
+         "baslik": "IS NOT NULL"
+        },
+        {
+         "id": "tsql.T02.is-null.03",
+         "baslik": "OR ile birlikte kullanım"
+        }
+       ],
+       "uygulamaDersi": "tsql.t02-is-null"
+      }
+     ]
+    },
+    {
+     "id": "tsql.T03",
+     "kod": "T03",
+     "baslik": "Sıralama ve ilk satırlar",
+     "amac": "Sonucu belirli bir sırayla almak ve ilk satırlarla sınırlamak.",
+     "modulUygulamasi": "En pahalı üç ürünü ve en yeni iki kitabı listele.",
+     "konular": [
+      {
+       "id": "tsql.T03.order-by",
+       "baslik": "ORDER BY ile sıralama",
+       "hedefler": [
+        "Bir ve iki ölçütle sıralar.",
+        "NULL değerinin sıradaki yerini söyler."
+       ],
+       "onBilgi": [
+        "tsql.T02.karsilastirma"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/select-order-by-clause-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T03.order-by.01",
+         "baslik": "ASC ve DESC"
+        },
+        {
+         "id": "tsql.T03.order-by.02",
+         "baslik": "İkinci ölçüt"
+        },
+        {
+         "id": "tsql.T03.order-by.03",
+         "baslik": "NULL ve Türkçe harfler"
+        }
+       ],
+       "uygulamaDersi": "tsql.t03-order-by"
+      },
+      {
+       "id": "tsql.T03.top",
+       "baslik": "TOP ile ilk satırlar",
+       "hedefler": [
+        "TOP ile sonucu sınırlar.",
+        "ORDER BY olmadan sonucun neden güvenilmez olduğunu açıklar."
+       ],
+       "onBilgi": [
+        "tsql.T03.order-by"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod",
+        "hatali-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/top-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T03.top.01",
+         "baslik": "TOP ve ORDER BY"
+        },
+        {
+         "id": "tsql.T03.top.02",
+         "baslik": "WITH TIES"
+        },
+        {
+         "id": "tsql.T03.top.03",
+         "baslik": "Mantıksal işlem sırası"
+        }
+       ],
+       "uygulamaDersi": "tsql.t03-top"
+      }
+     ]
+    },
+    {
+     "id": "tsql.T04",
+     "kod": "T04",
+     "baslik": "Hazır fonksiyonlar",
+     "amac": "Metin, tarih ve sayı değerlerini sorgu içinde dönüştürmek.",
+     "konular": [
+      {
+       "id": "tsql.T04.metin-fonksiyonlari",
+       "baslik": "Metin fonksiyonları",
+       "hedefler": [
+        "Metin fonksiyonları konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T04.metin-fonksiyonlari.01",
+         "baslik": "Metin fonksiyonları"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T04.tarih-fonksiyonlari",
+       "baslik": "Tarih fonksiyonları",
+       "hedefler": [
+        "Tarih fonksiyonları konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T04.tarih-fonksiyonlari.01",
+         "baslik": "Tarih fonksiyonları"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T04.cast-ve-convert",
+       "baslik": "CAST ve CONVERT",
+       "hedefler": [
+        "CAST ve CONVERT konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T04.cast-ve-convert.01",
+         "baslik": "CAST ve CONVERT"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T04.coalesce-ve-case",
+       "baslik": "COALESCE ve CASE",
+       "hedefler": [
+        "COALESCE ve CASE konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T04.coalesce-ve-case.01",
+         "baslik": "COALESCE ve CASE"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tsql.T05",
+     "kod": "T05",
+     "baslik": "Gruplama ve özet",
+     "amac": "Satırları gruplayıp sayı, toplam ve ortalama hesaplamak.",
+     "konular": [
+      {
+       "id": "tsql.T05.count-sum-ve-avg",
+       "baslik": "COUNT, SUM ve AVG",
+       "hedefler": [
+        "COUNT, SUM ve AVG konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T05.count-sum-ve-avg.01",
+         "baslik": "COUNT, SUM ve AVG"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T05.group-by",
+       "baslik": "GROUP BY",
+       "hedefler": [
+        "GROUP BY konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T05.group-by.01",
+         "baslik": "GROUP BY"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T05.having",
+       "baslik": "HAVING",
+       "hedefler": [
+        "HAVING konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T05.having.01",
+         "baslik": "HAVING"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T05.ozet-fonksiyonlarinda-null",
+       "baslik": "Özet fonksiyonlarında NULL",
+       "hedefler": [
+        "Özet fonksiyonlarında NULL konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T05.ozet-fonksiyonlarinda-null.01",
+         "baslik": "Özet fonksiyonlarında NULL"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tsql.T06",
+     "kod": "T06",
+     "baslik": "Tabloları birleştirme",
+     "amac": "İki ya da daha çok tablonun bilgisini tek sonuçta göstermek.",
+     "konular": [
+      {
+       "id": "tsql.T06.inner-join",
+       "baslik": "INNER JOIN",
+       "hedefler": [
+        "INNER JOIN konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T06.inner-join.01",
+         "baslik": "INNER JOIN"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T06.left-join",
+       "baslik": "LEFT JOIN",
+       "hedefler": [
+        "LEFT JOIN konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T06.left-join.01",
+         "baslik": "LEFT JOIN"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T06.coklu-birlestirme",
+       "baslik": "Çoklu birleştirme",
+       "hedefler": [
+        "Çoklu birleştirme konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T06.coklu-birlestirme.01",
+         "baslik": "Çoklu birleştirme"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T06.cogalan-satir-hatasi",
+       "baslik": "Çoğalan satır hatası",
+       "hedefler": [
+        "Çoğalan satır hatası konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T06.cogalan-satir-hatasi.01",
+         "baslik": "Çoğalan satır hatası"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tsql.orta",
+   "baslik": "Orta",
+   "sinir": "Alt sorgu ve pencere fonksiyonu yazar, veriyi güvenle değiştirir, tablo tasarlar ve işlem (transaction) kullanır.",
+   "moduller": [
+    {
+     "id": "tsql.T07",
+     "kod": "T07",
+     "baslik": "Alt sorgu ve CTE",
+     "amac": "Bir sorgunun sonucunu başka bir sorguda kullanmak.",
+     "konular": [
+      {
+       "id": "tsql.T07.alt-sorgular",
+       "baslik": "Alt sorgular",
+       "hedefler": [
+        "Alt sorgular konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T07.alt-sorgular.01",
+         "baslik": "Alt sorgular"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T07.exists-ve-not-exists",
+       "baslik": "EXISTS ve NOT EXISTS",
+       "hedefler": [
+        "EXISTS ve NOT EXISTS konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T07.exists-ve-not-exists.01",
+         "baslik": "EXISTS ve NOT EXISTS"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T07.with-ile-cte",
+       "baslik": "WITH ile CTE",
+       "hedefler": [
+        "WITH ile CTE konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T07.with-ile-cte.01",
+         "baslik": "WITH ile CTE"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tsql.T08",
+     "kod": "T08",
+     "baslik": "Pencere fonksiyonları",
+     "amac": "Satırları kaybetmeden sıralama ve ara toplam hesaplamak.",
+     "konular": [
+      {
+       "id": "tsql.T08.row-number-ve-rank",
+       "baslik": "ROW_NUMBER ve RANK",
+       "hedefler": [
+        "ROW_NUMBER ve RANK konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T08.row-number-ve-rank.01",
+         "baslik": "ROW_NUMBER ve RANK"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T08.over-ile-ara-toplam",
+       "baslik": "OVER ile ara toplam",
+       "hedefler": [
+        "OVER ile ara toplam konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T08.over-ile-ara-toplam.01",
+         "baslik": "OVER ile ara toplam"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T08.sayfalama-offset-ve-fetch",
+       "baslik": "Sayfalama: OFFSET ve FETCH",
+       "hedefler": [
+        "Sayfalama: OFFSET ve FETCH konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T08.sayfalama-offset-ve-fetch.01",
+         "baslik": "Sayfalama: OFFSET ve FETCH"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tsql.T09",
+     "kod": "T09",
+     "baslik": "Veri değiştirme",
+     "amac": "Satır eklemek, güncellemek ve silmek; önce etkileneni görmek.",
+     "konular": [
+      {
+       "id": "tsql.T09.insert",
+       "baslik": "INSERT",
+       "hedefler": [
+        "INSERT konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T09.insert.01",
+         "baslik": "INSERT"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T09.update",
+       "baslik": "UPDATE",
+       "hedefler": [
+        "UPDATE konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T09.update.01",
+         "baslik": "UPDATE"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T09.delete",
+       "baslik": "DELETE",
+       "hedefler": [
+        "DELETE konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T09.delete.01",
+         "baslik": "DELETE"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T09.where-unutmanin-sonucu",
+       "baslik": "WHERE unutmanın sonucu",
+       "hedefler": [
+        "WHERE unutmanın sonucu konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T09.where-unutmanin-sonucu.01",
+         "baslik": "WHERE unutmanın sonucu"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tsql.T10",
+     "kod": "T10",
+     "baslik": "Tablo tasarımı",
+     "amac": "Türleri, anahtarları ve kuralları seçerek tablo oluşturmak.",
+     "konular": [
+      {
+       "id": "tsql.T10.create-table",
+       "baslik": "CREATE TABLE",
+       "hedefler": [
+        "CREATE TABLE konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T10.create-table.01",
+         "baslik": "CREATE TABLE"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T10.check-unique-ve-default",
+       "baslik": "CHECK, UNIQUE ve DEFAULT",
+       "hedefler": [
+        "CHECK, UNIQUE ve DEFAULT konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T10.check-unique-ve-default.01",
+         "baslik": "CHECK, UNIQUE ve DEFAULT"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T10.normallestirme",
+       "baslik": "Normalleştirme",
+       "hedefler": [
+        "Normalleştirme konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T10.normallestirme.01",
+         "baslik": "Normalleştirme"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tsql.T11",
+     "kod": "T11",
+     "baslik": "İşlemler (transaction)",
+     "amac": "Birbirine bağlı değişiklikleri birlikte onaylamak ya da geri almak.",
+     "konular": [
+      {
+       "id": "tsql.T11.begin-commit-ve-rollback",
+       "baslik": "BEGIN, COMMIT ve ROLLBACK",
+       "hedefler": [
+        "BEGIN, COMMIT ve ROLLBACK konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T11.begin-commit-ve-rollback.01",
+         "baslik": "BEGIN, COMMIT ve ROLLBACK"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T11.yalitim-duzeyleri",
+       "baslik": "Yalıtım düzeyleri",
+       "hedefler": [
+        "Yalıtım düzeyleri konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T11.yalitim-duzeyleri.01",
+         "baslik": "Yalıtım düzeyleri"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T11.kilitlenme-deadlock",
+       "baslik": "Kilitlenme (deadlock)",
+       "hedefler": [
+        "Kilitlenme (deadlock) konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T11.kilitlenme-deadlock.01",
+         "baslik": "Kilitlenme (deadlock)"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tsql.ileri",
+   "baslik": "İleri",
+   "sinir": "Saklı yordam yazar, sorgu planını okur ve hata yönetimli işlemler kurar.",
+   "moduller": [
+    {
+     "id": "tsql.T12",
+     "kod": "T12",
+     "baslik": "T-SQL ile programlama",
+     "amac": "Değişken, akış denetimi, görünüm ve saklı yordam yazmak.",
+     "konular": [
+      {
+       "id": "tsql.T12.degisken-ve-if",
+       "baslik": "Değişken ve IF",
+       "hedefler": [
+        "Değişken ve IF konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T12.degisken-ve-if.01",
+         "baslik": "Değişken ve IF"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T12.gorunum-view",
+       "baslik": "Görünüm (view)",
+       "hedefler": [
+        "Görünüm (view) konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T12.gorunum-view.01",
+         "baslik": "Görünüm (view)"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T12.sakli-yordam-stored-procedure",
+       "baslik": "Saklı yordam (stored procedure)",
+       "hedefler": [
+        "Saklı yordam (stored procedure) konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T12.sakli-yordam-stored-procedure.01",
+         "baslik": "Saklı yordam (stored procedure)"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T12.kullanici-tanimli-fonksiyon",
+       "baslik": "Kullanıcı tanımlı fonksiyon",
+       "hedefler": [
+        "Kullanıcı tanımlı fonksiyon konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T12.kullanici-tanimli-fonksiyon.01",
+         "baslik": "Kullanıcı tanımlı fonksiyon"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tsql.T13",
+     "kod": "T13",
+     "baslik": "Dizin ve başarım",
+     "amac": "Yavaş sorgunun nedenini bulmak.",
+     "konular": [
+      {
+       "id": "tsql.T13.dizin-index",
+       "baslik": "Dizin (index)",
+       "hedefler": [
+        "Dizin (index) konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T13.dizin-index.01",
+         "baslik": "Dizin (index)"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T13.sorgu-plani-okuma",
+       "baslik": "Sorgu planı okuma",
+       "hedefler": [
+        "Sorgu planı okuma konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T13.sorgu-plani-okuma.01",
+         "baslik": "Sorgu planı okuma"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T13.aranabilir-sargable-kosul",
+       "baslik": "Aranabilir (sargable) koşul",
+       "hedefler": [
+        "Aranabilir (sargable) koşul konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T13.aranabilir-sargable-kosul.01",
+         "baslik": "Aranabilir (sargable) koşul"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tsql.T14",
+     "kod": "T14",
+     "baslik": "Hata yönetimi",
+     "amac": "Hata olduğunda yarım kalan işi güvenle geri almak.",
+     "konular": [
+      {
+       "id": "tsql.T14.try-ve-catch",
+       "baslik": "TRY ve CATCH",
+       "hedefler": [
+        "TRY ve CATCH konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T14.try-ve-catch.01",
+         "baslik": "TRY ve CATCH"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T14.throw",
+       "baslik": "THROW",
+       "hedefler": [
+        "THROW konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T14.throw.01",
+         "baslik": "THROW"
+        }
+       ]
+      },
+      {
+       "id": "tsql.T14.xact-abort-ve-xact-state",
+       "baslik": "XACT_ABORT ve XACT_STATE",
+       "hedefler": [
+        "XACT_ABORT ve XACT_STATE konusunu küçük bir iş sorusunda kullanır."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [],
+       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "altBasliklar": [
+        {
+         "id": "tsql.T14.xact-abort-ve-xact-state.01",
+         "baslik": "XACT_ABORT ve XACT_STATE"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "birlesikUygulamalar": [],
+ "projeler": [
+  {
+   "id": "tsql.proje.gun-sonu-raporu",
+   "baslik": "Gün sonu satış raporu",
+   "duzey": "Kolay",
+   "gorev": "Günlük satışları kategoriye göre özetle.",
+   "kabul": "Satışı olmayan kategori de görünür; toplamlar elle hesapla aynıdır.",
+   "gerekli": [
+    "tsql.T05.group-by",
+    "tsql.T06.left-join"
+   ],
+   "durum": "planlandi",
+   "laboratuvar": true
+  },
+  {
+   "id": "tsql.proje.siparis-ve-stok",
+   "baslik": "Sipariş ve stok işlemi",
+   "duzey": "Orta",
+   "gorev": "Siparişi kaydet ve stoku birlikte azalt.",
+   "kabul": "Stok yetmezse iki değişiklik de geri alınır.",
+   "gerekli": [
+    "tsql.T09.insert",
+    "tsql.T11.begin-commit-ve-rollback"
+   ],
+   "durum": "planlandi",
+   "laboratuvar": true
+  },
+  {
+   "id": "tsql.proje.raporlama-paketi",
+   "baslik": "Hata yönetimli raporlama paketi",
+   "duzey": "Zor",
+   "gorev": "Aylık raporu saklı yordamla üret.",
+   "kabul": "Geçersiz ay için anlaşılır hata verir ve yarım kayıt bırakmaz.",
+   "gerekli": [
+    "tsql.T12.sakli-yordam-stored-procedure",
+    "tsql.T14.try-ve-catch"
+   ],
+   "durum": "planlandi",
+   "laboratuvar": true
+  }
+ ],
+ "degisiklikler": [
+  {
+   "tarih": "2026-12-22",
+   "aciklama": "0.8.0A: ilk müfredat. T00–T03 dersleri yazıldı, T04–T14 taslaktır."
+  }
+ ]
+}

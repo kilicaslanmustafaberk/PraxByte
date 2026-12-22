@@ -1,12 +1,12 @@
 {
  "bicim": 1,
- "guncelleme": "2026-12-19",
+ "guncelleme": "2026-12-22",
  "aktifGorev": {
-  "asama": "0.7.1",
+  "asama": "0.8.0A",
   "durum": "test-ediliyor",
-  "dil": "cpp",
-  "konu": "cpp.C00-C03",
-  "aciklama": "0.7.0 C++ müfredatı (24 modül) ve 0.7.1 ilk 12 C++ dersi uygulamada; örnekler MSVC /std:c++20 ile sınandı. İnsan incelemesi bekliyor."
+  "dil": "tsql",
+  "konu": "tsql.T00-T03",
+  "aciklama": "17 T-SQL dersi yazıldı. Kurallar Microsoft belgeleriyle karşılaştırıldı; gerçek SQL Server sınaması ve insan incelemesi bekliyor."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -1230,6 +1230,413 @@
      "alistirma": "hazir",
      "uygulamaDersi": "cpp.c23-kod-duzeni",
      "sonDegisiklik": "2026-12-20"
+    }
+   }
+  },
+  "tsql": {
+   "mufredat": "egitim/mufredat/tsql.json",
+   "konular": {
+    "tsql.T00.veri-ve-veritabani": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t00-veri-ve-veritabani",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T00.tablo-satir-sutun": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t00-tablo-satir-sutun",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T00.veri-turleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t00-veri-turleri",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T00.birincil-anahtar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t00-birincil-anahtar",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T00.yabanci-anahtar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t00-yabanci-anahtar",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T00.null": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t00-null",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T00.sql-ve-araclar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t00-sql-ve-araclar",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T01.select-from": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t01-select-from",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T01.hesap-ve-takma-ad": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t01-hesap-ve-takma-ad",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T01.distinct": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t01-distinct",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T02.karsilastirma": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t02-where",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T02.and-or-not": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t02-and-or-not",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T02.in-between": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t02-in-between",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T02.like": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t02-like",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T02.is-null": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t02-is-null",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T03.order-by": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t03-order-by",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T03.top": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t03-top",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T04.metin-fonksiyonlari": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T04.tarih-fonksiyonlari": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T04.cast-ve-convert": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T04.coalesce-ve-case": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T05.count-sum-ve-avg": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T05.group-by": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T05.having": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T05.ozet-fonksiyonlarinda-null": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T06.inner-join": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T06.left-join": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T06.coklu-birlestirme": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T06.cogalan-satir-hatasi": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T07.alt-sorgular": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T07.exists-ve-not-exists": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T07.with-ile-cte": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T08.row-number-ve-rank": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T08.over-ile-ara-toplam": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T08.sayfalama-offset-ve-fetch": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T09.insert": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T09.update": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T09.delete": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T09.where-unutmanin-sonucu": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T10.create-table": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T10.check-unique-ve-default": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T10.normallestirme": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T11.begin-commit-ve-rollback": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T11.yalitim-duzeyleri": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T11.kilitlenme-deadlock": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T12.degisken-ve-if": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T12.gorunum-view": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T12.sakli-yordam-stored-procedure": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T12.kullanici-tanimli-fonksiyon": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T13.dizin-index": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T13.sorgu-plani-okuma": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T13.aranabilir-sargable-kosul": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T14.try-ve-catch": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T14.throw": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T14.xact-abort-ve-xact-state": {
+     "asama": "planlandi",
+     "icerikSurumu": 0,
+     "teknikDogrulama": "yok",
+     "alistirma": "planlandi",
+     "sonDegisiklik": "2026-12-22"
     }
    }
   }

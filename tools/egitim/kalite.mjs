@@ -149,7 +149,11 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
   const suffixErrors = new Set();
   const checkSuffixes = (where, text) => {
     if (!api.ek) return;
-    for (const m of text.matchAll(
+    // T-SQL metin sabiti (N'ama') Türkçe ek değildir.
+    const metin = where.startsWith("tsql.")
+      ? text.replace(/\bN'[^']*'/g, "")
+      : text;
+    for (const m of metin.matchAll(
       /(?<![\w.])([+−-]?\d+|[A-Z]{1,4})'([a-zçğıöşü]+)/g,
     )) {
       const [whole, base, tail] = m;
@@ -169,7 +173,8 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
     }
     // 8086 dersleri simülatörle, C++ dersleri bu araçta yalnız yapısal olarak denetlenir;
     // C++ örneklerinin derleyiciyle sınanması tools/egitim/cpp-dogrula.mjs ile yapılır (0.7.1).
-    const asm = meta.course?.id !== "cpp";
+    // T-SQL sonuçlarının bağımsız denetimi tools/egitim/sql-dogrula.mjs ile yapılır (0.8.0A).
+    const asm = !["cpp", "tsql"].includes(meta.course?.id);
     const topic = byLesson.get(meta.id);
     if (!topic) err(`Müfredatta karşılığı olmayan ders: ${meta.id}`);
     else if (l.topic !== topic.id)
@@ -279,6 +284,12 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
             if (api.checkOutput(e, t.output.join("\n")).status === "ok")
               err(`Tuzak çıktı doğru kabul ediliyor: ${where} tohum ${seed}`);
         }
+        if (e.kind === "rows") {
+          if (e.answer.some((i) => !(i >= 0 && i < e.tablo.satirlar.length)))
+            err(`Satır cevabı tablonun dışında: ${where} tohum ${seed}`);
+          if (api.checkRows(e, e.answer, !e.answer.length).status !== "ok")
+            err(`Doğru satırlar kabul edilmiyor: ${where} tohum ${seed}`);
+        }
         if (e.kind === "fill") {
           const blanks = e.code.join("\n").split("___").length - 1;
           if (blanks !== e.accept.length || blanks !== e.answer.length)
@@ -287,7 +298,7 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
             err(`Örnek cevap kabul edilmiyor: ${where} tohum ${seed}`);
           for (const t of e.traps ?? [])
             for (const v of t.values)
-              if (e.accept[t.blank]?.some((a) => api.normalizeCode(a) === api.normalizeCode(v)))
+              if (e.accept[t.blank]?.some((a) => (e.sql ? api.normalizeSql : api.normalizeCode)(a) === (e.sql ? api.normalizeSql : api.normalizeCode)(v)))
                 err(`Tuzak cevap doğru listesinde: ${where} tohum ${seed}: ${v}`);
         }
         if (e.kind === "predict")

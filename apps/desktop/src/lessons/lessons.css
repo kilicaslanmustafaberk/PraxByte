@@ -416,3 +416,99 @@
 .pb-iz-bilgi [data-sonuc="false"] strong {
   color: var(--warn);
 }
+
+/* 0.8.0A T-SQL dersleri: tablo, sorgu ve ilişki görünümleri */
+.pb-sql-kaydir {
+  max-width: 100%;
+  margin: 10px 0;
+  overflow-x: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+}
+.pb-sql-tablo {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.pb-sql-tablo caption {
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: left;
+}
+.pb-sql-tablo th,
+.pb-sql-tablo td {
+  padding: 5px 12px;
+  border-top: 1px solid var(--border-soft);
+  text-align: left;
+  white-space: nowrap;
+}
+.pb-sql-tablo th {
+  background: var(--bg);
+  vertical-align: bottom;
+}
+.pb-sql-tablo th small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.pb-sql-tablo td {
+  font-family: "Cascadia Mono", Consolas, monospace;
+}
+.pb-sql-tablo :is(th, td)[data-sayi] {
+  text-align: right;
+}
+.pb-sql-tablo td[data-null] {
+  color: var(--muted);
+  font-style: italic;
+}
+.pb-sql-tablo th[data-vurgu] {
+  color: var(--accent);
+}
+.pb-sql-tablo tr[data-vurgu],
+.pb-sql-tablo tr[data-durum="inceleniyor"] {
+  background: var(--hover);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.pb-sql-tablo tr[data-durum="kaldi"] td:last-child {
+  color: var(--accent);
+}
+.pb-sql-tablo tr[data-durum="elendi"] td {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.pb-sql-tablo tr[data-durum="elendi"] td:last-child {
+  text-decoration: none;
+}
+.pb-sql-anahtar {
+  margin-right: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: 11px;
+}
+.pb-sql-anahtar[data-tur="FK"] {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.pb-sql-sorgu {
+  margin: 10px 0;
+}
+.pb-sql-sorgu figcaption {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pb-code [data-sozcuk="anahtar"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+.pb-code [data-sozcuk="metin"] {
+  color: var(--warn);
+}
+.pb-sql-ikili {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 0 16px;
+  align-items: start;
+}

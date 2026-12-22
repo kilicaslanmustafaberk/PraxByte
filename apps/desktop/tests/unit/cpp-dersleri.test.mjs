@@ -33,8 +33,11 @@ test("87 C++ dersi müfredat sırasında ve kimlikleri 8086 derslerinden ayrı",
   );
   assert.equal(new Set(cpp.map((m) => m.id)).size, cpp.length);
   for (const m of cpp) assert.match(m.id, /^cpp\.c\d\d-[a-z0-9-]+$/);
-  for (const m of CATALOG.filter((x) => x.course.id !== "cpp"))
-    assert.match(m.id, /^asm8086\./);
+  // Diğer dillerin kimliği kendi önekiyle başlar (0.8.0A: tsql eklendi).
+  for (const m of CATALOG.filter((x) => x.course.id !== "cpp")) {
+    assert.ok(["asm8086", "tsql"].includes(m.course.id), m.course.id);
+    assert.ok(m.id.startsWith(`${m.course.id}.`), m.id);
+  }
   assert.ok(CATALOG.some((m) => m.id === "asm8086.01-mov"));
 });
 
@@ -73,10 +76,10 @@ test("her C++ dersi müfredattaki bir konuya bağlı ve durum kaydı tutarlı", 
 });
 
 test("hazırlanmamış konular arayüzde planlı olarak listeleniyor", () => {
-  const plannedTopics = PLANNED.flatMap((p) => p.topics);
+  const planned = PLANNED.filter((p) => p.course.id === "cpp");
+  const plannedTopics = planned.flatMap((p) => p.topics);
   const missing = topics.filter((t) => !t.uygulamaDersi);
   assert.equal(plannedTopics.length, missing.length);
-  for (const p of PLANNED) assert.equal(p.course.id, "cpp");
 });
 
 test("C++ dersinde adım adım izleme tutarlı", async () => {

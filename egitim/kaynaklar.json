@@ -90,6 +90,26 @@
    "dogrulamaTarihi": "2026-12-19",
    "durum": "kismen-dogrulandi",
    "not": "Derleyici seçenekleri (/std:c++20, /W4, /EHsc) ve Windows x64 veri modeli. Ders örnekleri bu derleyiciyle sınandı; öğrenci laboratuvarı derleyicisi K18 ile ayrıca seçilecek."
+  },
+  {
+   "id": "ms-tsql-docs",
+   "tur": "birincil",
+   "baslik": "Microsoft Learn: SQL Server ve Transact-SQL belgeleri",
+   "surum": "SQL Server 2025 görünümü",
+   "baglanti": "https://learn.microsoft.com/en-us/sql/t-sql/language-reference",
+   "dogrulamaTarihi": "2026-12-22",
+   "durum": "kismen-dogrulandi",
+   "not": "T00–T03 derslerindeki kurallar ilgili sayfalarla karşılaştırıldı. Sorgular gerçek SQL Server üzerinde çalıştırılmadı."
+  },
+  {
+   "id": "mysql-refman",
+   "tur": "birincil",
+   "baslik": "MySQL Reference Manual",
+   "surum": "8.4 ve 9.7",
+   "baglanti": "https://dev.mysql.com/doc/refman/8.4/en/select.html",
+   "dogrulamaTarihi": "2026-12-22",
+   "durum": "kismen-dogrulandi",
+   "not": "Yalnız LIMIT ve ters tırnak yazımı için, arama sonucundaki belge özetiyle doğrulandı; sayfaya doğrudan erişim engellendi."
   }
  ]
 }

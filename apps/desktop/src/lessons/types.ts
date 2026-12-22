@@ -3,6 +3,7 @@
  * Kimlik (`id`) değişmez: profildeki ilerleme işaretleri ve yanlış örnekler bu kimliğe bağlıdır.
  */
 import { check, hex4, type Init, mnemonic, read, run } from "./sim8086.ts";
+import type { Sorgu, Tablo } from "./tsql/tablo.ts";
 
 export interface Section {
   heading: string;
@@ -16,6 +17,14 @@ export interface Section {
   output?: string[];
   /** Kod bilerek derlenmeyen bir örnektir (ör. hata gösterimi); kalite aracı derlemenin başarısız olduğunu denetler. */
   compileError?: boolean;
+  /** T-SQL dersi: tablo görünümü, sorgu ve beklenen sonucu, iki tablo arasındaki ilişki (0.8.0A). */
+  sql?: {
+    tablolar?: Tablo[];
+    /** Sütun türlerini ve NULL iznini de göster. */
+    turler?: boolean;
+    sorgu?: Sorgu;
+    iliski?: { cocuk: Tablo; fk: string; ana: Tablo };
+  };
 }
 
 export interface Source {
@@ -95,6 +104,8 @@ interface ExerciseBase {
   compileError?: boolean;
   /** C++: program çalışırken klavyeden girilen satırlar. */
   input?: string[];
+  /** T-SQL: sorunun dayandığı tablo; sorudan önce gösterilir. */
+  tablo?: Tablo;
 }
 
 export interface ChoiceQuestion {
@@ -162,6 +173,18 @@ export interface FillExercise extends ExerciseBase {
   answer: string[];
   expected?: string[];
   traps?: { blank: number; values: string[]; message: string }[];
+  /** T-SQL yazımı: anahtar sözcük ve adlarda büyük-küçük harf farkı sayılmaz. */
+  sql?: boolean;
+}
+
+/** T-SQL: sorgunun döndüreceği satırları tabloda işaretleme (0.8.0A). */
+export interface RowsExercise extends ExerciseBase {
+  kind: "rows";
+  tablo: Tablo;
+  /** Dönen kaynak satırlar (0 tabanlı, artan). Boşsa hiçbir satır dönmez. */
+  answer: number[];
+  /** Koşulu "bilinmiyor" olan satırlar; yanlış seçilirse NULL kuralı hatırlatılır. */
+  unknown: number[];
 }
 
 export type Exercise =
@@ -169,7 +192,8 @@ export type Exercise =
   | PredictExercise
   | WriteExercise
   | OutputExercise
-  | FillExercise;
+  | FillExercise
+  | RowsExercise;
 
 /** Aynı beceriyi farklı verilerle soran üreteç. Sürüm değişirse eski tohumlar geçersiz sayılır. */
 export interface ExerciseGenerator {
@@ -194,6 +218,8 @@ export interface LessonContent {
   demo?: Demo;
   /** C++ satır izleme tablosu. */
   trace?: Trace;
+  /** T-SQL: adım adım gösterilen sorgu. */
+  sahne?: Sorgu;
   exercises: ExerciseGenerator[];
   /** Gerçek derleyici gerektirdiği için laboratuvar aşamasına bırakılan uygulamalar. */
   labLater?: string[];
@@ -240,7 +266,8 @@ type Body =
   | Omit<PredictExercise, "id" | "seed" | "level" | "family">
   | Omit<WriteExercise, "id" | "seed" | "level" | "family">
   | Omit<OutputExercise, "id" | "seed" | "level" | "family">
-  | Omit<FillExercise, "id" | "seed" | "level" | "family">;
+  | Omit<FillExercise, "id" | "seed" | "level" | "family">
+  | Omit<RowsExercise, "id" | "seed" | "level" | "family">;
 
 export interface Family {
   name: string;
@@ -495,18 +522,64 @@ export function normalizeCode(text: string): string {
   return out;
 }
 
+const TIRNAK = /('(?:[^']|'')*')/;
+const tirnakDisi = (text: string, f: (p: string) => string) =>
+  text
+    .split(TIRNAK)
+    .map((p, i) => (i % 2 ? p : f(p)))
+    .join("");
+
+/** T-SQL parçasını sadeleştirir: tırnak dışında harf farkı, köşeli parantez ve sondaki ; sayılmaz. */
+export const normalizeSql = (text: string): string =>
+  normalizeCode(
+    tirnakDisi(text.trim().replace(/;$/, ""), (p) =>
+      p.replace(/\[(\w+)\]/g, " $1 "),
+    ),
+  )
+    .split(TIRNAK)
+    .map((p, i) => (i % 2 ? p : p.toUpperCase().replaceAll("!=", "<>")))
+    .join("");
+
+/** Satır seçme denetimi (T-SQL). Yanlışta kaç satırın fazla ya da eksik olduğu söylenir. */
+export function checkRows(
+  ex: RowsExercise,
+  picked: number[],
+  none: boolean,
+): Verdict {
+  if (!picked.length && !none)
+    return {
+      status: "notice",
+      message:
+        "Dönecek satırları işaretle. Hiçbiri dönmüyorsa “Hiçbir satır dönmez” seçeneğini işaretle.",
+    };
+  const fazla = picked.filter((i) => !ex.answer.includes(i));
+  const eksik = ex.answer.filter((i) => !picked.includes(i));
+  if (!fazla.length && !eksik.length)
+    return { status: "ok", message: "Doğru! Dönen satırları doğru seçtin." };
+  const parca = [
+    fazla.length ? `${fazla.length} satır fazla` : "",
+    eksik.length ? `${eksik.length} satır eksik` : "",
+  ].filter(Boolean);
+  const bilinmiyor = fazla.some((i) => ex.unknown.includes(i));
+  return {
+    status: "wrong",
+    message: `${parca.join(", ")}.${bilinmiyor ? " Seçtiğin satırlardan birinde NULL var; karşılaştırma “bilinmiyor” olur ve satır dönmez." : ""}`,
+  };
+}
+
 /** Eksik kod denetimi: derleme yapılmaz, bilinen doğru yazımlarla karşılaştırılır. */
 export function checkFill(ex: FillExercise, inputs: string[]): Verdict {
   if (ex.accept.some((_, i) => !(inputs[i] ?? "").trim()))
     return { status: "notice", message: "Her boşluğa bir şey yaz." };
+  const sade = ex.sql ? normalizeSql : normalizeCode;
   const bad = ex.accept
-    .map((list, i) => ({ i, v: normalizeCode(inputs[i] ?? ""), list }))
-    .filter((b) => !b.list.some((a) => normalizeCode(a) === b.v));
+    .map((list, i) => ({ i, v: sade(inputs[i] ?? ""), list }))
+    .filter((b) => !b.list.some((a) => sade(a) === b.v));
   if (!bad.length)
     return { status: "ok", message: "Doğru! Bu yazım beklenen işi yapar." };
   const msgs = bad.map((b) => {
     const trap = ex.traps?.find(
-      (t) => t.blank === b.i && t.values.some((x) => normalizeCode(x) === b.v),
+      (t) => t.blank === b.i && t.values.some((x) => sade(x) === b.v),
     );
     const where = ex.accept.length > 1 ? `${b.i + 1}. boşluk: ` : "";
     return `${where}${trap ? trap.message : "Bu yazım beklenen işi yapmıyor ya da denetimin tanıdığı biçimlerden biri değil."}`;

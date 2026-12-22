@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { bin, hex2, hex4 } from "./sim8086";
+import { SorguMetni, TabloGorunumu } from "./tsql/Gorunum";
 import {
   type ChoiceExercise,
   checkChoice,
   checkFill,
   checkOutput,
   checkPredict,
+  checkRows,
   checkWrite,
   type Exercise,
   type ExerciseGenerator,
@@ -99,6 +101,8 @@ function ExerciseBody(props: {
   const [given, setGiven] = useState<Record<string, string>>({});
   const [lines, setLines] = useState<string[]>([]);
   const [outText, setOutText] = useState("");
+  const [satirlar, setSatirlar] = useState<Set<number>>(new Set());
+  const [hicbiri, setHicbiri] = useState(false);
 
   const check = () => {
     const v =
@@ -110,7 +114,9 @@ function ExerciseBody(props: {
             ? checkOutput(ex, outText)
             : ex.kind === "fill"
               ? checkFill(ex, lines)
-              : checkWrite(ex, lines);
+              : ex.kind === "rows"
+                ? checkRows(ex, [...satirlar], hicbiri)
+                : checkWrite(ex, lines);
     if (v.status === "wrong") {
       const hint = ex.hints[Math.min(wrong, ex.hints.length - 1)];
       setWrong((w) => w + 1);
@@ -146,12 +152,53 @@ function ExerciseBody(props: {
             .join(", ")}`}
         </p>
       )}
+      {ex.tablo && ex.kind !== "rows" && (
+        <TabloGorunumu
+          ad={ex.tablo.ad}
+          sutunlar={ex.tablo.sutunlar}
+          satirlar={ex.tablo.satirlar}
+        />
+      )}
       {ex.kind === "write" ? (
         <WriteInput ex={ex} value={lines} onChange={setLines} onEnter={check} />
       ) : ex.kind === "fill" ? (
         <FillInput ex={ex} value={lines} onChange={setLines} onEnter={check} />
       ) : (
-        ex.code.length > 0 && <Code lines={ex.code} />
+        ex.code.length > 0 &&
+        (ex.tablo ? (
+          <SorguMetni satirlar={ex.code} />
+        ) : (
+          <Code lines={ex.code} />
+        ))
+      )}
+      {ex.kind === "rows" && (
+        <>
+          <TabloGorunumu
+            ad={`${ex.tablo.ad} · dönecek satırları işaretle`}
+            sutunlar={ex.tablo.sutunlar}
+            satirlar={ex.tablo.satirlar}
+            secim={{
+              secili: satirlar,
+              degistir: (i) => {
+                const yeni = new Set(satirlar);
+                if (!yeni.delete(i)) yeni.add(i);
+                setSatirlar(yeni);
+                setHicbiri(false);
+              },
+            }}
+          />
+          <label className="pb-ex-choice">
+            <input
+              type="checkbox"
+              checked={hicbiri}
+              onChange={() => {
+                setHicbiri(!hicbiri);
+                setSatirlar(new Set());
+              }}
+            />
+            Hiçbir satır dönmez
+          </label>
+        </>
       )}
       {ex.input && ex.input.length > 0 && (
         <div className="pb-ex-init">
@@ -175,9 +222,11 @@ function ExerciseBody(props: {
       )}
       {ex.kind === "fill" && (
         <p className="pb-demo-note">
-          Sınırlı denetim: yazdığın kod derlenmez, bilinen doğru yazımlarla
-          karşılaştırılır. Doğru olduğundan emin olduğun farklı bir yazım
-          reddedilirse açıklamalı çözüme bak.
+          {ex.sql
+            ? "Sınırlı denetim: yazdığın parça SQL Server’da çalıştırılmaz, bilinen doğru yazımlarla karşılaştırılır."
+            : "Sınırlı denetim: yazdığın kod derlenmez, bilinen doğru yazımlarla karşılaştırılır."}{" "}
+          Doğru olduğundan emin olduğun farklı bir yazım reddedilirse açıklamalı
+          çözüme bak.
         </p>
       )}
       {ex.kind === "choice" && (

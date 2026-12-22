@@ -90,8 +90,9 @@ test(`${SEEDS} tohumda doğru cevap kabul ediliyor, 8086 kodu geçerli`, () => {
         const where = `${m.id}/${g.id}/${s}`;
         assert.ok(e.hints.length && e.solution.length, where);
         // C++ örnekleri burada çalıştırılmaz; derleyiciyle sınama tools/egitim/cpp-dogrula.mjs ile yapılır.
+        // T-SQL sorguları tools/egitim/sql-dogrula.mjs ile denetlenir.
         if (
-          m.course.id !== "cpp" &&
+          m.course.id === "asm8086" &&
           !e.badCode &&
           e.kind !== "write" &&
           e.code.length

@@ -24,6 +24,7 @@ import {
 import { CATALOG, type LessonMeta, PLANNED } from "./catalog";
 import { Code, ExerciseCard, formatValue } from "./Exercises";
 import { type AdimBilgisi, izBilgisi } from "./izBilgisi.ts";
+import { SorguSahnesi, SqlBolumu } from "./tsql/Gorunum";
 import type { LessonContent, Trace } from "./types";
 import { demoSteps, keyLabel } from "./types";
 import "./lessons.css";
@@ -484,6 +485,7 @@ function SectionView({
           </tbody>
         </table>
       )}
+      {s.sql && <SqlBolumu sql={s.sql} />}
     </section>
   );
 }
@@ -507,6 +509,7 @@ function LessonView(props: {
   const cppOrnekleri = DERS_ORNEKLERI[m.id] ?? [];
   // C++ derslerinde sıra: anlatım, izleme, teknik ayrıntı, gerçek kullanım, uygulama, hatalar.
   const cpp = m.course.id === "cpp";
+  const tsql = m.course.id === "tsql";
   const hatalar = l.mistakes.length > 0 && (
     <details className="pb-lesson-details">
       <summary>Sık yapılan hatalar</summary>
@@ -543,6 +546,7 @@ function LessonView(props: {
       ))}
       {l.demo && <Demo lesson={l} />}
       {l.trace && <TraceView trace={l.trace} />}
+      {l.sahne && <SorguSahnesi sorgu={l.sahne} />}
       {l.terms.length > 0 && (
         <details className="pb-lesson-details">
           <summary>Terimler</summary>
@@ -556,7 +560,7 @@ function LessonView(props: {
           </dl>
         </details>
       )}
-      {cpp ? ayrintilar : hatalar}
+      {cpp || tsql ? ayrintilar : hatalar}
       {l.realWorld.length > 0 && (
         <details className="pb-lesson-details">
           <summary>Gerçek hayatta</summary>
@@ -565,7 +569,7 @@ function LessonView(props: {
           ))}
         </details>
       )}
-      {!cpp && ayrintilar}
+      {!cpp && !tsql && ayrintilar}
       {cppOrnekleri.length > 0 && (
         <section className="pb-demo pb-cpp-bag" aria-labelledby="pb-cpp-bag">
           <h2 id="pb-cpp-bag">C++ laboratuvarında incele</h2>
@@ -606,6 +610,14 @@ function LessonView(props: {
           programların çalıştırılması güvenlik doğrulamasından sonra açılacak.
         </p>
       )}
+      {tsql && (
+        <p className="pb-demo-note">
+          Bu derslerde sorgu çalıştırılmaz. Tablolar ve sonuçlar ders için
+          hazırlandı, kurallar Microsoft belgeleriyle karşılaştırıldı; gerçek
+          SQL Server’da henüz denenmedi. Kendi sorgunu çalıştıracağın
+          laboratuvar daha sonra eklenecek.
+        </p>
+      )}
       {pending.length > 0 && (
         <p className="pb-ex-review" role="note">
           {`Tekrar bekleyen örnek: ${pending.length}. Yanlış yanıtladığın örnekler aşağıda yeniden açıldı.`}
@@ -627,7 +639,7 @@ function LessonView(props: {
           );
         })
       )}
-      {cpp && hatalar}
+      {(cpp || tsql) && hatalar}
       {l.labLater && l.labLater.length > 0 && (
         <details className="pb-lesson-details">
           <summary>Laboratuvar için bekleyen uygulamalar</summary>
