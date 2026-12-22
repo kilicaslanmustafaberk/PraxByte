@@ -10,6 +10,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
 
+/** 0.8.13: bu sınama önceden hazırlanan girdiyi kullanır; konsolun varsayılanı çalışırken yazmaktır. */
+const ONCEDEN = `document.querySelector("input[value=onceden]:not(:disabled)")?.click()`;
 const exe = resolve(process.argv[2]);
 const ekran = resolve(process.argv[3]);
 mkdirSync(ekran, { recursive: true });
@@ -87,6 +89,7 @@ try {
 	assert.equal(paket.ogrenciHata, null);
 
 	await tikla(q("[data-ornek=iki-sayi-toplam]"));
+	await d(ONCEDEN);
 	await tus("F5");
 	await bekle(q(".cpp-stdout"));
 	// Yerel program Windows satır sonu (\r\n), WebAssembly programı \n yazar.
@@ -95,6 +98,7 @@ try {
 	assert.match(await d(`${q(".lab-kimlik")}.innerText`), /Yerel derleyici/);
 	await tikla(dugme("Kopyala ve düzenle"));
 	await bekle(hazir);
+	await d(ONCEDEN);
 	await tus("F5");
 	await bekle(q(".cpp-stdout"));
 	assert.equal(await d(`${q(".cpp-stdout")}.innerText`), yerel);
@@ -120,13 +124,16 @@ try {
 	gecti("yerel derleyici komutu öğrenci metnini hiçbir oturumda kabul etmez");
 
 	await yeniDosya("Türkçe-ğüşİ", program(`  std::string ad;\n  std::getline(std::cin, ad);\n  std::cout << "Şu an: " << ad << "\\n";`));
+	await d(ONCEDEN);
 	await deger("#cpp-girdi", "Çağrı Öğütçü");
+	await d(ONCEDEN);
 	await tus("F5");
 	await bekle(`${q(".cpp-stdout")}?.innerText.includes("Şu an: Çağrı Öğütçü")`);
 	console.log("wasi 2", await sure());
 	gecti("Türkçe dosya adı, girdi ve çıktı");
 
 	await yeniDosya("sınır", program("  std::vector<int> v{1, 2, 3};\n  std::cout << \"başladı\" << std::endl;\n  std::size_t i = 7;\n  return v[i];"));
+	await d(ONCEDEN);
 	await tus("F5");
 	await bekle(q(".cpp-tuzak"));
 	assert.match(await cikti(), /başladı[\s\S]*Dizi sınırının dışına/);
@@ -135,7 +142,9 @@ try {
 	gecti("vector sınırı aşılınca program durur, neden Türkçe yazılır");
 
 	await yeniDosya("bölme", "#include <iostream>\nint main() {\n  int bolen = 0;\n  std::cin >> bolen;\n  std::cout << 10 / bolen;\n}\n");
+	await d(ONCEDEN);
 	await deger("#cpp-girdi", "0");
+	await d(ONCEDEN);
 	await tus("F5");
 	await bekle(q(".cpp-tuzak"));
 	assert.match(await d(`${q(".cpp-tuzak")}.innerText`), /Sıfıra bölme[\s\S]*5\. satıra git/);
@@ -160,6 +169,7 @@ try {
 	gecti("bağlayıcı hataları ve eksik main Türkçe açıklanır");
 
 	await yeniDosya("döngü", program("  int n = 0;\n  while (true) { n = (n + 1) % 1000; }"));
+	await d(ONCEDEN);
 	await tus("F5");
 	await bekle(`${q(".cpp-durum-calisiyor")} && ${q("[data-islem=durdur][aria-disabled=false]")}`);
 	await sleep(300);
@@ -167,6 +177,7 @@ try {
 	await tus("F5", 8);
 	await bekle(q(".cpp-durum-durduruldu"));
 	console.log("durdurma", Date.now() - t0, "ms");
+	await d(ONCEDEN);
 	await tus("F5");
 	await bekle(q(".cpp-durum-sinir"), 30000);
 	assert.match(await cikti(), /süresi aşıldı/);
@@ -233,6 +244,7 @@ try {
 	const dongu = `[...document.querySelectorAll(".cpp-dosya")].find((b) => b.innerText === "döngü.cpp")`;
 	await tikla(dongu);
 	await bekle(hazir);
+	await d(ONCEDEN);
 	await tus("F5");
 	await bekle(q(".cpp-durum-calisiyor"));
 	console.log("çalışırken kapanış", await cdpCikis(a), "ms");

@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
 
+/** 0.8.13: bu sınama önceden hazırlanan girdiyi kullanır; konsolun varsayılanı çalışırken yazmaktır. */
+const ONCEDEN = `document.querySelector("input[value=onceden]:not(:disabled)")?.click()`;
 const exe = resolve(process.argv[2]),
 	shots = resolve(process.argv[3]);
 mkdirSync(shots, { recursive: true });
@@ -118,6 +120,7 @@ const loop = async () => {
 	await click("[data-ornek=sonsuz-dongu]");
 	// Açık bir dosyadan örneğe geçiş önce kaydı bitirir.
 	await ready();
+	await d(ONCEDEN);
 	await key("F5", 116);
 	await wait(
 		q(".cpp-durum-calisiyor") +
@@ -210,6 +213,7 @@ try {
 		await click('[aria-label="Alt panel göster"]');
 		await key("F7", 118);
 		await wait(q(".cpp-durum-basarili"));
+		await d(ONCEDEN);
 		await key("F5", 116);
 		await wait(`${q(".cpp-stdout")}?.innerText.includes('Merhaba Dünya')`);
 		await shot("calisma");
@@ -227,6 +231,7 @@ try {
 		await key("F5", 116, 8);
 		await wait(q(".cpp-durum-durduruldu"));
 		await click("[data-ornek=merhaba]");
+		await d(ONCEDEN);
 		await key("F5", 116);
 		await wait(q(".cpp-stdout"));
 		console.log("guide keys compile stop restart OK");
@@ -245,6 +250,7 @@ try {
 				.find((x) => x.id === "cpp-Çalışma")
 				.code.includes("ÖĞRENCİ"),
 		);
+		await d(ONCEDEN);
 		await key("F5", 116);
 		await key("F7", 118);
 		assert.equal(await d(`${q("[data-islem=calistir]")}.ariaDisabled`), "true");

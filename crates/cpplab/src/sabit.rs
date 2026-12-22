@@ -58,6 +58,12 @@ pub const KUTUPHANE: &[(&str, &str, &str, &str)] = &[
         "Toplam: 42\n",
     ),
     (
+        "yas-sor",
+        include_str!("../ornekler/yas-sor.cpp"),
+        "20",
+        "Yaşınızı giriniz: Yaşınız: 20\n",
+    ),
+    (
         "isim-al",
         include_str!("../ornekler/isim-al.cpp"),
         "Ayşe",

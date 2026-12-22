@@ -49,15 +49,18 @@ async function dosyalar(t) {
 	gecti("Türkçe arama; Esc aramayı temizler, ekrandan çıkmaz");
 	// Girdi ayrılığı
 	await t.tikla(ornek("iki-sayi-toplam"));
+	// 0.8.13: varsayılan kip çalışırken yazmaktır; hazırlanan girdi ayrı seçilir.
+	assert.ok(await t.d(`${t.q("input[value=calisirken]")}.checked && !${t.q("#cpp-girdi")}`));
+	await t.tikla(t.q("input[value=onceden]"));
 	await t.bekle(`${girdi} === "17 25"`);
 	await t.deger("#cpp-girdi", "3 4");
 	await t.tikla(ornek("raii"));
-	await t.bekle(`${girdi} === ""`);
+	await t.bekle(`!${t.q("#cpp-girdi")} && ${t.q("#cpp-konsol")}.innerText.includes("girdi istemez")`);
 	await t.tikla(ornek("merhaba"));
 	await t.bekle(`${girdi} === "Dünya"`);
 	await t.tikla(ornek("iki-sayi-toplam"));
 	await t.bekle(`${girdi} === "3 4"`);
-	await t.tikla(t.metin("Örnek girdiye dön"));
+	await t.tikla(t.metin("Örnek girdiyi kullan"));
 	await t.bekle(`${girdi} === "17 25"`);
 	await t.deger("[aria-label='Önceki girdiler']", "0");
 	await t.bekle(`${girdi} === "3 4"`);
@@ -126,6 +129,7 @@ async function dosyalar(t) {
 
 async function konsol(t) {
 	await t.tikla(ornek("iki-sayi-toplam"));
+	await t.tikla(t.q("input[value=onceden]"));
 	await t.bekle(`${girdi} === "17 25"`);
 	await t.tus("F5");
 	await t.bekle(`${t.q(".cpp-stdout")}?.innerText.includes("Toplam: 42")`);
@@ -148,16 +152,27 @@ async function konsol(t) {
 	await t.tus("F5");
 	await t.bekle(`${t.q("[role=status].lab-durum")}.innerText.includes("girdi bekliyor")`);
 	await t.cek(join(ekran, "lab-bekliyor.png"));
+	// Yazma yeri sorunun yanındadır; örnek girdi kutuya konur ama gönderilmez.
+	const yan = `(() => { const s = document.querySelector(".cpp-canli-cikti").getBoundingClientRect(), k = document.querySelector("#cpp-canli-girdi").getBoundingClientRect(); return Math.abs(s.top - k.top) < 8 && k.left >= s.right - 2; })()`;
+	assert.ok(await t.d(yan), "yazma yeri sorunun yanında");
+	await t.tikla(t.metin("Örnek girdiyi kullan"));
+	assert.equal(await t.d(`${t.q("#cpp-canli-girdi")}.value`), "Dünya");
 	await t.deger("#cpp-canli-girdi", "Çağrı Öz");
 	assert.equal(await t.d("document.activeElement.id"), "cpp-canli-girdi");
 	await t.tus("Enter");
 	await t.bekle(`${t.q(".cpp-canli")}.innerText.includes("Merhaba Çağrı Öz")`);
 	assert.deepEqual(await t.d("__taklit.calisan.at(-1)"), { girdi: "", etkilesimli: true });
+	// Döküm konsoldaki gibidir; kopyalanan metinde yalnız programın çıktısı vardır.
+	assert.equal(await t.d(`[...document.querySelectorAll(".cpp-canli-cikti, .cpp-canli-girdi")].map((e) => e.lastChild.data).join("")`), "Adınız: Çağrı Öz\nMerhaba Çağrı Öz\n");
+	await t.d(`window.__kopya = null; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (m) => { window.__kopya = m; } } })`);
+	await t.tikla(t.metin("Çıktıyı kopyala"));
+	assert.equal(await t.d("window.__kopya"), "Adınız: Merhaba Çağrı Öz\n");
+	await t.cek(join(ekran, "lab-konsol.png"));
 	// 0.7.12: iş kimliği gelmeden kutu açılmaz; yoksa ilk satır sessizce kaybolurdu.
-	await t.d("__taklit.olayGecikmesi = 600");
+	await t.d("__taklit.olayGecikmesi = 1500");
 	await t.tus("F5");
-	await t.bekle(`document.querySelector("[role=status].lab-durum").innerText.includes("Çalışıyor")`);
-	assert.ok(!(await t.d(`!!${t.q("#cpp-canli-girdi")}`)), "kutu iş kimliğinden önce açıldı");
+	// İki koşul aynı anda okunur; ayrı okunursa yoğun bilgisayarda olay arada gelebilir.
+	await t.bekle(`document.querySelector("[role=status].lab-durum").innerText.includes("Çalışıyor") && !${t.q("#cpp-canli-girdi")}`);
 	await t.bekle(t.q("#cpp-canli-girdi"));
 	await t.d("__taklit.olayGecikmesi = 0; __taklit.sonParcaDuser = true");
 	await t.deger("#cpp-canli-girdi", "ilk satır");
@@ -193,7 +208,7 @@ async function konsol(t) {
 /** 0.7.8B: örnek ayrıntıları, "Girdiye koy" ve projedeki hazırlık örnekleri. */
 async function anlatim(t) {
 	await t.tikla(ornek("vector-kullanimi"));
-	await t.bekle(`${girdi} !== undefined && ${t.q(".cpp-anlatim")}`);
+	await t.bekle(t.q(".cpp-anlatim"));
 	assert.equal(await t.d(`document.querySelectorAll(".cpp-anlatim > details[open]").length`), 0);
 	await t.d(`document.querySelectorAll(".cpp-anlatim details").forEach((e) => { e.open = true; })`);
 	await t.cek(join(ekran, "lab-anlatim.png"));
@@ -239,6 +254,7 @@ async function serbest(t) {
 	await t.bekle(`${acikDosya} === "temiz.cpp"`);
 	assert.ok(!(await t.d(`document.body.innerText.includes("önceki metne ait")`)));
 	gecti("dosya değişince önceki dosyanın uyarısı taşınmaz");
+	await t.tikla(t.q("input[value=onceden]"));
 	// Uyarı veren program ikinci kez çalıştırılınca derleme bilgisi silinmez.
 	await t.tus("F5");
 	await t.bekle(t.q(".cpp-stdout"));
@@ -326,6 +342,8 @@ async function ortam(t) {
 	await akis(t).yeniDosya("bolme");
 	await t.bekle(`${acikDosya} === "bolme.cpp"`);
 	await t.d(`document.querySelector(".cm-content").focus()`);
+	await t.tikla(t.q("input[value=onceden]"));
+	await t.d(`document.querySelector(".cm-content").focus()`);
 	await t.yaz("int main() {\nint sifir = 0;\nreturn 1 / sifir;\n}\n");
 	await t.tus("F5");
 	await t.bekle(t.q(".cpp-tuzak"));
@@ -344,6 +362,7 @@ async function yalnizWasi(t) {
     assert.ok(!(await t.d(hazir)));
     await t.tikla(t.metin("Kopyala ve düzenle"));
     await t.bekle(hazir);
+    await t.tikla(t.q("input[value=onceden]"));
     await t.tus("F5");
     await t.bekle(t.q(".cpp-stdout"));
     await t.tikla(ornek("raii"));

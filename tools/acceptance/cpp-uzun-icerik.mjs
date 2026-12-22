@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import { join, resolve } from "node:path";
 import { sleep, taklitAc } from "./cpp-taklit.mjs";
 
+/** 0.8.13: bu sınama önceden hazırlanan girdiyi kullanır; konsolun varsayılanı çalışırken yazmaktır. */
+const ONCEDEN = `document.querySelector("input[value=onceden]:not(:disabled)")?.click()`;
 const ekran = resolve(process.argv[2]);
 const UZUN_AD = "veri_yapilari_odevi_ogrenci_not_ortalamasi_hesaplama_son_hali_2";
 const HATA = `no matching function for call to 'std::vector<std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::map<int, std::vector<double>>>>::push_back(${"std::tuple<int, double>, ".repeat(8)}int)'`;
@@ -44,6 +46,7 @@ try {
 	await t.tikla(dosya("temiz"));
 	await t.d(`__taklit.uzunCikti = ${JSON.stringify(CIKTI)}`);
 	await t.bekle(t.q("[data-islem=calistir][aria-disabled=false]"));
+	await t.d(ONCEDEN);
 	await t.tus("F5");
 	await t.bekle(`${t.q(".cpp-stdout")}?.innerText.includes("400. satır")`);
 	await kucultulmus("cikti", async (yer) => {

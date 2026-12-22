@@ -98,8 +98,72 @@ try {
 	await button("Öğreticiyi geç");
 	await hazir();
 
-	// 1. Toplu kip değişmeden çalışır (varsayılan kapalı).
-	assert.equal(await d(canliMi), false);
+	// 1. Varsayılan kullanım çalışırken yazmaktır (0.8.13); hazırlama kutusu görünmez.
+	await d(`Array.from(document.querySelectorAll('.cpp-grup')).forEach(g=>g.open=true)`);
+	await click("[data-ornek=yas-sor]");
+	assert.equal(await d(canliMi), true);
+	assert.equal(await d(`!!${q("#cpp-girdi")}`), false);
+	/** Ekrandaki döküm: programın çıktısı ve öğrencinin yazdığı, konsoldaki sırayla. */
+	const dokum = () => d(`[...document.querySelectorAll(".cpp-canli-cikti, .cpp-canli-girdi")].map((e) => e.lastChild.data).join("").replaceAll("\\r\\n", "\\n")`);
+	const bitti = (kod) => wait(`${q(".cpp-son")}?.innerText.includes('Çıkış kodu ${kod}')`);
+	const basla = async (ad) => { await click(`[data-ornek=${ad}]`); await hazir(); await key("F5", 116); await wait(q("#cpp-canli-girdi"), 400); };
+	const kopya = async () => {
+		await d(`Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (m) => { window.__kopya = m; } } })`);
+		await button("Çıktıyı kopyala");
+		return (await d("window.__kopya")).replaceAll("\r\n", "\n");
+	};
+	await basla("yas-sor");
+	await wait(`${canli}?.includes('Yaşınızı giriniz: ')`, 100);
+	await shot("konsol-soru");
+	await satirGonder("20");
+	await bitti(0);
+	assert.equal(await dokum(), "Yaşınızı giriniz: 20\nYaşınız: 20\n");
+	assert.equal(await kopya(), "Yaşınızı giriniz: Yaşınız: 20\n");
+	await shot("konsol-yanit");
+	tamam("Soru ve yanıt normal konsoldaki gibi yan yana; kopyada yalnız programın çıktısı var");
+	await basla("yas-sor");
+	await satirGonder("yirmi");
+	await bitti(1);
+	assert.equal(await dokum(), "Yaşınızı giriniz: yirmi\nLütfen bir sayı yaz.\n");
+	await basla("yas-sor");
+	await button("Girdiyi bitir");
+	await bitti(1);
+	assert.ok(!(await kopya()).includes("Girdiyi"), "durum iletisi kopyalanmaz");
+	tamam("Geçersiz değer ve girdi sonu (EOF) doğru işlendi");
+	await basla("iki-sayi-toplam");
+	await button("Örnek girdiyi kullan");
+	assert.equal(await d(`${q("#cpp-canli-girdi")}.value`), "17 25");
+	await key("Enter", 13);
+	await bitti(0);
+	assert.match(await dokum(), /^17 25\nToplam: 42\n$/);
+	await basla("isim-al");
+	await satirGonder("Ayşe Işıl Çığ");
+	await bitti(0);
+	assert.match(await dokum(), /Merhaba, Ayşe Işıl Çığ!/);
+	tamam("Örnek girdi, iki sayı ve boşluklu Türkçe satır (getline)");
+	// Beklerken başka örneğe geçilir: eski program durur, yarım satır ve çıktı taşınmaz.
+	await basla("yas-sor");
+	await d(`${q("#cpp-canli-girdi")}.focus()`);
+	await input("yarım kalan");
+	await click("[data-ornek=isim-al]");
+	await wait(`!${q("#cpp-canli-girdi")}`);
+	assert.equal(await d(`${q("#cpp-konsol")}.innerText.includes("Yaşınızı")`), false);
+	await hazir();
+	await key("F5", 116);
+	await wait(q("#cpp-canli-girdi"), 400);
+	assert.equal(await d(`${q("#cpp-canli-girdi")}.value`), "");
+	await satirGonder("Ece");
+	await bitti(0);
+	assert.ok(!(await dokum()).includes("yarım"));
+	tamam("Yeni örneğe geçince eski girdi ve çıktı taşınmadı");
+	// Girdi istemeyen örnek: seçim ve kutu yok, eski girdi çıktıya karışmaz.
+	await click("[data-ornek=raii]");
+	assert.equal(await d(`!!${q("#cpp-konsol input, #cpp-konsol textarea")}`), false);
+	await hazir();
+	await key("F5", 116);
+	await bitti(0);
+	assert.ok(await d(`!!${q(".cpp-stdout")}`));
+	tamam("Girdi istemeyen örnekte girdi alanı görünmüyor");
 
 	// 2. Çalışırken bir satır: istem görünür, Türkçe ad gönderilir, sonuç canlı gelir.
 	await click("[data-ornek=merhaba]");
@@ -108,7 +172,7 @@ try {
 	await key("F5", 116);
 	await wait(q("#cpp-canli-girdi"), 400);
 	await wait(
-		`document.querySelector('.cpp-canli-giris label')?.innerText.includes('bekliyor')`,
+		`document.querySelector('.cpp-canli-alt')?.innerText.includes('bekliyor')`,
 		100,
 	);
 	await shot("etkilesim-bekliyor");
@@ -127,9 +191,6 @@ try {
 	);
 
 	// 3. Birden çok satır ve dosya sonu (Girdiyi bitir).
-	await d(
-		`Array.from(document.querySelectorAll('.cpp-grup')).forEach(g=>g.open=true)`,
-	);
 	await click("[data-ornek=vector-kullanimi]");
 	await key("F5", 116);
 	await wait(q("#cpp-canli-girdi"), 400);
@@ -157,6 +218,13 @@ try {
 	await click("[data-ornek=sonsuz-dongu]");
 	await hazir();
 	await key("F5", 116);
+	await wait(q("[data-islem=durdur][aria-disabled=false]"));
+	await sleep(300);
+	await click("[data-islem=durdur]");
+	await wait(`${q(".cpp-son")}?.innerText.includes('iptal edildi')`, 100);
+	await hazir();
+	await key("F5", 116);
+	await wait(`!${q(".cpp-son")}`);
 	await wait(`${q(".cpp-son")}`, 200);
 	const son = await d(`${q(".cpp-son")}.innerText`);
 	assert.match(son, /süresi aşıldı/);

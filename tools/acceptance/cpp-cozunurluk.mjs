@@ -7,6 +7,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
 
+/** 0.8.13: bu sınama önceden hazırlanan girdiyi kullanır; konsolun varsayılanı çalışırken yazmaktır. */
+const ONCEDEN = `document.querySelector("input[value=onceden]:not(:disabled)")?.click()`;
 const exe = resolve(process.argv[2]);
 const shots = resolve(process.argv[3]);
 mkdirSync(shots, { recursive: true });
@@ -93,6 +95,7 @@ try {
 	await wait(q("[data-islem=calistir][aria-disabled=false]"), 400);
 	await d(`${q(".cpp-grup")}.open=true`);
 	await click("[data-ornek=iki-sayi-toplam]");
+	await d(ONCEDEN);
 	await key("F5", 116);
 	await wait(`${q(".cpp-stdout")}?.innerText.includes('Toplam: 42')`);
 	await denetle("cpp-laboratuvar");
@@ -102,7 +105,7 @@ try {
 	await key("F5", 116);
 	await wait(q("#cpp-canli-girdi"), 400);
 	await wait(
-		`document.querySelector('.cpp-canli-giris label')?.innerText.includes('bekliyor')`,
+		`document.querySelector('.cpp-canli-alt')?.innerText.includes('bekliyor')`,
 		100,
 	);
 	await denetle("cpp-etkilesimli-konsol");

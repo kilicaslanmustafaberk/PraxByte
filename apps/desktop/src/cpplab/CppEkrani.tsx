@@ -111,9 +111,9 @@ const adimlar = [
     "Hazır örnekler salt okunur. Değiştirmek için “Kopyala ve düzenle” ile kendi dosyanı oluştur. Yalnız hazır örnekler derlenir.",
   ],
   [
-    "#cpp-girdi",
-    "Program girdisi",
-    "Programın okuyacağı metni buraya yaz. Her örneğin girdisi ayrı saklanır.",
+    "#cpp-konsol",
+    "Konsol",
+    "Program burada çalışır. Senden bir değer isterse sorunun yanına yazıp Enter'a basarsın.",
   ],
   [
     "[data-islem=derle]",
@@ -176,7 +176,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const [derleme, setDerleme] = useState<DerlemeSonucu | null>(null);
   const [calisma, setCalisma] = useState<CalismaSonucu | null>(null);
   // 0.7.3F etkileşimli konsol: çalışırken girdi gönderme ve canlı çıktı dökümü.
-  const [etkilesimli, setEtkilesimli] = useState(false);
+  const [etkilesimli, setEtkilesimli] = useGecmisState("cpp-kip", true);
   const [canli, setCanli] = useState<CanliParca[] | null>(null);
   const [bekliyor, setBekliyor] = useState(false);
   const cozucu = useRef<{ cikti: TextDecoder; hata: TextDecoder } | null>(null);
@@ -235,6 +235,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const derlenebilir =
     (!!ornek && !yerelHata) || (dosyaDerlenir && !paket?.ogrenciHata);
   const ortam = ortamBilgisi(!!dosya);
+  /** Girdi okumadığı kesin olan hazır örnek; dosyalarda bilinmez. */
+  const okumaz = !!ornek && !/\b(cin|getline)\b/.test(ornek.kaynak);
   const mesgul = asama === "derleniyor" || asama === "calisiyor";
 
   // ------------------------------------------------------------ Girdi (belge başına ayrı)
@@ -442,7 +444,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     setCanli((l) => {
       const liste = l ?? [];
       const son = liste[liste.length - 1];
-      if (son && son.tur === tur && tur !== "girdi")
+      if (son && son.tur === tur && (tur === "cikti" || tur === "hata"))
         return [...liste.slice(0, -1), { tur, metin: son.metin + metin }];
       // Döküm, çıktı sınırının (2 × 64 KiB) ötesinde büyümesin.
       return [...liste, { tur, metin }].slice(-400);
@@ -471,7 +473,10 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       else if (a.tur === "bekliyor") setBekliyor(true);
       else if (a.tur === "suruyor") setBekliyor(false);
       else
-        canliEkle("hata", "\nGirdi sınırı (16 KiB) aşıldı; girdi kapatıldı.\n");
+        canliEkle(
+          "durum",
+          "Girdi sınırı (16 KiB) aşıldı; program artık yeni girdi alamaz.",
+        );
     },
     [canliEkle, parcaEkle],
   );
@@ -481,9 +486,9 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       const istek = etkinIstek.current;
       if (istek === null) return;
       if (metin !== null) canliEkle("girdi", metin);
-      else canliEkle("girdi", "[girdi bitti]\n");
+      else canliEkle("durum", "Girdiyi bitirdin.");
       servis.girdiGonder(istek, metin).catch((e) => {
-        canliEkle("hata", `\n${hataya(e).mesaj}\n`);
+        canliEkle("durum", `Girdi gönderilemedi. ${hataya(e).mesaj}`);
       });
     },
     [servis, canliEkle],
@@ -560,7 +565,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       setAsama("calisiyor");
       setDurum("Çalışıyor…");
       let c: CalismaSonucu;
-      if (etkilesimli) {
+      if (etkilesimli && !okumaz) {
         alinan.current = { cikti: "", hata: "" };
         cozucu.current = { cikti: new TextDecoder(), hata: new TextDecoder() };
         // Bu kipte önceden yazılmış girdi gönderilmez; her satır çalışırken yazılır.
@@ -579,11 +584,11 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
         cozucu.current = null;
         setBekliyor(false);
       } else {
-        if (belgeAnahtari) {
+        if (belgeAnahtari && !okumaz) {
           defter.gecmiseEkle(belgeAnahtari, girdi);
           setOnceki(defter.oncekiler(belgeAnahtari));
         }
-        c = await servis.calistir(girdi);
+        c = await servis.calistir(okumaz ? "" : girdi);
       }
       if (no !== isNo.current) return;
       setCalisma(c);
@@ -606,6 +611,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     defter,
     belgeAnahtari,
     etkilesimli,
+    okumaz,
     akisIsle,
     parcaEkle,
     canliEkle,
@@ -1258,9 +1264,11 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                         <KonsolAraclari
                           metin={
                             canli
-                              ? canli.map((x) => x.metin).join("")
-                              : (calisma?.stdout ?? "") +
-                                (calisma?.stderr ?? "")
+                              ? canli
+                                  .filter((x) => x.tur === "cikti")
+                                  .map((x) => x.metin)
+                                  .join("")
+                              : (calisma?.stdout ?? "")
                           }
                           temizlenebilir={
                             !mesgul && !!(calisma || hata || canli)
@@ -1292,7 +1300,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                           girdi={girdi}
                           setGirdi={girdiDegistir}
                           ornekGirdisi={ornekGirdisi}
-                          okumaz={!!ornek && !/\bcin\b/.test(ornek.kaynak)}
+                          okumaz={okumaz}
                           onceki={onceki}
                           girdiKoy={girdiKoy}
                           kilitli={mesgul}
@@ -1345,7 +1353,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
 }
 
 interface CanliParca {
-  tur: "cikti" | "hata" | "girdi";
+  /** durum: uygulamanın iletisi; programın çıktısı değildir ve kopyalanmaz. */
+  tur: "cikti" | "hata" | "girdi" | "durum";
   metin: string;
 }
 
@@ -1367,7 +1376,7 @@ function KonsolAraclari(p: {
         type="button"
         className="lab-dugme"
         disabled={!p.metin}
-        title="Programın çıktısını panoya kopyalar"
+        title="Yalnız programın yazdığı çıktıyı kopyalar; senin yazdıkların ve durum iletileri alınmaz"
         onClick={() => {
           navigator.clipboard.writeText(p.metin).then(
             () => setBildirim("Kopyalandı"),
@@ -1419,111 +1428,137 @@ function Konsol(p: {
 }) {
   const c = p.calisma;
   const [satir, setSatir] = useState("");
+  const [giden, setGiden] = useState(0);
   const calisiyor = p.asama === "calisiyor" && p.canli !== null && p.girdiAcik;
-  // Çalışırken yazma kipinde kutu açılınca doğrudan yazılabilir.
+  // Program çalışmaya başlayınca doğrudan yazılabilir; önceki çalıştırmanın yarım satırı kalmaz.
   const kutu = useRef<HTMLInputElement>(null);
   useEffect(() => {
+    setSatir("");
+    setGiden(0);
     if (calisiyor) kutu.current?.focus();
   }, [calisiyor]);
   const gecmis = p.onceki.filter((g) => g !== p.girdi);
+  const ornekSatirlari = (p.ornekGirdisi ?? "").split("\n").filter(Boolean);
+  const siradakiOrnek = ornekSatirlari[giden];
+  const gonder = (satirlar: string[]) => {
+    for (const x of satirlar) p.gonder(`${x}\n`);
+    setGiden(giden + satirlar.length);
+    setSatir("");
+  };
+  const canliParcalar = p.canli?.filter((x) => x.metin) ?? [];
   return (
-    <div className="cpp-konsol">
-      <div className="cpp-girdi">
-        <fieldset className="cpp-etkilesim-secim" disabled={p.kilitli}>
-          <legend>Program girdisi</legend>
-          <label>
-            <input
-              type="radio"
-              name="cpp-girdi-kipi"
-              value="onceden"
-              checked={!p.etkilesimli}
-              onChange={() => p.setEtkilesimli(false)}
-            />
-            Önceden yaz
-          </label>
-          <label>
-            <input
-              type="radio"
-              name="cpp-girdi-kipi"
-              value="calisirken"
-              checked={p.etkilesimli}
-              onChange={() => p.setEtkilesimli(true)}
-            />
-            Çalışırken yaz
-          </label>
-        </fieldset>
-        {p.etkilesimli ? (
-          <p className="cpp-not">
-            Çalıştır'a bastıktan sonra yazma kutusu çıktının altında açılır.
-            Program en çok 120 saniye bekler.
-          </p>
-        ) : (
-          <>
-            <textarea
-              id="cpp-girdi"
-              className="pb-input"
-              rows={3}
-              aria-label="Program girdisi"
-              spellCheck={false}
-              maxLength={GIRDI_EN_COK}
-              value={p.girdi}
-              readOnly={p.kilitli}
-              placeholder={
-                p.okumaz
-                  ? "Bu örnek girdi okumaz."
-                  : "Programın okuyacağı metin"
-              }
-              aria-describedby="cpp-girdi-not"
-              onChange={(e) => p.setGirdi(e.target.value)}
-            />
-            <p id="cpp-girdi-not" className="cpp-not">
-              {p.okumaz
-                ? "Bu örnek girdi okumaz; kutuyu boş bırakabilirsin."
-                : "Program başlarken tek seferde verilir."}
-            </p>
-            <div className="cpp-girdi-islem">
-              {p.ornekGirdisi !== null &&
-                !p.okumaz &&
-                p.girdi !== p.ornekGirdisi && (
-                  <button
-                    type="button"
-                    className="pb-link"
-                    disabled={p.kilitli}
-                    onClick={() => p.girdiKoy(p.ornekGirdisi ?? "")}
-                  >
-                    Örnek girdiye dön
-                  </button>
-                )}
-              {gecmis.length > 0 && (
-                <select
-                  className="pb-input"
-                  aria-label="Önceki girdiler"
-                  disabled={p.kilitli}
-                  value=""
-                  onChange={(e) =>
-                    p.girdiKoy(gecmis[Number(e.target.value)] ?? p.girdi)
-                  }
+    <div
+      id="cpp-konsol"
+      className="cpp-konsol"
+      data-kip={p.okumaz ? "yok" : p.etkilesimli ? "calisirken" : "onceden"}
+    >
+      {p.okumaz ? (
+        <p className="cpp-not">
+          Bu örnek girdi istemez; doğrudan çalıştırabilirsin.
+        </p>
+      ) : (
+        <div className="cpp-konsol-kip">
+          <fieldset className="cpp-etkilesim-secim" disabled={p.kilitli}>
+            <legend className="pb-sr">Programa nasıl girdi vereceksin?</legend>
+            <label>
+              <input
+                type="radio"
+                name="cpp-girdi-kipi"
+                value="calisirken"
+                checked={p.etkilesimli}
+                onChange={() => p.setEtkilesimli(true)}
+              />
+              Çalışırken yaz
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="cpp-girdi-kipi"
+                value="onceden"
+                checked={!p.etkilesimli}
+                onChange={() => p.setEtkilesimli(false)}
+              />
+              Önceden girdi hazırla
+            </label>
+          </fieldset>
+          {p.etkilesimli && ornekSatirlari.length > 0 && (
+            <p className="cpp-not cpp-ornek-girdi">
+              {"Örnek girdi: "}
+              <code>{ornekSatirlari.join(" ⏎ ")}</code>
+              {calisiyor && siradakiOrnek !== undefined && (
+                <button
+                  type="button"
+                  className="pb-link"
+                  onClick={() => {
+                    setSatir(siradakiOrnek);
+                    kutu.current?.focus();
+                  }}
                 >
-                  <option value="" disabled>
-                    Önceki girdiler ({gecmis.length})
-                  </option>
-                  {gecmis.map((g, i) => (
-                    <option key={g} value={i}>
-                      {g.replaceAll("\n", " ⏎ ").slice(0, 60)}
-                    </option>
-                  ))}
-                </select>
+                  Örnek girdiyi kullan
+                </button>
               )}
-            </div>
-          </>
-        )}
-      </div>
-      <div className="cpp-cikti" aria-live="polite">
+            </p>
+          )}
+        </div>
+      )}
+      {!p.okumaz && !p.etkilesimli && (
+        <div className="cpp-girdi">
+          <textarea
+            id="cpp-girdi"
+            className="pb-input"
+            rows={3}
+            aria-label="Hazırlanan girdi"
+            spellCheck={false}
+            maxLength={GIRDI_EN_COK}
+            value={p.girdi}
+            readOnly={p.kilitli}
+            placeholder="Programın okuyacağı değerler"
+            aria-describedby="cpp-girdi-not"
+            onChange={(e) => p.setGirdi(e.target.value)}
+          />
+          <p id="cpp-girdi-not" className="cpp-not">
+            Program bunu başlarken okur. Yazdıkların çıktıda görünmez.
+          </p>
+          <div className="cpp-girdi-islem">
+            {ornekSatirlari.length > 0 && p.girdi !== p.ornekGirdisi && (
+              <button
+                type="button"
+                className="pb-link"
+                disabled={p.kilitli}
+                onClick={() => p.girdiKoy(p.ornekGirdisi ?? "")}
+              >
+                Örnek girdiyi kullan
+              </button>
+            )}
+            {gecmis.length > 0 && (
+              <select
+                className="pb-input"
+                aria-label="Önceki girdiler"
+                disabled={p.kilitli}
+                value=""
+                onChange={(e) =>
+                  p.girdiKoy(gecmis[Number(e.target.value)] ?? p.girdi)
+                }
+              >
+                <option value="" disabled>
+                  Önceki girdiler ({gecmis.length})
+                </option>
+                {gecmis.map((g, i) => (
+                  <option key={g} value={i}>
+                    {g.replaceAll("\n", " ⏎ ").slice(0, 60)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+        </div>
+      )}
+      <div className="cpp-cikti">
         {p.hata && (
-          <div className="cpp-hata">
+          <div className="cpp-hata" role="alert">
             <strong>{hataBasligi(p.hata)}</strong>
             <details className="cpp-ayrinti">
-              <summary>Teknik ayrıntı</summary>
+              <summary>Teknik ayrıntılar</summary>
               <pre>{p.hata.mesaj}</pre>
             </details>
           </div>
@@ -1535,50 +1570,72 @@ function Konsol(p: {
               : p.durum}
           </p>
         )}
-        {p.canli && p.canli.length > 0 && (
-          <pre className="cpp-canli">
-            {p.canli.map((x, i) => (
-              // Döküm yalnız sona eklenir; sıra numarası kimliktir.
-              // biome-ignore lint/suspicious/noArrayIndexKey: sıra değişmez
-              <span key={i} className={`cpp-canli-${x.tur}`}>
-                {x.metin}
-              </span>
-            ))}
-          </pre>
-        )}
-        {calisiyor && (
+        {(canliParcalar.length > 0 || calisiyor) && (
           <form
-            className="cpp-canli-giris"
+            className="cpp-canli"
             onSubmit={(e) => {
               e.preventDefault();
-              p.gonder(`${satir}\n`);
-              setSatir("");
+              if (calisiyor) gonder([satir]);
             }}
           >
-            <label htmlFor="cpp-canli-girdi">
+            <span role="log" aria-label="Program çıktısı">
+              {canliParcalar.map((x, i) => (
+                // Döküm yalnız sona eklenir; sıra numarası kimliktir.
+                // biome-ignore lint/suspicious/noArrayIndexKey: sıra değişmez
+                <span key={i} className={`cpp-canli-${x.tur}`}>
+                  {x.tur === "girdi" && (
+                    <span className="pb-sr">Senin yazdığın: </span>
+                  )}
+                  {x.metin}
+                </span>
+              ))}
+            </span>
+            {calisiyor && (
+              <input
+                id="cpp-canli-girdi"
+                className="cpp-canli-kutu"
+                ref={kutu}
+                aria-label="Programa yaz, Enter ile gönder"
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                maxLength={CANLI_SATIR_EN_COK}
+                value={satir}
+                onChange={(e) => setSatir(e.target.value)}
+                onPaste={(e) => {
+                  const m = e.clipboardData.getData("text");
+                  if (!m.includes("\n")) return;
+                  // Çok satırlı metin satır satır gönderilir; sonuncusu kutuda kalır.
+                  e.preventDefault();
+                  const l = m.replaceAll("\r", "").split("\n");
+                  const son = l.pop() ?? "";
+                  gonder(
+                    [satir + (l[0] ?? ""), ...l.slice(1)].map((x) =>
+                      x.slice(0, CANLI_SATIR_EN_COK),
+                    ),
+                  );
+                  setSatir(son);
+                }}
+              />
+            )}
+          </form>
+        )}
+        {calisiyor && (
+          <div className="cpp-canli-alt">
+            <span className="cpp-not">
               {p.bekliyor
-                ? "Program girdi bekliyor olabilir"
-                : "Programa gönder"}
-            </label>
-            <input
-              id="cpp-canli-girdi"
-              ref={kutu}
-              className="pb-input"
-              autoComplete="off"
-              spellCheck={false}
-              maxLength={CANLI_SATIR_EN_COK}
-              value={satir}
-              placeholder="Satırı yaz, Enter ile gönder"
-              onChange={(e) => setSatir(e.target.value)}
-            />
+                ? "Program girdi bekliyor olabilir. Yazıp Enter'a bas."
+                : "Program çalışıyor. Bir değer isterse yazıp Enter'a bas."}
+            </span>
             <button
               type="button"
-              className="pb-link-button"
+              className="pb-link"
+              title="Programa başka girdi olmadığını bildirir (EOF). Girdi bitene kadar okuyan programlarda gerekir."
               onClick={() => p.gonder(null)}
             >
               Girdiyi bitir
             </button>
-          </form>
+          </div>
         )}
         {c && (
           <>
@@ -1586,10 +1643,12 @@ function Konsol(p: {
               <pre className="cpp-stdout">{c.stdout}</pre>
             )}
             {!p.canli && c.stderr && (
-              <pre className="cpp-stderr">{c.stderr}</pre>
+              <pre className="cpp-stderr" title="Hata akışı (std::cerr)">
+                {c.stderr}
+              </pre>
             )}
             {!c.stdout && !c.stderr && (
-              <p className="cpp-bos">Program çıktı üretmedi.</p>
+              <p className="cpp-bos">Program ekrana bir şey yazmadı.</p>
             )}
             {c.tuzak && (
               <div className="cpp-tuzak" role="alert">

@@ -14,6 +14,8 @@ import { join, resolve } from "node:path";
 import { ORNEK_BILGI } from "../../apps/desktop/src/cpplab/bicim.ts";
 import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
 
+/** 0.8.13: bu sınama önceden hazırlanan girdiyi kullanır; konsolun varsayılanı çalışırken yazmaktır. */
+const ONCEDEN = `document.querySelector("input[value=onceden]:not(:disabled)")?.click()`;
 const exe = resolve(process.argv[2]);
 const shots = resolve(process.argv[3]);
 mkdirSync(shots, { recursive: true });
@@ -151,7 +153,9 @@ try {
 	tamam(`Kütüphane ${sayi} örnek, ${gruplar.length} grup`);
 	await d(`${q(".cpp-grup")}.open=true`);
 	await click("[data-ornek=iki-sayi-toplam]");
+	await d(ONCEDEN);
 	await wait(`${q("#cpp-girdi")}.value==='17 25'`);
+	await d(ONCEDEN);
 	await key("F5", 116);
 	await wait(`${q(".cpp-stdout")}?.innerText.includes('Toplam: 42')`);
 	await shot("kutuphane");
@@ -160,6 +164,7 @@ try {
 		`Array.from(document.querySelectorAll('.cpp-grup')).forEach(g=>g.open=true)`,
 	);
 	await click("[data-ornek=raii]");
+	await d(ONCEDEN);
 	await key("F5", 116);
 	await wait(
 		`${q(".cpp-stdout")}?.innerText.includes('Kaynak kapatıldı: dosya-1')`,
@@ -271,10 +276,12 @@ try {
 	await click("[data-cpp-ornek=iki-sayi-toplam]");
 	await wait(q(".cpp-dersten"));
 	await wait(q("[data-ornek=iki-sayi-toplam][aria-current=true]"));
+	await d(ONCEDEN);
 	assert.equal(await d(`${q("#cpp-girdi")}.value`), "17 25");
 	// Dersten açılınca kullanıcının dosyası değil, dersin örneği açılır; dosya korunur.
 	assert.equal((await cppIds()).length, 1);
 	await wait(q("[data-islem=calistir][aria-disabled=false]"));
+	await d(ONCEDEN);
 	await key("F5", 116);
 	await wait(`${q(".cpp-stdout")}?.innerText.includes('Toplam: 42')`);
 	await shot("dersten-laboratuvar");
@@ -327,8 +334,10 @@ try {
 			"[data-ornek=proje-market-fisi][aria-current=true], [data-ornek=proje-market-fisi]",
 		),
 	);
+	await d(ONCEDEN);
 	await wait(`${q("#cpp-girdi")}.value.startsWith('4')`);
 	await wait(q("[data-islem=calistir][aria-disabled=false]"), 600);
+	await d(ONCEDEN);
 	await key("F5", 116);
 	await wait(
 		`${q(".cpp-stdout")}?.innerText.includes('Genel toplam: 567.80 TL')`,

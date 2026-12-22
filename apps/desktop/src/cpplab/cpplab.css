@@ -104,9 +104,24 @@
 }
 .cpp-konsol {
   display: grid;
-  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px 14px;
   min-height: 100%;
+}
+.cpp-konsol[data-kip="onceden"] {
+  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+}
+.cpp-konsol-kip {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 4px 24px;
+  align-items: center;
+}
+.cpp-ornek-girdi code {
+  margin-right: 8px;
+  color: var(--text);
 }
 .cpp-girdi {
   display: flex;
@@ -248,8 +263,9 @@
 }
 
 @media (max-width: 1100px) {
-  .cpp-konsol {
+  .cpp-konsol[data-kip="onceden"] {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
   }
 }
 
@@ -336,29 +352,51 @@
 /* 0.7.3F etkileşimli konsol */
 .cpp-canli {
   margin: 0 0 8px;
+  font-size: var(--cpp-font);
+  line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-word;
   font-family: var(--mono, ui-monospace, monospace);
 }
+/* Hata akışı ve durum iletileri yalnız renkle değil, kenar çizgisi ve biçimle de ayrılır. */
 .cpp-canli-hata {
+  border-left: 3px solid var(--error);
+  padding-left: 6px;
   color: var(--error);
 }
 .cpp-canli-girdi {
   color: var(--accent);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
 }
-.cpp-canli-giris {
+.cpp-canli-durum {
+  display: block;
+  color: var(--muted);
+  font-family: "Segoe UI Variable", "Segoe UI", sans-serif;
+  font-style: italic;
+}
+/* Yazma yeri, programın son yazdığı metnin hemen yanındadır. */
+.cpp-canli-kutu {
+  width: min(60ch, 60%);
+  min-width: 12ch;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  caret-color: var(--accent);
+}
+.cpp-canli-kutu:focus {
+  border-bottom-width: 2px;
+  outline: none;
+}
+.cpp-canli-alt {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 16px;
+  align-items: center;
   margin-bottom: 8px;
-}
-.cpp-canli-giris label {
-  font-size: 0.85rem;
-}
-.cpp-canli-giris input {
-  flex: 1 1 240px;
-  font-family: var(--mono, ui-monospace, monospace);
 }
 
 /* 0.7.8A sol panel: dosyalar üstte, örnekler altta; ikisi ayrı kaydırılır */

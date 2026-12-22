@@ -60,6 +60,14 @@ export const ORNEK_BILGI: Record<string, OrnekBilgisi> = {
     hedef: "std::cin ile okuma ve okumanın başarılı olup olmadığını denetleme.",
     ders: "cpp.c02-cin",
   },
+  "yas-sor": {
+    ad: "Soru sor ve yanıtı oku",
+    grup: "Başlangıç",
+    aciklama:
+      "Ekrana bir soru yazar, yanındaki yanıtı okur ve ekrana geri yazar. Konsolu tanımak için iyi bir başlangıçtır.",
+    hedef: "std::cout ile soru yazma ve std::cin ile sayı okuma.",
+    ders: "cpp.c02-cin",
+  },
   "isim-al": {
     ad: "Kullanıcıdan isim alma",
     grup: "Başlangıç",
@@ -403,7 +411,7 @@ export const ORNEK_BILGI: Record<string, OrnekBilgisi> = {
     ad: "Merhaba, girdi oku",
     grup: "Laboratuvar denemeleri",
     aciklama:
-      "Program girdisinden bir satır okur ve ekrana selam yazar. Çalıştırmadan önce Konsol sekmesindeki girdi alanına adını yaz.",
+      "Program girdisinden bir satır okur ve ekrana selam yazar. Çalıştırınca Konsol sekmesine adını yazıp Enter'a bas.",
   },
   "derleme-hatasi": {
     ad: "Derleme hatası",

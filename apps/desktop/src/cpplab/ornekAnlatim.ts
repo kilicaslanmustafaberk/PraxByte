@@ -78,6 +78,25 @@ export const ORNEK_ANLATIMI: Readonly<Record<string, OrnekAnlatimi>> = {
       "Toplamı alıp sonra taşma aramak: işaretli tamsayı taşması tanımsız davranıştır, denetim toplamadan önce yapılır.",
     ],
   },
+  "yas-sor": {
+    kullanim: "Kullanıcıya soru soran bütün konsol programları.",
+    adimlar: [
+      "Soru yazılır. Sonunda yeni satır olmadığı için yanıt sorunun yanına yazılır.",
+      "std::cin, Enter'a basılınca sayıyı yas değişkenine koyar.",
+      "Okunan değer ekrana yazılır.",
+    ],
+    dene: [
+      d("Başka bir yaş yaz.", "35", "Yaşınızı giriniz: Yaşınız: 35"),
+      d(
+        "Sayı yerine harf yaz.",
+        "yirmi",
+        "Yaşınızı giriniz: Lütfen bir sayı yaz.",
+      ),
+    ],
+    hatalar: [
+      "Önceden hazırlanan girdiyle çalıştırınca yanıtı ekranda aramak. Program değeri okur ama sen yazmadığın için ekranda görünmez.",
+    ],
+  },
   "isim-al": {
     kullanim: "Kayıt formunda ad soyad almak.",
     adimlar: [
