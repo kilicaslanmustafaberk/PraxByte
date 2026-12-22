@@ -201,7 +201,85 @@ async function ilerleme() {
 	} finally { await t.kapat(); }
 }
 
-const senaryolar = { yanlislar, degisen, pratik, ilerleme };
+const kartlar = `[...document.querySelectorAll("button.pb-lesson-card strong")].map((e) => e.innerText)`;
+const yazTus = async (t, metin) => {
+	for (const c of metin) await t.gonder("Input.insertText", { text: c });
+};
+
+async function sozluk() {
+	const t = await taklitAc({ gorunum: { screen: "lessons" } });
+	try {
+		await bolum(t, "Sözlük");
+		await t.bekle(`document.querySelectorAll(".pb-sozluk-oge").length === 60`);
+		// Klavye: arama kutusuna odaklan, yaz, Tab ile sonuca in, Enter ile aç.
+		await t.d(`${secim("Terim ara")}.focus()`);
+		await yazTus(t, "isaretci");
+		await t.bekle(`document.querySelector(".pb-sozluk-ad")?.innerText === "İşaretçi"`);
+		await sec(t, "Dil", "cpp");
+		await t.bekle(`[...document.querySelectorAll(".pb-sozluk-oge .pb-badge")].every((b) => b.innerText === "C++")`);
+		await sec(t, "Terim ara", "reference");
+		await t.d(`${secim("Sıra")}.focus()`);
+		await t.tus("Tab");
+		assert.equal(await t.d(`document.activeElement.tagName`), "SUMMARY");
+		await t.tus("Enter");
+		await t.bekle(`document.querySelector(".pb-sozluk-ayrinti pre")`);
+		await t.cek(join(ekran, "sozluk.png"));
+		// Karıştırılan terim başka dile götürür, ders düğmesi dersi açar.
+		await t.tikla(`[...document.querySelectorAll(".pb-sozluk-ayrinti .pb-metin-dugme")].find((b) => b.innerText.startsWith("SQL"))`);
+		await t.bekle(`document.querySelector(".pb-sozluk-ayrinti")?.innerText.includes("Yabancı anahtar")`);
+		await t.boyut(700, 900);
+		await bekletme(200);
+		assert.ok((await tasma(t)) <= 0, "dar pencerede yana taşma olmamalı");
+		await t.boyut(1920, 1080);
+		await t.tikla(`document.querySelector(".pb-sozluk-ayrinti .pb-actions button")`);
+		await t.bekle(`document.querySelector("#pb-lesson-title")`);
+		await t.tikla(`document.querySelector('[aria-label^="Geri"]')`);
+		await t.bekle(`${secim("Terim ara")}?.value === "REFERENCES"`);
+		assert.deepEqual(t.hatalar, []);
+		return "sözlük: arama, dil, klavye, karıştırılan terim, derse geçiş ve geri dönüş";
+	} finally { await t.kapat(); }
+}
+
+async function arama() {
+	const t = await taklitAc({ gorunum: { screen: "lessons" } });
+	try {
+		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length === 219`);
+		await t.bekle(`document.querySelector(".pb-arama input")`);
+		await t.d(`${secim("Ders ara")}.focus()`);
+		await yazTus(t, "join");
+		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length < 30`);
+		assert.match((await t.d(kartlar))[0], /JOIN/);
+		await t.cek(join(ekran, "ders-arama.png"));
+		// Derse git, yer imi koy, dön: arama korunur.
+		await t.tikla(`document.querySelector("button.pb-lesson-card")`);
+		await t.tikla(`document.querySelector(".pb-yerimi")`);
+		await t.bekle(`document.querySelector('.pb-yerimi[aria-pressed="true"]')`);
+		await t.tikla(`document.querySelector('[aria-label^="Geri"]')`);
+		await t.bekle(`${secim("Ders ara")}?.value === "join"`);
+		await t.tikla(t.metin("Aramayı temizle"));
+		await t.bekle(`document.querySelector('[aria-label="Son açtığın dersler"] button')?.innerText.includes("JOIN")`);
+		await sec(t, "Durum", "yerimi");
+		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length === 1`);
+		await sec(t, "Durum", "tamam");
+		await t.bekle(`document.body.innerText.includes("Bu seçime uyan ders yok.")`);
+		await sec(t, "Durum", "eksik");
+		await sec(t, "Dil", "cpp");
+		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length === 87`);
+		await sec(t, "Ders ara", "dizi");
+		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length < 30`);
+		// Terim eşleşmesi sözlüğe götürür.
+		await t.tikla(`document.querySelector('[aria-label="Arama sonuçları"] .pb-metin-dugme')`);
+		await t.bekle(`${secim("Terim ara")}?.value === "array"`);
+		await bolum(t, "Dersler");
+		await t.boyut(700, 900);
+		await bekletme(200);
+		assert.ok((await tasma(t)) <= 0, "dar pencerede yana taşma olmamalı");
+		assert.deepEqual(t.hatalar, []);
+		return "arama: sıra, yer imi, durum ve dil filtresi, son dersler, sözlüğe geçiş";
+	} finally { await t.kapat(); }
+}
+
+const senaryolar = { yanlislar, degisen, pratik, ilerleme, sozluk, arama };
 const istenen = process.argv.slice(3);
 const sonuc = await Promise.allSettled(
 	Object.entries(senaryolar).filter(([ad]) => !istenen.length || istenen.includes(ad)).map(([ad, f]) => f().catch((e) => { throw Error(`${ad}: ${e.message}`); })),

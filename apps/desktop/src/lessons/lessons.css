@@ -634,6 +634,10 @@
   height: 38px;
   padding-block: 0;
 }
+.pb-arama {
+  flex: 3 1 260px;
+  max-width: none;
+}
 .pb-secim select:disabled {
   color: var(--muted);
 }
@@ -753,4 +757,52 @@
 }
 .pb-dil-karti progress {
   width: 100%;
+}
+.pb-yerimi[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.pb-metin-dugme {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pb-sozluk {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.pb-sozluk-oge {
+  border-bottom: 1px solid var(--border-soft);
+}
+.pb-sozluk-baslik {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 10px 4px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pb-sozluk-ad {
+  color: var(--text);
+  font-weight: 700;
+}
+.pb-sozluk-anlam {
+  flex-basis: 100%;
+}
+.pb-sozluk-ayrinti {
+  padding: 0 4px 14px;
+}
+.pb-sozluk-ayrinti h3 {
+  margin: 12px 0 6px;
+  font-size: 14px;
+}
+.pb-sozluk-ayrinti ul {
+  margin: 0;
+  padding-inline-start: 20px;
 }

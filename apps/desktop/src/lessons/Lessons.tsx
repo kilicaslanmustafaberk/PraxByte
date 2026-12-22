@@ -1,4 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { navigate } from "../app/navigation";
 import { IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
@@ -16,6 +24,7 @@ import { PROJECTS, projectMeta } from "../projects/catalog";
 import type { EgitimBolumu } from "../session";
 import type { LessonProgress } from "./api";
 import { CATALOG, type LessonMeta, PLANNED } from "./catalog";
+import { type AramaSecimi, aramaVar, BOS_ARAMA, DersArama } from "./DersArama";
 import { DersRozetleri } from "./DersRozetleri";
 import { type Dizin, dizinYukle } from "./dizin";
 import {
@@ -41,6 +50,7 @@ const NONE: LessonProgress = { completed: false, review: false };
 
 const Ilerleme = lazy(() => import("./Ilerleme"));
 const Pratik = lazy(() => import("./Pratik"));
+const Sozluk = lazy(() => import("./Sozluk"));
 const Yanlislar = lazy(() => import("./Yanlislar"));
 
 /** Eğitimler ekranının bölümleri (0.8.7). Ders açıkken gösterilmez. */
@@ -49,6 +59,7 @@ const BOLUMLER: [EgitimBolumu, string][] = [
   ["pratik", "Pratik"],
   ["yanlislar", "Yanlışlarım"],
   ["ilerleme", "İlerleme"],
+  ["sozluk", "Sözlük"],
 ];
 
 /** Son çalışılan derslerin dili; kayıt yoksa ilk dil. */
@@ -101,6 +112,9 @@ export default function Lessons(props: {
   const [error, setError] = useState<string | null>(null);
   const [bolum, setBolum] = useState<EgitimBolumu>(props.bolum ?? "dersler");
   const [dizin, setDizin] = useState<Dizin | null>(null);
+  // Arama, ders açılıp geri dönülünce korunur.
+  const [arama, setArama] = useState<AramaSecimi>(BOS_ARAMA);
+  const [sozlukSorgusu, setSozlukSorgusu] = useState("");
   const ogrenme = useOgrenme(session);
   const progress = useMemo(
     () =>
@@ -260,6 +274,14 @@ export default function Lessons(props: {
               gecmis={ogrenme.durum?.history ?? null}
               kalinan={acilis?.bolum ?? null}
               onBolum={(b) => bolumeGit(kaydirma.current, b)}
+              yerImi={
+                session
+                  ? !!ogrenme.durum?.activity.find(
+                      (a) => a.lessonId === open.id,
+                    )?.bookmark
+                  : null
+              }
+              onYerImi={(acik) => ogrenme.yerImi(open.id, acik)}
               onOpenCpp={session && IN_TAURI ? cppAc : undefined}
               onAttempt={(exerciseId, generator, y) =>
                 ogrenme.deneme({
@@ -297,6 +319,14 @@ export default function Lessons(props: {
                   onDers={setOpen}
                 />
               )}
+              {bolum === "sozluk" && (
+                <Sozluk
+                  dizin={dizin}
+                  sorgu={sozlukSorgusu}
+                  setSorgu={setSozlukSorgusu}
+                  onDers={setOpen}
+                />
+              )}
               {bolum === "yanlislar" && (
                 <Yanlislar dizin={dizin} ogrenme={ogrenme} onDers={setOpen} />
               )}
@@ -312,6 +342,24 @@ export default function Lessons(props: {
             canTrack={!!session}
             onProject={openProject}
             onOpenSql={props.onOpenSql}
+            listeyiGizle={aramaVar(arama)}
+            arama={
+              dizin && (
+                <DersArama
+                  dizin={dizin}
+                  durum={ogrenme.durum}
+                  ozetler={ozetler}
+                  secim={arama}
+                  setSecim={setArama}
+                  onDers={setOpen}
+                  onTerim={(s) => {
+                    setSozlukSorgusu(s);
+                    setBolum("sozluk");
+                    if (kaydirma.current) kaydirma.current.scrollTop = 0;
+                  }}
+                />
+              )
+            }
           />
         )}
       </div>
@@ -329,8 +377,13 @@ function Catalog(props: {
   canTrack: boolean;
   onProject: (id: string) => void;
   onOpenSql?: () => void;
+  arama: ReactNode;
+  /** Arama ya da filtre varken yalnız sonuçlar gösterilir. */
+  listeyiGizle: boolean;
 }) {
-  const courses = [...new Set(CATALOG.map((l) => l.course.title))];
+  const courses = props.listeyiGizle
+    ? []
+    : [...new Set(CATALOG.map((l) => l.course.title))];
   return (
     <div className="pb-lesson-page">
       <h1>Eğitimler</h1>
@@ -338,6 +391,7 @@ function Catalog(props: {
         Önerilen sıra yukarıdan aşağıyadır; istediğin derse doğrudan
         geçebilirsin.
       </p>
+      {props.arama}
       {courses.map((c) => {
         const list = CATALOG.filter((l) => l.course.title === c);
         const planned = PLANNED.filter((p) => p.course.title === c);
@@ -625,6 +679,9 @@ function LessonView(props: {
   /** Son ziyarette kalınan bölüm. */
   kalinan: string | null;
   onBolum: (bolum: string) => void;
+  /** Profilsiz kullanımda null: yer imi saklanamaz. */
+  yerImi: boolean | null;
+  onYerImi: (acik: boolean) => void;
   /** C++ laboratuvarında hazır örneği açar (profil açıkken). */
   onOpenCpp?: (ornek: string) => void;
 }) {
@@ -666,6 +723,16 @@ function LessonView(props: {
     <article className="pb-lesson-page" aria-labelledby="pb-lesson-title">
       <p className="pb-lesson-num">{`${m.course.title} · ${m.module.code} ${m.module.title} · Ders ${lessonNumber(m)}`}</p>
       <h1 id="pb-lesson-title">{m.title}</h1>
+      {props.yerImi !== null && (
+        <button
+          type="button"
+          className="pb-button pb-yerimi"
+          aria-pressed={props.yerImi}
+          onClick={() => props.onYerImi(!props.yerImi)}
+        >
+          Yer imi
+        </button>
+      )}
       {kalinan && props.kalinan && (
         <p className="pb-kalinan">
           <span>{`Son kaldığın bölüm: ${props.kalinan}`}</span>
