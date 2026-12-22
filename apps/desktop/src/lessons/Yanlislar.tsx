@@ -30,10 +30,12 @@ export const tarih = (iso: string) =>
 export default function Yanlislar(props: {
   dizin: Dizin;
   ogrenme: Ogrenme;
+  /** Açılışta seçili dil; boşsa bütün diller. */
+  dil: string;
   onDers: (m: LessonMeta) => void;
 }) {
   const { dizin, ogrenme } = props;
-  const [dil, setDil] = useGecmisState("yanlis-dil", "");
+  const [dil, setDil] = useGecmisState("yanlis-dil", props.dil);
   const [modul, setModul] = useGecmisState("yanlis-modul", "");
   const [zorluk, setZorluk] = useGecmisState<Zorluk | "">("yanlis-zorluk", "");
   const [goster, setGoster] = useGecmisState<Goster>("yanlis-goster", "yanlis");

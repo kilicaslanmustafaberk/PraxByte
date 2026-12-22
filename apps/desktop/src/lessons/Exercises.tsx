@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { type KodDili, kodParcalari } from "./kodRengi";
 import { bin, hex2, hex4 } from "./sim8086";
 import { soruOzeti } from "./soru.ts";
 import { SorguMetni, TabloGorunumu } from "./tsql/Gorunum";
@@ -342,9 +343,12 @@ function ExerciseBody(props: {
 export function Code({
   lines,
   active,
+  dil,
 }: {
   lines: string[];
   active?: number | null;
+  /** Verilirse anahtar sözcük, metin ve yorumlar renklenir; metnin kendisi değişmez. */
+  dil?: KodDili;
 }) {
   return (
     <ol className="pb-code" aria-label="Kod">
@@ -354,7 +358,16 @@ export function Code({
           key={i}
           aria-current={active === i ? "step" : undefined}
         >
-          <code>{l || " "}</code>
+          <code>
+            {dil && l
+              ? kodParcalari(l, dil).map((p, n) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: parçalar sabit sırada
+                  <span key={n} data-sozcuk={p.tur}>
+                    {p.t}
+                  </span>
+                ))
+              : l || " "}
+          </code>
         </li>
       ))}
     </ol>

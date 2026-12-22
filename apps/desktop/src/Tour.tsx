@@ -16,12 +16,12 @@ export const steps = [
   [
     '[aria-label="Eğitimler"]',
     "Eğitimler",
-    "Kitap simgesi ders listesini açar.",
+    "Kitap simgesi bütün eğitimleri açar.",
   ],
   [
-    ".pb-lesson-card",
-    "Ders seç",
-    "İlk karttan başla. Modüller öğrenme sırasına göre dizildi.",
+    ".pb-egitim-karti",
+    "Eğitim seç",
+    "Her eğitimin kendi merkezi var. Kartı açınca dersleri, öğrenme haritasını ve projeleri görürsün.",
   ],
   [
     ".pb-lesson-why",

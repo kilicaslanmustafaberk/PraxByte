@@ -185,9 +185,12 @@ export function App({ initialView }: { initialView: View }) {
           key={gecis}
           onNavigate={go}
           onOpenSql={openSql}
+          onOpenCppLab={openCpp}
           lesson={view.lesson}
           returnTo={view.returnTo}
           bolum={view.bolum}
+          egitim={view.egitim}
+          sekme={view.sekme}
           devam={view.devam}
         />
       </Suspense>

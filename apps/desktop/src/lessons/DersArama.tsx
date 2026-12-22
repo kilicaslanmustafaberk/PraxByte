@@ -25,25 +25,30 @@ const DURUMLAR: [string, string][] = [
   ["notlu", "Notu olanlar"],
 ];
 
-/** Ders listesinin üstündeki arama ve filtreler (0.8.8B). Seçim varken sonuç listesi de burada. */
+/**
+ * Arama ve filtreler (0.8.8B). Seçim varken sonuç listesi de burada. `egitim` verilirse yalnız o
+ * eğitimin derslerinde arar; verilmezse Eğitimler ana sayfasındadır ve filtreler arama başlayınca açılır.
+ */
 export function DersArama(props: {
   dizin: Dizin;
   durum: OgrenmeDurumu | null;
   ozetler: Map<string, DersOzeti>;
   /** Notu olan dersler. */
   notlu: Set<string>;
+  egitim?: string;
   secim: AramaSecimi;
   setSecim: (s: AramaSecimi) => void;
   onDers: (l: LessonMeta) => void;
   onTerim: (sorgu: string) => void;
 }) {
-  const { dizin, secim, setSecim, ozetler } = props;
+  const { dizin, setSecim, ozetler, egitim } = props;
+  const secim = egitim ? { ...props.secim, dil: egitim } : props.secim;
   const terimler = useMemo(() => sozluk(dizin), [dizin]);
   const kayitlar = useMemo(
     () => aramaDizini(CATALOG, dizin, terimler),
     [dizin, terimler],
   );
-  const etkin = aramaVar(secim);
+  const etkin = aramaVar(props.secim);
   const sonuc = useMemo(
     () => (etkin ? dersAra(kayitlar, secim.sorgu) : []),
     [etkin, kayitlar, secim.sorgu],
@@ -63,30 +68,37 @@ export function DersArama(props: {
   const son = props.durum
     ? sonDersler(props.durum)
         .flatMap((a) => CATALOG.find((l) => l.id === a.lessonId) ?? [])
+        .filter((l) => l.course.id === egitim)
         .slice(0, 5)
     : [];
   return (
     <>
       <search className="pb-filtreler">
         <label className="pb-secim pb-arama">
-          <span>Ders ara</span>
+          <span>{egitim ? "Ders ara" : "Eğitim veya ders ara"}</span>
           <input
             type="search"
             value={secim.sorgu}
             placeholder="Konu, terim ya da ders adı"
-            onChange={(e) => setSecim({ ...secim, sorgu: e.target.value })}
+            onChange={(e) =>
+              setSecim({ ...props.secim, sorgu: e.target.value })
+            }
           />
         </label>
-        <DilSecimi
-          deger={secim.dil}
-          degistir={(dil) => setSecim({ ...secim, dil })}
-        />
-        <Secim
-          ad="Durum"
-          deger={secim.durum}
-          secenekler={DURUMLAR}
-          degistir={(durum) => setSecim({ ...secim, durum })}
-        />
+        {!egitim && etkin && (
+          <DilSecimi
+            deger={secim.dil}
+            degistir={(dil) => setSecim({ ...props.secim, dil })}
+          />
+        )}
+        {(egitim || etkin) && (
+          <Secim
+            ad="Durum"
+            deger={secim.durum}
+            secenekler={DURUMLAR}
+            degistir={(durum) => setSecim({ ...props.secim, durum })}
+          />
+        )}
       </search>
       {!etkin && son.length > 0 && (
         <section aria-label="Son açtığın dersler">
@@ -99,7 +111,7 @@ export function DersArama(props: {
                 className="pb-button"
                 onClick={() => props.onDers(l)}
               >
-                {`${l.course.title} · ${l.title}`}
+                {l.title}
               </button>
             ))}
           </div>

@@ -33,6 +33,7 @@ const paths = {
   check: "M5 12.5l4.5 4.5L19 7.5",
   warning: "M12 4 2.5 20h19zM12 10v4.5M12 17.5h.01",
   play: "M8 5v14l11-7z",
+  bookmark: "M6 4h12v16l-6-4.5L6 20z",
   // 8086 laboratuvarı (0.6C.14H)
   chip: "M7 7h10v10H7zM10 10h4v4h-4zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
   pause: "M8 5v14M16 5v14",

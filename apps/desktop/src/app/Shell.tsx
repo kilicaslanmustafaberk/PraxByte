@@ -56,6 +56,12 @@ interface ShellProps {
    * verilen iş yapılır. Verilmezse beklenmeden gidilir.
    */
   onGecis?: (run: () => Promise<void>) => void;
+  /** Konumdaki üst adımlara tıklanınca çağrılır (0 ilk adım); verilmezse adımlar düz yazıdır. */
+  onTrail?: (adim: number) => void;
+  /** Odak modu (0.9.0): ana gezinme ve durum çubuğu gizlenir. */
+  odak?: boolean;
+  /** ESC geri gitmeden önce sorulur; iş yapıldıysa true döner ve ekran değişmez. */
+  onEscape?: () => boolean;
   /** Geri düğmesinin erişilebilir adı; varsayılan "Geri: ana sayfa". */
   backLabel?: string;
   onTour?: () => void;
@@ -83,6 +89,8 @@ export function Shell(props: ShellProps) {
   }, []);
   const [fullscreen, setFullscreen] = useState<boolean | null>(null);
   const { onBack } = props;
+  const onEscape = useRef(props.onEscape);
+  onEscape.current = props.onEscape;
   const profile = useProfileState();
   // Profil değişimi: kaydedilmemiş kod varsa önce açık onay alınır (kod sessizce silinmez).
   const requestLeave = () => {
@@ -182,6 +190,7 @@ export function Shell(props: ShellProps) {
         closeTopMenu();
       } else if (target === "back") {
         e.preventDefault();
+        if (onEscape.current?.()) return;
         sonrakiGecis("yukari");
         onBack?.();
       } else if (target === "exit") {
@@ -296,8 +305,8 @@ export function Shell(props: ShellProps) {
   );
 
   return (
-    <div className="pb-shell">
-      <nav className="pb-rail" aria-label="Ana gezinme">
+    <div className="pb-shell" data-odak={props.odak || undefined}>
+      <nav className="pb-rail" aria-label="Ana gezinme" hidden={props.odak}>
         <img
           className="pb-rail-logo"
           src={logo}
@@ -365,7 +374,13 @@ export function Shell(props: ShellProps) {
                 key={part}
                 aria-current={i === props.trail.length - 1 ? "page" : undefined}
               >
-                {part}
+                {props.onTrail && i < props.trail.length - 1 ? (
+                  <button type="button" onClick={() => props.onTrail?.(i)}>
+                    {part}
+                  </button>
+                ) : (
+                  part
+                )}
               </li>
             ))}
           </ol>
@@ -408,7 +423,9 @@ export function Shell(props: ShellProps) {
       <main className="pb-content" ref={icerik} tabIndex={-1}>
         {props.children}
       </main>
-      <footer className="pb-statusbar">{props.status}</footer>
+      <footer className="pb-statusbar" hidden={props.odak}>
+        {props.status}
+      </footer>
       {overlay === "exit" && (
         <ExitDialog
           unsavedFiles={unsaved}

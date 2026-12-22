@@ -42,44 +42,6 @@
   line-height: 1.55;
 }
 
-/* Panel ayırıcılar: ince çizgi, üzerine gelince vurgu. */
-.pb-splitter {
-  position: relative;
-  background: transparent;
-  touch-action: none;
-}
-.pb-splitter::after {
-  content: "";
-  position: absolute;
-  background: transparent;
-  border-radius: 2px;
-}
-.pb-splitter-vertical {
-  cursor: col-resize;
-}
-.pb-splitter-vertical::after {
-  top: 30%;
-  bottom: 30%;
-  left: 2px;
-  width: 2px;
-}
-.pb-splitter-horizontal {
-  cursor: row-resize;
-}
-.pb-splitter-horizontal::after {
-  left: 30%;
-  right: 30%;
-  top: 2px;
-  height: 2px;
-}
-.pb-splitter:hover::after,
-.pb-splitter:focus-visible::after {
-  background: var(--accent);
-}
-.pb-splitter:focus-visible {
-  outline: none;
-}
-
 /* Editör */
 .pb-editor {
   display: grid;

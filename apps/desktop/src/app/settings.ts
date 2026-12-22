@@ -50,7 +50,8 @@ export interface Settings {
     exam: { completion: boolean; hints: boolean; explanations: boolean };
   };
   explanations: { mode: ExplanationMode };
-  layout: PanelLayout;
+  /** `ders`: ders ekranının panelleri (0.9.0). */
+  layout: PanelLayout & { ders: DersPanelleri };
   /** 0.6C.4 not defteri: liste genişliği ve çöp kutusu otomatik temizleme süresi (0 = kapalı). */
   notebook: { listWidth: number; trashDays: TrashDays };
   /** 0.6C.14H 8086 laboratuvarı: panel düzeni ve görünüm tercihleri (kod içermez). */
@@ -58,6 +59,20 @@ export interface Settings {
   /** 0.8.14: bütün arayüzün yazı boyutu (yüzde) ve renk karşıtlığı. */
   accessibility: { uiScale: UiScale; contrast: Contrast };
 }
+
+/** Ders ekranının yan panelleri; genişlik 0 ise pencereye göre seçilir. */
+export interface DersPanelleri {
+  sol: number;
+  sag: number;
+  solAcik: boolean;
+  sagAcik: boolean;
+}
+export const DEFAULT_DERS: DersPanelleri = {
+  sol: 0,
+  sag: 0,
+  solAcik: true,
+  sagAcik: true,
+};
 
 export const UI_SCALES = [100, 110, 125, 150] as const;
 export type UiScale = (typeof UI_SCALES)[number];
@@ -156,7 +171,7 @@ export const DEFAULT_SETTINGS: Settings = {
     exam: { completion: true, hints: true, explanations: true },
   },
   explanations: { mode: "both" },
-  layout: { ...DEFAULT_LAYOUT },
+  layout: { ...DEFAULT_LAYOUT, ders: { ...DEFAULT_DERS } },
   notebook: { ...DEFAULT_NOTEBOOK },
   lab: { ...DEFAULT_LAB, layout: { ...DEFAULT_LAB_LAYOUT }, recent: [] },
   accessibility: { ...DEFAULT_ACCESSIBILITY },
@@ -194,6 +209,7 @@ export function normalizeSettings(input: unknown): Settings {
   const exam = obj(c.exam);
   const x = obj(root.explanations);
   const l = obj(root.layout);
+  const ld = obj(l.ders);
   const nb = obj(root.notebook);
   const lab = obj(root.lab);
   const ll = obj(lab.layout);
@@ -260,6 +276,12 @@ export function normalizeSettings(input: unknown): Settings {
       showLeft: bool(l.showLeft, d.layout.showLeft),
       showRight: bool(l.showRight, d.layout.showRight),
       showBottom: bool(l.showBottom, d.layout.showBottom),
+      ders: {
+        sol: num(ld.sol, 0, 420, 0),
+        sag: num(ld.sag, 0, 760, 0),
+        solAcik: bool(ld.solAcik, true),
+        sagAcik: bool(ld.sagAcik, true),
+      },
     },
     notebook: {
       listWidth: num(nb.listWidth, 200, 560, d.notebook.listWidth),

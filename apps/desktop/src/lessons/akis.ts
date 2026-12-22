@@ -1,0 +1,80 @@
+/**
+ * Tek döngülü C++ örnekleri için akış şeması verisi (0.9.0). Şema, örneğin kodundan ve hazır
+ * izlemesinden çıkarılır; ayrıca yazılmaz, bu yüzden kodla çelişemez. Emin olunamayan kodda şema yoktur.
+ */
+import { type AdimBilgisi, kosulMetni } from "./izBilgisi.ts";
+import type { Trace } from "./types.ts";
+
+export interface Akis {
+  tur: "for" | "while";
+  baslangic?: string;
+  kosul: string;
+  govde: string;
+  guncelleme?: string;
+  sonra: string;
+  /** Döngü başlığının ve bloğun kapandığı satır. */
+  ilk: number;
+  son: number;
+}
+export type AkisParcasi =
+  "baslangic" | "kosul" | "evet" | "hayir" | "govde" | "guncelleme" | "sonra";
+
+const girinti = (s: string) => s.length - s.trimStart().length;
+const kisalt = (s: string) => (s.length > 28 ? `${s.slice(0, 27)}…` : s);
+
+export function akisCikar(t: Trace): Akis | null {
+  const basliklar = t.code.flatMap((s, i) =>
+    /\b(for|while|do)\b/.test(s.replace(/"[^"]*"|\/\/.*$/g, "")) ? [i] : [],
+  );
+  const [ilk] = basliklar;
+  if (ilk === undefined || basliklar.length !== 1) return null;
+  const satir = t.code[ilk] ?? "";
+  const k = kosulMetni(satir);
+  if (!k?.kosul || k.tur === "if") return null;
+  const son = t.code.findIndex(
+    (s, i) =>
+      i > ilk && s.trim().startsWith("}") && girinti(s) === girinti(satir),
+  );
+  if (son < 0) return null;
+  const govde = t.code.slice(ilk + 1, son).filter((s) => s.trim());
+  // Turu yarıda kesen komut varsa basit şema yanıltıcı olur.
+  if (!govde.length || govde.some((s) => /\b(break|continue|return)\b/.test(s)))
+    return null;
+  const sonra = t.code.slice(son + 1).find((s) => /[;{]/.test(s));
+  const parca = /\((.*)\)/.exec(satir)?.[1]?.split(";") ?? [];
+  return {
+    tur: k.tur === "for" ? "for" : "while",
+    ...(k.tur === "for"
+      ? {
+          baslangic: kisalt(parca[0]?.trim() ?? ""),
+          guncelleme: kisalt(parca[2]?.trim() ?? ""),
+        }
+      : {}),
+    kosul: kisalt(k.kosul),
+    govde:
+      govde.length === 1
+        ? kisalt((govde[0] ?? "").trim())
+        : `${govde.length} satır (${ilk + 2}–${son})`,
+    sonra: sonra ? kisalt(sonra.trim()) : "program sürer",
+    ilk,
+    son,
+  };
+}
+
+/** Adımda çalışan parçalar; döngüyle ilgisi yoksa boş. */
+export function akisAdimi(
+  a: Akis,
+  t: Trace,
+  bilgi: AdimBilgisi[],
+  i: number,
+): AkisParcasi[] {
+  const satir = t.steps[i]?.line ?? null;
+  if (satir === null || satir < a.ilk) return [];
+  if (satir > a.son) return ["sonra"];
+  if (satir !== a.ilk) return ["govde"];
+  const onceki = t.steps[i - 1]?.line ?? null;
+  const donus = onceki !== null && onceki >= a.ilk && onceki <= a.son;
+  const p: AkisParcasi[] = ["kosul", bilgi[i]?.kosul?.sonuc ? "evet" : "hayir"];
+  if (a.tur === "for") p.unshift(donus ? "guncelleme" : "baslangic");
+  return p;
+}

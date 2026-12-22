@@ -185,7 +185,7 @@ const HAZIR_NOT =
   "Hazır örnek: sonuçlar ders için hesaplandı. Bu ekran SQL Server çalıştırmaz.";
 
 /** Sorgu ile beklenen sonucu yan yana gösterir. */
-function SorguVeSonuc({ sorgu }: { sorgu: Sorgu }) {
+export function SorguVeSonuc({ sorgu }: { sorgu: Sorgu }) {
   const r = sorguSonucu(sorgu);
   return (
     <>
@@ -229,7 +229,7 @@ function Iletiler({ satirlar }: { satirlar?: string[] }) {
 }
 
 /** Betiğin metni ile son durumu; ders bölümlerinde kullanılır. */
-function BetikOzeti({ betik }: { betik: Betik }) {
+export function BetikOzeti({ betik }: { betik: Betik }) {
   const son = betik.adimlar.at(-1);
   return (
     <>
@@ -246,20 +246,13 @@ function BetikOzeti({ betik }: { betik: Betik }) {
 }
 
 /** Birden çok tablolu sorgunun ya da komutun adım adım gösterimi. */
-export function BetikSahnesi({
-  betik,
-  baslik = "Sorguyu adım adım izle",
-}: {
-  betik: Betik;
-  baslik?: string;
-}) {
+export function BetikSahnesi({ betik }: { betik: Betik }) {
   const [i, setI] = useState(0);
   const a = betik.adimlar[i];
   const son = betik.adimlar.length - 1;
   if (!a) return null;
   return (
-    <section className="pb-demo" aria-labelledby="pb-sahne-baslik">
-      <h2 id="pb-sahne-baslik">{baslik}</h2>
+    <>
       <p className="pb-demo-note">
         {HAZIR_NOT} Adımlar mantıksal işlem sırasını gösterir; sunucunun
         fiziksel çalışma planı farklı olabilir.
@@ -310,7 +303,7 @@ export function BetikSahnesi({
           <AdimTablolari tablolar={a.tablolar} />
         </div>
       </div>
-    </section>
+    </>
   );
 }
 
@@ -397,8 +390,7 @@ export function SorguSahnesi({ sorgu }: { sorgu: Sorgu }) {
   const bolum =
     a.asama === "DISTINCT" || a.asama === "TOP" ? "SELECT" : a.asama;
   return (
-    <section className="pb-demo" aria-labelledby="pb-sahne-baslik">
-      <h2 id="pb-sahne-baslik">Sorguyu adım adım izle</h2>
+    <>
       <p className="pb-demo-note">{HAZIR_NOT}</p>
       <SorguMetni
         satirlar={metin.map((s) => s.metin)}
@@ -450,6 +442,6 @@ export function SorguSahnesi({ sorgu }: { sorgu: Sorgu }) {
           satirlar={a.sonuc.satirlar}
         />
       )}
-    </section>
+    </>
   );
 }

@@ -178,6 +178,7 @@ kbd {
 }
 .pb-trail ol {
   display: flex;
+  align-items: center;
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -189,6 +190,21 @@ kbd {
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.pb-trail button {
+  min-height: 24px;
+  line-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.pb-trail button:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+.pb-trail button:focus-visible {
+  outline-offset: -2px;
 }
 .pb-trail li + li::before {
   /* Ayırıcı yalnız görseldir; erişilebilir adın parçası olmaz. */
@@ -1063,5 +1079,43 @@ label:has(> input[type="checkbox"], > input[type="radio"]) {
 
 /* Başlık, sayfa değişince ekran okuyucu için odak alır; etkileşimli olmadığından çerçeve çizilmez. */
 h1:focus-visible {
+  outline: none;
+}
+
+/* Panel ayırıcılar: ince çizgi, üzerine gelince vurgu. */
+.pb-splitter {
+  position: relative;
+  background: transparent;
+  touch-action: none;
+}
+.pb-splitter::after {
+  content: "";
+  position: absolute;
+  background: transparent;
+  border-radius: 2px;
+}
+.pb-splitter-vertical {
+  cursor: col-resize;
+}
+.pb-splitter-vertical::after {
+  top: 30%;
+  bottom: 30%;
+  left: 2px;
+  width: 2px;
+}
+.pb-splitter-horizontal {
+  cursor: row-resize;
+}
+.pb-splitter-horizontal::after {
+  left: 30%;
+  right: 30%;
+  top: 2px;
+  height: 2px;
+}
+.pb-splitter:hover::after,
+.pb-splitter:focus-visible::after {
+  background: var(--accent);
+}
+.pb-splitter:focus-visible {
   outline: none;
 }

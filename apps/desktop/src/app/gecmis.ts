@@ -35,9 +35,17 @@ export type Kip = "yeni" | "yerine" | "yukari";
 const ANAHTAR = "praxbyte.gezinme";
 const EN_COK = 50;
 
-/** Aynı sayfa sayılan görünümler: editör seçimi ve bölüm sekmesi ayrı sayfa değildir. */
+/**
+ * Aynı sayfa sayılan görünümler: editör seçimi ve sekme değişimi ayrı sayfa değildir. Bir eğitimin
+ * merkezi ve oradan açılan bölümler (0.9.0) kendi sayfasıdır.
+ */
 export function sayfa(v: View): string {
-  if (v.screen === "lessons") return `lessons:${v.lesson ?? ""}`;
+  if (v.screen === "lessons") {
+    if (v.lesson || !v.egitim) return `lessons:${v.lesson ?? ""}`;
+    return v.bolum && v.bolum !== "dersler"
+      ? `lessons/${v.egitim}:${v.bolum}`
+      : `lessons/${v.egitim}`;
+  }
   if (v.screen === "project") return `project:${v.projectId}`;
   return v.screen;
 }
@@ -140,6 +148,16 @@ export function komsu(yon: -1 | 1): string | null {
   const x = g.girdiler[g.konum + yon];
   return x ? (x.ad ?? "önceki sayfa") : null;
 }
+
+/** Eğitim merkezinin geçmişte en son açık bırakılan sekmesi; ders açıkken üst sayfaya dönüşte kullanılır. */
+export function sonSekme(g: Gecmis, egitim: string) {
+  const x = g.girdiler
+    .slice(0, g.konum + 1)
+    .filter((y) => sayfa(y.view) === `lessons/${egitim}`)
+    .at(-1);
+  return x?.view.screen === "lessons" ? x.view.sekme : undefined;
+}
+export const merkezSekmesi = (egitim: string) => sonSekme(oku(), egitim);
 
 export function adlandir(ad: string) {
   const g = oku();

@@ -15,6 +15,10 @@ export type View =
       lesson?: string;
       returnTo?: string;
       bolum?: EgitimBolumu;
+      /** Açık eğitimin kimliği (0.9.0); yoksa bütün eğitimlerin ana sayfası. */
+      egitim?: string;
+      /** Eğitim merkezinin açık sekmesi. */
+      sekme?: MerkezSekmesi;
       /** Ders, son kalınan bölümden açılır. */
       devam?: boolean;
     }
@@ -37,6 +41,10 @@ const BOLUMLER = [
 ] as const;
 /** Eğitimler ekranının bölümü (0.8.7). */
 export type EgitimBolumu = (typeof BOLUMLER)[number];
+
+const SEKMELER = ["genel", "dersler", "harita", "projeler", "tekrar"] as const;
+/** Bir eğitimin merkezindeki sekmeler (0.9.0). */
+export type MerkezSekmesi = (typeof SEKMELER)[number];
 
 const VIEW_KEY = "praxbyte.gorunum";
 const OPENS_KEY = "praxbyte.acilislar";
@@ -91,6 +99,8 @@ export function readView(): View {
       ...(typeof v.lesson === "string" ? { lesson: v.lesson } : {}),
       ...(typeof v.returnTo === "string" ? { returnTo: v.returnTo } : {}),
       ...(v.bolum && BOLUMLER.includes(v.bolum) ? { bolum: v.bolum } : {}),
+      ...(typeof v.egitim === "string" ? { egitim: v.egitim } : {}),
+      ...(v.sekme && SEKMELER.includes(v.sekme) ? { sekme: v.sekme } : {}),
       ...(v.devam === true ? { devam: true } : {}),
     };
   if (
