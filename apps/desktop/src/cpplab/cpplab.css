@@ -34,8 +34,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 10px;
-  overflow: auto;
+  padding: 10px 0 0;
 }
 .cpp-yeni {
   display: grid;
@@ -87,18 +86,10 @@
   flex: none;
   color: var(--muted);
 }
-.cpp-aciklama {
-  margin: 6px 4px 0;
-  font-size: 13px;
-  color: var(--text);
-}
 .cpp-not {
   margin: 0 4px;
   font-size: 12px;
   color: var(--muted);
-}
-.pb-splitter-yer {
-  min-width: 0;
 }
 
 /* Alt panel içerikleri */
@@ -116,10 +107,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-.cpp-girdi label {
-  font-size: 12px;
-  color: var(--muted);
 }
 .cpp-girdi textarea {
   resize: vertical;
@@ -178,7 +165,7 @@
 }
 .cpp-sorun-ileti strong {
   margin-bottom: 4px;
-  font-size: calc(14px * var(--lab-olcek));
+  font-size: 14px;
   line-height: 1.5;
 }
 .cpp-ekran button:focus-visible {
@@ -261,7 +248,7 @@
   flex: 1;
   min-width: 0;
 }
-.cpp-sol .pb-link-button {
+.cpp-ekran .pb-link-button {
   border: 0;
   background: none;
   padding: 0 2px;
@@ -270,11 +257,11 @@
   cursor: pointer;
   text-decoration: underline;
 }
-.cpp-sol .pb-link-button:disabled {
+.cpp-ekran .pb-link-button:disabled {
   color: var(--muted);
   cursor: default;
 }
-.cpp-sol .cpp-tehlike {
+.cpp-ekran .cpp-tehlike {
   color: var(--error);
 }
 .cpp-geri-al {
@@ -332,24 +319,17 @@
 }
 
 /* 0.7.3F etkileşimli konsol */
-.cpp-etkilesim-secim {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  font-size: 0.85rem;
-}
 .cpp-canli {
   margin: 0 0 8px;
   white-space: pre-wrap;
   word-break: break-word;
-  font-family: var(--pb-font-mono, monospace);
+  font-family: var(--mono, ui-monospace, monospace);
 }
 .cpp-canli-hata {
-  color: var(--pb-danger, #f07178);
+  color: var(--error);
 }
 .cpp-canli-girdi {
-  color: var(--pb-accent, #7fd88f);
+  color: var(--accent);
 }
 .cpp-canli-giris {
   display: flex;
@@ -363,5 +343,158 @@
 }
 .cpp-canli-giris input {
   flex: 1 1 240px;
-  font-family: var(--pb-font-mono, monospace);
+  font-family: var(--mono, ui-monospace, monospace);
+}
+
+/* 0.7.8A sol panel: dosyalar üstte, örnekler altta; ikisi ayrı kaydırılır */
+#cpp-sol > *,
+#cpp-alt > * {
+  zoom: var(--lab-olcek, 1);
+}
+.cpp-ekran .lab-arac {
+  overflow: visible;
+}
+.cpp-ara {
+  position: relative;
+  flex: none;
+  margin: 0 10px;
+}
+.cpp-ara svg {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--muted);
+  pointer-events: none;
+}
+.cpp-ara input {
+  width: 100%;
+  padding: 6px 8px 6px 30px;
+  font-size: 13px;
+}
+.cpp-bolum {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 6px;
+}
+.cpp-dosyalarim {
+  flex: 0 1 auto;
+  max-height: 48%;
+}
+.cpp-hazir {
+  flex: 1 1 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+.cpp-bolum-bas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  min-height: 30px;
+  padding: 0 6px 0 10px;
+}
+.cpp-bolum-bas h2 {
+  margin: 0;
+}
+.cpp-kaydir {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 10px 10px;
+}
+.cpp-bolum .cpp-yeni,
+.cpp-bolum .cpp-geri-al {
+  flex: none;
+  margin: 0 10px;
+}
+.cpp-yeni .pb-input {
+  padding: 7px 10px;
+}
+.cpp-satir-islem {
+  display: flex;
+  gap: 14px;
+  padding: 2px 12px 6px 14px;
+  font-size: 12px;
+}
+.cpp-aciklama {
+  margin: 4px 4px 8px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.cpp-kayit {
+  flex: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cpp-kayit[data-durum="Kaydedildi"] {
+  color: var(--accent);
+}
+.cpp-kayit[data-durum="Değiştirildi"] {
+  color: var(--warn);
+}
+.cpp-kayit[data-durum="Kaydedilemedi"] {
+  color: var(--error);
+}
+
+/* 0.7.8A konsol: girdi kipi, geçmiş ve çıktı araçları */
+.cpp-konsol-arac {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding-right: 6px;
+}
+.cpp-konsol-arac .lab-dugme {
+  height: 26px;
+  font-size: 12px;
+}
+.cpp-etkilesim-secim {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 4px;
+  padding: 0;
+  border: 0;
+  font-size: 13px;
+}
+.cpp-etkilesim-secim legend {
+  padding: 0 0 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cpp-etkilesim-secim label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cpp-etkilesim-secim input {
+  accent-color: var(--accent);
+}
+.cpp-girdi-islem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 12px;
+}
+.cpp-girdi-islem select {
+  flex: 1 1 130px;
+  min-width: 0;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+.cpp-ekran .lab-dugme:disabled {
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: default;
+}
+/* Üç komut dar pencerede de sığar; adları gizlenmez. */
+.cpp-ekran .lab-arac .lab-dugme-ad {
+  position: static;
+  width: auto;
+  height: auto;
+  clip: auto;
 }

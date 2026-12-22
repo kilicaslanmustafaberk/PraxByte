@@ -567,7 +567,7 @@ function LessonView(props: {
           <p className="pb-demo-note">
             Bu konuyu işleyen hazır örneği gerçek derleyiciyle derleyip
             çalıştırabilirsin. Örnek salt okunur açılır; değiştirmek için
-            laboratuvarda “Örneği kopyala” ile kendi dosyana kopyala. Derse
+            laboratuvarda “Kopyala ve düzenle” ile kendi dosyana al. Derse
             dönünce kaldığın yer korunur.
           </p>
           {props.onOpenCpp ? (

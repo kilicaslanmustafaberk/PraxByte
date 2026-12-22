@@ -98,11 +98,7 @@ try {
 	await denetle("cpp-laboratuvar");
 
 	await click("[data-ornek=merhaba]");
-	await d(`${q(".cpp-etkilesim-secim input")}.click()`);
-	// Önceki örneğin girdisi gitmesin: program girdi bekler hâlde görüntülenir.
-	await d(
-		`(()=>{const t=${q("#cpp-girdi")};Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,'');t.dispatchEvent(new Event('input',{bubbles:true}));return true})()`,
-	);
+	await d(`${q("input[value=calisirken]")}.click()`);
 	await key("F5", 116);
 	await wait(q("#cpp-canli-girdi"), 400);
 	await wait(

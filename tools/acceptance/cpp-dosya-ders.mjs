@@ -80,6 +80,17 @@ async function ad(t) {
 	await d(`${q("#cpp-ad")}.select()`);
 	await input(t);
 }
+/** 0.7.8A: ad kutusu yalnız "Yeni dosya" veya "Yeniden adlandır" ile açılır. */
+async function yeniDosya(t) {
+	await button("Yeni dosya");
+	await ad(t);
+	await button("Oluştur");
+}
+async function adlandir(t) {
+	await button("Yeniden adlandır");
+	await ad(t);
+	await button("Adı değiştir");
+}
 const ws = async () =>
 	inv("workspace_load", { session: (await inv("profile_active")).session });
 const cppIds = async () =>
@@ -152,18 +163,15 @@ try {
 	tamam("RAII örneği gerçek derleyiciyle çalıştı");
 
 	// --- Dosya işlemleri
-	await ad("toplam");
 	await click("[data-ornek=iki-sayi-toplam]");
-	await ad("toplam");
-	await button("Örneği kopyala");
+	await button("Kopyala ve düzenle");
 	await wait(q(".cpp-dosya[aria-current=true]"));
 	await shot("yeni-dosya");
 	await wait(q(".cm-content[contenteditable=true]"));
 	await d(`${q(".cm-content")}.focus()`);
 	await input("// çalışma notu\n");
 	// Otomatik kayıt beklenmeden yeniden adlandırma: önce kayıt yapılmalı.
-	await ad("Toplam_ödev");
-	await button("Yeniden adlandır");
+	await adlandir("Toplam_ödev");
 	await wait(
 		`${q(".cpp-dosya[aria-current=true]")}?.innerText==='Toplam_ödev.cpp'`,
 	);
@@ -177,16 +185,14 @@ try {
 	await shot("yeniden-adlandirma");
 	tamam("Kaydedilmemiş değişiklikle yeniden adlandırma; Türkçe ad");
 
-	await ad("toplam_ÖDEV");
-	await button("Yeni dosya");
+	await yeniDosya("toplam_ÖDEV");
 	await wait("document.body.innerText.includes('zaten var')");
-	await ad("a.b");
-	await button("Yeni dosya");
+	await yeniDosya("a.b");
 	await wait(
 		"document.body.innerText.includes('boşluk ve nokta kullanılamaz')",
 	);
-	await ad("TOPLAM_ödev");
-	await button("Yeniden adlandır");
+	await button("Vazgeç");
+	await adlandir("TOPLAM_ödev");
 	await wait(
 		`${q(".cpp-dosya[aria-current=true]")}?.innerText==='TOPLAM_ödev.cpp'`,
 	);
@@ -194,8 +200,7 @@ try {
 		"Büyük-küçük harf çakışması ve geçersiz ad reddedildi; harf büyüklüğü değişikliği serbest",
 	);
 
-	await ad("ikinci");
-	await button("Yeni dosya");
+	await yeniDosya("ikinci");
 	await wait("document.querySelectorAll('.cpp-dosya').length===2");
 	// Hızlı dosya geçişi
 	for (let i = 0; i < 4; i++) {

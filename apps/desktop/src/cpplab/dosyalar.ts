@@ -39,7 +39,6 @@ export function useCppDosyalari(
   const [hazir, setHazir] = useState(false);
   const [uyari, setUyari] = useState("");
   const [durum, setDurum] = useState("");
-  const [ad, setAd] = useState("");
   const [dosya, setDosya] = useState<string | null>(null);
   const acik = useRef<string | null>(null);
   const kirli = useRef(false);
@@ -194,7 +193,6 @@ export function useCppDosyalari(
           }))
         )
           return false;
-        setAd("");
       }
       const belge = id ? belgeler.current.get(id) : null;
       if (id && !belge) return false;
@@ -216,7 +214,7 @@ export function useCppDosyalari(
     });
   }
   /** Açık dosyayı önce kaydeder, sonra yeniden adlandırır. */
-  function yenidenAdlandir(yeniAd: string) {
+  function yenidenAdlandir(yeniAd: string, bitti?: (id: string) => void) {
     return gec(async () => {
       const eski = acik.current;
       if (!eski || !session || surum.current === null) return false;
@@ -246,8 +244,8 @@ export function useCppDosyalari(
       belgeler.current.delete(eski);
       if (belge) belgeler.current.set(id, { ...belge, id });
       acik.current = id;
+      bitti?.(id);
       setDosya(id);
-      setAd("");
       setUyari("");
       if (sonAnahtar) localStorage.setItem(sonAnahtar, id);
       setDurum("Kaydedildi");
@@ -323,8 +321,6 @@ export function useCppDosyalari(
     hazir,
     durum,
     uyari,
-    ad,
-    setAd,
     dosya,
     /** Son kaydın çalışma alanı sürümü; dosyadan derlemede kullanılır (0.7.7B). */
     surum: () => surum.current,

@@ -1,0 +1,213 @@
+// 0.7.8A arayüz sınaması (taklit arka uç): sol panel, girdi ayrılığı, konsol ve kısayollar.
+// Kullanım: node tools/acceptance/cpp-arayuz.mjs <ekran-klasörü>
+import assert from "node:assert/strict";
+import { join, resolve } from "node:path";
+import { sleep, taklitAc } from "./cpp-taklit.mjs";
+
+const ekran = resolve(process.argv[2]);
+const gorunum = { screen: "cpplab", editor: "codemirror" };
+const gecti = (m) => console.log(`GEÇTİ  ${m}`);
+const girdi = `document.querySelector("#cpp-girdi")?.value`;
+const hazir = `document.querySelector("[data-islem=calistir][aria-disabled=false]")`;
+const ornek = (a) => `document.querySelector("[data-ornek=${a}]")`;
+const acikDosya = `document.querySelector(".cpp-dosya[aria-current=true]")?.innerText`;
+
+async function calistir(is, secenek) {
+	const t = await taklitAc({ gorunum, ...secenek });
+	try {
+		await t.bekle(hazir);
+		await is(t);
+		assert.deepEqual(t.hatalar, []);
+		assert.deepEqual(await t.d("__taklit.bilinmeyen ?? []"), []);
+	} catch (e) {
+		await t.cek(join(ekran, `hata-${is.name}.png`));
+		throw e;
+	} finally {
+		await t.kapat();
+	}
+}
+
+const akis = (t) => ({
+	yeniDosya: async (ad) => {
+		await t.tikla(t.metin("Yeni dosya"));
+		await t.deger("#cpp-ad", ad);
+		await t.tikla(t.metin("Oluştur"));
+	},
+});
+
+async function dosyalar(t) {
+	const { yeniDosya } = akis(t);
+	await t.cek(join(ekran, "lab-acilis.png"));
+	// Arama
+	await t.deger("#cpp-ara", "sicaklik");
+	await t.bekle(ornek("sicaklik"));
+	assert.equal(await t.d(`document.querySelectorAll("[data-ornek]").length`), 1);
+	await t.d(`${t.q("#cpp-ara")}.focus()`);
+	await t.tus("Escape");
+	assert.equal(await t.d(`${t.q("#cpp-ara")}.value`), "");
+	assert.ok(await t.d(`!!${t.q(".cpp-ekran")}`));
+	gecti("Türkçe arama; Esc aramayı temizler, ekrandan çıkmaz");
+	// Girdi ayrılığı
+	await t.tikla(ornek("iki-sayi-toplam"));
+	await t.bekle(`${girdi} === "17 25"`);
+	await t.deger("#cpp-girdi", "3 4");
+	await t.tikla(ornek("raii"));
+	await t.bekle(`${girdi} === ""`);
+	await t.tikla(ornek("merhaba"));
+	await t.bekle(`${girdi} === "Dünya"`);
+	await t.tikla(ornek("iki-sayi-toplam"));
+	await t.bekle(`${girdi} === "3 4"`);
+	await t.tikla(t.metin("Örnek girdiye dön"));
+	await t.bekle(`${girdi} === "17 25"`);
+	await t.deger("[aria-label='Önceki girdiler']", "0");
+	await t.bekle(`${girdi} === "3 4"`);
+	gecti("girdi örneğe özel; örnek girdiye dönünce yazılan metin geçmişten geri alınır");
+	// Kopya
+	await t.tikla(t.metin("Kopyala ve düzenle"));
+	await t.bekle(`${acikDosya} === "iki-sayi-toplam.cpp"`);
+	assert.equal(await t.d(`__taklit.d.taslaklar["cpp-iki-sayi-toplam"].code.includes("std::cin")`), true);
+	await t.bekle(`!${t.q("#cpp-alt")}`);
+	await t.cek(join(ekran, "lab-dosya.png"));
+	gecti("tek tıkla düzenlenebilir kopya; çalıştırılamayan dosyada editör bütün alanı kullanır");
+	// Kayıt durumları
+	await t.d(`document.querySelector(".cm-content").focus()`);
+	await t.yaz("// öğrenci ığş\n");
+	assert.equal(await t.d(`${t.q(".cpp-kayit")}.innerText`), "Değiştirildi");
+	await t.tus("s", 2);
+	await t.bekle(`${t.q(".cpp-kayit")}.innerText === "Kaydedildi"`);
+	assert.ok(await t.d(`__taklit.d.taslaklar["cpp-iki-sayi-toplam"].code.includes("öğrenci ığş")`));
+	await t.d("__taklit.kayitHatasi = true");
+	await t.yaz("// kaybolmasın\n");
+	await t.tus("s", 2);
+	await t.bekle(`${t.q(".cpp-kayit")}.innerText === "Kaydedilemedi"`);
+	await t.d(`${ornek("raii")}.click()`);
+	await sleep(200);
+	assert.ok(await t.d(`document.querySelector(".cm-content").innerText.includes("kaybolmasın")`));
+	await t.cek(join(ekran, "lab-kayit-hatasi.png"));
+	await t.d("__taklit.kayitHatasi = false");
+	await t.tus("s", 2);
+	await t.bekle(`${t.q(".cpp-kayit")}.innerText === "Kaydedildi"`);
+	gecti("Değiştirildi, Kaydedildi, Kaydedilemedi; kayıt başarısızken belge değişmez");
+	// Yeniden adlandırma
+	await t.tikla(t.metin("Yeniden adlandır"));
+	assert.equal(await t.d(`${t.q("#cpp-ad")}.value`), "iki-sayi-toplam");
+	await t.cek(join(ekran, "lab-adlandir.png"));
+	await t.tus("Escape");
+	await t.bekle(`!${t.q("#cpp-ad")} && ${t.q(".cpp-ekran")}`);
+	await t.tikla(t.metin("Yeniden adlandır"));
+	await t.deger("#cpp-ad", "Ödev_Son");
+	await t.tus("Enter");
+	await t.bekle(`${acikDosya} === "Ödev_Son.cpp" && !${t.q("#cpp-ad")}`);
+	assert.equal(
+		await t.d(`JSON.parse(localStorage.getItem("cpp-girdi-p1")).find((x) => x[0] === "cpp-Ödev_Son")[1].metin`),
+		"3 4",
+	);
+	gecti("yeniden adlandırma Enter ile, Esc yalnız formu kapatır; girdi dosyayla taşınır");
+	await yeniDosya("ödev_son");
+	await t.bekle(`document.body.innerText.includes("zaten var")`);
+	await yeniDosya("a.b");
+	await t.bekle(`document.body.innerText.includes("boşluk ve nokta kullanılamaz")`);
+	assert.equal(await t.d(`${t.q("#cpp-ad")}.value`), "a.b");
+	await t.tikla(t.metin("Vazgeç"));
+	// Silme ve geri alma
+	await t.tikla(t.metin("Sil"));
+	await t.bekle(t.q(".cpp-geri-al"));
+	await t.cek(join(ekran, "lab-silindi.png"));
+	await t.tikla(t.metin("Geri al"));
+	await t.bekle(`${acikDosya} === "Ödev_Son.cpp"`);
+	await t.tikla(t.metin("Sil"));
+	await t.d(`${t.q(".cpp-cop")}.open = true`);
+	await t.tikla(t.metin("Kalıcı sil"));
+	await t.tikla(t.metin("Eminim, kalıcı sil"));
+	await t.bekle(`!${t.q(".cpp-cop")}`);
+	assert.ok(!(await t.d(`localStorage.getItem("cpp-girdi-p1").includes("Ödev_Son")`)));
+	gecti("geçersiz ad formda kalır; silme, geri alma ve kalıcı silme");
+}
+
+async function konsol(t) {
+	await t.tikla(ornek("iki-sayi-toplam"));
+	await t.bekle(`${girdi} === "17 25"`);
+	await t.tus("F5");
+	await t.bekle(`${t.q(".cpp-stdout")}?.innerText.includes("Toplam: 42")`);
+	await t.cek(join(ekran, "lab-calisti.png"));
+	await t.tikla(t.metin("Temizle"));
+	await t.bekle(`!${t.q(".cpp-stdout")}`);
+	assert.equal(await t.d(girdi), "17 25");
+	gecti("F5 çalıştırır; Temizle yalnız çıktıyı siler, girdi kalır");
+	await t.tikla(ornek("derleme-hatasi"));
+	await t.tus("F7");
+	await t.tikla(t.q(".cpp-sorun"));
+	await t.bekle(`document.body.innerText.includes("Satır 2, Sütun 25")`);
+	assert.ok(await t.d(`document.activeElement.closest(".cm-editor") !== null`));
+	await t.cek(join(ekran, "lab-hata.png"));
+	gecti("derleme hatasına basınca ilgili satıra gidilir");
+	// Etkileşimli kip
+	await t.tikla(ornek("merhaba"));
+	await t.tikla(t.q("input[value=calisirken]"));
+	assert.ok(!(await t.d(`!!${t.q("#cpp-girdi")}`)));
+	await t.tus("F5");
+	await t.bekle(`${t.q("[role=status].lab-durum")}.innerText.includes("girdi bekliyor")`);
+	await t.cek(join(ekran, "lab-bekliyor.png"));
+	await t.deger("#cpp-canli-girdi", "Çağrı Öz");
+	assert.equal(await t.d("document.activeElement.id"), "cpp-canli-girdi");
+	await t.tus("Enter");
+	await t.bekle(`${t.q(".cpp-canli")}.innerText.includes("Merhaba Çağrı Öz")`);
+	assert.deepEqual(await t.d("__taklit.calisan.at(-1)"), { girdi: "", etkilesimli: true });
+	await t.tikla(t.q("input[value=onceden]"));
+	assert.equal(await t.d(girdi), "Dünya");
+	gecti("iki girdi kipi ayrı; önceden yazılan metin canlı kipte gönderilmez ve kaybolmaz");
+	// Durdurma ve süre aşımı
+	await t.tikla(ornek("sonsuz-dongu"));
+	await t.tus("F5");
+	await t.bekle(t.q("[data-islem=durdur][aria-disabled=false]"));
+	await t.tus("F5", 8);
+	await t.bekle(`${t.q(".cpp-son")}?.innerText.includes("iptal edildi")`);
+	await t.tus("F5");
+	await t.bekle(`${t.q(".cpp-son")}?.innerText.includes("süresi aşıldı")`, 120);
+	gecti("Shift+F5 durdurur; süre aşımı ayrı gösterilir");
+	// Yazı boyutu ve panel
+	await t.tikla(t.q("[aria-label='Yazı boyutu']"));
+	await t.cek(join(ekran, "lab-yazi.png"));
+	await t.tikla(t.q("[aria-label='Editör yazısını büyüt']"));
+	await t.bekle(`getComputedStyle(document.querySelector(".cm-content")).fontSize === "15px"`);
+	await t.d(`document.querySelector("[role=separator][aria-label='Sol panel genişliği']").focus()`);
+	const once = await t.d(`${t.q("#cpp-sol")}.offsetWidth`);
+	await t.gonder("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
+	await t.bekle(`${t.q("#cpp-sol")}.offsetWidth > ${once}`);
+	gecti("editör yazı boyutu ve sol panel genişliği değişir");
+}
+
+/** Yoğun liste: 40 dosya ve bütün örnek grupları açık; farklı ekran ve ölçeklerde taşma yok. */
+async function boyutlar(t) {
+	for (const [w, h, olcek] of [
+		[1920, 1080, 1], [1920, 1080, 1.25], [1920, 1080, 1.5], [2560, 1600, 1], [2560, 1600, 1.5], [2560, 1600, 2],
+	]) {
+		await t.boyut(Math.round(w / olcek), Math.round(h / olcek), olcek);
+		await t.d(`document.querySelectorAll(".cpp-grup").forEach((g) => { g.open = true; })`);
+		await sleep(300);
+		const s = await t.d(`(() => {
+			const k = (e) => document.querySelector(e).getBoundingClientRect();
+			const kay = [...document.querySelectorAll(".cpp-kaydir")];
+			return {
+				sayfa: document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight,
+				dosyaUst: k(".cpp-dosyalarim").top, dosyaAlt: k(".cpp-dosyalarim").bottom, ornekAlt: k(".cpp-hazir").bottom, solAlt: k("#cpp-sol").bottom,
+				kayan: kay.map((e) => e.scrollHeight > e.clientHeight), ornekBoy: kay[1].clientHeight, dosyaBoy: kay[0].clientHeight,
+				editor: k(".pb-editor-host").height, yatay: kay.some((e) => e.scrollWidth > e.clientWidth + 1),
+				tasan: [...document.querySelectorAll(".cpp-ekran .lab-dugme, .pb-status, .cpp-ekran .pb-tab, .cpp-girdi *")].filter((e) => e.offsetWidth && (e.getBoundingClientRect().right > innerWidth + 1)).map((e) => e.innerText),
+			};
+		})()`);
+		const ad = `${w}x${h} %${olcek * 100}`;
+		assert.ok(s.sayfa, `${ad} sayfa taşıyor`);
+		assert.ok(s.ornekAlt <= s.solAlt + 1 && s.dosyaUst < h / olcek / 3, `${ad} ${JSON.stringify(s)}`);
+		assert.deepEqual(s.kayan, [true, true], ad);
+		assert.ok(s.ornekBoy > 120 && s.dosyaBoy > 90 && s.editor > 180, `${ad} ${JSON.stringify(s)}`);
+		assert.ok(!s.yatay, `${ad} sol panel yatay kayıyor`);
+		assert.deepEqual(s.tasan, [], ad);
+		await t.cek(join(ekran, `lab-${w}x${h}-${olcek * 100}.png`));
+	}
+	gecti("6 ekran ve ölçekte taşma yok; dosyalar ve örnekler ayrı kayar");
+}
+const cok = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`ödev-${String(i + 1).padStart(2, "0")}`, "int main() {}\n"]));
+const r = await Promise.allSettled([calistir(dosyalar), calistir(konsol), calistir(boyutlar, { dosyalar: cok })]);
+for (const x of r) if (x.status === "rejected") console.log("KALDI ", x.reason);
+process.exit(r.every((x) => x.status === "fulfilled") ? 0 : 1);

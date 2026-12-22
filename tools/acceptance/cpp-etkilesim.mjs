@@ -81,11 +81,9 @@ async function satirGonder(t) {
 async function hazir() {
 	await wait(q("[data-islem=calistir][aria-disabled=false]"), 400);
 }
-/** Toplu girdi kutusunu React'in göreceği biçimde doldurur. */
-const girdiYaz = (t) =>
-	d(
-		`(()=>{const t=${q("#cpp-girdi")};const s=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set;s.call(t,${JSON.stringify(t)});t.dispatchEvent(new Event('input',{bubbles:true}));return true})()`,
-	);
+/** 0.7.8A: girdi ya önceden ya çalışırken yazılır; iki kip birbirine karışmaz. */
+const kip = (v) => d(`${q(`input[value=${v}]`)}.click()`);
+const canliMi = `${q("input[value=calisirken]")}.checked`;
 const tamam = (m) => console.log(`GEÇTİ  ${m}`);
 
 try {
@@ -101,13 +99,12 @@ try {
 	await hazir();
 
 	// 1. Toplu kip değişmeden çalışır (varsayılan kapalı).
-	assert.equal(await d(`${q(".cpp-etkilesim-secim input")}.checked`), false);
+	assert.equal(await d(canliMi), false);
 
 	// 2. Çalışırken bir satır: istem görünür, Türkçe ad gönderilir, sonuç canlı gelir.
 	await click("[data-ornek=merhaba]");
-	await d(`${q(".cpp-etkilesim-secim input")}.click()`);
-	await girdiYaz("");
-	assert.equal(await d(`${q(".cpp-etkilesim-secim input")}.checked`), true);
+	await kip("calisirken");
+	assert.equal(await d(canliMi), true);
 	await key("F5", 116);
 	await wait(q("#cpp-canli-girdi"), 400);
 	await wait(
@@ -134,9 +131,9 @@ try {
 		`Array.from(document.querySelectorAll('.cpp-grup')).forEach(g=>g.open=true)`,
 	);
 	await click("[data-ornek=vector-kullanimi]");
-	await girdiYaz("4 8");
 	await key("F5", 116);
 	await wait(q("#cpp-canli-girdi"), 400);
+	await satirGonder("4 8");
 	await satirGonder("15 16");
 	await satirGonder("23 42");
 	await sleep(300);
@@ -145,11 +142,10 @@ try {
 	await wait(`${canli}?.includes('Toplam: 108')`, 100);
 	await wait(`${q(".cpp-son")}?.innerText.includes('Çıkış kodu 0')`);
 	await shot("etkilesim-cok-satir");
-	tamam("İlk girdi + iki canlı satır + Girdiyi bitir: Toplam 108");
+	tamam("Üç canlı satır + Girdiyi bitir: Toplam 108");
 
 	// 4. Girdi beklerken durdurma.
 	await click("[data-ornek=merhaba]");
-	await girdiYaz("");
 	await key("F5", 116);
 	await wait(q("#cpp-canli-girdi"), 400);
 	const t1 = Date.now();
@@ -169,7 +165,6 @@ try {
 
 	// 6. Tekrar çalıştırma: aynı program art arda 5 kez.
 	await click("[data-ornek=merhaba]");
-	await girdiYaz("");
 	for (let i = 0; i < 5; i++) {
 		await hazir();
 		await key("F5", 116);
