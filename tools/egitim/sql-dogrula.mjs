@@ -6,6 +6,7 @@
 // NULL sırası. TOP yerine LIMIT yazılır. Atlananlar sayılarak raporlanır:
 //  - Türkçe metin sıralaması (SQLite'ta Türk alfabesi sırası yok), - WITH TIES, - [..] içeren LIKE deseni.
 // Kod sorularında boşluğun kabul edilen her yazımı da çalıştırılır ve hepsinin aynı sonucu verdiği denetlenir.
+import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -17,6 +18,18 @@ const { TABLOLAR } = await al("tsql/veri.ts");
 const { sorguMetni, sorguSonucu } = await al("tsql/tablo.ts");
 const arg = process.argv.indexOf("--seeds");
 const TOHUM = arg > 0 ? Number(process.argv[arg + 1]) : 200;
+
+// --envanter <yeni.json> özgün T-SQL metnini, veri kümelerini ve denetim
+// beklentilerini saklar. SQL Server yürütmesi ayrı bir aşamadır.
+if (!Number.isSafeInteger(TOHUM) || TOHUM < 1) throw Error("Pozitif tam sayı tohum adedi gerekli");
+const hedef = process.argv.indexOf("--envanter");
+const bekleyen = new Map();
+function kaydet(yer, sql, neden, beklenti) {
+	if (hedef < 0) return;
+	const anahtar = JSON.stringify([sql, neden, beklenti]);
+	if (!bekleyen.has(anahtar)) bekleyen.set(anahtar, { sql, neden, beklenti, yerler: [] });
+	bekleyen.get(anahtar).yerler.push(yer);
+}
 
 const db = new DatabaseSync(":memory:");
 const tip = (t) => (/int/.test(t) ? "INTEGER" : /decimal/.test(t) ? "REAL" : "TEXT");
@@ -46,9 +59,15 @@ const calistir = (sql) => {
 function sorguDenetle(q, yer) {
 	const metin = sorguMetni(q);
 	const yazi = JSON.stringify(q.kosul ?? null);
-	if (q.ust?.esitlerle || /"desen":"[^"]*\[/.test(yazi)) return void say.atlanan++;
+	const sinirli = q.ust?.esitlerle || /"desen":"[^"]*\[/.test(yazi);
+	const sonuc = sorguSonucu(q).satirlar;
+	if (sinirli) {
+		kaydet(yer, metin.join("\n"), q.ust?.esitlerle ? "WITH TIES" : "LIKE aralığı", { sonuc });
+		return void say.atlanan++;
+	}
 	const turler = Object.fromEntries(q.tablo.sutunlar.map((s) => [s.ad, s.tur]));
 	const metinSira = (q.sirala ?? []).some((s) => /char/.test(turler[s.sutun] ?? ""));
+	if (metinSira) kaydet(yer, metin.join("\n"), "Türkçe sıra", { sonuc });
 	if (metinSira && q.ust) return void say.atlanan++;
 	let gercek;
 	try {
@@ -56,7 +75,7 @@ function sorguDenetle(q, yer) {
 	} catch (e) {
 		return void hatalar.push(`${yer}: ${e.message}\n${metin.join("\n")}`);
 	}
-	const beklenen = sorguSonucu(q).satirlar.map(yuvarla);
+	const beklenen = sonuc.map(yuvarla);
 	const kume = (x) => [...x].sort().join("\n");
 	say.sorgu++;
 	if (kume(gercek) !== kume(beklenen))
@@ -75,7 +94,10 @@ function sorguDenetle(q, yer) {
 function alistirmaDenetle(e, yer) {
 	const metin = e.code.join("\n");
 	if (e.kind === "rows") {
-		if (/LIKE N'[^']*\[/.test(metin)) return void say.atlanan++;
+		if (/LIKE N'[^']*\[/.test(metin)) {
+			kaydet(yer, metin, "LIKE aralığı", { anahtarlar: e.answer.map(i => e.tablo.satirlar[i][0]) });
+			return void say.atlanan++;
+		}
 		const sart = /WHERE[\s\S]*?(?=\nORDER BY|;?$)/.exec(metin)?.[0]?.replace(/;$/, "") ?? "";
 		const pk = e.tablo.sutunlar[0].ad;
 		const bulunan = calistir(cevir([`SELECT ${pk} FROM ${e.tablo.ad} ${sart}`])).sort();
@@ -83,6 +105,7 @@ function alistirmaDenetle(e, yer) {
 		say.sorgu++;
 		if (String(bulunan) !== String(cevap)) hatalar.push(`${yer}: satır cevabı farklı: ${bulunan} / ${cevap}\n${metin}`);
 	}
+	if (e.kind === "predict" && /WITH TIES/.test(metin)) kaydet(yer, metin, "WITH TIES", { alanlar: e.fields });
 	if (e.kind === "predict" && metin && !/WITH TIES/.test(metin)) {
 		const f = e.fields.find((x) => x.key === "satir");
 		if (f) {
@@ -101,7 +124,7 @@ function alistirmaDenetle(e, yer) {
 	const yerSor = /^Sonucun (ilk|son) satırı/.exec(e.prompt)?.[1];
 	if (yerSor) {
 		const olcut = /ORDER BY ([^;]*)/.exec(metin)[1].split(", ").map((x) => x.split(" ")[0]);
-		if (olcut.some((s) => /char/.test(e.tablo.sutunlar.find((x) => x.ad === s).tur))) say.siraAtlanan++;
+		if (olcut.some((s) => /char/.test(e.tablo.sutunlar.find((x) => x.ad === s).tur))) { say.siraAtlanan++; kaydet(yer, metin, "Türkçe sıra", { yerSor, cevap: e.questions[0].answer }); }
 		else {
 			say.sira++;
 			const r = JSON.parse(calistir(cevir(e.code)).at(yerSor === "ilk" ? 0 : -1));
@@ -112,13 +135,13 @@ function alistirmaDenetle(e, yer) {
 	}
 	if (e.kind === "fill") {
 		// Olmayan sütun içeren tek soru ailesi (boşluklu ad) çalıştırılamaz.
-		if (e.accept[0][0].startsWith("[")) return void say.atlanan++;
+		if (e.accept[0][0].startsWith("[")) { kaydet(yer, metin.replace("___", e.answer[0]), "Örnek şema gerekli", { kabul: e.accept }); return void say.atlanan++; }
 		let ilk;
 		for (const [b, liste] of e.accept.entries())
 			for (const y of liste) {
 				let k = 0;
 				const dolu = metin.replace(/___/g, () => (k === b ? (k++, y) : e.answer[k++]));
-				if (/LIKE N?'[^']*\[/.test(dolu)) { say.atlanan++; continue; }
+				if (/LIKE N?'[^']*\[/.test(dolu)) { kaydet(yer, dolu, "LIKE aralığı", { bosOlmamali: true, kabul: e.accept }); say.atlanan++; continue; }
 				say.bosluk++;
 				try {
 					const r = calistir(cevir([dolu])).join("\n");
@@ -146,3 +169,9 @@ const tekil = [...new Set(hatalar)];
 for (const h of tekil.slice(0, 15)) console.log(`HATA  ${h}`);
 console.log(`${tekil.length} hata`);
 process.exitCode = tekil.length ? 1 : 0;
+
+if (hedef > 0 && !tekil.length) {
+	const sorgular = [...bekleyen.values()];
+	writeFileSync(process.argv[hedef + 1], JSON.stringify({ tohumSayisi: TOHUM, tablolar: TABLOLAR, sorgular }, null, 2), { flag: "wx" });
+	console.log(sorgular.length, "ayrı SQL Server denetimi");
+}
