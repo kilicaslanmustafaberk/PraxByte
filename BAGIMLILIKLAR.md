@@ -110,3 +110,9 @@ Aşama 0.6B karşılaştırma prototipi için `apps/desktop` içinde tam sürüm
 
 - `windows-sys` 0.61.2 (MIT veya Apache-2.0) kilit dosyasında zaten vardı. Windows hedefinde `Win32_UI_Controls_Dialogs` özelliğiyle doğrudan kullanılıyor. Yerel seçim ve yalnız yeni metin dosyası oluşturma için genel dosya sistemi eklentisi gerekmedi. Diğer platformların seçicisi henüz yok.
 - Kabul testinde mevcut Node.js 26'nın yerleşik `node:sqlite` modülü yalnız ayrı test verisiyle kullanılır. Dağıtılan uygulama bu modüle bağlı değildir.
+
+## 0.7.10 · WASI SDK ve Wasmtime · 22 Aralık 2026
+
+- [WASI SDK 35](https://github.com/WebAssembly/wasi-sdk/releases/tag/wasi-sdk-35), `wasi-sdk-35.0-x86_64-windows.tar.gz`, SHA-256 `1b7b1a913800d15a033e70ec0d2ea5809023e683e08d0d57fd88c752545935ab`. Yalnız geliştirme klasöründe (`research/cpp-lab/arac`); sisteme kurulmadı, PATH değişmedi.
+- `crates/wasi-kosucu`: Wasmtime 48.0.12 (Apache-2.0, LLVM istisnasıyla). Uygulama EXE'sine girmez, öğrenci paketinde ayrı program olarak durur.
+- Paket boyutları, seçenekler ve açık lisans soruları: `tools/surum/dil-paketleri-0.7.10.md`.

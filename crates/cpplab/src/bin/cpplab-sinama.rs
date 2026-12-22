@@ -119,6 +119,7 @@ fn main() {
         "paket-uret" => paket_uret(),
         "wasi-paket-uret" => wasi_paket_uret(),
         "paket-sina" => paket_sina(),
+        "paket-denetle" => paket_denetle(),
         "isci" => isci(),
         "kos" => kos(),
         "yetenek" => {
@@ -2287,6 +2288,78 @@ fn wasi_paket_uret() -> i32 {
         kum::sha256(metin.as_bytes()).unwrap()
     );
     0
+}
+
+/// `paket-denetle <paket> <sürüm>`: doğrulama süreleri ve bozuk paket halleri. Asıl pakete
+/// yazmaz; bozma denemeleri geçici klasördeki kopyada yapılır.
+fn paket_denetle() -> i32 {
+    let a: Vec<String> = std::env::args().collect();
+    let (asil, surum) = (PathBuf::from(&a[2]), a[3].as_str());
+    let ozet = kum::sha256(&std::fs::read(asil.join(paket::BILDIRIM)).expect("bildirim")).unwrap();
+    let mut r = Rapor { satirlar: vec![] };
+    for (ad, d) in [("hizli", paket::Derinlik::Hizli), ("tam", paket::Derinlik::Tam)] {
+        let mut s: Vec<f64> = vec![];
+        let mut iyi = true;
+        for _ in 0..6 {
+            let t = Instant::now();
+            iyi &= paket::dogrula(&asil, &ozet, surum, d).is_ok();
+            s.push(ms(t.elapsed()));
+        }
+        let ilk = s.remove(0);
+        r.ekle(iyi, ad, format!("ilk {ilk:.0} ms, sonraki {} ms", ozet_ms(&mut s)));
+    }
+    let kok = std::env::temp_dir().join(format!("PraxByte Paket ğüşİ {}", std::process::id()));
+    let kopya = kok.join("C++ paketi");
+    fn kopyala(a: &Path, b: &Path) {
+        std::fs::create_dir_all(b).unwrap();
+        for g in std::fs::read_dir(a).unwrap() {
+            let g = g.unwrap();
+            let h = b.join(g.file_name());
+            if g.file_type().unwrap().is_dir() {
+                kopyala(&g.path(), &h);
+            } else {
+                std::fs::copy(g.path(), &h).unwrap();
+            }
+        }
+    }
+    kopyala(&asil, &kopya);
+    let bak = |s: &str| paket::dogrula(&kopya, &ozet, s, paket::Derinlik::Tam).map(|_| ());
+    r.ekle(bak(surum).is_ok(), "tasinmis_turkce_yol", String::new());
+    let red = |r: &mut Rapor, ad: &str, x: Result<(), paket::PaketHata>| {
+        let m = x.err().map(|e| e.to_string());
+        r.ekle(m.is_some(), ad, m.unwrap_or("KABUL EDİLDİ".into()));
+    };
+    red(&mut r, "yanlis_surum", bak("0-0"));
+    let clang = kopya.join("bin").join("clang.exe");
+    let asil_icerik = std::fs::read(&clang).unwrap();
+    let mut degisik = asil_icerik.clone();
+    let orta = degisik.len() / 2;
+    degisik[orta] ^= 1;
+    std::fs::write(&clang, &degisik).unwrap();
+    red(&mut r, "tek_bit_degismis", bak(surum));
+    std::fs::write(&clang, &asil_icerik[..orta]).unwrap();
+    red(&mut r, "yarim_dosya", bak(surum));
+    std::fs::remove_file(&clang).unwrap();
+    red(&mut r, "eksik_dosya", bak(surum));
+    std::fs::write(&clang, &asil_icerik).unwrap();
+    let ek = kopya.join("bin").join("fazla.dll");
+    std::fs::write(&ek, b"x").unwrap();
+    red(&mut r, "fazladan_dll", bak(surum));
+    std::fs::remove_file(&ek).unwrap();
+    r.ekle(bak(surum).is_ok(), "onarilinca_gecer", String::new());
+    let b = kopya.join(paket::BILDIRIM);
+    let mut m = std::fs::read(&b).unwrap();
+    m.push(b'\n');
+    std::fs::write(&b, m).unwrap();
+    red(&mut r, "bildirim_degismis", bak(surum));
+    // Yalnız bu komutun oluşturduğu kopya silinir.
+    let _ = std::fs::remove_dir_all(&kok);
+    i32::from(r.satirlar.iter().any(|s| !s.0))
+}
+
+fn ozet_ms(s: &mut [f64]) -> String {
+    s.sort_by(f64::total_cmp);
+    format!("{:.0} [{:.0}–{:.0}]", s[s.len() / 2], s[0], s[s.len() - 1])
 }
 
 fn paket_sina() -> i32 {
