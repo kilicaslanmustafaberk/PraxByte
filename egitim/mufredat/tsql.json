@@ -2678,9 +2678,13 @@
        "id": "tsql.T13.dizin-index",
        "baslik": "Dizin (index)",
        "hedefler": [
-        "Dizin (index) konusunu küçük bir iş sorusunda kullanır."
+        "Bir sorgu için uygun dizin sütunlarını seçer.",
+        "Dizinin okuma kazancını yazma bedeliyle karşılaştırır."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T10.create-table",
+        "tsql.T02.karsilastirma"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 5,
        "sureDk": 40,
@@ -2688,22 +2692,43 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/sql-server-index-design-guide"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/create-index-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T13.dizin-index.01",
-         "baslik": "Dizin (index)"
+         "baslik": "Kümelenmiş ve kümelenmemiş"
+        },
+        {
+         "id": "tsql.T13.dizin-index.02",
+         "baslik": "Bileşik dizin"
+        },
+        {
+         "id": "tsql.T13.dizin-index.03",
+         "baslik": "Kapsayan dizin"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t13-dizin-index"
       },
       {
        "id": "tsql.T13.sorgu-plani-okuma",
        "baslik": "Sorgu planı okuma",
        "hedefler": [
-        "Sorgu planı okuma konusunu küçük bir iş sorusunda kullanır."
+        "Plandaki temel işleçleri tanır.",
+        "Tahmin ile gerçeğin ayrıldığı yeri bulur."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T13.dizin-index",
+        "tsql.T06.inner-join"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 5,
        "sureDk": 40,
@@ -2711,22 +2736,46 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/performance/execution-plans"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/showplan-logical-and-physical-operators-reference"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/set-statistics-io-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T13.sorgu-plani-okuma.01",
-         "baslik": "Sorgu planı okuma"
+         "baslik": "Tahmini ve gerçek plan"
+        },
+        {
+         "id": "tsql.T13.sorgu-plani-okuma.02",
+         "baslik": "İşleçler"
+        },
+        {
+         "id": "tsql.T13.sorgu-plani-okuma.03",
+         "baslik": "Satır tahmini"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t13-sorgu-plani-okuma"
       },
       {
        "id": "tsql.T13.aranabilir-sargable-kosul",
        "baslik": "Aranabilir (sargable) koşul",
        "hedefler": [
-        "Aranabilir (sargable) koşul konusunu küçük bir iş sorusunda kullanır."
+        "Sütunu fonksiyondan kurtaran eşdeğer koşulu yazar.",
+        "Tarih aralığının sınırlarını doğru seçer."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T13.dizin-index"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 5,
        "sureDk": 40,
@@ -2734,14 +2783,35 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/sql-server-index-design-guide"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/data-types/data-type-precedence-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/between-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T13.aranabilir-sargable-kosul.01",
-         "baslik": "Aranabilir (sargable) koşul"
+         "baslik": "Yalın sütun"
+        },
+        {
+         "id": "tsql.T13.aranabilir-sargable-kosul.02",
+         "baslik": "Yarı açık aralık"
+        },
+        {
+         "id": "tsql.T13.aranabilir-sargable-kosul.03",
+         "baslik": "Tür uyumu"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t13-aranabilir-sargable-kosul"
       }
      ]
     },
@@ -2755,9 +2825,13 @@
        "id": "tsql.T14.try-ve-catch",
        "baslik": "TRY ve CATCH",
        "hedefler": [
-        "TRY ve CATCH konusunu küçük bir iş sorusunda kullanır."
+        "Hata olduğunda hangi satırların çalışacağını izler.",
+        "CATCH içinde açık işlemi geri alır."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T11.begin-commit-ve-rollback",
+        "tsql.T12.degisken-ve-if"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 5,
        "sureDk": 40,
@@ -2765,22 +2839,42 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/try-catch-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/error-number-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T14.try-ve-catch.01",
-         "baslik": "TRY ve CATCH"
+         "baslik": "TRY ve CATCH akışı"
+        },
+        {
+         "id": "tsql.T14.try-ve-catch.02",
+         "baslik": "Hata bilgisi"
+        },
+        {
+         "id": "tsql.T14.try-ve-catch.03",
+         "baslik": "Yarım işi geri alma"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t14-try-ve-catch"
       },
       {
        "id": "tsql.T14.throw",
        "baslik": "THROW",
        "hedefler": [
-        "THROW konusunu küçük bir iş sorusunda kullanır."
+        "Geçerli bir THROW yazar.",
+        "Yakalanan hatayı özgün hâliyle iletir."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T14.try-ve-catch"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 5,
        "sureDk": 40,
@@ -2788,22 +2882,42 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/throw-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/raiserror-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T14.throw.01",
-         "baslik": "THROW"
+         "baslik": "Yeni hata üretme"
+        },
+        {
+         "id": "tsql.T14.throw.02",
+         "baslik": "Yeniden iletme"
+        },
+        {
+         "id": "tsql.T14.throw.03",
+         "baslik": "RAISERROR ile farkı"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t14-throw"
       },
       {
        "id": "tsql.T14.xact-abort-ve-xact-state",
        "baslik": "XACT_ABORT ve XACT_STATE",
        "hedefler": [
-        "XACT_ABORT ve XACT_STATE konusunu küçük bir iş sorusunda kullanır."
+        "XACT_ABORT açık ve kapalıyken sonucu ayırır.",
+        "XACT_STATE değerine göre doğru komutu seçer."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T14.throw"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 5,
        "sureDk": 40,
@@ -2811,14 +2925,35 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/set-xact-abort-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/xact-state-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/try-catch-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T14.xact-abort-ve-xact-state.01",
-         "baslik": "XACT_ABORT ve XACT_STATE"
+         "baslik": "XACT_ABORT"
+        },
+        {
+         "id": "tsql.T14.xact-abort-ve-xact-state.02",
+         "baslik": "XACT_STATE"
+        },
+        {
+         "id": "tsql.T14.xact-abort-ve-xact-state.03",
+         "baslik": "Güvenli iskelet"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t14-xact-abort-ve-xact-state"
       }
      ]
     }

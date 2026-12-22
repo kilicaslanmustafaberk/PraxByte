@@ -34,6 +34,8 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   T10: () => import("./tsql/t10.ts"),
   T11: () => import("./tsql/t11.ts"),
   T12: () => import("./tsql/t12.ts"),
+  T13: () => import("./tsql/t13.ts"),
+  T14: () => import("./tsql/t14.ts"),
   A00: () => import("./asm8086/a00.ts"),
   A01: () => import("./asm8086/a01.ts"),
   A02: () => import("./asm8086/a02.ts"),
@@ -1968,6 +1970,60 @@ export const CATALOG: LessonMeta[] = [
     "Tablo değişince kendiliğinden çalışan betiği güvenle kur.",
     TSQL,
   ),
+  lesson(
+    "İleri",
+    "T13",
+    "Dizin ve başarım",
+    "tsql.t13-dizin-index",
+    "Dizin (index)",
+    "Aranan satırı bütün tabloyu okumadan bul.",
+    TSQL,
+  ),
+  lesson(
+    "İleri",
+    "T13",
+    "Dizin ve başarım",
+    "tsql.t13-sorgu-plani-okuma",
+    "Sorgu planı okuma",
+    "Yavaşlığın yerini plandaki satır sayılarından bul.",
+    TSQL,
+  ),
+  lesson(
+    "İleri",
+    "T13",
+    "Dizin ve başarım",
+    "tsql.t13-aranabilir-sargable-kosul",
+    "Aranabilir (sargable) koşul",
+    "Koşulu, dizinde arama yapılabilecek biçimde yaz.",
+    TSQL,
+  ),
+  lesson(
+    "İleri",
+    "T14",
+    "Hata yönetimi",
+    "tsql.t14-try-ve-catch",
+    "TRY ve CATCH",
+    "Hatayı yakala, yarım kalan işi geri al.",
+    TSQL,
+  ),
+  lesson(
+    "İleri",
+    "T14",
+    "Hata yönetimi",
+    "tsql.t14-throw",
+    "THROW",
+    "Kendi iş kuralını hataya çevir, yakaladığın hatayı ilet.",
+    TSQL,
+  ),
+  lesson(
+    "İleri",
+    "T14",
+    "Hata yönetimi",
+    "tsql.t14-xact-abort-ve-xact-state",
+    "XACT_ABORT ve XACT_STATE",
+    "Hatadan sonra işlemin durumunu bil ve güvenle kapat.",
+    TSQL,
+  ),
   /* T04+ son */
 ];
 
@@ -1983,23 +2039,4 @@ export interface PlannedModule {
   topics: string[];
 }
 
-export const PLANNED: PlannedModule[] = [
-  {
-    course: TSQL,
-    level: "İleri",
-    code: "T13",
-    title: "Dizin ve başarım",
-    topics: [
-      "Dizin (index)",
-      "Sorgu planı okuma",
-      "Aranabilir (sargable) koşul",
-    ],
-  },
-  {
-    course: TSQL,
-    level: "İleri",
-    code: "T14",
-    title: "Hata yönetimi",
-    topics: ["TRY ve CATCH", "THROW", "XACT_ABORT ve XACT_STATE"],
-  },
-];
+export const PLANNED: PlannedModule[] = [];

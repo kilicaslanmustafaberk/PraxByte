@@ -1709,45 +1709,51 @@
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T13.dizin-index": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t13-dizin-index",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T13.sorgu-plani-okuma": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t13-sorgu-plani-okuma",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T13.aranabilir-sargable-kosul": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t13-aranabilir-sargable-kosul",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T14.try-ve-catch": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t14-try-ve-catch",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T14.throw": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t14-throw",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T14.xact-abort-ve-xact-state": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t14-xact-abort-ve-xact-state",
      "sonDegisiklik": "2026-12-22"
     }
    }

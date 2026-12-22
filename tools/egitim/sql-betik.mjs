@@ -342,8 +342,13 @@ export function calistir(db, satirlar) {
 			}
 		}
 	};
-	try { yurut(agac); }
-	catch (e) { if (!(e instanceof Sql)) { if (d.acik) db.exec("ROLLBACK"); throw e; } cikti.durdu = e; }
+	// Yakalanmayan hata yalnız kendi yığınını (batch) durdurur; GO'dan sonrası çalışır.
+	const yiginlar = [[]];
+	for (const c of agac) { yiginlar.at(-1).push(c); if (c.k === "GO") yiginlar.push([]); }
+	for (const y of yiginlar) {
+		try { yurut(y); }
+		catch (e) { if (!(e instanceof Sql)) { if (d.acik) db.exec("ROLLBACK"); throw e; } cikti.durdu = e; for (const x of Object.keys(v)) delete v[x]; }
+	}
 	cikti.acik = d.acik;
 	if (d.acik) db.exec("COMMIT");
 	return cikti;
