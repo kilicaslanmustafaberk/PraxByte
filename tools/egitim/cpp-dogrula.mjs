@@ -41,7 +41,8 @@ import { WASI_FARKLARI } from "./wasi-farklari.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
-const SEEDS = Number(args[args.indexOf("--seeds") + 1]) || 6;
+const SEEDS = args.includes("--seeds") ? Number(args[args.indexOf("--seeds") + 1]) : 6;
+if (!Number.isSafeInteger(SEEDS) || SEEDS < 1) throw new Error("Tohum sayısı pozitif tam sayı olmalı.");
 // --ders <metin>: yalnız kimliğinde bu metin geçen dersler (değişen dersleri hedefli doğrulamak için).
 const ONLY = args.includes("--ders") ? args[args.indexOf("--ders") + 1] : null;
 // --oz-sinama: kasıtlı hatalı izleme örneklerinin yakalandığını, doğru örneğin geçtiğini gösterir.
@@ -356,6 +357,8 @@ async function main() {
 	// Saklanan sonuçlar: anahtar derleyici, koşucu, seçenekler ve programın bütün beklentisidir.
 	const ozet = (...x) =>
 		createHash("sha256").update(JSON.stringify(x)).digest("hex");
+	// Ortamdan bağımsız olarak kaynak, girdi ve bütün beklentileri karşılaştır.
+	console.log(`Envanter: ${metas.length} ders, tohum 0–${SEEDS - 1}, SHA-256 ${ozet([...unique.keys()].sort())}`);
 	const kimlik = WASI
 		? ozet(
 				readFileSync(`${WASI_DIR}/VERSION`, "utf8"),
