@@ -37,6 +37,8 @@ export type Kosul =
   /** Metni ve hesabı ayrı verilen koşul: sütunla sütun, alt sorgu, EXISTS gibi (0.8.1). */
   | {
       t: "ham";
+      /** Alt sorguda okunan tablolar; soruda gösterilir. */
+      tablolar?: Tablo[];
       metin: string;
       f: (al: (sutun: string) => Deger) => Mantik;
       acik: (al: (sutun: string) => Deger) => string;

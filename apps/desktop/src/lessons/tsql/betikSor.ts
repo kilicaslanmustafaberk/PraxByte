@@ -2,7 +2,7 @@
 import { type Denetim, type Family, pick, shuffle } from "../types.ts";
 import { type Betik, type Genis, genis } from "./genis.ts";
 import { choice } from "./ortak.ts";
-import type { Deger, SonucTablosu, Tablo } from "./tablo.ts";
+import type { Deger, Kosul, SonucTablosu, Tablo } from "./tablo.ts";
 
 type R = () => number;
 export type Is = Genis | Betik;
@@ -11,11 +11,18 @@ const betik = (x: Is): Betik => ("sql" in x ? x : genis(x));
 /** Sorgunun okuduğu gerçek tablolar; WITH ile adlandırılanlar tablo değildir. */
 export function tablolari(x: Is, ek: Tablo[] = []): Tablo[] {
   const out = new Map<string, Tablo>();
+  const kosulda = (k?: Kosul) => {
+    if (!k) return;
+    if (k.t === "ham") for (const t of k.tablolar ?? []) out.set(t.ad, t);
+    if (k.t === "ve" || k.t === "veya") kosulda(k.b);
+    if (k.t === "ve" || k.t === "veya" || k.t === "degil") kosulda(k.a);
+  };
   const gez = (q: Genis) => {
     const sanal = new Set((q.ile ?? []).map((c) => c.ad));
     for (const c of q.ile ?? []) gez(c.sorgu);
     for (const t of [q.kaynak.tablo, ...(q.birlesim ?? []).map((b) => b.tablo)])
       if (!sanal.has(t.ad)) out.set(t.ad, t);
+    kosulda(q.kosul);
   };
   if (!("sql" in x)) gez(x);
   for (const t of ek) out.set(t.ad, t);
@@ -237,8 +244,13 @@ export const bBosluk = (
 ): Family => ({
   name: ad,
   make: (r) => {
-    const u = uret(r);
-    const b = betik(u.q);
+    let u = uret(r);
+    let b = betik(u.q);
+    // Boş sonuç, tamamlama sorusunda yanıltıcıdır.
+    for (let i = 0; i < 40 && b.sonuc && !b.sonuc.satirlar.length; i++) {
+      u = uret(r);
+      b = betik(u.q);
+    }
     let metin = b.sql.join("\n");
     for (const [p] of u.bosluk) {
       if (!metin.includes(p)) throw new Error(`Boşluk metinde yok: ${p}`);

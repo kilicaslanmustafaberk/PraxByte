@@ -1493,24 +1493,35 @@
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T07.alt-sorgular": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t07-alt-sorgular",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T07.exists-ve-not-exists": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t07-exists-ve-not-exists",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T07.kume-islemleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t07-kume-islemleri",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T07.with-ile-cte": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t07-with-ile-cte",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T08.row-number-ve-rank": {

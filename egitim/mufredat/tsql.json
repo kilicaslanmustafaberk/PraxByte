@@ -1463,9 +1463,13 @@
        "id": "tsql.T07.alt-sorgular",
        "baslik": "Alt sorgular",
        "hedefler": [
-        "Alt sorgular konusunu küçük bir iş sorusunda kullanır."
+        "Tek değerli ve liste döndüren alt sorguyu ayırt eder.",
+        "Satırı kendi grubunun özetiyle karşılaştırır."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T05.count-sum-ve-avg",
+        "tsql.T06.inner-join"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 4,
        "sureDk": 40,
@@ -1473,22 +1477,39 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/performance/subqueries"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T07.alt-sorgular.01",
-         "baslik": "Alt sorgular"
+         "baslik": "Tek değer"
+        },
+        {
+         "id": "tsql.T07.alt-sorgular.02",
+         "baslik": "IN ile liste"
+        },
+        {
+         "id": "tsql.T07.alt-sorgular.03",
+         "baslik": "İlişkili alt sorgu"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t07-alt-sorgular"
       },
       {
        "id": "tsql.T07.exists-ve-not-exists",
        "baslik": "EXISTS ve NOT EXISTS",
        "hedefler": [
-        "EXISTS ve NOT EXISTS konusunu küçük bir iş sorusunda kullanır."
+        "Dış satıra bağlı varlık koşulu yazar.",
+        "NOT IN içindeki NULL tuzağını açıklar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T07.alt-sorgular",
+        "tsql.T06.left-join"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 4,
        "sureDk": 40,
@@ -1496,22 +1517,87 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/exists-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/in-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T07.exists-ve-not-exists.01",
-         "baslik": "EXISTS ve NOT EXISTS"
+         "baslik": "Varlık denetimi"
+        },
+        {
+         "id": "tsql.T07.exists-ve-not-exists.02",
+         "baslik": "NOT IN tuzağı"
+        },
+        {
+         "id": "tsql.T07.exists-ve-not-exists.03",
+         "baslik": "Birleştirmeden farkı"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t07-exists-ve-not-exists"
+      },
+      {
+       "id": "tsql.T07.kume-islemleri",
+       "baslik": "UNION, INTERSECT ve EXCEPT",
+       "hedefler": [
+        "İsteğe uygun küme işlemini seçer.",
+        "Yinelenen satır ve NULL davranışını açıklar."
+       ],
+       "onBilgi": [
+        "tsql.T07.alt-sorgular",
+        "tsql.T01.distinct"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/set-operators-union-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/set-operators-except-and-intersect-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T07.kume-islemleri.01",
+         "baslik": "UNION ve UNION ALL"
+        },
+        {
+         "id": "tsql.T07.kume-islemleri.02",
+         "baslik": "INTERSECT"
+        },
+        {
+         "id": "tsql.T07.kume-islemleri.03",
+         "baslik": "EXCEPT"
+        }
+       ],
+       "uygulamaDersi": "tsql.t07-kume-islemleri"
       },
       {
        "id": "tsql.T07.with-ile-cte",
        "baslik": "WITH ile CTE",
        "hedefler": [
-        "WITH ile CTE konusunu küçük bir iş sorusunda kullanır."
+        "Özeti CTE’de hesaplayıp birleştirir.",
+        "CTE’nin geçerlilik alanını söyler."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T07.alt-sorgular",
+        "tsql.T06.cogalan-satir-hatasi"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 4,
        "sureDk": 40,
@@ -1519,14 +1605,27 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/with-common-table-expression-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T07.with-ile-cte.01",
-         "baslik": "WITH ile CTE"
+         "baslik": "Adlandırılmış ara sonuç"
+        },
+        {
+         "id": "tsql.T07.with-ile-cte.02",
+         "baslik": "Birden çok CTE"
+        },
+        {
+         "id": "tsql.T07.with-ile-cte.03",
+         "baslik": "Özyineleme"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t07-with-ile-cte"
       }
      ]
     },

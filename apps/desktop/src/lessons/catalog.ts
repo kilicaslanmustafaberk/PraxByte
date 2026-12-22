@@ -28,6 +28,7 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   T04: () => import("./tsql/t04.ts"),
   T05: () => import("./tsql/t05.ts"),
   T06: () => import("./tsql/t06.ts"),
+  T07: () => import("./tsql/t07.ts"),
   A00: () => import("./asm8086/a00.ts"),
   A01: () => import("./asm8086/a01.ts"),
   A02: () => import("./asm8086/a02.ts"),
@@ -1719,6 +1720,42 @@ export const CATALOG: LessonMeta[] = [
     "Birleştirmenin toplamları nasıl şişirdiğini gör ve önle.",
     TSQL,
   ),
+  lesson(
+    "Orta",
+    "T07",
+    "Alt sorgu ve CTE",
+    "tsql.t07-alt-sorgular",
+    "Alt sorgular",
+    "Bir sorgunun sonucunu başka bir sorgunun içinde kullan.",
+    TSQL,
+  ),
+  lesson(
+    "Orta",
+    "T07",
+    "Alt sorgu ve CTE",
+    "tsql.t07-exists-ve-not-exists",
+    "EXISTS ve NOT EXISTS",
+    "Karşılığı olan ya da hiç olmayan kayıtları güvenle bul.",
+    TSQL,
+  ),
+  lesson(
+    "Orta",
+    "T07",
+    "Alt sorgu ve CTE",
+    "tsql.t07-kume-islemleri",
+    "UNION, INTERSECT ve EXCEPT",
+    "İki sonucu alt alta birleştir, ortağını ya da farkını al.",
+    TSQL,
+  ),
+  lesson(
+    "Orta",
+    "T07",
+    "Alt sorgu ve CTE",
+    "tsql.t07-with-ile-cte",
+    "WITH ile CTE",
+    "Ara sonuca ad ver, uzun sorguyu adım adım kur.",
+    TSQL,
+  ),
   /* T04+ son */
 ];
 
@@ -1735,13 +1772,6 @@ export interface PlannedModule {
 }
 
 export const PLANNED: PlannedModule[] = [
-  {
-    course: TSQL,
-    level: "Orta",
-    code: "T07",
-    title: "Alt sorgu ve CTE",
-    topics: ["Alt sorgular", "EXISTS ve NOT EXISTS", "WITH ile CTE"],
-  },
   {
     course: TSQL,
     level: "Orta",
