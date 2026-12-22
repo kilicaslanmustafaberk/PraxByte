@@ -676,3 +676,41 @@
   padding-left: 14px;
   border-left: 2px solid var(--accent-dim);
 }
+.pb-coklu {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 6px 16px;
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+}
+.pb-coklu legend {
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pb-coklu label {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 14px;
+}
+.pb-tablo-kaydir {
+  overflow-x: auto;
+}
+.pb-oneri {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-oneri-satir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 6px 0;
+}
+.pb-lesson-page h1:focus-visible {
+  outline: none;
+}

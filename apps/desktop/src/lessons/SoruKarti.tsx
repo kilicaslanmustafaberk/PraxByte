@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CATALOG } from "./catalog";
 import { ExerciseCard, type YanitKaydi } from "./Exercises";
-import type { PratikSorusu } from "./pratik";
+import type { PratikSorusu } from "./pratikPlani";
 import { soruOzeti } from "./soru";
 import type { ExerciseGenerator } from "./types";
 

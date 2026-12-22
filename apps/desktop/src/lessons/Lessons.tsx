@@ -17,7 +17,7 @@ import type { EgitimBolumu } from "../session";
 import type { LessonProgress } from "./api";
 import { CATALOG, type LessonMeta, PLANNED } from "./catalog";
 import { type Dizin, dizinYukle } from "./dizin";
-import type { SoruGecmisi } from "./durum";
+import { type OgrenmeDurumu, type SoruGecmisi, sonDersler } from "./durum";
 import { Code, ExerciseCard, formatValue, type YanitKaydi } from "./Exercises";
 import { type AdimBilgisi, izBilgisi } from "./izBilgisi.ts";
 import { useOgrenme } from "./ogrenme";
@@ -31,13 +31,21 @@ import "../projects/projects.css";
 const PREVIEW_SESSION: SessionKey = { profileId: "onizleme", epoch: 0 };
 const NONE: LessonProgress = { completed: false, review: false };
 
+const Pratik = lazy(() => import("./Pratik"));
 const Yanlislar = lazy(() => import("./Yanlislar"));
 
 /** Eğitimler ekranının bölümleri (0.8.7). Ders açıkken gösterilmez. */
 const BOLUMLER: [EgitimBolumu, string][] = [
   ["dersler", "Dersler"],
+  ["pratik", "Pratik"],
   ["yanlislar", "Yanlışlarım"],
 ];
+
+/** Son çalışılan derslerin dili; kayıt yoksa ilk dil. */
+const sonDil = (d: OgrenmeDurumu) =>
+  CATALOG.find((l) => l.id === sonDersler(d)[0]?.lessonId)?.course.id ??
+  CATALOG[0]?.course.id ??
+  "";
 
 /** Eğitimler. Katalog küçüktür; ders içeriği yalnız açılınca, modül parçası olarak yüklenir. */
 export default function Lessons(props: {
@@ -217,6 +225,15 @@ export default function Lessons(props: {
             <Suspense
               fallback={<p className="pb-lesson-page">Bölüm yükleniyor…</p>}
             >
+              {bolum === "pratik" && (
+                <Pratik
+                  dizin={dizin}
+                  ogrenme={ogrenme}
+                  dil={sonDil(ogrenme.durum)}
+                  onDers={setOpen}
+                  onYanlislar={() => setBolum("yanlislar")}
+                />
+              )}
               {bolum === "yanlislar" && (
                 <Yanlislar dizin={dizin} ogrenme={ogrenme} onDers={setOpen} />
               )}

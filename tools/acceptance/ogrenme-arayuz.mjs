@@ -79,6 +79,13 @@ async function degisen() {
 		await t.d(`(() => { const d = window.__taklit.d; Object.assign(d.ogrenme.history[0], { exerciseId: ${JSON.stringify(id.id)}, generator: ${id.surum} }); sessionStorage.setItem("taklit", JSON.stringify(d)); })()`);
 		await t.git({ screen: "lessons", bolum: "yanlislar" });
 		await t.bekle(`document.body.innerText.includes("1 eski kayıt")`);
+		// Pratik de değişen içeriği eski yanlışmış gibi sormaz.
+		await bolum(t, "Pratik");
+		await sec(t, "Dil", "cpp");
+		await sec(t, "Sorular", "yanlis");
+		await t.tikla(t.metin("Pratiğe başla"));
+		await t.bekle(`document.querySelector("[role=alert]")?.innerText.includes("uyan soru bulunamadı")`);
+		await bolum(t, "Yanlışlarım");
 		await t.tikla(t.metin("Tekrar çöz"));
 		await t.bekle(`document.body.innerText.includes("Bu sorunun içeriği güncellendi")`);
 		assert.ok((await tasma(t)) <= 0, "dar pencerede yana taşma olmamalı");
@@ -91,7 +98,55 @@ async function degisen() {
 	} finally { await t.kapat(); }
 }
 
-const senaryolar = { yanlislar, degisen };
+const isaret = (t, yazi) => t.tikla(`[...document.querySelectorAll(".pb-coklu label")].find((l) => l.innerText.trim() === ${JSON.stringify(yazi)}).querySelector("input")`);
+
+async function pratik() {
+	const t = await taklitAc({ gorunum: { screen: "lessons" } });
+	try {
+		await bolum(t, "Pratik");
+		await sec(t, "Dil", "cpp");
+		await sec(t, "Soru sayısı", "5");
+		await isaret(t, "C03 · İşlemler");
+		await isaret(t, "Seçmeli");
+		await t.cek(join(ekran, "pratik-kurulum.png"));
+		await t.tikla(t.metin("Pratiğe başla"));
+		await t.bekle(`document.querySelector(".pb-ex fieldset")`);
+		// İlk soru: her alt soruda ilk seçenek; sonuç doğru ya da yanlış olabilir.
+		await t.d(`document.querySelectorAll(".pb-ex fieldset").forEach((f) => f.querySelector("input").click())`);
+		await t.tikla(t.metin("Kontrol et"));
+		await t.bekle(`window.__taklit.d.ogrenme?.history.length === 1`);
+		const ilk = (await durum(t)).history[0];
+		assert.equal(await t.d(`!!${t.metin("Yeni örnek")}`), false);
+		await t.cek(join(ekran, "pratik-soru.png"));
+		// Başka bölüme gidip dönünce oturum sürer.
+		await bolum(t, "Yanlışlarım");
+		await bolum(t, "Pratik");
+		await t.bekle(`document.body.innerText.includes("Soru 1 / 5")`);
+		await t.tikla(t.metin("Sonraki soru"));
+		for (let n = 2; n <= 5; n++) {
+			await t.bekle(`document.body.innerText.includes("Soru ${n} / 5") && document.querySelector(".pb-ex")`);
+			if (n === 2) {
+				await t.tikla(t.metin("Çözümü göster"));
+				await t.tikla(t.metin("Boş bırak ve geç"));
+			} else if (n < 5) await t.tikla(t.metin("Boş bırak ve geç"));
+		}
+		assert.equal(await t.d(`!!${t.metin("Boş bırak ve geç")}`), false, "son soruda geçiş yok");
+		await t.tikla(t.metin("Pratiği bitir"));
+		await t.bekle(`document.querySelector(".pb-sayilar")`);
+		const kutu = await t.d(`Object.fromEntries([...document.querySelectorAll(".pb-sayilar div")].map((d) => [d.querySelector("dt").innerText, Number(d.querySelector("dd").innerText)]))`);
+		assert.deepEqual(kutu, { Doğru: ilk.lastOk ? 1 : 0, Yanlış: ilk.lastOk ? 0 : 1, Boş: 4 });
+		assert.ok((await tasma(t)) <= 0);
+		await t.cek(join(ekran, "pratik-sonuc.png"));
+		await t.tikla(t.metin("Yeni pratik"));
+		// Yanlışlardan pratik: ilk soru yanlışsa aynı değerle gelir, değilse başlatılamaz.
+		await sec(t, "Sorular", "yanlis");
+		assert.equal(await t.d(`${t.metin("Pratiğe başla")}.disabled`), ilk.lastOk);
+		assert.deepEqual(t.hatalar, []);
+		return "pratik: kurulum, boş geçme, oturumun sürmesi, sonuç ve konu dökümü";
+	} finally { await t.kapat(); }
+}
+
+const senaryolar = { yanlislar, degisen, pratik };
 const istenen = process.argv.slice(3);
 const sonuc = await Promise.allSettled(
 	Object.entries(senaryolar).filter(([ad]) => !istenen.length || istenen.includes(ad)).map(([ad, f]) => f().catch((e) => { throw Error(`${ad}: ${e.message}`); })),
