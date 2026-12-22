@@ -1344,7 +1344,7 @@ function KonsolAraclari(p: {
         }}
       >
         <Icon name="copy" size={14} />
-        Çıktıyı kopyala
+        <span className="cpp-arac-ad">Çıktıyı kopyala</span>
       </button>
       <button
         type="button"
@@ -1354,7 +1354,7 @@ function KonsolAraclari(p: {
         onClick={p.temizle}
       >
         <Icon name="close" size={14} />
-        Temizle
+        <span className="cpp-arac-ad">Temizle</span>
       </button>
     </div>
   );

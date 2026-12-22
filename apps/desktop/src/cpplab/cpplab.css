@@ -574,3 +574,35 @@
   font-size: 13px;
   line-height: 1.5;
 }
+
+/* Dar alt panel (küçük pencere): araç adları simgeye iner, ekran okuyucuda kalır; hata metni
+   konum bilgisinin altında bütün genişliği kullanır. */
+#cpp-alt {
+  container: cpp-alt / inline-size;
+}
+@container cpp-alt (max-width: 480px) {
+  .cpp-konsol-arac {
+    gap: 0;
+  }
+  .cpp-konsol-arac .lab-dugme {
+    padding: 0 4px;
+  }
+  #cpp-alt [role="tab"] {
+    padding-inline: 5px;
+    white-space: nowrap;
+  }
+  .cpp-arac-ad {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .cpp-sorun {
+    flex-wrap: wrap;
+  }
+  .cpp-sorun-ileti {
+    flex-basis: 100%;
+  }
+}

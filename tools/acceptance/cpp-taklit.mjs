@@ -112,7 +112,7 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 			hamTani: i < 0 ? "" : `ornek.cpp:${i + 1}: error: use of undeclared identifier 'yok'`,
 			tanilar: i < 0 ? [] : [{
 				tur: "hata", satir: i + 1, sutun: satirlar[i].search(/\byok\b/) + 1,
-				ileti: "use of undeclared identifier 'yok'", secenek: null, kaynak: "derleyici",
+				ileti: t.uzunHata ?? "use of undeclared identifier 'yok'", secenek: null, kaynak: "derleyici",
 			}],
 		};
 	};
@@ -122,6 +122,7 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 		program(kaynak, girdi) {
 			if (/for \(;;\)/.test(kaynak)) return { ms: 3000, durum: "zamanAsimi", cikis: 1, stdout: "" };
 			if (/\/ sifir/.test(kaynak)) return { stdout: "önce\n", cikis: 201, tuzak: { neden: "sifiraBolme", satir: kaynak.split("\n").findIndex((x) => /\/ sifir/.test(x)) + 1 } };
+			if (t.uzunCikti) return { stdout: t.uzunCikti, cikis: 0 };
 			const s = senaryo?.[girdi];
 			if (s && kaynak.includes("// doğru")) return s;
 			if (s && kaynak.includes("// yanlış")) return { ...s, stdout: s.stdout.replace("İndirim: 5", "İndirim: 4") };
