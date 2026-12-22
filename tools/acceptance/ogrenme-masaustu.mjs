@@ -56,8 +56,11 @@ try {
 	await tikla(q("form button[type=submit]"));
 	await tikla(q("#welcome + p + div button:last-child"));
 	await bekle(q(".pb-home"));
-	await bekle(`${q(".pb-statusbar")}.innerText.includes("aday (deneme) sürümü")`);
-	assert.equal(await d(`!!${q(".pb-calisma")}`), false, "kayıt yokken özet gösterilmez");
+	await tikla(q('.pb-rail-item[aria-label="Ayarlar"]'));
+	await tikla(q("#pb-set-tab-help"));
+	await bekle(`${q("[aria-labelledby=pb-set-tab-help]")}?.innerText.includes("aday (deneme) sürümü")`);
+	await tikla(q('[aria-label="Ayarları kapat"]'));
+	assert.equal(await d(`!!${q("#pb-pratik-baslik")}`), false, "kayıt yokken özet gösterilmez");
 	gecti("ana sayfa sade; sürüm aday olarak yazılıyor");
 
 	await git({ screen: "lessons", lesson: DERS });
@@ -75,10 +78,10 @@ try {
 
 	await ac();
 	await profileGir("Çağrı");
-	await bekle(q(".pb-calisma"));
-	assert.ok((await d(`${q(".pb-calisma")}.innerText`)).includes(bolum));
+	await bekle(q("#pb-pratik-baslik"));
+	assert.ok((await d(`${q(".pb-hero")}.innerText`)).includes(bolum));
 	await cek("ana-sayfa");
-	await tikla(metin("Kaldığım yerden devam et"));
+	await tikla(q(".pb-hero .pb-button-primary"));
 	await bekle(`${q(".pb-kalinan")}?.innerText.includes(${JSON.stringify(bolum)})`);
 	await sleep(400);
 	assert.ok(Math.abs(await d(`document.querySelectorAll("[data-bolum]")[1].getBoundingClientRect().top - ${q(".pb-lessons")}.getBoundingClientRect().top`)) < 40);
@@ -145,7 +148,7 @@ try {
 	await a.inv("profile_close");
 	await yenile();
 	await profileGir("İkinci");
-	assert.equal(await d(`!!${q(".pb-calisma")}`), false);
+	assert.equal(await d(`!!${q("#pb-pratik-baslik")}`), false);
 	assert.equal(await yanlisSayisi(), 0);
 	await a.inv("profile_close");
 	await yenile();

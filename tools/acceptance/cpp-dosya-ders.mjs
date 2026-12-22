@@ -131,7 +131,7 @@ try {
 	await click("form button[type=submit]");
 	await click("#welcome + p + div button:last-child");
 	await wait(q(".pb-home"));
-	await button("C++ laboratuvarı");
+	await click('.pb-home [data-lab="cpp"]');
 	await wait(q(".cpp-ekran"));
 	await wait(q(".pb-guide"));
 	await button("Öğreticiyi geç");
@@ -257,7 +257,7 @@ try {
 	const son = await d(`${q(".cpp-dosya[aria-current=true]")}.innerText`);
 	await gorunumeGit({ screen: "start" });
 	await wait(q(".pb-home"));
-	await button("C++ laboratuvarı");
+	await click('.pb-home [data-lab="cpp"]');
 	await wait(
 		`${q(".cpp-dosya[aria-current=true]")}?.innerText===${JSON.stringify(son)}`,
 	);
@@ -353,7 +353,7 @@ try {
 	tamam("Projeye dönüş");
 	await click('.pb-rail-item[aria-label="Ana sayfa"]');
 	await wait(q(".pb-home"));
-	await button("C++ laboratuvarı");
+	await click('.pb-home [data-lab="cpp"]');
 	await wait(q("[data-ornek]"));
 	assert.equal(await d(`!!${q("[data-ornek=proje-market-fisi]")}`), false);
 	tamam("Proje çözümü laboratuvar listesinde kendiliğinden görünmüyor");

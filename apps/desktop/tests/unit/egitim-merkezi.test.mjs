@@ -1,6 +1,6 @@
 // 0.9.0: eğitim kayıt listesi, ilerleme özeti, öğrenme haritası, ders paneli hesapları ve örnekler.
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { sayfa } from "../../src/app/gecmis.ts";
@@ -29,6 +29,7 @@ import {
   yerlestir,
 } from "../../src/lessons/harita.ts";
 import { izBilgisi } from "../../src/lessons/izBilgisi.ts";
+import { KAPAKLAR } from "../../src/lessons/kapaklar/index.ts";
 import { kodParcalari } from "../../src/lessons/kodRengi.ts";
 import {
   bolumIzi,
@@ -67,9 +68,17 @@ test("her ders tam olarak bir eğitimde ve bir modüldedir; kapak dosyaları var
       e.moduller.flatMap((m) => m.dersler),
       e.dersler,
     );
-    const yol = fileURLToPath(e.kapak);
-    assert.ok(existsSync(yol), yol);
-    assert.match(readFileSync(yol, "utf8"), /viewBox=.*<title>/s);
+    // Kapak iki boydadır; açıklamaları görselin içinde değil, gerçek metindedir (0.9.1).
+    const kapak = KAPAKLAR[e.id];
+    for (const [yol, sinir] of [
+      [fileURLToPath(kapak.buyuk), 200_000],
+      [fileURLToPath(kapak.kucuk), 80_000],
+    ]) {
+      const dosya = readFileSync(yol);
+      assert.equal(dosya.toString("latin1", 8, 12), "WEBP", yol);
+      assert.ok(dosya.length < sinir, `${yol}: ${dosya.length} bayt`);
+    }
+    assert.ok(kapak.anlatim.length > 30 && kapak.etiketler.length > 0);
   }
 });
 

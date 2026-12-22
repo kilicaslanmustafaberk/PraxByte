@@ -346,7 +346,8 @@ export function Code({
   dil,
 }: {
   lines: string[];
-  active?: number | null;
+  /** Çalışan satır ya da birlikte anlatılan satırlar. */
+  active?: number | number[] | null;
   /** Verilirse anahtar sözcük, metin ve yorumlar renklenir; metnin kendisi değişmez. */
   dil?: KodDili;
 }) {
@@ -356,7 +357,11 @@ export function Code({
         <li
           // biome-ignore lint/suspicious/noArrayIndexKey: satırlar sabit sırada
           key={i}
-          aria-current={active === i ? "step" : undefined}
+          aria-current={
+            (Array.isArray(active) ? active.includes(i) : active === i)
+              ? "step"
+              : undefined
+          }
         >
           <code>
             {dil && l

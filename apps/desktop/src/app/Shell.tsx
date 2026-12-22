@@ -30,12 +30,13 @@ import { HelpDialog } from "./HelpDialog";
 import { gecmiseGit } from "./navigation";
 import { onCloseRequested, toggleFullscreen, windowInfo } from "./platform";
 import { SettingsDialog } from "./SettingsDialog";
+import { updateSettings, useSettings } from "./settingsStore";
 
 export type Screen =
-  "home" | "lessons" | "editor" | "lab" | "notes" | "profile";
+  "home" | "lessons" | "editor" | "lab" | "labs" | "notes" | "profile";
 
 interface ShellProps {
-  /** "cpplab" ve "sqllab": gezinme çubuğunda ayrı düğmeleri yok; bütün gezinme düğmeleri etkin kalır. */
+  /** Laboratuvar ekranlarının hepsi sol menüde "Laboratuvarlar" altında görünür. */
   screen: Screen | "cpplab" | "sqllab";
   /** Başlık satırındaki konum (breadcrumb). */
   trail: string[];
@@ -283,15 +284,26 @@ export function Shell(props: ShellProps) {
     };
   }, []);
 
+  const menuDar = useSettings().settings.layout.menuDar;
+  const labda =
+    props.screen === "lab" ||
+    props.screen === "cpplab" ||
+    props.screen === "sqllab";
   const rail = (
     screen: Screen,
     label: string,
-    icon: "home" | "book" | "code" | "chip" | "note",
+    icon: "home" | "book" | "code" | "lab" | "note",
   ) => (
     <button
       type="button"
       className="pb-rail-item"
-      aria-current={props.screen === screen ? "page" : undefined}
+      aria-current={
+        props.screen === screen
+          ? "page"
+          : screen === "labs" && labda
+            ? "true"
+            : undefined
+      }
       aria-label={label}
       title={label}
       // K45: Eğitimler ekranında da çağrılır; ekran ders listesine döner.
@@ -301,24 +313,27 @@ export function Shell(props: ShellProps) {
       }
     >
       <Icon name={icon} size={20} />
+      <span className="pb-rail-ad">{label}</span>
     </button>
   );
 
   return (
-    <div className="pb-shell" data-odak={props.odak || undefined}>
+    <div
+      className="pb-shell"
+      data-odak={props.odak || undefined}
+      data-menu={menuDar ? "dar" : "genis"}
+    >
       <nav className="pb-rail" aria-label="Ana gezinme" hidden={props.odak}>
-        <img
-          className="pb-rail-logo"
-          src={logo}
-          width="30"
-          height="30"
-          alt="PraxByte"
-        />
+        <div className="pb-rail-logo">
+          <img src={logo} width="30" height="30" alt="PraxByte" />
+          <span className="pb-rail-ad" aria-hidden="true">
+            PraxByte
+          </span>
+        </div>
         {props.screen !== "profile" && rail("home", "Ana sayfa", "home")}
         {props.screen !== "profile" && rail("lessons", "Eğitimler", "book")}
+        {props.screen !== "profile" && rail("labs", "Laboratuvarlar", "lab")}
         {props.screen !== "profile" && rail("editor", "Kod editörü", "code")}
-        {props.screen !== "profile" &&
-          rail("lab", "Assembly 8086 laboratuvarı", "chip")}
         {props.screen !== "profile" && rail("notes", "Not defterim", "note")}
         <div className="pb-rail-spacer" />
         <button
@@ -329,6 +344,7 @@ export function Shell(props: ShellProps) {
           onClick={() => setOverlay("help")}
         >
           <Icon name="help" size={20} />
+          <span className="pb-rail-ad">Yardım</span>
         </button>
         <button
           type="button"
@@ -338,6 +354,22 @@ export function Shell(props: ShellProps) {
           onClick={() => setOverlay("settings")}
         >
           <Icon name="settings" size={20} />
+          <span className="pb-rail-ad">Ayarlar</span>
+        </button>
+        <button
+          type="button"
+          className="pb-rail-item pb-rail-dugme"
+          aria-label={menuDar ? "Menüyü genişlet" : "Menüyü daralt"}
+          title={menuDar ? "Menüyü genişlet" : "Menüyü daralt"}
+          onClick={() =>
+            updateSettings((s) => {
+              s.layout.menuDar = !menuDar;
+              return s;
+            })
+          }
+        >
+          <Icon name={menuDar ? "next" : "previous"} size={20} />
+          <span className="pb-rail-ad">Menüyü daralt</span>
         </button>
       </nav>
       <header className="pb-header">

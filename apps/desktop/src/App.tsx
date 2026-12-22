@@ -22,6 +22,8 @@ const ProjectWorkspace = lazy(() => import("./projects/ProjectWorkspace"));
 const LabEkrani = lazy(() => import("./lab/LabEkrani"));
 // C++ laboratuvarı da ayrı pakettir (0.7.3B).
 const CppEkrani = lazy(() => import("./cpplab/CppEkrani"));
+// Laboratuvar merkezi ayrı pakettir; laboratuvarları yüklemez (0.9.1).
+const LabMerkezi = lazy(() => import("./labs/LabMerkezi"));
 // Görsel SQL ortamı ayrı pakettir; editör yüklemez (0.8.4).
 const SqlEkrani = lazy(() => import("./sqlgorsel/SqlEkrani"));
 
@@ -66,12 +68,7 @@ export function App({ initialView }: { initialView: View }) {
             />
           </Suspense>
         ) : (
-          <StartScreen
-            onOpenEditor={() => {}}
-            onOpenLab={() => {}}
-            onOpenLessons={() => {}}
-            onOpenNotes={() => {}}
-          />
+          <StartScreen onNavigate={() => {}} />
         )}
         <Guide
           key={tour}
@@ -104,7 +101,7 @@ export function App({ initialView }: { initialView: View }) {
     setView(next);
   };
 
-  /** C++ laboratuvarı gezinme çubuğunda ayrı bir ekran değildir; ana sayfadan açılır. */
+  /** C++ laboratuvarı ana sayfadan ve laboratuvar merkezinden açılır. */
   const openCpp = () => {
     const editor = getSettings().editor.kind;
     const next: View = { screen: "cpplab", editor };
@@ -122,6 +119,12 @@ export function App({ initialView }: { initialView: View }) {
 
   const openLearning = (bolum: EgitimBolumu) => {
     const next: View = { screen: "lessons", bolum };
+    kaydet(next);
+    setView(next);
+  };
+
+  const openEgitim = (egitim: string) => {
+    const next: View = { screen: "lessons", egitim };
     kaydet(next);
     setView(next);
   };
@@ -164,6 +167,18 @@ export function App({ initialView }: { initialView: View }) {
     );
   }
 
+  if (view.screen === "labs") {
+    return (
+      <Suspense fallback={loading("Laboratuvarlar yükleniyor…")}>
+        <LabMerkezi
+          onNavigate={go}
+          onOpenCppLab={openCpp}
+          onOpenSql={openSql}
+        />
+      </Suspense>
+    );
+  }
+
   if (view.screen === "notes") {
     return (
       <Suspense fallback={loading("Not defteri yükleniyor…")}>
@@ -171,7 +186,7 @@ export function App({ initialView }: { initialView: View }) {
           onHome={() => go("home")}
           onOpenEditor={() => go("editor")}
           onOpenLessons={() => go("lessons")}
-          onOpenLab={() => go("lab")}
+          onOpenLab={go}
           onDers={learn}
         />
       </Suspense>
@@ -210,7 +225,10 @@ export function App({ initialView }: { initialView: View }) {
       {welcome && (
         <Dialog titleId="welcome" className="pb-guide" onClose={dismiss}>
           <h2 id="welcome">PraxByte'a hoş geldin!</h2>
-          <p>8086 derslerini adım adım çalış, örnekleri laboratuvarda dene.</p>
+          <p>
+            Assembly, C++ ve SQL derslerini adım adım çalış, örnekleri
+            laboratuvarda dene.
+          </p>
           <div className="pb-actions">
             <button
               type="button"
@@ -222,15 +240,8 @@ export function App({ initialView }: { initialView: View }) {
             >
               Bana uygulamayı öğret
             </button>
-            <button
-              type="button"
-              className="pb-button"
-              onClick={() => learn(firstLesson)}
-            >
-              Hemen öğrenmeye başla
-            </button>
             <button type="button" className="pb-button" onClick={dismiss}>
-              Şimdilik geç
+              Kendim keşfedeyim
             </button>
           </div>
         </Dialog>
@@ -238,12 +249,10 @@ export function App({ initialView }: { initialView: View }) {
       <StartScreen
         onTour={() => setTour(0)}
         learn={learn}
-        onOpenEditor={() => go("editor")}
-        onOpenNotes={() => go("notes")}
-        onOpenLessons={() => go("lessons")}
-        onOpenLab={() => go("lab")}
+        onNavigate={go}
         onOpenCppLab={openCpp}
         onOpenSql={openSql}
+        onEgitim={openEgitim}
         onLearning={openLearning}
         onOpenProject={(projectId) =>
           void navigate({

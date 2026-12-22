@@ -1,0 +1,66 @@
+/* Eğitim kapakları (0.9.1). Dilin rengi yalnız o dilin görselinde ve sahnesinde kullanılır. */
+[data-egitim="asm8086"] {
+  --dil: var(--accent);
+}
+[data-egitim="cpp"] {
+  --dil: var(--blue);
+}
+[data-egitim="tsql"] {
+  --dil: var(--teal);
+}
+.pb-kapak {
+  position: relative;
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  background: linear-gradient(
+    120deg,
+    var(--panel-2),
+    color-mix(in srgb, var(--dil, var(--accent)) 22%, var(--panel-2))
+  );
+}
+.pb-kapak > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pb-kapak-c {
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+}
+.pb-kapak-c > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+}
+.pb-kapak-c circle {
+  fill: #fff;
+}
+.pb-kapak-c .pb-kapak-vurgu {
+  stroke: var(--dil);
+  stroke-width: 5;
+}
+.pb-kapak-etiket {
+  position: absolute;
+  padding: 4px 10px;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  background: #0b0d0ce8;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+/* Etiketler küçük görselde birbirine girer; anlatım metni yine okunur. */
+@container (max-width: 440px) {
+  .pb-kapak-c > svg,
+  .pb-kapak-etiket {
+    display: none;
+  }
+}

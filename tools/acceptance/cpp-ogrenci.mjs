@@ -80,7 +80,7 @@ try {
 	await tikla(q("form button[type=submit]"));
 	await tikla(q("#welcome + p + div button:last-child"));
 	await bekle(q(".pb-home"));
-	await tikla(dugme("C++ laboratuvarı"));
+	await tikla(q('.pb-home [data-lab="cpp"]'));
 	await bekle(q(".pb-guide"));
 	await tikla(dugme("Öğreticiyi geç"));
 	await bekle(hazir);

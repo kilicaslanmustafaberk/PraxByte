@@ -420,11 +420,9 @@ export default function Lessons(props: {
         })
       }
       status={
-        <span>
-          {session
-            ? "Ders içeriği çevrimdışı. İşaretler bu profilde saklanır."
-            : "Profilsiz kullanımda ilerleme işaretleri saklanmaz."}
-        </span>
+        session ? undefined : (
+          <span>Profilsiz kullanımda ilerleme işaretleri saklanmaz.</span>
+        )
       }
     >
       {open && content && egitim && satir ? (

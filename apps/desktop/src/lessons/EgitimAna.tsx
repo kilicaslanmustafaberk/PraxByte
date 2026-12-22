@@ -3,8 +3,8 @@ import { useGecmisState } from "../app/gecmis";
 import { Icon } from "../ui/icons";
 import { sade } from "./arama";
 import type { LessonMeta } from "./catalog";
-import { IlerlemeCubugu } from "./DersListesi";
 import type { OgrenmeDurumu } from "./durum";
+import { EgitimKarti } from "./EgitimKarti";
 import { egitimDurumu, sonEgitim } from "./egitimDurumu";
 import { EGITIMLER, type Egitim } from "./egitimler";
 
@@ -48,8 +48,11 @@ export function EgitimAna(props: {
       </div>
       {props.arama}
       {!q && son && sonDurum && sonDurum.durum !== "tamam" && (
-        <section className="pb-devam" aria-labelledby="pb-devam-baslik">
-          <img src={son.kapak} alt="" />
+        <section
+          className="pb-devam"
+          data-egitim={son.id}
+          aria-labelledby="pb-devam-baslik"
+        >
           <div>
             <p className="pb-ust-not">
               {`${sonDurum.kaldigi ? "Kaldığın yer" : "Sıradaki ders"} · ${son.ad}`}
@@ -90,51 +93,14 @@ export function EgitimAna(props: {
       {gorunen.length > 0 && (
         <ul className="pb-egitim-kartlari" aria-label="Eğitim listesi">
           {gorunen.map(({ e, d }) => (
-            <li
+            <EgitimKarti
               key={e.id}
-              className="pb-egitim-karti"
-              data-egitim={e.id}
-              data-durum={d.durum}
-            >
-              <img src={e.kapak} alt="" />
-              <div className="pb-egitim-karti-ic">
-                <h2>
-                  <button type="button" onClick={() => props.onEgitim(e)}>
-                    {e.ad}
-                  </button>
-                </h2>
-                <p>{e.tanim}</p>
-                <p className="pb-egitim-sayi">
-                  {`${e.dersler.length} ders · ${e.moduller.length} modül · ${e.projeler.length} proje`}
-                </p>
-                {d.durum === "yeni" ? (
-                  <p className="pb-egitim-sayi">Henüz başlamadın</p>
-                ) : (
-                  <IlerlemeCubugu
-                    ad={e.ad}
-                    biten={d.biten.size}
-                    sayi={e.dersler.length}
-                  />
-                )}
-                {d.durum === "tamam" ? (
-                  <p className="pb-egitim-tamam">
-                    <Icon name="check" size={16} />
-                    Bütün dersleri tamamladın
-                  </p>
-                ) : (
-                  <button
-                    type="button"
-                    className="pb-button pb-egitim-git"
-                    onClick={() => props.onDers(d.siradaki)}
-                  >
-                    <span>
-                      {`${d.durum === "yeni" ? "Başla" : "Devam et"}: ${d.siradaki.title}`}
-                    </span>
-                    <Icon name="forward" size={16} />
-                  </button>
-                )}
-              </div>
-            </li>
+              e={e}
+              d={d}
+              sayilar
+              onEgitim={props.onEgitim}
+              onDers={props.onDers}
+            />
           ))}
         </ul>
       )}

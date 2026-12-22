@@ -8,6 +8,7 @@ import {
 } from "react";
 import { modalOpen } from "../app/escape";
 import { useEkranKaydi } from "../app/gecmis";
+import { istenenOrnek, ornekIstegiSil } from "../app/labOrnek";
 import { navigate, viewFor } from "../app/navigation";
 import { exitApp } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
@@ -389,20 +390,32 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
   // Editör ve dosyalar hazır olunca ilk belge: son açılan dosya, yoksa ilk dosya, yoksa ilk örnek.
   const oncekiBelge = useEkranKaydi("lab-acik", acik);
   const ilkAcildi = useRef(false);
+  // "Örnekle başla" ile gelindiyse o örnek, son dosyadan önce gelir (0.9.1).
+  const [istenen] = useState(() => istenenOrnek("lab"));
+  useEffect(() => ornekIstegiSil(), []);
   useEffect(() => {
     if (guide === "ask" || !yuklendi || !editorHazir || ilkAcildi.current)
       return;
     ilkAcildi.current = true;
     const son =
-      oncekiBelge &&
+      ORNEKLER.find((o) => !oncekiBelge && o.id === istenen)?.id ??
+      (oncekiBelge &&
       (kodlar.current.has(oncekiBelge) ||
         ORNEKLER.some((o) => o.id === oncekiBelge))
         ? oncekiBelge
-        : getSettings().lab.recent.find((r) => kodlar.current.has(r));
+        : getSettings().lab.recent.find((r) => kodlar.current.has(r)));
     belgeYukle(
       guide === "run" ? tutorial.id : (son ?? dosyalar[0] ?? ILK_ORNEK),
     );
-  }, [guide, yuklendi, editorHazir, dosyalar, belgeYukle, oncekiBelge]);
+  }, [
+    guide,
+    yuklendi,
+    editorHazir,
+    dosyalar,
+    belgeYukle,
+    oncekiBelge,
+    istenen,
+  ]);
 
   // ------------------------------------------------------------ Laboratuvar oturumu
   /**

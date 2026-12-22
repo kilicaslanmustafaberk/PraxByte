@@ -78,7 +78,7 @@ try {
 	kaydet("ana-sayfa");
 	for (let i = 1; i <= tur; i++) {
 		const t0 = Date.now();
-		await tikla(dugme("C++ laboratuvarı"));
+		await tikla(q('.pb-home [data-lab="cpp"]'));
 		if (i === 1) {
 			await wait(q(".pb-guide"));
 			await tikla(dugme("Öğreticiyi geç"));

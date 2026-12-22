@@ -29,7 +29,9 @@ export type View =
   /** 0.7.3B C++ laboratuvarı (yalnız sabit örnekler). */
   | { screen: "cpplab"; editor: EditorKind }
   /** 0.8.4 görsel SQL ortamı (hazır örnekler). */
-  | { screen: "sqllab" };
+  | { screen: "sqllab" }
+  /** 0.9.1 laboratuvar merkezi. */
+  | { screen: "labs" };
 
 const BOLUMLER = [
   "dersler",
@@ -87,7 +89,8 @@ export function readView(): View {
   ) {
     return v;
   }
-  if (v?.screen === "notes" || v?.screen === "sqllab") return v;
+  if (v?.screen === "notes" || v?.screen === "sqllab" || v?.screen === "labs")
+    return v;
   if (
     (v?.screen === "lab" || v?.screen === "cpplab") &&
     (v.editor === "monaco" || v.editor === "codemirror")

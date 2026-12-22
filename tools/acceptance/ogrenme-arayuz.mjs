@@ -259,10 +259,10 @@ async function ilerleme() {
 		await t.d(`document.querySelectorAll("[data-bolum]")[1].scrollIntoView({ block: "start" })`);
 		await t.bekle(`window.__taklit.d.ogrenme.activity[0].section === ${JSON.stringify(bolumler[1])}`);
 		await t.git({ screen: "start" });
-		await t.bekle(`document.querySelector(".pb-calisma")`);
-		assert.match(await t.d(`document.querySelector(".pb-calisma").innerText`), /Aritmetik işlemler/);
+		await t.bekle(`document.querySelector(".pb-hero .pb-button-primary")`);
+		assert.match(await t.d(`document.querySelector(".pb-hero").innerText`), /Aritmetik işlemler/);
 		await t.cek(join(ekran, "ana-sayfa-ozet.png"));
-		await t.tikla(t.metin("Kaldığım yerden devam et"));
+		await t.tikla(t.q(".pb-hero .pb-button-primary"));
 		await t.bekle(`document.querySelector(".pb-kalinan")?.innerText.includes(${JSON.stringify(bolumler[1])})`);
 		await bekletme(300);
 		const ust = await t.d(`document.querySelectorAll("[data-bolum]")[1].getBoundingClientRect().top - ${alan}.getBoundingClientRect().top`);

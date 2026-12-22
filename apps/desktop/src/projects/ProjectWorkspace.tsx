@@ -100,7 +100,11 @@ const layoutOf = (s: Settings): Layout => ({
 function saveLayout(next: Layout) {
   updateSettings((d) => {
     const { editorExpanded, ...panels } = next;
-    d.layout = { ...panels, ders: d.layout.ders };
+    d.layout = {
+      ...panels,
+      ders: d.layout.ders,
+      menuDar: d.layout.menuDar,
+    };
     d.editor.focusMode = editorExpanded;
     return d;
   });

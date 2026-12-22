@@ -76,37 +76,27 @@
 
 /* Kaldığın yer */
 .pb-devam {
-  position: relative;
-  display: grid;
-  align-content: center;
-  min-height: 208px;
   margin-block: 20px;
-  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: var(--panel-2);
-}
-.pb-devam > img {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 56%;
-  height: 100%;
-  mask-image: linear-gradient(90deg, transparent, #000 45%);
+  background: var(--panel);
 }
 .pb-devam > div {
-  position: relative;
   display: grid;
-  gap: 8px;
-  justify-items: start;
-  max-width: 600px;
-  padding: 28px 32px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 24px;
+  align-items: center;
+  padding: 20px 24px;
+}
+.pb-devam > div > :not(button) {
+  grid-column: 1;
+}
+.pb-devam > div > button {
+  grid-row: 1 / span 3;
+  grid-column: 2;
 }
 .pb-devam h2 {
   font-size: 18px;
-}
-.pb-devam .pb-button {
-  margin-top: 8px;
 }
 
 .pb-egitim .pb-arama {
@@ -163,10 +153,9 @@
 .pb-egitim-karti:hover {
   border-color: var(--accent);
 }
-.pb-egitim-karti > img {
-  display: block;
+.pb-egitim-karti > .pb-kapak {
   width: 100%;
-  aspect-ratio: 1.9;
+  aspect-ratio: 21 / 9;
 }
 .pb-egitim-karti-ic {
   display: flex;
@@ -291,19 +280,29 @@
   gap: 20px;
 }
 .pb-genel-devam {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(0, 1.05fr);
+  align-items: stretch;
+  margin-bottom: 20px;
   padding: 0;
   overflow: hidden;
 }
-.pb-genel-devam > img {
-  display: block;
+.pb-genel-devam > .pb-kapak {
   width: 100%;
-  aspect-ratio: 2.6;
+  max-width: 860px;
+  max-height: 460px;
+  justify-self: end;
+  align-self: center;
 }
 .pb-genel-devam > div {
   display: grid;
-  gap: 8px;
+  gap: 12px;
+  align-content: center;
   justify-items: start;
-  padding: 20px;
+  padding: 28px 32px;
+}
+.pb-genel-devam h2 {
+  font-size: 24px;
 }
 .pb-yuzey > h2 + .pb-modul,
 .pb-yuzey > h2 + div {
@@ -952,8 +951,14 @@ button.pb-komsu-ders:hover {
   .pb-egitim {
     padding: 16px 16px 32px;
   }
-  .pb-devam > img {
-    opacity: 0.35;
+  .pb-devam > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pb-devam > div > button {
+    grid-row: auto;
+    grid-column: 1;
+    justify-self: start;
+    margin-top: 8px;
   }
   .pb-ders-alt {
     grid-template-columns: 1fr 1fr;

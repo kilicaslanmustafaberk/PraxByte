@@ -40,7 +40,7 @@ interface Props {
   onHome: () => void;
   onOpenEditor: () => void;
   onOpenLessons: () => void;
-  onOpenLab: () => void;
+  onOpenLab: (s: "lab" | "labs") => void;
   /** Ders notundan derse geçiş (0.8.10A). */
   onDers: (lessonId: string) => void;
 }
@@ -60,7 +60,7 @@ export default function Notebook(props: Props) {
           if (s === "home") props.onHome();
           if (s === "editor") props.onOpenEditor();
           if (s === "lessons") props.onOpenLessons();
-          if (s === "lab") props.onOpenLab();
+          if (s === "lab" || s === "labs") props.onOpenLab(s);
         }}
       >
         <div className="pb-notes-empty">
@@ -334,7 +334,8 @@ function Workspace({
         if (s === "home") void transition(async () => onHome());
         if (s === "editor") void transition(async () => onOpenEditor());
         if (s === "lessons") void transition(async () => onOpenLessons());
-        if (s === "lab") void transition(async () => onOpenLab());
+        if (s === "lab" || s === "labs")
+          void transition(async () => onOpenLab(s));
       }}
       status={
         <span className="pb-notes-status">

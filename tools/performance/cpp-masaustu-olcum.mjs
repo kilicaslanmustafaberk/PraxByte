@@ -60,7 +60,7 @@ async function tur() {
 		await a.gonder("Input.insertText", { text: "Ölçüm" });
 		await tikla(q("form button[type=submit]"));
 		await tikla(q("#welcome + p + div button:last-child"));
-		await tikla(dugme("C++ laboratuvarı"));
+		await tikla(q('.pb-home [data-lab="cpp"]'));
 		await tikla(dugme("Öğreticiyi geç"));
 		const hazir = q("[data-islem=calistir][aria-disabled=false]");
 		await bekle(hazir);

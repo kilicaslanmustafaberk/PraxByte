@@ -31,7 +31,7 @@ test("bozuk veya eski belge açılışı engellemez", () => {
       theme: "praxbyte-light",
       wordWrap: "evet",
     },
-    layout: { left: -50, bottom: 10000 },
+    layout: { left: -50, bottom: 10000, menuDar: "evet" },
   });
   assert.equal(s.window.startMode, "fullscreen");
   assert.equal(s.window.monitor, "primary");
@@ -41,6 +41,7 @@ test("bozuk veya eski belge açılışı engellemez", () => {
   assert.equal(s.editor.wordWrap, false);
   assert.equal(s.layout.left, 160);
   assert.equal(s.layout.bottom, 600);
+  assert.equal(s.layout.menuDar, false);
 });
 
 test("erişilebilirlik ayarı doğrulanır; eski kayıtta varsayılanla tamamlanır", () => {

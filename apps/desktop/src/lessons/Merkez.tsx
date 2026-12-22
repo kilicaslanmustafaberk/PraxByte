@@ -21,6 +21,7 @@ import { guncelSoru, type OgrenmeDurumu } from "./durum";
 import { egitimDurumu } from "./egitimDurumu";
 import type { Egitim, Modul } from "./egitimler";
 import { SEVIYELER } from "./harita";
+import { Kapak } from "./Kapak";
 
 const Harita = lazy(() => import("./OgrenmeHaritasi"));
 
@@ -146,63 +147,65 @@ function GenelBakis(props: Alt) {
   const ilk = Math.max(0, Math.min(su - 2, e.moduller.length - GENEL_MODUL));
   const moduller = e.moduller.slice(ilk, ilk + GENEL_MODUL);
   return (
-    <div className="pb-genel">
-      <section className="pb-yuzey" aria-labelledby="pb-plan">
-        <h2 id="pb-plan">Ders planı</h2>
-        <ModulListesi
-          {...satir}
-          moduller={moduller}
-          acikMi={(m) => m.kod === d.siradaki.module.code}
-          onDers={props.onDers}
-        />
-        <button
-          type="button"
-          className="pb-metin-dugme"
-          onClick={() => props.onSekme("dersler")}
-        >
-          {`Bütün dersleri göster (${e.dersler.length})`}
-        </button>
+    <>
+      <section className="pb-yuzey pb-genel-devam" aria-labelledby="pb-su">
+        <div>
+          <p className="pb-ust-not">
+            {d.durum === "yeni"
+              ? "İlk ders"
+              : d.durum === "tamam"
+                ? "Bütün dersleri tamamladın"
+                : d.kaldigi
+                  ? "Kaldığın yer"
+                  : "Sıradaki ders"}
+          </p>
+          <h2 id="pb-su">{d.siradaki.title}</h2>
+          <p>{d.siradaki.summary}</p>
+          <button
+            type="button"
+            className="pb-button pb-button-primary"
+            onClick={() => props.onDers(d.siradaki)}
+          >
+            {d.durum === "yeni"
+              ? "Derse başla"
+              : d.durum === "tamam"
+                ? "Dersi yeniden aç"
+                : "Derse devam et"}
+            <Icon name="forward" size={16} />
+          </button>
+          <IlerlemeCubugu
+            ad={e.ad}
+            biten={d.biten.size}
+            sayi={e.dersler.length}
+          />
+        </div>
+        <Kapak egitim={e.id} olcu="(max-width: 1100px) 100vw, 50vw" ogretici />
       </section>
-      <div className="pb-genel-yan">
-        <section className="pb-yuzey pb-genel-devam" aria-labelledby="pb-su">
-          <img src={e.kapak} alt="" />
-          <div>
-            <p className="pb-ust-not">
-              {d.durum === "yeni"
-                ? "İlk ders"
-                : d.durum === "tamam"
-                  ? "Bütün dersleri tamamladın"
-                  : d.kaldigi
-                    ? "Kaldığın yer"
-                    : "Sıradaki ders"}
-            </p>
-            <h2 id="pb-su">{d.siradaki.title}</h2>
-            <p>{d.siradaki.summary}</p>
-            <button
-              type="button"
-              className="pb-button pb-button-primary"
-              onClick={() => props.onDers(d.siradaki)}
-            >
-              {d.durum === "yeni"
-                ? "Derse başla"
-                : d.durum === "tamam"
-                  ? "Dersi yeniden aç"
-                  : "Derse devam et"}
-              <Icon name="forward" size={16} />
-            </button>
-            <IlerlemeCubugu
-              ad={e.ad}
-              biten={d.biten.size}
-              sayi={e.dersler.length}
-            />
-          </div>
+      <div className="pb-genel">
+        <section className="pb-yuzey" aria-labelledby="pb-plan">
+          <h2 id="pb-plan">Ders planı</h2>
+          <ModulListesi
+            {...satir}
+            moduller={moduller}
+            acikMi={(m) => m.kod === d.siradaki.module.code}
+            onDers={props.onDers}
+          />
+          <button
+            type="button"
+            className="pb-metin-dugme"
+            onClick={() => props.onSekme("dersler")}
+          >
+            {`Bütün dersleri göster (${e.dersler.length})`}
+          </button>
         </section>
-        <section className="pb-yuzey" aria-labelledby="pb-araclar">
-          <h2 id="pb-araclar">Tekrar ve araçlar</h2>
-          <Araclar {...props} />
-        </section>
+        <div className="pb-genel-yan">
+          <section className="pb-yuzey" aria-labelledby="pb-araclar">
+            <h2 id="pb-araclar">Tekrar ve araçlar</h2>
+            <Araclar {...props} />
+          </section>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

@@ -78,8 +78,9 @@ try {
 	await a.gonder("Input.insertText", { text: "AX 22" });
 	await sleep(1400);
 	await click('[aria-label="Ana sayfa"]');
-	await click(".pb-home .pb-actions button");
-	await wait(q('.pb-lesson-marks button[aria-pressed="true"]'));
+	await click(".pb-hero .pb-button-primary");
+	// ADD tamamlandığı için ana sayfa sıradaki dersi açar (0.9.1).
+	await wait(q("#pb-lesson-title") + '?.innerText === "Durum bayrakları"');
 	await click('[aria-label="Not defterim"]');
 	await click(".pb-note-item");
 	await wait(q(".pb-note-body") + '?.value.includes("AX 22")');

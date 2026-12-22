@@ -69,7 +69,7 @@ async function shot(name) {
 }
 async function enter() {
 	await wait(q(".pb-home"));
-	await button("C++ laboratuvarı");
+	await click('.pb-home [data-lab="cpp"]');
 	await wait(q(".cpp-ekran"));
 }
 const ready = () => wait(q("[data-islem=derle][aria-disabled=false]"));

@@ -19,7 +19,7 @@ Renkler, yazı ve referans görseller DESIGN_SYSTEM.md içindedir. Kullanım kur
 | Boşluk | 4'ün katları. Kart içi 12–16 px, bölümler arası 24–32 px. |
 | Kart | Yalnız tıklanan ya da kendi başına anlamlı öğeler için. Kart içinde kart kullanılmaz. |
 | Simge | `src/ui/icons.tsx` kümesi. Tek başına duran simgenin adı ve ipucu metni vardır. |
-| Hareket | Sürekli ya da dekoratif animasyon yoktur. Geçiş varsa 200 ms'yi aşmaz ve hareket azaltma ayarına uyar. |
+| Hareket | Sürekli ya da dekoratif animasyon yoktur. Geçiş varsa 200 ms'yi aşmaz ve hareket azaltma ayarına uyar. Tek istisna, ders anlatımında değerin nereye kopyalandığını gösteren ve yalnız öğrencinin başlattığı harekettir (K59); aynı bilgi yazıyla da verilir. |
 | Görsel | Öğrenmeye ya da ayırt etmeye yarar. Dekoratif grafik, sahte istatistik ve boş kart kullanılmaz. |
 | Yerleşim | 1280×720 ile 3840×2160 arasında yatay taşma, kesilen düğme ve ekran dışına çıkan menü olmaz. |
 

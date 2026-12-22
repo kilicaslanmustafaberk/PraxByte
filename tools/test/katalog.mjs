@@ -23,6 +23,7 @@ export const TESTLER = [
 	npm("birim", "test:unit"),
 	{ ad: "test-altyapisi", grup: "arka", komut: ["node", "--test", "tools/test/altyapi.test.mjs", "tools/test/gizli-masaustu.test.mjs", "tools/acceptance/lab-cdp.test.mjs"] },
 	node("arka", "tools/egitim/kalite.mjs"),
+	node("arka", "tools/egitim/etkilesim-dogrula.mjs", "", { gerek: [LLVM] }),
 	node("arka", "tools/egitim/terim-dogrula.mjs", NASM, { gerek: [NASM, LLVM] }),
 	node("arka", "tools/egitim/sql-dogrula.mjs"),
 	node("arka", "tools/egitim/karsilastirma-dogrula.mjs", "", { gerek: [LLVM] }),
@@ -33,6 +34,7 @@ export const TESTLER = [
 	{ ad: "editor-sozlesme", grup: "gorunmez", komut: ["npm", "run", "test:browser"], cwd: D },
 	kabul("gorunmez", "erisim", "{ekran}"),
 	...[1, 2, 3].map((n) => kabul("gorunmez", "erisim", `{ekran} --cozunurluk=${n}`, { ek: `-cozunurluk-${n}` })),
+	...["ana", "ders"].map((b) => kabul("gorunmez", "ana-lab", `{ekran} --bolum=${b}`, { ek: `-${b}` })),
 	...["egitim-merkezi", "gezinme-arayuz", "ogrenme-arayuz", "sql-dersleri", "cpp-ders-izleme", "cpp-arayuz", "cpp-uzun-icerik", "cpp-dersten-gelis", "sql-gorsel", "sql-projeler", "yedek-arayuz", "cpp-proje-denetim", "erisim-ayar"].map((a) => kabul("gorunmez", a, "{ekran}")),
 
 	...["daily", "tour", "cpp-lessons", "lesson-lab", "lesson-worked"].map((a) => kabul("gizli", a, "{exe}")),

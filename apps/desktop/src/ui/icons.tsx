@@ -36,6 +36,10 @@ const paths = {
   bookmark: "M6 4h12v16l-6-4.5L6 20z",
   // 8086 laboratuvarı (0.6C.14H)
   chip: "M7 7h10v10H7zM10 10h4v4h-4zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
+  // Deney şişesi: laboratuvar merkezi (0.9.1)
+  lab: "M9.5 3h5M10.5 3v6.5L5 18.5A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.5L13.5 9.5V3M7.8 14.5h8.4",
+  table: "M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9",
+  terminal: "M3.5 5h17v14h-17zM7 9.5l3 2.5-3 2.5M12.5 15H17",
   pause: "M8 5v14M16 5v14",
   stop: "M6 6h12v12H6z",
   build: "M4 20l8-8M14 4l6 6-4 4-6-6zM12 6l6 6",

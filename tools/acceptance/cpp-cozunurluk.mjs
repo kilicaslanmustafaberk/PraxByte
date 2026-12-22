@@ -89,7 +89,7 @@ try {
 	await click("form button[type=submit]");
 	await click("#welcome + p + div button:last-child");
 	await wait(q(".pb-home"));
-	await button("C++ laboratuvarı");
+	await click('.pb-home [data-lab="cpp"]');
 	await wait(q(".pb-guide"));
 	await button("Öğreticiyi geç");
 	await wait(q("[data-islem=calistir][aria-disabled=false]"), 400);

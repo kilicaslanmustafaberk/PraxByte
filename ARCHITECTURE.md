@@ -112,10 +112,19 @@ Uygulama içi yedekler (0.7.14B, `storage/yedek.rs`): her profilin yedekleri ver
 
 ## Eğitim merkezleri ve ders ekranı (0.9.0)
 
-- **Eğitim listesi:** `src/lessons/egitimler.ts` her eğitimin adını, kapağını ve laboratuvarını tutar. Yeni eğitim için buraya bir kayıt, `kapaklar/` altına bir çizim ve kataloğa dersler eklenir. Ders, modül ve proje sayıları katalogdan hesaplanır.
+- **Eğitim listesi:** `src/lessons/egitimler.ts` her eğitimin adını ve laboratuvarını tutar. Yeni eğitim için buraya bir kayıt, `kapaklar/` altına kapak ve kataloğa dersler eklenir. Ders, modül ve proje sayıları katalogdan hesaplanır.
 - **İlerleme:** `egitimDurumu.ts` yalnız profildeki kayıtları okur. Dersi açmak tamamlamış saymaz (K34).
 - **Öğrenme haritası:** `harita.json`, müfredattaki ön bilgi kayıtlarından `node tools/egitim/dizin.mjs` ile üretilir. Elle bağ yazılmaz; kalite aracı eski haritayı hata sayar.
 - **Ders ekranı:** `dersDuzeni.ts` panel genişliklerini hesaplar. Geniş ekranda üç sütun vardır; orta genişlikte ders listesi, dar ekranda çalışma paneli de sütun olmaktan çıkar. Anlatım sütunu 480 pikselin altına inmez. Panel tercihleri profil ayarlarındaki `layout.ders` alanındadır; eski sürümler bu alanı yok sayar.
 - **Örnekler:** `ornekler.ts`, panelde gösterilecek örneği dersin kendi içeriğinden seçer. Bir anlatım bölümünün izlemesi (`Section.izleme`) o bölümün kodunu kullanır; kod ikinci kez yazılmaz. Panelde anlatımdan farklı bir örnek ancak öğrenci seçince açılır.
 - **Akış şeması:** `akis.ts` şemayı kodun kendisinden çıkarır. Yalnız tek döngülü ve turu yarıda kesilmeyen örneklerde gösterilir.
 - **Odak modu:** Ana gezinme, durum çubuğu ve paneller gizlenir. Oturumluktur, tam ekrandan (F11) bağımsızdır. ESC önce odak modundan çıkar.
+
+## Ana sayfa, laboratuvar merkezi ve etkileşimli dersler (0.9.1)
+
+- **Ana sayfa:** `src/start/StartScreen.tsx` hemen çizilir; kayda göre değişen bölüm (`AnaIcerik.tsx`) ve hızlı pratik ayrı yüklenir. Editör yüklenmez.
+- **Laboratuvar merkezi:** `src/labs/LabMerkezi.tsx`. "Örnekle başla" isteği `app/labOrnek.ts` ile oturum belleğinden bir kez okunur.
+- **Kapaklar:** `src/lessons/kapaklar/` iki boy WebP ve bir kayıt dosyası tutar. Görseli değiştirmek için iki dosyayı yenilemek yeterlidir. Açıklamalar görselin içinde değil, gerçek metindedir.
+- **Etkileşimli ders:** `src/lessons/etkilesim/`. `dersler.ts` hangi derste hangi konunun açılacağını söyler. `cpp.ts`, `asm.ts` ve `sql.ts` seçilen değerlerden kodu, adımları ve durumu birlikte üreten saf hesap modülleridir. `Etkilesim.tsx` oynatıcıdır, `Sahne.tsx` durumu çizer. Yalnız etkileşimi olan derste yüklenir.
+- **Doğruluk:** C++ programları `tools/egitim/etkilesim-dogrula.mjs` ile gerçekten derlenir. Assembly sonuçları `sim8086.ts`, SQL sonuçları `tsql/genis.ts` ile birim testinde karşılaştırılır. Uygulama öğrenci kodu çalıştırmaz.
+- **Menü tercihi:** `layout.menuDar` profil ayarındadır; eski sürümler yok sayar. Profil şeması değişmedi.

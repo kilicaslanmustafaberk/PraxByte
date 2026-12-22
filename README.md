@@ -23,6 +23,8 @@ Dersler Türkçedir. Otomatik kalite denetiminden geçer, ancak konuların insan
 ## Neler yapabilirsin?
 
 - Her eğitimin kendi merkezinde ders planını, öğrenme haritasını, projeleri ve notlarını bulursun.
+- Ana sayfadan kaldığın derse döner, öğrendiğin konulardan kısa bir soru çözersin.
+- Bazı temel konuları değerleri değiştirerek öğrenirsin: önce sonucu tahmin eder, sonra belleği, akışı ya da tabloyu adım adım izlersin. Şimdilik C++'ta değişkenler, if-else, for ve diziler; Assembly'de MOV, ADD, PUSH ve POP; SQL'de SELECT, WHERE ve JOIN böyle anlatılır.
 - Dersleri istediğin sırayla okur; aynı ekranda örneğin kodunu, değişkenlerini ve çıktısını adım adım izlersin.
 - Odak moduyla yalnız ders yazısına dönebilir, tek tuşla panellerine geri gelebilirsin.
 - Her derste farklı değerlerle yenilenen sorular çözebilir, yanlışlarını sonradan tekrar edebilirsin.
@@ -33,6 +35,8 @@ Dersler Türkçedir. Otomatik kalite denetiminden geçer, ancak konuların insan
 - Arayüzün yazı boyutunu ve renk karşıtlığını değiştirebilirsin.
 
 ## Laboratuvarlar
+
+Üç laboratuvar tek sayfada toplanır. Boş açabilir ya da hazır bir örnekle başlayabilirsin.
 
 | Laboratuvar | Gerçekte ne çalışır? |
 |---|---|

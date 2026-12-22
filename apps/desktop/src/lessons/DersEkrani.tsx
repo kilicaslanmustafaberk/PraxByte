@@ -94,7 +94,7 @@ export function useDersKabugu(
     const ust = alan.getBoundingClientRect().top;
     const e = [
       ...alan.querySelectorAll(
-        ".pb-lesson-page > :not([data-tasinan]), .pb-lesson-section > *",
+        ".pb-lesson-page > :not([data-tasinan], .pb-lesson-section, .pb-et), .pb-lesson-section > *, .pb-et > *",
       ),
     ].find((x) => x.getBoundingClientRect().bottom > ust + 1);
     capa.current =

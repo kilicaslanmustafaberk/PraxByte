@@ -1,6 +1,8 @@
 /*
-  Ders stillerinin tek girişi. egitim.css, lessons.css kurallarının üzerine yazar; ayrı ayrı içe
+  Ders stillerinin tek girişi. Sıra önemlidir: egitim.css, lessons.css kurallarının üzerine yazar; ayrı ayrı içe
   aktarılırlarsa paketleyici onları iki dosyaya böler ve sıra, ilk açılan ekrana göre değişir.
 */
 @import "./lessons.css";
 @import "./egitim.css";
+@import "./kapak.css";
+@import "./etkilesim.css";

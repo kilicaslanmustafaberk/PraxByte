@@ -46,8 +46,8 @@ async function adimlar(w, h) {
 async function gezinti() {
 	const t = await taklitAc({ gorunum: { screen: "start" } });
 	try {
-		await t.bekle(t.metin("Görsel SQL ortamı"));
-		await t.tikla(t.metin("Görsel SQL ortamı"));
+		await t.bekle(t.q('.pb-home [data-lab="sql"]'));
+		await t.tikla(t.q('.pb-home [data-lab="sql"]'));
 		await t.bekle(t.metin("Sonraki adım"));
 		for (const [vt, tablo] of [["market", 7], ["kutuphane", 3], ["personel", 5]]) {
 			await sec(t, 0, vt);

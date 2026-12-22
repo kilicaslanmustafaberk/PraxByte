@@ -118,7 +118,7 @@ async function editorOturumu(editor) {
   await bekle(`!!document.querySelector(".pb-profile-card")`);
   await tikla('.pb-profile-card[aria-label^="K32"]');
   await bekle(
-    `!!document.querySelector('[aria-label="Assembly 8086 laboratuvarı"]')`,
+    `!!document.querySelector('.pb-home [data-lab="asm"]')`,
   );
   if (editor === "monaco") {
     await d(
@@ -139,7 +139,7 @@ async function editorOturumu(editor) {
   let dosya = false;
   for (let r = 1; r <= 5; r++) {
     let t = Date.now();
-    await tikla('[aria-label="Assembly 8086 laboratuvarı"]');
+    await tikla('.pb-home [data-lab="asm"]');
     await bekle(
       `!!document.querySelector(".pb-editor-host .cm-content, .pb-editor-host .monaco-editor") && /Derlenmedi|Hazır/.test(${durum})`,
     );

@@ -302,7 +302,7 @@ async function profilAc(a, ad) {
   if (kart) await tikla(a, `.pb-profile-card[aria-label^="${ad}"]`);
   return bekle(
     a,
-    `!!document.querySelector('[aria-label="Assembly 8086 laboratuvarı"]')`,
+    `!!document.querySelector('.pb-home [data-lab="asm"]')`,
     15000,
   );
 }
@@ -315,7 +315,8 @@ async function yiginOlc(a) {
   return d(a, "performance.memory.usedJSHeapSize");
 }
 async function labAc(a) {
-  await tikla(a, '[aria-label="Assembly 8086 laboratuvarı"]');
+  await bekle(a, `document.querySelector('.pb-home [data-lab="asm"]')`, 15000);
+  await tikla(a, '.pb-home [data-lab="asm"]');
   await bekle(a, `document.querySelector(".lab-arac")`);
   if(await d(a, `!!document.querySelector(".pb-guide")`)) await tikla(a, '.pb-guide [aria-label="Kapat"]');
   return bekle(

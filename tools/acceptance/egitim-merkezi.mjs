@@ -32,7 +32,18 @@ async function odak() {
 		await t.bekle(`document.querySelector(".pb-ders-notu-metin")`);
 		await t.d(`document.querySelector(".pb-ders-notu-metin").focus()`);
 		await t.yaz("odakta da dursun");
-		await t.d(`${alan}.scrollTop = 900`);
+		// 0.9.1: etkileşimli anlatım panel genişliğine göre yeniden dizilir; içindeyken de okuma yeri kaymaz.
+		await t.bekle(`document.querySelector(".pb-et-anlatim")`);
+		const kutuYeri = () => t.d(`Math.round(document.querySelector(".pb-et-anlatim").getBoundingClientRect().top - ${alan}.getBoundingClientRect().top)`);
+		await t.d(`${alan}.scrollTop += document.querySelector(".pb-et-anlatim").getBoundingClientRect().top - ${alan}.getBoundingClientRect().top + 20`);
+		await sleep(400);
+		const kutu = await kutuYeri();
+		await t.tikla(t.metin("Odak modu"));
+		await t.bekle(t.metin("Odak modundan çık"));
+		assert.ok(Math.abs((await kutuYeri()) - kutu) <= 3, "etkileşimli anlatımda okuma yeri korunur");
+		await t.tikla(t.metin("Odak modundan çık"));
+		await t.bekle(`${panel} && ${sol}`);
+		await t.d(`document.querySelector(".pb-et ~ .pb-lesson-section > p").scrollIntoView({ block: "start" })`);
 		await sleep(400);
 		const once = await okunan(t);
 		await t.tikla(t.metin("Odak modu"));

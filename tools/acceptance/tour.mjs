@@ -60,7 +60,7 @@ try {
 		} else await click(next);
 	}
 	console.log("welcome skip help keyboard tour 10 OK");
-	await click('[aria-label="Assembly 8086 laboratuvarı"]');
+	await click('.pb-home [data-lab="asm"]');
 	await click(next);
 	for (const editor of ["codemirror", "monaco"]) {
 		if (editor === "monaco") {
@@ -79,7 +79,7 @@ try {
 		await wait(q(".pb-home"));
 		console.log(editor, "13 OK");
 	}
-	const openLab = () => click('[aria-label="Assembly 8086 laboratuvarı"]');
+	const openLab = () => click('.pb-home [data-lab="asm"]');
 	await openLab();
 	await wait(q(".cm-content"));
 	await click('[aria-label="Yeni dosya"]');

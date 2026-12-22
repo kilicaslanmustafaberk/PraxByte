@@ -101,7 +101,11 @@ const layoutOf = (s: Settings): Layout => ({
 function saveLayout(next: Layout) {
   updateSettings((d) => {
     const { editorExpanded, ...panels } = next;
-    d.layout = { ...panels, ders: d.layout.ders };
+    d.layout = {
+      ...panels,
+      ders: d.layout.ders,
+      menuDar: d.layout.menuDar,
+    };
     d.editor.focusMode = editorExpanded;
     return d;
   });
@@ -914,6 +918,7 @@ function EditorWorkspace({
                   showRight: true,
                   showBottom: true,
                   ders: d.layout.ders,
+                  menuDar: d.layout.menuDar,
                 };
                 d.editor.focusMode = false;
                 return d;
@@ -985,7 +990,12 @@ function EditorWorkspace({
       onBack={goHome}
       onNavigate={(screen) => {
         if (screen === "home") goHome();
-        if (screen === "notes" || screen === "lessons" || screen === "lab")
+        if (
+          screen === "notes" ||
+          screen === "lessons" ||
+          screen === "lab" ||
+          screen === "labs"
+        )
           void transition({
             run: () => navigate(viewFor(screen)),
             depart: true,

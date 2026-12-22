@@ -8,6 +8,7 @@ import {
 } from "react";
 import { modalOpen } from "../app/escape";
 import { sonrakiGecis, useEkranKaydi, useGecmisState } from "../app/gecmis";
+import { istenenOrnek, ornekIstegiSil } from "../app/labOrnek";
 import { navigate, viewFor } from "../app/navigation";
 import { exitApp } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
@@ -207,6 +208,9 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     derstenGelisiOku(),
   );
   useEffect(() => derstenGelisiSil(), []);
+  // "Örnekle başla" ile gelindiyse o örnek, son dosyadan önce gelir (0.9.1).
+  const [istenen] = useState(() => istenenOrnek("cpplab"));
+  useEffect(() => ornekIstegiSil(), []);
   const derstenAcildi = useRef(false);
   const { dosya } = belgeler;
   // Geri ya da ileri gelindiyse son açık dosya veya örnek yeniden açılır.
@@ -670,6 +674,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   // Son kullanılan çalışma dosyasına bir kez dönülür (profil başına, yalnız dosya hâlâ varsa).
   useEffect(() => {
     if (sonaDondu.current || !belgeler.hazir || !editorHazir) return;
+    // İstenen örnek, örnek listesi gelince açılır.
+    if (istenen && !donulen && !dersten && ornekler === null) return;
     sonaDondu.current = true;
     if (donulen?.dosya && belgeler.isimler.includes(donulen.dosya)) {
       const id = donulen.dosya;
@@ -682,6 +688,10 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     }
     // Dersten gelindiyse dersin örneği açılır; son dosyaya dönülmez.
     if (dersten) return;
+    if (istenen && liste.some((o) => o.ad === istenen)) {
+      ornekSec(istenen);
+      return;
+    }
     const son = belgeler.sonDosya;
     if (son && belgeler.isimler.includes(son))
       void belgeler.sec(son, () => secim(null, son));

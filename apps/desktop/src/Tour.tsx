@@ -11,13 +11,9 @@ export const steps = [
   [
     ".pb-rail",
     "Sol menü",
-    "Bölümler arasında geçmek için soldaki simgeleri kullan.",
+    "Bölümler arasında buradan geçersin. İstersen menüyü daraltıp yalnız simgeleri bırakabilirsin.",
   ],
-  [
-    '[aria-label="Eğitimler"]',
-    "Eğitimler",
-    "Kitap simgesi bütün eğitimleri açar.",
-  ],
+  ['[aria-label="Eğitimler"]', "Eğitimler", "Bütün eğitimler bu düğmede."],
   [
     ".pb-egitim-karti",
     "Eğitim seç",
@@ -35,13 +31,13 @@ export const steps = [
   ],
   [
     '[aria-label="Kod editörü"]',
-    "Kod laboratuvarı",
+    "Kod editörü",
     "Editörde kod yazabilir ve taslaklarına dönebilirsin.",
   ],
   [
-    '[aria-label="Assembly 8086 laboratuvarı"]',
-    "Assembly laboratuvarı",
-    "Kodu derleyip yazmaçların her komutta nasıl değiştiğini izle.",
+    '[aria-label="Laboratuvarlar"]',
+    "Laboratuvarlar",
+    "8086 programını adımla, C++ örneklerini çalıştır, SQL sorgusunun sonucunu adım adım izle.",
   ],
   [
     '[aria-label="Not defterim"]',

@@ -51,7 +51,11 @@ export interface Settings {
   };
   explanations: { mode: ExplanationMode };
   /** `ders`: ders ekranının panelleri (0.9.0). */
-  layout: PanelLayout & { ders: DersPanelleri };
+  layout: PanelLayout & {
+    ders: DersPanelleri;
+    /** Sol menü yalnız simgelerle mi gösterilir (0.9.1). */
+    menuDar: boolean;
+  };
   /** 0.6C.4 not defteri: liste genişliği ve çöp kutusu otomatik temizleme süresi (0 = kapalı). */
   notebook: { listWidth: number; trashDays: TrashDays };
   /** 0.6C.14H 8086 laboratuvarı: panel düzeni ve görünüm tercihleri (kod içermez). */
@@ -171,7 +175,7 @@ export const DEFAULT_SETTINGS: Settings = {
     exam: { completion: true, hints: true, explanations: true },
   },
   explanations: { mode: "both" },
-  layout: { ...DEFAULT_LAYOUT, ders: { ...DEFAULT_DERS } },
+  layout: { ...DEFAULT_LAYOUT, ders: { ...DEFAULT_DERS }, menuDar: false },
   notebook: { ...DEFAULT_NOTEBOOK },
   lab: { ...DEFAULT_LAB, layout: { ...DEFAULT_LAB_LAYOUT }, recent: [] },
   accessibility: { ...DEFAULT_ACCESSIBILITY },
@@ -282,6 +286,7 @@ export function normalizeSettings(input: unknown): Settings {
         solAcik: bool(ld.solAcik, true),
         sagAcik: bool(ld.sagAcik, true),
       },
+      menuDar: bool(l.menuDar, d.layout.menuDar),
     },
     notebook: {
       listWidth: num(nb.listWidth, 200, 560, d.notebook.listWidth),

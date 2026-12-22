@@ -63,10 +63,18 @@ const ders = (lesson) => ({ screen: "lessons", lesson });
 const merkez = (egitim, sekme) => ({ screen: "lessons", egitim, sekme });
 const bolum = (b) => ({ screen: "lessons", bolum: b });
 const ac = (secici) => (t) => t.tikla(t.q(secici));
+/** 0.9.1: devam eden öğrencinin ana sayfası; hızlı pratik ve ilerleme yalnız kayıt varken görünür. */
+const devamEden = async (t) => {
+	await t.d(`(() => { const d = JSON.parse(sessionStorage.getItem("taklit")); d.ogrenme = { progress: [{ lessonId: "cpp.c02-degiskenler", completed: true, review: false }], history: [], activity: [{ lessonId: "cpp.c05-for-dongusu", lastAt: new Date().toISOString(), section: null, seen: false, bookmark: false }] }; sessionStorage.setItem("taklit", JSON.stringify(d)); })()`);
+	await t.git({ screen: "start" });
+	await t.bekle(`document.querySelector(".pb-home")?.innerText.includes("Hızlı pratik") && document.querySelector(".pb-home input[type=radio], .pb-home form input, .pb-home .pb-ex")`);
+};
 /** Ekranlar üç ayrı tarayıcıda aynı anda denetlenir. */
 const GRUPLAR = [
 	[
 		["ana-sayfa", { screen: "start" }],
+		["ana-sayfa-devam", { screen: "start" }, devamEden],
+		["laboratuvarlar", { screen: "labs" }],
 		["egitimler", { screen: "lessons" }],
 		["merkez-cpp", merkez("cpp", "genel")],
 		["merkez-dersler", merkez("cpp", "dersler")],
@@ -84,6 +92,7 @@ const GRUPLAR = [
 		["ders-odak", ders("cpp.c05-for-dongusu"), (t) => t.tikla(t.metin("Odak modu"))],
 		["ders-listesi", ders("cpp.c05-for-dongusu"), async (t) => { if (!(await t.d(`!!document.querySelector("#pb-ders-sol")`))) await t.tikla(t.q("[aria-label='Ders listesi']")); }],
 		["ders-assembly", ders("asm8086.a02-genel-yazmaclar")],
+		["ders-assembly-etkilesim", ders("asm8086.a04-add"), (t) => t.bekle(t.q(".pb-et"))],
 		["ders-sql", ders("tsql.t06-left-join")],
 		["proje-cpp", { screen: "project", projectId: "cpp.proje.market-fisi", editor: "codemirror" }],
 		["proje-sql", { screen: "project", projectId: "tsql.proje.ogrenci-raporlari", editor: "codemirror" }],
@@ -95,6 +104,7 @@ const GRUPLAR = [
 		["gorsel-sql", { screen: "sqllab" }],
 		["editor", { screen: "editor", editor: "codemirror" }],
 		["ayarlar", { screen: "start" }, ac("[aria-label^='Ayarlar']")],
+		["ayarlar-tanilama", { screen: "start" }, async (t) => { await t.tikla(t.q("[aria-label^='Ayarlar']")); await t.tikla(t.metin("Yardım ve tanılama")); }],
 		["yardim", { screen: "start" }, ac("[aria-label^='Yardım']")],
 	],
 ];

@@ -42,9 +42,17 @@ import {
   updateSettings,
   useSettings,
 } from "./settingsStore";
+import { Tanilama } from "./Tanilama";
 
 type Section =
-  "access" | "editor" | "behavior" | "assist" | "notes" | "backup" | "window";
+  | "access"
+  | "editor"
+  | "behavior"
+  | "assist"
+  | "notes"
+  | "backup"
+  | "window"
+  | "help";
 
 const SECTIONS: Record<Section, string> = {
   editor: "Editör ve tema",
@@ -54,6 +62,7 @@ const SECTIONS: Record<Section, string> = {
   backup: "Yedekler",
   access: "Erişilebilirlik",
   window: "Pencere",
+  help: "Yardım ve tanılama",
 };
 
 const SAVE_TEXT: Record<SaveState, string> = {
@@ -310,8 +319,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
               />
               <p className="pb-field-note">
                 Kod renklerinin karşıtlığı “Editör ve tema” bölümündeki temadan
-                seçilir. PraxByte hareketli geçiş kullanmaz; bu yüzden hareketi
-                azaltmak için ayrı bir ayar yoktur.
+                seçilir. Ders anlatımları yalnız sen “Oynat” deyince ilerler.
+                Windows’ta animasyonlar kapalıysa hareketli geçişler de kapanır.
               </p>
               <button
                 type="button"
@@ -695,6 +704,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   : "Yedekler profile özeldir. Yedek almak için bir profille giriş yap."}
               </p>
             ))}
+          {section === "help" && <Tanilama />}
           {section === "window" && (
             <>
               <Choice<WindowMode>

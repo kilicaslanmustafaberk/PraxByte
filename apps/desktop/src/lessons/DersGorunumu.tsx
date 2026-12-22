@@ -1,10 +1,11 @@
-import { type ReactNode, useMemo, useState } from "react";
+import { lazy, type ReactNode, Suspense, useMemo, useState } from "react";
 import { ornekAdi } from "../cpplab/bicim.ts";
 import { DERS_ORNEKLERI } from "../cpplab/dersBagi.ts";
 import { Icon } from "../ui/icons";
 import type { LessonMeta } from "./catalog";
 import type { SoruGecmisi } from "./durum";
 import { Code, ExerciseCard, formatValue, type YanitKaydi } from "./Exercises";
+import { ETKILESIMLI } from "./etkilesim/dersler";
 import { dersKarsilastirmalari } from "./karsilastirmalar";
 import type { KodDili } from "./kodRengi";
 import type { Ornek } from "./ornekler";
@@ -13,6 +14,9 @@ import { BetikOzeti, SorguVeSonuc, SqlBolumu } from "./tsql/Gorunum";
 import type { LessonContent } from "./types";
 import { demoSteps, keyLabel } from "./types";
 import { UYGULAMALAR } from "./useKonum";
+
+// Yalnız etkileşimli anlatımı olan derslerde yüklenir.
+const Etkilesim = lazy(() => import("./etkilesim/Etkilesim"));
 
 function SectionView({
   s,
@@ -177,6 +181,7 @@ export function LessonView(props: {
   onKarsilastir?: (id: string) => void;
 }) {
   const { lesson: l, meta: m, ornek } = props;
+  const etkilesim = ETKILESIMLI[m.id];
   const cppOrnekleri = DERS_ORNEKLERI[m.id] ?? [];
   // C++ derslerinde sıra: anlatım, izleme, teknik ayrıntı, gerçek kullanım, uygulama, hatalar.
   const cpp = m.course.id === "cpp";
@@ -246,6 +251,15 @@ export function LessonView(props: {
         <p>{`Neden öğreniyoruz? ${l.why}`}</p>
         <p>{`Nerede kullanılır? ${l.use}`}</p>
       </section>
+      {etkilesim && (
+        <Suspense fallback={null}>
+          <Etkilesim
+            konu={etkilesim.konu}
+            baslangic={etkilesim.baslangic}
+            dil={cpp ? "cpp" : tsql ? "tsql" : "asm"}
+          />
+        </Suspense>
+      )}
       {l.intro.map((s) => (
         <SectionView
           key={s.heading}
