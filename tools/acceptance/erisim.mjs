@@ -2,7 +2,7 @@
 // Ad, etiket, başlık sırası, sekme sırası, karşıtlık, tıklama alanı, yazı boyutu, tablo başlığı,
 // yinelenen kimlik, yatay taşma ve ekran dışı düğme. Ekran okuyucu ve gerçek kullanıcı sınaması değildir.
 // Kullanım: node tools/acceptance/erisim.mjs <ekran-klasörü> [--ayrinti] [--cozunurluk[=1|2]]
-// --cozunurluk: aynı ölçütler on ekran boyutunda; Windows ölçeği, CSS pikseli ve yoğunluk olarak öykünülür.
+// --cozunurluk: aynı ölçütler on iki ekran boyutunda; Windows ölçeği, CSS pikseli ve yoğunluk olarak öykünülür.
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { taklitAc } from "./cpp-taklit.mjs";
@@ -96,8 +96,9 @@ const BOYUT = process.argv.some((a) => a.startsWith("--cozunurluk"))
 		[1366, 768, "-1366x768"], [1440, 900, "-1440x900"], [1536, 864, "-1920x1080-yuzde125", 1.25],
 		[1920, 1200, "-1920x1200"], [2560, 1440, "-2560x1440"], [2560, 1600, "-2560x1600"],
 		[1707, 1067, "-2560x1600-yuzde150", 1.5], [3440, 1440, "-3440x1440"], [3840, 2160, "-3840x2160"],
-		[1024, 640, "-en-kucuk"],
-	].filter((_, i) => { const y = process.argv.find((a) => a.startsWith("--cozunurluk="))?.slice(-1); return !y || (i < 5) === (y === "1"); })
+		[1024, 640, "-en-kucuk"], [1097, 617, "-1920x1080-yuzde175", 1.75],
+		[960, 540, "-1920x1080-yuzde200", 2],
+	].filter((_, i) => { const y = process.argv.find((a) => a.startsWith("--cozunurluk="))?.slice(-1); return !y || (i < 6) === (y === "1"); })
 	: [[1920, 1080, ""], [1280, 720, "-1280"], [1138, 711, "-buyuk-yazi"]];
 /** Çözünürlük taramasında yalnız öncelikli boyutların görüntüsü saklanır. */
 const goruntule = (ek) => !process.argv.some((a) => a.startsWith("--cozunurluk")) || /2560x1600$|3440|en-kucuk/.test(ek);

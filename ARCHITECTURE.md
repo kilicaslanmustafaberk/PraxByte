@@ -102,3 +102,10 @@ Uygulama içi yedekler (0.7.14B, `storage/yedek.rs`): her profilin yedekleri ver
 - Her soru üreteç kimliği, sürümü, tohumu ve içerik özetiyle saklanır. İçerik değişmişse yanıtlanmamış soru eski hâliyle gösterilmez, yerine yenisi hazırlanır.
 - Ders notu, `notes` tablosundaki sıradan bir nottur; `note_lessons` onu derse bağlar. Arama, çöp kutusu ve yedek mevcut not defterinden gelir.
 - İki tablo da `CREATE TABLE IF NOT EXISTS` ile eklenir; profil şeması 7 olarak kalır ve önceki sürümler profili açabilir.
+
+## Gezinme, konsol ve erişilebilirlik (0.8.12–0.8.15)
+
+- **Gezinme geçmişi:** Ekran, ders ve bölüm değişiklikleri oturum belleğinde tek geçmiş oluşturur. Mouse yan tuşları, Alt+Sol/Alt+Sağ ve başlıktaki düğmeler aynı işlevi çağırır. Kaydedilmemiş iş varsa mevcut ayrılma denetimi önce çalışır. Geçmiş profile yazılmaz; profil değişince silinir.
+- **C++ konsolu:** Program çıktısı, öğrenci girişi, hata akışı ve durum iletileri ayrı türde tutulur. Kopyalama yalnız program çıktısını alır. Konsol bir sistem kabuğu değildir; yazılan metin yalnız çalışan programın girdisine gider. Süre, çıktı ve girdi sınırları Rust tarafındadır.
+- **Arayüz yazı boyutu:** `window_set_zoom` komutu WebView2 yakınlaştırmasını yalnız 100, 110, 125 ve 150 değerleriyle değiştirir. Arayüz, pencere daralmış gibi yeniden yerleşir. Laboratuvar panellerinin kendi ölçeği bundan bağımsızdır.
+- **Karşıtlık:** `data-karsitlik` özniteliği renk değişkenlerini değiştirir. İki tercih de profil ayarlarındaki `accessibility` alanındadır. Eski sürümler bu alanı yok sayar; profil şeması 7 olarak kalır.
