@@ -1,0 +1,13 @@
+# PraxByte 0.7.7A araştırma sürücüsü: WASI derleme, bağlama ve çalıştırma adımlarını ürünün
+# yalıtım katmanı (crates/cpplab, AppContainer + iş nesnesi) içinde yürütür ve ölçer.
+[package]
+name = "wasi-surucu"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "UNLICENSED"
+
+[dependencies]
+praxbyte-cpplab = { path = "../../../../crates/cpplab" }
+
+[workspace]

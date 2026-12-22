@@ -1,0 +1,17 @@
+# PraxByte 0.7.7A araştırma prototipi: WASI Preview 1 programlarını en az yetkiyle çalıştıran koşucu.
+# Ürüne bağlı değildir. wasmtime-wasi bilerek kullanılmaz: dosya ve ağ kodu ikiliye hiç girmez.
+[package]
+name = "wasi-kosucu"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "UNLICENSED"
+
+[dependencies]
+wasmtime = { version = "=48.0.12", default-features = false, features = ["std", "runtime", "cranelift", "parallel-compilation", "gc", "gc-drc"] }
+
+[profile.release]
+opt-level = 3
+strip = true
+
+[workspace]
