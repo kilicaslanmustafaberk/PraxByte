@@ -1525,73 +1525,107 @@
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T08.row-number-ve-rank": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t08-row-number-ve-rank",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T08.over-ile-ara-toplam": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t08-over-ile-ara-toplam",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T08.sayfalama-offset-ve-fetch": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t08-sayfalama-offset-ve-fetch",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T09.insert": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t09-insert",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T09.update": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t09-update",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T09.delete": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t09-delete",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T09.where-unutmanin-sonucu": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t09-where-unutmanin-sonucu",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T09.output-ve-truncate": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t09-output-ve-truncate",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T10.create-table": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t10-create-table",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T10.check-unique-ve-default": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t10-check-unique-ve-default",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T10.alter-table-ve-drop": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t10-alter-table-ve-drop",
+     "sonDegisiklik": "2026-12-22"
+    },
+    "tsql.T10.iliski-turleri-ve-er": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t10-iliski-turleri-ve-er",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T10.normallestirme": {
-     "asama": "planlandi",
-     "icerikSurumu": 0,
-     "teknikDogrulama": "yok",
-     "alistirma": "planlandi",
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "kaynak-eslendi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "tsql.t10-normallestirme",
      "sonDegisiklik": "2026-12-22"
     },
     "tsql.T11.begin-commit-ve-rollback": {

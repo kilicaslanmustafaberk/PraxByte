@@ -1637,11 +1637,15 @@
      "konular": [
       {
        "id": "tsql.T08.row-number-ve-rank",
-       "baslik": "ROW_NUMBER ve RANK",
+       "baslik": "ROW_NUMBER, RANK ve DENSE_RANK",
        "hedefler": [
-        "ROW_NUMBER ve RANK konusunu küçük bir iş sorusunda kullanır."
+        "Eşitlikte üç fonksiyonun farkını açıklar.",
+        "Her gruptan ilk n satırı seçer."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T07.with-ile-cte",
+        "tsql.T03.order-by"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 4,
        "sureDk": 40,
@@ -1649,22 +1653,46 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/ranking-functions-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/row-number-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/select-over-clause-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T08.row-number-ve-rank.01",
-         "baslik": "ROW_NUMBER ve RANK"
+         "baslik": "OVER ve sıra"
+        },
+        {
+         "id": "tsql.T08.row-number-ve-rank.02",
+         "baslik": "PARTITION BY"
+        },
+        {
+         "id": "tsql.T08.row-number-ve-rank.03",
+         "baslik": "CTE ile süzme"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t08-row-number-ve-rank"
       },
       {
        "id": "tsql.T08.over-ile-ara-toplam",
-       "baslik": "OVER ile ara toplam",
+       "baslik": "OVER ile birikimli toplam",
        "hedefler": [
-        "OVER ile ara toplam konusunu küçük bir iş sorusunda kullanır."
+        "Bölüm toplamı ile birikimli toplamı ayırt eder.",
+        "Önceki satırla karşılaştırma yapar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T08.row-number-ve-rank"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 4,
        "sureDk": 40,
@@ -1672,37 +1700,71 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/select-over-clause-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/functions/lag-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T08.over-ile-ara-toplam.01",
-         "baslik": "OVER ile ara toplam"
+         "baslik": "Bölüm toplamı"
+        },
+        {
+         "id": "tsql.T08.over-ile-ara-toplam.02",
+         "baslik": "Birikim ve çerçeve"
+        },
+        {
+         "id": "tsql.T08.over-ile-ara-toplam.03",
+         "baslik": "LAG"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t08-over-ile-ara-toplam"
       },
       {
        "id": "tsql.T08.sayfalama-offset-ve-fetch",
-       "baslik": "Sayfalama: OFFSET ve FETCH",
+       "baslik": "OFFSET ve FETCH ile sayfalama",
        "hedefler": [
-        "Sayfalama: OFFSET ve FETCH konusunu küçük bir iş sorusunda kullanır."
+        "Sayfa numarasından OFFSET hesaplar.",
+        "Kesin sıranın neden gerektiğini açıklar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T03.order-by",
+        "tsql.T03.top"
+       ],
        "ilgiliOnceki": [],
-       "zorluk": 4,
+       "zorluk": 3,
        "sureDk": 40,
        "uygulamaTurleri": [
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/select-order-by-clause-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T08.sayfalama-offset-ve-fetch.01",
-         "baslik": "Sayfalama: OFFSET ve FETCH"
+         "baslik": "Atla ve al"
+        },
+        {
+         "id": "tsql.T08.sayfalama-offset-ve-fetch.02",
+         "baslik": "Kesin sıra"
+        },
+        {
+         "id": "tsql.T08.sayfalama-offset-ve-fetch.03",
+         "baslik": "LIMIT ile karşılaştırma"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t08-sayfalama-offset-ve-fetch"
       }
      ]
     },
@@ -1714,80 +1776,181 @@
      "konular": [
       {
        "id": "tsql.T09.insert",
-       "baslik": "INSERT",
+       "baslik": "INSERT ile ekleme",
        "hedefler": [
-        "INSERT konusunu küçük bir iş sorusunda kullanır."
+        "Sütun listesi ile değerleri eşleştirir.",
+        "Kabul edilmeyen kaydın nedenini açıklar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T00.birincil-anahtar",
+        "tsql.T00.null"
+       ],
        "ilgiliOnceki": [],
-       "zorluk": 4,
+       "zorluk": 3,
        "sureDk": 40,
        "uygulamaTurleri": [
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/insert-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T09.insert.01",
-         "baslik": "INSERT"
+         "baslik": "Sütun ve değer sırası"
+        },
+        {
+         "id": "tsql.T09.insert.02",
+         "baslik": "Çoklu ekleme"
+        },
+        {
+         "id": "tsql.T09.insert.03",
+         "baslik": "Kısıt hataları"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t09-insert"
       },
       {
        "id": "tsql.T09.update",
-       "baslik": "UPDATE",
+       "baslik": "UPDATE ile değiştirme",
        "hedefler": [
-        "UPDATE konusunu küçük bir iş sorusunda kullanır."
+        "SET ve WHERE ile güncelleme yazar.",
+        "Etkilenen satır sayısını önceden bulur."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T09.insert",
+        "tsql.T02.karsilastirma"
+       ],
        "ilgiliOnceki": [],
-       "zorluk": 4,
+       "zorluk": 3,
        "sureDk": 40,
        "uygulamaTurleri": [
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/update-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T09.update.01",
-         "baslik": "UPDATE"
+         "baslik": "SET"
+        },
+        {
+         "id": "tsql.T09.update.02",
+         "baslik": "Eski değerden hesap"
+        },
+        {
+         "id": "tsql.T09.update.03",
+         "baslik": "Birden çok sütun"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t09-update"
       },
       {
        "id": "tsql.T09.delete",
-       "baslik": "DELETE",
+       "baslik": "DELETE ile silme",
        "hedefler": [
-        "DELETE konusunu küçük bir iş sorusunda kullanır."
+        "Silinecek satırları önceden belirler.",
+        "Yabancı anahtar hatasını açıklar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T09.update",
+        "tsql.T00.yabanci-anahtar"
+       ],
        "ilgiliOnceki": [],
-       "zorluk": 4,
+       "zorluk": 3,
        "sureDk": 40,
        "uygulamaTurleri": [
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/delete-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/tables/primary-and-foreign-key-constraints"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T09.delete.01",
-         "baslik": "DELETE"
+         "baslik": "Koşullu silme"
+        },
+        {
+         "id": "tsql.T09.delete.02",
+         "baslik": "Bağlı kayıtlar"
+        },
+        {
+         "id": "tsql.T09.delete.03",
+         "baslik": "Yumuşak silme"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t09-delete"
       },
       {
        "id": "tsql.T09.where-unutmanin-sonucu",
-       "baslik": "WHERE unutmanın sonucu",
+       "baslik": "WHERE’i unutmanın sonucu",
        "hedefler": [
-        "WHERE unutmanın sonucu konusunu küçük bir iş sorusunda kullanır."
+        "Değişiklikten önce ön denetim yapar.",
+        "Etkilenen satır sayısını doğrular."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T09.delete"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/update-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/language-elements/begin-transaction-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T09.where-unutmanin-sonucu.01",
+         "baslik": "Koşulsuz komut"
+        },
+        {
+         "id": "tsql.T09.where-unutmanin-sonucu.02",
+         "baslik": "Ön denetim"
+        },
+        {
+         "id": "tsql.T09.where-unutmanin-sonucu.03",
+         "baslik": "İşlemle geri alma"
+        }
+       ],
+       "uygulamaDersi": "tsql.t09-where-unutmanin-sonucu"
+      },
+      {
+       "id": "tsql.T09.output-ve-truncate",
+       "baslik": "OUTPUT ve TRUNCATE",
+       "hedefler": [
+        "inserted ve deleted değerlerini doğru okur.",
+        "DELETE ile TRUNCATE arasında seçim yapar."
+       ],
+       "onBilgi": [
+        "tsql.T09.delete"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 4,
        "sureDk": 40,
@@ -1795,14 +1958,31 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/queries/output-clause-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/truncate-table-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
-         "id": "tsql.T09.where-unutmanin-sonucu.01",
-         "baslik": "WHERE unutmanın sonucu"
+         "id": "tsql.T09.output-ve-truncate.01",
+         "baslik": "OUTPUT"
+        },
+        {
+         "id": "tsql.T09.output-ve-truncate.02",
+         "baslik": "TRUNCATE TABLE"
+        },
+        {
+         "id": "tsql.T09.output-ve-truncate.03",
+         "baslik": "IDENTITY sayacı"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t09-output-ve-truncate"
       }
      ]
     },
@@ -1816,55 +1996,187 @@
        "id": "tsql.T10.create-table",
        "baslik": "CREATE TABLE",
        "hedefler": [
-        "CREATE TABLE konusunu küçük bir iş sorusunda kullanır."
+        "Veriye uygun türü seçer.",
+        "Birincil ve yabancı anahtarlı tablo tanımlar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T00.veri-turleri",
+        "tsql.T00.yabanci-anahtar",
+        "tsql.T09.insert"
+       ],
        "ilgiliOnceki": [],
-       "zorluk": 4,
+       "zorluk": 3,
        "sureDk": 40,
        "uygulamaTurleri": [
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/create-table-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/create-database-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/data-types/data-types-transact-sql"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T10.create-table.01",
-         "baslik": "CREATE TABLE"
+         "baslik": "Veritabanı ve tablo"
+        },
+        {
+         "id": "tsql.T10.create-table.02",
+         "baslik": "Tür seçimi"
+        },
+        {
+         "id": "tsql.T10.create-table.03",
+         "baslik": "Anahtarlar ve IDENTITY"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t10-create-table"
       },
       {
        "id": "tsql.T10.check-unique-ve-default",
        "baslik": "CHECK, UNIQUE ve DEFAULT",
        "hedefler": [
-        "CHECK, UNIQUE ve DEFAULT konusunu küçük bir iş sorusunda kullanır."
+        "Kurala uygun kısıtı seçer.",
+        "NULL değerlerin kısıtlardan nasıl geçtiğini açıklar."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T10.create-table"
+       ],
        "ilgiliOnceki": [],
-       "zorluk": 4,
+       "zorluk": 3,
        "sureDk": 40,
        "uygulamaTurleri": [
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/tables/unique-constraints-and-check-constraints"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/tables/specify-default-values-for-columns"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T10.check-unique-ve-default.01",
-         "baslik": "CHECK, UNIQUE ve DEFAULT"
+         "baslik": "Koşul"
+        },
+        {
+         "id": "tsql.T10.check-unique-ve-default.02",
+         "baslik": "Benzersizlik"
+        },
+        {
+         "id": "tsql.T10.check-unique-ve-default.03",
+         "baslik": "Varsayılan değer"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t10-check-unique-ve-default"
+      },
+      {
+       "id": "tsql.T10.alter-table-ve-drop",
+       "baslik": "ALTER TABLE ve DROP",
+       "hedefler": [
+        "Dolu tabloya güvenle sütun ekler.",
+        "DELETE, TRUNCATE ve DROP farkını açıklar."
+       ],
+       "onBilgi": [
+        "tsql.T10.check-unique-ve-default"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/alter-table-transact-sql"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "t-sql/statements/drop-table-transact-sql"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T10.alter-table-ve-drop.01",
+         "baslik": "Sütun ekleme"
+        },
+        {
+         "id": "tsql.T10.alter-table-ve-drop.02",
+         "baslik": "Kısıt ekleme"
+        },
+        {
+         "id": "tsql.T10.alter-table-ve-drop.03",
+         "baslik": "Tablo kaldırma"
+        }
+       ],
+       "uygulamaDersi": "tsql.t10-alter-table-ve-drop"
+      },
+      {
+       "id": "tsql.T10.iliski-turleri-ve-er",
+       "baslik": "İlişki türleri ve ER çizimi",
+       "hedefler": [
+        "İlişki türünü belirler.",
+        "Çoka çok ilişki için ara tablo kurar."
+       ],
+       "onBilgi": [
+        "tsql.T10.create-table",
+        "tsql.T06.coklu-birlestirme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/tables/primary-and-foreign-key-constraints"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "tsql.T10.iliski-turleri-ve-er.01",
+         "baslik": "Bire çok"
+        },
+        {
+         "id": "tsql.T10.iliski-turleri-ve-er.02",
+         "baslik": "Çoka çok"
+        },
+        {
+         "id": "tsql.T10.iliski-turleri-ve-er.03",
+         "baslik": "Bire bir"
+        }
+       ],
+       "uygulamaDersi": "tsql.t10-iliski-turleri-ve-er"
       },
       {
        "id": "tsql.T10.normallestirme",
        "baslik": "Normalleştirme",
        "hedefler": [
-        "Normalleştirme konusunu küçük bir iş sorusunda kullanır."
+        "Bozulan normal biçimi tanır.",
+        "Tekrar eden bilgiyi doğru tabloya taşır."
        ],
-       "onBilgi": [],
+       "onBilgi": [
+        "tsql.T10.iliski-turleri-ve-er"
+       ],
        "ilgiliOnceki": [],
        "zorluk": 4,
        "sureDk": 40,
@@ -1872,14 +2184,31 @@
         "cikti-tahmini",
         "eksik-kod"
        ],
-       "kaynaklar": [],
-       "not": "Taslak konu. Hedefler, alt başlıklar ve kaynak bölümleri ders yazılırken ayrıntılandırılacak.",
+       "kaynaklar": [
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "troubleshoot/microsoft-365-apps/access/database-normalization-description"
+        },
+        {
+         "kaynak": "ms-tsql-docs",
+         "bolum": "relational-databases/tables/primary-and-foreign-key-constraints"
+        }
+       ],
        "altBasliklar": [
         {
          "id": "tsql.T10.normallestirme.01",
-         "baslik": "Normalleştirme"
+         "baslik": "1NF"
+        },
+        {
+         "id": "tsql.T10.normallestirme.02",
+         "baslik": "2NF"
+        },
+        {
+         "id": "tsql.T10.normallestirme.03",
+         "baslik": "3NF"
         }
-       ]
+       ],
+       "uygulamaDersi": "tsql.t10-normallestirme"
       }
      ]
     },

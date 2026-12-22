@@ -97,6 +97,8 @@ export interface Denetim {
   hata?: "CHECK" | "UNIQUE" | "NOT NULL" | "FOREIGN KEY" | null;
   /** Satır işaretleme sorusunda, işaretlenen tablonun sorgudaki anahtarı (ör. u.UrunId). */
   satirPk?: string;
+  /** Seçenekler veri değiştirir; `sonuc` bu tablonun son hâlidir. */
+  sonHal?: string;
   /** Yalnız gerçek SQL Server'da denenebilir. */
   yalnizSunucu?: boolean;
 }

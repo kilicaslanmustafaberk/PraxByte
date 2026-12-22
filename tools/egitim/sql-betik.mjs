@@ -44,7 +44,7 @@ export function veritabani(tablolar) {
 	const tip = (t) => (/int/.test(t) ? "INTEGER" : /decimal/.test(t) ? "REAL" : "TEXT");
 	db.exec("BEGIN");
 	for (const t of tablolar) {
-		db.exec(`CREATE TABLE ${t.ad} (${t.sutunlar.map((s) => `${s.ad} ${tip(s.tur)}${s.bos ? "" : " NOT NULL"}${s.anahtar === "PK" ? " PRIMARY KEY" : ""}`).join(", ")})`);
+		db.exec(`CREATE TABLE ${t.ad} (${t.sutunlar.map((s) => `${s.ad} ${tip(s.tur)}${s.bos ? "" : " NOT NULL"}${s.anahtar === "PK" ? " PRIMARY KEY" : ""}${s.hedef ? ` REFERENCES ${s.hedef.tablo}(${s.hedef.sutun})` : ""}`).join(", ")})`);
 		const ekle = db.prepare(`INSERT INTO ${t.ad} VALUES (${t.sutunlar.map(() => "?").join(",")})`);
 		for (const r of t.satirlar) ekle.run(...r);
 	}
@@ -124,7 +124,7 @@ export function cevir(metin, degiskenler = {}) {
 	if (/LIKE N?'[^']*\[/.test(metin)) throw new Desteklenmiyor("LIKE aralığı");
 	if (/GETDATE\(|SYSDATETIME\(/i.test(metin)) throw new Desteklenmiyor("bugünün tarihi");
 	let s = metin.trim().replace(/;\s*$/, "").replace(/\bN'/g, "'").replace(/\bdbo\./g, "");
-	s = s.replace(/@(\w+)/g, (h, ad) => {
+	s = s.replace(/(?<![\w@])@(\w+)/g, (h, ad) => {
 		if (!(ad in degiskenler)) throw new Error(`Tanımsız değişken ${h}`);
 		const v = degiskenler[ad];
 		return v === null ? "NULL" : typeof v === "string" ? `'${v.replaceAll("'", "''")}'` : v < 0 ? `(${v})` : String(v);
@@ -136,7 +136,8 @@ export function cevir(metin, degiskenler = {}) {
 	// Metin birleştirme: yanında metin sabiti ya da metin dönüşümü olan +
 	s = s.replace(/('(?:[^']|'')*'(?:\))?) \+ /g, "$1 || ").replace(/ \+ (?='|_CAST\(\w+, 'nvarchar)/g, " || ");
 	if (/_CAST\([^()]*(?:\([^()]*\))?[^()]*, 'nvarchar\(\d+\)'\) \+ /.test(s)) s = s.replace(/('nvarchar\(\d+\)'\)) \+ /g, "$1 || ");
-	const sayfa = /OFFSET (\d+) ROWS(?: FETCH NEXT (\d+) ROWS ONLY)?/i.exec(s.replace(/\n/g, " "));
+	s = s.replace(/\bSET (\w+) ([+-])= /g, "SET $1 = $1 $2 ");
+	const sayfa = /OFFSET (\d+) ROWS(?: FETCH (?:NEXT|FIRST) (\d+) ROWS ONLY)?/i.exec(s.replace(/\n/g, " "));
 	if (sayfa) s = s.replace(/\n/g, " ").replace(sayfa[0], `LIMIT ${sayfa[2] ?? -1} OFFSET ${sayfa[1]}`);
 	const ust = [...s.matchAll(/\bTOP ?\(?(\d+)\)? /gi)];
 	if (ust.length > 1) throw new Desteklenmiyor("birden çok TOP");
@@ -153,9 +154,11 @@ export function cevir(metin, degiskenler = {}) {
 	}
 	// DDL
 	if (/^CREATE TABLE/i.test(s)) {
-		if (/#|\bAS \(/.test(s)) throw new Desteklenmiyor("geçici tablo ya da hesaplanan sütun");
+		if (/#|\bAS \(|IDENTITY\((?!1, ?1\))/.test(s)) throw new Desteklenmiyor("geçici tablo ya da hesaplanan sütun");
 		s = s.replace(/\bint IDENTITY(?:\(1, ?1\))?( NOT NULL)?( CONSTRAINT \w+)? PRIMARY KEY/gi, "INTEGER PRIMARY KEY AUTOINCREMENT").replace(/ IDENTITY(\(\d+, ?\d+\))?/gi, "");
 	}
+	if (/^ALTER TABLE \w+ (ALTER COLUMN|(WITH \w+ )?(ADD|DROP) CONSTRAINT)/i.test(s)) throw new Desteklenmiyor("ALTER TABLE kısıt ya da sütun değişikliği");
+	if (/^(CREATE|DROP) DATABASE/i.test(s)) throw new Desteklenmiyor("veritabanı komutu");
 	if (/^TRUNCATE TABLE/i.test(s)) s = s.replace(/^TRUNCATE TABLE/i, "DELETE FROM");
 	return s;
 }
@@ -189,12 +192,13 @@ export function calistir(db, satirlar) {
 			}
 			return { k: m[1].toUpperCase(), kosul: m[2], o, e };
 		}
+		if (/^GO$/i.test(s)) { i++; return { k: "GO" }; }
 		if (/^BEGIN TRY/i.test(s)) {
 			i++;
 			const o = kadar(/^END TRY/i), e = (i++, kadar(/^END CATCH/i));
 			return { k: "TRY", o, e };
 		}
-		if (/^(CREATE|ALTER) (OR ALTER )?(PROC|FUNCTION|TRIGGER)|^EXEC|^GO$|^USE /i.test(s)) throw new Desteklenmiyor(s.split(" ").slice(0, 2).join(" "));
+		if (/^(CREATE|ALTER) (OR ALTER )?(PROC|FUNCTION|TRIGGER)|^EXEC|^USE /i.test(s)) throw new Desteklenmiyor(s.split(" ").slice(0, 2).join(" "));
 		const p = [];
 		do p.push(L[i]); while (!/;$/.test(L[i++]) && i < L.length);
 		return { k: "SQL", s: p.join("\n") };
@@ -225,6 +229,7 @@ export function calistir(db, satirlar) {
 	};
 	const yurut = (liste) => {
 		for (const c of liste) {
+			if (c.k === "GO") { for (const x of Object.keys(v)) delete v[x]; continue; } // değişkenler yığının (batch) sonunda biter
 			if (c.k === "IF") { yurut((ifade(c.kosul) ? c.o : c.e) ?? []); continue; }
 			if (c.k === "WHILE") {
 				for (let n = 0; ifade(c.kosul); n++) {

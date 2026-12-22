@@ -172,7 +172,7 @@ export function ozet(
 
 const metneGore = (metin: string, ad: string) =>
   new RegExp(
-    `(?<![\\wçğıöşüÇĞİÖŞÜ.])${ad.replace(".", "\\.")}(?![\\wçğıöşüÇĞİÖŞÜ])`,
+    `(?<![\\wçğıöşüÇĞİÖŞÜ.])${ad.replace(/[.*+?()[\]]/g, "\\$&")}(?![\\wçğıöşüÇĞİÖŞÜ])`,
   ).test(metin);
 
 const cizgiler = (q: Genis): { bolum: string; metin: string }[] => {
@@ -289,7 +289,7 @@ function pencereEkle(t: Tablo, p: Pencere): Tablo {
     }
     return 0;
   };
-  const no = p.s ? sutunNo(t, p.s) : -1;
+  const no = p.s && p.s !== "*" ? sutunNo(t, p.s) : -1;
   const tur = no >= 0 ? (t.sutunlar[no]?.tur ?? "int") : "int";
   let sonTur = "int";
   const satirlar = t.satirlar.map((r) => {

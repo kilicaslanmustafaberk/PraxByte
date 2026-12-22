@@ -283,6 +283,11 @@ function yeniDenetle(e, yer) {
 	}
 	if (e.sonuc) {
 		for (const o of e.questions[0].options) dene([o], (c) => {
+			if (d.sonHal) {
+				const dizi = (x) => JSON.stringify(dizi2(x).sort());
+				if ((dizi(c.oku(d.sonHal)) === dizi(e.sonuc.satirlar)) !== (o === e.questions[0].answer)) hatalar.push(`${yer}: son hâl denetimi tutmadı: ${o}`);
+				return;
+			}
 			if (ayniSonuc([o], c.sonuclar.at(-1), e.sonuc, yer) !== (o === e.questions[0].answer)) hatalar.push(`${yer}: seçenek denetimi tutmadı: ${o}\n${dizi2(c.sonuclar.at(-1).satirlar)}`);
 		}, { sonuc: e.sonuc.satirlar, ayniMi: o === e.questions[0].answer });
 		return;
