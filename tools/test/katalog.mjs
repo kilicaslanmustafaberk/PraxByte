@@ -18,6 +18,7 @@ const cargo = (ad, ...arg) => ({ ad, grup: "arka", komut: ["cargo", ...arg], cwd
 const ps = (yol, neden) => ({ ad: yol.split("/").at(-1), grup: "masaustu", betik: yol, neden });
 
 export const TESTLER = [
+	node("arka", "tools/test/ortaklik.test.mjs"),
 	npm("tip-denetimi", "typecheck"),
 	npm("biome", "check:hata"),
 	npm("birim", "test:unit"),
