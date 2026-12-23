@@ -1,7 +1,6 @@
 // 0.7.10B: öğrenci dosyasının gerçek masaüstünde uçtan uca kabulü. Yalnız `ogrenci-sinama`
 // özelliğiyle yapılmış hata ayıklama derlemesiyle çalışır (ürün derlemesinde bu yol kapalıdır):
-//   cd apps/desktop && npx tauri build --debug --no-bundle --features ogrenci-sinama
-//   PRAXBYTE_WASI_PAKET=<paket> node tools/acceptance/cpp-ogrenci.mjs <exe> <ekran-klasörü>
+//   node tools/test/calistir.mjs gizli --yalniz=cpp-ogrenci --ogrenci=apps/desktop/src-tauri/target/debug/praxbyte.exe
 // Bütün programlar bu depodaki sabit metinlerdir; profil ve geçici klasör sınamaya özeldir.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";

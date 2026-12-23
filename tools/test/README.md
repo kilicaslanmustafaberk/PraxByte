@@ -12,6 +12,8 @@ Bütün testler tek katalogdadır: [katalog.mjs](katalog.mjs). Varsayılan komut
 
 `--yalniz=ad,ad` tek tek seçer. `liste` bütün testleri ve nedenlerini yazar.
 
+Öğrenci sınama derlemesi için proje kökünde `node tools/test/calistir.mjs gizli --yalniz=cpp-ogrenci --ogrenci=apps/desktop/src-tauri/target/debug/praxbyte.exe` çalıştırılır. Kurulu WASI paketi veya özel paket yolu varsa korunur. Araştırma paketinde LLVM üst dizinleri çözemeyebilir. Çalıştırıcı bu pakete yalnız sınama süresince boş bir sürücü harfi üzerinden erişir ve kendi eşlemesini kaldırır. İzinleri değiştirmez. Bu sınama üretim sürümünde öğrenci kodunu açmaz.
+
 ## Kurallar
 
 - `masaustu` yalnız kullanıcı o çalışma için açıkça izin verdiğinde başlar. İzin yoksa komut 3 koduyla durur ve hiçbir şey açılmaz.

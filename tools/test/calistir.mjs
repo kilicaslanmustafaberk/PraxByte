@@ -8,6 +8,7 @@ import { constants, cpus, setPriority, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { GORUNUR_TEKRAR, TESTLER } from "./katalog.mjs";
 import { sonucKlasoru } from "./sonuc-klasoru.mjs";
+import { ogrenciYolu } from "./wasi-yolu.mjs";
 
 const arg = process.argv.slice(2);
 const deger = (ad) => arg.find((a) => a.startsWith(`--${ad}=`))?.slice(ad.length + 3);
@@ -51,10 +52,19 @@ async function kos(t) {
 	const f = openSync(gunluk, "w");
 	const t0 = Date.now();
 	const npmMi = k === "npm";
-	const p = spawn(npmMi ? process.env.ComSpec : k, npmMi ? ["/d", "/c", "npm", ...a] : a, { cwd: t.cwd ?? kok, env: ortam, stdio: ["ignore", f, f], windowsHide: true });
-	const sayac = setTimeout(() => p.kill(), 15 * 60_000);
-	const kod = await new Promise((r) => { p.on("exit", r); p.on("error", () => r(-1)); });
-	clearTimeout(sayac);
+	const calistir = async (env) => {
+		const p = spawn(npmMi ? process.env.ComSpec : k, npmMi ? ["/d", "/c", "npm", ...a] : a, { cwd: t.cwd ?? kok, env, stdio: ["ignore", f, f], windowsHide: true });
+		const sayac = setTimeout(() => p.kill(), 15 * 60_000);
+		try { return await new Promise((r) => { p.on("exit", r); p.on("error", () => r(-1)); }); }
+		finally { clearTimeout(sayac); }
+	};
+	let kod;
+	try {
+		kod = t.ad === "cpp-ogrenci" && istek === "gizli" ? await ogrenciYolu(kok, ortam, calistir) : await calistir(ortam);
+	} catch (e) {
+		console.error(e.message);
+		kod = 1;
+	}
 	try { rmSync(gecici, { recursive: true, force: true }); } catch {}
 	const sn = `${Math.round((Date.now() - t0) / 1000)} sn`;
 	if (kod === 0) return yaz("GEÇTİ", t, sn);

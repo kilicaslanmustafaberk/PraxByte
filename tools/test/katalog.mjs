@@ -19,6 +19,7 @@ const ps = (yol, neden) => ({ ad: yol.split("/").at(-1), grup: "masaustu", betik
 
 export const TESTLER = [
 	node("arka", "tools/test/ortaklik.test.mjs"),
+	node("arka", "tools/test/wasi-yolu.test.mjs"),
 	npm("tip-denetimi", "typecheck"),
 	npm("biome", "check:hata"),
 	npm("birim", "test:unit"),
@@ -42,7 +43,7 @@ export const TESTLER = [
 	...["daily", "tour", "cpp-lessons", "lesson-lab", "lesson-worked"].map((a) => kabul("gizli", a, "{exe}")),
 	...["merkez-masaustu", "ogrenme-masaustu", "erisim-masaustu", "sql-masaustu", "cpp-dosya-ders", "cpp-workspace", "cpp-etkilesim", "cpp-cozunurluk"].map((a) => kabul("gizli", a, "{exe} {ekran}")),
 	// Yalnız "ogrenci-sinama" özelliğiyle derlenmiş EXE ile anlamlıdır; üretim EXE'sinde bu yol kapalıdır.
-	kabul("gizli", "cpp-ogrenci", "{ogrenci} {ekran}", { istege: true }),
+	kabul("gizli", "cpp-ogrenci", "{ogrenci} {ekran}", { istege: true, tek: true }),
 	kabul("gizli", "profil-surum", "{exe} {eski}"),
 	kabul("gizli", "profil-surum", "{exe} {eski} --hata", { ek: "-hata" }),
 	kabul("gizli", "profil-surum", "{exe} {eski} --yedek", { ek: "-yedek", tek: true }),
