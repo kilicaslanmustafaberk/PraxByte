@@ -1213,7 +1213,7 @@ const carpma: K = {
     soru: "Sonda AX kaç olur? (onluk)",
     cevap: String(sayi(p, "x") * sayi(p, "y")),
     neden:
-      "MUL BL, AL ile BL’yi çarpar ve sonucu 16 bitlik AX’e yazar; bu yüzden taşmaz.",
+      "MUL BL, AL ile BL’yi işaretsiz çarpar. Sonuç AX’e sığar. AL’ye sığmazsa CF ve OF 1 olur.",
   }),
   gorevler: [
     {
@@ -1235,12 +1235,16 @@ const carpma: K = {
     const b: Bayrak = { CF: c, OF: c, SF: null, ZF: null, AF: null, PF: null };
     const kod = [`mov al, ${x}`, `mov bl, ${y}`, "mul bl"];
     const { ek, bitir } = sahneci();
-    ek([0, 1], "MUL tek işlenen alır. Diğer çarpan her zaman **AL**’dir.", [
-      kutu(
-        { ad: "AL", v: x, rol: "kaynak" },
-        { ad: "BL", v: y, rol: "kaynak" },
-      ),
-    ]);
+    ek(
+      [0, 1],
+      "MUL BL komutunda BL 8 bitlik olduğu için diğer çarpan **AL**’dir.",
+      [
+        kutu(
+          { ad: "AL", v: x, rol: "kaynak" },
+          { ad: "BL", v: y, rol: "kaynak" },
+        ),
+      ],
+    );
     ek(
       2,
       `${x} × ${y} = **${r}**. İki baytın çarpımı 16 bite kadar çıkabilir; bu yüzden sonuç **AX**’e yazılır.`,
@@ -1326,7 +1330,7 @@ const bolme: K = {
     );
     ek(
       2,
-      "Bölen 0 ise ya da bölüm 255’i aşarsa 8086 işlemi bitirmez, **bölme hatası** kesmesi oluşturur. DIV’den sonra bayrakların hepsi tanımsızdır.",
+      "Bölen 0 ise ya da bölüm 255’i aşarsa 8086 işlemi bitirmez, **bölme hatası** kesmesi oluşturur. Başarılı DIV işleminden sonra CF, OF, SF, ZF, AF ve PF tanımsızdır.",
       [bayrak({ CF: null, ZF: null, SF: null, OF: null, AF: null, PF: null })],
     );
     return { kod, adimlar: bitir({ kayit: { AL: q, AH: r, BL: y } }) };

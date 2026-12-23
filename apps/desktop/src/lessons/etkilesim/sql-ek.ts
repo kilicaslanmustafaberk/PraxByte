@@ -461,7 +461,7 @@ const like: K = {
     ek(
       [0, 1, 2],
       /[%_]/.test(k)
-        ? `${kalan.length} satır kaldı. Kalıp başında ve sonunda % yoksa metin tam o harflerle başlamalı ya da bitmelidir.`
+        ? `${kalan.length} satır kaldı. Kalıp metnin tamamına uymalıdır. % sıfır veya daha çok karakteri, _ tam bir karakteri karşılar.`
         : `${kalan.length} satır kaldı. Kalıpta % ya da _ yok; LIKE bu durumda metnin **tamamını** arar.`,
       [T(tablo("Sonuç", s, kalan, undefined, "Kalıba uyan ad yok."))],
     );
@@ -816,7 +816,7 @@ const groupBy: K = {
     );
     ek(
       0,
-      "SELECT’e yalnız gruplanan sütun ve özet işlevleri yazılabilir. **Ad** yazılsaydı SQL Server hata verirdi: bir grupta birden çok ad vardır, hangisi yazılacağı belli değildir.",
+      "Bu sorguda **Ad** gruplama sütunu değildir. Onu SELECT’e tek başına eklersen SQL Server hata verir. Bir grupta birden çok ad olabilir.",
       [T(tablo("Sonuç", S, son))],
     );
     return {
@@ -1040,8 +1040,8 @@ const disBirlesim: K = {
     ek(
       2,
       tur === "LEFT" || tur === "FULL"
-        ? "Soldaki eşsiz kayıt korunur: **Tolga Bal** gelir, Departman **NULL** olur."
-        : "Soldaki eşsiz kayıt (Tolga Bal) **alınmaz**.",
+        ? "Soldaki eşleşmeyen kayıt korunur: **Tolga Bal** gelir, Departman **NULL** olur."
+        : "Soldaki eşleşmeyen kayıt (Tolga Bal) **alınmaz**.",
       [
         T(
           tablo(
@@ -1055,8 +1055,8 @@ const disBirlesim: K = {
     ek(
       2,
       tur === "RIGHT" || tur === "FULL"
-        ? "Sağdaki eşsiz kayıt korunur: **Hukuk** gelir, Calisan **NULL** olur."
-        : "Sağdaki eşsiz kayıt (Hukuk) **alınmaz**.",
+        ? "Sağdaki eşleşmeyen kayıt korunur: **Hukuk** gelir, Calisan **NULL** olur."
+        : "Sağdaki eşleşmeyen kayıt (Hukuk) **alınmaz**.",
       [T(tablo("Şu ana kadar", S, son))],
     );
     ek(
@@ -1176,7 +1176,7 @@ const altSorgu: K = {
     );
     ek(
       [0, 1, 2, 3],
-      `${son.length} satır geldi. Maaşı elle yazsaydın veri değişince sorgu **yanlış** kalırdı; alt sorgu her çalıştırmada yeniden hesaplanır.`,
+      `${son.length} satır geldi. Alt sorgu karşılaştırma değerini güncel verilerden bulur. Elle yazılan sabit değer zamanla geçersiz kalabilir.`,
       [T(tablo("Sonuç", S, son))],
     );
     return {
@@ -1744,7 +1744,7 @@ const durum: K = {
       0,
       c
         ? "**COALESCE**, verilen değerlerin ilk NULL olmayanını döndürür. Dikkat: “not girilmedi” ile “0 aldı” artık aynı görünür. Tablodaki veri değişmedi."
-        : "CASE yalnız sonuçta yeni bir sütun üretir; tablodaki veri değişmedi. ELSE yazılmasaydı bu satırlarda NULL görünürdü.",
+        : "CASE yalnız sonuçta yeni bir sütun üretir; tablodaki veri değişmedi. ELSE olmasaydı yalnız hiçbir WHEN koşulunu sağlamayan satırlarda NULL görünürdü.",
       [T(tablo("Sonuç", ["Ad", "Durum"], son))],
     );
     return {
@@ -1801,7 +1801,7 @@ const sirano: K = {
       p.f === "ROW_NUMBER"
         ? "Her satır ayrı numara alır; en büyük numara satır sayısıdır."
         : p.f === "RANK"
-          ? "Eşitler aynı numarayı alır, sonra eşit satır kadar numara atlanır."
+          ? "Eşitler aynı numarayı alır. Örneğin iki satır 1. sırayı paylaşırsa sonraki satır 3. olur."
           : "Eşitler aynı numarayı alır ve numara atlanmaz.",
   }),
   gorevler: [
@@ -1962,7 +1962,7 @@ const araToplam: K = {
     });
     ek(
       0,
-      "SUM burada satırları tek satıra indirmez; **OVER** sayesinde her satır kendi ara toplamını taşır.",
+      "**OVER** sayesinde her satır kendi ara toplamını taşır. Sonucun ekrandaki sırasını garanti etmek için sorgunun sonuna ayrıca ORDER BY yazılır.",
       [T(tablo("Sonuç", S, son))],
     );
     return {

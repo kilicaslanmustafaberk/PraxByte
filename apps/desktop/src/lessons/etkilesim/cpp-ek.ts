@@ -865,7 +865,7 @@ const fonksiyon: K = {
     const cagri = bul(kod, "buyuk(x, y)");
     ek(
       [8, 9],
-      "Program her zaman **main** içinden başlar. buyuk fonksiyonu yalnız çağrılınca çalışır.",
+      "Bu örnekte ilk adım **main** içindedir. buyuk fonksiyonu yalnız çağrılınca çalışır.",
       [...m(null)],
     );
     ek(
@@ -1255,10 +1255,11 @@ const metin: K = {
     ek(6, "**+=** sona ekler. string kendi yerini kendisi büyütür.", [
       g(`${s2}!`, s.length),
     ]);
-    ek(7, "**size()** harf sayısını verir. Son sıra bundan bir eksiktir.", [
-      g(`${s2}!`),
-      cikti(`${s2}! ${s.length + 1}`),
-    ]);
+    ek(
+      7,
+      "**size()** char sayısını verir. Burada her harf ve ünlem birer char tutar. Son geçerli indis bu sayıdan bir eksiktir.",
+      [g(`${s2}!`), cikti(`${s2}! ${s.length + 1}`)],
+    );
     return { kod, adimlar: bitir({ cikti: `${s2}! ${s.length + 1}` }) };
   },
 };
@@ -1444,7 +1445,7 @@ const siralama: K = {
     const c = v.map((x) => `${x} `).join("");
     ek(
       12,
-      `Dizi sıralandı. ${takas} yer değiştirme oldu. Gerçek programlarda **std::sort** kullanılır; o çok daha hızlıdır.`,
+      `Dizi sıralandı. ${takas} yer değiştirme oldu. Büyük dizilerde genellikle **std::sort** daha hızlıdır.`,
       [g(), cikti(c)],
     );
     return { kod, adimlar: bitir({ cikti: c }) };
@@ -1660,7 +1661,7 @@ const yapi: K = {
 
 const dinamik: K = {
   ad: "new ve delete",
-  not: `${NOT} Adresler gösterilmez; her çalıştırmada değişir.`,
+  not: `${NOT} Adresler gösterilmez. Her çalıştırmada değişebilir.`,
   girdiler: [
     tam("v", "Öbekteki ilk değer", 5, -99, 99),
     tam("e", "Eklenen", 3, -99, 99),
@@ -1727,7 +1728,7 @@ const dinamik: K = {
     if (p.sil) {
       ek(
         m + 3,
-        "**delete** öbekteki yeri geri verir. p hâlâ eski adresi tutar; bu adresi artık okumak **tanımsız davranıştır**.",
+        "**delete** öbekteki yeri geri verir. p kendiliğinden nullptr olmaz. Artık *p ile o yerdeki değeri okumak **tanımsız davranıştır**.",
         [g("eski adres", null, "geri verildi"), cikti(String(s))],
       );
       ek(

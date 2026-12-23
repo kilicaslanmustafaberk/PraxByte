@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { ASM_EK } from "../../src/lessons/etkilesim/asm-ek.ts";
+import { CPP_EK } from "../../src/lessons/etkilesim/cpp-ek.ts";
 import { likeUyar, SQL_EK } from "../../src/lessons/etkilesim/sql-ek.ts";
 import { varsayilanlar } from "../../src/lessons/etkilesim/tip.ts";
 import { read, run } from "../../src/lessons/sim8086.ts";
@@ -279,4 +280,30 @@ test("LIKE kalıbında yüzde ve alt çizgi doğru yorumlanır", () => {
     ["İnci", "i%", true],
   ];
   for (const [m, k, b] of d) assert.equal(likeUyar(m, k), b, `${m} ${k}`);
+});
+
+test("Adımlarda bellek ömrü, bayraklar ve pencere değerleri", () => {
+  const metin = (k) =>
+    k
+      .hesapla(varsayilanlar(k))
+      .adimlar.map((a) => a.metin)
+      .join(" ");
+  assert.match(metin(CPP_EK.metin), /char sayısını/);
+  assert.match(metin(SQL_EK.like), /_ tam bir karakteri/);
+  assert.match(metin(SQL_EK.groupby), /Ad\*\* gruplama sütunu değildir/);
+  assert.match(metin(SQL_EK.disbirlesim), /eşleşmeyen kayıt/);
+  assert.match(metin(CPP_EK.dinamik), /\*p ile .*tanımsız davranış/);
+  assert.match(metin(ASM_EK.bolen), /CF, OF, SF, ZF, AF ve PF tanımsız/);
+  assert.match(metin(ASM_EK.carpma), /BL 8 bitlik/);
+  assert.match(
+    SQL_EK.sirano.tahmin({ ...varsayilanlar(SQL_EK.sirano), f: "RANK" }).neden,
+    /iki satır 1.*3\. olur/,
+  );
+  for (const k of [SQL_EK.sirano, SQL_EK.aratoplam]) {
+    const adimlar = k.hesapla(varsayilanlar(k)).adimlar;
+    assert.ok(adimlar[0].durum.p[0].l[0].r.every((r) => r.at(-1) === ""));
+    assert.ok(
+      adimlar.at(-1).durum.sonuc.every((r) => typeof r.at(-1) === "number"),
+    );
+  }
 });
