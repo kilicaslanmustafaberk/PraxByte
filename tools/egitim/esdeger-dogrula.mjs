@@ -84,23 +84,24 @@ const calisamayan = [];
 for (const d of sql.values()) {
 	const kos = (kod) => {
 		const db = new DatabaseSync(":memory:");
-		for (const t of d.e.tablolar ?? [d.e.tablo]) {
-			db.exec(`CREATE TABLE ${t.ad} (${t.sutunlar.map((s) => `${s.ad} ${/int|decimal/.test(s.tur) ? "NUMERIC" : "TEXT"}`).join(",")})`);
-			const x = db.prepare(`INSERT INTO ${t.ad} VALUES (${t.sutunlar.map(() => "?").join(",")})`);
-			for (const r of t.satirlar) x.run(...r);
-		}
-		const metin = kod.join("\n").replace(/\bN'/g, "'").replace(/\bdbo\./gi, "");
-		const satir = /^\s*(SELECT|WITH)/i.test(metin) ? db.prepare(metin).all() : (db.exec(metin), (d.e.tablolar ?? [d.e.tablo]).map((t) => db.prepare(`SELECT * FROM ${t.ad}`).all()));
-		db.close();
-		return JSON.stringify(satir.map((r) => Object.values(r)));
+		try {
+			for (const t of d.e.tablolar ?? [d.e.tablo]) {
+				db.exec(`CREATE TABLE ${t.ad} (${t.sutunlar.map((s) => `${s.ad} ${/int|decimal/.test(s.tur) ? "NUMERIC" : "TEXT"}`).join(",")})`);
+				const x = db.prepare(`INSERT INTO ${t.ad} VALUES (${t.sutunlar.map(() => "?").join(",")})`);
+				for (const r of t.satirlar) x.run(...r);
+			}
+			const metin = kod.join("\n").replace(/\bN'/g, "'").replace(/\bdbo\./gi, "");
+			const satir = /^\s*(SELECT|WITH)/i.test(metin) ? db.prepare(metin).all() : (db.exec(metin), (d.e.tablolar ?? [d.e.tablo]).map((t) => db.prepare(`SELECT * FROM ${t.ad}`).all()));
+			return JSON.stringify(satir.map((r) => Object.values(r)));
+		} finally { db.close(); }
 	};
 	let asil;
 	try { asil = kos(d.asil); } catch (x) { calisamayan.push(`${d.yer} (${x.message})`); continue; }
-	calisan++;
 	// Doğru yazım çalışıp yeni yazım çalışmıyorsa kural yanlıştır.
 	if (/\bCONVERT\(/i.test(d.kod.join())) { calisamayan.push(`${d.yer} (CONVERT yalnız SQL Server'da)`); continue; }
-	try { if (kos(d.kod) !== asil) hatalar.push(`${d.yer}: sonuç farklı`); } catch (x) { hatalar.push(`${d.yer}: ${x.message}`); }
+	try { const yeni = kos(d.kod); calisan++; if (yeni !== asil) hatalar.push(`${d.yer}: sonuç farklı`); } catch (x) { hatalar.push(`${d.yer}: ${x.message}`); }
 }
+if (calisan + calisamayan.length !== sql.size) hatalar.push("SQL sayımı eksik veya tekrarlı");
 for (const h of hatalar) console.error(h);
 if (process.argv.includes("--liste")) for (const d of [...cpp.values(), ...sql.values()]) console.log(d.yer);
 if (process.argv.includes("--liste")) for (const d of calisamayan) console.log("SQLite çalıştıramadı:", d);

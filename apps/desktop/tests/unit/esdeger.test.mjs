@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ayniYanit } from "../../src/lessons/etkilesim/tip.ts";
-import { checkFill } from "../../src/lessons/types.ts";
+import { checkFill, checkWrite, parseAnswer } from "../../src/lessons/types.ts";
 
 const soru = (code, accept, ek = {}) => ({
   kind: "fill",
@@ -208,4 +208,87 @@ test("tahminde sayı tabanı ve ondalık ayırıcı farkı", () => {
     ["12 3", "123"],
   ])
     assert.ok(!ayniYanit(a, b), `${a} ${b}`);
+});
+
+test("C++: satır, kapsam, işlem sırası ve ayrı belirteçler", () => {
+  dene(
+    soru(["int i=1;", "int n =", "___;"], ["i++"]),
+    ["i++"],
+    ["++i", "i += 1"],
+  );
+  dene(
+    soru(["int i=1;", "___;"], ["i++"]),
+    ["i =\ni + 1"],
+    ["i + +", "i + = 1", "+ +i"],
+  );
+  dene(soru("if (___)", ["x || y && z"]), ["x || y && (z)"], ["(x || y) && z"]);
+  dene(soru("if (___)", ["x == 5"]), ["5==x"], ["5 = = x", "x=5"]);
+  dene(
+    soru(["int x=1;", "if (___)"], ["x < 9"]),
+    ["8 >= x"],
+    ["x <= 08", "x <= 010"],
+  );
+  for (const once of [
+    "// using namespace std;",
+    "{ using std::cout; }",
+    "using namespace std; int cout=0;",
+  ]) {
+    dene(
+      soru([once, "___ << 1;", "using namespace std;"], ["std::cout"]),
+      [],
+      ["cout"],
+    );
+  }
+  dene(
+    soru(["using namespace std;", "cout << ___;"], ['"std::cout"']),
+    [],
+    ['"cout"'],
+  );
+});
+
+test("SQL: gruplama, NULL, satır çokluğu ve sıra korunur", () => {
+  const q = (s) => soru("WHERE ___;", [s], { sql: true });
+  dene(
+    q("A=1 OR B=2 AND C=3"),
+    ["a=1\nor c=3 and b=2"],
+    ["(A=1 OR B=2) AND C=3"],
+  );
+  dene(q("Stok IS NULL"), [], ["Stok IS [NULL]", "NULL = Stok"]);
+  dene(q("Stok <> 5"), [], ["Stok < > 5"]);
+  dene(
+    soru("___", ["SELECT TOP (3) Ad FROM T"], { sql: true }),
+    ["select top 3 ad from t"],
+    ["SELECT TOP (3 Ad FROM T", "SELECT TOP3 Ad FROM T"],
+  );
+  dene(
+    soru("___", ["SELECT Ad FROM T ORDER BY Ad"], { sql: true }),
+    [],
+    [
+      "SELECT DISTINCT Ad FROM T ORDER BY Ad",
+      "SELECT Ad FROM T ORDER BY Ad DESC",
+    ],
+  );
+});
+
+test("8086: değer eşit olsa da taşıma bayrağı farklı olabilir", () => {
+  for (const x of ["165", "0A5h", "0xA5", "10100101b", "0b10100101"])
+    assert.equal(parseAnswer(x), 165);
+  const e = {
+    code: [""],
+    blanks: [0],
+    allowed: ["INC", "ADD"],
+    tests: [{ init: { AX: 1, CF: 1 }, expect: { AX: 2, CF: 1 } }],
+  };
+  assert.equal(checkWrite(e, ["inc ax"]).status, "ok");
+  assert.equal(checkWrite(e, ["ADD AX,1"]).status, "wrong");
+});
+
+test("Boşluk dışındaki işlemler ve kullanıcı tanımlı türler", () => {
+  dene(soru("if (a && ___)", ["(b || c)"]), ["(b||c)"], ["b || c"]);
+  dene(soru(["Sayac i;", "___;"], ["i++"]), ["i++"], ["++i", "i += 1"]);
+  dene(
+    soru("WHERE ___ AND C=1", ["(A=1 OR B=2)"], { sql: true }),
+    ["(a=1 or b=2)"],
+    ["a=1 or b=2"],
+  );
 });

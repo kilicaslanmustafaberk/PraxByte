@@ -56,14 +56,28 @@ function bol(s: string, ayrac: RegExp): string[] {
   return out;
 }
 /** Tek karşılaştırmayı bir yöne çevirir; tam sayıda `x <= 4` ile `x < 5` aynıdır. */
-function karsilastirma(s: string, tamSayi: (ad: string) => boolean): string {
+function karsilastirma(
+  s: string,
+  tamSayi: (ad: string) => boolean,
+  sql = false,
+): string {
   const m = /^([^<>=!&|?]+?)(<=|>=|==|!=|<>|<|>|=)([^<>=!&|?]+)$/.exec(s);
   if (!m) return s;
   let [, a, op, b] = m as unknown as [string, string, string, string];
+  if (!sql && (op === "=" || op === "<>")) return s;
+  const basit = sql
+    ? // biome-ignore lint/suspicious/noControlCharactersInRegex: SQL metin yer tutucuları
+      /^(?:@{0,2}[\w.]+|COUNT\([\w.*]+\)|N?\u0001\d+\u0002)$/
+    : new RegExp("^" + ATOM + "$");
+  if (!basit.test(a) || !basit.test(b)) return s;
   // Sabit sağda dursun; iki ad varsa alfabetik sıra yön belirler.
   if ((sayiMi(a) && !sayiMi(b)) || (sayiMi(a) === sayiMi(b) && a > b))
     [a, op, b] = [b, TERS[op] as string, a];
-  if (/^\d+$/.test(b) && tamSayi(a)) {
+  if (
+    /^(0|[1-9]\d*)$/.test(b) &&
+    Number.isSafeInteger(Number(b) + 1) &&
+    tamSayi(a)
+  ) {
     if (op === "<=") return `${a}<${Number(b) + 1}`;
     if (op === ">") return `${a}>=${Number(b) + 1}`;
   }
@@ -95,9 +109,13 @@ function cppSade(ham: string, once: string, sonra: string, kod: string) {
   let s = normalizeCode(ham.trim());
   // Fazladan ; boş komuttur; tek satırlık if ile else arasına giremez.
   if (/^\s*;\s*$/.test(sonra) && !/\bif\b/.test(once)) s = s.replace(/;$/, "");
-  if (/\busing namespace std\s*;/.test(kod)) s = s.replace(/\bstd::/g, "");
-  for (const m of kod.matchAll(/\busing std::(\w+)\s*;/g))
-    s = s.replaceAll(new RegExp(`\\bstd::${m[1]}\\b`, "g"), m[1] as string);
+  const genel = /\busing\s+namespace\s+std\s*;/.test(kod);
+  const acik = (ad: string) =>
+    (genel || new RegExp("\\busing\\s+std::" + ad + "\\s*;").test(kod)) &&
+    !new RegExp("\\b(?!using\\b|namespace\\b)\\w+\\s+" + ad + "\\b").test(kod);
+  s = s.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\bstd::(\w+)/g, (m, ad) =>
+    ad && acik(ad) ? ad : m,
+  );
 
   const turler = new Map<string, Set<string>>();
   for (const m of kod.matchAll(
@@ -119,9 +137,12 @@ function cppSade(ham: string, once: string, sonra: string, kod: string) {
     hepsi(ad, ["int", "long", "short", "double", "float"]);
 
   const adim = (x: string) => {
-    const y = atama(
-      x.replace(/^(?:\+\+|--)(.+)$/, (_, v) => `${v}${x.slice(0, 2)}`),
-    );
+    const ifade = parantezsiz(x);
+    const ad = /^(?:\+\+|--)?([A-Za-z_]\w*)/.exec(ifade)?.[1];
+    // Özel türler ön ve son artırmayı farklı tanımlayabilir.
+    if (!ad || !(tamSayi(ad) || sayisal(ad) || hepsi(ad, ["unsigned"])))
+      return x;
+    const y = atama(ifade.replace(/^(\+\+|--)([A-Za-z_]\w*)$/, "$2$1"));
     return y.replace(
       new RegExp(`^(${AD})(\\+\\+|--)$`),
       (_, v, o) => `${v}${o[0]}=1`,
@@ -142,22 +163,21 @@ function cppSade(ham: string, once: string, sonra: string, kod: string) {
   }
   // Değeri kullanılmayan komut: satırın tamamı ya da for başlığının son bölümü.
   const komut =
-    (once.trim() === "" && /^\s*;?\s*$/.test(sonra)) ||
+    (/(?:^|[;{}])\s*$/.test(kod) && /^\s*;?\s*$/.test(sonra)) ||
     (/\bfor\s*\([^;]*;[^;]*;\s*$/.test(once) && /^\s*\)/.test(sonra));
   if (komut) return s.endsWith(";") ? `${adim(s.slice(0, -1))};` : adim(s);
 
   if (/<<\s*$/.test(once) || s.startsWith("<<")) {
     const b = s.replace(/^<</, "");
-    if (
-      /^(?:'\\n'|"\\n"|std::endl)$/.test(b) ||
-      (b === "endl" && /\busing (?:namespace std|std::endl)\s*;/.test(kod))
-    )
+    if (/^(?:'\\n'|"\\n"|std::endl)$/.test(b) || (b === "endl" && acik("endl")))
       return `${s.startsWith("<<") ? "<<" : ""}"\\n"`;
   }
   const bagimsiz =
     /(?:^|[(,;{]|\breturn|&&|\|\||[^=!<>]=)\s*$/.test(once) &&
     /^\s*(?:[);,?]|&&|\|\||$)/.test(sonra);
   if (bagimsiz) {
+    if ((/&&\s*$/.test(kod) || /^\s*&&/.test(sonra)) && s.includes("||"))
+      return s;
     // Bildirim (ör. varsayılan parametre) parantez içine alınamaz.
     if (/\w \w|^\(*(?:delete|default)\b/.test(s)) return s;
     s = parantezsiz(s);
@@ -175,7 +195,9 @@ function cppSade(ham: string, once: string, sonra: string, kod: string) {
     s = bol(s, /^\|\|/)
       .map((v) =>
         bol(v, /^&&/)
-          .map((x) => karsilastirma(parantezsiz(x), tamSayi))
+          .map((x) =>
+            /&&|\|\|/.test(x) ? x : karsilastirma(parantezsiz(x), tamSayi),
+          )
           .join("&&"),
       )
       .join("||");
@@ -187,7 +209,12 @@ function cppSade(ham: string, once: string, sonra: string, kod: string) {
 const SQL_SOZ =
   /^\(*(?:SELECT|DISTINCT|TOP|AS|FROM|WHERE|OR|AND|ON|SET|ORDER|GROUP|HAVING|PARTITION|CHECK|DEFAULT|UNIQUE|PRIMARY|FOREIGN|INSERT|INTO|EXEC|DECLARE|CREATE|ADD|COMMIT|ROLLBACK|RETURN|OFFSET|INCLUDE|UNION|THROW)\b/;
 
-function sqlSade(ham: string, once: string, ex: FillExercise): string {
+function sqlSade(
+  ham: string,
+  once: string,
+  sonra: string,
+  ex: FillExercise,
+): string {
   // N öneki yalnız ASCII metinde fark yaratmaz; Türkçe harfte önek gerekir.
   let s = normalizeSql(ham).replace(
     /\bN('(?:[^']|'')*')/g,
@@ -205,7 +232,7 @@ function sqlSade(ham: string, once: string, ex: FillExercise): string {
     .replace(/\bDBO\./g, "")
     .replace(/\b(LEFT|RIGHT|FULL) OUTER JOIN\b/g, "$1 JOIN")
     .replace(/\bINNER JOIN\b/g, "JOIN")
-    .replace(/\bTOP ?\(?(\d+)\)?(?=\s|$|[A-Z[])/g, "TOP $1 ")
+    .replace(/\bTOP(?: ?\((\d+)\)| (\d+)\b)\s*/g, "TOP $1$2 ")
     .replace(/\bCOUNT\(1\)/g, "COUNT(*)")
     .replace(/(ORDER BY .*)/, (m) => m.replace(/ ASC(?=$|[,)])/g, ""))
     .replace(/\bEXECUTE\b/g, "EXEC")
@@ -227,8 +254,8 @@ function sqlSade(ham: string, once: string, ex: FillExercise): string {
     if (m) {
       const x = `${m[1]}${(m[2] as string)[0]}`;
       return [
-        karsilastirma(`${x}>=${m[3]}`, tam),
-        karsilastirma(`${x}<=${m[4]}`, tam),
+        karsilastirma(`${x}>=${m[3]}`, tam, true),
+        karsilastirma(`${x}<=${m[4]}`, tam, true),
       ]
         .sort()
         .join(" AND ");
@@ -237,7 +264,7 @@ function sqlSade(ham: string, once: string, ex: FillExercise): string {
     if (i) return `${i[1]}(${(i[2] as string).split(",").sort().join(",")})`;
     const n = /^NOT ([\w.]+) IS NULL$/.exec(k);
     if (n) return `${n[1]} IS NOT NULL`;
-    return karsilastirma(k, tam);
+    return karsilastirma(k, tam, true);
   };
   const bas = /^(WHERE|HAVING|ON|SET) /.exec(s)?.[0] ?? "";
   let g = s.slice(bas.length);
@@ -253,16 +280,19 @@ function sqlSade(ham: string, once: string, ex: FillExercise): string {
       ifadeYeri && !SQL_SOZ.test(x) && bol(x.slice(1, -1), /^,/).length === 1
         ? parantezsiz(x)
         : x;
-    g = ac(g);
+    // Boşluğun dışında kalan AND, parantezsiz OR grubunun yalnız bir yanını bağlar.
+    if (
+      !(/\bAND\s*$/i.test(once) || /^\s*AND\b/i.test(sonra)) ||
+      !/\bOR\b/.test(g)
+    )
+      g = ac(g);
     // BETWEEN içindeki AND bölünmez; öyle bir koşul tek parça ele alınır.
     g = g.includes(" BETWEEN ")
       ? kosul(g)
-      : g
-          .split(" OR ")
+      : bol(g, /^ OR /)
           .map((v) =>
-            v
-              .split(" AND ")
-              .map((x) => kosul(ac(x)))
+            bol(v, /^ AND /)
+              .map((x) => (/ (AND|OR) /.test(x) ? x : kosul(ac(x))))
               .sort()
               .join(" AND "),
           )
@@ -296,9 +326,19 @@ export function esdegerMi(
   yanit: string,
 ): boolean {
   const [once, sonra] = cevre(ex, bosluk);
-  const kod = ex.code.join("\n");
+  let kod = ex.code
+    .join("\n")
+    .split("___")
+    .slice(0, bosluk + 1)
+    .join("___")
+    .replace(
+      /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,
+      " ",
+    );
+  // Kapanmış bloktaki using ve bildirimler artık görünmez.
+  while (/\{[^{}]*\}/.test(kod)) kod = kod.replace(/\{[^{}]*\}/g, ";");
   const sade = (s: string) =>
-    ex.sql ? sqlSade(s, once, ex) : cppSade(s, once, sonra, kod);
+    ex.sql ? sqlSade(s, once, sonra, ex) : cppSade(s, once, sonra, kod);
   const y = sade(yanit);
   return (ex.accept[bosluk] ?? []).some((a) => sade(a) === y);
 }

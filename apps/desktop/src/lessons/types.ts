@@ -548,7 +548,14 @@ export function normalizeCode(text: string): string {
       pendingSpace = true;
       continue;
     }
-    if (pendingSpace && /\w/.test(c) && /\w$/.test(out)) out += " ";
+    if (
+      pendingSpace &&
+      ((/\w/.test(c) && /\w$/.test(out)) ||
+        /^(?:\+\+|--|->|::|<<|>>|[+*/%&|^=!<>-]=|<>|&&|\|\||\/[*/])$/.test(
+          out.slice(-1) + c,
+        ))
+    )
+      out += " ";
     pendingSpace = false;
     if (c === '"' || c === "'") quote = c;
     out += c;
@@ -567,7 +574,13 @@ const tirnakDisi = (text: string, f: (p: string) => string) =>
 export const normalizeSql = (text: string): string =>
   normalizeCode(
     tirnakDisi(text.trim().replace(/;$/, ""), (p) =>
-      p.replace(/\[(\w+)\]/g, " $1 "),
+      p.replace(/\[([a-z_]\w*)\]/gi, (s, ad) =>
+        /^(NULL|AND|OR|NOT|IS|SELECT|DISTINCT|AS|FROM|WHERE|JOIN|LEFT|RIGHT|INNER|OUTER|ORDER|BY|ASC|DESC|TOP|ON|IN|LIKE|BETWEEN|GROUP|SET)$/i.test(
+          ad,
+        )
+          ? s
+          : " " + ad + " ",
+      ),
     ),
   )
     .split(TIRNAK)
