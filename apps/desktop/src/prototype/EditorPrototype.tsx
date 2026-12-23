@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { modalOpen } from "../app/escape";
 import { appFlagsSnapshot } from "../app/flags";
+import { hataMetni } from "../app/hataMetni";
 import { navigate, viewFor } from "../app/navigation";
 import { exitApp } from "../app/platform";
 import { Shell } from "../app/Shell";
@@ -252,7 +253,7 @@ function EditorWorkspace({
     let alive = true;
     loadEditorModule(kind).then(
       (m) => alive && setModule(m),
-      (e: unknown) => alive && setError(`Editör yüklenemedi: ${String(e)}`),
+      (e: unknown) => alive && setError(`Editör yüklenemedi. ${hataMetni(e)}`),
     );
     return () => {
       alive = false;

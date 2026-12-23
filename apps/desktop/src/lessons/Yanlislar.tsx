@@ -33,6 +33,8 @@ export default function Yanlislar(props: {
   /** Açılışta seçili dil; boşsa bütün diller. */
   dil: string;
   onDers: (m: LessonMeta) => void;
+  /** Hiç yanlış yokken önerilen çalışma. */
+  onPratik?: () => void;
 }) {
   const { dizin, ogrenme } = props;
   const [dil, setDil] = useGecmisState("yanlis-dil", props.dil);
@@ -85,8 +87,8 @@ export default function Yanlislar(props: {
         </p>
       )}
       <p className="pb-demo-note">
-        “Yeni örnek” aynı konuyu farklı değerlerle sorar; “Çözümü göster” doğru
-        cevabı açıklar.
+        “Soruyu değiştir” aynı konuyu farklı değerlerle sorar; “Çözümü göster”
+        doğru cevabı açıklar.
       </p>
       <SoruKarti
         key={anahtar(s.h)}
@@ -109,6 +111,29 @@ export default function Yanlislar(props: {
       />
     </div>
   );
+
+  if (!satirlar.length && !kaldirilan)
+    return (
+      <div className="pb-lesson-page">
+        <h1>Yanlış sorularım</h1>
+        <section className="pb-card" aria-labelledby="pb-yanlis-bos">
+          <h2 id="pb-yanlis-bos">Burada bekleyen soru yok</h2>
+          <p>
+            Derslerde ya da pratikte yanlış yanıtladığın sorular aynı değerlerle
+            burada birikir. İstediğin zaman yeniden çözebilirsin.
+          </p>
+          {props.onPratik && (
+            <button
+              type="button"
+              className="pb-button pb-button-primary"
+              onClick={props.onPratik}
+            >
+              Karışık pratik yap
+            </button>
+          )}
+        </section>
+      </div>
+    );
 
   const ogeler = suzulen.slice(0, adet);
   const listede = acik && ogeler.some((s) => anahtar(s.h) === anahtar(acik.h));
@@ -137,10 +162,6 @@ export default function Yanlislar(props: {
         <div>
           <dt>Hâlâ yanlış</dt>
           <dd>{sayilar.yanlis}</dd>
-        </div>
-        <div>
-          <dt>Henüz çözülmemiş alıştırma</dt>
-          <dd>{sayilar.denenmemis}</dd>
         </div>
       </dl>
       <div className="pb-filtreler">

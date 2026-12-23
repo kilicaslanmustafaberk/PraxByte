@@ -116,7 +116,7 @@ async function pratik() {
 		await t.tikla(t.metin("Kontrol et"));
 		await t.bekle(`window.__taklit.d.ogrenme?.history.length === 1`);
 		const ilk = (await durum(t)).history[0];
-		assert.equal(await t.d(`!!${t.metin("Yeni örnek")}`), false);
+		assert.equal(await t.d(`!!${t.metin("Soruyu değiştir")}`), false);
 		await t.cek(join(ekran, "pratik-soru.png"));
 		// Başka bölüme gidip dönünce oturum sürer.
 		await bolum(t, "Yanlışlarım");

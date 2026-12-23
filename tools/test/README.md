@@ -23,4 +23,6 @@ Bütün testler tek katalogdadır: [katalog.mjs](katalog.mjs). Varsayılan komut
 
 `GizliMasaustu.cs`, Windows'un `CreateDesktop` işleviyle geçici bir masaüstü oluşturur. Bu, Görev Görünümü'ndeki sanal masaüstü değildir: oradaki pencereler ekrana çizilmez, kullanıcının odağını alamaz ve onun tuşlarını görmez. Yönetici izni ya da kurulum gerekmez. Uygulamanın bir penceresi yine de kullanıcının masaüstünde görünürse başlatıcı uygulamayı hemen kapatır ve test kalır.
 
+Her çalıştırma sonuçlarını `%TEMP%\praxbyte-test-sonuc` altında kendi `kosu-<zaman>-<işlem no>` klasörüne yazar; aynı anda çalışan iki deneme birbirinin çıktısını ezmez. Biten son 10 deneme saklanır, süren ya da tanınmayan klasöre dokunulmaz.
+
 Sınırlar: pano ve ses Windows oturumunda ortaktır; testler panoyu taklit eder. Gerçek klavye, mouse yan tuşu, F11, monitör geçişi, ekran ölçeği ve performans sonucu bu yolla kanıtlanmaz.

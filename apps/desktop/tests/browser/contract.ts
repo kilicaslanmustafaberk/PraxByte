@@ -702,12 +702,12 @@ async function cppSuite() {
     }
     // Yeni örneğin tohumu rastgeledir; hangi kurgu ailesine düşeceği belli değildir. Bu yüzden
     // belirli bir alıştırma türü değil, kartın yeni soruyla ve sıfırlanmış sonuçla çizildiği denetlenir.
-    press("Yeni örnek");
+    press("Soruyu değiştir");
     check(
       "yeni örnek: kart yeniden çizilir",
       !status().includes("pb-ex-ok") &&
         Array.from(host.querySelectorAll("button")).some(
-          (x) => x.textContent === "Yeni örnek",
+          (x) => x.textContent === "Soruyu değiştir",
         ),
       status(),
     );

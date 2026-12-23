@@ -64,6 +64,18 @@ export default function Ilerleme(props: {
     return o && (o.tekrar || !["Başlanmadı", "Tamamlandı"].includes(o.durum));
   });
   const projeler = PROJECTS.filter((p) => p.course.id === dil);
+  const basladi =
+    secili &&
+    ((secili.say.Başlanmadı ?? 0) < secili.toplam || secili.soru.cozulen > 0);
+  const konuSatirlari = konular(dil)
+    .map(([kod, ad]) => ({
+      kod,
+      ad,
+      ...ozet(dersler.filter((l) => l.module.code === kod)),
+    }))
+    .filter((k) => (k.say.Başlanmadı ?? 0) < k.toplam || k.soru.cozulen > 0);
+  const baslanmayan = konular(dil).length - konuSatirlari.length;
+  const ilk = dersler[0];
   return (
     <div className="pb-lesson-page">
       <h1>İlerleme</h1>
@@ -86,11 +98,29 @@ export default function Ilerleme(props: {
           </button>
         ))}
       </div>
-      {secili && (
+      {secili && !basladi && (
+        <section className="pb-card" aria-labelledby="pb-ilerleme-bos">
+          <h2 id="pb-ilerleme-bos">{`${secili.ad} eğitimine henüz başlamadın`}</h2>
+          <p>
+            İlk dersi açınca okuduğun dersler, çözdüğün sorular ve tekrar etmen
+            gereken konular burada görünür.
+          </p>
+          {ilk && (
+            <button
+              type="button"
+              className="pb-button pb-button-primary"
+              onClick={() => props.onDers(ilk)}
+            >
+              İlk derse başla
+            </button>
+          )}
+        </section>
+      )}
+      {secili && basladi && (
         <>
           <h2>{secili.ad}</h2>
           <dl className="pb-sayilar">
-            {DERS_DURUMLARI.map((d) => (
+            {DERS_DURUMLARI.filter((d) => secili.say[d]).map((d) => (
               <div key={d}>
                 <dt>{d}</dt>
                 <dd>{secili.say[d]}</dd>
@@ -104,8 +134,8 @@ export default function Ilerleme(props: {
           </p>
         </>
       )}
-      <h2>Yarım kalan ve tekrar gereken dersler</h2>
-      {yarim.length ? (
+      {basladi && <h2>Yarım kalan ve tekrar gereken dersler</h2>}
+      {!basladi ? null : yarim.length ? (
         <ul className="pb-oneri">
           {yarim.map((l) => (
             <li key={l.id} className="pb-oneri-satir">
@@ -123,8 +153,8 @@ export default function Ilerleme(props: {
       ) : (
         <p className="pb-lesson-summary">Bu dilde yarım kalan ders yok.</p>
       )}
-      <h2>Konulara göre</h2>
-      <div className="pb-tablo-kaydir">
+      {konuSatirlari.length > 0 && <h2>Konulara göre</h2>}
+      <div className="pb-tablo-kaydir" hidden={!konuSatirlari.length}>
         <table className="pb-lesson-table">
           <thead>
             <tr>
@@ -136,11 +166,10 @@ export default function Ilerleme(props: {
             </tr>
           </thead>
           <tbody>
-            {konular(dil).map(([kod, ad]) => {
-              const k = ozet(dersler.filter((l) => l.module.code === kod));
+            {konuSatirlari.map((k) => {
               return (
-                <tr key={kod}>
-                  <th scope="row">{ad}</th>
+                <tr key={k.kod}>
+                  <th scope="row">{k.ad}</th>
                   <td>{`${k.tamam} / ${k.toplam}`}</td>
                   <td>{k.soru.cozulen}</td>
                   <td>{yuzdeMetni(k.soru.ilk, k.soru.cozulen)}</td>
@@ -151,7 +180,12 @@ export default function Ilerleme(props: {
           </tbody>
         </table>
       </div>
-      {projeler.length > 0 && (
+      {basladi && baslanmayan > 0 && (
+        <p className="pb-lesson-summary">
+          {`${baslanmayan} konuya henüz başlamadın.`}
+        </p>
+      )}
+      {basladi && projeler.length > 0 && (
         <>
           <h2>Projeler</h2>
           <ul className="pb-oneri">

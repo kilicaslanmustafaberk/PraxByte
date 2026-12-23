@@ -14,6 +14,7 @@ import { BACKUPS_AVAILABLE } from "../profile/backup";
 import { reloadRestoredProfile, useProfileState } from "../profile/store";
 import { Dialog } from "../ui/Dialog";
 import { Icon } from "../ui/icons";
+import { hataMetni } from "./hataMetni";
 import {
   IN_TAURI,
   type MonitorInfo,
@@ -200,7 +201,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
       setWindowError(null);
       await setWindowMode(mode);
     } catch (e) {
-      setWindowError(String(e));
+      setWindowError(hataMetni(e));
     }
   };
 
@@ -319,9 +320,18 @@ export function SettingsDialog(props: SettingsDialogProps) {
               />
               <p className="pb-field-note">
                 Kod renklerinin karşıtlığı “Editör ve tema” bölümündeki temadan
-                seçilir. Ders anlatımları yalnız sen “Oynat” deyince ilerler.
-                Windows’ta animasyonlar kapalıysa hareketli geçişler de kapanır.
+                seçilir.
               </p>
+              <Toggle
+                label="Hareketleri azalt"
+                note="Ekran geçişleri ve derslerdeki uçan değerler kapanır; adımlar ve düğmeler aynı çalışır. Windows’ta animasyonlar kapalıysa zaten kapalıdır."
+                checked={s.accessibility.azHareket}
+                onChange={(v) =>
+                  set((d) => {
+                    d.accessibility.azHareket = v;
+                  })
+                }
+              />
               <button
                 type="button"
                 className="pb-button"
@@ -784,7 +794,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       disabled={m.current}
                       onClick={() =>
                         void moveToMonitor(m.id).catch((e) =>
-                          setWindowError(String(e)),
+                          setWindowError(hataMetni(e)),
                         )
                       }
                     >

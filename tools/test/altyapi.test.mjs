@@ -1,11 +1,12 @@
 // Yanlışlıkla görünür pencere açılmasını önleyen kurallar.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import test from "node:test";
 import { TESTLER, YARDIMCILAR } from "./katalog.mjs";
+import { sonucKlasoru } from "./sonuc-klasoru.mjs";
 
 const kok = resolve(import.meta.dirname, "../..");
 const oku = (p) => readFileSync(join(kok, p), "utf8");
@@ -59,4 +60,22 @@ test("izinsiz masaüstü komutu 3 ile durur; varsayılan komut görünür test i
 	assert.match(oku("tools/test/calistir.mjs"), /varsayilan: \["arka", "gorunmez"\]/);
 	const gorunmez = TESTLER.filter((t) => t.grup !== "masaustu");
 	assert.ok(gorunmez.every((t) => !/\.ps1/.test(t.komut.join(" "))));
+});
+
+test("her koşunun kendi sonuç klasörü vardır; yalnız eski ve bitmiş koşular silinir", () => {
+	const ust = mkdtempSync(join(tmpdir(), "pb-sonuc-"));
+	try {
+		const olu = 4294967; // Windows süreç numarası dörtle bölünür; bu numara çalışan bir süreç olamaz.
+		const an = (n) => new Date(Date.UTC(2026, 0, 1, 0, 0, n));
+		const a = sonucKlasoru(ust, an(1));
+		const b = sonucKlasoru(ust, an(2), olu, 3);
+		assert.notEqual(a, b);
+		mkdirSync(join(ust, "baska"));
+		const bitenler = [3, 4, 5, 6].map((n) => sonucKlasoru(ust, an(n), olu, 3));
+		assert.ok(existsSync(a), "çalışan koşunun klasörü durur");
+		assert.ok(existsSync(join(ust, "baska")), "tanınmayan klasör durur");
+		assert.deepEqual([b, ...bitenler].map((k) => existsSync(k)), [false, false, true, true, true]);
+	} finally {
+		rmSync(ust, { recursive: true, force: true });
+	}
 });

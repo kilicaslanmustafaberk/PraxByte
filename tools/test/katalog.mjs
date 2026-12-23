@@ -36,7 +36,7 @@ export const TESTLER = [
 	kabul("gorunmez", "erisim", "{ekran}"),
 	...[1, 2, 3].map((n) => kabul("gorunmez", "erisim", `{ekran} --cozunurluk=${n}`, { ek: `-cozunurluk-${n}` })),
 	...["ana", "cpp", "asm8086", "tsql", "etkilesim"].map((b) => kabul("gorunmez", "ana-lab", `{ekran} --bolum=${b}`, { ek: `-${b}` })),
-	...["egitim-merkezi", "gezinme-arayuz", "ogrenme-arayuz", "sql-dersleri", "cpp-ders-izleme", "cpp-arayuz", "cpp-uzun-icerik", "cpp-dersten-gelis", "sql-gorsel", "sql-projeler", "yedek-arayuz", "cpp-proje-denetim", "erisim-ayar"].map((a) => kabul("gorunmez", a, "{ekran}")),
+	...["egitim-merkezi", "gezinme-arayuz", "ogrenme-arayuz", "sql-dersleri", "cpp-ders-izleme", "cpp-arayuz", "cpp-uzun-icerik", "cpp-dersten-gelis", "sql-gorsel", "sql-projeler", "yedek-arayuz", "cpp-proje-denetim", "erisim-ayar", "gecisler"].map((a) => kabul("gorunmez", a, "{ekran}")),
 
 	...["daily", "tour", "cpp-lessons", "lesson-lab", "lesson-worked"].map((a) => kabul("gizli", a, "{exe}")),
 	...["merkez-masaustu", "ogrenme-masaustu", "erisim-masaustu", "sql-masaustu", "cpp-dosya-ders", "cpp-workspace", "cpp-etkilesim", "cpp-cozunurluk"].map((a) => kabul("gizli", a, "{exe} {ekran}")),

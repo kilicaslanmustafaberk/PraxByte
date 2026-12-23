@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { join, resolve } from "node:path";
 import { taklitAc } from "./cpp-taklit.mjs";
+import { PANEL_AC } from "./lab-cdp.mjs";
 
 const ekran = resolve(process.argv[2]);
 const ac = (lesson) => taklitAc({ gorunum: { screen: "lessons", ...(lesson ? { lesson } : {}) } });
@@ -43,6 +44,7 @@ async function iliski() {
 async function sahne() {
 	const t = await ac("tsql.t02-where");
 	try {
+		await t.bekle(PANEL_AC);
 		await t.bekle(t.metin("Sonuca git"));
 		for (let i = 0; i < 3; i++) await t.tikla(t.metin("Sonraki adım"));
 		const a = await t.d(`(() => { const s = document.querySelector("#pb-ornek-baslik").closest("section"); return {

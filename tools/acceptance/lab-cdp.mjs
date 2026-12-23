@@ -7,6 +7,8 @@ import { createServer } from "node:net";
 import { gizliBaslat, gorunurIzni } from "../test/masaustu.mjs";
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/// Etkileşimli derste izleme paneli kapalı başlar (K65). Kapalıysa başlıktaki düğmesiyle açar; düğme yoksa false döner.
+export const PANEL_AC = `(() => { const b = document.querySelector('.pb-header [aria-label="Çalışma paneli"]'); if (!b) return false; if (b.getAttribute("aria-pressed") === "false") b.click(); return true; })()`;
 
 // Varsayılan olarak Windows boş bir bağlantı noktası seçer. Açıkça verilen
 // başlangıç numarasında da dolu bir WebView2 oturumuna bağlanma.

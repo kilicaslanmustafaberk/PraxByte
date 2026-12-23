@@ -1,3 +1,4 @@
+import { hataMetni } from "../app/hataMetni.ts";
 import { tuzakBasligi } from "./tuzak.ts";
 import type { CalismaSonucu, CppHata, DerlemeSonucu } from "./types.ts";
 
@@ -562,7 +563,7 @@ export function eskiYanitMi(h: CppHata): boolean {
 export function hataya(e: unknown): CppHata {
   if (e && typeof e === "object" && "tur" in e && "mesaj" in e)
     return e as CppHata;
-  return { tur: "sistem", mesaj: e instanceof Error ? e.message : String(e) };
+  return { tur: "sistem", mesaj: hataMetni(e) };
 }
 
 /** Kodun nerede çalıştığını öğrenciye anlatan kısa etiket ve açıklama (0.7.10B). */

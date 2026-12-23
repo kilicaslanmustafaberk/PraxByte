@@ -24,7 +24,7 @@ Dersler Türkçedir. Otomatik kalite denetiminden geçer, ancak konuların insan
 
 - Her eğitimin kendi merkezinde ders planını, öğrenme haritasını, projeleri ve notlarını bulursun.
 - Ana sayfadan kaldığın derse döner, öğrendiğin konulardan kısa bir soru çözersin.
-- Bazı temel konuları değerleri değiştirerek öğrenirsin: önce sonucu tahmin eder, sonra belleği, akışı ya da tabloyu adım adım izlersin. Şimdilik C++'ta değişkenler, if-else, for ve diziler; Assembly'de MOV, ADD, PUSH ve POP; SQL'de SELECT, WHERE ve JOIN böyle anlatılır.
+- 64 derste konuyu değerleri değiştirerek öğrenirsin: önce sonucu tahmin eder, sonra belleği, akışı ya da tabloyu adım adım izlersin. C++'ta 20, Assembly'de 21, SQL'de 23 ders böyledir.
 - Dersleri istediğin sırayla okur; aynı ekranda örneğin kodunu, değişkenlerini ve çıktısını adım adım izlersin.
 - Odak moduyla yalnız ders yazısına dönebilir, tek tuşla panellerine geri gelebilirsin.
 - Her derste farklı değerlerle yenilenen sorular çözebilir, yanlışlarını sonradan tekrar edebilirsin.
@@ -32,7 +32,8 @@ Dersler Türkçedir. Otomatik kalite denetiminden geçer, ancak konuların insan
 - Ders notu tutabilir, yer imi koyabilir, sözlükte ve derslerde arama yapabilirsin.
 - Aynı kavramı Assembly, C++ ve SQL'de yan yana karşılaştırabilirsin.
 - Bir bilgisayarda birden çok yerel profil kullanabilir, profilini yedekleyip geri yükleyebilirsin.
-- Arayüzün yazı boyutunu ve renk karşıtlığını değiştirebilirsin.
+- Cevabını farklı ama eşdeğer bir yolla yazarsan (ör. `i++` yerine `i += 1`) uygulama bunu da doğru sayar.
+- Arayüzün yazı boyutunu ve renk karşıtlığını değiştirebilir, hareketleri azaltabilirsin.
 
 ## Laboratuvarlar
 

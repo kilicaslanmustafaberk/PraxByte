@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { hataMetni } from "../app/hataMetni";
 import {
   BACKUP_LABELS,
   type Backup,
@@ -36,7 +37,7 @@ export function BackupPanel(props: BackupPanelProps) {
       setList(await listBackups(props.profileId));
     } catch (e) {
       setList([]);
-      setError(String(e));
+      setError(hataMetni(e));
     }
   }, [props.profileId]);
   useEffect(() => void refresh(), [refresh]);
@@ -49,7 +50,7 @@ export function BackupPanel(props: BackupPanelProps) {
     try {
       setDone(await work());
     } catch (e) {
-      setError(String(e));
+      setError(hataMetni(e));
     }
     await refresh();
     setBusy(null);

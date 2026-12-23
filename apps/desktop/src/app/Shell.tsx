@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import logo from "../../../../Marka/PraxByte.svg";
+import { metinler } from "../dil";
 import type { EditorKind } from "../editor/types";
 import { Avatar } from "../profile/avatars";
 import {
@@ -227,8 +228,9 @@ export function Shell(props: ShellProps) {
   const konumAdi = props.trail.at(-1) ?? "";
   const yol = props.trail.join("/");
   const icerik = useRef<HTMLElement>(null);
+  // Ekrana çizilmeden önce çalışır: kaydırma sıçramaz ve hemen ayrılınca doğru konum saklanır.
   // biome-ignore lint/correctness/useExhaustiveDependencies: yol, sayfa değişimini bildirir
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (profilde) return;
     adlandir(konumAdi);
     if (document.activeElement === document.body)
@@ -284,7 +286,9 @@ export function Shell(props: ShellProps) {
     };
   }, []);
 
+  const m = metinler().menu;
   const menuDar = useSettings().settings.layout.menuDar;
+  const [menuDegisti, setMenuDegisti] = useState(false);
   const labda =
     props.screen === "lab" ||
     props.screen === "cpplab" ||
@@ -323,53 +327,59 @@ export function Shell(props: ShellProps) {
       data-odak={props.odak || undefined}
       data-menu={menuDar ? "dar" : "genis"}
     >
-      <nav className="pb-rail" aria-label="Ana gezinme" hidden={props.odak}>
+      <nav
+        className="pb-rail"
+        aria-label={m.gezinme}
+        hidden={props.odak}
+        data-degisti={menuDegisti || undefined}
+      >
         <div className="pb-rail-logo">
           <img src={logo} width="30" height="30" alt="PraxByte" />
           <span className="pb-rail-ad" aria-hidden="true">
             PraxByte
           </span>
         </div>
-        {props.screen !== "profile" && rail("home", "Ana sayfa", "home")}
-        {props.screen !== "profile" && rail("lessons", "Eğitimler", "book")}
-        {props.screen !== "profile" && rail("labs", "Laboratuvarlar", "lab")}
-        {props.screen !== "profile" && rail("editor", "Kod editörü", "code")}
-        {props.screen !== "profile" && rail("notes", "Not defterim", "note")}
+        {props.screen !== "profile" && rail("home", m.anaSayfa, "home")}
+        {props.screen !== "profile" && rail("lessons", m.egitimler, "book")}
+        {props.screen !== "profile" && rail("labs", m.laboratuvarlar, "lab")}
+        {props.screen !== "profile" && rail("editor", m.editor, "code")}
+        {props.screen !== "profile" && rail("notes", m.notlar, "note")}
         <div className="pb-rail-spacer" />
         <button
           type="button"
           className="pb-rail-item"
-          aria-label="Yardım ve kısayollar"
-          title="Yardım ve kısayollar"
+          aria-label={m.yardimUzun}
+          title={m.yardimUzun}
           onClick={() => setOverlay("help")}
         >
           <Icon name="help" size={20} />
-          <span className="pb-rail-ad">Yardım</span>
+          <span className="pb-rail-ad">{m.yardim}</span>
         </button>
         <button
           type="button"
           className="pb-rail-item"
-          aria-label="Ayarlar"
-          title="Ayarlar"
+          aria-label={m.ayarlar}
+          title={m.ayarlar}
           onClick={() => setOverlay("settings")}
         >
           <Icon name="settings" size={20} />
-          <span className="pb-rail-ad">Ayarlar</span>
+          <span className="pb-rail-ad">{m.ayarlar}</span>
         </button>
         <button
           type="button"
           className="pb-rail-item pb-rail-dugme"
-          aria-label={menuDar ? "Menüyü genişlet" : "Menüyü daralt"}
-          title={menuDar ? "Menüyü genişlet" : "Menüyü daralt"}
-          onClick={() =>
+          aria-label={menuDar ? m.genislet : m.daralt}
+          title={menuDar ? m.genislet : m.daralt}
+          onClick={() => {
+            setMenuDegisti(true);
             updateSettings((s) => {
               s.layout.menuDar = !menuDar;
               return s;
-            })
-          }
+            });
+          }}
         >
           <Icon name={menuDar ? "next" : "previous"} size={20} />
-          <span className="pb-rail-ad">Menüyü daralt</span>
+          <span className="pb-rail-ad">{m.daralt}</span>
         </button>
       </nav>
       <header className="pb-header">

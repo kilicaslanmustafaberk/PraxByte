@@ -170,7 +170,7 @@ export function LessonView(props: {
   /** Açılışta gösterilen örnek. */
   ornek: Ornek | undefined;
   /** Çalışma paneli kapalıyken yazının içinde duran izleme ve not; panel açıksa null. */
-  yazida: { izleme: ReactNode; not: ReactNode } | null;
+  yazida: { izleme: ReactNode; izlemeAcik: boolean; not: ReactNode } | null;
   /** Çalışma panelinde bir anlatım örneğini açar; panel kapalıysa yok. */
   onIzle?: (bolum: string) => void;
   /** Odak modunda ders sonu düğmeleri yazının sonundadır. */
@@ -278,7 +278,10 @@ export function LessonView(props: {
       ))}
       {props.yazida ? (
         etkilesim && ornek && props.yazida.izleme ? (
-          <details className="pb-lesson-details pb-diger-izleme">
+          <details
+            className="pb-lesson-details pb-diger-izleme"
+            open={props.yazida.izlemeAcik}
+          >
             <summary>{`Başka bir örneği adım adım izle: ${ornek.ad}`}</summary>
             {props.yazida.izleme}
           </details>
@@ -365,7 +368,9 @@ export function LessonView(props: {
         </p>
       )}
       {!ilkGecmis ? (
-        <p className="pb-lesson-summary">Uygulamalar hazırlanıyor…</p>
+        <p className="pb-lesson-summary pb-bekle" role="status">
+          Uygulamalar hazırlanıyor…
+        </p>
       ) : (
         l.exercises.map((g) => {
           const saved = pending.find((r) => r.exerciseId === g.id);

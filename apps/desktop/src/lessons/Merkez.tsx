@@ -114,7 +114,13 @@ export function Merkez(props: MerkezProps) {
         {sekme === "genel" && <GenelBakis {...props} satir={satir} />}
         {sekme === "dersler" && <ButunDersler {...props} satir={satir} />}
         {sekme === "harita" && (
-          <Suspense fallback={<p className="pb-bos">Harita hazırlanıyor…</p>}>
+          <Suspense
+            fallback={
+              <p className="pb-bos pb-bekle" role="status">
+                Harita hazırlanıyor…
+              </p>
+            }
+          >
             <Harita
               key={e.id}
               egitim={e}

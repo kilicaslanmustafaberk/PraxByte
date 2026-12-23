@@ -1,3 +1,4 @@
+import { hataMetni } from "../app/hataMetni";
 import { IN_TAURI } from "../app/platform";
 import type { SessionKey } from "../profile/api";
 import { LabTutarlilik } from "./tutarlilik.ts";
@@ -35,7 +36,7 @@ function kullanilamaz(): LabHata {
 function hataya(e: unknown): LabHata {
   if (e && typeof e === "object" && "tur" in e && "mesaj" in e)
     return e as LabHata;
-  return { tur: "sistem", mesaj: String(e) };
+  return { tur: "sistem", mesaj: hataMetni(e) };
 }
 
 async function cagir<T>(

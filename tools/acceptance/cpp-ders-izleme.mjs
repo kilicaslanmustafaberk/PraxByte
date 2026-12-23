@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { join, resolve } from "node:path";
 import { taklitAc } from "./cpp-taklit.mjs";
+import { PANEL_AC } from "./lab-cdp.mjs";
 
 const ekran = resolve(process.argv[2]);
 const ac = (lesson) => taklitAc({ gorunum: { screen: "lessons", lesson } });
@@ -11,6 +12,7 @@ const bilgi = `document.querySelector(".pb-iz-bilgi")?.innerText.replace(/\\s+/g
 async function dongu() {
 	const t = await ac("cpp.c05-ic-ice-donguler");
 	try {
+		await t.bekle(PANEL_AC);
 		await t.bekle(t.metin("Sonraki adım"));
 		for (let i = 0; i < 12; i++) await t.tikla(t.metin("Sonraki adım"));
 		assert.match(await t.d(bilgi), /Çalışan satır 8 Dış döngü turu 2 İç döngü turu 2/);
@@ -36,6 +38,7 @@ async function dongu() {
 async function sirala() {
 	const t = await ac("cpp.c22-siralama");
 	try {
+		await t.bekle(PANEL_AC);
 		await t.bekle(t.metin("Sonraki adım"));
 		for (let i = 0; i < 7; i++) await t.tikla(t.metin("Sonraki adım"));
 		assert.match(await t.d(`document.querySelector(".pb-demo-regs").innerText.replace(/\\s+/g, " ")`), /a\[1\] 1 3 · değişti/);

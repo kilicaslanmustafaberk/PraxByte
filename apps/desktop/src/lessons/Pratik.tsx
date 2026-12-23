@@ -79,7 +79,12 @@ export default function Pratik(props: Props) {
       canli = false;
     };
   }, [session]);
-  if (!ilk) return <p className="pb-lesson-page">Pratik hazırlanıyor…</p>;
+  if (!ilk)
+    return (
+      <p className="pb-lesson-page pb-bekle" role="status">
+        Pratik hazırlanıyor…
+      </p>
+    );
   return <Ekran {...props} ilk={ilk.kayit} okunamadi={ilk.hata} />;
 }
 
@@ -295,6 +300,7 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
           ozet={soru.ozet}
           tekrar={oturum.secim.kaynak === "yanlis" || !!oturum.liste}
           sabit
+          yanitlandi={!!yanit}
           onAttempt={(q, y) => {
             const yeni = {
               ...oturum,
@@ -327,7 +333,7 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
           {!son && (
             <button
               type="button"
-              className="pb-button pb-button-primary"
+              className={yanit ? "pb-button pb-button-primary" : "pb-button"}
               disabled={bekliyor}
               onClick={() => {
                 setNot(null);
@@ -339,7 +345,9 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
           )}
           <button
             type="button"
-            className={son ? "pb-button pb-button-primary" : "pb-button"}
+            className={
+              son && yanit ? "pb-button pb-button-primary" : "pb-button"
+            }
             disabled={bekliyor}
             onClick={() => kaydet({ ...oturum, bitti: true })}
           >

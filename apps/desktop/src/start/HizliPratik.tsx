@@ -101,7 +101,11 @@ export function HizliPratik(props: {
   return (
     <section className="pb-ana-pratik" aria-labelledby="pb-pratik-baslik">
       <h2 id="pb-pratik-baslik">Hızlı pratik</h2>
-      {secilen === null && <p className="pb-muted">Soru hazırlanıyor…</p>}
+      {secilen === null && (
+        <p className="pb-muted pb-bekle" role="status">
+          Soru hazırlanıyor…
+        </p>
+      )}
       {secilen === "yok" && (
         <p className="pb-muted">
           {ogrenilenler(props.durum).size > 0

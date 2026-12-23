@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync } fr
 import { constants, cpus, setPriority, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { GORUNUR_TEKRAR, TESTLER } from "./katalog.mjs";
+import { sonucKlasoru } from "./sonuc-klasoru.mjs";
 
 const arg = process.argv.slice(2);
 const deger = (ad) => arg.find((a) => a.startsWith(`--${ad}=`))?.slice(ad.length + 3);
@@ -29,9 +30,7 @@ if (izin) ortam.PRAXBYTE_GORUNUR_TEST = "izin";
 // Alt süreçler düşük önceliği devralır; kullanıcının işi yavaşlamaz.
 try { setPriority(constants.priority.PRIORITY_BELOW_NORMAL); } catch {}
 
-const cikti = join(tmpdir(), "praxbyte-test-sonuc");
-rmSync(cikti, { recursive: true, force: true });
-mkdirSync(cikti, { recursive: true });
+const cikti = sonucKlasoru(join(tmpdir(), "praxbyte-test-sonuc"));
 const adlar = deger("yalniz")?.split(",");
 const secili = TESTLER.filter((t) => (adlar ? adlar.includes(t.ad) && GRUPLAR[istek === "varsayilan" ? "hepsi" : istek].includes(t.grup) : GRUPLAR[istek].includes(t.grup) || (izin && GORUNUR_TEKRAR.includes(t.ad))));
 const yer = { exe: deger("exe"), eski: deger("eski"), ogrenci: deger("ogrenci") };
@@ -70,7 +69,8 @@ await Promise.all([0, 1, 2].slice(0, istek === "masaustu" ? 1 : 3).map(async () 
 for (const t of sira.filter((t) => t.agir || t.tek)) await kos(t);
 
 const say = (d) => sonuc.filter((s) => s.durum === d).length;
-console.log(`\nGeçti ${say("GEÇTİ")} · kaldı ${say("KALDI")} · çalışmadı ${say("ÇALIŞMADI")}`);
+console.log(`\nSonuç klasörü: ${cikti}`);
+console.log(`Geçti ${say("GEÇTİ")} · kaldı ${say("KALDI")} · çalışmadı ${say("ÇALIŞMADI")}`);
 if (istek !== "masaustu") {
 	const disarida = TESTLER.filter((t) => t.grup === "masaustu").length;
 	console.log(`Kullanıcı izni bekleyen görünür masaüstü testi: ${disarida} (geçti sayılmaz). Liste: node tools/test/calistir.mjs liste`);

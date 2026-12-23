@@ -150,7 +150,11 @@
   border-radius: 12px;
   background: var(--panel);
 }
+.pb-egitim-karti {
+  transition: transform 120ms ease-out;
+}
 .pb-egitim-karti:hover {
+  transform: translateY(-2px);
   border-color: var(--accent);
 }
 .pb-egitim-karti > .pb-kapak {
@@ -976,4 +980,13 @@ button.pb-komsu-ders:hover {
     stroke: Highlight;
     border-color: Highlight;
   }
+}
+
+/* Henüz başlanmamış eğitim ve boş liste kartı. */
+.pb-lesson-page > .pb-card {
+  margin-top: 16px;
+}
+
+.pb-lesson-page > .pb-card > h2 {
+  margin-top: 0;
 }

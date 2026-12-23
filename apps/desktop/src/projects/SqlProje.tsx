@@ -274,7 +274,7 @@ function GorevKarti(props: {
       <div className="pb-ex-actions">
         <button
           type="button"
-          className="pb-button pb-button-primary"
+          className="pb-button"
           aria-expanded={beklenen}
           onClick={() => setBeklenen(!beklenen)}
         >

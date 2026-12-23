@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { CATALOG } from "../../apps/desktop/src/lessons/catalog.ts";
-import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
+import { cdpBaslat, cdpCikis, PANEL_AC, sleep } from "./lab-cdp.mjs";
 
 const exe = resolve(process.argv[2]);
 const ekran = resolve(process.argv[3]);
@@ -80,6 +80,7 @@ try {
 	gecti("üç merkez, harita, projeler ve tekrar sekmesi açılır");
 
 	await git({ lesson: "cpp.c05-for-dongusu" });
+	await bekle(PANEL_AC);
 	await bekle(q("#pb-ders-sag"));
 	for (let i = 0; i < 3; i++) await tikla(metin("Sonraki adım"));
 	assert.equal(await d(`getComputedStyle(${q("#pb-ders-sag .pb-demo-grid")}).gridTemplateColumns.split(" ").length`), 1, "dar panelde kod ve değerler alt alta durur");
@@ -103,6 +104,7 @@ try {
 	if (await d(`!!${q(".pb-profile-card")}`)) await tikla(q(".pb-profile-card"));
 	await bekle(q(".pb-home"));
 	await git({ lesson: "cpp.c05-for-dongusu" });
+	await bekle(PANEL_AC);
 	await bekle(q("#pb-ders-sag"));
 	assert.equal(await d(`!!${q("#pb-ders-sol")}`), false, "kapatılan panel yeniden açılınca kapalı kalır");
 	await tikla(q('.pb-header [aria-label="Ders listesi"]'));
@@ -111,6 +113,7 @@ try {
 
 	for (const [id, ad] of [["asm8086.a04-add", "ders-assembly"], ["cpp.c12-sinif-nesne", "ders-cpp-sinif"], ["tsql.t06-inner-join", "ders-sql"]]) {
 		await git({ lesson: id });
+		await bekle(PANEL_AC);
 		await bekle(metin("Sonraki adım"));
 		for (let i = 0; i < 3; i++) await tikla(metin("Sonraki adım"));
 		await kaymaz(ad);

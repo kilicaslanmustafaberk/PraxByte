@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import logo from "../../../../Marka/PraxByte.svg";
+import { hataMetni } from "../app/hataMetni";
 import { Shell } from "../app/Shell";
 import { hasDevicePreferences } from "../app/settingsStore";
 import { Icon } from "../ui/icons";
@@ -46,7 +47,7 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
         profiles: [],
         autoOpen: null,
         active: null,
-        message: String(e),
+        message: hataMetni(e),
       }),
     );
     setList(l);
@@ -64,7 +65,7 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
       await enterProfile(id, importDevice);
       onReady();
     } catch (e) {
-      setError(`Profil açılamadı: ${String(e)}`);
+      setError(`Profil açılamadı. ${hataMetni(e)}`);
       setFailed(id);
       setStep({ kind: "select" });
     }
@@ -268,7 +269,7 @@ function CreateProfile(props: {
       const p = await createProfile(check.name, avatar);
       props.onCreated(p, canImport && importDevice);
     } catch (err) {
-      setError(String(err));
+      setError(hataMetni(err));
       setBusy(false);
     }
   };

@@ -15,7 +15,7 @@ Hedef, WCAG 2.2 AA ölçütlerinin masaüstü uygulamasındaki karşılığıdı
 | Karşıtlık | Normal metin 4,5:1, büyük metin ve arayüz öğesi 3:1. | Otomatik hesap |
 | Tıklama alanı | En az 24×24 px; ana düğmelerde en az 32 px yükseklik. Metin içindeki bağlantı hariçtir. | Otomatik ölçüm |
 | Yazı boyutu | Arayüz %100–%150 büyütülebilir, içerik kaybolmaz. | Kabul betiği |
-| Hareket | Arayüzde hareketli geçiş yoktur. Etkileşimli ders anlatımında (K59) hareketi yalnız öğrenci başlatır; oynatma duraklatılabilir, sekme gizlenince ve anlatım ekrandan çıkınca durur. Windows'un hareket azaltma ayarı açıksa "Hareketi azalt" seçili gelir ve bilgi eksilmez. | `tools/acceptance/ana-lab.mjs`; kaynakta `transition`, `animation`, `animate` ve `smooth` araması |
+| Hareket | Arayüz geçişleri kısadır (en çok 200 ms, yalnız açılışta 300 ms), işlemi bekletmez; Windows'un hareket azaltma tercihi ya da Ayarlar'daki “Hareketleri azalt” açıkken kapanır (K68). Etkileşimli ders anlatımında (K59) hareketi yalnız öğrenci başlatır; oynatma duraklatılabilir, sekme gizlenince ve anlatım ekrandan çıkınca durur. Windows'un hareket azaltma ayarı açıksa "Hareketi azalt" seçili gelir ve bilgi eksilmez. | `tools/acceptance/ana-lab.mjs`; kaynakta `transition`, `animation`, `animate` ve `smooth` araması |
 | Yüksek karşıtlık | Windows karşıtlık temasında kenarlık, odak ve seçili durum görünür kalır. | `forced-colors` öykünmesi |
 | Tablo | Gerçek tablo öğesi, sütun ve satır başlığı kullanılır. | Otomatik denetim |
 

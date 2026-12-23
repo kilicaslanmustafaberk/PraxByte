@@ -1,4 +1,11 @@
-import { lazy, Suspense, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useTransition,
+} from "react";
 import { gecmisiBaslat, kaydet } from "./app/gecmis";
 import { gorunumBagla, navigate } from "./app/navigation";
 import type { Screen } from "./app/Shell";
@@ -9,6 +16,7 @@ import { type EgitimBolumu, markOpenStarted, type View } from "./session";
 import { StartScreen } from "./start/StartScreen";
 import { firstLesson, Guide, steps } from "./Tour";
 import { Dialog } from "./ui/Dialog";
+import { Iskelet } from "./ui/Iskelet";
 
 // Editör ekranı ve editörler ayrı paketlerdedir; başlangıç ekranı bunları yüklemez.
 const EditorPrototype = lazy(() => import("./prototype/EditorPrototype"));
@@ -27,16 +35,47 @@ const LabMerkezi = lazy(() => import("./labs/LabMerkezi"));
 // Görsel SQL ortamı ayrı pakettir; editör yüklemez (0.8.4).
 const SqlEkrani = lazy(() => import("./sqlgorsel/SqlEkrani"));
 
+const EKRAN_ADLARI: Record<View["screen"], string> = {
+  start: "Ana sayfa",
+  editor: "Kod editörü",
+  lab: "Laboratuvar",
+  cpplab: "C++ laboratuvarı",
+  sqllab: "Görsel SQL ortamı",
+  labs: "Laboratuvarlar",
+  notes: "Not defteri",
+  lessons: "Eğitimler",
+  project: "Proje",
+};
+/** Bundan kısa süren yüklemede öğrenci yalnız eski ekranı, sonra yenisini görür. */
+const UZUN_YUKLEME = 300;
+
 export function App({ initialView }: { initialView: View }) {
-  const [view, setView] = useState<View>(() => {
+  const [view, gorunumAyarla] = useState<View>(() => {
     gecmisiBaslat(initialView);
     return initialView;
   });
+  // Yeni ekranın paketi yüklenirken eski ekran yerinde kalır (0.9.2). Art arda basılırsa yalnız
+  // son istenen ekran açılır.
+  const [yukleniyor, gecisBaslat] = useTransition();
+  const [hedef, setHedef] = useState<View["screen"]>(initialView.screen);
+  const [uzun, setUzun] = useState(false);
+  useEffect(() => {
+    if (!yukleniyor) return setUzun(false);
+    const t = window.setTimeout(() => setUzun(true), UZUN_YUKLEME);
+    return () => window.clearTimeout(t);
+  }, [yukleniyor]);
+  const setView = (v: View) => {
+    setHedef(v.screen);
+    gecisBaslat(() => gorunumAyarla(v));
+  };
   // Geri ya da ileri gidilince ekran yeniden kurulur ve bıraktığı görünümle başlar.
   const [gecis, setGecis] = useState(0);
-  gorunumBagla(view, (v) => {
-    setView(v);
-    setGecis((n) => n + 1);
+  // Yalnız ekrana gelen görünüm bağlanır; yüklenmesi süren ekran henüz etkin sayılmaz.
+  useLayoutEffect(() => {
+    gorunumBagla(view, (v) => {
+      setView(v);
+      gecisBaslat(() => setGecis((n) => n + 1));
+    });
   });
 
   const id = useProfileState().active?.id;
@@ -129,59 +168,47 @@ export function App({ initialView }: { initialView: View }) {
     setView(next);
   };
 
-  const loading = (text: string) => (
-    <div className="loading-screen" role="status">
-      {text}
-    </div>
+  return (
+    <>
+      <Suspense fallback={<Iskelet ad={EKRAN_ADLARI[view.screen]} />}>
+        {ekran()}
+      </Suspense>
+      <p className="pb-sr" role="status">
+        {uzun ? `${EKRAN_ADLARI[hedef]} açılıyor…` : ""}
+      </p>
+      {uzun && <Iskelet ad={EKRAN_ADLARI[hedef]} ustte />}
+    </>
   );
 
-  if (view.screen === "editor") {
-    return (
-      <Suspense fallback={loading("Kod editörü yükleniyor…")}>
-        <EditorPrototype editor={view.editor} />
-      </Suspense>
-    );
-  }
+  function ekran() {
+    if (view.screen === "editor") {
+      return <EditorPrototype editor={view.editor} />;
+    }
 
-  if (view.screen === "lab") {
-    return (
-      <Suspense fallback={loading("Laboratuvar yükleniyor…")}>
-        <LabEkrani editor={view.editor} />
-      </Suspense>
-    );
-  }
+    if (view.screen === "lab") {
+      return <LabEkrani editor={view.editor} />;
+    }
 
-  if (view.screen === "cpplab") {
-    return (
-      <Suspense fallback={loading("C++ laboratuvarı yükleniyor…")}>
-        <CppEkrani key={`${id}-${view.editor}`} editor={view.editor} />
-      </Suspense>
-    );
-  }
+    if (view.screen === "cpplab") {
+      return <CppEkrani key={`${id}-${view.editor}`} editor={view.editor} />;
+    }
 
-  if (view.screen === "sqllab") {
-    return (
-      <Suspense fallback={loading("Görsel SQL ortamı yükleniyor…")}>
-        <SqlEkrani onNavigate={go} onDers={learn} />
-      </Suspense>
-    );
-  }
+    if (view.screen === "sqllab") {
+      return <SqlEkrani onNavigate={go} onDers={learn} />;
+    }
 
-  if (view.screen === "labs") {
-    return (
-      <Suspense fallback={loading("Laboratuvarlar yükleniyor…")}>
+    if (view.screen === "labs") {
+      return (
         <LabMerkezi
           onNavigate={go}
           onOpenCppLab={openCpp}
           onOpenSql={openSql}
         />
-      </Suspense>
-    );
-  }
+      );
+    }
 
-  if (view.screen === "notes") {
-    return (
-      <Suspense fallback={loading("Not defteri yükleniyor…")}>
+    if (view.screen === "notes") {
+      return (
         <Notebook
           onHome={() => go("home")}
           onOpenEditor={() => go("editor")}
@@ -189,13 +216,11 @@ export function App({ initialView }: { initialView: View }) {
           onOpenLab={go}
           onDers={learn}
         />
-      </Suspense>
-    );
-  }
+      );
+    }
 
-  if (view.screen === "lessons") {
-    return (
-      <Suspense fallback={loading("Eğitimler yükleniyor…")}>
+    if (view.screen === "lessons") {
+      return (
         <Lessons
           key={gecis}
           onNavigate={go}
@@ -208,62 +233,60 @@ export function App({ initialView }: { initialView: View }) {
           sekme={view.sekme}
           devam={view.devam}
         />
-      </Suspense>
-    );
-  }
+      );
+    }
 
-  if (view.screen === "project") {
-    return (
-      <Suspense fallback={loading("Proje yükleniyor…")}>
+    if (view.screen === "project") {
+      return (
         <ProjectWorkspace projectId={view.projectId} editor={view.editor} />
-      </Suspense>
+      );
+    }
+
+    return (
+      <>
+        {welcome && (
+          <Dialog titleId="welcome" className="pb-guide" onClose={dismiss}>
+            <h2 id="welcome">PraxByte'a hoş geldin!</h2>
+            <p>
+              Assembly, C++ ve SQL derslerini adım adım çalış, örnekleri
+              laboratuvarda dene.
+            </p>
+            <div className="pb-actions">
+              <button
+                type="button"
+                className="pb-button pb-button-primary"
+                onClick={() => {
+                  dismiss();
+                  setTour(0);
+                }}
+              >
+                Bana uygulamayı öğret
+              </button>
+              <button type="button" className="pb-button" onClick={dismiss}>
+                Kendim keşfedeyim
+              </button>
+            </div>
+          </Dialog>
+        )}
+        <StartScreen
+          onTour={() => setTour(0)}
+          learn={learn}
+          onNavigate={go}
+          onOpenCppLab={openCpp}
+          onOpenSql={openSql}
+          onEgitim={openEgitim}
+          onLearning={openLearning}
+          onOpenProject={(projectId) =>
+            void navigate({
+              screen: "project",
+              projectId,
+              editor: getSettings().editor.kind,
+            })
+          }
+        />
+      </>
     );
   }
-
-  return (
-    <>
-      {welcome && (
-        <Dialog titleId="welcome" className="pb-guide" onClose={dismiss}>
-          <h2 id="welcome">PraxByte'a hoş geldin!</h2>
-          <p>
-            Assembly, C++ ve SQL derslerini adım adım çalış, örnekleri
-            laboratuvarda dene.
-          </p>
-          <div className="pb-actions">
-            <button
-              type="button"
-              className="pb-button pb-button-primary"
-              onClick={() => {
-                dismiss();
-                setTour(0);
-              }}
-            >
-              Bana uygulamayı öğret
-            </button>
-            <button type="button" className="pb-button" onClick={dismiss}>
-              Kendim keşfedeyim
-            </button>
-          </div>
-        </Dialog>
-      )}
-      <StartScreen
-        onTour={() => setTour(0)}
-        learn={learn}
-        onNavigate={go}
-        onOpenCppLab={openCpp}
-        onOpenSql={openSql}
-        onEgitim={openEgitim}
-        onLearning={openLearning}
-        onOpenProject={(projectId) =>
-          void navigate({
-            screen: "project",
-            projectId,
-            editor: getSettings().editor.kind,
-          })
-        }
-      />
-    </>
-  );
 }
 
 /** Profil açık değilse önce profil ekranı (0.6C.2), sonra uygulama. */

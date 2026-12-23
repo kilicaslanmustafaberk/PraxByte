@@ -8,9 +8,15 @@ import type { Settings } from "./settings.ts";
  */
 let uygulanan = 100;
 
+/** Uygulama ayarı ya da Windows tercihi hareketi kapatmış mı? */
+export const hareketAz = () =>
+  document.documentElement.dataset.hareket === "az" ||
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export function gorunumUygula(a: Settings["accessibility"]) {
   if (typeof document === "undefined") return;
   document.documentElement.dataset.karsitlik = a.contrast;
+  document.documentElement.dataset.hareket = a.azHareket ? "az" : "normal";
   if (!IN_TAURI || a.uiScale === uygulanan) return;
   const onceki = uygulanan;
   uygulanan = a.uiScale;

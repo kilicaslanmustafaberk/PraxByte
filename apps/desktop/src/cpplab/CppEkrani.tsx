@@ -8,6 +8,7 @@ import {
 } from "react";
 import { modalOpen } from "../app/escape";
 import { sonrakiGecis, useEkranKaydi, useGecmisState } from "../app/gecmis";
+import { hataMetni } from "../app/hataMetni";
 import { istenenOrnek, ornekIstegiSil } from "../app/labOrnek";
 import { navigate, viewFor } from "../app/navigation";
 import { exitApp } from "../app/platform";
@@ -342,7 +343,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     loadEditorModule(kind).then(
       (m) => canli && setModule(m),
       (e: unknown) =>
-        canli && setEditorHatasi(`Editör yüklenemedi: ${String(e)}`),
+        canli && setEditorHatasi(`Editör yüklenemedi. ${hataMetni(e)}`),
     );
     return () => {
       canli = false;
@@ -869,7 +870,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
           title={
             dosya && !dosyaDerlenir
               ? "Kendi dosyaların şimdilik yalnız düzenlenir ve saklanır; çalıştırma güvenlik incelemesinden sonra açılacak."
-              : ortam.not
+              : `${derleyici}. ${ortam.not}`
           }
         >
           {dosya && !dosyaDerlenir
@@ -882,8 +883,6 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
           <span className={`lab-durum cpp-durum-${asama}`} role="status">
             {durumMetni}
           </span>
-          <span>C++20</span>
-          {derlenebilir && <span title={ortam.not}>{derleyici}</span>}
           {derleme && <span>Derleme {sureMetni(derleme.sureMs)}</span>}
           {calisma && <span>Çalışma {sureMetni(calisma.sureMs)}</span>}
           <span className="pb-status-push" />

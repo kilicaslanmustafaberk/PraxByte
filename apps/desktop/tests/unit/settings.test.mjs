@@ -48,14 +48,20 @@ test("erişilebilirlik ayarı doğrulanır; eski kayıtta varsayılanla tamamlan
   const doc = toDocument(DEFAULT_SETTINGS);
   const oku = (accessibility) =>
     normalizeSettings({ ...doc, accessibility }).accessibility;
-  assert.deepEqual(oku(undefined), { uiScale: 100, contrast: "normal" });
-  assert.deepEqual(oku({ uiScale: 125, contrast: "yuksek" }), {
-    uiScale: 125,
-    contrast: "yuksek",
-  });
-  assert.deepEqual(oku({ uiScale: 900, contrast: "x" }), {
+  assert.deepEqual(oku(undefined), {
     uiScale: 100,
     contrast: "normal",
+    azHareket: false,
+  });
+  assert.deepEqual(oku({ uiScale: 125, contrast: "yuksek", azHareket: true }), {
+    uiScale: 125,
+    contrast: "yuksek",
+    azHareket: true,
+  });
+  assert.deepEqual(oku({ uiScale: 900, contrast: "x", azHareket: "x" }), {
+    uiScale: 100,
+    contrast: "normal",
+    azHareket: false,
   });
 });
 

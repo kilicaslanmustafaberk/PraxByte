@@ -21,6 +21,8 @@ export default function SoruKarti(props: {
   ozet?: string | null;
   tekrar: boolean;
   sabit?: boolean;
+  /** Pratikte bu soru daha önce yanıtlandı; öne çıkan düğme “Sonraki soru”dur. */
+  yanitlandi?: boolean;
   onAttempt: (soru: PratikSorusu, y: YanitKaydi) => void;
 }) {
   const { ders, soru, surum, seed } = props.soru;
@@ -55,7 +57,11 @@ export default function SoruKarti(props: {
   }, [ders, soru, surum, seed, ozet]);
 
   if (durum.tur === "yukleniyor")
-    return <p className="pb-lesson-summary">Soru hazırlanıyor…</p>;
+    return (
+      <p className="pb-lesson-summary pb-bekle" role="status">
+        Soru hazırlanıyor…
+      </p>
+    );
   if (durum.tur === "hata")
     return (
       <p className="pb-notice pb-notice-warn" role="alert">
@@ -68,6 +74,7 @@ export default function SoruKarti(props: {
       initialSeed={ilkTohum}
       fromReview={tekrar}
       sabit={props.sabit}
+      yanitlandi={props.yanitlandi}
       onAttempt={(y) =>
         props.onAttempt({ ders, soru, surum: gen.version, seed: y.seed }, y)
       }

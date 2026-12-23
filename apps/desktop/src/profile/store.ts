@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { hataMetni } from "../app/hataMetni";
 import {
   applyProfileSettings,
   flushSettings,
@@ -78,7 +79,7 @@ function scheduleAutoBackup(session: SessionKey | null | undefined) {
     if (state.session !== session) return;
     createBackup(session, true).then(
       clearBackupError,
-      (e) => state.session === session && set({ backupError: String(e) }),
+      (e) => state.session === session && set({ backupError: hataMetni(e) }),
     );
   }, AUTO_BACKUP_DELAY);
 }

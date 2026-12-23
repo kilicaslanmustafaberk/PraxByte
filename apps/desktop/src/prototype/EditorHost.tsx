@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { hataMetni } from "../app/hataMetni";
 import type {
   CodeEditor,
   EditorEvents,
@@ -50,7 +51,7 @@ export function EditorHost(props: EditorHostProps) {
         editor = created;
         latest.current.onReady(created);
       },
-      (error: unknown) => latest.current.onError(String(error)),
+      (error: unknown) => latest.current.onError(hataMetni(error)),
     );
     return () => {
       cancelled = true;

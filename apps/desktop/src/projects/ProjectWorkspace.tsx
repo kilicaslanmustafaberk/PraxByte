@@ -3,7 +3,9 @@
  * Kod yalnız eğitim modelinde, ayrı bir işçide (Web Worker) değerlendirilir. Otomatik kayıt
  * yalnız son kodu yazar; sürüm geçmişi elle, geri yüklemede ve başarılı değerlendirmede oluşur.
  */
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { hataMetni } from "../app/hataMetni";
 import { navigate, viewFor } from "../app/navigation";
 import { exitApp, IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
@@ -447,7 +449,7 @@ function Workspace({
     let alive = true;
     loadEditorModule(kind).then(
       (m) => alive && setModule(m),
-      (e: unknown) => alive && setError(`Editör yüklenemedi: ${String(e)}`),
+      (e: unknown) => alive && setError(`Editör yüklenemedi. ${hataMetni(e)}`),
     );
     return () => {
       alive = false;

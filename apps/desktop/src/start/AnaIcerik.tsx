@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { dil, metinler } from "../dil";
 import { IlerlemeCubugu } from "../lessons/DersListesi";
 import { sonDersler } from "../lessons/durum";
 import { EgitimKarti } from "../lessons/EgitimKarti";
@@ -16,17 +17,8 @@ import { HizliPratik } from "./HizliPratik";
 import "../lessons/dersler.css";
 import "./ana.css";
 
-/** Yeni başlayana "bu eğitim kime göre" sorusunun kısa yanıtı. */
-const KIME: Record<string, string> = {
-  asm8086:
-    "Bilgisayarın içini merak ediyorsan. Yazmaçları ve belleği tek tek görürsün.",
-  cpp: "Programlamaya yeni başlıyorsan. Önceden bilgi istemez.",
-  tsql: "Tablolardan bilgi bulmak istiyorsan. Önce tek tablodan okursun.",
-};
 const ILK_EGITIM = "cpp";
 
-const gunFmt = new Intl.RelativeTimeFormat("tr", { numeric: "auto" });
-const tarihFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
 /** "bugün", "dün", "3 gün önce"; bir haftadan eskiyse tarih. */
 export function neZaman(iso: string, simdi = new Date()): string {
   const gun = (d: Date) =>
@@ -35,7 +27,12 @@ export function neZaman(iso: string, simdi = new Date()): string {
     );
   const t = new Date(iso);
   const fark = gun(t) - gun(simdi);
-  return fark > -7 ? gunFmt.format(fark, "day") : tarihFmt.format(t);
+  return fark > -7
+    ? new Intl.RelativeTimeFormat(dil(), { numeric: "auto" }).format(
+        fark,
+        "day",
+      )
+    : new Intl.DateTimeFormat(dil(), { dateStyle: "medium" }).format(t);
 }
 
 interface Calisma {
@@ -67,6 +64,7 @@ export interface AnaIcerikProps {
 /** Ana sayfanın kayda göre değişen içeriği (0.9.1). Editör yüklemez. */
 export default function AnaIcerik(props: AnaIcerikProps) {
   const { session } = props;
+  const m = metinler().ana;
   const ogrenme = useOgrenme(session);
   const [notlar, setNotlar] = useState<NoteSummary[]>([]);
   const [projeler, setProjeler] = useState<ProjectSummary[]>([]);
@@ -118,7 +116,7 @@ export default function AnaIcerik(props: AnaIcerikProps) {
       anahtar: p.projectId,
       simge: "layout",
       ad: projectMeta(p.projectId)?.title ?? "",
-      yer: `Proje, ${neZaman(p.updatedAt)}`,
+      yer: m.proje(neZaman(p.updatedAt)),
       ac: () => props.onOpenProject(p.projectId),
     }));
   if (props.sonDosya)
@@ -126,7 +124,7 @@ export default function AnaIcerik(props: AnaIcerikProps) {
       anahtar: "editor",
       simge: "code",
       ad: props.sonDosya.replace(/-([^-]+)$/, ".$1"),
-      yer: "Kod editörü",
+      yer: m.editor,
       ac: props.onOpenEditor,
     });
   const sonCpp = localStorage.getItem(`cpp-son-${props.profilId}`);
@@ -135,7 +133,7 @@ export default function AnaIcerik(props: AnaIcerikProps) {
       anahtar: "cpp",
       simge: "terminal",
       ad: `${sonCpp.replace(/^cpp-/, "")}.cpp`,
-      yer: "C++ laboratuvarı",
+      yer: m.cppLab,
       ac: props.onOpenCppLab,
     });
   const degisen = readUnsaved();
@@ -152,43 +150,39 @@ export default function AnaIcerik(props: AnaIcerikProps) {
           <div>
             {!one ? (
               <>
-                <h2 id="pb-hero-baslik">Bütün dersleri tamamladın</h2>
-                <p>Bilgini taze tutmak için karışık sorular çözebilirsin.</p>
+                <h2 id="pb-hero-baslik">{m.hepsiBitti}</h2>
+                <p>{m.hepsiBittiNot}</p>
                 <button
                   type="button"
                   className="pb-button pb-button-primary"
                   onClick={() => props.onBolum("pratik")}
                 >
-                  Karışık pratik
+                  {m.karisik}
                 </button>
               </>
             ) : yeni ? (
               <>
-                <p className="pb-ust-not">Buradan başlayabilirsin</p>
-                <h2 id="pb-hero-baslik">Programlamaya ilk adımını at</h2>
-                <p>
-                  {`${one.e.ad} eğitiminin ilk dersi, bilgisayarın talimatları nasıl izlediğini anlatır. Önceden bilgi istemez.`}
-                </p>
+                <p className="pb-ust-not">{m.buradan}</p>
+                <h2 id="pb-hero-baslik">{m.ilkAdim}</h2>
+                <p>{m.ilkDers(one.e.ad)}</p>
                 <button
                   type="button"
                   className="pb-button pb-button-primary"
                   onClick={() => props.learn(one.d.siradaki.id)}
                 >
-                  İlk derse başla
+                  {m.ilkDerseBasla}
                   <Icon name="forward" size={16} />
                 </button>
               </>
             ) : (
               <>
                 <p className="pb-ust-not">
-                  {`${one.d.kaldigi ? "Kaldığın yer" : "Sıradaki ders"}: ${one.e.ad}`}
+                  {one.d.kaldigi
+                    ? m.kaldiginYer(one.e.ad)
+                    : m.siradaki(one.e.ad)}
                 </p>
                 <h2 id="pb-hero-baslik">{one.d.siradaki.title}</h2>
-                <p>
-                  {bolum
-                    ? `Son okuduğun bölüm: ${bolum}`
-                    : one.d.siradaki.summary}
-                </p>
+                <p>{bolum ? m.sonBolum(bolum) : one.d.siradaki.summary}</p>
                 <IlerlemeCubugu
                   ad={one.e.ad}
                   biten={one.d.biten.size}
@@ -202,7 +196,7 @@ export default function AnaIcerik(props: AnaIcerikProps) {
                       props.learn(one.d.siradaki.id, one.d.kaldigi)
                     }
                   >
-                    Derse devam et
+                    {m.devam}
                     <Icon name="forward" size={16} />
                   </button>
                   <button
@@ -210,7 +204,7 @@ export default function AnaIcerik(props: AnaIcerikProps) {
                     className="pb-button"
                     onClick={() => props.onEgitim(one.e.id)}
                   >
-                    {`${one.e.ad} eğitimini aç`}
+                    {m.egitimiAc(one.e.ad)}
                   </button>
                 </div>
               </>
@@ -219,13 +213,11 @@ export default function AnaIcerik(props: AnaIcerikProps) {
         </section>
         {yeni ? (
           <section className="pb-ana-pratik" aria-labelledby="pb-nasil-baslik">
-            <h2 id="pb-nasil-baslik">Bir ders nasıl ilerler?</h2>
+            <h2 id="pb-nasil-baslik">{m.nasil}</h2>
             <ol className="pb-ana-adimlar">
-              <li>Kısa açıklamayı oku ve örneği adım adım izle.</li>
-              <li>
-                Sonucu tahmin et, soruları çöz. Yanlış yapmak sorun değil.
-              </li>
-              <li>Hazır olunca laboratuvarda kendin dene.</li>
+              {m.adimlar.map((a) => (
+                <li key={a}>{a}</li>
+              ))}
             </ol>
             {props.onTour && (
               <button
@@ -233,7 +225,7 @@ export default function AnaIcerik(props: AnaIcerikProps) {
                 className="pb-button"
                 onClick={props.onTour}
               >
-                Uygulamayı tanı
+                {m.tani}
               </button>
             )}
           </section>
@@ -254,16 +246,14 @@ export default function AnaIcerik(props: AnaIcerikProps) {
       <div className="pb-ana-orta">
         <section aria-labelledby="pb-egitim-baslik">
           <div className="pb-ana-baslik">
-            <h2 id="pb-egitim-baslik">
-              {yeni ? "Ya da başka bir eğitim seç" : "Diğer eğitimlerin"}
-            </h2>
+            <h2 id="pb-egitim-baslik">{yeni ? m.baska : m.diger}</h2>
             {!yeni && (
               <button
                 type="button"
                 className="pb-baglanti"
                 onClick={() => props.onBolum("ilerleme")}
               >
-                İlerlemeni gör
+                {m.ilerlemen}
               </button>
             )}
           </div>
@@ -271,7 +261,7 @@ export default function AnaIcerik(props: AnaIcerikProps) {
             {digerleri.map(({ e, d }) => (
               <EgitimKarti
                 key={e.id}
-                e={yeni ? { ...e, tanim: KIME[e.id] ?? e.tanim } : e}
+                e={yeni ? { ...e, tanim: m.kime[e.id] ?? e.tanim } : e}
                 d={d}
                 onEgitim={() => props.onEgitim(e.id)}
                 onDers={(l) => props.learn(l.id, d.kaldigi)}
@@ -281,34 +271,34 @@ export default function AnaIcerik(props: AnaIcerikProps) {
         </section>
         <section className="pb-ana-liste" aria-labelledby="pb-lab-baslik">
           <div className="pb-ana-baslik">
-            <h2 id="pb-lab-baslik">Laboratuvarlar</h2>
+            <h2 id="pb-lab-baslik">{m.lablar}</h2>
             <button
               type="button"
               className="pb-baglanti"
               onClick={props.onOpenLabs}
             >
-              Hepsini gör
+              {m.hepsi}
             </button>
           </div>
           <ul>
             <Satir
               simge="chip"
-              ad="8086 işlemcisini izle"
+              ad={m.labAsm}
               yer="Assembly 8086"
               lab="asm"
               ac={props.onOpenLab}
             />
             <Satir
               simge="terminal"
-              ad="C++ programı çalıştır"
+              ad={m.labCpp}
               yer="C++20"
               lab="cpp"
               ac={props.onOpenCppLab}
             />
             <Satir
               simge="table"
-              ad="Sorguyu adım adım izle"
-              yer="Görsel SQL"
+              ad={m.labSql}
+              yer={m.gorselSql}
               lab="sql"
               ac={props.onOpenSql}
             />
@@ -322,29 +312,27 @@ export default function AnaIcerik(props: AnaIcerikProps) {
               className="pb-ana-liste"
               aria-labelledby="pb-calisma-baslik"
             >
-              <h2 id="pb-calisma-baslik">Son çalışmalar</h2>
+              <h2 id="pb-calisma-baslik">{m.sonCalisma}</h2>
               <ul>
                 {calismalar.map((c) => (
                   <Satir key={c.anahtar} {...c} />
                 ))}
               </ul>
               {degisen.length > 0 && (
-                <p className="pb-ana-uyari">
-                  {`Bu oturumda değişen dosyalar: ${degisen.join(", ")}`}
-                </p>
+                <p className="pb-ana-uyari">{m.degisen(degisen.join(", "))}</p>
               )}
             </section>
           )}
           {notlar.length > 0 && session && (
             <section className="pb-ana-liste" aria-labelledby="pb-not-baslik">
               <div className="pb-ana-baslik">
-                <h2 id="pb-not-baslik">Son notlar</h2>
+                <h2 id="pb-not-baslik">{m.sonNotlar}</h2>
                 <button
                   type="button"
                   className="pb-baglanti"
                   onClick={props.onOpenNotes}
                 >
-                  Not defterini aç
+                  {m.defter}
                 </button>
               </div>
               <ul>
@@ -352,7 +340,7 @@ export default function AnaIcerik(props: AnaIcerikProps) {
                   <Satir
                     key={n.id}
                     simge="note"
-                    ad={n.title.trim() || "Başlıksız not"}
+                    ad={n.title.trim() || m.basliksiz}
                     yer={neZaman(n.updatedAt)}
                     // Not defteri son açılan notla başlar; seçilen not önce son not yapılır.
                     ac={() =>

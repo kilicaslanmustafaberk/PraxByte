@@ -61,7 +61,7 @@ export interface YanitKaydi {
 }
 
 /**
- * Aynı soru aynı tohumla yeniden açılır; "Yeni örnek" aynı beceriyi başka bir kurguyla ya da
+ * Aynı soru aynı tohumla yeniden açılır; "Soruyu değiştir" aynı beceriyi başka bir kurguyla ya da
  * farklı verilerle sorar. Her yanıt denetimi `onAttempt` ile bildirilir; yanlış yanıtlanan soru
  * doğru çözülene kadar tekrar bekler.
  */
@@ -72,6 +72,8 @@ export function ExerciseCard(props: {
   onAttempt: (y: YanitKaydi) => void;
   /** Pratikte soru sabittir; yeni örnek düğmesi gösterilmez. */
   sabit?: boolean;
+  /** Soru önceki açılışta yanıtlandıysa “Kontrol et” öne çıkmaz. */
+  yanitlandi?: boolean;
 }) {
   const { gen } = props;
   const [seed, setSeed] = useState(props.initialSeed);
@@ -87,6 +89,8 @@ export function ExerciseCard(props: {
       key={`${seed}-${round}`}
       ex={ex}
       fromReview={pending === seed}
+      sabit={props.sabit}
+      yanitlandi={props.yanitlandi}
       onRetry={() => setRound((r) => r + 1)}
       onNew={
         props.sabit ? undefined : () => setSeed(nextSeed(gen, seed, drawSeed))
@@ -113,6 +117,9 @@ function ExerciseBody(props: {
   fromReview: boolean;
   onRetry: () => void;
   onNew?: () => void;
+  /** Sonraki soruya kart dışındaki düğmeyle geçilir; yanıttan sonra asıl işlem odur. */
+  sabit?: boolean;
+  yanitlandi?: boolean;
   onSolution: () => void;
   onCheck: (v: Verdict) => void;
 }) {
@@ -277,8 +284,8 @@ function ExerciseBody(props: {
       {ex.kind === "fill" && (
         <p className="pb-demo-note">
           {ex.sql
-            ? "Sınırlı denetim: yazdığın parça SQL Server’da çalıştırılmaz, bilinen doğru yazımlarla karşılaştırılır."
-            : "Sınırlı denetim: yazdığın kod derlenmez, bilinen doğru yazımlarla karşılaştırılır."}{" "}
+            ? "Yazdığın parça burada çalıştırılmaz. Doğru yazımlarla ve onların eşdeğerleriyle karşılaştırılır."
+            : "Yazdığın kod burada derlenmez. Doğru yazımlarla ve onların eşdeğerleriyle karşılaştırılır."}{" "}
           Doğru olduğundan emin olduğun farklı bir yazım reddedilirse açıklamalı
           çözüme bak.
         </p>
@@ -292,7 +299,12 @@ function ExerciseBody(props: {
       <div className="pb-ex-actions">
         <button
           type="button"
-          className="pb-button pb-button-primary"
+          className={
+            props.yanitlandi ||
+            (props.sabit && result && result.status !== "notice")
+              ? "pb-button"
+              : "pb-button pb-button-primary"
+          }
           onClick={check}
         >
           Kontrol et
@@ -307,12 +319,20 @@ function ExerciseBody(props: {
         >
           Çözümü göster
         </button>
-        <button type="button" className="pb-button" onClick={props.onRetry}>
+        <button
+          type="button"
+          className="pb-button pb-button-sade"
+          onClick={props.onRetry}
+        >
           Aynı soruyu tekrar çöz
         </button>
         {props.onNew && (
-          <button type="button" className="pb-button" onClick={props.onNew}>
-            Yeni örnek
+          <button
+            type="button"
+            className="pb-button pb-button-sade"
+            onClick={props.onNew}
+          >
+            Soruyu değiştir
           </button>
         )}
       </div>

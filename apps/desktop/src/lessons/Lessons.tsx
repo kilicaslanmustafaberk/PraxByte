@@ -516,11 +516,17 @@ export default function Lessons(props: {
             </nav>
           )}
           {open ? (
-            <p className="pb-bos">Ders yükleniyor…</p>
+            <p className="pb-bos pb-bekle" role="status">
+              Ders yükleniyor…
+            </p>
           ) : bolum !== "dersler" ? (
             dizin && ogrenme.durum ? (
               <Suspense
-                fallback={<p className="pb-lesson-page">Bölüm yükleniyor…</p>}
+                fallback={
+                  <p className="pb-lesson-page pb-bekle" role="status">
+                    Bölüm yükleniyor…
+                  </p>
+                }
               >
                 {bolum === "pratik" && (
                   <Pratik
@@ -564,11 +570,14 @@ export default function Lessons(props: {
                     ogrenme={ogrenme}
                     dil={yer.egitim ?? ""}
                     onDers={dersAc}
+                    onPratik={() => bolumAc("pratik")}
                   />
                 )}
               </Suspense>
             ) : (
-              <p className="pb-lesson-page">Bölüm yükleniyor…</p>
+              <p className="pb-lesson-page pb-bekle" role="status">
+                Bölüm yükleniyor…
+              </p>
             )
           ) : egitim && yer.egitim ? (
             <Merkez

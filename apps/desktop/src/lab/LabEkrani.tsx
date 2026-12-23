@@ -8,6 +8,7 @@ import {
 } from "react";
 import { modalOpen } from "../app/escape";
 import { useEkranKaydi } from "../app/gecmis";
+import { hataMetni } from "../app/hataMetni";
 import { istenenOrnek, ornekIstegiSil } from "../app/labOrnek";
 import { navigate, viewFor } from "../app/navigation";
 import { exitApp } from "../app/platform";
@@ -131,9 +132,6 @@ const DUGMELER: Dugme[] = [
   { islem: "sifirla", ad: "Sıfırla", kisayol: "Ctrl+Shift+F5", simge: "reset" },
 ];
 
-const hataMetni = (e: unknown) =>
-  (e as LabHata)?.mesaj ?? (e instanceof Error ? e.message : String(e));
-
 export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
   const { session, active } = useProfileState();
   const key = "lab-guide-" + active?.id;
@@ -243,7 +241,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
     loadEditorModule(kind).then(
       (m) => canli && setModule(m),
       (e: unknown) =>
-        canli && setEditorHatasi(`Editör yüklenemedi: ${String(e)}`),
+        canli && setEditorHatasi(`Editör yüklenemedi. ${hataMetni(e)}`),
     );
     return () => {
       canli = false;

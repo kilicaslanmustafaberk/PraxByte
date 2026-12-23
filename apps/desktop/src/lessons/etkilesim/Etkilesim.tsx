@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { hareketAz } from "../../app/gorunum";
 import { Icon } from "../../ui/icons";
 import { Code } from "../Exercises";
 import { SorguMetni } from "../tsql/Gorunum";
@@ -70,9 +71,7 @@ export default function Etkilesim(props: {
   const [i, setI] = useState(0);
   const [oynuyor, setOynuyor] = useState(false);
   const [hiz, setHiz] = useState("1");
-  const [sakin, setSakin] = useState(
-    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  const [sakin, setSakin] = useState(hareketAz);
   const [yazilan, setYazilan] = useState("");
   const [tahmin, setTahmin] = useState<string | null>(null);
 

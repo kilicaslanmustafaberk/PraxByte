@@ -61,7 +61,12 @@ export interface Settings {
   /** 0.6C.14H 8086 laboratuvarı: panel düzeni ve görünüm tercihleri (kod içermez). */
   lab: LabSettings;
   /** 0.8.14: bütün arayüzün yazı boyutu (yüzde) ve renk karşıtlığı. */
-  accessibility: { uiScale: UiScale; contrast: Contrast };
+  accessibility: {
+    uiScale: UiScale;
+    contrast: Contrast;
+    /** Uygulama içi hareketler kapalı mı; kapalı değilse Windows'un tercihi geçerlidir (0.9.2). */
+    azHareket: boolean;
+  };
 }
 
 /** Ders ekranının yan panelleri; genişlik 0 ise pencereye göre seçilir. */
@@ -84,6 +89,7 @@ export type Contrast = "normal" | "yuksek";
 export const DEFAULT_ACCESSIBILITY = {
   uiScale: 100 as UiScale,
   contrast: "normal" as Contrast,
+  azHareket: false,
 };
 
 export type LabBottomTab =
@@ -324,6 +330,7 @@ export function normalizeSettings(input: unknown): Settings {
         ["normal", "yuksek"] as const,
         d.accessibility.contrast,
       ),
+      azHareket: bool(er.azHareket, d.accessibility.azHareket),
     },
   };
 }

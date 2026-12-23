@@ -335,7 +335,7 @@ export function generator(
   };
 }
 
-/** "Yeni örnek": öncekinden farklı kod veya kurgu veren bir tohum seçer (mümkünse). */
+/** "Soruyu değiştir": öncekinden farklı kod veya kurgu veren bir tohum seçer (mümkünse). */
 export function nextSeed(
   gen: ExerciseGenerator,
   current: number,

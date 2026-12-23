@@ -1,0 +1,68 @@
+import type { Metinler } from "./tr.ts";
+
+/** İngilizce karşılıklar (deneme). Uygulamada seçilemez; plan: docs/architecture/DIL_DESTEGI.md. */
+export const en: Metinler = {
+  menu: {
+    anaSayfa: "Home",
+    egitimler: "Courses",
+    laboratuvarlar: "Labs",
+    editor: "Code editor",
+    notlar: "My notes",
+    gezinme: "Main navigation",
+    yardimUzun: "Help and shortcuts",
+    yardim: "Help",
+    ayarlar: "Settings",
+    daralt: "Collapse menu",
+    genislet: "Expand menu",
+  },
+  ana: {
+    merhaba: (ad) => `Hello, ${ad}`,
+    hosGeldin: "Welcome to PraxByte",
+    profilsiz: "Without a profile, your code and progress are not saved.",
+    yedekYok: (neden) =>
+      `The automatic backup failed. ${neden} See Backups in Settings for details.`,
+    hepsiBitti: "You have completed every lesson",
+    hepsiBittiNot: "Solve mixed questions to keep your knowledge fresh.",
+    karisik: "Mixed practice",
+    buradan: "You can start here",
+    ilkAdim: "Take your first step in programming",
+    ilkDers: (egitim) =>
+      `The first ${egitim} lesson shows how a computer follows instructions. No prior knowledge needed.`,
+    ilkDerseBasla: "Start the first lesson",
+    kaldiginYer: (egitim) => `Continue: ${egitim}`,
+    siradaki: (egitim) => `Next lesson: ${egitim}`,
+    sonBolum: (bolum) => `Last section you read: ${bolum}`,
+    devam: "Continue the lesson",
+    egitimiAc: (egitim) => `Open the ${egitim} course`,
+    nasil: "How does a lesson work?",
+    adimlar: [
+      "Read the short explanation and follow the example step by step.",
+      "Predict the result and answer the questions. Mistakes are fine.",
+      "When you are ready, try it yourself in the lab.",
+    ],
+    tani: "Take the tour",
+    baska: "Or choose another course",
+    diger: "Your other courses",
+    ilerlemen: "View your progress",
+    lablar: "Labs",
+    hepsi: "See all",
+    labAsm: "Watch the 8086 processor",
+    labCpp: "Run a C++ program",
+    labSql: "Follow a query step by step",
+    gorselSql: "Visual SQL",
+    editor: "Code editor",
+    cppLab: "C++ lab",
+    proje: (zaman) => `Project, ${zaman}`,
+    sonCalisma: "Recent work",
+    degisen: (dosyalar) => `Files changed in this session: ${dosyalar}`,
+    sonNotlar: "Recent notes",
+    defter: "Open the notebook",
+    basliksiz: "Untitled note",
+    kime: {
+      asm8086:
+        "If you wonder how a computer works inside. You see each register and memory cell.",
+      cpp: "If you are new to programming. No prior knowledge needed.",
+      tsql: "If you want to find information in tables. You start with a single table.",
+    },
+  },
+};

@@ -1,0 +1,68 @@
+/** Türkçe arayüz metinleri. Değişkenli metin işlevdir; cümle parçalanıp birleştirilmez. */
+export const tr = {
+  menu: {
+    anaSayfa: "Ana sayfa",
+    egitimler: "Eğitimler",
+    laboratuvarlar: "Laboratuvarlar",
+    editor: "Kod editörü",
+    notlar: "Not defterim",
+    gezinme: "Ana gezinme",
+    yardimUzun: "Yardım ve kısayollar",
+    yardim: "Yardım",
+    ayarlar: "Ayarlar",
+    daralt: "Menüyü daralt",
+    genislet: "Menüyü genişlet",
+  },
+  ana: {
+    merhaba: (ad: string) => `Merhaba, ${ad}`,
+    hosGeldin: "PraxByte’a hoş geldin",
+    profilsiz:
+      "Profilsiz kullanımda kodun ve ilerlemen kalıcı olarak kaydedilmez.",
+    yedekYok: (neden: string) =>
+      `Otomatik yedek alınamadı. ${neden} Ayrıntılar Ayarlar içindeki Yedekler bölümünde.`,
+    hepsiBitti: "Bütün dersleri tamamladın",
+    hepsiBittiNot: "Bilgini taze tutmak için karışık sorular çözebilirsin.",
+    karisik: "Karışık pratik",
+    buradan: "Buradan başlayabilirsin",
+    ilkAdim: "Programlamaya ilk adımını at",
+    ilkDers: (egitim: string) =>
+      `${egitim} eğitiminin ilk dersi, bilgisayarın talimatları nasıl izlediğini anlatır. Önceden bilgi istemez.`,
+    ilkDerseBasla: "İlk derse başla",
+    kaldiginYer: (egitim: string) => `Kaldığın yer: ${egitim}`,
+    siradaki: (egitim: string) => `Sıradaki ders: ${egitim}`,
+    sonBolum: (bolum: string) => `Son okuduğun bölüm: ${bolum}`,
+    devam: "Derse devam et",
+    egitimiAc: (egitim: string) => `${egitim} eğitimini aç`,
+    nasil: "Bir ders nasıl ilerler?",
+    adimlar: [
+      "Kısa açıklamayı oku ve örneği adım adım izle.",
+      "Sonucu tahmin et, soruları çöz. Yanlış yapmak sorun değil.",
+      "Hazır olunca laboratuvarda kendin dene.",
+    ],
+    tani: "Uygulamayı tanı",
+    baska: "Ya da başka bir eğitim seç",
+    diger: "Diğer eğitimlerin",
+    ilerlemen: "İlerlemeni gör",
+    lablar: "Laboratuvarlar",
+    hepsi: "Hepsini gör",
+    labAsm: "8086 işlemcisini izle",
+    labCpp: "C++ programı çalıştır",
+    labSql: "Sorguyu adım adım izle",
+    gorselSql: "Görsel SQL",
+    editor: "Kod editörü",
+    cppLab: "C++ laboratuvarı",
+    proje: (zaman: string) => `Proje, ${zaman}`,
+    sonCalisma: "Son çalışmalar",
+    degisen: (dosyalar: string) => `Bu oturumda değişen dosyalar: ${dosyalar}`,
+    sonNotlar: "Son notlar",
+    defter: "Not defterini aç",
+    basliksiz: "Başlıksız not",
+    kime: {
+      asm8086:
+        "Bilgisayarın içini merak ediyorsan. Yazmaçları ve belleği tek tek görürsün.",
+      cpp: "Programlamaya yeni başlıyorsan. Önceden bilgi istemez.",
+      tsql: "Tablolardan bilgi bulmak istiyorsan. Önce tek tablodan okursun.",
+    } as Record<string, string>,
+  },
+};
+export type Metinler = typeof tr;

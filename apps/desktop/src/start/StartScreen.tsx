@@ -1,5 +1,6 @@
 import { lazy, Suspense, useLayoutEffect, useRef } from "react";
 import { type Screen, Shell } from "../app/Shell";
+import { metinler } from "../dil";
 import { useProfileState } from "../profile/store";
 import { type EgitimBolumu, readUnsaved } from "../session";
 
@@ -23,6 +24,7 @@ interface StartScreenProps {
 /** Ana sayfa. Editör kodu yüklenmez; bellek bütçesi başlangıç ekranı için ölçülür. */
 export function StartScreen(props: StartScreenProps) {
   const { onNavigate } = props;
+  const m = metinler().ana;
   const title = useRef<HTMLHeadingElement>(null);
   // Profil formu kaldırılınca odak belge gövdesinde kalabilir.
   // Var olan menü, form veya diyalog odağını değiştirme.
@@ -35,23 +37,18 @@ export function StartScreen(props: StartScreenProps) {
     <Shell
       screen="home"
       onTour={props.onTour}
-      trail={["Ana sayfa"]}
+      trail={[metinler().menu.anaSayfa]}
       unsavedFiles={readUnsaved}
       onNavigate={onNavigate}
     >
       <div className="pb-home">
         <h1 ref={title} tabIndex={-1} id="pb-home-title">
-          {active ? `Merhaba, ${active.displayName}` : "PraxByte’a hoş geldin"}
+          {active ? m.merhaba(active.displayName) : m.hosGeldin}
         </h1>
-        {!active && (
-          <p className="pb-notice pb-notice-warn">
-            Profilsiz kullanımda kodun ve ilerlemen kalıcı olarak kaydedilmez.
-          </p>
-        )}
+        {!active && <p className="pb-notice pb-notice-warn">{m.profilsiz}</p>}
         {backupError && (
           <p className="pb-notice pb-notice-warn" role="alert">
-            Otomatik yedek alınamadı. {backupError} Ayrıntılar Ayarlar içindeki
-            Yedekler bölümünde.
+            {m.yedekYok(backupError)}
           </p>
         )}
         <Suspense fallback={null}>

@@ -24,7 +24,7 @@ The lessons and the interface are in Turkish. Content passes automated quality c
 
 - Each course has its own hub with a lesson plan, a learning map, projects and your notes.
 - Return to your current lesson from the home page and answer a short question on topics you have studied.
-- Learn some core topics by changing values: predict the result first, then follow the memory, flow or table step by step. For now this covers variables, if-else, for and arrays in C++; MOV, ADD, PUSH and POP in Assembly; SELECT, WHERE and JOIN in SQL.
+- In 64 lessons you learn by changing values: predict the result first, then follow the memory, flow or table step by step. This covers 20 C++, 21 Assembly and 23 SQL lessons.
 - Read lessons in any order and trace the same sample's code, variables and output step by step on one screen.
 - Use focus mode to keep only the lesson text, and return to your panels with one key.
 - Solve questions that are regenerated with new values, and revisit your mistakes later.
@@ -32,7 +32,8 @@ The lessons and the interface are in Turkish. Content passes automated quality c
 - Keep lesson notes, bookmark lessons, and search the glossary and lessons.
 - Compare the same concept across Assembly, C++ and SQL.
 - Use several local profiles, and back up and restore them.
-- Change the interface text size and colour contrast.
+- Write an answer in a different but equivalent way (for example `i += 1` instead of `i++`) and it is still accepted.
+- Change the interface text size and colour contrast, and reduce motion.
 
 ## Labs
 

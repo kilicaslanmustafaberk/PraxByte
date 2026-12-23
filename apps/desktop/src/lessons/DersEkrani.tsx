@@ -56,6 +56,8 @@ function Yuva({ kutu }: { kutu: HTMLElement }) {
 export interface DersKabugu {
   duzen: DersDuzeni;
   odak: boolean;
+  /** Etkileşimli derste izleme paneli istendi mi; odak modunda yazıdaki izleme buna göre açık gelir. */
+  izlemeIstendi: boolean;
   /** Ders listesi, sütun sığmadığında yazının üstünde açılır. */
   cekmece: boolean;
   liste: () => void;
@@ -127,6 +129,7 @@ export function useDersKabugu(
   return {
     duzen,
     odak,
+    izlemeIstendi: !!etkilesimli && p.sagAcik,
     cekmece,
     cerceve,
     cekmeceKapat,
@@ -293,6 +296,7 @@ export function DersEkrani(
               ? null
               : {
                   izleme: ornekler.length > 0 && <Yuva kutu={izKutusu} />,
+                  izlemeAcik: k.izlemeIstendi,
                   not: props.not && <Yuva kutu={notKutusu} />,
                 }
           }

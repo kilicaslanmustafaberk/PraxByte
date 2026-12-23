@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { join, resolve } from "node:path";
 import { sleep, taklitAc } from "./cpp-taklit.mjs";
+import { PANEL_AC } from "./lab-cdp.mjs";
 
 const ekran = resolve(process.argv[2]);
 const FOR = "cpp.c05-for-dongusu";
@@ -24,6 +25,7 @@ const okunan = (t) => t.d(`(() => { const u = ${alan}.getBoundingClientRect().to
 async function odak() {
 	const t = await ders(FOR);
 	try {
+		await t.bekle(PANEL_AC);
 		await t.bekle(`${panel} && ${sol}`);
 		await t.tikla(t.metin("Sonraki adım"));
 		await t.tikla(t.metin("Sonraki adım"));
@@ -42,6 +44,7 @@ async function odak() {
 		await t.bekle(t.metin("Odak modundan çık"));
 		assert.ok(Math.abs((await kutuYeri()) - kutu) <= 3, "etkileşimli anlatımda okuma yeri korunur");
 		await t.tikla(t.metin("Odak modundan çık"));
+		await t.bekle(PANEL_AC);
 		await t.bekle(`${panel} && ${sol}`);
 		await t.d(`document.querySelector(".pb-et ~ .pb-lesson-section > p").scrollIntoView({ block: "start" })`);
 		await sleep(400);
@@ -59,6 +62,7 @@ async function odak() {
 		await t.cek(join(ekran, "odak-modu.png"));
 		// ESC önce odak modundan çıkar, ders açık kalır; ikinci ESC eskisi gibi bir üst sayfaya döner.
 		await t.tus("Escape");
+		await t.bekle(PANEL_AC);
 		await t.bekle(`${panel} && ${sol}`);
 		const sonra = await okunan(t);
 		assert.equal(sonra.metin, once.metin);
@@ -74,6 +78,7 @@ async function odak() {
 async function paneller() {
 	const t = await ders(FOR);
 	try {
+		await t.bekle(PANEL_AC);
 		await t.bekle(`${panel} && ${sol}`);
 		// Panel ve anlatım aynı örneği gösterir.
 		const kod = (s) => t.d(`[...document.querySelectorAll(${JSON.stringify(`${s} .pb-code`)})][0].innerText`);

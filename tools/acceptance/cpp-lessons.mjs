@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { CATALOG, PLANNED } from "../../apps/desktop/src/lessons/catalog.ts";
-import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
+import { cdpBaslat, cdpCikis, PANEL_AC, sleep } from "./lab-cdp.mjs";
 
 const durum = JSON.parse(
 	readFileSync(new URL("../../egitim/EGITIM_DURUMU.json", import.meta.url), "utf8"),
@@ -152,6 +152,7 @@ try {
 		if (module !== "c12") {
 			const exercise = (await cpp[i].load()).exercises[1].make(0);
 			const scope = 'document.querySelectorAll(".pb-ex")[1]';
+			await h.wait(PANEL_AC);
 			await h.button("Sonraki adım");
 			for (const [answer, state] of [
 				["-999", "wrong"],
@@ -174,6 +175,7 @@ try {
 	);
 	await h.d(`${cards(CPP)}[${aritmetik}].click()`);
 	await h.wait(`${q("#pb-lesson-title")}?.innerText==="Aritmetik işlemler"`);
+	await h.wait(PANEL_AC);
 	await h.button("Sonraki adım");
 	await h.button("Sonraki adım");
 	await h.wait(`document.body.innerText.includes("odenen = 50.")`);
