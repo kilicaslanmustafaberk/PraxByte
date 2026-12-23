@@ -1411,6 +1411,241 @@ const port: K = {
   },
 };
 
+const blok: K = {
+  ad: "REP MOVSB ile kopyalama",
+  not: `${NOT} Adresler bu örnek için seçildi: kaynak 0200h, hedef 0210h.`,
+  girdiler: [
+    {
+      id: "y",
+      ad: "Yön",
+      tur: "sec",
+      v: "cld",
+      sec: [
+        ["cld", "CLD (ileri)"],
+        ["std", "STD (geri)"],
+      ],
+    },
+    { id: "n", ad: "CX (kaç bayt)", tur: "sayi", v: 3, min: 0, max: 4 },
+  ],
+  tahmin: (p) => ({
+    soru: "Sonda DI kaç olur? (onaltılık, 4 basamak)",
+    cevap: hex(blokSon(p), 4),
+    neden:
+      p.y === "cld"
+        ? "Her kopyada SI ve DI birer artar; DI son yazılan yerin bir sonrasını gösterir."
+        : "DF = 1 iken her kopyada SI ve DI birer azalır.",
+  }),
+  gorevler: [
+    {
+      metin: "Hiç bayt kopyalanmasın.",
+      ipucu: "REP başlamadan önce neye bakar?",
+      tamam: (p) => p.n === 0,
+    },
+    {
+      metin: "Dört baytın hepsini sondan başa doğru kopyala.",
+      ipucu: "Yön bayrağı 1, sayaç 4 olmalı.",
+      tamam: (p) => p.y === "std" && p.n === 4,
+    },
+  ],
+  hesapla(p) {
+    const n = sayi(p, "n");
+    const geri = p.y === "std";
+    const v = [0x11, 0x22, 0x33, 0x44];
+    const h: (number | null)[] = [0, 0, 0, 0];
+    const kod = [
+      "push ds",
+      "pop es",
+      `mov si, ${nasmHex(geri ? 0x203 : 0x200)}`,
+      `mov di, ${nasmHex(geri ? 0x213 : 0x210)}`,
+      `mov cx, ${n}`,
+      String(p.y),
+      "rep movsb",
+    ];
+    const { ek, bitir } = sahneci();
+    let i = geri ? 3 : 0;
+    const adim = geri ? -1 : 1;
+    let kalan = n;
+    const g = (son?: number): Parca[] => [
+      {
+        t: "sira",
+        ad: "Kaynak (DS:SI)",
+        o: v.map((x, k) => ({
+          v: h2(x),
+          alt: h4(0x200 + k),
+          u: `k${k}`,
+          rol: k === son ? "kaynak" : null,
+          not: k === i ? "SI" : undefined,
+        })),
+      },
+      {
+        t: "sira",
+        ad: "Hedef (ES:DI)",
+        o: h.map((x, k) => ({
+          v: x === null ? null : h2(x),
+          alt: h4(0x210 + k),
+          u: `h${k}`,
+          rol: k === son ? "hedef" : null,
+          not: k === i ? "DI" : undefined,
+        })),
+      },
+      kutu({ ad: "CX", v: kalan }, { ad: "DF", v: geri ? 1 : 0 }),
+    ];
+    ek(
+      [0, 1],
+      "Kaynak **DS:SI**, hedef **ES:DI** ile bulunur. Burada ikisi aynı segmentte olduğu için DS, ES’ye kopyalanır.",
+      g(),
+    );
+    ek(
+      [2, 3, 4, 5],
+      geri
+        ? "**STD** yön bayrağını 1 yapar: kopya sondan başa gider. Bu yüzden SI ve DI **son** baytı gösterir."
+        : "**CLD** yön bayrağını 0 yapar: kopya baştan sona gider. SI ve DI **ilk** baytı gösterir.",
+      g(),
+    );
+    if (!n)
+      ek(
+        6,
+        "**REP** önce CX’e bakar. CX zaten 0, bu yüzden hiçbir bayt kopyalanmaz. SI ve DI de değişmez.",
+        g(),
+      );
+    for (; kalan > 0; ) {
+      const k = i;
+      h[k] = v[k] as number;
+      kalan--;
+      i += adim;
+      ek(
+        6,
+        `${h2(v[k] as number)} kopyalanır. SI ve DI bir ${geri ? "azalır" : "artar"}, CX **${kalan}** olur.`,
+        g(k),
+        { kaynak: `k${k}`, hedef: `h${k}`, yazi: h2(v[k] as number) },
+      );
+    }
+    ek(
+      6,
+      `Bitti: SI = ${h4(0x200 + i)}, DI = ${h4(0x210 + i)}. MOVSB **bayrakları değiştirmez**. ${geri ? "İş bitince **CLD** yazmak, sonraki kodu bu ayardan korur." : "MOVSW kullanılsaydı her adımda 2 bayt ilerlenirdi."}`,
+      g(),
+    );
+    return {
+      kod,
+      adimlar: bitir({
+        ilk: Object.fromEntries(v.map((x, k) => [`b:${0x200 + k}`, x])),
+        kayit: {
+          CX: 0,
+          SI: 0x200 + i,
+          DI: 0x210 + i,
+          ...Object.fromEntries(h.map((x, k) => [`b:${0x210 + k}`, x])),
+        },
+      }),
+    };
+  },
+};
+function blokSon(p: Degerler) {
+  const n = sayi(p, "n");
+  return p.y === "std" ? 0x213 - n : 0x210 + n;
+}
+
+const tara: K = {
+  ad: "REPNE SCASB ile arama",
+  not: `${NOT} Dizi 0200h adresinde başlar.`,
+  girdiler: [
+    { id: "a", ad: "Aranan (AL)", tur: "sayi", v: 30, min: 0, max: 99 },
+    ...[10, 20, 30, 40].map((v, i) => ({
+      id: `d${i}`,
+      ad: `${i}. eleman`,
+      tur: "sayi" as const,
+      v,
+      min: 0,
+      max: 99,
+    })),
+  ],
+  tahmin: (p) => ({
+    soru: "Kaç eleman karşılaştırılır?",
+    cevap: String(taraSay(p)),
+    neden: "REPNE, eşitlik bulununca (ZF = 1) ya da CX sıfırlanınca durur.",
+  }),
+  gorevler: [
+    {
+      metin: "Aranan sayı dizide olmasın.",
+      ipucu: "AL’ye dizide bulunmayan bir sayı yaz.",
+      tamam: (p) => [0, 1, 2, 3].every((i) => p[`d${i}`] !== p.a),
+    },
+    {
+      metin: "Arama ilk karşılaştırmada bitsin.",
+      ipucu: "Aranan sayı en başta olmalı.",
+      tamam: (p) => p.d0 === p.a,
+    },
+  ],
+  hesapla(p) {
+    const a = sayi(p, "a");
+    const v = [0, 1, 2, 3].map((i) => sayi(p, `d${i}`));
+    const kod = [
+      "push ds",
+      "pop es",
+      "mov di, 200h",
+      "mov cx, 4",
+      `mov al, ${a}`,
+      "cld",
+      "repne scasb",
+    ];
+    const { ek, bitir } = sahneci();
+    const n = taraSay(p);
+    const buldu = v[n - 1] === a;
+    const g = (di: number, zf: number | null, bak?: number): Parca[] => [
+      {
+        t: "sira",
+        ad: "Dizi (ES:DI)",
+        o: v.map((x, i) => ({
+          v: x,
+          alt: h4(0x200 + i),
+          rol: i === bak ? "kaynak" : null,
+          not: i === di ? "DI" : undefined,
+        })),
+      },
+      kutu(
+        { ad: "AL (aranan)", v: a },
+        { ad: "CX", v: 4 - di },
+        { ad: "ZF", v: zf },
+      ),
+    ];
+    ek(
+      [0, 1, 2, 3, 4, 5],
+      "**SCASB**, AL’yi ES:DI’daki baytla karşılaştırır. DI ilk elemanı, CX bakılacak en çok eleman sayısını tutar.",
+      g(0, null),
+    );
+    for (let i = 0; i < n; i++) {
+      const es = v[i] === a;
+      ek(
+        6,
+        `${a} ile ${v[i]} karşılaştırılır: ${es ? "**eşit**, ZF = 1" : "eşit değil, ZF = 0"}. DI yine de bir artar, CX bir azalır.`,
+        g(i + 1, es ? 1 : 0, i),
+      );
+    }
+    ek(
+      6,
+      buldu
+        ? `ZF = 1 olduğu için **REPNE durur**. DI bulunan yerin **bir sonrasını** gösterir; bulunan adres DI − 1 = ${h4(0x200 + n - 1)}.`
+        : "CX sıfırlandı ve ZF hâlâ 0: sayı dizide **yok**.",
+      g(n, buldu ? 1 : 0),
+    );
+    ek(
+      6,
+      "Bulundu mu sorusunu **ZF** yanıtlar, CX değil: sayı son elemanda bulunursa da CX sıfırdır. Bu yüzden ardından JE ya da JNE yazılır.",
+      g(n, buldu ? 1 : 0),
+    );
+    return {
+      kod,
+      adimlar: bitir({
+        ilk: Object.fromEntries(v.map((x, i) => [`b:${0x200 + i}`, x])),
+        kayit: { AL: a, CX: 4 - n, DI: 0x200 + n, ZF: buldu ? 1 : 0 },
+      }),
+    };
+  },
+};
+function taraSay(p: Degerler) {
+  const i = [0, 1, 2, 3].findIndex((k) => p[`d${k}`] === p.a);
+  return i < 0 ? 4 : i + 1;
+}
+
 export const ASM_EK = {
   axahal: parcaliYazmac,
   taban,
@@ -1428,4 +1663,6 @@ export const ASM_EK = {
   carpma,
   bolen: bolme,
   port,
+  blok,
+  tara,
 };

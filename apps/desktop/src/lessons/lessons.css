@@ -130,6 +130,9 @@
   color: var(--text);
   font: inherit;
 }
+.pb-code-inline {
+  max-width: min(100%, 72ch);
+}
 .pb-demo,
 .pb-ex {
   margin: 16px 0;

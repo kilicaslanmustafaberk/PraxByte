@@ -1,7 +1,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
+import { cdpBaslat, cdpCikis, PANEL_AC, sleep } from "./lab-cdp.mjs";
 const work = mkdtempSync(join(tmpdir(), "pb-tour-"));
 const a = await cdpBaslat(resolve(process.argv[2]), {
 	env: {
@@ -49,6 +49,8 @@ try {
 	await click(".pb-lesson-marks button");
 	await wait(q('.pb-lesson-marks button[aria-pressed="true"]'));
 	await wait(q(".pb-ex"));
+	await wait(PANEL_AC);
+	await wait(q("#pb-ders-sag .pb-demo"));
 	await d('document.querySelector(".pb-demo").scrollIntoView()');
 	await d(
 		'(window.demoNode=document.querySelector(".pb-ex"),window.pos=document.querySelector(".pb-lessons").scrollTop,true)',

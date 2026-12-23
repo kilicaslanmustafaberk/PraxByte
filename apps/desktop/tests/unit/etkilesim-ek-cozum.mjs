@@ -124,4 +124,12 @@ export const EK_COZUM = {
     { son: "COMMIT", t: 200 },
     { son: "ROLLBACK", t: 500 },
   ],
+  yapi: [{ tur: "ref", z: 50 }, { z: 3 }],
+  dinamik: [{ sil: false }, { v: 5, e: -5 }],
+  yiginkuyruk: [{ tur: "queue" }, { a: 3, b: 2, c: 1 }],
+  blok: [{ n: 0 }, { y: "std", n: 4 }],
+  tara: [{ a: 99 }, { a: 10 }],
+  durum: [{ x: "COALESCE(Ortalama, 0)" }, { e: 2 }],
+  sirano: [{ f: "DENSE_RANK" }, { f: "ROW_NUMBER", min: 3 }],
+  aratoplam: [{ b: true }, { n: 2 }],
 };

@@ -1669,6 +1669,329 @@ const islem: K = {
   },
 };
 
+const durum: K = {
+  ad: "CASE ve COALESCE",
+  not: NOT,
+  girdiler: [
+    { id: "e", ad: "Geçme sınırı (0-4)", tur: "sayi", v: 3, min: 0, max: 4 },
+    {
+      id: "x",
+      ad: "Karşılaştırılan ifade",
+      tur: "sec",
+      v: "Ortalama",
+      sec: [
+        ["Ortalama", "Ortalama"],
+        ["COALESCE(Ortalama, 0)", "COALESCE(Ortalama, 0)"],
+      ],
+    },
+  ],
+  tahmin: (p) => ({
+    soru: "Kaç satırda “Kaldı” yazar?",
+    cevap: String(durumlar(p).filter((r) => r[1] === "Kaldı").length),
+    neden:
+      p.x === "Ortalama"
+        ? "Ortalama NULL ise iki karşılaştırma da bilinmiyor olur; o satır ELSE’e düşer."
+        : "COALESCE, NULL yerine 0 koyar; notu olmayan öğrenci 0 almış gibi değerlendirilir.",
+  }),
+  gorevler: [
+    {
+      metin: "Notu girilmemiş öğrenciler de “Kaldı” görünsün.",
+      ipucu: "NULL yerine 0 koyan ifadeyi seç; sınır 0’dan büyük olsun.",
+      tamam: (p) => p.x !== "Ortalama" && sayi(p, "e") > 0,
+    },
+    {
+      metin:
+        "Hiç kimse “Kaldı” görünmesin ama “Not yok” yazan satırlar dursun.",
+      ipucu: "NULL’a dokunma, sınırı düşür.",
+      tamam: (p) =>
+        p.x === "Ortalama" && durumlar(p).every((r) => r[1] !== "Kaldı"),
+    },
+  ],
+  hesapla(p) {
+    const e = sayi(p, "e");
+    const c = p.x !== "Ortalama";
+    const kaynak = OGR.map((r) => [r[1], r[3]] as Satir);
+    const son = durumlar(p);
+    const { ek, bitir } = sahneci();
+    const g = (i: number): Parca =>
+      T(
+        tablo(
+          "Ogrenci",
+          ["Ad", "Ortalama"],
+          kaynak,
+          kaynak.map((_, k) => (k < i ? "gecti" : k === i ? "etkin" : null)),
+        ),
+        tablo("Sonuç", ["Ad", "Durum"], son.slice(0, i + 1)),
+      );
+    ek(
+      [1, 2, 3, 4],
+      "**CASE** her satırda yukarıdan aşağı bakar. İlk doğru olan WHEN’in değerini alır, gerisine bakmaz.",
+      [g(-1)],
+    );
+    kaynak.forEach(([ad, o], i) => {
+      const s = `**${son[i]?.[1]}**`;
+      const v = o ?? 0;
+      const deger = o === null ? "NULL" : yaz(o as Hucre);
+      ek(
+        o === null && !c ? 3 : Number(v) >= e ? 1 : [1, 2],
+        o === null && !c
+          ? `${ad}: Ortalama NULL. NULL ile karşılaştırma ne doğru ne yanlıştır, **bilinmiyor** olur. İki WHEN de tutmaz: ${s}.`
+          : `${ad}: ${o === null ? "Ortalama NULL, COALESCE yerine **0** koyar. 0" : deger} >= ${e} ${Number(v) >= e ? "doğru" : `yanlış, < ${e} doğru`}: ${s}.`,
+        [g(i)],
+      );
+    });
+    ek(
+      0,
+      c
+        ? "**COALESCE**, verilen değerlerin ilk NULL olmayanını döndürür. Dikkat: “not girilmedi” ile “0 aldı” artık aynı görünür. Tablodaki veri değişmedi."
+        : "CASE yalnız sonuçta yeni bir sütun üretir; tablodaki veri değişmedi. ELSE yazılmasaydı bu satırlarda NULL görünürdü.",
+      [T(tablo("Sonuç", ["Ad", "Durum"], son))],
+    );
+    return {
+      kod: [
+        "SELECT Ad, CASE",
+        `  WHEN ${p.x} >= ${e} THEN N'Geçti'`,
+        `  WHEN ${p.x} < ${e} THEN N'Kaldı'`,
+        "  ELSE N'Not yok'",
+        "END AS Durum",
+        "FROM Ogrenci;",
+      ],
+      adimlar: bitir({ sonuc: son }),
+    };
+  },
+};
+function durumlar(p: Degerler): Satir[] {
+  return OGR.map((r) => {
+    const o = r[3] ?? (p.x === "Ortalama" ? null : 0);
+    return [
+      r[1] as Hucre,
+      o === null ? "Not yok" : Number(o) >= sayi(p, "e") ? "Geçti" : "Kaldı",
+    ];
+  });
+}
+
+const sirano: K = {
+  ad: "ROW_NUMBER, RANK ve DENSE_RANK",
+  not: NOT,
+  girdiler: [
+    {
+      id: "f",
+      ad: "Sıra fonksiyonu",
+      tur: "sec",
+      v: "RANK",
+      sec: [
+        ["ROW_NUMBER", "ROW_NUMBER"],
+        ["RANK", "RANK"],
+        ["DENSE_RANK", "DENSE_RANK"],
+      ],
+    },
+    {
+      id: "min",
+      ad: "WHERE: en küçük sınıf (1-4)",
+      tur: "sayi",
+      v: 1,
+      min: 1,
+      max: 4,
+    },
+  ],
+  tahmin: (p) => ({
+    soru: "En büyük sıra numarası kaçtır?",
+    cevap: String(siraNolari(p).at(-1)?.[2]),
+    neden:
+      p.f === "ROW_NUMBER"
+        ? "Her satır ayrı numara alır; en büyük numara satır sayısıdır."
+        : p.f === "RANK"
+          ? "Eşitler aynı numarayı alır, sonra eşit satır kadar numara atlanır."
+          : "Eşitler aynı numarayı alır ve numara atlanmaz.",
+  }),
+  gorevler: [
+    {
+      metin: "Eşitler aynı numarayı alsın ama hiçbir numara atlanmasın.",
+      ipucu: "Dense “sıkışık” demektir.",
+      tamam: (p) => p.f === "DENSE_RANK",
+    },
+    {
+      metin: "Her satır farklı numara alsın ve en büyük numara 3 olsun.",
+      ipucu: "ROW_NUMBER seç; WHERE’den üç satır geçmeli.",
+      tamam: (p) => p.f === "ROW_NUMBER" && siraNolari(p).length === 3,
+    },
+  ],
+  hesapla(p) {
+    const son = siraNolari(p);
+    const f = String(p.f);
+    const tek = f === "ROW_NUMBER";
+    const { ek, bitir } = sahneci();
+    const S = ["Ad", "Sinif", "Sira"];
+    const g = (n: number): Parca =>
+      T(
+        tablo(
+          "Sıralanmış satırlar",
+          S,
+          son.map((r, i) => (i <= n ? r : [r[0], r[1], ""]) as Satir),
+          son.map((_, i) => (i === n ? "etkin" : null)),
+        ),
+      );
+    ek(
+      [1, 2, 3],
+      `WHERE’den ${son.length} satır geçer. **OVER** içindeki ORDER BY bu satırları sınıfa göre büyükten küçüğe dizer.${tek ? " Eşitlikte OgrenciNo belirler; o yazılmasaydı eşitlerin sırası **garanti olmazdı**." : ""}`,
+      [g(-1)],
+    );
+    son.forEach((r, i) => {
+      const once = son[i - 1];
+      const esit = once?.[1] === r[1];
+      const k = r[2];
+      ek(
+        1,
+        tek
+          ? `${r[0]}: sıradaki satır, numara **${k}**.${esit ? " Sınıfı bir öncekiyle eşit ama numarası yine farklı." : ""}`
+          : esit
+            ? `${r[0]}: sınıfı bir öncekiyle **eşit**, numara yine **${k}**.`
+            : i === 0
+              ? `${r[0]}: ilk satır, numara **1**.`
+              : f === "RANK"
+                ? `${r[0]}: sınıf değişti. Önünde ${i} satır var, numara **${k}**.${Number(k) - Number(once?.[2]) > 1 ? " Aradaki numara **atlandı**." : ""}`
+                : `${r[0]}: sınıf değişti, numara bir artar: **${k}**. Atlama yok.`,
+        [g(i)],
+      );
+    });
+    ek(
+      0,
+      "GROUP BY’dan farkı: satırlar **birleşmez**. Her satır yerinde kalır, yanına bir sütun eklenir. Sonucun ekrana geliş sırası için sorgunun sonuna ayrıca ORDER BY yazılır.",
+      [T(tablo("Sonuç", S, son))],
+    );
+    return {
+      kod: [
+        "SELECT Ad, Sinif,",
+        `  ${f}() OVER (ORDER BY Sinif DESC${tek ? ", OgrenciNo" : ""}) AS Sira`,
+        "FROM Ogrenci",
+        `WHERE Sinif >= ${p.min};`,
+      ],
+      adimlar: bitir({ sonuc: son }),
+    };
+  },
+};
+function siraNolari(p: Degerler): Satir[] {
+  const l = OGR.filter((r) => Number(r[4]) >= sayi(p, "min")).sort(
+    (a, b) => Number(b[4]) - Number(a[4]) || Number(a[0]) - Number(b[0]),
+  );
+  const farkli = [...new Set(l.map((r) => r[4]))];
+  return l.map((r, i) => [
+    r[1] as Hucre,
+    r[4] as Hucre,
+    p.f === "ROW_NUMBER"
+      ? i + 1
+      : p.f === "RANK"
+        ? l.findIndex((x) => x[4] === r[4]) + 1
+        : farkli.indexOf(r[4] as Hucre) + 1,
+  ]);
+}
+
+const araToplam: K = {
+  ad: "OVER ile ara toplam",
+  not: NOT,
+  girdiler: [
+    {
+      id: "b",
+      ad: "PARTITION BY DepartmanId (her departman ayrı)",
+      tur: "kutu",
+      v: false,
+    },
+    {
+      id: "n",
+      ad: "WHERE: en büyük CalisanId (1-6)",
+      tur: "sayi",
+      v: 5,
+      min: 1,
+      max: 6,
+    },
+  ],
+  tahmin: (p) => ({
+    soru: "Sonuçtaki en büyük ara toplam kaçtır?",
+    cevap: String(Math.max(...araToplamlar(p).map((r) => Number(r[3])))),
+    neden: p.b
+      ? "Toplam her departmanda sıfırdan başlar."
+      : "Her satır, kendisinden önceki maaşları da toplar; en büyük değer son satırdadır.",
+  }),
+  gorevler: [
+    {
+      metin: "Her departmanın toplamı kendi içinde baştan başlasın.",
+      ipucu: "Satırları departmana göre bölümlere ayır.",
+      tamam: (p) => p.b === true && sayi(p, "n") > 2,
+    },
+    {
+      metin: "Bölümlere ayırmadan en büyük ara toplamı 160000 yap.",
+      ipucu: "92000 + 68000 = 160000. Kaç satır kalmalı?",
+      tamam: (p) => p.b === false && p.n === 2,
+    },
+  ],
+  hesapla(p) {
+    const son = araToplamlar(p);
+    const { ek, bitir } = sahneci();
+    const S = ["CalisanId", "DepartmanId", "Maas", "AraToplam"];
+    const g = (n: number): Parca =>
+      T(
+        tablo(
+          p.b ? "Departmana, sonra CalisanId’ye göre" : "CalisanId sırasıyla",
+          S,
+          son.map((r, i) => (i <= n ? r : [...r.slice(0, 3), ""]) as Satir),
+          son.map((r, i) =>
+            i === n
+              ? "etkin"
+              : i < n && (!p.b || r[1] === son[n]?.[1])
+                ? "gecti"
+                : null,
+          ),
+        ),
+      );
+    ek(
+      [1, 2, 3],
+      p.b
+        ? "**PARTITION BY** satırları departmanlara ayırır. Her bölümde toplam ayrı tutulur. DepartmanId’si NULL olanlar da tek bölüm sayılır."
+        : "OVER içindeki **ORDER BY** toplamın hangi sırayla ilerleyeceğini belirler.",
+      [g(-1)],
+    );
+    son.forEach((r, i) => {
+      const yeni = i === 0 || (p.b === true && son[i - 1]?.[1] !== r[1]);
+      ek(
+        1,
+        yeni
+          ? `${p.b ? `Departman **${r[1] ?? "NULL"}** başlar. ` : ""}İlk satır: ara toplam **${r[3]}**.`
+          : `${son[i - 1]?.[3]} + ${r[2]} = **${r[3]}**.`,
+        [g(i)],
+      );
+    });
+    ek(
+      0,
+      "SUM burada satırları tek satıra indirmez; **OVER** sayesinde her satır kendi ara toplamını taşır.",
+      [T(tablo("Sonuç", S, son))],
+    );
+    return {
+      kod: [
+        "SELECT CalisanId, DepartmanId, Maas,",
+        `  SUM(Maas) OVER (${p.b ? "PARTITION BY DepartmanId " : ""}ORDER BY CalisanId) AS AraToplam`,
+        "FROM Calisan",
+        `WHERE CalisanId <= ${p.n};`,
+      ],
+      adimlar: bitir({ sonuc: son }),
+    };
+  },
+};
+function araToplamlar(p: Degerler): Satir[] {
+  const l = al(Calisan, "CalisanId", "DepartmanId", "Maas").filter(
+    (r) => Number(r[0]) <= sayi(p, "n"),
+  );
+  if (p.b)
+    l.sort(
+      (a, b) =>
+        Number(a[1] ?? 0) - Number(b[1] ?? 0) || Number(a[0]) - Number(b[0]),
+    );
+  let t = 0;
+  return l.map((r, i) => {
+    t = (p.b && l[i - 1]?.[1] !== r[1] ? 0 : t) + Number(r[2]);
+    return [...r, t];
+  });
+}
+
 export const SQL_EK = {
   orderby: orderBy,
   distinct,
@@ -1685,4 +2008,7 @@ export const SQL_EK = {
   delete: sil,
   anahtar,
   islem,
+  durum,
+  sirano,
+  aratoplam: araToplam,
 };

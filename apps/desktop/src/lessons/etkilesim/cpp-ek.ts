@@ -1548,6 +1548,322 @@ const sinif: K = {
   },
 };
 
+const yapi: K = {
+  ad: "struct ve kopyası",
+  not: NOT,
+  girdiler: [
+    tam("x", "a noktasının x değeri", 3, -99, 99),
+    tam("z", "b.x’e yazılan", 10, -99, 99),
+    {
+      id: "tur",
+      ad: "b nasıl tanımlansın?",
+      tur: "sec",
+      v: "kopya",
+      sec: [
+        ["kopya", "Nokta b = a; (kopya)"],
+        ["ref", "Nokta& b = a; (takma ad)"],
+      ],
+    },
+  ],
+  tahmin: (p) => ({
+    soru: "Sonda a.x kaç olur?",
+    cevap: String(p.tur === "ref" ? p.z : p.x),
+    neden:
+      p.tur === "ref"
+        ? "b, a’nın takma adıdır. b.x’e yazmak a.x’e yazmaktır."
+        : "b ayrı bir nesnedir; a’nın üyeleri ona bir kez kopyalanır.",
+  }),
+  gorevler: [
+    {
+      metin: "b üzerinden a.x’i 50 yap.",
+      ipucu: "b, a’nın kendisini göstermeli.",
+      tamam: (p) => p.tur === "ref" && p.z === 50,
+    },
+    {
+      metin: "b bir kopya olsun ama iki nesnenin x değeri yine eşit çıksın.",
+      ipucu: "Kopyaya, a.x ile aynı sayıyı yaz.",
+      tamam: (p) => p.tur === "kopya" && p.x === p.z,
+    },
+  ],
+  hesapla(p) {
+    const [x, z] = [sayi(p, "x"), sayi(p, "z")];
+    const ref = p.tur === "ref";
+    const kod = iostream(
+      "struct Nokta {",
+      "    int x;",
+      "    int y;",
+      "};",
+      "",
+      ...ana(
+        `Nokta a{${x}, 7};`,
+        ref ? "Nokta& b = a;" : "Nokta b = a;",
+        `b.x = ${z};`,
+        "std::cout << a.x << ' ' << b.x;",
+      ),
+    );
+    const { ek, bitir } = sahneci();
+    const m = bul(kod, "Nokta a{");
+    const g = (ax: number | null, bx: number | null, yeni = false) =>
+      ref
+        ? kutu(
+            {
+              ad: bx === null ? "a.x" : "a.x = b.x",
+              v: ax,
+              u: "ax",
+              rol: yeni ? "hedef" : null,
+            },
+            {
+              ad: bx === null ? "a.y" : "a.y = b.y",
+              v: ax === null ? null : 7,
+            },
+          )
+        : kutu(
+            { ad: "a.x", v: ax, u: "ax" },
+            { ad: "a.y", v: ax === null ? null : 7 },
+            { ad: "b.x", v: bx, u: "bx", rol: yeni ? "hedef" : null },
+            { ad: "b.y", v: bx === null ? null : 7 },
+          );
+    ek(
+      [2, 3, 4],
+      "**struct**, birbirine ait değerleri tek ad altında toplar. Bu satırlar yalnız kalıptır; henüz bir nokta yoktur.",
+      [g(null, null)],
+    );
+    ek(
+      m,
+      `**a** oluşur. Süslü ayraçtaki değerler üyelere yazılış sırasıyla gider: x = ${x}, y = 7.`,
+      [g(x, null)],
+    );
+    ek(
+      m + 1,
+      ref
+        ? "**&** ile b yeni bir nesne olmaz. Aynı nesnenin ikinci adıdır."
+        : "a’nın **bütün üyeleri** b’ye kopyalanır. Artık iki ayrı nesne vardır.",
+      [g(x, x)],
+      ref ? undefined : { kaynak: "ax", hedef: "bx", yazi: String(x) },
+    );
+    ek(
+      m + 2,
+      ref
+        ? `b.x’e ${z} yazılır. Tek nesne olduğu için **a.x de ${z}** olur.`
+        : `Yalnız b.x ${z} olur. **a.x değişmez**, hâlâ ${x}.`,
+      [g(ref ? z : x, z, true)],
+    );
+    const c = `${ref ? z : x} ${z}`;
+    ek(
+      m + 3,
+      "Üyeye **nokta** ile ulaşılır. Çıktıda önce a.x, sonra b.x yazar.",
+      [g(ref ? z : x, z), cikti(c)],
+    );
+    return { kod, adimlar: bitir({ cikti: c }) };
+  },
+};
+
+const dinamik: K = {
+  ad: "new ve delete",
+  not: `${NOT} Adresler gösterilmez; her çalıştırmada değişir.`,
+  girdiler: [
+    tam("v", "Öbekteki ilk değer", 5, -99, 99),
+    tam("e", "Eklenen", 3, -99, 99),
+    { id: "sil", ad: "delete p; satırı var", tur: "kutu", v: true },
+  ],
+  tahmin: (p) => ({
+    soru: "Ekrana ne yazılır?",
+    cevap: String(sayi(p, "v") + sayi(p, "e")),
+    neden: "*p, p’nin gösterdiği yerdeki değerdir. Ekleme o yerde yapılır.",
+  }),
+  gorevler: [
+    {
+      metin: "Belleği geri vermeyi unut ve sızıntıyı gör.",
+      ipucu: "delete satırını kaldır.",
+      tamam: (p) => p.sil === false,
+    },
+    {
+      metin: "Ekrana 0 yazılsın ve bellek geri verilsin.",
+      ipucu: "Eklenen sayı, ilk değerin ters işaretlisi olmalı.",
+      tamam: (p) => p.sil === true && sayi(p, "v") + sayi(p, "e") === 0,
+    },
+  ],
+  hesapla(p) {
+    const [v, e] = [sayi(p, "v"), sayi(p, "e")];
+    const s = v + e;
+    const kod = iostream(
+      ...ana(
+        `int* p = new int(${v});`,
+        `*p += ${e};`,
+        "std::cout << *p;",
+        ...(p.sil ? ["delete p;"] : []),
+        "p = nullptr;",
+      ),
+    );
+    const { ek, bitir } = sahneci();
+    const m = bul(kod, "new int");
+    const g = (
+      ptr: string | null,
+      obek: number | null,
+      alt: string,
+      hedef = false,
+    ) =>
+      kutu(
+        { ad: "p", v: ptr, alt: "yığında" },
+        { ad: "adsız int", v: obek, alt, rol: hedef ? "hedef" : null },
+      );
+    ek(
+      m,
+      "Eşittirin sağı önce çalışır: **new**, öbekte (heap) bir int’lik yer ayırır. Bu yerin **adı yoktur**.",
+      [g(null, v, "öbekte", true)],
+    );
+    ek(m, "new, ayırdığı yerin **adresini** verir. p bu adresi saklar.", [
+      g("adres", v, "öbekte"),
+    ]);
+    ek(
+      m + 1,
+      `*p ile adsız int’e ulaşılır: ${v} + (${e}) = **${s}**. p’deki adres değişmez.`,
+      [g("adres", s, "öbekte", true)],
+    );
+    ek(m + 2, "Adres değil, o adresteki değer yazılır.", [
+      g("adres", s, "öbekte"),
+      cikti(String(s)),
+    ]);
+    if (p.sil) {
+      ek(
+        m + 3,
+        "**delete** öbekteki yeri geri verir. p hâlâ eski adresi tutar; bu adresi artık okumak **tanımsız davranıştır**.",
+        [g("eski adres", null, "geri verildi"), cikti(String(s))],
+      );
+      ek(
+        m + 4,
+        "p’ye **nullptr** yazılır: hiçbir yeri göstermediği artık açıkça bellidir.",
+        [g("nullptr", null, "geri verildi"), cikti(String(s))],
+      );
+    } else
+      ek(
+        m + 3,
+        "Adres kayboldu ama yer hâlâ ayrılmış durumda. Ona artık kimse ulaşamaz ve onu geri veremez: **bellek sızıntısı**.",
+        [g("nullptr", s, "öbekte, sahipsiz"), cikti(String(s))],
+      );
+    ek(
+      m,
+      "Yeni kodda bu işi elle yapma: **std::vector** ve **std::unique_ptr** belleği kendiliğinden geri verir.",
+      [
+        g(
+          "nullptr",
+          p.sil ? null : s,
+          p.sil ? "geri verildi" : "öbekte, sahipsiz",
+        ),
+        cikti(String(s)),
+      ],
+    );
+    return { kod, adimlar: bitir({ cikti: String(s) }) };
+  },
+};
+
+const yiginKuyruk: K = {
+  ad: "Yığın ve kuyruk",
+  not: NOT,
+  girdiler: [
+    {
+      id: "tur",
+      ad: "Yapı",
+      tur: "sec",
+      v: "stack",
+      sec: [
+        ["stack", "std::stack (yığın)"],
+        ["queue", "std::queue (kuyruk)"],
+      ],
+    },
+    tam("a", "1. eklenen", 10, 0, 99),
+    tam("b", "2. eklenen", 20, 0, 99),
+    tam("c", "3. eklenen", 30, 0, 99),
+  ],
+  tahmin: (p) => ({
+    soru: "İlk çıkan sayı hangisidir?",
+    cevap: String(p.tur === "stack" ? p.c : p.a),
+    neden:
+      p.tur === "stack"
+        ? "Yığında son giren ilk çıkar; üst üste konan tabaklar gibi."
+        : "Kuyrukta ilk giren ilk çıkar; kasada sıra beklemek gibi.",
+  }),
+  gorevler: [
+    {
+      metin: "Sayılar eklendikleri sırayla çıksın (üçü birbirinden farklı).",
+      ipucu: "İlk giren ilk çıkmalı.",
+      tamam: (p) =>
+        p.tur === "queue" && p.a !== p.b && p.b !== p.c && p.a !== p.c,
+    },
+    {
+      metin: "Yığından 1 2 3 sırasıyla çıksın.",
+      ipucu: "Yığın sırayı ters çevirir; tersten ekle.",
+      tamam: (p) => p.tur === "stack" && p.a === 3 && p.b === 2 && p.c === 1,
+    },
+  ],
+  hesapla(p) {
+    const v = ["a", "b", "c"].map((k) => sayi(p, k));
+    const s = p.tur === "stack";
+    const kod = [
+      "#include <iostream>",
+      `#include <${p.tur}>`,
+      "",
+      ...ana(
+        `std::${p.tur}<int> s;`,
+        ...v.map((x) => `s.push(${x});`),
+        "while (!s.empty()) {",
+        `    std::cout << s.${s ? "top" : "front"}() << ' ';`,
+        "    s.pop();",
+        "}",
+      ),
+    ];
+    const { ek, bitir } = sahneci();
+    let l: number[] = [];
+    let c = "";
+    const uc = () => (s ? l.length - 1 : 0);
+    const g = (vurgu?: number, rol: "kaynak" | "hedef" = "hedef"): Parca[] => [
+      {
+        t: "sira",
+        ad: l.length ? (s ? "Yığın (üst sağda)" : "Kuyruk (ön solda)") : "Boş",
+        o: l.map((x, i) => ({
+          v: x,
+          rol: i === vurgu ? rol : null,
+          not: i === uc() ? (s ? "üst" : "ön") : undefined,
+        })),
+      },
+      cikti(c),
+    ];
+    ek(
+      4,
+      s
+        ? "**stack** yalnız bir uçtan çalışır: ekleme de çıkarma da **üstten** yapılır."
+        : "**queue** iki uçludur: ekleme **arkaya**, çıkarma **önden** yapılır.",
+      g(),
+    );
+    v.forEach((x, i) => {
+      l = [...l, x];
+      ek(5 + i, `**push(${x})** ${s ? "üste koyar" : "arkaya ekler"}.`, g(i));
+    });
+    while (l.length) {
+      const i = uc();
+      const x = l[i] as number;
+      c += `${x} `;
+      ek(
+        [8, 9],
+        `**${s ? "top" : "front"}()** ${s ? "üstteki" : "öndeki"} sayıyı okur: ${x}. Okumak onu çıkarmaz.`,
+        g(i, "kaynak"),
+      );
+      l = l.filter((_, n) => n !== i);
+      ek(
+        10,
+        `**pop()** ${x} sayısını çıkarır. ${l.length ? `Sırada ${l[uc()]} var.` : "Yapı boşaldı."}`,
+        g(),
+      );
+    }
+    ek(
+      8,
+      "**empty()** doğru olunca döngü biter. Boş yapıda top(), front() ya da pop() çağırmak tanımsız davranıştır; önce bu yüzden denetlenir.",
+      g(),
+    );
+    return { kod, adimlar: bitir({ cikti: c }) };
+  },
+};
+
 export const CPP_EK = {
   cin,
   bolme,
@@ -1564,4 +1880,7 @@ export const CPP_EK = {
   vektor,
   siralama,
   sinif,
+  yapi,
+  dinamik,
+  yiginkuyruk: yiginKuyruk,
 };

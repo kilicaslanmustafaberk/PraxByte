@@ -527,7 +527,8 @@ function FillInput(props: {
                     aria-label={total > 1 ? `Boşluk ${n + 1}` : "Boşluk"}
                     spellCheck={false}
                     maxLength={80}
-                    size={16}
+                    // Kutu yazdıkça genişler; cevabın başı görünür kalır.
+                    size={Math.max(16, (props.value[n]?.length ?? 0) + 1)}
                     value={props.value[n] ?? ""}
                     onChange={(e) => {
                       const next = [...props.value];

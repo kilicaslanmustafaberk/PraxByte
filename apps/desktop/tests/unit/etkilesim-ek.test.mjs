@@ -74,6 +74,7 @@ test("yeni Assembly konularında tahmin cevabı gerçek sonuçla uyuşur", () =>
     carpma: ["AX", 10],
     bolen: ["AH", 10],
     port: ["o:61h", 16],
+    blok: ["DI", 16],
   };
   for (const [id, [yer, taban]] of Object.entries(oku))
     for (const p of birlesimler(ASM_EK[id])) {
@@ -85,6 +86,15 @@ test("yeni Assembly konularında tahmin cevabı gerçek sonuçla uyuşur", () =>
         `${id} ${JSON.stringify(p)}`,
       );
     }
+});
+
+test("REPNE SCASB tahmini, işlemcinin yaptığı karşılaştırma sayısıdır", () => {
+  const k = ASM_EK.tara;
+  for (const p of birlesimler(k)) {
+    const { kod, adimlar } = k.hesapla(p);
+    const r = run(kod, adimlar.at(-1).durum.ilk, { trace: false });
+    assert.equal(k.tahmin(p).cevap, String(4 - read(r.state, "CX")));
+  }
 });
 
 const tur = (v) => (typeof v === "string" ? "TEXT" : "NUMERIC");
@@ -151,6 +161,9 @@ test("yeni SQL konuları gösterilen sorgunun gerçek sonucunu anlatır", () => 
     "having",
     "disbirlesim",
     "altsorgu",
+    "durum",
+    "sirano",
+    "aratoplam",
   ])
     for (const p of birlesimler(SQL_EK[id], { k: KALIP })) {
       const { kod, adimlar } = SQL_EK[id].hesapla(p);
@@ -163,7 +176,15 @@ test("yeni SQL konuları gösterilen sorgunun gerçek sonucunu anlatır", () => 
       if (id !== "orderby")
         [gercek, bizim] = [gercek.toSorted(), bizim.toSorted()];
       assert.deepEqual(bizim, gercek, ad);
-      if (id !== "ozet" && id !== "orderby")
+      const satirlar = gercek.map((x) => JSON.parse(x));
+      const beklenen = {
+        durum: () => satirlar.filter((r) => r[1] === "Kaldı").length,
+        sirano: () => Math.max(...satirlar.map((r) => r[2])),
+        aratoplam: () => Math.max(...satirlar.map((r) => r[3])),
+      }[id];
+      if (beklenen)
+        assert.equal(SQL_EK[id].tahmin(p).cevap, String(beklenen()), ad);
+      else if (id !== "ozet" && id !== "orderby")
         assert.equal(SQL_EK[id].tahmin(p).cevap, String(gercek.length), ad);
     }
   okuma.close();

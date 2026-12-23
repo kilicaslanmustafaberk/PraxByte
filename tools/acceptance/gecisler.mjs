@@ -104,6 +104,20 @@ try {
 		await t.bekle(q(".pb-content .pb-ex"));
 		assert.deepEqual(await t.d(`[...document.querySelectorAll(".pb-content .pb-button-primary")].map((b) => b.innerText)`), ["Sonraki soru"]);
 	});
+	await adim("boşluğa yazılan uzun ve eşdeğer cevap bütünüyle görünür ve doğru sayılır", async () => {
+		await t.git({ screen: "lessons", lesson: "cpp.c05-for-dongusu" });
+		const kart = `document.querySelectorAll(".pb-ex")[1]`;
+		const dugme = (ad) => `[...${kart}.querySelectorAll("button")].find((b) => b.innerText === "${ad}")`;
+		await t.bekle(kart);
+		for (let i = 0; i < 40 && !(await t.d(`!!${kart}.querySelector(".pb-code-inline")`)); i++) await t.tikla(dugme("Soruyu değiştir"));
+		const [son, ad] = await t.d(`${kart}.innerText.match(/1'den (\\d+)'[^]*sayaç adı (\\w+)/).slice(1)`);
+		await t.d(`${kart}.querySelector(".pb-code-inline").focus()`);
+		await t.yaz(`int ${ad} = 1; ${son} >= ${ad}; ${ad} += 1`);
+		assert.equal(await t.d(`(() => { const g = ${kart}.querySelector(".pb-code-inline"); return g.scrollWidth <= g.clientWidth; })()`), true, "cevap kutuya sığar");
+		await t.tikla(dugme("Kontrol et"));
+		assert.match(await t.d(`${kart}.querySelector(".pb-ex-result").innerText`), /^Doğru!/);
+		await cek("esdeger-cevap");
+	});
 	await adim("dil denemesi: menü ve ana sayfa İngilizce çizilir, taşmaz; uygulamada dil seçeneği yoktur", async () => {
 		await t.git({ screen: "start" });
 		await t.bekle(q(".pb-hero button"));

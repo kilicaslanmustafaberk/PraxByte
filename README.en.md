@@ -24,7 +24,7 @@ The lessons and the interface are in Turkish. Content passes automated quality c
 
 - Each course has its own hub with a lesson plan, a learning map, projects and your notes.
 - Return to your current lesson from the home page and answer a short question on topics you have studied.
-- In 64 lessons you learn by changing values: predict the result first, then follow the memory, flow or table step by step. This covers 20 C++, 21 Assembly and 23 SQL lessons.
+- In 73 lessons you learn by changing values: predict the result first, then follow the memory, flow or table step by step. This covers 23 C++, 24 Assembly and 26 SQL lessons.
 - Read lessons in any order and trace the same sample's code, variables and output step by step on one screen.
 - Use focus mode to keep only the lesson text, and return to your panels with one key.
 - Solve questions that are regenerated with new values, and revisit your mistakes later.

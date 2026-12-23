@@ -52,6 +52,8 @@ const YANIT = {
 	kesme: (c) => c.split(" ").filter(Boolean).length,
 	parametre: (c) => c.split(" ")[0],
 	vektor: (c) => c.split(" ")[0],
+	yapi: (c) => c.split(" ")[0],
+	yiginkuyruk: (c) => c.split(" ")[0],
 	siralama: (c) => c.trim().split(" ").at(-1),
 };
 

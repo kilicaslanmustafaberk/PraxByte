@@ -24,7 +24,7 @@ Dersler Türkçedir. Otomatik kalite denetiminden geçer, ancak konuların insan
 
 - Her eğitimin kendi merkezinde ders planını, öğrenme haritasını, projeleri ve notlarını bulursun.
 - Ana sayfadan kaldığın derse döner, öğrendiğin konulardan kısa bir soru çözersin.
-- 64 derste konuyu değerleri değiştirerek öğrenirsin: önce sonucu tahmin eder, sonra belleği, akışı ya da tabloyu adım adım izlersin. C++'ta 20, Assembly'de 21, SQL'de 23 ders böyledir.
+- 73 derste konuyu değerleri değiştirerek öğrenirsin: önce sonucu tahmin eder, sonra belleği, akışı ya da tabloyu adım adım izlersin. C++'ta 23, Assembly'de 24, SQL'de 26 ders böyledir.
 - Dersleri istediğin sırayla okur; aynı ekranda örneğin kodunu, değişkenlerini ve çıktısını adım adım izlersin.
 - Odak moduyla yalnız ders yazısına dönebilir, tek tuşla panellerine geri gelebilirsin.
 - Her derste farklı değerlerle yenilenen sorular çözebilir, yanlışlarını sonradan tekrar edebilirsin.

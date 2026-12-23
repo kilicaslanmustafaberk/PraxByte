@@ -30,7 +30,10 @@ type CppEk =
   | "metin"
   | "vektor"
   | "siralama"
-  | "sinif";
+  | "sinif"
+  | "yapi"
+  | "dinamik"
+  | "yiginkuyruk";
 
 type AsmEk =
   | "axahal"
@@ -48,7 +51,9 @@ type AsmEk =
   | "gezinme"
   | "carpma"
   | "bolen"
-  | "port";
+  | "port"
+  | "blok"
+  | "tara";
 
 type SqlEk =
   | "distinct"
@@ -65,7 +70,10 @@ type SqlEk =
   | "update"
   | "delete"
   | "anahtar"
-  | "islem";
+  | "islem"
+  | "durum"
+  | "sirano"
+  | "aratoplam";
 
 /** Etkileşimli anlatımı olan dersler (0.9.1); aynı konu iki derste farklı başlangıç değeriyle açılabilir. */
 export const ETKILESIMLI: Record<
@@ -142,4 +150,13 @@ export const ETKILESIMLI: Record<
   },
   "tsql.t00-yabanci-anahtar": { konu: "anahtar" },
   "tsql.t11-begin-commit-ve-rollback": { konu: "islem" },
+  "cpp.c10-dinamik-bellek": { konu: "dinamik" },
+  "cpp.c11-struct": { konu: "yapi" },
+  "cpp.c21-yigin-kuyruk": { konu: "yiginkuyruk" },
+  "asm8086.a15-movs-lods-stos": { konu: "blok" },
+  "asm8086.a15-yon-ve-rep": { konu: "blok", baslangic: { y: "std", n: 3 } },
+  "asm8086.a15-cmps-scas": { konu: "tara" },
+  "tsql.t04-coalesce-ve-case": { konu: "durum" },
+  "tsql.t08-row-number-ve-rank": { konu: "sirano" },
+  "tsql.t08-over-ile-ara-toplam": { konu: "aratoplam" },
 };
