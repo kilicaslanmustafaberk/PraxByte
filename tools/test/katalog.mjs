@@ -36,7 +36,7 @@ export const TESTLER = [
 
 	{ ad: "editor-sozlesme", grup: "gorunmez", komut: ["npm", "run", "test:browser"], cwd: D },
 	kabul("gorunmez", "erisim", "{ekran}"),
-	...[1, 2, 3].map((n) => kabul("gorunmez", "erisim", `{ekran} --cozunurluk=${n}`, { ek: `-cozunurluk-${n}` })),
+	...[1, 2, 3].map((n) => kabul("gorunmez", "erisim", `{ekran} --ayrinti --cozunurluk=${n}`, { ek: `-cozunurluk-${n}` })),
 	...["ana", "cpp", "asm8086", "tsql", "etkilesim"].map((b) => kabul("gorunmez", "ana-lab", `{ekran} --bolum=${b}`, { ek: `-${b}` })),
 	...["egitim-merkezi", "gezinme-arayuz", "ogrenme-arayuz", "sql-dersleri", "cpp-ders-izleme", "cpp-arayuz", "cpp-uzun-icerik", "cpp-dersten-gelis", "sql-gorsel", "sql-projeler", "yedek-arayuz", "cpp-proje-denetim", "erisim-ayar", "gecisler"].map((a) => kabul("gorunmez", a, "{ekran}")),
 

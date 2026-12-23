@@ -128,11 +128,17 @@ async function grup(liste) {
 		for (const [ad, gorunum, hazirla] of liste) {
 			for (const [w, h, ek, olcek = 1] of BOYUT) {
 				await t.boyut(w, h, olcek);
+				// Önceki belgenin h1'i yeni sayfanın hazır olduğu anlamına gelmez.
+				await t.d("window.__pbEskiBelge = true");
 				await t.git(gorunum);
-				await t.bekle(`document.querySelector("main") && document.querySelector("h1")`);
+				const hazir = `!window.__pbEskiBelge && document.readyState === "complete" && document.querySelector("main") && document.querySelector("h1") && !document.querySelector(".pb-iskelet")`;
+				await t.bekle(hazir);
 				await new Promise((r) => setTimeout(r, 500));
 				if (hazirla) await hazirla(t);
 				await new Promise((r) => setTimeout(r, 200));
+				// Sabit içeriğin karşıtlığı ölçülür. Geçişin kendisini gecisler.mjs sınar.
+				await t.bekle(`${hazir} && !document.getAnimations().some(a =>
+					(a.pending || a.playState === "running") && Number.isFinite(a.effect?.getComputedTiming().endTime))`);
 				const s = await t.d(`(${denetim})()`);
 				if (goruntule(ek)) await t.cek(join(ekran, `erisim-${ad}${ek}.png`));
 				const n = Object.values(s).flat().length;
