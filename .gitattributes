@@ -1,1 +1,17 @@
 crates/cpplab/lisans/*.txt -text
+# Keep Biome inputs consistent on Windows.
+apps/desktop/src/**/*.ts text eol=lf
+apps/desktop/src/**/*.tsx text eol=lf
+apps/desktop/src/**/*.js text eol=lf
+apps/desktop/src/**/*.mjs text eol=lf
+apps/desktop/src/**/*.json text eol=lf
+apps/desktop/src/**/*.css text eol=lf
+apps/desktop/src/**/*.html text eol=lf
+apps/desktop/tests/**/*.ts text eol=lf
+apps/desktop/tests/**/*.tsx text eol=lf
+apps/desktop/tests/**/*.js text eol=lf
+apps/desktop/tests/**/*.mjs text eol=lf
+apps/desktop/tests/**/*.json text eol=lf
+apps/desktop/tests/**/*.css text eol=lf
+apps/desktop/tests/**/*.html text eol=lf
+apps/desktop/vite.config.ts text eol=lf
