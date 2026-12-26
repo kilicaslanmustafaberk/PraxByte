@@ -80,3 +80,60 @@ GitHub kimlik bilgilerini profilden ve yedeklerden ayır. Yükleme, paylaşma ve
 - İş klasörü ve AppContainer profili silinince sonuç işletim sisteminden okunur. Silinemeyen öğe üç kez denenir, sonra listede tutulur ve sonraki derlemeden önce ve kapanışta yeniden denenir. 20 öğe birikirse yeni derleme yapılmaz. Uygulama aniden kapanırsa kalanları sonraki açılış temizler.
 - Derleme, geçici klasörün diskinde 512 MB boş alan yoksa başlamaz. Derleyicinin 128 MB sınırı gözetimle uygulanır; kısa süreli aşım mümkündür ve bu kesin bir kota değildir.
 - Açık kalan konular: yerel derleyici sürecinin `Global\` ad alanında nesne oluşturabilmesi, ağ arayüzü sınaması, Windows 10 ve temiz bilgisayar kabulü. Bunlar çözülmüş sayılmaz. Öğrenci kodunu çalıştırma üretimde kapalıdır.
+
+## JavaScript laboratuvarı sınırı · 0.9.5
+
+- Öğrenci kodu ana pencerede ya da WebView'in kendi JavaScript motorunda çalışmaz. Ayrı bir Worker içindeki QuickJS-ng WebAssembly motoruna metin olarak verilir.
+- Motorun içinde `window.__TAURI__`, Node.js, dosya sistemi ve gerçek ağ yoktur. `fetch` yalnız `https://ornek.praxbyte/` adresindeki paketlenmiş örnek veriyi döndürür; başka adres hata verir.
+- Sayfa, motorun içinde tutulan küçük bir ağaçtır. Ana pencere yalnız izin verilen öğe ve özellikleri React ile çizer; öğrencinin HTML'i ana belgeye HTML olarak eklenmez.
+- Sınırlar: kesintisiz çalışma 3 saniye, bütün çalıştırma 60 saniye, bellek 48 MB, çıktı 2000 satır ve 200.000 karakter. Durdur düğmesi Worker'ı kapatır.
+- `localStorage` yalnız o dosyaya ait taklit bir kayıttır; uygulamanın kendi kayıtlarına ulaşmaz.
+- Ana pencerenin CSP'si değişmedi. Sınamalar: `tests/unit/js-motor.test.mjs`, `tools/acceptance/js-egitim.mjs`.
+
+## Web laboratuvarı sınırı · 0.9.5
+
+- Öğrencinin HTML ve CSS'i ayrı bir çerçevede gösterilir. Çerçevenin `sandbox` değeri yalnız `allow-same-origin` içerir; `allow-scripts` yoktur, bu yüzden içindeki hiçbir betik çalışmaz.
+- Belge çerçeveye verilmeden önce ayrıca temizlenir: `script`, `iframe`, `object`, `meta http-equiv`, `link`, `on…` nitelikleri ve `javascript:` adresleri atılır; CSS'de `@import` ve dış adresler silinir. Uygulamanın İçerik Güvenliği İlkesi (CSP) ayrıca dış isteği engeller.
+- Bağlantı ve form başka sayfa açmaz; yalnız nereye gideceği yazılır.
+- JavaScript, yukarıdaki JavaScript laboratuvarının motorunda çalışır. Motor çerçeveye doğrudan ulaşamaz; ürettiği öğe listesi temizlenerek çizilir.
+- Öğrencinin CSS'i `<style>` öğesiyle değil, tarayıcının stil nesnesiyle (`CSSStyleSheet`) uygulanır. Üretimde stil kuralı yalnız nonce taşıyan `<style>` öğesine izin verir; bu kural öğrenci sayfası için gevşetilmez.
+- `tools/acceptance/web-lab.mjs guvenlik` bölümü bu yolları tek tek dener. `tools/acceptance/web-masaustu.mjs` aynı sınırı gerçek EXE'de sınar.
+
+## Yerel yapay zekâ öğretmeni · 0.9.6
+
+- Model ayrı bir süreçte (`llama-server`) çalışır, yalnız 127.0.0.1 üzerinde rastgele bir kapı dinler. Her açılışta yeni bir anahtar üretilir; anahtarsız istek 401 ile reddedilir (gerçek modelle sınandı).
+- Motorun her dosyası sabit SHA-256 listesiyle karşılaştırılır; listede olmayan DLL varsa motor açılmaz. Model dosyası ilk kullanımda özetlenir. Tanınmayan model çalıştırılmaz.
+- Süreç iş nesnesine bağlıdır: PraxByte kapanınca o da kapanır. On dakika soru gelmezse bellek geri verilir.
+- Modele yalnız soru, ilgili ders bölümleri, açık kod ve hata iletisi gider. Profil adı, notlar ve dosya adı gitmez. Kodun içindeki yönerge gibi görünen metin veri sayılır.
+- Modelin yanıtı düz metindir. Komut çalıştıramaz, dosya silemez, ayar ya da öğrenme kaydı değiştiremez. Model indirme 0.9.7'de eklendi; kuralları aşağıdadır.
+- Kalan sınır: model kullanıcının kendi hesabıyla çalışır, ayrı bir Windows kısıtlamasına alınmamıştır.
+
+## Python laboratuvarı sınırı · 0.9.7
+
+- Python, uygulamanın içindeki Pyodide ile her çalıştırmada yeni bir Worker'da yürür. Durdurmak Worker'ı kapatır; bellek ve çıktı sınırlıdır.
+- Worker'ın kendi güvenlik kuralı (`PYTHON_CSP`) internete ve uygulama komutlarına bağlantıyı engeller. Ağ ve depo nesnelerinin kaldırılması ikinci önlemdir.
+- `import js` tarayıcı nesnelerini vermez. Dosyalar yalnız bellekteki geçici klasördedir; bilgisayardaki dosyalar görünmez.
+
+### Adım izleme, veri dosyaları ve projeler · 0.9.8
+
+- Veri dosyaları öğrencinin PraxByte içinde tuttuğu metinlerdir. Her çalıştırmada Worker'ın bellek içi klasörüne kopyalanır; bilgisayarın diski açılmaz. Sınırları aşan ya da klasör dışına çıkan ad kabul edilmez.
+- Adım izleme öğrencinin programını aynı Worker'da yeniden çalıştırır; yeni bir yetki vermez. İz uzunluğu ve değer boyu sınırlıdır.
+- Python, C ve Arduino bitirme projeleri laboratuvarla aynı kapalı ortamlarda değerlendirilir. Öğrenci kodu uygulamanın kendi sayfasında çalışmaz.
+
+## Gerçek SQL motorları sınırı · 0.9.7
+
+- MySQL yalnız 127.0.0.1 üzerinde rastgele bir kapı dinler, veri klasörü PraxByte'a ayrılmıştır. Parolalar her açılışta yeniden üretilir ve yalnız bellekte durur. Öğrenci hesabı yalnız `praxbyte` veritabanına erişir.
+- İndirilen paketin SHA-256 özeti sabittir; bu özet, MySQL imzası doğrulanan dosyadan alınmıştır.
+- SQL Server için yalnız `PraxByteLab` adlı LocalDB örneği açılır. PraxByte SQL Server kurmaz. Bu yol gerçek SQL Server ile henüz sınanmadı.
+- PraxByte bilgisayardaki başka sunuculara bağlanmaz, veritabanlarını listelemez, güvenlik duvarı kuralı eklemez.
+- Klasör adında Türkçe harf varsa MySQL'e Windows'un kısa klasör adı verilir; dosyalar yerinde kalır (0.9.8). Kısa ad kapalı bir diskte MySQL açılmayabilir; ekran nedenini ve çözümünü yazar.
+- Kalan sınır: MySQL kullanıcının kendi hesabıyla çalışır; ayrı bir Windows kısıtlamasına alınmamıştır.
+
+## Model indirme sınırı · 0.9.7
+
+- Uygulama yalnız öğrenci "İndir" düğmesine basınca ağa çıkar. Adresler derleme anında sabittir; arayüz adres veremez.
+- Boyut ve SHA-256 özeti tutmadan dosya asıl adını almaz, bu yüzden yarım ya da bozuk dosya açılmaz.
+
+## Arduino laboratuvarı sınırı · 0.9.7
+
+- Arduino kodu, C++ laboratuvarıyla aynı pakette derlenir ve aynı yalıtımda çalışır. Gerçek kart, USB ya da seri kapı kullanılmaz.

@@ -10,52 +10,39 @@ PraxByte, programlamayı uygulayarak öğrenmek isteyenler için hazırlanan, in
 
 Programlamaya yeni başlayan biri çoğu zaman aynı anda birkaç sorunla uğraşır: araç kurmak, dağınık kaynaklar arasında gezinmek ve kodun içeride ne yaptığını tahmin etmek. PraxByte anlatımı, örnek kodu, adım adım izlemeyi ve alıştırmayı tek ekranda toplar. Ders kilidi, puan yarışı ve günlük hedef baskısı yoktur.
 
-## Eğitimler
+## Eğitimler ve laboratuvarlar
 
-| Eğitim | Ders | Modül | Bitirme projesi |
-|---|---|---|---|
-| Assembly 8086 | 67 | 26 | 3 |
-| C++ | 87 | 24 | 3 |
-| SQL ve T-SQL | 65 | 15 | 3 |
+0.9.8 adayında 502 ders, 1.474 soru, 204 uygulamalı çalışma, 21 bitirme projesi ve ayrıca 21 web projesi var. Bir dersin örneğini değiştirip sonucu gözlemleyebilir, ardından aynı fikri başka bir dilde inceleyebilirsin. İngilizce çeviri ve eğitmen incelemesi sürüyor.
 
-Dersler Türkçedir. Otomatik kalite denetiminden geçer, ancak konuların insan incelemesi henüz tamamlanmadı.
+| Eğitim | Ders | Deneyebileceğin bir çalışma |
+|---|---:|---|
+| C++ | 87 | Kendi kodunu WebAssembly ortamında derle. Hazır örnekleri ayrı yerel paketle incele. |
+| HTML ve CSS | 73 | Çok sayfalı bir site hazırla ve öğelerin kutu ölçülerini canlı önizlemede karşılaştır. |
+| Assembly 8086 | 67 | NASM ile derle ve MartyPC çekirdeğinde yazmaçları, yığını ve bayrakları izle. |
+| SQL ve T-SQL | 65 | Bellekteki SQLite tablolarını sorgula. Motorlara özgü yazımları karşılaştır. |
+| JavaScript | 60 | QuickJS ile bir program çalıştır. Dosya ve ağ örnekleri benzetim kullanır. |
+| Python | 49 | Uygulamaya gömülü Pyodide ile değişkenleri ve işlev çağrılarını adım adım izle. |
+| C | 37 | C17 ile derle ve bellek örneklerini incele. Kendi kodunda gerçek adım takibi henüz yok. |
+| Git ve GitHub | 35 | Sanal depoda dal oluştur, birleştir ve çakışma çöz. Kendi depon değişmez. |
+| Elektronik ve Arduino | 29 | 32 hazır devreyi şemada veya deney tahtasında incele. Kart ve servo benzetimdir. |
 
-## Neler yapabilirsin?
+## Öğrenme haritası
 
-- Her eğitimin kendi merkezinde ders planını, öğrenme haritasını, projeleri ve notlarını bulursun.
-- Ana sayfadan kaldığın derse döner, öğrendiğin konulardan kısa bir soru çözersin.
-- 73 derste konuyu değerleri değiştirerek öğrenirsin: önce sonucu tahmin eder, sonra belleği, akışı ya da tabloyu adım adım izlersin. C++'ta 23, Assembly'de 24, SQL'de 26 ders böyledir.
-- Dersleri istediğin sırayla okur; aynı ekranda örneğin kodunu, değişkenlerini ve çıktısını adım adım izlersin.
-- Odak moduyla yalnız ders yazısına dönebilir, tek tuşla panellerine geri gelebilirsin.
-- Her derste farklı değerlerle yenilenen sorular çözebilir, yanlışlarını sonradan tekrar edebilirsin.
-- Karışık alıştırma yapabilir, yarım kalan alıştırmaya devam edebilirsin.
-- Ders notu tutabilir, yer imi koyabilir, sözlükte ve derslerde arama yapabilirsin.
-- Aynı kavramı Assembly, C++ ve SQL'de yan yana karşılaştırabilirsin.
-- Bir bilgisayarda birden çok yerel profil kullanabilir, profilini yedekleyip geri yükleyebilirsin.
-- Cevabını farklı ama eşdeğer bir yolla yazarsan (ör. `i++` yerine `i += 1`) uygulama bunu da doğru sayar.
-- Arayüzün yazı boyutunu ve renk karşıtlığını değiştirebilir, hareketleri azaltabilirsin.
+Metro haritasında bir durağı seçerek ilgili dersleri ve diğer eğitimlerdeki bağlantılarını görebilirsin. Ders kilidi yoktur. Soru bankası, deneme sınavları ve meslek görevleriyle çalışabilirsin.
 
-## Laboratuvarlar
+![Örnek profilde ders durakları ve bağlantıları](docs/images/metro.webp)
 
-Üç laboratuvar tek sayfada toplanır. Boş açabilir ya da hazır bir örnekle başlayabilirsin.
-
-| Laboratuvar | Gerçekte ne çalışır? |
+| Python’da adım takibi | Arduino trafik lambası |
 |---|---|
-| Assembly 8086 | Kod NASM ile derlenir ve MartyPC tabanlı 8086 işlemci çekirdeğinde çalışır. Yazmaçlar, bayraklar, bellek ve yığın izlenir; ileri ve geri adım atılır. |
-| C++ | Uygulamayla gelen örnekler gerçek bir derleyiciyle (LLVM-MinGW) derlenir ve etkileşimli konsolda çalışır. Ayrı bir dil paketi gerekir. |
-| Görsel SQL | Hazır sorguların tablo, satır ve birleştirme adımları gösterilir. Bir SQL Server bağlantısı değildir. |
+| ![Değişkenler ve çağrı yığını](docs/images/python.webp) | ![Deney tahtası ve kod](docs/images/breadboard.webp) |
 
-## Mevcut sınırlamalar
+## Çevrimdışı kullanım ve sınırlar
 
-- Öğrencinin kendi yazdığı C++ kodu şu an çalıştırılmaz. Bu, güvenlik çalışması bitene kadar bilerek kapalıdır.
-- C++ dil paketi bu depoda yoktur. Paket olmadan C++ dersleri okunur, laboratuvarda derleme kapalı kalır.
-- SQL örneklerinin sonuçları SQLite ile hesaplanarak denetlendi; gerçek SQL Server üzerinde sınanmadı.
-- Assembly laboratuvarında BIOS ve DOS hizmetleri yoktur.
-- Uygulama yalnız Windows'ta denendi. Ekran okuyucuyla sınama henüz yapılmadı.
+Dersler ve temel alıştırmalar çevrimdışı çalışır. Her yerel profil için ilerleme, notlar ve kodlar ayrı tutulur. Profil ekranından yedek alabilir ve geri yükleyebilirsin. Kalıcı bir kayıt hatasında editörden ayrılmadan kodunun ayrı bir kopyasını sakla.
 
-## Çevrimdışı kullanım
+Yerel öğretmen derslerden kaynak gösterir. İsteğe bağlı model yanlış yanıt verebilir. İlk indirmeler internet gerektirir. C, C++ ve Arduino kodu için WASI paketi gerekir. MySQL isteğe bağlıdır. SQL Server LocalDB gerçek motorda henüz doğrulanmadı.
 
-Derslerin, alıştırmaların ve laboratuvarların çalışması için internet gerekmez. İnternet yalnız geliştirme ortamını ilk kez hazırlarken kullanılır.
+[Kurulum, paketler ve geri dönüş](docs/installation/WINDOWS.md) · [Mimari](docs/architecture/ARCHITECTURE.md) · [Güvenlik](SECURITY.md)
 
 ## Gereksinimler
 
@@ -64,7 +51,7 @@ Uygulama Windows 10 ve 11 (x64) için hazırlanıyor; bugüne kadarki sınamalar
 Geliştirme için ayrıca şunlar gerekir:
 
 - Git
-- Node.js 22.12 veya üzeri ve npm
+- Node.js 26 veya üzeri ve npm
 - Kararlı Rust (MSVC), 1.92 veya üzeri
 - Visual Studio 2022 C++ Build Tools ve Windows SDK
 
@@ -103,13 +90,7 @@ node tools/egitim/kalite.mjs
 
 Derlenen program `apps\desktop\src-tauri\target\release\praxbyte.exe` yolunda, `nasm` klasörüyle birlikte oluşur. Tarayıcı testleri bilgisayardaki Microsoft Edge ile çalışır.
 
-## Yol haritası
-
-- Ders içeriğinin insan tarafından incelenmesi
-- Öğrencinin C++ kodunu güvenle çalıştırma
-- Python, JavaScript ve Rust eğitimleri
-
-Tarih sözü verilmez. Ayrıntılar [ROADMAP.md](docs/architecture/ROADMAP.md) içindedir.
+[Test grupları](tools/test/README.md) ve [yol haritası](docs/architecture/ROADMAP.md) geliştirme kapsamını açıklar. Görünür masaüstü testleri ayrı izin ister.
 
 ## Katkıda bulunma
 

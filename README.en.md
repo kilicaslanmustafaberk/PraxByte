@@ -10,52 +10,39 @@ PraxByte is an offline Windows desktop application for learning programming by d
 
 Beginners often have to install tools, search through scattered material and guess what their code does internally, all at once. PraxByte puts the explanation, the sample code, step-by-step tracing and practice on one screen. There are no locked lessons, point races or daily streaks.
 
-## Courses
+## Courses and labs
 
-| Course | Lessons | Modules | Final projects |
-|---|---|---|---|
-| Assembly 8086 | 67 | 26 | 3 |
-| C++ | 87 | 24 | 3 |
-| SQL and T-SQL | 65 | 15 | 3 |
+The 0.9.8 candidate includes 502 lessons, 1,474 questions, 204 practical exercises, 21 capstones and 21 additional web projects. English translation and educator review are in progress.
 
-The lessons and the interface are in Turkish. Content passes automated quality checks, but human review of the topics is not finished.
+| Course | Lessons | Try it |
+|---|---:|---|
+| C++ | 87 | Compile learner code in WebAssembly. A separate native package supports bundled examples. |
+| HTML and CSS | 73 | Build a multi-page site and inspect the box model in a live preview. |
+| Assembly 8086 | 67 | Assemble with NASM and trace registers, flags and the stack with MartyPC. |
+| SQL and T-SQL | 65 | Query SQLite in memory and compare dialects. |
+| JavaScript | 60 | Run QuickJS with simulated file and network examples. |
+| Python | 49 | Trace variables and calls using bundled Pyodide. |
+| C | 37 | Compile C17 code. Memory illustrations are available. Live stepping of learner code is pending. |
+| Git and GitHub | 35 | Resolve a merge conflict inside a simulated repository. |
+| Electronics and Arduino | 29 | Explore 32 circuits as schematics or breadboards. Board and servo behavior is simulated. |
 
-## What you can do
+## Learning map
 
-- Each course has its own hub with a lesson plan, a learning map, projects and your notes.
-- Return to your current lesson from the home page and answer a short question on topics you have studied.
-- In 73 lessons you learn by changing values: predict the result first, then follow the memory, flow or table step by step. This covers 23 C++, 24 Assembly and 26 SQL lessons.
-- Read lessons in any order and trace the same sample's code, variables and output step by step on one screen.
-- Use focus mode to keep only the lesson text, and return to your panels with one key.
-- Solve questions that are regenerated with new values, and revisit your mistakes later.
-- Practise with mixed exercises and resume an unfinished session.
-- Keep lesson notes, bookmark lessons, and search the glossary and lessons.
-- Compare the same concept across Assembly, C++ and SQL.
-- Use several local profiles, and back up and restore them.
-- Write an answer in a different but equivalent way (for example `i += 1` instead of `i++`) and it is still accepted.
-- Change the interface text size and colour contrast, and reduce motion.
+Pick a station to find lessons and connections across courses. There are no locked lessons. Practice with quizzes, mock exams and job scenarios.
 
-## Labs
+![Sample learning map](docs/images/metro.webp)
 
-All three labs are listed on one page. Open one empty, or start with a ready-made sample.
-
-| Lab | What really runs? |
+| Python trace | Arduino traffic light |
 |---|---|
-| Assembly 8086 | Code is assembled with NASM and runs on an 8086 CPU core based on MartyPC. You can watch registers, flags, memory and the stack, and step forwards and backwards. |
-| C++ | The bundled samples are compiled with a real compiler (LLVM-MinGW) and run in an interactive console. A separate language pack is required. |
-| Visual SQL | Shows the table, row and join steps of prepared queries. It is not a SQL Server connection. |
+| ![Variables and call stack](docs/images/python.webp) | ![Breadboard and sketch](docs/images/breadboard.webp) |
 
-## Current limitations
+## Offline use and limits
 
-- C++ code written by the learner is not executed yet. It is deliberately disabled until the security work is complete.
-- The C++ language pack is not in this repository. Without it, C++ lessons can be read but compiling is disabled in the lab.
-- SQL sample results were checked with SQLite, not on a real SQL Server.
-- The Assembly lab has no BIOS or DOS services.
-- The application has only been tried on Windows. It has not been tested with a screen reader yet.
+Lessons and core exercises run offline. Each local profile keeps its own progress, notes and code. Back up or restore a profile from the profile screen. If saving fails repeatedly, keep a separate copy before leaving the editor.
 
-## Offline use
+The tutor cites lessons. Its optional local model can make mistakes. Initial downloads need internet access. C, C++ and Arduino compilation require the WASI package. MySQL is optional. SQL Server LocalDB has yet to be tested on a real engine.
 
-Lessons, exercises and labs do not need an internet connection. A connection is only used when preparing the development environment for the first time.
+[Windows setup and rollback](docs/installation/WINDOWS.md) · [Architecture](docs/architecture/ARCHITECTURE.md) · [Security](SECURITY.md)
 
 ## Requirements
 
@@ -64,7 +51,7 @@ The application targets Windows 10 and 11 (x64); testing so far has been done on
 For development you also need:
 
 - Git
-- Node.js 22.12 or later, and npm
+- Node.js 26 or later, and npm
 - Stable Rust (MSVC), 1.92 or later
 - Visual Studio 2022 C++ Build Tools and the Windows SDK
 
@@ -91,11 +78,7 @@ The first two scripts download a pinned version of MartyPC and NASM 3.02 from th
 In `apps\desktop`:
 
 ```powershell
-npm run typecheck
-npm run check
-npm run test:unit
-npm run test:browser
-cargo test --manifest-path src-tauri/Cargo.toml --locked
+npm test
 npm run desktop:build
 ```
 
@@ -107,13 +90,7 @@ node tools/egitim/kalite.mjs
 
 The program is built at `apps\desktop\src-tauri\target\release\praxbyte.exe`, next to its `nasm` folder. Browser tests use the installed Microsoft Edge.
 
-## Roadmap
-
-- Human review of the lesson content
-- Running learner-written C++ code safely
-- Python, JavaScript and Rust courses
-
-No dates are promised. See [ROADMAP.md](docs/architecture/ROADMAP.md) (Turkish).
+See [test groups](tools/test/README.md) and the [roadmap](docs/architecture/ROADMAP.md). Visible desktop tests require separate permission.
 
 ## Contributing
 

@@ -27,7 +27,7 @@ Geliştiricinin derleme araçları ile öğrencinin çalıştırma bileşenlerin
 | Node.js | Arayüz araçları | 26.14.0 | x64 | [Node.js](https://nodejs.org/en/about/previous-releases) | MIT ve bileşen bildirimleri | Mevcut | Sürüm ve mimari okundu | Geliştirici |
 | npm | Proje paketleri | 11.21.3 | Node x64 altında JS | [npm](https://docs.npmjs.com/policies/npm-license/) | Artistic-2.0 | Mevcut | Sürüm ve yerel paket bilgisi okundu | Geliştirici |
 | WebView2 Runtime | Windows görüntüleme | 158.0.4370.61 | x64 | [Microsoft](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) | Microsoft WebView2 koşulları | Mevcut | Kayıt, yürütülebilir dosya ve 0.5 geliştirme penceresi doğrulandı | Geliştirici ve öğrenci |
-| Python | İleride dil araçları | 3.13.17 | x64 | [Python](https://www.python.org/psf/license/) | PSF ve ek bildirimler | Mevcut | Yalıtılmış sürüm sorgusu geçti | Geliştiricide mevcut, öğrenci paketi ayrı |
+| Python | Python derslerinin adım kaydı ve denetimi (yalnız geliştirme) | 3.13.17 | x64 | [Python](https://www.python.org/psf/license/) | PSF ve ek bildirimler | Mevcut | Yalıtılmış sürüm sorgusu geçti | Geliştiricide mevcut, öğrenci paketi ayrı |
 | Visual Studio Build Tools 2022 | Derleme ortamı | 17.14.47 (17.14.38010.16) | Windows x64 | [Microsoft](https://learn.microsoft.com/en-us/visualstudio/releases/2022/release-history) | [Microsoft Build Tools koşulları](https://visualstudio.microsoft.com/license-terms/vs2022-ga-diagnosticbuildtools/) | Yeni, IDE yok | Kurucu 0, vswhere tam, yeniden başlatma yok | Geliştirici |
 | MSVC v143 | C++ derleme | cl 19.44.35230, araç dizini 14.44.35207 | x64 ve x86 | [Microsoft](https://learn.microsoft.com/en-us/visualstudio/install/workload-component-id-vs-build-tools?view=vs-2022) | Microsoft Build Tools koşulları | Yeni | İki hedef derlendi ve çalıştı | Geliştirici |
 | MSVC linker | Nesneleri bağlama | 14.44.35230.0 | x64 ve x86 | [Microsoft](https://learn.microsoft.com/en-us/visualstudio/install/workload-component-id-vs-build-tools?view=vs-2022) | Microsoft Build Tools koşulları | Yeni | İki hedef bağlandı | Geliştirici |
@@ -116,3 +116,57 @@ Aşama 0.6B karşılaştırma prototipi için `apps/desktop` içinde tam sürüm
 - [WASI SDK 35](https://github.com/WebAssembly/wasi-sdk/releases/tag/wasi-sdk-35), `wasi-sdk-35.0-x86_64-windows.tar.gz`, SHA-256 `1b7b1a913800d15a033e70ec0d2ea5809023e683e08d0d57fd88c752545935ab`. Yalnız geliştirme klasöründe (`research/cpp-lab/arac`); sisteme kurulmadı, PATH değişmedi.
 - `crates/wasi-kosucu`: Wasmtime 48.0.12 (Apache-2.0, LLVM istisnasıyla). Uygulama EXE'sine girmez, öğrenci paketinde ayrı program olarak durur.
 - Paket boyutları, seçenekler ve açık lisans soruları: `tools/surum/dil-paketleri-0.7.10.md`.
+
+### Öğrenci kodunun desteklediği C++ ve paket konumu (0.9.3 ölçümü)
+
+`node tools/egitim/cpp-destek.mjs` her satırı gerçek WASI derleyicisi ve koşucusuyla dener (51 denetim).
+
+| Durum | Konular |
+|---|---|
+| Çalışır | iostream, string, getline, vector, array, map, set, stack, queue, algorithm, cmath, iomanip, sstream, random, chrono; döngü, fonksiyon, dizi, pointer, referans, new ve delete; struct, class, kalıtım, sanal fonksiyon, şablon, lambda, istisna; UTF-8 ve Türkçe karakter; geçici klasörde fstream; C++20 concepts, ranges, `<=>`, format, span |
+| Çalışmaz | windows.h, conio.h, bits/stdc++.h, system(), değişken uzunluklu dizi, std::print. std::thread derlenir ama iş parçacığı başlatılamadığı için program durur |
+
+**Paket konumu.** AppContainer içindeki clang, yolda 8 karaktere sığan klasör adı görünce üst klasörü listelemek ister; bu listeleme kapalıdır ve derleme başarısız olur. Bütün parçaları daha uzun olan bir yolda (ölçülen örnek: `C:\ProgramData\<uzun ad>\cpp-wasi-35`) sürücü eşlemesi, yönetici izni ve izin gevşetmesi olmadan 13 denetimin 13'ü geçti. `Program Files\PraxByte\Paketler\cpp-wasi-35` yolu ise sınanmadı: yönetici izni ister. Üretimde hangisinin kullanılacağı kullanıcı kararıdır. ProgramData seçilirse klasörün sıradan kullanıcıca değiştirilemediği ve her açılışta SHA-256 listesinin doğrulandığı ayrıca kanıtlanmalıdır.
+
+### Öğrenci kodunun günlük sürümde açılması için kalan işler (0.9.4)
+
+Sıra, birbirine bağımlılığa göredir. İlk iki madde bitmeden özellik açılmaz.
+
+| Sıra | Engel | Neyi bekliyor |
+|---|---|---|
+| 1 | Paketin duracağı klasör | Kullanıcı kararı: Program Files (yönetici izni ister, sınanmadı) ya da ProgramData (yönetici izni istemez, derleme sınandı) |
+| 2 | Paketin değiştirilememesi | Seçilen klasörde sıradan kullanıcının yazamadığının kanıtı. ProgramData'da varsayılan izinler yeni dosya eklemeye açık olabilir; yalnız SHA-256 denetimi yeterli sayılmamalı |
+| 3 | Visual C++ kitaplığı | Kitaplığın nasıl sunulacağı ve Microsoft'un dağıtım koşulları; kitaplığı olmayan temiz bir makinede deneme |
+| 4 | Kurulum betiği | `Kur-CppPaketi.ps1 -Tur Wasi` hiç çalıştırılmadı; kurma, onarma ve kaldırma denemesi yönetici izni ister |
+| 5 | Desteklenmeyen konular | Yukarıdaki tabloda "Çalışmaz" yazanlar için laboratuvarda öğrenciye önceden gösterilecek kısa açıklama |
+
+Hiçbiri 0.9.4 içinde çözülmüş sayılmaz: gece çalışmasında yönetici izni kullanılmadı, Program Files'a yazılmadı ve özellik kapalı kaldı.
+
+## 0.9.5 · JavaScript motoru · 24 Aralık 2026
+
+| Paket | Sürüm | Lisans | Görevi |
+|---|---|---|---|
+| [quickjs-emscripten-core](https://registry.npmjs.org/quickjs-emscripten-core/0.32.0) | 0.32.0 | MIT | Motoru açan ince katman |
+| [@jitl/quickjs-ng-wasmfile-release-sync](https://registry.npmjs.org/@jitl/quickjs-ng-wasmfile-release-sync/0.32.0) | 0.32.0 | MIT | QuickJS-ng motorunun WebAssembly dosyası (528 KB) |
+| [@jitl/quickjs-ffi-types](https://registry.npmjs.org/@jitl/quickjs-ffi-types/0.32.0) | 0.32.0 | MIT | Geçişli; yalnız tip bilgisi |
+
+- Seçim nedeni: motor uygulamanın içinde gelir, ayrı program gerektirmez ve WebView'in JavaScript ortamından ayrıdır. WebView'de `eval` ya da gömülü çerçeve kullanmak CSP'yi gevşetmeyi gerektirirdi.
+- `vite.config.ts` içindeki `optimizeDeps.include` kaydı yalnız geliştirme sunucusunu etkiler.
+
+## 0.9.6 · Öğrenci C++ paketi ve yerel yapay zekâ · 26 Aralık 2026
+
+- **C++ paketi kuruldu ve denendi.** `Kur-CppPaketi.ps1 -Tur Wasi` yönetici onayıyla `Program Files\PraxByte\Toolchains\cpp-wasi-35` altına 1.616 dosya (129,5 MB) yazdı ve hepsini özetle doğruladı. Sıradan kullanıcının dosya ekleyemediği, değiştiremediği ve adını değiştiremediği denendi. Yukarıdaki 0.9.4 tablosunun 1, 2, 4 ve 5. maddeleri böylece kapandı.
+- **Açık kalan:** Visual C++ kitaplığının bulunmadığı temiz bir bilgisayarda deneme yapılmadı (3. madde).
+- **Yapay zekâ:** llama.cpp b13714 Vulkan paketi (MIT) ve Gemma 4 E4B Q4_0 (Apache 2.0). İkisi de isteğe bağlıdır; EXE'ye, Git deposuna ve yedeklere girmez. Motor dosyalarının özetleri `tools/yerel-model/motor-b13714.txt` içindedir. Yeni npm ya da Rust paketi eklenmesini gerektirmedi.
+
+## 0.9.7 · Python, MySQL ve Arduino · 26 Aralık 2026
+
+| Paket | Sürüm | Lisans | Görevi |
+|---|---|---|---|
+| [pyodide](https://www.npmjs.com/package/pyodide) | 314.0.8 (CPython 3.14.2) | MPL-2.0; CPython PSF lisansı | Python laboratuvarı; dosyaları uygulamanın içinde gelir |
+| [sha1_smol](https://crates.io/crates/sha1_smol) | 1.0.1 | BSD-3-Clause | MySQL oturum açma özeti; başka yerde kullanılmaz |
+| [MySQL Community Server](https://dev.mysql.com/downloads/mysql/8.4.html) | 8.4.11 LTS | GPL-2.0 | İsteğe bağlı gerçek motor; uygulamadan ayrı indirilir, EXE'ye ve depoya girmez |
+
+- **MySQL istemcisi eklenmedi.** Yalnız yerel sunucuyla konuşan küçük bir protokol katmanı yazıldı (`sqlmotor/protokol.rs`). SQL Server için Windows ile gelen ODBC katmanı kullanılır.
+- **Ağ kitaplığı eklenmedi.** İndirmeleri Windows'un `curl.exe` programı yapar.
+- **avr8js seçilmedi.** AVR makine kodunu çalıştırır, Arduino kaynağını derlemez; ayrıca bir AVR derleyicisi dağıtmak gerekirdi. Var olan WASI derleyicisi ve küçük bir kart modeli kullanıldı. Sonuç: `int` Uno'daki gibi 16 değil 32 bittir; kesmeler, EEPROM ve ek kitaplıklar yoktur, PWM ortalama değerle gösterilir.

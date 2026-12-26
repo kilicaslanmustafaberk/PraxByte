@@ -26,6 +26,33 @@ Durum (17.12.2026, 0.6C.11–12): proje çalışma ortamı kuruldu (dilden bağ�
 
 Güncelleme (22.12.2026, K49–K50): Rust, gelecekte eklenecek eğitimler listesine alındı; müfredatına başlanmadı. Go, yapay zekâ ve görüntü işleme eğitimleri ertelendi, iptal edilmedi.
 
+## Yeni dillerin teknik hazırlığı (0.9.4 incelemesi, öneri)
+
+Ders, soru, sözlük, not ve ilerleme sistemi dilden bağımsızdır; yeni bir eğitim katalog kaydı, içerik ve üreteçli alıştırmayla eklenir. Asıl iş, kodun güvenli çalıştırılmasıdır.
+
+| Grup | Diller | Çalıştırma için gereken | Not |
+|---|---|---|---|
+| Mevcut C++ altyapısına en yakın | C | Aynı WASI derleyicisi | Yeni bağımlılık istemez; içerik ve sık hatalar C'ye göre yazılmalı |
+| Yalnız anlatımla başlanabilir | Git ve GitHub, HTML, CSS | Çalıştırma gerekmez; HTML ve CSS için yalıtılmış önizleme | HTML ve CSS 0.9.5 ile yapıldı, 0.9.6 ile 73 derse çıktı; yalıtılmış önizleme (K70) |
+| Yalıtılmış yorumlayıcı ister | JavaScript, Python, TypeScript, PHP | WebAssembly içinde çalışan motor; boyutu ve lisansı her dil için ayrıca araştırılır | JavaScript 0.9.5 ile yapıldı: QuickJS-ng motoru, 60 ders (K69). Diğerleri için motor seçilmedi |
+| Derleyici ya da büyük çalışma ortamı ister | Rust, Java, C# | Ayrı paket; Rust derleyicisinin yalıtımda çalışması kanıtlanmadı | Rust eğitim dili olarak listede kalır |
+| Sistem komutları | Bash, PowerShell | Gerçek kabuk açılmaz; önce hazır örnek ve adım adım anlatım | Serbest komut güvenlik kararı ister |
+| Veritabanı | MySQL | Ayrı motor ya da SQL dersleriyle ortak anlatım | T-SQL ile farkları ayrı gösterilmeli |
+
+Go, görüntü işleme ve yapay zekâ eğitimleri beklemededir. Bu tablo sıra kararı değildir; eğitim önceliği yukarıdaki kullanıcı kararına bağlıdır.
+
+**JavaScript'ten sonraki diller (0.9.5 değerlendirmesi, öneridir; karar kullanıcınındır).** JavaScript eğitimi; ders biçiminin, soru üreteçlerinin, uygulamalı çalışmaların ve laboratuvar iskeletinin yeni dilde kod değiştirmeden kullanılabildiğini gösterdi. Yeni dilde asıl iş üç şeydir: güvenli çalıştırma yolu, örnekleri doğrulayan denetim ve içerik. Menüye boş eğitim konmaz; bir dil ilk modülü, laboratuvarı ve denetimi hazır olunca görünür.
+
+| Sıra | Dil | Hazır olan | Eksik olan |
+| --- | --- | --- | --- |
+| 1 | Python | Yorumlayıcıyı ayrı Worker'da sınırla çalıştırma düzeni | WebAssembly yorumlayıcı seçimi: boyut, lisans, standart kitaplık kapsamı ölçülmedi |
+| 2 | TypeScript | Çalıştırma motoru; Monaco ile gelen tür denetleyicisi | Tür hatalarının Türkçe açıklaması, denetleyicinin laboratuvara bağlanması |
+| 3 | C | C++ derleyici paketi C de derler; sözlük ve bellek görselleri ortak | C başlıkları ve örnekleriyle deneme; öğrenci kodunda C++ ile aynı güvenlik kapısı |
+| 4 | Git ve GitHub | Etkileşimli anlatım altyapısı | Commit ve dal grafiği benzetimi; gerçek hesap istemeden çalışmalı |
+| 5 | Bash, PowerShell | Hazır örnek izleme düzeni | Sanal dosya ağacı; gerçek kabuk açılmaz |
+| 6 | PHP | Yorumlayıcı düzeni | WebAssembly motoru araştırılmadı |
+| 7 | Java, C# | Yok | Büyük çalışma ortamı; ayrı paket ve disk kararı |
+
 ## İsteğe bağlı gelecek modüller (kullanıcı kararı, 0.6C.8)
 
 - Assembly 8086 eki: 8087 kayan nokta yardımcı işlemcisi (ESC/WAIT arayüzü A19'da kalır).
