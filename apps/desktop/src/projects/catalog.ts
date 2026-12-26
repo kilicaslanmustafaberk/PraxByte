@@ -7,6 +7,10 @@ import type { ProjectContent, ProjectMeta } from "./types.ts";
 const ASM = { id: "asm8086", title: "Assembly 8086" };
 const CPP = { id: "cpp", title: "C++" };
 const SQL = { id: "tsql", title: "SQL ve T-SQL" };
+const JS = { id: "javascript", title: "JavaScript" };
+const PY = { id: "python", title: "Python" };
+const C = { id: "c", title: "C" };
+const EL = { id: "elektronik", title: "Elektronik ve Arduino" };
 
 export const PROJECTS: ProjectMeta[] = [
   {
@@ -153,6 +157,209 @@ export const PROJECTS: ProjectMeta[] = [
       { lessonId: "tsql.t14-try-ve-catch", title: "TRY ve CATCH" },
     ],
   },
+  // 0.9.5: yalıtılmış motorda kendiliğinden değerlendirilir.
+  {
+    id: "javascript.proje.harcama-takibi",
+    version: 1,
+    language: "javascript",
+    level: "Kolay",
+    course: JS,
+    title: "Harcama takibi",
+    summary:
+      "Harcamaları doğrulayıp ekle, türlere göre topla, ay raporunu büyükten küçüğe sıralı yaz.",
+    prerequisites: [
+      {
+        lessonId: "javascript.j05-map-filter-reduce",
+        title: "map, filter ve reduce",
+      },
+      {
+        lessonId: "javascript.j06-yayma-ve-toplama",
+        title: "Yayma ve toplama",
+      },
+      { lessonId: "javascript.j07-hata-yonetimi", title: "Hata yönetimi" },
+    ],
+  },
+  {
+    id: "javascript.proje.cevrimdisi-quiz",
+    version: 1,
+    language: "javascript",
+    level: "Orta",
+    course: JS,
+    title: "Çevrimdışı quiz",
+    summary:
+      "Soruları sırayla veren, sonucu hesaplayan ve ara verilince kaldığı yerden süren Quiz sınıfı.",
+    prerequisites: [
+      { lessonId: "javascript.j10-siniflar", title: "Sınıflar" },
+      { lessonId: "javascript.j07-json", title: "JSON" },
+    ],
+  },
+  {
+    id: "javascript.proje.urun-katalogu",
+    version: 1,
+    language: "javascript",
+    level: "Zor",
+    course: JS,
+    title: "Ürün kataloğu",
+    summary:
+      "Ürünleri sunucudan al, ara, sırala ve sayfada göster; ağ hatasını anlaşılır biçimde bildir.",
+    prerequisites: [
+      { lessonId: "javascript.j09-fetch", title: "fetch" },
+      { lessonId: "javascript.j08-olaylar", title: "Olaylar" },
+      {
+        lessonId: "javascript.j11-uygulama-kurmak",
+        title: "Gerçek uygulama kurmak",
+      },
+    ],
+  },
+  // 0.9.8: programı gerçekten çalıştırarak denetlenen projeler (kosu/).
+  {
+    id: "python.proje.not-sistemi",
+    version: 1,
+    language: "python",
+    level: "Kolay",
+    course: PY,
+    title: "Öğrenci not takip sistemi",
+    summary:
+      "Vize ve final notlarını oku, harf notunu ve sınıf özetini yaz; hatalı satırlar listeyi bozmasın.",
+    prerequisites: [
+      { lessonId: "python.p02-while", title: "while döngüsü" },
+      { lessonId: "python.p04-def-ve-return", title: "Fonksiyon tanımlama" },
+      { lessonId: "python.p04-hata-yakalama", title: "Hata yakalama" },
+    ],
+  },
+  {
+    id: "python.proje.stok",
+    version: 1,
+    language: "python",
+    level: "Orta",
+    course: PY,
+    title: "CSV ve JSON ile stok yönetimi",
+    summary:
+      "Stok dosyasını oku, giriş ve çıkışları işle, raporla ve sonucu JSON olarak kaydet.",
+    prerequisites: [
+      { lessonId: "python.p03-sozlukler", title: "Sözlükler" },
+      { lessonId: "python.p07-csv", title: "CSV dosyaları" },
+      { lessonId: "python.p07-json", title: "JSON" },
+    ],
+  },
+  {
+    id: "python.proje.satis-raporu",
+    version: 1,
+    language: "python",
+    level: "Zor",
+    course: PY,
+    title: "Satış verisi analizi ve raporu",
+    summary:
+      "Şube satışlarını temizle, grupla, aykırı satışları bul ve güvenilir bir rapor dosyası üret.",
+    prerequisites: [
+      { lessonId: "python.p07-csv", title: "CSV dosyaları" },
+      { lessonId: "python.p08-veri-sinifi", title: "Veri sınıfı" },
+      { lessonId: "python.p06-standart-kitaplik", title: "Standart kitaplık" },
+    ],
+  },
+  {
+    id: "c.proje.hesap-menusu",
+    version: 1,
+    language: "c",
+    level: "Kolay",
+    course: C,
+    title: "Menülü hesap makinesi",
+    summary:
+      "Numarayla seçilen beş işlemi yap; sıfıra bölmeyi ve hatalı girişi programı durdurmadan bildir.",
+    prerequisites: [
+      { lessonId: "c.k02-scanf", title: "Klavyeden okuma" },
+      { lessonId: "c.k03-switch", title: "switch" },
+      { lessonId: "c.k03-while", title: "while ve do while" },
+    ],
+  },
+  {
+    id: "c.proje.ogrenci-kayit",
+    version: 1,
+    language: "c",
+    level: "Orta",
+    course: C,
+    title: "struct ile öğrenci kayıt sistemi",
+    summary:
+      "En çok 20 kişilik sınıfı numara sırasıyla tut; ekle, bul, güncelle ve sil.",
+    prerequisites: [
+      { lessonId: "c.k05-diziler", title: "Diziler" },
+      { lessonId: "c.k07-struct", title: "struct" },
+      {
+        lessonId: "c.k06-isaretci-parametre",
+        title: "Fonksiyona adres vermek",
+      },
+    ],
+  },
+  {
+    id: "c.proje.kutuphane",
+    version: 1,
+    language: "c",
+    level: "Zor",
+    course: C,
+    title: "Dinamik bellekli kütüphane",
+    summary:
+      "Kitap sayısına ve ad uzunluğuna sınır koymadan ödünç takibi yap; aldığın her bloğu geri ver.",
+    prerequisites: [
+      { lessonId: "c.k08-malloc-ve-free", title: "malloc ve free" },
+      { lessonId: "c.k08-bagli-liste", title: "Bağlı liste" },
+    ],
+  },
+  {
+    id: "elektronik.proje.trafik",
+    version: 1,
+    language: "arduino",
+    level: "Kolay",
+    course: EL,
+    title: "Akıllı trafik lambası",
+    summary:
+      "Araçlara yeşil yak; yaya butonuna basılınca trafiği güvenle durdurup yayaya yol ver.",
+    prerequisites: [
+      { lessonId: "elektronik.e05-dijital-giris", title: "Dijital giriş" },
+      {
+        lessonId: "elektronik.e06-trafik-lambasi",
+        title: "Trafik lambası ve ses",
+      },
+    ],
+  },
+  {
+    id: "elektronik.proje.ortam-takip",
+    version: 1,
+    language: "arduino",
+    level: "Orta",
+    course: EL,
+    title: "Sensörlü ortam takip sistemi",
+    summary:
+      "Sıcaklığı ve ışığı ölç, seri monitöre yaz; aşırı ısınmada alarm ver, karanlıkta lambayı yak.",
+    prerequisites: [
+      { lessonId: "elektronik.e06-sicaklik", title: "Sanal sıcaklık sensörü" },
+      {
+        lessonId: "elektronik.e06-gece-lambasi",
+        title: "Karanlıkta yanan lamba",
+      },
+      {
+        lessonId: "elektronik.e06-millis",
+        title: "millis ile beklemeden çalışma",
+      },
+    ],
+  },
+  {
+    id: "elektronik.proje.robot-el",
+    version: 1,
+    language: "arduino",
+    level: "Zor",
+    course: EL,
+    title: "İki servolu robot el",
+    summary:
+      "İki parmak grubunu ayrı girişlerle yumuşakça hareket ettir; acil butonunda eli güvenle aç.",
+    prerequisites: [
+      { lessonId: "elektronik.e06-servo", title: "Servo motor" },
+      { lessonId: "elektronik.e06-robot-el", title: "İki servolu robot el" },
+      {
+        lessonId: "elektronik.e06-millis",
+        title: "millis ile beklemeden çalışma",
+      },
+    ],
+  },
 ];
 
 const LOADERS: Record<string, () => Promise<ProjectContent>> = {
@@ -174,6 +381,28 @@ const LOADERS: Record<string, () => Promise<ProjectContent>> = {
     import("./sql/market.ts").then((m) => m.PROJECT),
   "tsql.proje.personel-yonetimi": () =>
     import("./sql/personel.ts").then((m) => m.PROJECT),
+  "javascript.proje.harcama-takibi": () =>
+    import("./js/harcama.ts").then((m) => m.PROJECT),
+  "javascript.proje.cevrimdisi-quiz": () =>
+    import("./js/quiz.ts").then((m) => m.PROJECT),
+  "javascript.proje.urun-katalogu": () =>
+    import("./js/katalog.ts").then((m) => m.PROJECT),
+  "python.proje.not-sistemi": () =>
+    import("./python/not-takip.ts").then((m) => m.PROJECT),
+  "python.proje.stok": () => import("./python/stok.ts").then((m) => m.PROJECT),
+  "python.proje.satis-raporu": () =>
+    import("./python/satis-raporu.ts").then((m) => m.PROJECT),
+  "c.proje.hesap-menusu": () =>
+    import("./c/hesap-menusu.ts").then((m) => m.PROJECT),
+  "c.proje.ogrenci-kayit": () =>
+    import("./c/ogrenci-kayit.ts").then((m) => m.PROJECT),
+  "c.proje.kutuphane": () => import("./c/kutuphane.ts").then((m) => m.PROJECT),
+  "elektronik.proje.trafik": () =>
+    import("./elektronik/trafik.ts").then((m) => m.PROJECT),
+  "elektronik.proje.ortam-takip": () =>
+    import("./elektronik/ortam-takip.ts").then((m) => m.PROJECT),
+  "elektronik.proje.robot-el": () =>
+    import("./elektronik/robot-el.ts").then((m) => m.PROJECT),
 };
 
 export const projectMeta = (id: string) => PROJECTS.find((p) => p.id === id);

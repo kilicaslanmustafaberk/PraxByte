@@ -863,7 +863,7 @@ fn wasi_senaryo(kok: &Path, o: &(WasiArac, Yetenekler)) -> i32 {
     kosut("senaryo", &kaynaklar, |k| {
         let iptal = AtomicBool::new(false);
         let is = Calisma::yeni(&kok_yolu()).expect("iş kökü");
-        let d = wasi::derle(&h, &is, &std::fs::read(k).expect("kaynak"), &iptal).expect("derle");
+        let d = wasi::derle(&h, &is, wasi::Dil::Cpp, &std::fs::read(k).expect("kaynak"), &iptal).expect("derle");
         let ozet = format!("{}\n{}", u8::from(d.wasm.is_some()), d.tani);
         std::fs::write(k.with_extension("derleme"), ozet).expect("yaz");
         let ad = k.file_stem().unwrap().to_string_lossy().into_owned();
@@ -905,7 +905,7 @@ fn wasi_sina() -> i32 {
     let profil0 = kum::profil_sayisi();
     let hayir = AtomicBool::new(false);
     let derle = |k: &str| {
-        wasi::derle(&h, &Calisma::yeni(&kok).expect("iş"), k.as_bytes(), &hayir).expect("derleme")
+        wasi::derle(&h, &Calisma::yeni(&kok).expect("iş"), wasi::Dil::Cpp, k.as_bytes(), &hayir).expect("derleme")
     };
     let kos = |w: &[u8], g: &str| {
         let is = Calisma::yeni(&kok).expect("iş");

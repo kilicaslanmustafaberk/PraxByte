@@ -1,9 +1,22 @@
 /* Ana sayfa içeriği (0.9.1) */
-.pb-ana-ust,
+.pb-ana-ust {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
+  gap: 32px;
+  align-items: center;
+}
 .pb-ana-orta {
   display: grid;
-  grid-template-columns: minmax(0, 2.1fr) minmax(300px, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 2.3fr) minmax(300px, 1fr);
+  gap: 24px;
+}
+.pb-ana-orta > * {
+  min-width: 0;
+}
+/* Uzun kod satırı kutuyu genişletmez; kod kendi içinde kayar. */
+.pb-ana-yan,
+.pb-ana-pratik {
+  grid-template-columns: minmax(0, 1fr);
 }
 .pb-ana-alt {
   display: grid;
@@ -14,45 +27,126 @@
   font-size: 18px;
   line-height: 1.35;
 }
-.pb-hero {
-  position: relative;
-  display: grid;
-  align-items: end;
-  min-height: 312px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--panel-2);
-}
-.pb-hero > .pb-kapak {
-  position: absolute;
-  inset: 0;
-}
-.pb-hero > .pb-kapak > img {
-  object-position: 70% 40%;
-}
-/* Yazı, görselin açık yerlerine denk gelse de okunur kalır. */
-.pb-hero > .pb-kapak::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    #0b0d0cfa 0 42%,
-    #0b0d0ca6 60%,
-    #0b0d0c1a 85%
-  );
-}
 .pb-hero > div {
-  position: relative;
   display: grid;
-  gap: 12px;
+  gap: 14px;
   justify-items: start;
-  max-width: 560px;
-  padding: 28px 32px;
 }
 .pb-hero h2 {
-  font-size: 22px;
+  font-size: clamp(28px, 2.7vw, 50px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.pb-hero p {
+  max-width: 56ch;
+  color: var(--muted);
+  font-size: 16px;
+}
+.pb-hero .pb-button {
+  min-height: 42px;
+  padding-inline: 22px;
+  border-radius: 99px;
+  font-family: var(--baslik);
+  font-size: 16px;
+}
+.pb-hero .pb-button-primary {
+  border-color: var(--dil);
+  background: var(--dil);
+  color: var(--bg);
+}
+.pb-ana-harita {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  min-width: 0;
+}
+.pb-ana-harita > svg {
+  height: auto;
+}
+.pb-ana-harita text {
+  font-size: 23px;
+}
+.pb-ana-harita [data-durum="burada"] text {
+  font-size: 30px;
+}
+.pb-ana-yan {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.pb-hatlar {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-hat {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(140px, 1.5fr) minmax(
+      180px,
+      250px
+    );
+  gap: 24px;
+  align-items: center;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--panel);
+}
+.pb-hat h3 {
+  font-size: 19px;
+}
+.pb-hat h3 button {
+  /* "C" gibi tek harfli adda da en az 24 piksellik tıklama alanı kalır. */
+  min-width: 28px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.pb-hat h3 button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pb-hat p,
+.pb-hat small {
+  color: var(--muted);
+}
+.pb-hat small {
+  display: block;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.pb-hat .pb-egitim-git {
+  margin: 0;
+  width: 100%;
+  justify-content: space-between;
+}
+.pb-hat-yol > span {
+  position: relative;
+  display: block;
+  height: 11px;
+  margin-inline: 11px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--dil) 28%, var(--panel));
+}
+.pb-hat-yol i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--dil);
+}
+.pb-hat-yol b {
+  position: absolute;
+  top: -6px;
+  width: 23px;
+  height: 23px;
+  margin-left: -11px;
+  border: 5px solid var(--dil);
+  border-radius: 50%;
+  background: var(--panel);
 }
 .pb-ana-pratik {
   display: grid;
@@ -98,9 +192,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
-}
-.pb-ana-orta .pb-egitim-kartlari {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
 }
 .pb-ana-liste > ul {
   margin: 0;
@@ -149,9 +240,88 @@
   margin-top: 8px;
   color: var(--warn);
 }
-@media (max-width: 1000px) {
-  .pb-ana-ust,
+@media (max-width: 1340px) {
   .pb-ana-orta {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+@media (max-width: 1000px) {
+  .pb-ana-ust {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pb-hat {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+/* Süreye göre çalışma planı (0.9.6) */
+.pb-plan-sure {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pb-plan-sure [aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+.pb-plan {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-plan-mola {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 8px 8px 8px 40px;
+  color: var(--muted);
+}
+.pb-plan-not {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+/* Ana sayfadaki harita küçük çizilir; durak adları en az 13 piksel kalsın diye çizimde büyütülür. */
+.pb-ana-harita .pb-metro text,
+.pb-ana-harita .pb-metro-durak[data-durum="burada"] text {
+  font-size: 29px;
+}
+@media (min-width: 1700px) {
+  .pb-ana-harita .pb-metro text,
+  .pb-ana-harita .pb-metro-durak[data-durum="burada"] text {
+    font-size: 22px;
+  }
+}
+.pb-ana-liste li[data-ekli] {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.pb-ana-liste li[data-ekli] > .pb-metin-dugme {
+  flex: none;
+  width: auto;
+  font-size: 13px;
+}
+.pb-ana-liste li[data-silik] > button:first-child {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+.pb-plan-ozel {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+.pb-plan-ozel input {
+  width: 84px;
+}
+.pb-plan-egitim {
+  margin-top: 10px;
+}
+.pb-plan-egitim > fieldset {
+  margin-top: 8px;
 }

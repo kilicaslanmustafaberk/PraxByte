@@ -57,7 +57,7 @@ try {
     Rec 'A_add_aciklamasi' (WaitHas "CX değerini AX'e ekler ve sonucu AX'e yazar.")
     Shot '0007-Assembly-Aciklama.png'
     Key $VK.Esc
-    Rec 'A_editor_icinde_esc_ekranda_kalir' ([ordered]@{ editor_var = (Has 'CodeMirror 6 kod editörü'); panel = (Has $DLG) })
+    Rec 'A_editor_icinde_esc_ekranda_kalir' ([ordered]@{ editor_var = (Has 'CodeMirror 6 kod editörü'); panel_kapali = -not (Has $DLG) })
 
     # Kaydedilmemiş kod (Türkçe karakterli)
     Key $VK.End @($VK.Ctrl)
@@ -112,7 +112,10 @@ try {
     # --- Oturum B: tercih kalıcı mı ----------------------------------------------
     Rec 'B_pencere_gorunme_ms' (Start-Px)
     Rec 'B_acilis' (WinState)
-    Rec 'B_monaco_tercihi' (WaitHas 'Monaco Editor')
+    # Tercih, durum çubuğundaki yazıdan değil gerçekten açılan editörden okunur.
+    Press 'Kod editörü' 'invoke'
+    Rec 'B_monaco_tercihi' (WaitHas 'Monaco Editor kod editörü' 10000)
+    Press 'Ana sayfa' 'invoke'
     [void][PraxPerf.Native]::PostMessageW($script:h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)
     $panel = WaitHas $DLG
     Rec 'B_wm_close_panel' ([ordered]@{ panel = $panel; surec_acik = -not $script:p.HasExited })
@@ -159,3 +162,4 @@ finally {
     Cleanup
     $results | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 (Join-Path $WorkDir 'kabul.json')
 }
+Exit-IfFailed

@@ -2222,7 +2222,7 @@ const cinGirdi: LessonContent = {
   sources: [
     ref("io/cin", "std::cin"),
     ref("io/basic_istream/operator_gtgt", "Biçimli girdi (operator>>)"),
-    iso("[istream.formatted]", "Biçimli girdi işlevleri"),
+    iso("[istream.formatted]", "Biçimli girdi fonksiyonları"),
   ],
 };
 

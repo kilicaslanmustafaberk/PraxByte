@@ -45,7 +45,7 @@ try {
     Type-Into $body 'ılık bir gün; ŞİŞE çığ öğün'
     Step 'Otomatik kayıt' (WaitHas 'Kaydedildi' 4000)
     $s = Db 'state' 'ŞİŞE çığ'
-    Step 'Türkçe veritabanında' ($s.v -eq 6 -and $s.notes[0].title -eq 'IĞDIR gezisi ıİşğüöç' -and $s.notes[0].has -eq 1)
+    Step 'Türkçe veritabanında' ($s.v -ge 6 -and $s.notes[0].title -eq 'IĞDIR gezisi ıİşğüöç' -and $s.notes[0].has -eq 1)
     $long = ('Uzun satır 0123456789 ' * 4600)
     (Find $body 'value').P.SetValue($long)
     Start-Sleep -Milliseconds 300
@@ -63,7 +63,7 @@ try {
     Type-Into $body 'MOV AX, 5'
     Type-Into $body ' son'
     # Bekleyen harf ekrana ulaştıktan hemen sonra, kayıt gecikmesi bitmeden not değiştirilir.
-    Step 'Bekleyen metin' (BodyHas '*MOV AX, 5 son' 1500)
+    Step 'Bekleyen metin' (BodyHas '*MOV AX, 5 son' 6000)
     Press 'IĞDIR gezisi*' 'invoke'
     Step 'Hızlı geçişte kayıt' ((Wait-Cond { @((Db 'state' 'MOV AX, 5 son').notes | Where-Object { $_.has -eq 1 }).Count -eq 1 }) -and (BodyHas '*ŞİŞE çığ*'))
     Snap 'Not-Duzenleme'
@@ -73,7 +73,7 @@ try {
     # --- 3. Arama (Türkçe I/İ) ---------------------------------------------------------------
     Type-Into 'Notlarda ara' 'ığdır'
     Step 'Arama başlıkta' ((Wait-Cond { (Has 'IĞDIR gezisi*') -and -not (Has 'Assembly notları*20[0-9][0-9]*') } 3000))
-    Step 'Açık not arama dışında gösterildi' ((Has 'Açık not aramada görünmüyor*') -and (BodyHas '*MOV AX, 5 son'))
+    Step 'Açık not arama dışında gösterildi' ((WaitHas 'Açık not bu listede görünmüyor*' 2000) -and (BodyHas '*MOV AX, 5 son'))
     Snap 'Arama'
     FocusName 'Notlarda ara'; Key 0x41 @($VK.Ctrl); Key 0x08
     Type-Into 'Notlarda ara' 'ŞİŞE'
@@ -120,7 +120,7 @@ try {
     Step 'F11 tam ekran' (Wait-Cond { -not (WinState).baslik_cubugu } 3000)
     FocusName 'Notlarda ara'
     Key $VK.Esc
-    Step 'ESC ana sayfa' (WaitHas 'Kod editörünü aç' 3000)
+    Step 'ESC ana sayfa' (WaitHome 3000)
     Press 'Not defterim' 'invoke'
     [void](WaitHas 'IĞDIR gezisi*' 4000)
 

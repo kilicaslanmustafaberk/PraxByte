@@ -10,6 +10,7 @@ import logo from "../../../../Marka/PraxByte.svg";
 import { hataMetni } from "../app/hataMetni";
 import { Shell } from "../app/Shell";
 import { hasDevicePreferences } from "../app/settingsStore";
+import { cev } from "../dil";
 import { Icon } from "../ui/icons";
 import {
   createProfile,
@@ -65,7 +66,7 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
       await enterProfile(id, importDevice);
       onReady();
     } catch (e) {
-      setError(`Profil açılamadı. ${hataMetni(e)}`);
+      setError(cev("Profil açılamadı. {0}", hataMetni(e)));
       setFailed(id);
       setStep({ kind: "select" });
     }
@@ -80,10 +81,10 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
   const failedProfile = profiles.find((p) => p.id === failed);
   const trail =
     step.kind === "create"
-      ? ["Profil oluştur"]
+      ? [cev("Profil oluştur")]
       : step.kind === "recover"
-        ? ["Yedekten kurtar"]
-        : ["Profil seç"];
+        ? [cev("Yedekten kurtar")]
+        : [cev("Profil seç")];
   return (
     <Shell
       screen="profile"
@@ -92,16 +93,20 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
       onNavigate={() => {}}
     >
       <div className="pb-profile-screen">
-        {step.kind === "loading" && <p role="status">Profiller yükleniyor…</p>}
+        {step.kind === "loading" && (
+          <p role="status">{cev("Profiller yükleniyor…")}</p>
+        )}
         {step.kind === "unreadable" && (
           <section className="pb-profile-panel" aria-labelledby="pb-prof-err">
-            <img src={logo} width="48" height="48" alt="PraxByte" />
-            <h1 id="pb-prof-err">Profil listesi okunamadı</h1>
+            <img src={logo} width="48" height="48" alt={cev("PraxByte")} />
+            <h1 id="pb-prof-err">{cev("Profil listesi okunamadı")}</h1>
             <div className="pb-notice pb-notice-warn" role="alert">
               <Icon name="warning" size={18} />
               <p>
-                {step.message} Profil dosyaların silinmedi ve yerine boş bir
-                liste yazılmadı.
+                {step.message}{" "}
+                {cev(
+                  "Profil dosyaların silinmedi ve yerine boş bir liste yazılmadı.",
+                )}
               </p>
             </div>
             <div className="pb-profile-actions">
@@ -110,7 +115,7 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
                 className="pb-button pb-button-primary"
                 onClick={() => void load()}
               >
-                Yeniden dene
+                {cev("Yeniden dene")}
               </button>
               <button
                 type="button"
@@ -120,7 +125,7 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
                   onReady();
                 }}
               >
-                Profilsiz devam et
+                {cev("Profilsiz devam et")}
               </button>
             </div>
           </section>
@@ -144,11 +149,13 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
             aria-labelledby="pb-prof-rec"
           >
             <h1 id="pb-prof-rec">
-              {step.profile.displayName}: yedekten kurtar
+              {step.profile.displayName}
+              {cev(": yedekten kurtar")}
             </h1>
             <p className="pb-profile-lead">
-              Geri yükleme, açılamayan profil dosyasını silmez; yedeklerin
-              yanında saklar.
+              {cev(
+                "Geri yükleme, açılamayan profil dosyasını silmez; yedeklerin yanında saklar.",
+              )}
             </p>
             <BackupPanel
               recover
@@ -161,7 +168,7 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
                 className="pb-button"
                 onClick={() => setStep({ kind: "select" })}
               >
-                Profil seçimine dön
+                {cev("Profil seçimine dön")}
               </button>
             </div>
           </section>
@@ -171,9 +178,11 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
             className="pb-profile-panel pb-profile-wide"
             aria-labelledby="pb-prof-sel"
           >
-            <img src={logo} width="48" height="48" alt="PraxByte" />
-            <h1 id="pb-prof-sel">Kim çalışıyor?</h1>
-            <p className="pb-profile-lead">Devam etmek için profilini seç.</p>
+            <img src={logo} width="48" height="48" alt={cev("PraxByte")} />
+            <h1 id="pb-prof-sel">{cev("Kim çalışıyor?")}</h1>
+            <p className="pb-profile-lead">
+              {cev("Devam etmek için profilini seç.")}
+            </p>
             {error && (
               <p className="pb-profile-error" role="alert">
                 {error}
@@ -187,7 +196,7 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
                   setStep({ kind: "recover", profile: failedProfile })
                 }
               >
-                Bu profili yedekten kurtar
+                {cev("Bu profili yedekten kurtar")}
               </button>
             )}
             <ul
@@ -200,7 +209,11 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
                     type="button"
                     className="pb-profile-card"
                     onClick={() => void open(p.id)}
-                    aria-label={`${p.displayName} profilini aç. Son kullanım: ${lastUsedText(p.lastUsedAt)}`}
+                    aria-label={cev(
+                      "{0} profilini aç. Son kullanım: {1}",
+                      p.displayName,
+                      lastUsedText(p.lastUsedAt),
+                    )}
                   >
                     <Avatar index={p.avatar} size={64} />
                     <span className="pb-profile-name" title={p.displayName}>
@@ -221,7 +234,7 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
                   <span className="pb-profile-plus" aria-hidden="true">
                     +
                   </span>
-                  <span className="pb-profile-name">Yeni profil</span>
+                  <span className="pb-profile-name">{cev("Yeni profil")}</span>
                 </button>
               </li>
             </ul>
@@ -281,17 +294,21 @@ function CreateProfile(props: {
       onSubmit={(e) => void submit(e)}
       noValidate
     >
-      <img src={logo} width="56" height="56" alt="PraxByte" />
+      <img src={logo} width="56" height="56" alt={cev("PraxByte")} />
       <h1 id="pb-prof-new">
-        {props.first ? "PraxByte'a hoş geldin" : "Yeni profil"}
+        {props.first ? cev("PraxByte'a hoş geldin") : cev("Yeni profil")}
       </h1>
       <p className="pb-profile-lead">
         {props.first
-          ? "Başlamak için bir takma ad ve avatar seç. Gerçek adın, e-posta veya internet bağlantısı gerekmez; profil yalnız bu bilgisayarda tutulur."
-          : "Bu bilgisayarda ayrı ilerleme ve ayarlarla yeni bir profil oluştur."}
+          ? cev(
+              "Başlamak için bir takma ad ve avatar seç. Gerçek adın, e-posta veya internet bağlantısı gerekmez; profil yalnız bu bilgisayarda tutulur.",
+            )
+          : cev(
+              "Bu bilgisayarda ayrı ilerleme ve ayarlarla yeni bir profil oluştur.",
+            )}
       </p>
       <label className="pb-field-label" htmlFor={nameId}>
-        Takma ad
+        {cev("Takma ad")}
       </label>
       <input
         ref={input}
@@ -309,11 +326,17 @@ function CreateProfile(props: {
         {touched && !check.ok
           ? check.reason
           : similar.length > 0
-            ? `Benzer adlı profil var: ${similar.join(", ")}. Yine de oluşturabilirsin; her profilin kimliği ayrıdır.`
-            : `En çok ${NAME_MAX_CHARS} karakter. Türkçe harfler kullanılabilir.`}
+            ? cev(
+                "Benzer adlı profil var: {0}. Yine de oluşturabilirsin; her profilin kimliği ayrıdır.",
+                similar.join(", "),
+              )
+            : cev(
+                "En çok {0} karakter. Türkçe harfler kullanılabilir.",
+                NAME_MAX_CHARS,
+              )}
       </p>
       <fieldset className="pb-avatar-picker">
-        <legend className="pb-field-label">Avatar</legend>
+        <legend className="pb-field-label">{cev("Avatar")}</legend>
         <div className="pb-avatar-grid">
           {AVATARS.map((a, i) => (
             <label key={a.label} className="pb-avatar-choice" title={a.label}>
@@ -329,7 +352,9 @@ function CreateProfile(props: {
             </label>
           ))}
         </div>
-        <p className="pb-field-hint">Seçili: {avatarLabel(avatar)}</p>
+        <p className="pb-field-hint">
+          {cev("Seçili:")} {avatarLabel(avatar)}
+        </p>
       </fieldset>
       {canImport && (
         <label className="pb-check">
@@ -338,7 +363,7 @@ function CreateProfile(props: {
             checked={importDevice}
             onChange={(e) => setImportDevice(e.target.checked)}
           />
-          Bu bilgisayardaki editör tercihlerini bu profile aktar
+          {cev("Bu bilgisayardaki editör tercihlerini bu profile aktar")}
         </label>
       )}
       {error && (
@@ -352,11 +377,11 @@ function CreateProfile(props: {
           className="pb-button pb-button-primary"
           disabled={busy}
         >
-          {similar.length > 0 ? "Yine de oluştur" : "Profil oluştur"}
+          {similar.length > 0 ? cev("Yine de oluştur") : cev("Profil oluştur")}
         </button>
         {props.onCancel && (
           <button type="button" className="pb-button" onClick={props.onCancel}>
-            Vazgeç
+            {cev("Vazgeç")}
           </button>
         )}
       </div>

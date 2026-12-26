@@ -1,12 +1,12 @@
 {
  "bicim": 1,
- "guncelleme": "2026-12-22",
+ "guncelleme": "2026-12-26",
  "aktifGorev": {
-  "asama": "0.8.8",
+  "asama": "0.9.6",
   "durum": "test-ediliyor",
-  "dil": "tsql",
-  "konu": "tsql.T00-T14",
-  "aciklama": "Yanlış sorular, karışık pratik, ilerleme, sözlük ve arama eklendi (0.8.7-0.8.8). 65 T-SQL dersi, görsel SQL ortamı ve üç bitirme projesi yazıldı. Sonuçlar SQLite ile karşılaştırıldı; gerçek SQL Server sınaması ve insan incelemesi bekliyor."
+  "dil": "git",
+  "konu": "git.G00-G06",
+  "aciklama": "Git ve GitHub eğitimi yazıldı: 35 ders ve Git laboratuvarında 12 görev. Bağımsız insan incelemesi bekliyor."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -21,7 +21,13 @@
   "yok": "Doğrulama yok",
   "kaynak-eslendi": "Kaynak bölümleri eşlendi, bağımsız inceleme yok",
   "dogrulandi": "Bağımsız teknik inceleme yapıldı",
-  "derleyici-sinandi": "Örnek kodlar gerçek derleyiciyle (C++20) sınandı ve kaynak bölümleri eşlendi; bağımsız insan incelemesi yok"
+  "derleyici-sinandi": "Örnek kodlar gerçek derleyiciyle (C++20) sınandı ve kaynak bölümleri eşlendi; bağımsız insan incelemesi yok",
+  "motor-sinandi": "Örnekler ve sorular yalıtılmış motorda, sayfa gerektirmeyenler ayrıca Node.js'te çalıştırıldı; bağımsız insan incelemesi yok",
+  "tarayicida-olculdu": "Örneklerin ve soruların ölçüleri gerçek tarayıcıda ölçüldü; bağımsız insan incelemesi yok",
+  "gercek-git-sinandi": "Örneklerin ve soruların komutları gerçek Git'te çalıştırılıp sonucu karşılaştırıldı; bağımsız insan incelemesi yok",
+  "gercek-python-sinandi": "Örnekler ve sorular gerçek Python'da çalıştırılıp sonucu karşılaştırıldı; bağımsız insan incelemesi yok",
+  "gercek-c-derleyicisinde-sinandi": "Örnekler ve sorular gerçek C derleyicisinde (Clang, C17) derlenip çalıştırıldı, sonucu karşılaştırıldı; bağımsız insan incelemesi yok",
+  "devre-ve-derleyicide-sinandi": "Taslaklar gerçek C++ derleyicisinde derlenip benzetimde çalıştırıldı, devre değerleri çözücüyle karşılaştırıldı; gerçek devrede ölçüm ve bağımsız insan incelemesi yok"
  },
  "alistirmaDurumlari": {
   "yok": "Yok",
@@ -1755,6 +1761,2300 @@
      "alistirma": "hazir",
      "uygulamaDersi": "tsql.t14-xact-abort-ve-xact-state",
      "sonDegisiklik": "2026-12-22"
+    }
+   }
+  },
+  "javascript": {
+   "mufredat": "egitim/mufredat/javascript.json",
+   "konular": {
+    "javascript.J00.javascript-nedir": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j00-javascript-nedir",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J00.ilk-program": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j00-ilk-program",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J00.konsol": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j00-konsol",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J01.let-const-var": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j01-let-const-var",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J01.veri-turleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j01-veri-turleri",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J01.tur-donusumleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j01-tur-donusumleri",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J02.operatorler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j02-operatorler",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J02.esitlik": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j02-esitlik",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J02.mantiksal": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j02-mantiksal",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J02.dogru-ve-yanlis-sayilanlar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j02-dogru-ve-yanlis-sayilanlar",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J03.if-else": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j03-if-else",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J03.switch": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j03-switch",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J03.for": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j03-for",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J03.while": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j03-while",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J04.fonksiyonlar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j04-fonksiyonlar",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J04.ok-fonksiyonlari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j04-ok-fonksiyonlari",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J04.kapsam": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j04-kapsam",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J04.hoisting": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j04-hoisting",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J04.callback": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j04-callback",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J04.closure": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j04-closure",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J05.diziler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j05-diziler",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J05.dizi-metotlari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j05-dizi-metotlari",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J05.map-filter-reduce": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j05-map-filter-reduce",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J05.siralama": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j05-siralama",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J05.ic-ice-diziler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j05-ic-ice-diziler",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J06.nesneler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j06-nesneler",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J06.basvuru-ve-kopya": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j06-basvuru-ve-kopya",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J06.parcalama": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j06-parcalama",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J06.yayma-ve-toplama": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j06-yayma-ve-toplama",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J06.map-ve-set": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j06-map-ve-set",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J06.this": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j06-this",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J06.ozyineleme": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j06-ozyineleme",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J07.metin-islemleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j07-metin-islemleri",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J07.hata-yonetimi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j07-hata-yonetimi",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J07.json": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j07-json",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J07.duzenli-ifadeler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j07-duzenli-ifadeler",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J07.tarih-ve-saat": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j07-tarih-ve-saat",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J08.dom": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j08-dom",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J08.olaylar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j08-olaylar",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J08.formlar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j08-formlar",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J08.yerel-kayit": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j08-yerel-kayit",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J08.oturum-kaydi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j08-oturum-kaydi",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J09.asenkron": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j09-asenkron",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J09.promise": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j09-promise",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J09.async-await": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j09-async-await",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J09.fetch": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j09-fetch",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J09.olay-dongusu": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j09-olay-dongusu",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J09.zaman-asimi-ve-yeniden-deneme": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j09-zaman-asimi-ve-yeniden-deneme",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J09.geciktirme-ve-seyreltme": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j09-geciktirme-ve-seyreltme",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J10.moduller": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j10-moduller",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J10.siniflar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j10-siniflar",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J10.kalitim": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j10-kalitim",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J10.uretecler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j10-uretecler",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J11.hata-ayiklama": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j11-hata-ayiklama",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J11.guvenli-kod": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j11-guvenli-kod",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J11.birim-sinama": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j11-birim-sinama",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J11.uygulama-kurmak": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j11-uygulama-kurmak",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J11.degismez-durum": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j11-degismez-durum",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J11.yavas-kodu-bulmak": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j11-yavas-kodu-bulmak",
+     "sonDegisiklik": "2026-12-24"
+    },
+    "javascript.J11.bitirme-projesi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "motor-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "javascript.j11-bitirme-projesi",
+     "sonDegisiklik": "2026-12-24"
+    }
+   }
+  },
+  "web": {
+   "mufredat": "egitim/mufredat/web.json",
+   "konular": {
+    "web.W00.html-nedir": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w00-html-nedir",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W00.ilk-sayfa": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w00-ilk-sayfa",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W00.basliklar-ve-metin": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w00-basliklar-ve-metin",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W00.baglantilar-ve-resimler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w00-baglantilar-ve-resimler",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W10.web-nasil-calisir": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w10-web-nasil-calisir",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W10.belge-bilgileri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w10-belge-bilgileri",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W10.adres-yollari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w10-adres-yollari",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W01.listeler-ve-tablolar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w01-listeler-ve-tablolar",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W01.anlamli-yapi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w01-anlamli-yapi",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W11.metin-ogeleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w11-metin-ogeleri",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W11.liste-turleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w11-liste-turleri",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W11.birlesik-hucreler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w11-birlesik-hucreler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W11.div-span-sinif": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w11-div-span-sinif",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W02.formlar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w02-formlar",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W02.form-denetimi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w02-form-denetimi",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W12.metin-alanlari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w12-metin-alanlari",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W12.secim-denetimleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w12-secim-denetimleri",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W12.sayi-tarih-dosya": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w12-sayi-tarih-dosya",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W12.dugme-ve-gonderme": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w12-dugme-ve-gonderme",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W13.ayrinti-ve-pencere": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w13-ayrinti-ve-pencere",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W13.ses-ve-video": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w13-ses-ve-video",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W13.svg": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w13-svg",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W13.canvas": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w13-canvas",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W13.duyarli-resimler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w13-duyarli-resimler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W14.erisilebilir-html": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w14-erisilebilir-html",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W14.arama-motorlari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w14-arama-motorlari",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W14.site-dosyalari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w14-site-dosyalari",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W14.gercek-sayfa": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w14-gercek-sayfa",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W03.css-kurali": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w03-css-kurali",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W03.oncelik-ve-kalitim": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w03-oncelik-ve-kalitim",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W03.renk-ve-yazi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w03-renk-ve-yazi",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W20.css-ekleme-yollari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w20-css-ekleme-yollari",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W20.birlesik-seciciler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w20-birlesik-seciciler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W20.nitelik-secicileri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w20-nitelik-secicileri",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W20.durum-siniflari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w20-durum-siniflari",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W20.ozgulluk-hesabi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w20-ozgulluk-hesabi",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W20.ozel-degerler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w20-ozel-degerler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W21.renk-bicimleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w21-renk-bicimleri",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W21.arka-planlar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w21-arka-planlar",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W21.renk-gecisleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w21-renk-gecisleri",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W21.yazi-tipleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w21-yazi-tipleri",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W21.metin-bicimi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w21-metin-bicimi",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W21.birimler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w21-birimler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W04.kutu-modeli": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w04-kutu-modeli",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W04.blok-ve-satirici": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w04-blok-ve-satirici",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W22.olcu-sinirlari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w22-olcu-sinirlari",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W22.kenar-ve-golge": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w22-kenar-ve-golge",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W22.tasma": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w22-tasma",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W22.gorunurluk": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w22-gorunurluk",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W05.flexbox": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w05-flexbox",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W05.grid": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w05-grid",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W05.konumlandirma": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w05-konumlandirma",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W05.grid-alanlari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w05-grid-alanlari",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W05.sozde-ogeler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w05-sozde-ogeler",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W23.flex-hizalama": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w23-flex-hizalama",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W23.flex-paylasim": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w23-flex-paylasim",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W23.grid-sutunlari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w23-grid-sutunlari",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W23.grid-yerlestirme": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w23-grid-yerlestirme",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W23.katmanlar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w23-katmanlar",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W06.duyarli-tasarim": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w06-duyarli-tasarim",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W06.hesaplanan-olculer": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w06-hesaplanan-olculer",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W06.resim-orani": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w06-resim-orani",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W06.gecis-ve-hareket": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w06-gecis-ve-hareket",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W24.mobil-oncelikli": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w24-mobil-oncelikli",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W24.kapsayici-sorgulari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w24-kapsayici-sorgulari",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W25.css-degiskenleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w25-css-degiskenleri",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W25.donusumler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w25-donusumler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W25.animasyonlar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w25-animasyonlar",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W25.koyu-tema": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w25-koyu-tema",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W25.erisilebilir-css": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w25-erisilebilir-css",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W25.gercek-yerlesim": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w25-gercek-yerlesim",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "web.W07.uc-dil-birlikte": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w07-uc-dil-birlikte",
+     "sonDegisiklik": "2026-12-25"
+    },
+    "web.W07.sayfayi-denetlemek": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "tarayicida-olculdu",
+     "alistirma": "hazir",
+     "uygulamaDersi": "web.w07-sayfayi-denetlemek",
+     "sonDegisiklik": "2026-12-25"
+    }
+   }
+  },
+  "git": {
+   "mufredat": "egitim/mufredat/git.json",
+   "konular": {
+    "git.G00.git-nedir": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g00-git-nedir",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G00.github-nedir": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g00-github-nedir",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G00.git-bash": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g00-git-bash",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G00.terminal-mantigi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g00-terminal-mantigi",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G01.depo-ve-durum": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g01-depo-ve-durum",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G01.hazirla-ve-kaydet": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g01-hazirla-ve-kaydet",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G01.iyi-commit": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g01-iyi-commit",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G01.gecmisi-oku": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g01-gecmisi-oku",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G01.farki-oku": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g01-farki-oku",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G01.yok-sayma": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g01-yok-sayma",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G02.degisikligi-geri-al": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g02-degisikligi-geri-al",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G02.commiti-geri-al": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g02-commiti-geri-al",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G02.reset-kipleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g02-reset-kipleri",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G02.stash": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g02-stash",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G03.dal-acma": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g03-dal-acma",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G03.birlestirme": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g03-birlestirme",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G03.dal-duzeni": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g03-dal-duzeni",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G03.cakisma": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g03-cakisma",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G03.zor-cakismalar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g03-zor-cakismalar",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G03.rebase": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g03-rebase",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G04.clone-ve-push": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g04-clone-ve-push",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G04.uzak-depo": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g04-uzak-depo",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G04.fetch-ve-pull": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g04-fetch-ve-pull",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G04.reddedilen-push": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g04-reddedilen-push",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G05.fork-ve-pull-request": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g05-fork-ve-pull-request",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G05.issue": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g05-issue",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G05.kod-inceleme": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g05-kod-inceleme",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G05.ortak-calisma": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g05-ortak-calisma",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G05.sizan-bilgi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g05-sizan-bilgi",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G06.etiket": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g06-etiket",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G06.surum-numarasi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g06-surum-numarasi",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G06.release": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g06-release",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G06.readme": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g06-readme",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G06.lisans": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g06-lisans",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "git.G06.proje-sunumu": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-git-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "git.g06-proje-sunumu",
+     "sonDegisiklik": "2026-12-26"
+    }
+   }
+  },
+  "python": {
+   "mufredat": "egitim/mufredat/python.json",
+   "konular": {
+    "python.P00.python-nedir": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p00-python-nedir",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P00.ilk-program": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p00-ilk-program",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P00.hata-okuma": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p00-hata-okuma",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P01.degiskenler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p01-degiskenler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P01.sayilar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p01-sayilar",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P01.metinler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p01-metinler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P01.girdi-ve-donusum": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p01-girdi-ve-donusum",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P02.if-elif-else": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p02-if-elif-else",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P02.while": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p02-while",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P02.for-ve-range": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p02-for-ve-range",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P03.listeler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p03-listeler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P03.dilim-ve-gezme": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p03-dilim-ve-gezme",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P03.demet-ve-kume": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p03-demet-ve-kume",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P03.sozlukler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p03-sozlukler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P04.def-ve-return": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p04-def-ve-return",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P04.parametreler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p04-parametreler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P04.hata-yakalama": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p04-hata-yakalama",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P05.metin-yontemleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p05-metin-yontemleri",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P05.bicimli-yazma": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p05-bicimli-yazma",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P05.uretimle-topluluk": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p05-uretimle-topluluk",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P05.siralama-ve-lambda": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p05-siralama-ve-lambda",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P05.ic-ice-veri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p05-ic-ice-veri",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P06.kapsam": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p06-kapsam",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P06.modul-ve-import": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p06-modul-ve-import",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P06.standart-kitaplik": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p06-standart-kitaplik",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P06.hata-turleri-ve-finally": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p06-hata-turleri-ve-finally",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P06.kendi-hatan": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p06-kendi-hatan",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P07.dosya-okuma-yazma": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p07-dosya-okuma-yazma",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P07.klasor-ve-yol": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p07-klasor-ve-yol",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P07.csv": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p07-csv",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P07.json": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p07-json",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P08.sinif-ve-nesne": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p08-sinif-ve-nesne",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P08.sinif-duzeyi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p08-sinif-duzeyi",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P08.ozel-yontemler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p08-ozel-yontemler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P08.kapsulleme": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p08-kapsulleme",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P08.kalitim": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p08-kalitim",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P08.veri-sinifi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p08-veri-sinifi",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P09.yineleyici": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p09-yineleyici",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P09.uretec": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p09-uretec",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P09.itertools-ve-with": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p09-itertools-ve-with",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P10.assert-ile-test": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p10-assert-ile-test",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P10.unittest": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p10-unittest",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P10.hata-ayiklama": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p10-hata-ayiklama",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P10.okunur-kod": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p10-okunur-kod",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P11.arama-ve-hiz": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p11-arama-ve-hiz",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P11.siralama-algoritmalari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p11-siralama-algoritmalari",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P11.ozyineleme": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p11-ozyineleme",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P11.duzenli-ifadeler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p11-duzenli-ifadeler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "python.P11.otomasyon-betigi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-python-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "python.p11-otomasyon-betigi",
+     "sonDegisiklik": "2026-12-26"
+    }
+   }
+  },
+  "c": {
+   "mufredat": "egitim/mufredat/c.json",
+   "konular": {
+    "c.K00.c-nedir": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k00-c-nedir",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K00.derleme": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k00-derleme",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K01.ilk-program": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k01-ilk-program",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K01.bicim-belirtecleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k01-bicim-belirtecleri",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K01.hata-okuma": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k01-hata-okuma",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K02.degiskenler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k02-degiskenler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K02.tamsayi-turleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k02-tamsayi-turleri",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K02.ondalik-ve-char": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k02-ondalik-ve-char",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K02.aritmetik": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k02-aritmetik",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K02.scanf": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k02-scanf",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K03.if": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k03-if",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K03.switch": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k03-switch",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K03.while": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k03-while",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K03.for": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k03-for",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K04.fonksiyonlar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k04-fonksiyonlar",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K04.kapsam-ve-static": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k04-kapsam-ve-static",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K04.ozyineleme": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k04-ozyineleme",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K05.diziler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k05-diziler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K05.metinler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k05-metinler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K05.string-h": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k05-string-h",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K05.satir-okuma": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k05-satir-okuma",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K06.adres-ve-isaretci": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k06-adres-ve-isaretci",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K06.isaretci-parametre": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k06-isaretci-parametre",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K06.isaretci-ve-dizi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k06-isaretci-ve-dizi",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K06.const-isaretci": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k06-const-isaretci",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K07.struct": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k07-struct",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K07.enum-ve-typedef": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k07-enum-ve-typedef",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K07.bitler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k07-bitler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K08.malloc-ve-free": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k08-malloc-ve-free",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K08.buyuyen-dizi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k08-buyuyen-dizi",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K08.bagli-liste": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k08-bagli-liste",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K09.dosya": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k09-dosya",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K09.onislemci": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k09-onislemci",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K09.cok-dosya": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k09-cok-dosya",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K10.tanimsiz-davranis": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k10-tanimsiz-davranis",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K10.guvenli-metin": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k10-guvenli-metin",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "c.K10.hata-yonetimi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "gercek-c-derleyicisinde-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "c.k10-hata-yonetimi",
+     "sonDegisiklik": "2026-12-26"
+    }
+   }
+  },
+  "elektronik": {
+   "mufredat": "egitim/mufredat/elektronik.json",
+   "konular": {
+    "elektronik.E00.elektrik-nedir": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e00-elektrik-nedir",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E00.kapali-devre": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e00-kapali-devre",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E01.ohm-kanunu": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e01-ohm-kanunu",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E01.guc": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e01-guc",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E02.seri-baglanti": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e02-seri-baglanti",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E02.paralel-baglanti": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e02-paralel-baglanti",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E02.gerilim-bolucu": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e02-gerilim-bolucu",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E03.led-ve-direnc": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e03-led-ve-direnc",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E03.kondansator-ve-diyot": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e03-kondansator-ve-diyot",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E03.transistor": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e03-transistor",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E03.sensorler": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e03-sensorler",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E04.dijital-ve-analog": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e04-dijital-ve-analog",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E04.mantik-kapilari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e04-mantik-kapilari",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E04.mikrodenetleyici": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e04-mikrodenetleyici",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E05.karti-taniyalim": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e05-karti-taniyalim",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E05.setup-ve-loop": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e05-setup-ve-loop",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E05.dijital-cikis": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e05-dijital-cikis",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E05.dijital-giris": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e05-dijital-giris",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E05.analog-giris": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e05-analog-giris",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E05.pwm": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e05-pwm",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E05.seri-monitor": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e05-seri-monitor",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E06.trafik-lambasi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e06-trafik-lambasi",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E06.sirali-led": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e06-sirali-led",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E06.buton-sayaci": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e06-buton-sayaci",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E06.sicaklik": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e06-sicaklik",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E06.gece-lambasi": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e06-gece-lambasi",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E06.millis": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e06-millis",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E06.servo": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e06-servo",
+     "sonDegisiklik": "2026-12-26"
+    },
+    "elektronik.E06.robot-el": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "devre-ve-derleyicide-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "elektronik.e06-robot-el",
+     "sonDegisiklik": "2026-12-26"
     }
    }
   }

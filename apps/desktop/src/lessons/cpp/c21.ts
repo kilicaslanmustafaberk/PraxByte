@@ -53,7 +53,7 @@ const lessons = [
     [
       "Bağları kaybetmeden başa ekleme",
       "Önce 6 değerli düğümün tek sahibi bas olur. Yeni düğüm 2 tutar. Eski sahipliği yeni düğümün ileri alanına aktarınca zincir 2 → 6 biçimini alır. İki değer toplanır ve 8 bulunur.",
-      "İkinci işlevde liste 1 → 8 → 3 ile başlar. İlk düğüm çıkınca yeni baş 8 olur. Bir çalma listesinde sıradaki şarkıyı göstermek için önce listenin boş olmadığını denetle. Son şarkıyı da çıkardıysan front çağrısı geçersizdir.",
+      "İkinci fonksiyonda liste 1 → 8 → 3 ile başlar. İlk düğüm çıkınca yeni baş 8 olur. Bir çalma listesinde sıradaki şarkıyı göstermek için önce listenin boş olmadığını denetle. Son şarkıyı da çıkardıysan front çağrısı geçersizdir.",
     ],
   ),
   practice(
@@ -163,7 +163,7 @@ const lessons = [
     ],
     [
       "Kökten yaprağa bir arama",
-      "Kök 6, yeni değer 8. Büyük olduğu için sağ bağlantı yeni düğümü gösterir ve ilk sonuç 8 olur. İkinci işlev 8 kökünün soluna 7 değerini koyar. Sol çocuk kökten küçüktür.",
+      "Kök 6, yeni değer 8. Büyük olduğu için sağ bağlantı yeni düğümü gösterir ve ilk sonuç 8 olur. İkinci fonksiyon 8 kökünün soluna 7 değerini koyar. Sol çocuk kökten küçüktür.",
       "Bir ürün numarası ararken kök 8 ve hedef 7 ise sola git. Hedef 9 olsaydı sağa bakardın. O yönde bağlantı yoksa arama sonuçsuz biter. Kaydın bulunamadığını bildirirken boş bağlantı üzerinden deger alanını okumaya çalışma.",
     ],
   ),
@@ -219,7 +219,7 @@ const lessons = [
     [ref("container/unordered_map", "Karma (hash) tablo mantığı")],
     [
       "Anahtar ile kova aynı şey değildir",
-      "İlk tabloda 7 anahtarı henüz yok. m[7] bir int değeri oluşturur ve sıfırla başlatır. Önce 6 eklenir, sonra değer bir artırılır. İkinci tabloda karma işlevi her anahtara sıfır verir. Buna rağmen 1 ve 2 ayrı anahtarlardır. Değerleri 7 ve 3 olduğu için toplam 10 olur.",
+      "İlk tabloda 7 anahtarı henüz yok. m[7] bir int değeri oluşturur ve sıfırla başlatır. Önce 6 eklenir, sonra değer bir artırılır. İkinci tabloda karma fonksiyonu her anahtara sıfır verir. Buna rağmen 1 ve 2 ayrı anahtarlardır. Değerleri 7 ve 3 olduğu için toplam 10 olur.",
       "Bir ürünün kaydı var mı diye bakarken köşeli ayraç kullanırsan eksik ürünü sıfır stokla ekleyebilirsin. C++20 ile contains üyeliği değiştirmeden denetler. Birçok anahtar aynı kovaya düşerse doğru cevap yine bulunabilir ama arama uzar.",
     ],
   ),

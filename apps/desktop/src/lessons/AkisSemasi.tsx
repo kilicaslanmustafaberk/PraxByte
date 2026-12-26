@@ -1,13 +1,14 @@
+import { cev } from "../dil";
 import type { Akis, AkisParcasi } from "./akis";
 
 const ADLAR: Record<AkisParcasi, string> = {
-  baslangic: "başlangıç",
-  kosul: "koşul",
-  evet: "koşul doğru",
-  hayir: "koşul yanlış",
-  govde: "gövde",
-  guncelleme: "güncelleme",
-  sonra: "döngüden sonra",
+  baslangic: cev("başlangıç"),
+  kosul: cev("koşul"),
+  evet: cev("koşul doğru"),
+  hayir: cev("koşul yanlış"),
+  govde: cev("gövde"),
+  guncelleme: cev("güncelleme"),
+  sonra: cev("döngüden sonra"),
 };
 
 /** Döngünün akışı. Etkin kutular izleme adımıyla birlikte değişir; kalın çizgiyle de ayrılır. */
@@ -16,22 +17,22 @@ export function AkisSemasi(props: { akis: Akis; etkin: AkisParcasi[] }) {
   const dongu = a.tur === "for";
   const kutular: [AkisParcasi, string, string][] = [
     ...(dongu
-      ? ([["baslangic", "Başlangıç", a.baslangic || "boş"]] as [
+      ? ([["baslangic", cev("Başlangıç"), a.baslangic || cev("boş")]] as [
           AkisParcasi,
           string,
           string,
         ][])
       : []),
-    ["kosul", "Koşul", a.kosul],
-    ["govde", "Gövde", a.govde],
+    ["kosul", cev("Koşul"), a.kosul],
+    ["govde", cev("Gövde"), a.govde],
     ...(dongu
-      ? ([["guncelleme", "Güncelleme", a.guncelleme || "boş"]] as [
+      ? ([["guncelleme", cev("Güncelleme"), a.guncelleme || cev("boş")]] as [
           AkisParcasi,
           string,
           string,
         ][])
       : []),
-    ["sonra", "Döngüden sonra", a.sonra],
+    ["sonra", cev("Döngüden sonra"), a.sonra],
   ];
   const X = 36;
   const EN = 248;
@@ -53,15 +54,17 @@ export function AkisSemasi(props: { akis: Akis; etkin: AkisParcasi[] }) {
   );
   return (
     <figure className="pb-akis">
-      <figcaption>{`${a.tur} döngüsünün akışı`}</figcaption>
+      <figcaption>{cev("{0} döngüsünün akışı", a.tur)}</figcaption>
       <svg
         viewBox={`0 0 320 ${sonraY + BOY + 6}`}
         role="img"
-        aria-label={`Akış: ${kutular.map(([, ad, m]) => `${ad} ${m}`).join("; ")}. ${
+        aria-label={cev(
+          "Akış: {0}. {1}",
+          kutular.map(([, ad, m]) => `${ad} ${m}`).join("; "),
           etkin.length
-            ? `Şu an: ${etkin.map((e) => ADLAR[e]).join(", ")}.`
-            : "Döngüye henüz gelinmedi."
-        }`}
+            ? cev("Şu an: {0}.", etkin.map((e) => ADLAR[e]).join(", "))
+            : cev("Döngüye henüz gelinmedi."),
+        )}
       >
         <defs>
           <marker
@@ -89,10 +92,10 @@ export function AkisSemasi(props: { akis: Akis; etkin: AkisParcasi[] }) {
           `M${X} ${kosulY + BOY / 2}H12V${sonraY + BOY / 2}H${X - 3}`,
         )}
         <text className="pb-akis-etiket" x={orta + 10} y={kosulY + BOY + 20}>
-          doğru
+          {cev("doğru")}
         </text>
         <text className="pb-akis-etiket" x={X + 2} y={kosulY + BOY + 20}>
-          ← yanlış
+          {cev("← yanlış")}
         </text>
         {kutular.map(([id, ad, metin]) => (
           <g

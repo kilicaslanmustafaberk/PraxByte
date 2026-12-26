@@ -53,6 +53,40 @@ pub const DERLEME: &[&str] = &[
     "-c",
 ];
 
+/// C programının derleme seçenekleri (0.9.7). Aynı clang bu kez C derleyicisi olarak, C17
+/// standardıyla çalışır: `class`, `cout` gibi C++ yazımları hatadır. Dosya adı `main.cpp` kalır,
+/// çünkü tanı ayrıştırıcısı ile koşucunun satır bilgisi bu adı arar; dili belirleyen `-x c`'dir.
+/// `tools/egitim/c-dogrula.mjs` bu listeyi buradan okur, düzeni değişmemelidir.
+pub const DERLEME_C: &[&str] = &[
+    "--no-default-config",
+    "--target=wasm32-wasip1",
+    "--sysroot={kok}/share/wasi-sysroot",
+    "-x",
+    "c",
+    "-std=c17",
+    "-Wall",
+    "-Wextra",
+    "-pedantic-errors",
+    "-finput-charset=UTF-8",
+    "-fexec-charset=UTF-8",
+    "-fno-color-diagnostics",
+    "-fno-caret-diagnostics",
+    "-fdiagnostics-show-option",
+    "-fintegrated-cc1",
+    "-fsanitize=undefined",
+    "-fsanitize-minimal-runtime",
+    "-fno-sanitize-recover=undefined",
+    "-gline-tables-only",
+    "-c",
+];
+
+/// Öğrenci kaynağının dili.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Dil {
+    Cpp,
+    C,
+}
+
 /// Sabit bağlama satırı. `-lc-printscan-long-double` olmadan `long double` yazdırmak programı
 /// durdurur (0.7.10A müfredat taramasında bulundu). `{izinli}` içe aktarılmasına izin verilen denetim işlevlerinin listesidir;
 /// başka tanımsız ad bağlama hatası verir.
@@ -203,6 +237,7 @@ pub struct Tuzak {
 pub fn derle(
     h: &WasiHat,
     is: &Calisma,
+    dil: Dil,
     kaynak: &[u8],
     iptal: &AtomicBool,
 ) -> Result<WasiDerleme, KumHata> {
@@ -237,7 +272,10 @@ pub fn derle(
     let metin = |s: &Sonuc| {
         String::from_utf8_lossy(&s.stdout).into_owned() + &String::from_utf8_lossy(&s.stderr)
     };
-    let mut args = h.arac.doldur(DERLEME);
+    let mut args = h.arac.doldur(match dil {
+        Dil::Cpp => DERLEME,
+        Dil::C => DERLEME_C,
+    });
     args.extend(["main.cpp", "-o", "main.o"].map(String::from));
     let derle = kos(&h.arac.derleyici, &args)?;
     let mut tani = metin(&derle);

@@ -18,7 +18,7 @@ function FastKey([int]$k,[int[]]$mods=@()) {
     if (-not [PraxPerf.Native]::SendKey($script:h,[uint16[]]$mods,[uint16]$k)) { throw 'Odak kaybı' }
 }
 function Open-Work {
-    Press 'Eğitimler' 'invoke'
+    Open-Projects
     Press 'Devam et: Otopark sayacı' 'invoke'
     Verify 'Editör' (WaitHas 'Otopark sayacı kodu*' 12000)
 }
@@ -79,7 +79,8 @@ public static class Scan13 {
     Press 'Yeni profil' 'invoke'
     (Find 'Takma ad' 'value').P.SetValue('Ikinci')
     PressButton 'Profil oluştur'
-    Press 'Eğitimler' 'invoke'
+    Close-Welcome
+    Open-Projects
     Verify 'İkinci profil temiz' ((WaitHas 'Başla: Otopark sayacı') -and -not (Has 'Devam et: Otopark sayacı'))
     Verify 'İlk profil son metin' ((Fixture 'state' 'PROFIL').work[0].has -eq 1)
 }
@@ -124,7 +125,7 @@ function Test-Saves {
     Verify 'Yeniden deneme penceresi' (WaitHas 'Yeniden dene')
     Fixture 'unblock'
     PressButton 'Yeniden dene'
-    Verify 'Ana ekrana dönüş' (WaitHas 'Kod editörünü aç')
+    Verify 'Ana ekrana dönüş' (WaitHome)
     Verify 'Metin kurtarıldı' ((Fixture 'state' 'HATADA').work[0].has -eq 1)
     Open-Work
     }
@@ -184,6 +185,7 @@ try {
     FocusName 'Takma ad'
     TypeText 'Kabul'
     PressButton 'Profil oluştur'
+    Close-Welcome
     Verify 'Profil' (WaitHas 'Profil: Kabul')
     $script:database = (Get-ChildItem -LiteralPath $dataDir -Recurse -File -Filter profil.sqlite).FullName
     Fixture 'reliability'

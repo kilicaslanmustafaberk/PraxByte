@@ -3,6 +3,7 @@
  * yazar; anlatımdakinden farklı bir örnek ancak öğrenci seçerse gösterilir. Yalnız hazır ve sınanmış
  * izlemeler adım adım gösterilir; izlemesi olmayan örnekte bu açıkça söylenir.
  */
+import { cev, cevAd } from "../dil/index.ts";
 import type { LessonMeta } from "./catalog.ts";
 import { IZ_ADLARI } from "./cpp/izAdlari.ts";
 import type { Betik } from "./tsql/genis.ts";
@@ -26,19 +27,29 @@ export const bolumIzi = (s: Section): Trace | undefined =>
     ? { code: s.code, ...(s.input ? { input: s.input } : {}), ...s.izleme }
     : undefined;
 
-export function dersOrnekleri(l: LessonContent, m: LessonMeta): Ornek[] {
+export function dersOrnekleri(
+  l: LessonContent,
+  m: LessonMeta,
+  baslik = m.title,
+): Ornek[] {
   const bolumler = l.intro.flatMap((s): Ornek[] => {
-    if (!s.code || s.compileError) return [];
+    // Python örneği anlatımın içinde izlenir; yan panelde yinelenmez.
+    if (!s.code || s.compileError || s.py) return [];
     const iz = bolumIzi(s);
     return [
-      { id: `bolum:${s.heading}`, ad: s.heading, bolum: s, ...(iz && { iz }) },
+      {
+        id: `bolum:${s.asil ?? s.heading}`,
+        ad: s.heading,
+        bolum: s,
+        ...(iz && { iz }),
+      },
     ];
   });
-  const ad = `${m.title} örneği`;
+  const ad = cev("{0} örneği", baslik);
   const ana: Ornek | null = l.demo
     ? { id: "ana", ad, demo: l.demo }
     : l.trace
-      ? { id: "ana", ad: IZ_ADLARI[l.id] ?? ad, iz: l.trace }
+      ? { id: "ana", ad: cevAd(IZ_ADLARI[l.id] ?? ad), iz: l.trace }
       : l.sahne
         ? { id: "ana", ad, sorgu: l.sahne }
         : l.betik

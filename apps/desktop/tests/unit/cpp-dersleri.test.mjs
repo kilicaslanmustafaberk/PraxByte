@@ -35,7 +35,19 @@ test("87 C++ dersi müfredat sırasında ve kimlikleri 8086 derslerinden ayrı",
   for (const m of cpp) assert.match(m.id, /^cpp\.c\d\d-[a-z0-9-]+$/);
   // Diğer dillerin kimliği kendi önekiyle başlar (0.8.0A: tsql eklendi).
   for (const m of CATALOG.filter((x) => x.course.id !== "cpp")) {
-    assert.ok(["asm8086", "tsql"].includes(m.course.id), m.course.id);
+    assert.ok(
+      [
+        "asm8086",
+        "tsql",
+        "javascript",
+        "web",
+        "git",
+        "python",
+        "c",
+        "elektronik",
+      ].includes(m.course.id),
+      m.course.id,
+    );
     assert.ok(m.id.startsWith(`${m.course.id}.`), m.id);
   }
   assert.ok(CATALOG.some((m) => m.id === "asm8086.01-mov"));
@@ -141,4 +153,25 @@ test("boşluk doldurma: yazım farkı kabul, tırnak içi korunur, tuzak açıkl
   assert.match(checkFill(ex, ["a+b/2"]).message, /ÖNCELİK/);
   assert.equal(checkFill(ex, ["a * 2"]).status, "wrong");
   assert.equal(checkFill(ex, [" "]).status, "notice");
+});
+
+test("C08: metinde söylenen satır numarası koddaki satırla aynıdır", async () => {
+  const bolumler = async (id) => {
+    const l = await CATALOG.find((m) => m.id === id).load();
+    return [...l.intro, ...l.details];
+  };
+  const yer = (b, parca) => b.code.findIndex((s) => s.includes(parca)) + 1;
+  const ileti = (await bolumler("cpp.c08-derleyici-iletileri")).find(
+    (b) => b.heading === "İletinin parçaları",
+  );
+  const n = yer(ileti, "<< toplm");
+  assert.match(ileti.paragraphs.join(" "), new RegExp(`İleti ${n}\\. satırı`));
+  assert.equal(ileti.table.rows[1][1], `(${n})`);
+  const durma = (await bolumler("cpp.c08-assert-ve-test")).find(
+    (b) => b.heading === "Başarısız assert",
+  );
+  assert.match(
+    durma.paragraphs.join(" "),
+    new RegExp(`line ${yer(durma, "assert(")}\\.`),
+  );
 });

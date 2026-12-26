@@ -4,7 +4,18 @@
  * geçmeyen birkaç kavram `YENI` listesindedir.
  */
 import type { Dizin, DizinTerimi } from "./dizin.ts";
+import { ASM_TERIMLERI } from "./terimAsm.ts";
 import { AYRINTILAR } from "./terimAyrintilari.ts";
+import { C_TERIMLERI } from "./terimC.ts";
+import { CPP_TERIMLERI } from "./terimCpp.ts";
+import { TERIM_EKLERI } from "./terimEkleri.ts";
+import { ELEKTRONIK_TERIMLERI } from "./terimElektronik.ts";
+import { GIT_TERIMLERI } from "./terimGit.ts";
+import { JS_TERIMLERI } from "./terimJs.ts";
+import { PYTHON_TERIMLERI } from "./terimPython.ts";
+import { SQL_TERIMLERI } from "./terimSql.ts";
+import { TERIM_TAMAM } from "./terimTamam.ts";
+import { WEB_TERIMLERI } from "./terimWeb.ts";
 
 export interface TerimEki {
   ornek?: string;
@@ -695,6 +706,17 @@ export const terimAdi = (t: DizinTerimi) =>
 export const sozluk = (dizin: Dizin): Terim[] =>
   [...dizin.terimler, ...YENI].map((t) => ({
     ...t,
+    ...TERIM_TAMAM[t.anahtar],
+    ...ASM_TERIMLERI[t.anahtar],
+    ...CPP_TERIMLERI[t.anahtar],
+    ...JS_TERIMLERI[t.anahtar],
+    ...SQL_TERIMLERI[t.anahtar],
+    ...WEB_TERIMLERI[t.anahtar],
+    ...GIT_TERIMLERI[t.anahtar],
+    ...PYTHON_TERIMLERI[t.anahtar],
+    ...C_TERIMLERI[t.anahtar],
+    ...ELEKTRONIK_TERIMLERI[t.anahtar],
+    ...TERIM_EKLERI[t.anahtar],
     ...EKLER[t.anahtar],
     ...AYRINTILAR[t.anahtar],
   }));

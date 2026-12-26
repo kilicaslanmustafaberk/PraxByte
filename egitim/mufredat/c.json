@@ -1,0 +1,2127 @@
+{
+  "bicim": 1,
+  "dil": {
+    "id": "c",
+    "baslik": "C",
+    "oncelikGrubu": 8
+  },
+  "kapsam": "Hiç C bilmeyen kişi için C++'tan bağımsız Türkçe C eğitimi. İş parçacıkları, ağ programlama ve işletim sistemi çağrıları kapsam dışıdır.",
+  "standart": {
+    "ana": "C17",
+    "ek": "Yalnız standart kitaplık",
+    "derleyiciNotu": "Örnekler Clang ile -x c -std=c17 -pedantic-errors seçenekleriyle derlenir ve yalıtılmış WebAssembly ortamında çalıştırılır."
+  },
+  "zorlukOlcegi": {
+    "1": "Giriş",
+    "2": "Kolay",
+    "3": "Orta",
+    "4": "Zor",
+    "5": "İleri"
+  },
+  "uygulamaTurleri": {
+    "kavram": "Kavram sorusu",
+    "olcu": "Çıktıyı bulma",
+    "eksik-kod": "Eksik kodu tamamlama"
+  },
+  "seviyeler": [
+    {
+      "id": "c.temel",
+      "baslik": "Temel",
+      "sinir": "Tek dosyalık programlar. İşaretçi ve dinamik bellek yok.",
+      "moduller": [
+        {
+          "id": "c.K00",
+          "kod": "K00",
+          "baslik": "Başlangıç",
+          "amac": "C'nin ne olduğunu, C++'tan farkını ve kaynak koddan programa giden adımları öğrenmek.",
+          "konular": [
+            {
+              "id": "c.K00.c-nedir",
+              "baslik": "C nedir?",
+              "hedefler": [
+                "C’nin nerelerde kullanıldığını söyler.",
+                "C ile C++’ın iki ayrı dil olduğunu bilir.",
+                "Bir C programında main’in görevini tanır."
+              ],
+              "onBilgi": [],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 15,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/main_function"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/history"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K00.c-nedir.01",
+                  "baslik": "Küçük bir dil"
+                },
+                {
+                  "id": "c.K00.c-nedir.02",
+                  "baslik": "C ile C++ aynı şey değil"
+                },
+                {
+                  "id": "c.K00.c-nedir.03",
+                  "baslik": "C neyi sana bırakır?"
+                },
+                {
+                  "id": "c.K00.c-nedir.04",
+                  "baslik": "Standartlar"
+                }
+              ],
+              "uygulamaDersi": "c.k00-c-nedir"
+            },
+            {
+              "id": "c.K00.derleme",
+              "baslik": "Koddan programa",
+              "hedefler": [
+                "Dört adımı sırasıyla sayar.",
+                "Derleme hatasını bağlama hatasından ayırır.",
+                "Uyarının programı durdurmadığını bilir."
+              ],
+              "onBilgi": [
+                "c.K00.c-nedir"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/translation_phases"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "preprocessor"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K00.derleme.01",
+                  "baslik": "Dört adım"
+                },
+                {
+                  "id": "c.K00.derleme.02",
+                  "baslik": "Derlenmeyen program hiç çalışmaz"
+                },
+                {
+                  "id": "c.K00.derleme.03",
+                  "baslik": "Kendi bilgisayarında derlemek"
+                },
+                {
+                  "id": "c.K00.derleme.04",
+                  "baslik": "Bağlama hatası"
+                },
+                {
+                  "id": "c.K00.derleme.05",
+                  "baslik": "Uyarı ile hata farklıdır"
+                }
+              ],
+              "uygulamaDersi": "c.k00-derleme"
+            }
+          ]
+        },
+        {
+          "id": "c.K01",
+          "kod": "K01",
+          "baslik": "İlk program",
+          "amac": "İlk programı yazmak, değerleri doğru belirteçle yazdırmak ve derleyici iletisini okumak.",
+          "konular": [
+            {
+              "id": "c.K01.ilk-program",
+              "baslik": "İlk program",
+              "hedefler": [
+                "#include, main, printf ve return satırlarının görevini açıklar.",
+                "Metne satır sonu ekler.",
+                "Yorum yazar."
+              ],
+              "onBilgi": [
+                "c.K00.derleme"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "io/fprintf"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "io/puts"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/escape"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K01.ilk-program.01",
+                  "baslik": "Satır satır"
+                },
+                {
+                  "id": "c.K01.ilk-program.02",
+                  "baslik": "Satır sonu: \\n"
+                },
+                {
+                  "id": "c.K01.ilk-program.03",
+                  "baslik": "Yorum yazmak"
+                },
+                {
+                  "id": "c.K01.ilk-program.04",
+                  "baslik": "puts: metin ve satır sonu"
+                },
+                {
+                  "id": "c.K01.ilk-program.05",
+                  "baslik": "return değeri nereye gider?"
+                }
+              ],
+              "uygulamaDersi": "c.k01-ilk-program"
+            },
+            {
+              "id": "c.K01.bicim-belirtecleri",
+              "baslik": "printf ile değer yazma",
+              "hedefler": [
+                "%d, %f, %s ve %c arasında doğru seçimi yapar.",
+                "Ondalık basamak sayısını ayarlar.",
+                "Sütunları genişlikle hizalar."
+              ],
+              "onBilgi": [
+                "c.K01.ilk-program"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "io/fprintf"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K01.bicim-belirtecleri.01",
+                  "baslik": "Belirteç ile değer eşleşir"
+                },
+                {
+                  "id": "c.K01.bicim-belirtecleri.02",
+                  "baslik": "Ondalık basamak"
+                },
+                {
+                  "id": "c.K01.bicim-belirtecleri.03",
+                  "baslik": "Genişlik ve hizalama"
+                },
+                {
+                  "id": "c.K01.bicim-belirtecleri.04",
+                  "baslik": "Sık kullanılan belirteçler"
+                },
+                {
+                  "id": "c.K01.bicim-belirtecleri.05",
+                  "baslik": "Belirteç yanlışsa"
+                }
+              ],
+              "uygulamaDersi": "c.k01-bicim-belirtecleri"
+            },
+            {
+              "id": "c.K01.hata-okuma",
+              "baslik": "Hata ve uyarıları okuma",
+              "hedefler": [
+                "İletiden satırı, türü ve nedeni ayırır.",
+                "İlk hatadan başlar.",
+                "Çalışma sırasında duran programı derleme hatasından ayırır."
+              ],
+              "onBilgi": [
+                "c.K01.bicim-belirtecleri"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/basic_concepts"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/behavior"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K01.hata-okuma.01",
+                  "baslik": "İletinin parçaları"
+                },
+                {
+                  "id": "c.K01.hata-okuma.02",
+                  "baslik": "İlk hatadan başla"
+                },
+                {
+                  "id": "c.K01.hata-okuma.03",
+                  "baslik": "Çalışırken durmak"
+                },
+                {
+                  "id": "c.K01.hata-okuma.04",
+                  "baslik": "Sık görülen iletiler"
+                },
+                {
+                  "id": "c.K01.hata-okuma.05",
+                  "baslik": "Yarıya bölerek arama"
+                }
+              ],
+              "uygulamaDersi": "c.k01-hata-okuma"
+            }
+          ]
+        },
+        {
+          "id": "c.K02",
+          "kod": "K02",
+          "baslik": "Değerler",
+          "amac": "Değer türlerini, sınırlarını ve hesap kurallarını bilmek; kullanıcıdan değer almak.",
+          "konular": [
+            {
+              "id": "c.K02.degiskenler",
+              "baslik": "Değişkenler",
+              "hedefler": [
+                "Değişken bildirir ve ilk değer verir.",
+                "Değeri günceller.",
+                "const ile değişmez değer tanımlar."
+              ],
+              "onBilgi": [
+                "c.K01.hata-okuma"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/declarations"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/const"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K02.degiskenler.01",
+                  "baslik": "Tür, ad, değer"
+                },
+                {
+                  "id": "c.K02.degiskenler.02",
+                  "baslik": "İlk değeri olmayan değişken"
+                },
+                {
+                  "id": "c.K02.degiskenler.03",
+                  "baslik": "const: değişmeyecek değer"
+                },
+                {
+                  "id": "c.K02.degiskenler.04",
+                  "baslik": "Ad kuralları"
+                },
+                {
+                  "id": "c.K02.degiskenler.05",
+                  "baslik": "Aynı satırda birden çok değişken"
+                }
+              ],
+              "uygulamaDersi": "c.k02-degiskenler"
+            },
+            {
+              "id": "c.K02.tamsayi-turleri",
+              "baslik": "Tam sayı türleri",
+              "hedefler": [
+                "char, short, int, long ve long long boyutlarını sorgular.",
+                "Taşmanın ne olduğunu açıklar.",
+                "unsigned türün davranışını bilir."
+              ],
+              "onBilgi": [
+                "c.K02.degiskenler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/arithmetic_types"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "types/integer"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "types/limits"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K02.tamsayi-turleri.01",
+                  "baslik": "Boyutu sormak: sizeof"
+                },
+                {
+                  "id": "c.K02.tamsayi-turleri.02",
+                  "baslik": "Sınırlar"
+                },
+                {
+                  "id": "c.K02.tamsayi-turleri.03",
+                  "baslik": "Taşma"
+                },
+                {
+                  "id": "c.K02.tamsayi-turleri.04",
+                  "baslik": "unsigned: eksisiz sayı"
+                },
+                {
+                  "id": "c.K02.tamsayi-turleri.05",
+                  "baslik": "Boyutu kesin türler"
+                }
+              ],
+              "uygulamaDersi": "c.k02-tamsayi-turleri"
+            },
+            {
+              "id": "c.K02.ondalik-ve-char",
+              "baslik": "Ondalık sayı ve karakter",
+              "hedefler": [
+                "double ile kesirli hesap yapar.",
+                "char’ın sayı olduğunu gösterir.",
+                "Tür dönüşümünü bilerek yapar."
+              ],
+              "onBilgi": [
+                "c.K02.tamsayi-turleri"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/conversion"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "numeric/math"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/ascii"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K02.ondalik-ve-char.01",
+                  "baslik": "double"
+                },
+                {
+                  "id": "c.K02.ondalik-ve-char.02",
+                  "baslik": "char bir sayıdır"
+                },
+                {
+                  "id": "c.K02.ondalik-ve-char.03",
+                  "baslik": "Kendiliğinden dönüşüm"
+                },
+                {
+                  "id": "c.K02.ondalik-ve-char.04",
+                  "baslik": "Yuvarlamak"
+                },
+                {
+                  "id": "c.K02.ondalik-ve-char.05",
+                  "baslik": "0.1 tam olarak saklanamaz"
+                }
+              ],
+              "uygulamaDersi": "c.k02-ondalik-ve-char"
+            },
+            {
+              "id": "c.K02.aritmetik",
+              "baslik": "İşlemler",
+              "hedefler": [
+                "/ ve % işlemlerini doğru kullanır.",
+                "Öncelik sırasını ayraçla denetler.",
+                "++ ve += kısaltmalarını okur."
+              ],
+              "onBilgi": [
+                "c.K02.ondalik-ve-char"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/operator_arithmetic"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/operator_precedence"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/operator_incdec"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K02.aritmetik.01",
+                  "baslik": "Bölme ve kalan"
+                },
+                {
+                  "id": "c.K02.aritmetik.02",
+                  "baslik": "Öncelik"
+                },
+                {
+                  "id": "c.K02.aritmetik.03",
+                  "baslik": "Kısaltmalar"
+                },
+                {
+                  "id": "c.K02.aritmetik.04",
+                  "baslik": "Eksi sayılarda"
+                },
+                {
+                  "id": "c.K02.aritmetik.05",
+                  "baslik": "Sıfıra bölme"
+                }
+              ],
+              "uygulamaDersi": "c.k02-aritmetik"
+            },
+            {
+              "id": "c.K02.scanf",
+              "baslik": "Klavyeden okuma",
+              "hedefler": [
+                "scanf ile sayı okur.",
+                "& işaretinin nedenini söyler.",
+                "Dönüş değerini denetler."
+              ],
+              "onBilgi": [
+                "c.K02.aritmetik"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "io/fscanf"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K02.scanf.01",
+                  "baslik": "Adresini ver, değer gelsin"
+                },
+                {
+                  "id": "c.K02.scanf.02",
+                  "baslik": "Okundu mu?"
+                },
+                {
+                  "id": "c.K02.scanf.03",
+                  "baslik": "Birden çok değer"
+                },
+                {
+                  "id": "c.K02.scanf.04",
+                  "baslik": "Tek karakter okumak"
+                },
+                {
+                  "id": "c.K02.scanf.05",
+                  "baslik": "Metin okurken sınır koy"
+                }
+              ],
+              "uygulamaDersi": "c.k02-scanf"
+            }
+          ]
+        },
+        {
+          "id": "c.K03",
+          "kod": "K03",
+          "baslik": "Karar ve döngü",
+          "amac": "Koşulla karar vermek ve döngüyle tekrar etmek.",
+          "konular": [
+            {
+              "id": "c.K03.if",
+              "baslik": "Karar vermek: if",
+              "hedefler": [
+                "if, else if ve else zinciri kurar.",
+                "0 ile 0 dışı değerin anlamını bilir.",
+                "&& ve || ile koşul birleştirir."
+              ],
+              "onBilgi": [
+                "c.K02.scanf"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/if"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/operator_logical"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K03.if.01",
+                  "baslik": "Koşul ve gövde"
+                },
+                {
+                  "id": "c.K03.if.02",
+                  "baslik": "Doğru ve yanlış birer sayıdır"
+                },
+                {
+                  "id": "c.K03.if.03",
+                  "baslik": "Koşulları birleştirmek"
+                },
+                {
+                  "id": "c.K03.if.04",
+                  "baslik": "Aralık sorusu"
+                },
+                {
+                  "id": "c.K03.if.05",
+                  "baslik": "Kısa seçim: ? :"
+                }
+              ],
+              "uygulamaDersi": "c.k03-if"
+            },
+            {
+              "id": "c.K03.switch",
+              "baslik": "switch",
+              "hedefler": [
+                "switch, case ve default yazar.",
+                "break unutulunca ne olduğunu açıklar.",
+                "switch ile if arasında seçim yapar."
+              ],
+              "onBilgi": [
+                "c.K03.if"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/switch"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K03.switch.01",
+                  "baslik": "Değere göre dallan"
+                },
+                {
+                  "id": "c.K03.switch.02",
+                  "baslik": "break unutulursa"
+                },
+                {
+                  "id": "c.K03.switch.03",
+                  "baslik": "Yalnız tam sayı ve karakter"
+                },
+                {
+                  "id": "c.K03.switch.04",
+                  "baslik": "Durum makinesi"
+                }
+              ],
+              "uygulamaDersi": "c.k03-switch"
+            },
+            {
+              "id": "c.K03.while",
+              "baslik": "while ve do while",
+              "hedefler": [
+                "while ve do while yazar.",
+                "Döngünün biteceğini güvenceye alır.",
+                "break ve continue’yu yerinde kullanır."
+              ],
+              "onBilgi": [
+                "c.K03.switch"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/while"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/do"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K03.while.01",
+                  "baslik": "Koşul doğru oldukça"
+                },
+                {
+                  "id": "c.K03.while.02",
+                  "baslik": "En az bir kez: do while"
+                },
+                {
+                  "id": "c.K03.while.03",
+                  "baslik": "break ve continue"
+                },
+                {
+                  "id": "c.K03.while.04",
+                  "baslik": "Basamakları gezmek"
+                },
+                {
+                  "id": "c.K03.while.05",
+                  "baslik": "Bitmeyen döngü"
+                }
+              ],
+              "uygulamaDersi": "c.k03-while"
+            },
+            {
+              "id": "c.K03.for",
+              "baslik": "for döngüsü",
+              "hedefler": [
+                "for’un üç bölümünü açıklar.",
+                "İç içe döngü kurar.",
+                "Bir fazla dönme hatasını yakalar."
+              ],
+              "onBilgi": [
+                "c.K03.while"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/for"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K03.for.01",
+                  "baslik": "Üç bölüm"
+                },
+                {
+                  "id": "c.K03.for.02",
+                  "baslik": "İç içe döngü"
+                },
+                {
+                  "id": "c.K03.for.03",
+                  "baslik": "Toplama ve sayma"
+                },
+                {
+                  "id": "c.K03.for.04",
+                  "baslik": "Sayaç döngüden sonra yaşar mı?"
+                },
+                {
+                  "id": "c.K03.for.05",
+                  "baslik": "Çarpım tablosu"
+                }
+              ],
+              "uygulamaDersi": "c.k03-for"
+            }
+          ]
+        },
+        {
+          "id": "c.K04",
+          "kod": "K04",
+          "baslik": "Fonksiyonlar",
+          "amac": "Programı fonksiyonlara bölmek, değişkenin nerede ve ne kadar yaşadığını bilmek.",
+          "konular": [
+            {
+              "id": "c.K04.fonksiyonlar",
+              "baslik": "Fonksiyon yazmak",
+              "hedefler": [
+                "Parametre ve dönüş türüyle fonksiyon yazar.",
+                "Bildirimin neden gerektiğini açıklar.",
+                "Değerin kopyalandığını bilir."
+              ],
+              "onBilgi": [
+                "c.K03.for"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/functions"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/function_declaration"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K04.fonksiyonlar.01",
+                  "baslik": "Tanım ve çağrı"
+                },
+                {
+                  "id": "c.K04.fonksiyonlar.02",
+                  "baslik": "Değer kopyalanır"
+                },
+                {
+                  "id": "c.K04.fonksiyonlar.03",
+                  "baslik": "Bildirim (prototip)"
+                },
+                {
+                  "id": "c.K04.fonksiyonlar.04",
+                  "baslik": "Her yol değer döndürmeli"
+                },
+                {
+                  "id": "c.K04.fonksiyonlar.05",
+                  "baslik": "İyi fonksiyon"
+                }
+              ],
+              "uygulamaDersi": "c.k04-fonksiyonlar"
+            },
+            {
+              "id": "c.K04.kapsam-ve-static",
+              "baslik": "Kapsam ve static",
+              "hedefler": [
+                "Blok kapsamını tanır.",
+                "static yerel değişkeni kullanır.",
+                "Genel değişkenin zararını açıklar."
+              ],
+              "onBilgi": [
+                "c.K04.fonksiyonlar"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/scope"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/storage_duration"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K04.kapsam-ve-static.01",
+                  "baslik": "Süslü ayraç sınırdır"
+                },
+                {
+                  "id": "c.K04.kapsam-ve-static.02",
+                  "baslik": "static: çağrılar arasında yaşar"
+                },
+                {
+                  "id": "c.K04.kapsam-ve-static.03",
+                  "baslik": "Genel değişken"
+                },
+                {
+                  "id": "c.K04.kapsam-ve-static.04",
+                  "baslik": "Yerel değişkenin adresini döndürme"
+                }
+              ],
+              "uygulamaDersi": "c.k04-kapsam-ve-static"
+            },
+            {
+              "id": "c.K04.ozyineleme",
+              "baslik": "Özyineleme",
+              "hedefler": [
+                "Durma koşulunu yazar.",
+                "Çağrıların yığına nasıl biriktiğini açıklar.",
+                "Döngü ile özyineleme arasında seçim yapar."
+              ],
+              "onBilgi": [
+                "c.K04.kapsam-ve-static"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/functions"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K04.ozyineleme.01",
+                  "baslik": "Kendini çağıran fonksiyon"
+                },
+                {
+                  "id": "c.K04.ozyineleme.02",
+                  "baslik": "Gidiş ve dönüş"
+                },
+                {
+                  "id": "c.K04.ozyineleme.03",
+                  "baslik": "Durma koşulu yoksa"
+                },
+                {
+                  "id": "c.K04.ozyineleme.04",
+                  "baslik": "Aynı hesabı yineleme tuzağı"
+                },
+                {
+                  "id": "c.K04.ozyineleme.05",
+                  "baslik": "Ne zaman?"
+                }
+              ],
+              "uygulamaDersi": "c.k04-ozyineleme"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c.orta",
+      "baslik": "Orta",
+      "sinir": "Diziler, metinler, işaretçiler ve kendi türlerin. Dinamik bellek yok.",
+      "moduller": [
+        {
+          "id": "c.K05",
+          "kod": "K05",
+          "baslik": "Diziler ve metinler",
+          "amac": "Dizilerle ve karakter dizileriyle sınırı aşmadan çalışmak.",
+          "konular": [
+            {
+              "id": "c.K05.diziler",
+              "baslik": "Diziler",
+              "hedefler": [
+                "Dizi bildirir ve ilk değer verir.",
+                "Geçerli indisleri bilir.",
+                "Diziyi adetiyle birlikte fonksiyona verir."
+              ],
+              "onBilgi": [
+                "c.K04.ozyineleme"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/array"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "ARR30-C"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K05.diziler.01",
+                  "baslik": "Art arda duran değerler"
+                },
+                {
+                  "id": "c.K05.diziler.02",
+                  "baslik": "Sınırın dışı"
+                },
+                {
+                  "id": "c.K05.diziler.03",
+                  "baslik": "Eksik ilk değerler sıfırdır"
+                },
+                {
+                  "id": "c.K05.diziler.04",
+                  "baslik": "Fonksiyona verince boyut kaybolur"
+                },
+                {
+                  "id": "c.K05.diziler.05",
+                  "baslik": "İki boyutlu dizi"
+                }
+              ],
+              "uygulamaDersi": "c.k05-diziler"
+            },
+            {
+              "id": "c.K05.metinler",
+              "baslik": "Metin bir dizidir",
+              "hedefler": [
+                "Sonlandırıcı sıfırın yerini gösterir.",
+                "Dizinin boyunu metnin boyundan ayırır.",
+                "Metni karakter karakter gezer."
+              ],
+              "onBilgi": [
+                "c.K05.diziler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "string/byte"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "STR31-C"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K05.metinler.01",
+                  "baslik": "Sondaki gizli sıfır"
+                },
+                {
+                  "id": "c.K05.metinler.02",
+                  "baslik": "Gezmek ve değiştirmek"
+                },
+                {
+                  "id": "c.K05.metinler.03",
+                  "baslik": "Dizi mi, işaretçi mi?"
+                },
+                {
+                  "id": "c.K05.metinler.04",
+                  "baslik": "Türkçe harfler birden çok bayttır"
+                },
+                {
+                  "id": "c.K05.metinler.05",
+                  "baslik": "Yer hesabı"
+                }
+              ],
+              "uygulamaDersi": "c.k05-metinler"
+            },
+            {
+              "id": "c.K05.string-h",
+              "baslik": "Metin fonksiyonları",
+              "hedefler": [
+                "strcmp sonucunu doğru yorumlar.",
+                "snprintf ile güvenli birleştirir.",
+                "strstr ve strchr ile arar."
+              ],
+              "onBilgi": [
+                "c.K05.metinler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "string/byte/strcmp"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "io/fprintf"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "STR31-C"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K05.string-h.01",
+                  "baslik": "Karşılaştırma: strcmp"
+                },
+                {
+                  "id": "c.K05.string-h.02",
+                  "baslik": "Birleştirme: snprintf"
+                },
+                {
+                  "id": "c.K05.string-h.03",
+                  "baslik": "Kesildi mi?"
+                },
+                {
+                  "id": "c.K05.string-h.04",
+                  "baslik": "Arama"
+                },
+                {
+                  "id": "c.K05.string-h.05",
+                  "baslik": "Sık kullanılanlar"
+                }
+              ],
+              "uygulamaDersi": "c.k05-string-h"
+            },
+            {
+              "id": "c.K05.satir-okuma",
+              "baslik": "Satır okuma",
+              "hedefler": [
+                "fgets ile satır okur.",
+                "Sondaki satır sonunu siler.",
+                "strtol ile sayıyı denetleyerek çevirir."
+              ],
+              "onBilgi": [
+                "c.K05.string-h"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "io/fgets"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "string/byte/strtol"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "ERR34-C"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K05.satir-okuma.01",
+                  "baslik": "fgets: sınırı bilen okuma"
+                },
+                {
+                  "id": "c.K05.satir-okuma.02",
+                  "baslik": "Metinden sayıya: strtol"
+                },
+                {
+                  "id": "c.K05.satir-okuma.03",
+                  "baslik": "Doğru yazana kadar sor"
+                },
+                {
+                  "id": "c.K05.satir-okuma.04",
+                  "baslik": "gets neden yok?"
+                }
+              ],
+              "uygulamaDersi": "c.k05-satir-okuma"
+            }
+          ]
+        },
+        {
+          "id": "c.K06",
+          "kod": "K06",
+          "baslik": "Bellek ve adres",
+          "amac": "Adres ve işaretçi kavramını kurmak, fonksiyona adres vermek.",
+          "konular": [
+            {
+              "id": "c.K06.adres-ve-isaretci",
+              "baslik": "Adres ve işaretçi",
+              "hedefler": [
+                "& ve * işleçlerini ayırır.",
+                "İşaretçi üzerinden değer değiştirir.",
+                "NULL denetimi yapar."
+              ],
+              "onBilgi": [
+                "c.K05.satir-okuma"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/pointer"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "EXP34-C"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K06.adres-ve-isaretci.01",
+                  "baslik": "Adres ve adresteki değer"
+                },
+                {
+                  "id": "c.K06.adres-ve-isaretci.02",
+                  "baslik": "Hiçbir yeri göstermemek: NULL"
+                },
+                {
+                  "id": "c.K06.adres-ve-isaretci.03",
+                  "baslik": "İki işaretçi, tek değer"
+                },
+                {
+                  "id": "c.K06.adres-ve-isaretci.04",
+                  "baslik": "Yıldızın iki anlamı"
+                },
+                {
+                  "id": "c.K06.adres-ve-isaretci.05",
+                  "baslik": "İşaretçinin türü neden var?"
+                }
+              ],
+              "uygulamaDersi": "c.k06-adres-ve-isaretci"
+            },
+            {
+              "id": "c.K06.isaretci-parametre",
+              "baslik": "Fonksiyona adres vermek",
+              "hedefler": [
+                "Adres alan fonksiyon yazar.",
+                "İki sonucu birden döndürür.",
+                "Başarı kodu düzenini kullanır."
+              ],
+              "onBilgi": [
+                "c.K06.adres-ve-isaretci"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/pointer"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/operator_member_access"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K06.isaretci-parametre.01",
+                  "baslik": "Yer değiştirme"
+                },
+                {
+                  "id": "c.K06.isaretci-parametre.02",
+                  "baslik": "İki sonuç"
+                },
+                {
+                  "id": "c.K06.isaretci-parametre.03",
+                  "baslik": "Başarı kodu ve sonuç"
+                },
+                {
+                  "id": "c.K06.isaretci-parametre.04",
+                  "baslik": "Yıldızsız deneme"
+                }
+              ],
+              "uygulamaDersi": "c.k06-isaretci-parametre"
+            },
+            {
+              "id": "c.K06.isaretci-ve-dizi",
+              "baslik": "İşaretçi ve dizi",
+              "hedefler": [
+                "p + i ile d[i] arasındaki bağı kurar.",
+                "İşaretçiyle dizi gezer.",
+                "sizeof tuzağını bilir."
+              ],
+              "onBilgi": [
+                "c.K06.isaretci-parametre"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/array"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/operator_arithmetic"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K06.isaretci-ve-dizi.01",
+                  "baslik": "d[i] aslında *(d + i)"
+                },
+                {
+                  "id": "c.K06.isaretci-ve-dizi.02",
+                  "baslik": "Bitiş adresiyle gezmek"
+                },
+                {
+                  "id": "c.K06.isaretci-ve-dizi.03",
+                  "baslik": "İki adresin farkı"
+                },
+                {
+                  "id": "c.K06.isaretci-ve-dizi.04",
+                  "baslik": "Dizi ile işaretçi aynı şey değildir"
+                },
+                {
+                  "id": "c.K06.isaretci-ve-dizi.05",
+                  "baslik": "Metin gezme kalıbı"
+                }
+              ],
+              "uygulamaDersi": "c.k06-isaretci-ve-dizi"
+            },
+            {
+              "id": "c.K06.const-isaretci",
+              "baslik": "const ile söz vermek",
+              "hedefler": [
+                "const’un neyi koruduğunu okur.",
+                "Yalnız okuyan parametreyi const yazar.",
+                "Geçersiz kalan işaretçiyi tanır."
+              ],
+              "onBilgi": [
+                "c.K06.isaretci-ve-dizi"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/const"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "DCL30-C"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K06.const-isaretci.01",
+                  "baslik": "Değeri korumak"
+                },
+                {
+                  "id": "c.K06.const-isaretci.02",
+                  "baslik": "Derleyici engeller"
+                },
+                {
+                  "id": "c.K06.const-isaretci.03",
+                  "baslik": "Sağdan sola oku"
+                },
+                {
+                  "id": "c.K06.const-isaretci.04",
+                  "baslik": "Artık olmayan yeri göstermek"
+                }
+              ],
+              "uygulamaDersi": "c.k06-const-isaretci"
+            }
+          ]
+        },
+        {
+          "id": "c.K07",
+          "kod": "K07",
+          "baslik": "Kendi türün",
+          "amac": "struct, enum ve bit işlemleriyle kendi veri düzenini kurmak.",
+          "konular": [
+            {
+              "id": "c.K07.struct",
+              "baslik": "struct",
+              "hedefler": [
+                "struct tanımlar ve üyelerine ulaşır.",
+                ". ile -> arasında seçim yapar.",
+                "struct dizisi kurar."
+              ],
+              "onBilgi": [
+                "c.K06.const-isaretci"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/struct"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/struct_initialization"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K07.struct.01",
+                  "baslik": "Üyeleri olan tür"
+                },
+                {
+                  "id": "c.K07.struct.02",
+                  "baslik": "Adresten ulaşmak: ->"
+                },
+                {
+                  "id": "c.K07.struct.03",
+                  "baslik": "struct dizisi"
+                },
+                {
+                  "id": "c.K07.struct.04",
+                  "baslik": "Atama kopyalar"
+                },
+                {
+                  "id": "c.K07.struct.05",
+                  "baslik": "Boyut, üyelerin toplamından büyük olabilir"
+                }
+              ],
+              "uygulamaDersi": "c.k07-struct"
+            },
+            {
+              "id": "c.K07.enum-ve-typedef",
+              "baslik": "enum ve typedef",
+              "hedefler": [
+                "enum ile adlandırılmış sabitler tanımlar.",
+                "typedef ile kısa tür adı kurar.",
+                "enum’u switch ile kullanır."
+              ],
+              "onBilgi": [
+                "c.K07.struct"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/enum"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/typedef"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K07.enum-ve-typedef.01",
+                  "baslik": "Adlı sabitler"
+                },
+                {
+                  "id": "c.K07.enum-ve-typedef.02",
+                  "baslik": "typedef: kısa ad"
+                },
+                {
+                  "id": "c.K07.enum-ve-typedef.03",
+                  "baslik": "enum ve switch birlikte"
+                },
+                {
+                  "id": "c.K07.enum-ve-typedef.04",
+                  "baslik": "enum sınır denetlemez"
+                }
+              ],
+              "uygulamaDersi": "c.k07-enum-ve-typedef"
+            },
+            {
+              "id": "c.K07.bitler",
+              "baslik": "Bitlerle çalışmak",
+              "hedefler": [
+                "&, |, ^, ~ ve kaydırmayı kullanır.",
+                "Tek biti açar, kapatır, sorar.",
+                "Renk değerini parçalarına ayırır."
+              ],
+              "onBilgi": [
+                "c.K07.enum-ve-typedef"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/operator_arithmetic"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K07.bitler.01",
+                  "baslik": "Bit bit işlem"
+                },
+                {
+                  "id": "c.K07.bitler.02",
+                  "baslik": "Tek biti yönetmek"
+                },
+                {
+                  "id": "c.K07.bitler.03",
+                  "baslik": "İzin kodları"
+                },
+                {
+                  "id": "c.K07.bitler.04",
+                  "baslik": "Rengi parçalamak"
+                },
+                {
+                  "id": "c.K07.bitler.05",
+                  "baslik": "İşaretsiz tür kullan"
+                }
+              ],
+              "uygulamaDersi": "c.k07-bitler"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c.ileri",
+      "baslik": "İleri",
+      "sinir": "Dinamik bellek, dosyalar, çok dosyalı düzen ve güvenli C. İş parçacığı ve ağ yok.",
+      "moduller": [
+        {
+          "id": "c.K08",
+          "kod": "K08",
+          "baslik": "Dinamik bellek",
+          "amac": "Belleği çalışırken istemek, büyütmek ve eksiksiz geri vermek.",
+          "konular": [
+            {
+              "id": "c.K08.malloc-ve-free",
+              "baslik": "malloc ve free",
+              "hedefler": [
+                "malloc ve calloc ile yer ayırır.",
+                "Başarısızlığı denetler.",
+                "Her ayırma için tek free yazar."
+              ],
+              "onBilgi": [
+                "c.K07.bitler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "memory/malloc"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "memory/free"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "MEM30-C"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K08.malloc-ve-free.01",
+                  "baslik": "İste, denetle, kullan, geri ver"
+                },
+                {
+                  "id": "c.K08.malloc-ve-free.02",
+                  "baslik": "Yığın ve öbek"
+                },
+                {
+                  "id": "c.K08.malloc-ve-free.03",
+                  "baslik": "malloc sıfırlamaz, calloc sıfırlar"
+                },
+                {
+                  "id": "c.K08.malloc-ve-free.04",
+                  "baslik": "Üç klasik hata"
+                },
+                {
+                  "id": "c.K08.malloc-ve-free.05",
+                  "baslik": "Kendi bilgisayarında denetlemek"
+                }
+              ],
+              "uygulamaDersi": "c.k08-malloc-ve-free"
+            },
+            {
+              "id": "c.K08.buyuyen-dizi",
+              "baslik": "Büyüyen dizi",
+              "hedefler": [
+                "realloc’u güvenli kullanır.",
+                "Adet ile kapasiteyi ayırır.",
+                "İki katına büyütmenin nedenini açıklar."
+              ],
+              "onBilgi": [
+                "c.K08.malloc-ve-free"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 5,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "memory/realloc"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "MEM31-C"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K08.buyuyen-dizi.01",
+                  "baslik": "realloc"
+                },
+                {
+                  "id": "c.K08.buyuyen-dizi.02",
+                  "baslik": "Adet ve kapasite"
+                },
+                {
+                  "id": "c.K08.buyuyen-dizi.03",
+                  "baslik": "Neden iki katı?"
+                },
+                {
+                  "id": "c.K08.buyuyen-dizi.04",
+                  "baslik": "Eski adresler geçersiz olur"
+                }
+              ],
+              "uygulamaDersi": "c.k08-buyuyen-dizi"
+            },
+            {
+              "id": "c.K08.bagli-liste",
+              "baslik": "Bağlı liste",
+              "hedefler": [
+                "Düğüm yapısı kurar.",
+                "Listeyi gezer ve başa ekler.",
+                "Bütün düğümleri geri verir."
+              ],
+              "onBilgi": [
+                "c.K08.buyuyen-dizi"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 5,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/struct"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "MEM30-C"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K08.bagli-liste.01",
+                  "baslik": "Düğüm"
+                },
+                {
+                  "id": "c.K08.bagli-liste.02",
+                  "baslik": "Başa ekle, hepsini geri ver"
+                },
+                {
+                  "id": "c.K08.bagli-liste.03",
+                  "baslik": "Dizi mi, liste mi?"
+                },
+                {
+                  "id": "c.K08.bagli-liste.04",
+                  "baslik": "Düğüm silmek"
+                }
+              ],
+              "uygulamaDersi": "c.k08-bagli-liste"
+            }
+          ]
+        },
+        {
+          "id": "c.K09",
+          "kod": "K09",
+          "baslik": "Dosya ve proje düzeni",
+          "amac": "Dosyalarla çalışmak ve programı birden çok dosyaya bölmek.",
+          "konular": [
+            {
+              "id": "c.K09.dosya",
+              "baslik": "Dosya okuma ve yazma",
+              "hedefler": [
+                "fopen, fprintf, fgets ve fclose kullanır.",
+                "Kip seçimini yapar.",
+                "Açılamayan dosyayı ele alır."
+              ],
+              "onBilgi": [
+                "c.K08.bagli-liste"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "io/fopen"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "io/fgets"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "FIO42-C"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K09.dosya.01",
+                  "baslik": "Aç, yaz, kapat"
+                },
+                {
+                  "id": "c.K09.dosya.02",
+                  "baslik": "Olmayan dosya"
+                },
+                {
+                  "id": "c.K09.dosya.03",
+                  "baslik": "Kipler"
+                },
+                {
+                  "id": "c.K09.dosya.04",
+                  "baslik": "Satırdan değer çözmek"
+                },
+                {
+                  "id": "c.K09.dosya.05",
+                  "baslik": "fgetc neden int döndürür?"
+                }
+              ],
+              "uygulamaDersi": "c.k09-dosya"
+            },
+            {
+              "id": "c.K09.onislemci",
+              "baslik": "Önişlemci",
+              "hedefler": [
+                "#define ile sabit tanımlar.",
+                "Makroda ayraç kullanmanın nedenini açıklar.",
+                "#ifdef ile bölüm seçer."
+              ],
+              "onBilgi": [
+                "c.K09.dosya"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "preprocessor"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "error/assert"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "PRE01-C"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K09.onislemci.01",
+                  "baslik": "Metin yerine metin"
+                },
+                {
+                  "id": "c.K09.onislemci.02",
+                  "baslik": "Ayraçsız makro tuzağı"
+                },
+                {
+                  "id": "c.K09.onislemci.03",
+                  "baslik": "Koşullu derleme"
+                },
+                {
+                  "id": "c.K09.onislemci.04",
+                  "baslik": "Yerini bildiren adlar"
+                },
+                {
+                  "id": "c.K09.onislemci.05",
+                  "baslik": "Ne zaman makro?"
+                }
+              ],
+              "uygulamaDersi": "c.k09-onislemci"
+            },
+            {
+              "id": "c.K09.cok-dosya",
+              "baslik": "Birden çok dosya",
+              "hedefler": [
+                "Başlık ile kaynak dosyanın görevini ayırır.",
+                "Başlık koruması yazar.",
+                "static ve extern’in anlamını bilir."
+              ],
+              "onBilgi": [
+                "c.K09.onislemci"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "preprocessor/include"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/storage_duration"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "PRE06-C"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K09.cok-dosya.01",
+                  "baslik": "Üç dosya"
+                },
+                {
+                  "id": "c.K09.cok-dosya.02",
+                  "baslik": "Başlık koruması"
+                },
+                {
+                  "id": "c.K09.cok-dosya.03",
+                  "baslik": "static fonksiyon: dosyaya özel"
+                },
+                {
+                  "id": "c.K09.cok-dosya.04",
+                  "baslik": "Hangi dosyaya ne yazılır?"
+                },
+                {
+                  "id": "c.K09.cok-dosya.05",
+                  "baslik": "Tırnak ve açılı ayraç"
+                }
+              ],
+              "uygulamaDersi": "c.k09-cok-dosya"
+            }
+          ]
+        },
+        {
+          "id": "c.K10",
+          "kod": "K10",
+          "baslik": "Güvenli C",
+          "amac": "Tanımsız davranıştan kaçınmak, girdiyi denetlemek ve hataları yönetmek.",
+          "konular": [
+            {
+              "id": "c.K10.tanimsiz-davranis",
+              "baslik": "Tanımsız davranış",
+              "hedefler": [
+                "Sık tanımsız davranışları tanır.",
+                "“Bende çalışıyor” sözünün neden yetmediğini açıklar.",
+                "Denetim araçlarını kullanır."
+              ],
+              "onBilgi": [
+                "c.K09.cok-dosya"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 5,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/behavior"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "INT32-C"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "ARR30-C"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K10.tanimsiz-davranis.01",
+                  "baslik": "Üç tür belirsizlik"
+                },
+                {
+                  "id": "c.K10.tanimsiz-davranis.02",
+                  "baslik": "Laboratuvar yakalar, senin bilgisayarın yakalamayabilir"
+                },
+                {
+                  "id": "c.K10.tanimsiz-davranis.03",
+                  "baslik": "Taşmayı işlemden önce sor"
+                },
+                {
+                  "id": "c.K10.tanimsiz-davranis.04",
+                  "baslik": "Denetim araçları"
+                },
+                {
+                  "id": "c.K10.tanimsiz-davranis.05",
+                  "baslik": "Boş işaretçi örneği"
+                }
+              ],
+              "uygulamaDersi": "c.k10-tanimsiz-davranis"
+            },
+            {
+              "id": "c.K10.guvenli-metin",
+              "baslik": "Taşmayan metin",
+              "hedefler": [
+                "Uzunluğu kopyalamadan önce denetler.",
+                "Kesilmeyi hata olarak ele alır.",
+                "Kullanıcı metnini biçim metni yapmaz."
+              ],
+              "onBilgi": [
+                "c.K10.tanimsiz-davranis"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "STR31-C"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "FIO30-C"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "string/byte/strncpy"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K10.guvenli-metin.01",
+                  "baslik": "Sınırlı kopyalama"
+                },
+                {
+                  "id": "c.K10.guvenli-metin.02",
+                  "baslik": "Biçim metni kullanıcıdan gelmez"
+                },
+                {
+                  "id": "c.K10.guvenli-metin.03",
+                  "baslik": "Uzunluğu karşı taraf söylüyorsa"
+                },
+                {
+                  "id": "c.K10.guvenli-metin.04",
+                  "baslik": "strncpy tuzağı"
+                }
+              ],
+              "uygulamaDersi": "c.k10-guvenli-metin"
+            },
+            {
+              "id": "c.K10.hata-yonetimi",
+              "baslik": "Hatayı bildirmek",
+              "hedefler": [
+                "Hata kodu enum’u kurar.",
+                "Kaynakları tek çıkışta geri verir.",
+                "Hata iletisini stderr’e yazar."
+              ],
+              "onBilgi": [
+                "c.K10.guvenli-metin"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "error/errno"
+                },
+                {
+                  "kaynak": "cppreference-c",
+                  "bolum": "language/goto"
+                },
+                {
+                  "kaynak": "cert-c",
+                  "bolum": "ERR33-C"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "c.K10.hata-yonetimi.01",
+                  "baslik": "Hata kodu döndürmek"
+                },
+                {
+                  "id": "c.K10.hata-yonetimi.02",
+                  "baslik": "Tek çıkışta temizlik"
+                },
+                {
+                  "id": "c.K10.hata-yonetimi.03",
+                  "baslik": "errno"
+                },
+                {
+                  "id": "c.K10.hata-yonetimi.04",
+                  "baslik": "İyi hata iletisi"
+                }
+              ],
+              "uygulamaDersi": "c.k10-hata-yonetimi"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "birlesikUygulamalar": [],
+  "projeler": [
+    {
+      "id": "c.proje.hesap-menusu",
+      "baslik": "Menülü hesap makinesi",
+      "duzey": "Kolay",
+      "gorev": "Numarayla seçilen beş işlemi yap; sıfıra bölmeyi ve hatalı girişi programı durdurmadan bildir.",
+      "kabul": "Örnek çözüm, projenin bütün durumlarından geçer; başlangıç kodu ve bilerek bozulan çözümler geçmez.",
+      "gerekli": [
+        "c.K02.scanf",
+        "c.K03.switch",
+        "c.K03.while"
+      ],
+      "durum": "hazir"
+    },
+    {
+      "id": "c.proje.ogrenci-kayit",
+      "baslik": "struct ile öğrenci kayıt sistemi",
+      "duzey": "Orta",
+      "gorev": "En çok 20 kişilik sınıfı numara sırasıyla tut; ekle, bul, güncelle ve sil.",
+      "kabul": "Örnek çözüm, projenin bütün durumlarından geçer; başlangıç kodu ve bilerek bozulan çözümler geçmez.",
+      "gerekli": [
+        "c.K05.diziler",
+        "c.K07.struct",
+        "c.K06.isaretci-parametre"
+      ],
+      "durum": "hazir"
+    },
+    {
+      "id": "c.proje.kutuphane",
+      "baslik": "Dinamik bellekli kütüphane",
+      "duzey": "Zor",
+      "gorev": "Kitap sayısına ve ad uzunluğuna sınır koymadan ödünç takibi yap; aldığın her bloğu geri ver.",
+      "kabul": "Örnek çözüm, projenin bütün durumlarından geçer; başlangıç kodu ve bilerek bozulan çözümler geçmez.",
+      "gerekli": [
+        "c.K08.malloc-ve-free",
+        "c.K08.bagli-liste"
+      ],
+      "durum": "hazir"
+    }
+  ],
+  "degisiklikler": [
+    {
+      "tarih": "2026-12-26",
+      "aciklama": "0.9.7: 37 ders."
+    }
+  ]
+}

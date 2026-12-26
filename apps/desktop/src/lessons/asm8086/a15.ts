@@ -522,12 +522,12 @@ export const L_YON: LessonContent = {
     {
       mistake: "DF'yi ayarlamadan dizi komutu kullanmak",
       why: "Önceki kod DF = 1 bırakmış olabilir.",
-      fix: "Önce CLD.",
+      fix: "Dizi komutundan önce CLD yaz: DF = 0 olur ve adresler ileri doğru artar.",
     },
     {
       mistake: "MOVSW ile bayt sayısını CX'e yazmak",
-      why: "CX tekrar sayısıdır.",
-      fix: "Sözcük sayısını yaz.",
+      why: "Uzunluk bayt olarak hesaplanmıştır; CX ise tekrar sayısıdır.",
+      fix: "MOVSW her tekrarda 2 bayt taşır. CX'e sözcük sayısını, yani bayt sayısının yarısını yaz.",
     },
     {
       mistake: "ES'yi kurmamak",
@@ -1023,17 +1023,17 @@ export const L_MOVS: LessonContent = {
     {
       mistake: "SI ile DI'yı karıştırmak",
       why: "Kopya ters yöne gider.",
-      fix: "SI kaynak, DI hedef.",
+      fix: "SI kaynağı, DI hedefi gösterir. İngilizce adları hatırlatır: source ve destination.",
     },
     {
       mistake: "STOSB öncesi AL'yi hazırlamamak",
       why: "AL'de ne varsa o yazılır.",
-      fix: "Önce MOV AL, değer.",
+      fix: "Yazılacak değeri önce AL'ye koy: MOV AL, 0 ve ardından REP STOSB.",
     },
     {
       mistake: "REP LODSB ile dizi okumaya çalışmak",
-      why: "Yalnız son öğe kalır.",
-      fix: "LODSB'yi döngüde kullan.",
+      why: "Her tekrar AL'nin üzerine yazar; yalnız son öğe kalır.",
+      fix: "LODSB'yi REP olmadan bir döngüye koy ve her öğeyi okuduktan hemen sonra işle.",
     },
   ],
   realWorld: [
@@ -1535,7 +1535,7 @@ export const L_CMPS: LessonContent = {
       heading: "Sıralama karşılaştırması",
       paragraphs: [
         "CMPS kaynak − hedef çıkarmasının bayraklarını kurar; bu yüzden ardından JA/JB gibi atlamalarla sıralama da yapılabilir. Intel kılavuzunun bu konudaki örneği yönü karıştırmaya açık olduğundan burada yalnız eşitlik (ZF) kullanıldı.",
-        "Sıfırla biten metnin boyunu bulma kalıbı (CX = FFFFh, AL = 0, REPNE SCASB, NOT CX, DEC CX) C dilinin strlen işlevinin 8086'daki klasik karşılığıdır.",
+        "Sıfırla biten metnin boyunu bulma kalıbı (CX = FFFFh, AL = 0, REPNE SCASB, NOT CX, DEC CX) C dilinin strlen fonksiyonunun 8086'daki klasik karşılığıdır.",
       ],
     },
   ],
@@ -1551,17 +1551,17 @@ export const L_CMPS: LessonContent = {
     {
       mistake: "Aramada sonucu CX = 0 ile anlamak",
       why: "Son öğe eşleşse de CX = 0 olur.",
-      fix: "ZF'ye bak.",
+      fix: "ZF'ye bak: REPNE SCASB'den sonra ZF = 1 ise aranan bulunmuştur.",
     },
     {
       mistake: "Bulunan öğeyi DI'da sanmak",
-      why: "DI eşleşmenin bir sonrasını gösterir.",
-      fix: "DI − 1.",
+      why: "Arama eşleşmede durur, ama DI o adımda zaten ilerlemiştir.",
+      fix: "Bayt aramada öğenin adresi DI − 1'dir; sözcük aramada DI − 2.",
     },
     {
       mistake: "REPE ile REPNE'yi karıştırmak",
-      why: "Eşitlik denetimi REPE, arama REPNE.",
-      fix: "E = eşit oldukça.",
+      why: "İkisi de tekrar önekidir ve adları tek harfle ayrılır.",
+      fix: "REPE eşit oldukça sürer: iki diziyi karşılaştırır. REPNE eşit olmadıkça sürer: değer arar.",
     },
   ],
   realWorld: [

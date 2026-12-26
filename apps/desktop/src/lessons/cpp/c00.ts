@@ -1187,7 +1187,7 @@ const derleme: LessonContent = {
               "Her C++ deyimi noktalı virgülle biter. Satır sonlarına tek tek bak.",
             ],
             solution: [
-              "5. satırın sonunda noktalı virgül yok. Derleyici deyimin bittiğini anlayamaz ve hatayı çoğu zaman bir sonraki satırda (return 0;) bildirir.",
+              "5. satırın sonunda noktalı virgül yok. Derleyici deyimin bittiğini anlayamaz. Clang (PraxByte’taki derleyici) 5. satırın sonunu, MSVC ise bir sonraki satırı (return 0;) gösterir.",
               `Düzeltme: std::cout << ${lit(m2)} << "\\n";`,
             ],
           };

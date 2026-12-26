@@ -190,14 +190,6 @@
   margin-left: auto;
   color: var(--muted);
 }
-.pb-link-button {
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
 /* Dar pencere: liste üstte, yazı alanı altta. */
 @media (max-width: 720px) {
   .pb-notes {

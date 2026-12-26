@@ -1,3 +1,4 @@
+import { cev } from "../dil";
 import { LANGUAGE_LABELS } from "../editor/types";
 import { FileIcon, FileName } from "../ui/FileIcon";
 import { SAMPLES, type Sample } from "./samples";
@@ -11,8 +12,8 @@ export function DraftMark({
 }) {
   if (!pending && !modified) return null;
   const label = pending
-    ? "Kaydedilmemiş değişiklik"
-    : "Kaydedildi · orijinal örnekten farklı";
+    ? cev("Kaydedilmemiş değişiklik")
+    : cev("Kaydedildi · orijinal örnekten farklı");
   return (
     <span title={label}>
       <span aria-hidden="true" className={pending ? "pb-dot" : "pb-saved-diff"}>
@@ -42,7 +43,7 @@ export function LeftPanel({
   return (
     <div className="pb-panel-body">
       <section aria-labelledby="pb-files-title" className="pb-card-section">
-        <h2 id="pb-files-title">Örnek dosyalar</h2>
+        <h2 id="pb-files-title">{cev("Örnek dosyalar")}</h2>
         <ul className="pb-files">
           {SAMPLES.map((s) => (
             <li key={s.id}>
@@ -71,12 +72,12 @@ export function LeftPanel({
         </ul>
       </section>
       <section aria-labelledby="pb-topic-title" className="pb-card-section">
-        <h2 id="pb-topic-title">Konu</h2>
+        <h2 id="pb-topic-title">{cev("Konu")}</h2>
         <p className="pb-topic-title">{sample.title}</p>
         <p>{sample.summary}</p>
       </section>
       <section aria-labelledby="pb-terms-title" className="pb-card-section">
-        <h2 id="pb-terms-title">Teknik terimler</h2>
+        <h2 id="pb-terms-title">{cev("Teknik terimler")}</h2>
         <dl className="pb-terms">
           {sample.terms.map((t) => (
             <div key={t.term}>

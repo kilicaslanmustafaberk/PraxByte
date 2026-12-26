@@ -15,6 +15,7 @@ const paths = {
   code: "M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16",
   note: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4",
   book: "M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2z",
+  map: "M5 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7 7h6l4 4v4M5 9v5l3 3h9",
   plus: "M12 5v14M5 12h14",
   search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20",
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6",
@@ -48,6 +49,7 @@ const paths = {
   stepBack: "M20 13A8 8 0 0 0 4.8 9.8M4 4.5v5.5h5.5M12 19.5h.01",
   runToCursor: "M5 5v14l8-7zM17 5v14",
   save: "M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6",
+  indent: "M4 5h16M10 10h10M10 14.5h10M4 19h16M4 9.5l3 2.7-3 2.7",
   edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
   copy: "M8 8h11v12H8zM5 16V4h11",
   lightbulb:

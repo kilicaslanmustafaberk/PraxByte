@@ -1,6 +1,8 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { cev } from "../dil";
 import {
   createNote,
+  listNotes,
   type Note,
   type NoteSummary,
   noteAction,
@@ -33,7 +35,9 @@ const BOS: Acik = { id: null, revision: 0, title: "", body: "", savedBody: "" };
  */
 export default function DersNotu(props: {
   session: SessionKey;
-  ders: LessonMeta;
+  ders: Pick<LessonMeta, "id" | "title">;
+  /** Bitirme projesinin teslim notu: aynı not, yalnız adı değişir (0.9.8). */
+  proje?: boolean;
   /** Bu derse bağlı notlar, en yeni önce. */
   notlar: NoteSummary[];
   kapi: RefObject<NotKapisi | null>;
@@ -119,11 +123,12 @@ export default function DersNotu(props: {
   };
   const ac = () => {
     if (metin !== null || mesgul) return;
-    const ilk = notlar[0];
-    void dene(
-      async () => goster(ilk ? await openNote(session, ilk.id) : null),
-      "Ders notu açılamadı. Bölümü kapatıp yeniden aç.",
-    );
+    // Üst bileşenin listesi henüz yüklenmemiş olabilir; boş sanılırsa var olan not kaybolmuş görünür.
+    void dene(async () => {
+      const { notes } = await listNotes(session, false);
+      const ilk = notes.find((n) => n.lessonId === ders.id);
+      goster(ilk ? await openNote(session, ilk.id) : null);
+    }, cev("Ders notu açılamadı. Bölümü kapatıp yeniden aç."));
   };
   const sil = () =>
     void dene(async () => {
@@ -134,14 +139,14 @@ export default function DersNotu(props: {
       goster(null);
       setSilinen(id);
       degisti.current();
-    }, "Not silinemedi. Yeniden dene.");
+    }, cev("Not silinemedi. Yeniden dene."));
   const geriAl = (id: string) =>
     void dene(async () => {
       await noteAction(session, id, "restore");
       goster(await openNote(session, id));
       setSilinen(null);
       degisti.current();
-    }, "Not geri alınamadı. Not defterindeki çöp kutusuna bak.");
+    }, cev("Not geri alınamadı. Not defterindeki çöp kutusuna bak."));
 
   return (
     <details
@@ -149,7 +154,13 @@ export default function DersNotu(props: {
       onToggle={(e) => e.currentTarget.open && ac()}
     >
       <summary>
-        {notlar.length || kayitli ? "Ders notum · notun var" : "Ders notum"}
+        {props.proje
+          ? notlar.length || kayitli
+            ? cev("Teslim notum · notun var")
+            : cev("Teslim notum")
+          : notlar.length || kayitli
+            ? cev("Ders notum · notun var")
+            : cev("Ders notum")}
       </summary>
       {hata && (
         <p className="pb-notice pb-notice-warn" role="alert">
@@ -158,14 +169,14 @@ export default function DersNotu(props: {
       )}
       {silinen && (
         <p className="pb-notice" role="status">
-          Not çöp kutusuna taşındı.{" "}
+          {cev("Not çöp kutusuna taşındı.")}{" "}
           <button
             type="button"
             className="pb-button"
             disabled={mesgul}
             onClick={() => geriAl(silinen)}
           >
-            Geri al
+            {cev("Geri al")}
           </button>
         </p>
       )}
@@ -173,8 +184,16 @@ export default function DersNotu(props: {
         <>
           <textarea
             className="pb-ders-notu-metin"
-            aria-label={`Ders notu: ${ders.title}`}
-            placeholder="Bu dersle ilgili kendi notunu yaz…"
+            aria-label={
+              props.proje
+                ? cev("Teslim notu: {0}", ders.title)
+                : cev("Ders notu: {0}", ders.title)
+            }
+            placeholder={
+              props.proje
+                ? cev("Neyi nasıl çözdüm? Neresi zordu? Neyi geliştirirdim?")
+                : cev("Bu dersle ilgili kendi notunu yaz…")
+            }
             spellCheck={false}
             rows={6}
             maxLength={500000}
@@ -190,8 +209,8 @@ export default function DersNotu(props: {
           <div className="pb-ex-actions">
             <span role="status" className="pb-lesson-summary">
               {durum === "Kaydedilemedi"
-                ? "Kaydedilemedi. Notun ekranda duruyor."
-                : (durum ?? "Yazdıkça kendiliğinden kaydedilir.")}
+                ? cev("Kaydedilemedi. Notun ekranda duruyor.")
+                : (durum ?? cev("Yazdıkça kendiliğinden kaydedilir."))}
             </span>
             {durum === "Kaydedilemedi" && (
               <button
@@ -199,7 +218,7 @@ export default function DersNotu(props: {
                 className="pb-button"
                 onClick={() => void kayit.flush().catch(() => undefined)}
               >
-                Yeniden dene
+                {cev("Yeniden dene")}
               </button>
             )}
             {kayitli && (
@@ -209,7 +228,7 @@ export default function DersNotu(props: {
                   className="pb-button"
                   onClick={props.onNotDefteri}
                 >
-                  Not defterinde aç
+                  {cev("Not defterinde aç")}
                 </button>
                 <button
                   type="button"
@@ -217,18 +236,23 @@ export default function DersNotu(props: {
                   disabled={mesgul}
                   onClick={sil}
                 >
-                  Notu sil
+                  {cev("Notu sil")}
                 </button>
               </>
             )}
           </div>
           {notlar.length > 1 && (
             <p className="pb-lesson-summary">
-              {`Bu derse bağlı ${notlar.length} not var; burada en son düzenlediğin görünür. Diğerleri not defterinde.`}
+              {cev(
+                "Bu derse bağlı {0} not var; burada en son düzenlediğin görünür. Diğerleri not defterinde.",
+                notlar.length,
+              )}
             </p>
           )}
           <p className="pb-lesson-summary">
-            Not yalnız bu profilde, bu bilgisayarda saklanır; şifreli değildir.
+            {cev(
+              "Not yalnız bu profilde, bu bilgisayarda saklanır; şifreli değildir.",
+            )}
           </p>
         </>
       )}

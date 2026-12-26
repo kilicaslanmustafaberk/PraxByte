@@ -1,3 +1,4 @@
+import { cev } from "../dil/index.ts";
 /**
  * Laboratuvar çalışma dosyaları (0.6C.14H): profil taslak tablosunda `lab-<ad>` kimliğiyle
  * tutulur. Ad doğrulaması Rust tarafındakiyle (storage/drafts.rs `is_lab_file`) aynıdır;
@@ -22,11 +23,14 @@ export function adDenetle(
   mevcut: readonly string[],
 ): string | null {
   const t = ad.trim();
-  if (!t) return "Dosya adı boş olamaz.";
-  if (t.length > 40) return "Dosya adı en çok 40 karakter olabilir.";
+  if (!t) return cev("Dosya adı boş olamaz.");
+  if (t.length > 40) return cev("Dosya adı en çok 40 karakter olabilir.");
   if (!AD.test(t))
-    return "Yalnız harf, rakam, tire (-) ve alt çizgi (_) kullanılabilir; boşluk ve nokta kullanılamaz.";
-  if (mevcut.includes(labKimligi(t))) return "Bu adla bir dosya zaten var.";
+    return cev(
+      "Yalnız harf, rakam, tire (-) ve alt çizgi (_) kullanılabilir; boşluk ve nokta kullanılamaz.",
+    );
+  if (mevcut.includes(labKimligi(t)))
+    return cev("Bu adla bir dosya zaten var.");
   return null;
 }
 

@@ -39,10 +39,11 @@ for($i=1;$i -le $Rounds;$i++){
                 if(-not [PraxPerf.Native]::SendUnicodeChar($script:h,$c)){throw 'Etkin değil'}
             }
             Send-Natural $VK.Enter
+            Close-Welcome
         }elseif($i -le 3){
             (Find 'Deneme profilini aç*' 'invoke').P.Invoke()
         }
-        if(-not (WaitHas 'Kod editörünü aç')){throw 'Ana ekran'}
+        if(-not (WaitHome)){throw 'Ana ekran'}
         $focused=[Windows.Automation.AutomationElement]::FocusedElement
         $homeFocus=$focused.Current.Name -eq 'PraxByte'
         $front=[PraxPerf.Native]::GetForegroundWindow() -eq $script:h

@@ -1,3 +1,4 @@
+import { cev } from "../dil/index.ts";
 /**
  * Boşluk doldurma sorularında aynı işi yapan yazımları tanır (0.9.2). Öğrencinin kodu çalıştırılmaz:
  * iki yazım da aynı sade biçime çevrilir ve karşılaştırılır. Yalnız anlamı kesin aynı olan dönüşümler
@@ -361,8 +362,9 @@ export function yakinYanit(
     )
       return {
         durum: "wrong",
-        ileti:
+        ileti: cev(
           "Koşul doğru, ama metinde Türkçe harf var. Harflerin bozulmaması için metnin önüne N yaz: N'…'.",
+        ),
       };
     return null;
   }
@@ -378,8 +380,9 @@ export function yakinYanit(
   if (eski !== yanit && esdegerMi(ex, bosluk, eski))
     return {
       durum: "notice",
-      ileti:
+      ileti: cev(
         "Sonucun doğru. Bu soruda özellikle static_cast kullanmanı bekliyoruz; dönüşümü kodda açıkça gösterir.",
+      ),
     };
   const ad = kabul.find(
     (a) =>

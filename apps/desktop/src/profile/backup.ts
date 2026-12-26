@@ -1,5 +1,7 @@
 import { IN_TAURI } from "../app/platform";
+import { cev, yerel } from "../dil/index.ts";
 import type { SessionKey } from "./api";
+import { geriYuklendi, kayitlariYaz } from "./ogrenciKaydi";
 
 /** Profil yedekleri köprüsü (0.7.14B). Yedek yalnız adıyla belirtilir; arayüz dosya yolu bilmez. */
 export type BackupKind = "otomatik" | "elle" | "once";
@@ -28,27 +30,33 @@ export const BACKUPS_AVAILABLE = IN_TAURI;
 
 export const listBackups = (profileId: string) =>
   call<Backup[]>("backup_list", { profileId });
-export const createBackup = (session: SessionKey, automatic: boolean) =>
-  call<BackupResult>("backup_create", { session, automatic });
-export const restoreBackup = (profileId: string, name: string) =>
-  call<void>("backup_restore", { profileId, name });
+export async function createBackup(session: SessionKey, automatic: boolean) {
+  // Son yapılan çalışma da yedeğe girsin.
+  await kayitlariYaz();
+  return call<BackupResult>("backup_create", { session, automatic });
+}
+export async function restoreBackup(profileId: string, name: string) {
+  await kayitlariYaz();
+  await call<void>("backup_restore", { profileId, name });
+  geriYuklendi(profileId, localStorage);
+}
 export const deleteBackup = (session: SessionKey, name: string) =>
   call<void>("backup_delete", { session, name });
 
 export const BACKUP_LABELS: Record<BackupKind, string> = {
   otomatik: "Otomatik",
-  elle: "Senin aldığın",
-  once: "Geri yükleme öncesi",
+  elle: cev("Senin aldığın"),
+  once: cev("Geri yükleme öncesi"),
 };
 
 export function sizeText(bytes: number): string {
   if (bytes < 1024 * 1024)
-    return `${Math.max(1, Math.round(bytes / 1024)).toLocaleString("tr-TR")} KB`;
-  return `${(bytes / 1024 / 1024).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} MB`;
+    return `${Math.max(1, Math.round(bytes / 1024)).toLocaleString(yerel())} KB`;
+  return `${(bytes / 1024 / 1024).toLocaleString(yerel(), { maximumFractionDigits: 1 })} MB`;
 }
 
 export function dateText(iso: string): string {
   const t = new Date(iso);
-  if (Number.isNaN(t.getTime())) return "Tarih okunamadı";
-  return t.toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short" });
+  if (Number.isNaN(t.getTime())) return cev("Tarih okunamadı");
+  return t.toLocaleString(yerel(), { dateStyle: "long", timeStyle: "short" });
 }

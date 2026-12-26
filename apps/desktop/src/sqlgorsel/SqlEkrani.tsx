@@ -1,26 +1,61 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useGecmisState } from "../app/gecmis";
 import { type Screen, Shell } from "../app/Shell";
+import { cev } from "../dil";
 import { SorguMetni, TabloGorunumu } from "../lessons/tsql/Gorunum";
 import { readSession, writeSession } from "../session";
+import { Iskelet } from "../ui/Iskelet";
 import { Sema } from "./Sema";
-import { VERITABANLARI, type Veritabani } from "./veritabanlari.ts";
+import { SQL_SORULARI } from "./sorular.ts";
+import { konulara, VERITABANLARI, type Veritabani } from "./veritabanlari.ts";
 import "../lessons/dersler.css";
 import "./sqlgorsel.css";
 
 const ANAHTAR = "praxbyte.sqlgorsel";
+/** Açık olan bölüm: görsel anlatım ya da kendi sorgusu. */
+export const KIP = "praxbyte.sqlkip";
 type Sekme = "adim" | "sema" | "veri";
 const SEKMELER: [Sekme, string][] = [
-  ["adim", "Adımlar"],
-  ["sema", "İlişki şeması"],
-  ["veri", "Tablo verisi"],
+  ["adim", cev("Adımlar")],
+  ["sema", cev("İlişki şeması")],
+  ["veri", cev("Tablo verisi")],
 ];
 const ilk = VERITABANLARI[0] as Veritabani;
 
-/** Görsel SQL ortamı: hazır örnek sorguları tablolarla birlikte adım adım gösterir (0.8.4). */
+const SqlCalisma = lazy(() => import("../sqlortam/SqlCalisma"));
+
+/** SQL laboratuvarı: hazır örneklerin görsel anlatımı ve öğrencinin kendi sorgusu (0.9.5). */
 export default function SqlEkrani(props: {
   onNavigate: (s: Screen) => void;
   onDers: (id: string) => void;
+}) {
+  const [kip, setKip] = useState<"gorsel" | "kendi">(
+    readSession<{ kip?: string }>(KIP)?.kip === "kendi" ? "kendi" : "gorsel",
+  );
+  const gec = (k: "gorsel" | "kendi") => {
+    writeSession(KIP, { kip: k });
+    setKip(k);
+  };
+  return kip === "kendi" ? (
+    <Suspense fallback={<Iskelet ad={cev("SQLite çalışma ortamı")} />}>
+      <SqlCalisma
+        {...props}
+        onGorsel={(vt, ornek) => {
+          if (vt) writeSession(ANAHTAR, { vt, ornek });
+          gec("gorsel");
+        }}
+      />
+    </Suspense>
+  ) : (
+    <GorselSql {...props} onKendi={() => gec("kendi")} />
+  );
+}
+
+/** Görsel SQL ortamı: hazır örnek sorguları tablolarla birlikte adım adım gösterir (0.8.4). */
+function GorselSql(props: {
+  onNavigate: (s: Screen) => void;
+  onDers: (id: string) => void;
+  onKendi: () => void;
 }) {
   const kayit = readSession<{ vt?: string; ornek?: string }>(ANAHTAR);
   const [vtId, setVt] = useState(
@@ -63,24 +98,34 @@ export default function SqlEkrani(props: {
     [],
   );
 
+  const soru = ornek && SQL_SORULARI[ornek.id];
+
   return (
     <Shell
       screen="sqllab"
-      trail={["Görsel SQL ortamı", vt.ad]}
+      trail={[cev("SQL çalışma alanı"), vt.ad]}
       unsavedFiles={() => []}
       onBack={() => props.onNavigate("home")}
       onNavigate={props.onNavigate}
       status={
         <span>
-          Hazır örnekler. Bu ekran SQL Server çalıştırmaz ve serbest sorgu kabul
-          etmez.
+          {cev(
+            "Hazır örneklerin adım adım anlatımı. Kendi sorgun SQLite çalışma ortamında çalışır.",
+          )}
         </span>
       }
     >
       <div className="pb-sg">
-        <aside className="pb-sg-sol" aria-label="Veritabanı">
+        <aside className="pb-sg-sol" aria-label={cev("Veritabanı")}>
+          <button
+            type="button"
+            className="pb-button pb-button-primary"
+            onClick={props.onKendi}
+          >
+            {cev("Kendi sorgunu yaz")}
+          </button>
           <label>
-            Örnek veritabanı
+            {cev("Örnek veritabanı")}
             <select
               className="pb-select"
               value={vt.id}
@@ -94,11 +139,14 @@ export default function SqlEkrani(props: {
             </select>
           </label>
           <p>{vt.aciklama}</p>
-          <h2>Tablolar</h2>
+          <h2>{cev("Tablolar")}</h2>
           {vt.tablolar.map((t) => (
             <details key={t.ad} open={t.ad === tablo || undefined}>
               <summary>
-                <strong>{t.ad}</strong> <small>{t.satirlar.length} satır</small>
+                <strong>{t.ad}</strong>{" "}
+                <small>
+                  {t.satirlar.length} {cev("satır")}
+                </small>
               </summary>
               <ul>
                 {t.sutunlar.map((s) => (
@@ -111,8 +159,8 @@ export default function SqlEkrani(props: {
                     {s.ad}
                     <small>
                       {s.tur}
-                      {s.bos ? " · NULL olabilir" : ""}
-                      {s.hedef ? ` · ${s.hedef.tablo} tablosuna` : ""}
+                      {s.bos ? cev(" · NULL olabilir") : ""}
+                      {s.hedef ? cev(" · {0} tablosuna", s.hedef.tablo) : ""}
                     </small>
                   </li>
                 ))}
@@ -122,33 +170,40 @@ export default function SqlEkrani(props: {
                 className="pb-button"
                 onClick={() => tabloAc(t.ad)}
               >
-                {t.ad} verisini göster
+                {t.ad} {cev("verisini göster")}
               </button>
             </details>
           ))}
           <p className="pb-demo-note">
-            <strong>Veride dikkat et:</strong> {vt.dikkat}
+            <strong>{cev("Veride dikkat et:")}</strong> {vt.dikkat}
           </p>
         </aside>
 
         <section className="pb-sg-orta" aria-labelledby="pb-sg-soru">
           <label>
-            Hazır örnek
+            {cev("Hazır örnek")}
             <select
               className="pb-select"
               value={ornek?.id}
               onChange={(e) => sec(vt.id, e.target.value)}
             >
-              {vt.ornekler.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.ad}
-                </option>
+              {konulara(vt.ornekler).map(([konu, l]) => (
+                <optgroup key={konu} label={konu}>
+                  {l.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.ad}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </label>
           <h1 id="pb-sg-soru">{ornek?.soru}</h1>
           {betik && <SorguMetni satirlar={betik.sql} etkin={a?.satir} />}
-          <ol className="pb-sg-asama" aria-label="Mantıksal işlem sırası">
+          <ol
+            className="pb-sg-asama"
+            aria-label={cev("Mantıksal işlem sırası")}
+          >
             {asamalar.map((x) => (
               <li key={x.bas}>
                 <button
@@ -165,7 +220,9 @@ export default function SqlEkrani(props: {
             ))}
           </ol>
           <p role="status" className="pb-demo-text">
-            <strong>{`${a?.asama} · adım ${i + 1} / ${son + 1}`}</strong>
+            <strong>
+              {cev("{0} · adım {1} / {2}", a?.asama, i + 1, son + 1)}
+            </strong>
             <br />
             {a?.not}
           </p>
@@ -176,7 +233,7 @@ export default function SqlEkrani(props: {
               disabled={i === 0}
               onClick={() => setI(i - 1)}
             >
-              Önceki adım
+              {cev("Önceki adım")}
             </button>
             <button
               type="button"
@@ -187,7 +244,7 @@ export default function SqlEkrani(props: {
                 setSekme("adim");
               }}
             >
-              Sonraki adım
+              {cev("Sonraki adım")}
             </button>
             <button
               type="button"
@@ -197,15 +254,27 @@ export default function SqlEkrani(props: {
                 setSekme("adim");
               }}
             >
-              Sonuca git
+              {cev("Sonuca git")}
             </button>
             <button type="button" className="pb-button" onClick={() => setI(0)}>
-              Baştan
+              {cev("Baştan")}
             </button>
           </div>
+          {soru && (
+            <div className="pb-sg-soru">
+              <p>
+                <strong>{cev("Önce tahmin et:")}</strong> {soru.soru}
+              </p>
+              <details key={ornek?.id}>
+                <summary>{cev("Yanıtı göster")}</summary>
+                <p>{soru.yanit}</p>
+              </details>
+            </div>
+          )}
           <p className="pb-demo-note">
-            Adımlar sorgunun anlamını açıklayan mantıksal sıradır. SQL Server,
-            aynı sonucu veren başka bir fiziksel sıra (sorgu planı) seçebilir.
+            {cev(
+              "Adımlar sorgunun anlamını açıklayan mantıksal sıradır. SQL Server, aynı sonucu veren başka bir fiziksel sıra (sorgu planı) seçebilir.",
+            )}
           </p>
           {ornek && (
             <button
@@ -213,13 +282,17 @@ export default function SqlEkrani(props: {
               className="pb-button"
               onClick={() => props.onDers(ornek.ders)}
             >
-              Bu konunun dersini aç
+              {cev("Bu konunun dersini aç")}
             </button>
           )}
         </section>
 
-        <section className="pb-sg-sag" aria-label="Tablolar ve şema">
-          <div role="tablist" aria-label="Görünüm" className="pb-sg-sekme">
+        <section className="pb-sg-sag" aria-label={cev("Tablolar ve şema")}>
+          <div
+            role="tablist"
+            aria-label={cev("Görünüm")}
+            className="pb-sg-sekme"
+          >
             {SEKMELER.map(([id, ad]) => (
               <button
                 key={id}
@@ -245,7 +318,7 @@ export default function SqlEkrani(props: {
                   // biome-ignore lint/suspicious/noArrayIndexKey: tablolar sabit sırada
                   key={n}
                   {...t}
-                  bosMetin="Bu tabloda henüz satır yok."
+                  bosMetin={cev("Bu tabloda henüz satır yok.")}
                 />
               ))}
             {sekme === "sema" && (

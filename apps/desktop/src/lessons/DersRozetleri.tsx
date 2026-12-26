@@ -1,3 +1,4 @@
+import { cev } from "../dil";
 import type { DersOzeti } from "./durum";
 
 /** Dersin durumu (0.8.7C). Başlanmamış derste rozet gösterilmez. */
@@ -22,10 +23,10 @@ export function DersRozetleri({
         </span>
       )}
       {o?.tekrar && (
-        <span className="pb-badge pb-badge-warn">Tekrar gerekli</span>
+        <span className="pb-badge pb-badge-warn">{cev("Tekrar gerekli")}</span>
       )}
-      {o?.yerImi && <span className="pb-badge">Yer imi</span>}
-      {not && <span className="pb-badge">Not</span>}
+      {o?.yerImi && <span className="pb-badge">{cev("Yer imi")}</span>}
+      {not && <span className="pb-badge">{cev("Not")}</span>}
     </span>
   );
 }

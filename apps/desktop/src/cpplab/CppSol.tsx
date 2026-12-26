@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { cev } from "../dil";
 import { Icon } from "../ui/icons";
+import { useSeciliGorunur } from "../ui/seciliGorunur";
 import { ORNEK_BILGI, ORNEK_GRUPLARI, ornekAdi } from "./bicim.ts";
 import type { useCppDosyalari } from "./dosyalar";
-import { eslesir, ornekEslesir } from "./liste.ts";
+import { eslesir, kopyaAdi, ornekEslesir } from "./liste.ts";
 import { ORNEK_ANLATIMI } from "./ornekAnlatim.ts";
 import type { SabitOrnek } from "./types.ts";
 
@@ -22,12 +24,14 @@ export function Dosyalarim(p: {
   ac: (id: string) => void;
   yeni: (ad: string, temelProgram: boolean) => void;
   adlandirildi: (eski: string, yeni: string) => void;
+  /** Editördeki kodu bu adla yeni bir dosyaya yazar ve onu açar. */
+  kopyala: (ad: string) => void;
   sil: () => void;
   kaliciSilindi: (id: string) => void;
 }) {
   const b = p.belgeler;
   const { dosya } = b;
-  const [form, setForm] = useState<"yeni" | "adlandir" | null>(null);
+  const [form, setForm] = useState<"yeni" | "adlandir" | "kopya" | null>(null);
   const [ad, setAd] = useState("");
   const [temel, setTemel] = useState(
     () => localStorage.getItem(TEMEL_ANAHTARI) === "1",
@@ -47,13 +51,20 @@ export function Dosyalarim(p: {
     if (form) adKutusu.current?.select();
   }, [form]);
 
-  const formAc = (f: "yeni" | "adlandir") => {
-    setAd(f === "adlandir" && dosya ? dosya.slice(4) : "");
+  const formAc = (f: "yeni" | "adlandir" | "kopya") => {
+    setAd(
+      f === "yeni" || !dosya
+        ? ""
+        : f === "kopya"
+          ? kopyaAdi(dosya.slice(4), b.isimler)
+          : dosya.slice(4),
+    );
     setForm(f);
   };
   const gonder = () => {
     if (!ad.trim()) return;
     if (form === "yeni") return p.yeni(ad, temel);
+    if (form === "kopya") return p.kopyala(ad);
     if (!dosya) return;
     if (ad.trim() === dosya.slice(4)) return setForm(null);
     const eski = dosya;
@@ -62,10 +73,13 @@ export function Dosyalarim(p: {
   const gorunen = b.isimler.filter((id) => eslesir(id.slice(4), p.arama));
 
   return (
-    <section className="cpp-bolum cpp-dosyalarim" aria-label="Dosyalarım">
+    <section
+      className="cpp-bolum cpp-dosyalarim"
+      aria-label={cev("Dosyalarım")}
+    >
       <div className="cpp-bolum-bas">
         <h2>
-          Dosyalarım{" "}
+          {cev("Dosyalarım")}{" "}
           {b.isimler.length > 0 && (
             <span className="cpp-sayi">({b.isimler.length})</span>
           )}
@@ -78,7 +92,7 @@ export function Dosyalarim(p: {
           onClick={() => formAc("yeni")}
         >
           <Icon name="plus" size={14} />
-          Yeni dosya
+          {cev("Yeni dosya")}
         </button>
       </div>
       {form && (
@@ -96,7 +110,11 @@ export function Dosyalarim(p: {
           }}
         >
           <label htmlFor="cpp-ad">
-            {form === "yeni" ? "Yeni dosyanın adı" : "Yeni ad"}
+            {form === "yeni"
+              ? cev("Yeni dosyanın adı")
+              : form === "kopya"
+                ? cev("Kopyanın adı")
+                : cev("Yeni ad")}
           </label>
           <input
             id="cpp-ad"
@@ -106,7 +124,7 @@ export function Dosyalarim(p: {
             maxLength={40}
             autoComplete="off"
             spellCheck={false}
-            placeholder="Örneğin toplam"
+            placeholder={cev("Örneğin toplam")}
             onChange={(e) => setAd(e.target.value)}
           />
           {form === "yeni" && (
@@ -122,7 +140,7 @@ export function Dosyalarim(p: {
                   );
                 }}
               />
-              Temel programla başla (iostream ve main)
+              {cev("Temel programla başla (iostream ve main)")}
             </label>
           )}
           <div className="cpp-dosya-islem">
@@ -131,21 +149,26 @@ export function Dosyalarim(p: {
               disabled={!ad.trim() || !etkin}
               type="submit"
             >
-              {form === "yeni" ? "Oluştur" : "Adı değiştir"}
+              {form === "yeni"
+                ? cev("Oluştur")
+                : form === "kopya"
+                  ? cev("Farklı kaydet")
+                  : cev("Adı değiştir")}
             </button>
             <button
               className="pb-button"
               type="button"
               onClick={() => setForm(null)}
             >
-              Vazgeç
+              {cev("Vazgeç")}
             </button>
           </div>
         </form>
       )}
       {b.sonSilinen && (
         <output className="cpp-not cpp-geri-al">
-          {b.sonSilinen.slice(4)}.cpp çöp kutusuna taşındı.{" "}
+          {b.sonSilinen.slice(4)}
+          {cev(".cpp çöp kutusuna taşındı.")}{" "}
           <button
             type="button"
             className="pb-link-button"
@@ -155,19 +178,20 @@ export function Dosyalarim(p: {
               if (id) void b.geriYukle(id).then((ok) => ok && p.ac(id));
             }}
           >
-            Geri al
+            {cev("Geri al")}
           </button>
         </output>
       )}
       <div className="cpp-kaydir">
         {b.hazir && b.isimler.length === 0 && (
           <p className="cpp-not">
-            Henüz dosyan yok. Yeni dosya oluştur ya da bir örneği “Kopyala ve
-            düzenle” ile aç.
+            {cev(
+              "Henüz dosyan yok. Yeni dosya oluştur ya da bir örneği “Kopyala ve düzenle” ile aç.",
+            )}
           </p>
         )}
         {b.isimler.length > 0 && gorunen.length === 0 && (
-          <p className="cpp-not">Aramaya uyan dosya yok.</p>
+          <p className="cpp-not">{cev("Aramaya uyan dosya yok.")}</p>
         )}
         <ul className="cpp-ornekler">
           {gorunen.map((id) => (
@@ -181,9 +205,10 @@ export function Dosyalarim(p: {
                   if (dosya !== id) p.ac(id);
                 }}
               >
-                {id.slice(4)}.cpp
+                {id.slice(4)}
+                {".cpp"}
               </button>
-              {dosya === id && form !== "adlandir" && (
+              {dosya === id && form !== "adlandir" && form !== "kopya" && (
                 <div className="cpp-satir-islem">
                   <button
                     type="button"
@@ -191,16 +216,27 @@ export function Dosyalarim(p: {
                     disabled={!etkin}
                     onClick={() => formAc("adlandir")}
                   >
-                    Yeniden adlandır
+                    {cev("Yeniden adlandır")}
                   </button>
                   <button
                     type="button"
                     className="pb-link-button"
                     disabled={!etkin}
-                    title="Çöp kutusuna taşır; geri alınabilir"
+                    title={cev(
+                      "Açık kodu yeni bir dosyaya yazar; bu dosya olduğu gibi kalır",
+                    )}
+                    onClick={() => formAc("kopya")}
+                  >
+                    {cev("Farklı kaydet")}
+                  </button>
+                  <button
+                    type="button"
+                    className="pb-link-button"
+                    disabled={!etkin}
+                    title={cev("Çöp kutusuna taşır; geri alınabilir")}
                     onClick={p.sil}
                   >
-                    Sil
+                    {cev("Sil")}
                   </button>
                 </div>
               )}
@@ -209,18 +245,24 @@ export function Dosyalarim(p: {
         </ul>
         {b.cop.length > 0 && (
           <details className="cpp-cop">
-            <summary>Çöp kutusu ({b.cop.length})</summary>
+            <summary>
+              {cev("Çöp kutusu (")}
+              {b.cop.length})
+            </summary>
             <ul>
               {b.cop.map((c) => (
                 <li key={c.id}>
-                  <span title={c.id.slice(4)}>{c.id.slice(4)}.cpp</span>
+                  <span title={c.id.slice(4)}>
+                    {c.id.slice(4)}
+                    {".cpp"}
+                  </span>
                   <button
                     type="button"
                     className="pb-link-button"
                     disabled={!etkin}
                     onClick={() => void b.geriYukle(c.id)}
                   >
-                    Geri yükle
+                    {cev("Geri yükle")}
                   </button>
                   <button
                     type="button"
@@ -234,7 +276,9 @@ export function Dosyalarim(p: {
                         .then((ok) => ok && p.kaliciSilindi(c.id));
                     }}
                   >
-                    {kaliciOnay === c.id ? "Eminim, kalıcı sil" : "Kalıcı sil"}
+                    {kaliciOnay === c.id
+                      ? cev("Eminim, kalıcı sil")
+                      : cev("Kalıcı sil")}
                   </button>
                 </li>
               ))}
@@ -256,12 +300,14 @@ export function HazirOrnekler(p: {
   /** Denenecek girdiyi girdi kutusuna koyar; programı çalıştırmaz. */
   dene: (girdi: string) => void;
 }) {
+  const kap = useRef<HTMLDivElement>(null);
+  useSeciliGorunur(kap, p.hazir ? p.secili : null);
   const araniyor = p.arama.trim() !== "";
   const gruplar = ORNEK_GRUPLARI.map((grup) => ({
     grup,
     ogeler: p.liste.filter(
       (o) =>
-        (ORNEK_BILGI[o.ad]?.grup ?? "Laboratuvar denemeleri") === grup &&
+        (ORNEK_BILGI[o.ad]?.grup ?? cev("Laboratuvar denemeleri")) === grup &&
         // Proje çözümü kendiliğinden gösterilmez; yalnız açıksa listelenir.
         (grup !== "Proje çözümleri" || o.ad === p.secili) &&
         ornekEslesir(o.ad, p.arama),
@@ -269,13 +315,13 @@ export function HazirOrnekler(p: {
   })).filter((g) => g.ogeler.length > 0);
 
   return (
-    <section className="cpp-bolum cpp-hazir" aria-label="Hazır örnekler">
+    <section className="cpp-bolum cpp-hazir" aria-label={cev("Hazır örnekler")}>
       <div className="cpp-bolum-bas">
-        <h2>Hazır örnekler</h2>
+        <h2>{cev("Hazır örnekler")}</h2>
       </div>
-      <div id="cpp-ornek-listesi" className="cpp-kaydir">
+      <div id="cpp-ornek-listesi" className="cpp-kaydir" ref={kap}>
         {araniyor && gruplar.length === 0 && (
-          <p className="cpp-not">Aramaya uyan örnek yok.</p>
+          <p className="cpp-not">{cev("Aramaya uyan örnek yok.")}</p>
         )}
         {gruplar.map(({ grup, ogeler }) => (
           <details
@@ -311,7 +357,8 @@ export function HazirOrnekler(p: {
                         <p>{bilgi.aciklama}</p>
                         {bilgi.hedef && (
                           <p>
-                            <strong>Öğrenme hedefi:</strong> {bilgi.hedef}
+                            <strong>{cev("Öğrenme hedefi:")}</strong>{" "}
+                            {bilgi.hedef}
                           </p>
                         )}
                         <OrnekAyrintisi
@@ -343,9 +390,9 @@ function OrnekAyrintisi(p: {
   return (
     <div className="cpp-anlatim">
       <details>
-        <summary>Adım adım</summary>
+        <summary>{cev("Adım adım")}</summary>
         <p>
-          <strong>Nerede işe yarar?</strong> {a.kullanim}
+          <strong>{cev("Nerede işe yarar?")}</strong> {a.kullanim}
         </p>
         <ol>
           {a.adimlar.map((x) => (
@@ -355,9 +402,14 @@ function OrnekAyrintisi(p: {
       </details>
       {a.dene.length > 0 && (
         <details>
-          <summary>Kendin dene ({a.dene.length})</summary>
+          <summary>
+            {cev("Kendin dene (")}
+            {a.dene.length})
+          </summary>
           <p>
-            Girdiyi kutuya koy, sonucu tahmin et, sonra çalıştırıp karşılaştır.
+            {cev(
+              "Girdiyi kutuya koy, sonucu tahmin et, sonra çalıştırıp karşılaştır.",
+            )}
           </p>
           <ul>
             {a.dene.map((x) => (
@@ -370,10 +422,12 @@ function OrnekAyrintisi(p: {
                   disabled={p.kilitli}
                   onClick={() => p.dene(x.girdi)}
                 >
-                  {x.girdi === "" ? "Girdi kutusunu boşalt" : "Girdiye koy"}
+                  {x.girdi === ""
+                    ? cev("Girdi kutusunu boşalt")
+                    : cev("Girdiye koy")}
                 </button>
                 <details>
-                  <summary>Beklenen sonuç</summary>
+                  <summary>{cev("Beklenen sonuç")}</summary>
                   <pre>{x.sonuc.join("\n")}</pre>
                 </details>
               </li>
@@ -382,7 +436,7 @@ function OrnekAyrintisi(p: {
         </details>
       )}
       <details>
-        <summary>Sık yapılan hatalar</summary>
+        <summary>{cev("Sık yapılan hatalar")}</summary>
         <ul>
           {a.hatalar.map((x) => (
             <li key={x}>{x}</li>

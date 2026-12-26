@@ -270,6 +270,32 @@ fn wasi_paketi_sorunluysa_ogrenci_kodu_calismaz_ornekler_calisir() {
     }
 }
 
+/// C programı C derleyicisiyle derlenir: C'ye özgü yazım geçer, C++ yazımı hata verir.
+#[test]
+#[ignore = "iki C++ paketi gerekir"]
+fn c_programi_c_standardiyla_derlenir_ve_calisir() {
+    let lab = CppLab::yeni(ayar());
+    let p = profil("a");
+    let o = lab.ac(p.clone()).unwrap();
+    // C++'ta hata olan iki şey: `new` adında değişken ve malloc sonucunun dönüştürülmemesi.
+    let k = "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *new = malloc(3 * sizeof *new);\n    if (!new) return 1;\n    if (scanf(\"%d\", &new[2]) != 1) return 2;\n    printf(\"%ld %d\\n\", __STDC_VERSION__, new[2]);\n    free(new);\n    return 0;\n}\n";
+    let d = lab.derle_c(o, &p, k, &sessiz).unwrap();
+    assert!(d.basarili, "{}", d.ham_tani);
+    let c = lab.calistir(o, &p, d.istek, "41\n", &sessiz).unwrap();
+    assert_eq!((c.durum, c.cikis), ("bitti", 0));
+    assert_eq!(c.stdout, "201710 41\n");
+    let d = lab
+        .derle_c(o, &p, "#include <iostream>\nint main() { return 0; }\n", &sessiz)
+        .unwrap();
+    assert!(!d.basarili && !d.tanilar.is_empty(), "{}", d.ham_tani);
+    // Sınır dışı dizi erişimi satırıyla bildirilir.
+    let k = "#include <stdio.h>\nint main(void) {\n    int v[3] = {1, 2, 3};\n    int i = 7;\n    printf(\"%d\", v[i]);\n    return 0;\n}\n";
+    let d = lab.derle_c(o, &p, k, &sessiz).unwrap();
+    let c = lab.calistir(o, &p, d.istek, "", &sessiz).unwrap();
+    let t = c.tuzak.unwrap();
+    assert_eq!((t.neden.as_str(), t.satir), ("diziSiniri", Some(5)));
+}
+
 #[test]
 #[ignore = "iki C++ paketi gerekir"]
 fn ogrenci_dosyasi_wasi_ortaminda_derlenir_ve_calisir() {
@@ -369,6 +395,23 @@ fn ogrenci_programi_etkilesimli_calisir_ve_durdurulur() {
     lab.profil_degisti();
     let e = lab.derle_ogrenci(o, &p, OGRENCI, &sessiz).unwrap_err();
     assert_eq!(e.kod, "eskiOturum");
+}
+
+/// 0.9.5: kullanıcının değiştirebildiği klasördeki paketle öğrenci kodu derlenmez.
+#[test]
+#[ignore = "iki C++ paketi gerekir"]
+fn korumasiz_paketle_ogrenci_kodu_derlenmez() {
+    let mut a = ayar();
+    a.wasi.korumali_ust = a.wasi.paket.parent().map(Into::into);
+    let lab = CppLab::yeni(a);
+    let p = profil("a");
+    assert_eq!(lab.ogrenci_paketi_sorunu().unwrap().kod, "wasiKorumasiz");
+    let o = lab.ac(p.clone()).unwrap();
+    let h = lab
+        .derle_ogrenci(o, &p, "int main() {}\n", &sessiz)
+        .unwrap_err();
+    assert_eq!(h.kod, "wasiKorumasiz");
+    lab.kapat(o).unwrap();
 }
 
 #[test]

@@ -1,5 +1,5 @@
 use super::{ProfileDb, Result, StorageError};
-use rusqlite::{params, TransactionBehavior};
+use rusqlite::{TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -307,7 +307,11 @@ pub(super) fn cpp_tablosunu_hazirla(conn: &mut rusqlite::Connection) -> Result<u
             [&hedef],
             |r| r.get::<_, bool>(0),
         )? {
-            let ek = if n == 1 { "-eski".to_owned() } else { format!("-eski{n}") };
+            let ek = if n == 1 {
+                "-eski".to_owned()
+            } else {
+                format!("-eski{n}")
+            };
             let govde: String = id[4..].chars().take(40 - ek.chars().count()).collect();
             hedef = format!("cpp-{govde}{ek}");
             n += 1;
@@ -349,7 +353,11 @@ impl ProfileDb {
     }
 
     /// Etkin (silinmemiş) dosya adları; `haric` karşılaştırmaya katılmaz.
-    fn cpp_ad_cakisiyor(tx: &rusqlite::Transaction<'_>, id: &str, haric: Option<&str>) -> Result<bool> {
+    fn cpp_ad_cakisiyor(
+        tx: &rusqlite::Transaction<'_>,
+        id: &str,
+        haric: Option<&str>,
+    ) -> Result<bool> {
         let mut stmt = tx.prepare("SELECT document_id FROM cpp_files WHERE deleted_at IS NULL")?;
         let adlar = stmt.query_map([], |r| r.get::<_, String>(0))?;
         for ad in adlar {
@@ -389,7 +397,7 @@ impl ProfileDb {
             Some(true) => {
                 return Err(StorageError::CppFile(
                     "Bu ad çöp kutusundaki bir dosyada kullanılıyor; dosya kaydedilmedi.",
-                ))
+                ));
             }
             None => {
                 if Self::cpp_ad_cakisiyor(&tx, &draft.id, None)? {
@@ -452,7 +460,12 @@ impl ProfileDb {
         Ok(revision + 1)
     }
 
-    pub(super) fn cpp_yeniden_adlandir(&mut self, revision: i64, eski: &str, yeni: &str) -> Result<i64> {
+    pub(super) fn cpp_yeniden_adlandir(
+        &mut self,
+        revision: i64,
+        eski: &str,
+        yeni: &str,
+    ) -> Result<i64> {
         if !cpp_dosyasi(eski) || !cpp_dosyasi(yeni) {
             return Err(StorageError::InvalidDraft);
         }
@@ -461,7 +474,9 @@ impl ProfileDb {
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
         Self::surumu_ilerlet(&tx, revision)?;
         if Self::cpp_durum(&tx, eski)? != Some(false) {
-            return Err(StorageError::CppFile("Yeniden adlandırılacak dosya bulunamadı."));
+            return Err(StorageError::CppFile(
+                "Yeniden adlandırılacak dosya bulunamadı.",
+            ));
         }
         if eski != yeni {
             if Self::cpp_durum(&tx, yeni)? == Some(true) {

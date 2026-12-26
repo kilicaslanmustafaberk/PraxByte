@@ -4,7 +4,15 @@
  * C++ ve Assembly örnekleri `tests/unit/karsilastirma.test.mjs` ve `tools/egitim/karsilastirma-dogrula.mjs`
  * ile sınanır; T-SQL sonuçları gerçek SQL Server'da henüz denenmedi.
  */
-export type KarsilastirmaDili = "asm8086" | "cpp" | "tsql";
+import { EK_KARSILASTIRMALAR } from "./karsilastirmalar-ek.ts";
+import { JS_YAKLASIMLARI } from "./karsilastirmalar-js.ts";
+import {
+  PYC_YAKLASIMLARI,
+  YENI_KARSILASTIRMALAR,
+} from "./karsilastirmalar-pyc.ts";
+
+export type KarsilastirmaDili =
+  "asm8086" | "cpp" | "tsql" | "javascript" | "python" | "c";
 
 export interface Yaklasim {
   aciklama: string;
@@ -19,10 +27,12 @@ export interface Karsilastirma {
   amac: string;
   fark: string;
   yanilgi: string;
-  diller: Record<KarsilastirmaDili, Yaklasim>;
+  /** Öteki dillerin yanı ayrı dosyalardan eklenir: karsilastirmalar-js.ts ve karsilastirmalar-pyc.ts. */
+  diller: Record<"asm8086" | "cpp" | "tsql", Yaklasim> &
+    Partial<Record<"javascript" | "python" | "c", Yaklasim>>;
 }
 
-export const KARSILASTIRMALAR: Karsilastirma[] = [
+const TEMEL: Karsilastirma[] = [
   {
     id: "degiskenler",
     baslik: "Değişkenler",
@@ -56,7 +66,7 @@ export const KARSILASTIRMALAR: Karsilastirma[] = [
     id: "veri-turleri",
     baslik: "Veri türleri ve sınırlar",
     amac: "Bir değer için ne kadar yer ayrılacağını ve hangi değerlerin sığacağını belirlemek.",
-    fark: "Sığmayan değerde üçü farklı davranır: Assembly bayrakla haber verir, C++'ta işaretsiz tür başa döner, SQL Server hata verir.",
+    fark: "Sığmayan değerde diller farklı davranır: Assembly bayrakla haber verir, C++'ta işaretsiz tür başa döner, SQL Server hata verir.",
     yanilgi:
       "C++'ta her taşmanın başa döneceğini sanmak. Bu yalnız işaretsiz türlerde kesindir; int taşması tanımsız davranıştır.",
     diller: {
@@ -116,7 +126,7 @@ export const KARSILASTIRMALAR: Karsilastirma[] = [
     id: "sayilarin-bellekte-tutulmasi",
     baslik: "Eksi sayıların tutulması",
     amac: "Eksi sayıları bitlerle göstermek.",
-    fark: "Üçü de ikiye tümleyen kullanır. Bitlere nasıl bakılacağını Assembly'de seçtiğin komut, diğerlerinde veri türü belirler.",
+    fark: "Assembly, C, C++ ve SQL Server ikiye tümleyen kullanır. Bitlere nasıl bakılacağını Assembly'de seçtiğin komut, diğerlerinde veri türü belirler.",
     yanilgi:
       "Bellekte ayrı bir eksi işareti aramak. −1'in bütün bitleri 1'dir; işaret yalnız yorumda ortaya çıkar.",
     diller: {
@@ -381,7 +391,7 @@ export const KARSILASTIRMALAR: Karsilastirma[] = [
     id: "tamsayi-bolmesi",
     baslik: "Tamsayı bölmesi",
     amac: "17'yi 5'e bölüp bölümü ve kalanı bulmak.",
-    fark: "Üçünde de kesir atılır. Assembly ikisini tek komutla verir; diğerlerinde bölüm ve kalan için ayrı işleç kullanılır.",
+    fark: "Assembly, C, C++ ve T-SQL kesri atar; Python ve JavaScript ondalıklı sonuç verir. Assembly bölümü ve kalanı tek komutla verir; diğerlerinde bölüm ve kalan için ayrı işleç kullanılır.",
     yanilgi:
       "Sıfıra bölmenin her yerde aynı hatayı vereceğini sanmak. 8086 kesme üretir, SQL Server varsayılan ayarlarda hata verir, C++'ta davranış tanımsızdır.",
     diller: {
@@ -560,6 +570,22 @@ export const KARSILASTIRMALAR: Karsilastirma[] = [
       },
     },
   },
+  ...EK_KARSILASTIRMALAR,
+];
+
+export const KARSILASTIRMALAR: Karsilastirma[] = [
+  ...TEMEL.map((k) => {
+    const javascript = JS_YAKLASIMLARI[k.id];
+    return {
+      ...k,
+      diller: {
+        ...k.diller,
+        ...(javascript && { javascript }),
+        ...PYC_YAKLASIMLARI[k.id],
+      },
+    };
+  }),
+  ...YENI_KARSILASTIRMALAR,
 ];
 
 /** Dersin bağlı olduğu karşılaştırmalar. */

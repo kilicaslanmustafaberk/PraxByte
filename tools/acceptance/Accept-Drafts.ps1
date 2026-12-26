@@ -46,6 +46,7 @@ using System.Runtime.InteropServices;
 public static class TestPopup {
     [DllImport("user32.dll")] public static extern IntPtr GetLastActivePopup(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr hwnd, int cmd);
+    [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hwnd);
 }
 '@
     $dlg = $null
@@ -86,17 +87,37 @@ public static class TestPopup {
     if (-not $sent) {throw 'Dosya adı kutusu bulunamadı.'}
     Start-Sleep -Milliseconds 200
     if (-not [PraxPerf.Native]::SendKey($popup,[uint16[]]@(),[uint16]$VK.Enter)) {throw 'Seçici etkin değil.'}
-    Verify-Step 'Kopya ayrı kaldı' ((WaitHas '*Kurtarma kopyası oluşturuldu*') -and (Has 'Kaydedilemedi') -and [IO.File]::ReadAllText($dest).Contains('ÇığİşABC'))
+    # Windows'un ad önerisi listesi açıksa ilk Enter yalnız listeyi kapatır; pencere kapanmadıysa durum yazılır ve Kaydet düğmesi kullanılır.
+    $watch.Restart()
+    while ([TestPopup]::IsWindow($popup) -and $watch.ElapsedMilliseconds -lt 1500) { Start-Sleep -Milliseconds 100 }
+    if ([TestPopup]::IsWindow($popup)) {
+        Rec 'secici_enter_sonrasi_acik' ([Windows.Automation.AutomationElement]::FocusedElement.Current.ClassName)
+        [void][Win]::Capture($popup,(Join-Path $ShotDir 'secici-acik.png'))
+        $kaydet = $dlg.FindFirst([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::AutomationIdProperty,'1')))
+        if (-not $kaydet) { throw 'Kaydet düğmesi bulunamadı.' }
+        $kaydet.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    }
+    $bildirim = WaitHas '*Kurtarma kopyası oluşturuldu*'
+    $asilBekliyor = Has 'Kaydedilemedi'
+    $var = [IO.File]::Exists($dest)
+    Rec 'secici_kapandi' (-not [TestPopup]::IsWindow($popup))
+    Rec 'kopya_bildirimi' $bildirim
+    Rec 'asil_bekliyor' $asilBekliyor
+    Rec 'kopya_var' $var
+    Rec 'kopya_iptal' (Has '*Dosya seçimi iptal edildi*')
+    Rec 'kopya_hata' (Has '*Kopya oluşturulamadı*')
+    Verify-Step 'Kopya içeriği' ($var -and [IO.File]::ReadAllText($dest).Contains('ÇığİşABC'))
+    Verify-Step 'Kopya ayrı kaldı' ($bildirim -and $asilBekliyor)
     Check-Database 'unchanged'
 }
 function Open-Last {
     [void](Start-Px -NoProfile)
-    $parts = [ordered]@{ profil = [bool](WaitHas 'Profil: Kabul'); devam_karti = [bool](Has 'Kaldığın yerden devam et'); editor_kapali = -not (Has $cm) }
-    if (-not $parts.devam_karti) { $parts.devam_karti_3sn = [bool](WaitHas 'Kaldığın yerden devam et' 3000) }
+    $parts = [ordered]@{ profil = [bool](WaitHas 'Profil: Kabul'); devam_karti = [bool](Has 'adim.asm*'); editor_kapali = -not (Has $cm) }
+    if (-not $parts.devam_karti) { $parts.devam_karti_3sn = [bool](WaitHas 'adim.asm*' 3000) }
     [void](Rec "Otomatik giriş $turn ayrıntı" $parts)
     Verify-Step "Otomatik giriş $turn" ($parts.profil -and $parts.devam_karti -and $parts.editor_kapali)
     Snap 'Devam'
-    PressButton 'Devam et'
+    Resume-File 'adim.asm'
     Verify-Step "Editör $turn" (WaitHas $cm)
 }
 
@@ -120,7 +141,7 @@ try {
     Press 'Profil: Kabul' 'expand'
     FocusName 'Açılışta bu profille otomatik gir'
     Key $VK.Enter
-    PressButton 'Kod editörünü aç'
+    PressButton 'Kod editörü'
     Verify-Step 'Editör hazır' (WaitHas $cm)
     OpenFile 'adim.asm'
     Verify-Step 'İlk kayıt' (WaitHas 'Kaydedildi')
@@ -227,7 +248,7 @@ try {
     Verify-Step 'Hızlı profil geçişi' (WaitHas 'Kim çalışıyor?')
     Check-Database 'first'
     Press 'Kabul profilini aç*' 'invoke'
-    PressButton 'Devam et'
+    Resume-File 'adim.asm'
     Verify-Step 'Kayıtlı dosya açık' (WaitHas '*Birinci*')
     Check-Database 'block'
     Append-Test ' ; silinsin'
@@ -242,19 +263,20 @@ try {
     [void](WaitHas 'Takma ad')
     TypeText 'Deniz'
     PressButton 'Profil oluştur'
-    PressButton 'Kod editörünü aç'
+    Close-Welcome
+    PressButton 'Kod editörü'
     OpenFile 'adim.asm'
     Verify-Step 'İkinci profilde temiz başlangıç' (-not (Has '*Birinci*') -and -not (Has '*silinsin*'))
     Append-Test ' ; İkinci'
     Press 'Profil: Deniz' 'expand'
     Press 'Profil değiştir' 'invoke'
     Press 'Kabul profilini aç*' 'invoke'
-    PressButton 'Devam et'
+    Resume-File 'adim.asm'
     Verify-Step 'Birinci korundu' ((WaitHas '*Birinci*') -and -not (Has '*İkinci*'))
     Press 'Profil: Kabul' 'expand'
     Press 'Profil değiştir' 'invoke'
     Press 'Deniz profilini aç*' 'invoke'
-    PressButton 'Devam et'
+    Resume-File 'adim.asm'
     Verify-Step 'İkinci korundu' ((WaitHas '*İkinci*') -and -not (Has '*Birinci*'))
     Key $VK.F4 @($VK.Alt)
     PressButton 'Uygulamadan çık'

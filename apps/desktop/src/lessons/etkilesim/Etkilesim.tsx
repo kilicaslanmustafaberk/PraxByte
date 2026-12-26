@@ -1,13 +1,18 @@
 import {
   type FormEvent,
+  type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
+import { registerEscapeMenu } from "../../app/escape";
 import { hareketAz } from "../../app/gorunum";
+import { cev } from "../../dil";
 import { Icon } from "../../ui/icons";
 import { Code } from "../Exercises";
 import { SorguMetni } from "../tsql/Gorunum";
@@ -20,6 +25,7 @@ import {
   type Girdi,
   girdiOku,
   hex,
+  TAHMIN_UZUNLUGU,
   varsayilanlar,
 } from "./tip";
 
@@ -32,11 +38,24 @@ function Metin({ children }: { children: string }): ReactNode {
 }
 
 const HIZLAR = [
-  ["0.5", "Yavaş"],
-  ["1", "Normal"],
-  ["2", "Hızlı"],
+  ["0.5", cev("Yavaş")],
+  ["1", cev("Normal")],
+  ["2", cev("Hızlı")],
 ] as const;
 const ADIM_SURESI = 2400;
+const ODAKLANAN =
+  "button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex='0']";
+
+/** Sayfayı kaydıran en yakın üst öğe; büyütme kapanınca okunan yere dönülür. */
+function kaydiran(e: HTMLElement): HTMLElement | null {
+  for (let u = e.parentElement; u; u = u.parentElement)
+    if (
+      u.scrollHeight > u.clientHeight &&
+      /auto|scroll/.test(getComputedStyle(u).overflowY)
+    )
+      return u;
+  return null;
+}
 
 const yazilisi = (g: Girdi, p: Degerler): string | boolean => {
   const v = p[g.id];
@@ -54,7 +73,7 @@ const yazilisi = (g: Girdi, p: Degerler): string | boolean => {
 export default function Etkilesim(props: {
   konu: KonuId;
   baslangic?: Degerler;
-  dil: "cpp" | "asm" | "tsql";
+  dil: "cpp" | "asm" | "tsql" | "js";
 }) {
   const konu = KONULAR[props.konu];
   const kok = useRef<HTMLElement>(null);
@@ -74,6 +93,26 @@ export default function Etkilesim(props: {
   const [sakin, setSakin] = useState(hareketAz);
   const [yazilan, setYazilan] = useState("");
   const [tahmin, setTahmin] = useState<string | null>(null);
+  const [buyuk, setBuyuk] = useState(false);
+  const buyutDugmesi = useRef<HTMLButtonElement>(null);
+
+  // Büyütme aynı öğeyi en üst katmana taşır; yeniden kurulmadığı için adım, değerler, hız ve tahmin korunur.
+  useLayoutEffect(() => {
+    const e = kok.current;
+    if (!buyuk || !e) return;
+    const ust = kaydiran(e);
+    const yer = ust?.scrollTop ?? 0;
+    e.popover = "manual";
+    e.showPopover();
+    buyutDugmesi.current?.focus();
+    const birak = registerEscapeMenu(() => setBuyuk(false));
+    return () => {
+      birak();
+      e.popover = null;
+      if (ust) ust.scrollTop = yer;
+      buyutDugmesi.current?.focus({ preventScroll: true });
+    };
+  }, [buyuk]);
 
   const { kod, adimlar } = useMemo(() => konu.hesapla(p), [konu, p]);
   const soru = konu.tahmin(p);
@@ -164,51 +203,110 @@ export default function Etkilesim(props: {
     e.preventDefault();
     if (yazilan.trim()) setTahmin(yazilan.trim());
   };
+  /** Büyükken sekme tuşu arkadaki sayfaya geçmez; yazı alanı dışında ok tuşları adım değiştirir. */
+  const tus = (e: KeyboardEvent) => {
+    if (!buyuk) return;
+    if (e.key === "Tab") {
+      const l = [
+        ...(kok.current?.querySelectorAll<HTMLElement>(ODAKLANAN) ?? []),
+      ].filter((x) => x.offsetParent !== null);
+      const [bas, bit] = [l[0], l.at(-1)];
+      if (e.target === (e.shiftKey ? bas : bit)) {
+        e.preventDefault();
+        (e.shiftKey ? bit : bas)?.focus();
+      }
+      return;
+    }
+    if (e.target instanceof Element && e.target.closest("input, select"))
+      return;
+    if (e.key === "ArrowRight" && i < son) git(i + 1);
+    else if (e.key === "ArrowLeft" && i > 0) git(i - 1);
+    else return;
+    e.preventDefault();
+  };
+  /** Kod satırına basınca o satırı anlatan adıma gidilir; aynı işi İleri ve Geri düğmeleri de yapar. */
+  const satiraGit = (e: MouseEvent) => {
+    const li = (e.target as Element).closest("li");
+    if (!li?.parentElement || window.getSelection()?.toString()) return;
+    const n = [...li.parentElement.children].indexOf(li);
+    const uyan = (x: number) => adimlar[x]?.satir.includes(n);
+    const sira = [...adimlar.keys()].filter(uyan);
+    const hedef = sira.find((x) => x > i) ?? sira[0];
+    if (hedef !== undefined && hedef !== i) git(hedef);
+  };
   const dogru = tahmin !== null && ayniYanit(tahmin, soru.cevap);
 
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-modal yalnız rol dialog iken yazılır
     <section
       ref={kok}
       className="pb-et"
       aria-labelledby={baslik}
-      data-egitim={props.dil === "asm" ? "asm8086" : props.dil}
+      data-egitim={
+        { asm: "asm8086", js: "javascript", cpp: "cpp", tsql: "tsql" }[
+          props.dil
+        ]
+      }
       data-sakin={sakin || undefined}
+      data-buyuk={buyuk || undefined}
+      role={buyuk ? "dialog" : undefined}
+      aria-modal={buyuk || undefined}
+      onKeyDown={tus}
     >
-      <h2 id={baslik}>{`Görerek öğren: ${konu.ad}`}</h2>
+      <header className="pb-et-bas">
+        <h2 id={baslik}>{cev("Görerek öğren: {0}", konu.ad)}</h2>
+        <button
+          ref={buyutDugmesi}
+          type="button"
+          className="pb-button"
+          onClick={() => setBuyuk(!buyuk)}
+        >
+          <Icon name={buyuk ? "exitFullscreen" : "expand"} size={16} />
+          {buyuk ? cev("Derse dön (ESC)") : cev("Büyüt")}
+        </button>
+      </header>
       <form className="pb-et-tahmin" onSubmit={tahminEt}>
         <label>
-          <span>{`Önce tahmin et. ${soru.soru}`}</span>
+          <span>{cev("Önce tahmin et. {0}", soru.soru)}</span>
           <input
             value={yazilan}
             autoComplete="off"
             spellCheck={false}
-            maxLength={24}
+            maxLength={TAHMIN_UZUNLUGU}
             onChange={(e) => setYazilan(e.target.value)}
           />
         </label>
         <button type="submit" className="pb-button">
-          Tahminimi sakla
+          {cev("Tahminimi sakla")}
         </button>
         <p role="status">
           {tahmin === null
-            ? "İstersen bu adımı atlayabilirsin."
+            ? cev("İstersen bu adımı atlayabilirsin.")
             : i < son
-              ? `Tahminin saklandı: ${tahmin}. Son adımda karşılaştırılır.`
+              ? cev(
+                  "Tahminin saklandı: {0}. Son adımda karşılaştırılır.",
+                  tahmin,
+                )
               : dogru
-                ? `Tahminin doğru: ${soru.cevap}.`
-                : `Tahminin ${tahmin}, sonuç ${soru.cevap}. ${soru.neden}`}
+                ? cev("Tahminin doğru: {0}.", soru.cevap)
+                : cev(
+                    "Tahminin {0}, sonuç {1}. {2}",
+                    tahmin,
+                    soru.cevap,
+                    soru.neden,
+                  )}
         </p>
       </form>
       <div className="pb-et-ic">
         <section
           ref={sahne}
           className="pb-et-sahne"
-          aria-label="Görsel anlatım"
+          aria-label={cev("Görsel anlatım")}
         >
           <Sahne konu={props.konu} durum={adim.durum} p={p} />
         </section>
         <fieldset className="pb-et-kumanda">
-          <legend className="pb-sr">Anlatım denetimi</legend>
+          <legend className="pb-sr">{cev("Anlatım denetimi")}</legend>
           <button
             type="button"
             className="pb-button"
@@ -216,7 +314,7 @@ export default function Etkilesim(props: {
             onClick={() => git(0)}
           >
             <Icon name="restart" size={16} />
-            Baştan
+            {cev("Baştan")}
           </button>
           <button
             type="button"
@@ -224,7 +322,7 @@ export default function Etkilesim(props: {
             disabled={i === 0}
             onClick={() => git(i - 1)}
           >
-            Geri
+            {cev("Geri")}
           </button>
           <button
             type="button"
@@ -232,7 +330,7 @@ export default function Etkilesim(props: {
             disabled={i === son}
             onClick={() => git(i + 1)}
           >
-            İleri
+            {cev("İleri")}
           </button>
           <button
             type="button"
@@ -243,11 +341,13 @@ export default function Etkilesim(props: {
             }}
           >
             <Icon name={oynuyor ? "pause" : "play"} size={16} />
-            {oynuyor ? "Duraklat" : "Oynat"}
+            {oynuyor ? cev("Duraklat") : cev("Oynat")}
           </button>
-          <span className="pb-et-sayac">{`Adım ${i + 1} / ${son + 1}`}</span>
+          <span className="pb-et-sayac">
+            {cev("Adım {0} / {1}", i + 1, son + 1)}
+          </span>
           <label>
-            Hız
+            {cev("Hız")}
             <select value={hiz} onChange={(e) => setHiz(e.target.value)}>
               {HIZLAR.map(([v, ad]) => (
                 <option key={v} value={v}>
@@ -262,22 +362,30 @@ export default function Etkilesim(props: {
               checked={sakin}
               onChange={(e) => setSakin(e.target.checked)}
             />
-            Hareketi azalt
+            {cev("Hareketi azalt")}
           </label>
         </fieldset>
         <div className="pb-et-anlatim">
           <p className="pb-et-metin" role="status">
             <Metin>{adim.metin}</Metin>
           </p>
-          {props.dil === "tsql" ? (
-            <SorguMetni satirlar={kod} etkin={adim.satir} />
-          ) : (
-            <Code lines={kod} active={adim.satir} dil={props.dil} />
-          )}
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: klavyede aynı işi İleri ve Geri düğmeleri yapar */}
+          {/* biome-ignore lint/a11y/useKeyWithClickEvents: klavyede aynı işi İleri ve Geri düğmeleri yapar */}
+          <div
+            className="pb-et-kod"
+            title={cev("Bir satıra basarsan o satırı anlatan adıma gidersin.")}
+            onClick={satiraGit}
+          >
+            {props.dil === "tsql" ? (
+              <SorguMetni satirlar={kod} etkin={adim.satir} />
+            ) : (
+              <Code lines={kod} active={adim.satir} dil={props.dil} />
+            )}
+          </div>
         </div>
       </div>
       <section className="pb-et-dene" aria-labelledby={`${baslik}-dene`}>
-        <h3 id={`${baslik}-dene`}>Değerleri değiştir, kendin dene</h3>
+        <h3 id={`${baslik}-dene`}>{cev("Değerleri değiştir, kendin dene")}</h3>
         <div className="pb-et-girdiler">
           {konu.girdiler.map((g) => {
             const v = form[g.id];
@@ -322,7 +430,7 @@ export default function Etkilesim(props: {
           })}
         </div>
         <p id={`${baslik}-hata`} className="pb-et-hata" role="alert">
-          {hata && `${hata} Anlatım son geçerli değerlerle duruyor.`}
+          {hata && cev("{0} Anlatım son geçerli değerlerle duruyor.", hata)}
         </p>
         <ul className="pb-et-gorevler">
           {konu.gorevler.map((g) => {
@@ -334,8 +442,8 @@ export default function Etkilesim(props: {
                   {g.metin}
                   <small>
                     {tamam
-                      ? "Başardın. Adımları izleyip nedenini gör."
-                      : `İpucu: ${g.ipucu}`}
+                      ? cev("Başardın. Adımları izleyip nedenini gör.")
+                      : cev("İpucu: {0}", g.ipucu)}
                   </small>
                 </span>
               </li>

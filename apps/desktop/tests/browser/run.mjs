@@ -116,13 +116,20 @@ async function runSuite(baseUrl, suite) {
       }
     }
     if (browser.exitCode === null) browser.kill();
-    await sleep(600);
-    rmSync(profile, {
-      recursive: true,
-      force: true,
-      maxRetries: 5,
-      retryDelay: 200,
-    });
+    // Edge'in alt süreçleri profil kilidini kapanıştan sonra kısa süre tutar; kilit kalkınca silinir.
+    for (let i = 0; i < 50 && existsSync(join(profile, "lockfile")); i++)
+      await sleep(100);
+    // Klasörün silinememesi sınanan ekranın hatası değildir; görünür olsun diye bildirilir.
+    try {
+      rmSync(profile, {
+        recursive: true,
+        force: true,
+        maxRetries: 10,
+        retryDelay: 200,
+      });
+    } catch (e) {
+      console.warn(`UYARI: geçici klasör silinemedi (${e.code}): ${profile}`);
+    }
   }
 }
 

@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { cev } from "../dil";
+import { kayitlariYaz } from "../profile/ogrenciKaydi";
 import { Dialog } from "../ui/Dialog";
 import { Icon } from "../ui/icons";
+import { cikisAcildi } from "./pencereBekle";
 import { exitApp, minimizeWindow } from "./platform";
 import { flushSettings } from "./settingsStore";
 
@@ -21,6 +24,7 @@ export function ExitDialog({
   onSettings,
   onExit,
 }: ExitDialogProps) {
+  useLayoutEffect(cikisAcildi, []);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const hasUnsaved = unsavedFiles.length > 0;
@@ -40,6 +44,7 @@ export function ExitDialog({
     }
     setBusy(true);
     await flushSettings().catch(() => undefined);
+    await kayitlariYaz();
     await exitApp();
   };
 
@@ -48,19 +53,23 @@ export function ExitDialog({
       <div ref={body}>
         {!confirming ? (
           <>
-            <h2 id="pb-exit-title">PraxByte'tan çıkmak istiyor musun?</h2>
+            <h2 id="pb-exit-title">
+              {cev("PraxByte'tan çıkmak istiyor musun?")}
+            </h2>
             {hasUnsaved ? (
               <div className="pb-notice pb-notice-warn" role="note">
                 <Icon name="warning" size={18} />
                 <p>
-                  Kaydedilmemiş kod var:{" "}
-                  <strong>{unsavedFiles.join(", ")}</strong>. Kalıcı kayıt
-                  kapalı. Uygulama kapanınca bu değişiklikler silinir.
+                  {cev("Kaydedilmemiş kod var:")}{" "}
+                  <strong>{unsavedFiles.join(", ")}</strong>
+                  {cev(
+                    ". Kalıcı kayıt kapalı. Uygulama kapanınca bu değişiklikler silinir.",
+                  )}
                 </p>
               </div>
             ) : (
               <p className="pb-dialog-text">
-                Çıkmadan önce bekleyen kayıtlar kontrol edilir.
+                {cev("Çıkmadan önce bekleyen kayıtlar kontrol edilir.")}
               </p>
             )}
             <div className="pb-exit-actions">
@@ -70,10 +79,10 @@ export function ExitDialog({
                 data-autofocus
                 onClick={onContinue}
               >
-                Devam et
+                {cev("Devam et")}
               </button>
               <button type="button" className="pb-button" onClick={onSettings}>
-                <Icon name="settings" size={16} /> Ayarlar
+                <Icon name="settings" size={16} /> {cev("Ayarlar")}
               </button>
               <button
                 type="button"
@@ -83,7 +92,7 @@ export function ExitDialog({
                   void minimizeWindow();
                 }}
               >
-                <Icon name="desktop" size={16} /> Masaüstüne dön
+                <Icon name="desktop" size={16} /> {cev("Masaüstüne dön")}
               </button>
               <button
                 type="button"
@@ -91,18 +100,20 @@ export function ExitDialog({
                 disabled={busy}
                 onClick={() => (hasUnsaved ? setConfirming(true) : void exit())}
               >
-                <Icon name="exit" size={16} /> Uygulamadan çık
+                <Icon name="exit" size={16} /> {cev("Uygulamadan çık")}
               </button>
             </div>
           </>
         ) : (
           <>
-            <h2 id="pb-exit-title">Kaydedilmemiş kod silinecek</h2>
+            <h2 id="pb-exit-title">{cev("Kaydedilmemiş kod silinecek")}</h2>
             <div className="pb-notice pb-notice-warn" role="note">
               <Icon name="warning" size={18} />
               <p>
-                <strong>{unsavedFiles.join(", ")}</strong> dosyasındaki
-                değişiklikler kaydedilmedi. Çıkarsan geri getirilemez.
+                <strong>{unsavedFiles.join(", ")}</strong>{" "}
+                {cev(
+                  "dosyasındaki değişiklikler kaydedilmedi. Çıkarsan geri getirilemez.",
+                )}
               </p>
             </div>
             <div className="pb-exit-actions pb-exit-actions-row">
@@ -112,7 +123,7 @@ export function ExitDialog({
                 data-autofocus
                 onClick={() => setConfirming(false)}
               >
-                Vazgeç
+                {cev("Vazgeç")}
               </button>
               <button
                 type="button"
@@ -123,7 +134,7 @@ export function ExitDialog({
                 }}
                 onClick={() => void exit()}
               >
-                Kaydetmeden çık
+                {cev("Kaydetmeden çık")}
               </button>
             </div>
           </>

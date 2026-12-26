@@ -1,0 +1,189 @@
+/* Python ve C laboratuvarı (0.9.7); çatı jslab.css'ten gelir. */
+.pb-term {
+  max-height: 460px;
+  overflow: auto;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+.pb-term > p {
+  color: var(--muted);
+}
+.pb-js-panel .pb-term {
+  max-height: none;
+}
+.pb-term pre {
+  margin: 0;
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pb-term [data-tur="hata"] {
+  color: var(--error);
+}
+.pb-term [data-tur="girdi"] {
+  color: var(--ok);
+  font-weight: 600;
+}
+.pb-term-yanit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.pb-term-yanit .pb-input {
+  flex: 1 1 160px;
+}
+.pb-gozlem {
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--warn-zemin);
+  color: var(--warn-yazi);
+}
+.pb-gozlem p {
+  margin: 0;
+}
+.pb-gozlem p + p {
+  margin-top: 6px;
+}
+.pb-kod-ornek {
+  margin: 4px 0 8px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: var(--bg);
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 13.5px;
+}
+.pb-izle-kumanda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.pb-izle-kumanda input[type="range"] {
+  flex: 1 1 140px;
+  accent-color: var(--accent);
+}
+.pb-izle-yer {
+  margin: 0 0 10px;
+}
+.pb-izle-cerceve {
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--hat-py);
+  border-radius: 0 8px 8px 0;
+  background: var(--panel);
+}
+.pb-izle-cerceve h3 {
+  font-size: 14px;
+}
+.pb-izle-cerceve dl {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+}
+.pb-izle-cerceve dl > div {
+  display: grid;
+  grid-template-columns: minmax(70px, max-content) minmax(0, 1fr);
+  gap: 14px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.pb-izle-cerceve dl > div[data-degisti] {
+  background: var(--secili);
+}
+.pb-izle-cerceve dt {
+  font-weight: 600;
+}
+.pb-izle-cerceve dt,
+.pb-izle-cerceve dd {
+  margin: 0;
+  font-family: Consolas, "Cascadia Mono", monospace;
+  overflow-wrap: anywhere;
+}
+.pb-izle-cerceve dd small {
+  margin-left: 8px;
+  color: var(--ok);
+  font-family: "Segoe UI Variable", "Segoe UI", sans-serif;
+}
+.pb-veri {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.pb-veri h3 {
+  font-size: 15px;
+}
+.pb-js-panel .pb-veri textarea {
+  margin: 0;
+}
+/* Python adım izleme ve veri dosyaları (0.9.8) */
+.pb-izle-kumanda input[type="number"] {
+  width: 76px;
+}
+.pb-izle-cerceve h3 small,
+.pb-izle-cerceve dt small {
+  margin-left: 6px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.pb-izle-cerceve[aria-current="step"] {
+  border-left-width: 6px;
+}
+.pb-izle-ic table {
+  border-collapse: collapse;
+}
+.pb-izle-ic th,
+.pb-izle-ic td {
+  padding: 2px 10px;
+  border: 1px solid var(--border-soft);
+  text-align: left;
+}
+.pb-izle-ic td:last-child {
+  color: var(--muted);
+}
+.pb-izle-cikti {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  list-style: none;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  max-height: 240px;
+  overflow: auto;
+}
+.pb-izle-cikti li {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+}
+.pb-izle-cikti pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.pb-izle-gecmis li[aria-current="step"] code {
+  font-weight: 700;
+}
+.pb-veri-gecici {
+  padding: 10px 14px;
+  border: 1px dashed var(--border-soft);
+  border-radius: 8px;
+}
+.pb-veri-gecici pre {
+  max-height: 220px;
+  overflow: auto;
+}
+.pb-veri-tablo {
+  overflow-x: auto;
+}
+.pb-veri-tablo tr[data-eksik] {
+  background: var(--secili);
+}

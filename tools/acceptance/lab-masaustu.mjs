@@ -6,7 +6,7 @@
 // Yapay profiller, ayarlar, WebView2 verisi ve TEMP çalışma klasöründe oluşur; kullanıcının gerçek
 // profillerine dokunulmaz. Sonuç <çalışma klasörü>/lab-kabul.json.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, lstatSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
 
@@ -19,8 +19,9 @@ if (!exeArg || !workArg) {
 }
 const EXE = resolve(exeArg);
 const WORK = resolve(workArg);
-rmSync(WORK, { recursive: true, force: true });
 mkdirSync(WORK, { recursive: true });
+if (lstatSync(WORK).isSymbolicLink() || readdirSync(WORK).length)
+  throw Error("Boş bir sınama klasörü gerekli.");
 const TEMP = join(WORK, "temp");
 mkdirSync(TEMP);
 const sonuc = {};

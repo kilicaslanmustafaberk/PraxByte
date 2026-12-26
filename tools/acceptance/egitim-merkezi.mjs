@@ -169,14 +169,20 @@ async function harita() {
 		// Bağlar yalnız renkle değil yazıyla da belirtilir.
 		assert.ok(await t.d(`[...document.querySelectorAll(".pb-harita-modul[data-bag]")].every((e) => /Önce|Sonra/.test(e.innerText))`));
 		await t.cek(join(ekran, "harita.png"));
+		// Tamamlanmamış hazırlık dersleri ve modülün kullanıldığı işler; ikisi de tıklanır.
+		await t.bekle(`document.querySelector(".pb-harita-secili").innerText.includes("Bu modülü nerede kullanırsın?")`);
+		const isler = await t.d(`document.querySelector(".pb-harita-secili").innerText`);
+		assert.match(isler, /Henüz tamamlamadığın hazırlık dersleri/);
+		assert.match(isler, /(Çalışma|Proje): \S/);
+		assert.doesNotMatch(isler, /tekrar etmen yararlı/, "yanlışı olmayan öğrenciye tekrar önerilmez");
 		await t.tikla(`document.querySelector('.pb-harita-secili [data-ders="${FOR}"]')`);
 		await t.bekle(`document.querySelector("#pb-lesson-title")`);
 		await t.tikla(`document.querySelector('.pb-gezinme [aria-label^="Geri"]')`);
 		await t.bekle(`document.querySelector('[data-modul="C05"][aria-pressed="true"]')`);
 		for (const w of [1100, 700]) {
 			await t.boyut(w, 800);
-			await sleep(300);
-			assert.ok((await t.d(`${alan}.scrollWidth - ${alan}.clientWidth`)) <= 0, `${w}: yana taşma`);
+			// Yoğun bilgisayarda yerleşim geç biter; taşma kalıcıysa bekleme zaman aşımıyla kalır.
+			await t.bekle(`innerWidth === ${w} && ${alan}.scrollWidth <= ${alan}.clientWidth`);
 		}
 		await t.tikla(t.metin("Liste olarak göster"));
 		await t.bekle(`document.querySelectorAll(".pb-seviyeler .pb-ders-satiri").length === 87`);

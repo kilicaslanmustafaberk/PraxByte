@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cev } from "../dil";
 
 /**
  * Özgün, yerel SVG geometrik avatarlar. Her biri farklı sembol ve renk taşır; renk körlüğünde
@@ -20,47 +21,47 @@ const line = {
 
 export const AVATARS: readonly AvatarDef[] = [
   {
-    label: "Yeşil daire",
+    label: cev("Yeşil daire"),
     color: "#a6ee91",
     shape: <circle cx="32" cy="32" r="13" />,
   },
   {
-    label: "Mavi üçgen",
+    label: cev("Mavi üçgen"),
     color: "#7cc4ff",
     shape: <path d="M32 17 47 45H17Z" />,
   },
   {
-    label: "Turuncu kare",
+    label: cev("Turuncu kare"),
     color: "#ffb86b",
     shape: <rect x="19" y="19" width="26" height="26" rx="3" />,
   },
   {
-    label: "Mor elmas",
+    label: cev("Mor elmas"),
     color: "#c9a7ff",
     shape: <path d="M32 15 49 32 32 49 15 32Z" />,
   },
   {
-    label: "Turkuaz altıgen",
+    label: cev("Turkuaz altıgen"),
     color: "#5fe0d2",
     shape: <path d="M32 16 46 24v16l-14 8-14-8V24Z" />,
   },
   {
-    label: "Pembe halka",
+    label: cev("Pembe halka"),
     color: "#ff8fb8",
     shape: <circle cx="32" cy="32" r="12" fill="none" strokeWidth="7" />,
   },
   {
-    label: "Sarı artı",
+    label: cev("Sarı artı"),
     color: "#ffe27a",
     shape: <path d="M27 16h10v11h11v10H37v11H27V37H16V27h11Z" />,
   },
   {
-    label: "Kırmızı yıldız",
+    label: cev("Kırmızı yıldız"),
     color: "#ff7b72",
     shape: <path d="m32 15 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" />,
   },
   {
-    label: "Lacivert dalga",
+    label: cev("Lacivert dalga"),
     color: "#9fb4ff",
     shape: (
       <>
@@ -70,7 +71,7 @@ export const AVATARS: readonly AvatarDef[] = [
     ),
   },
   {
-    label: "Açık yeşil köşeli ayraç",
+    label: cev("Açık yeşil köşeli ayraç"),
     color: "#d6f5a8",
     shape: <path d="M26 18 14 32l12 14M38 18l12 14-12 14" {...line} />,
   },

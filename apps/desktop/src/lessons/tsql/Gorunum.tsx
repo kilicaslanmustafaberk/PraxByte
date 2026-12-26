@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { cev } from "../../dil";
 import type { Section } from "../types";
 import type { Betik, Gorunen, SatirDurumu } from "./genis.ts";
 import {
@@ -17,7 +18,7 @@ const SOZCUK =
   /(N?'(?:[^']|'')*')|(--.*$)|\b(SELECT|DISTINCT|TOP|WITH|TIES|AS|FROM|WHERE|AND|OR|NOT|IN|BETWEEN|LIKE|IS|NULL|ORDER|GROUP|BY|ASC|DESC|HAVING|INNER|LEFT|RIGHT|FULL|CROSS|OUTER|JOIN|ON|UNION|ALL|INTERSECT|EXCEPT|EXISTS|OVER|PARTITION|ROWS|OFFSET|FETCH|NEXT|ONLY|CASE|WHEN|THEN|ELSE|END|CAST|CONVERT|INSERT|INTO|VALUES|UPDATE|SET|DELETE|OUTPUT|TRUNCATE|CREATE|ALTER|DROP|TABLE|DATABASE|VIEW|PROCEDURE|FUNCTION|TRIGGER|INDEX|UNIQUE|CLUSTERED|NONCLUSTERED|INCLUDE|CONSTRAINT|PRIMARY|FOREIGN|KEY|REFERENCES|CHECK|DEFAULT|IDENTITY|ADD|DECLARE|IF|BEGIN|WHILE|BREAK|CONTINUE|RETURN|RETURNS|EXEC|PRINT|TRY|CATCH|THROW|TRANSACTION|COMMIT|ROLLBACK|ISOLATION|LEVEL|AFTER|USE|GO)\b/g;
 
 /** Yalnız renklendirir; sorguyu yorumlamaz. */
-function Renkli({ metin }: { metin: string }) {
+export function Renkli({ metin }: { metin: string }) {
   const parca: { t: string; tur?: string }[] = [];
   let son = 0;
   for (const m of metin.matchAll(SOZCUK)) {
@@ -45,8 +46,8 @@ export function SorguMetni(props: {
   const etkin = [props.etkin ?? []].flat();
   return (
     <figure className="pb-sql-sorgu">
-      <figcaption>Sorgu</figcaption>
-      <ol className="pb-code" aria-label="T-SQL sorgusu">
+      <figcaption>{cev("Sorgu")}</figcaption>
+      <ol className="pb-code" aria-label={cev("T-SQL sorgusu")}>
         {props.satirlar.map((s, i) => (
           <li
             // biome-ignore lint/suspicious/noArrayIndexKey: satırlar sabit sırada
@@ -62,13 +63,13 @@ export function SorguMetni(props: {
 }
 
 const DURUM_ADI: Record<SatirDurumu, string> = {
-  bekliyor: "sırada",
+  bekliyor: cev("sırada"),
   inceleniyor: "inceleniyor",
-  kaldi: "kaldı",
+  kaldi: cev("kaldı"),
   elendi: "elendi",
   eklendi: "eklendi",
   silindi: "silinecek",
-  degisti: "değişti",
+  degisti: cev("değişti"),
 };
 
 /** Sayı sütunu, NULL hücresi ve başlığıyla birlikte sağa yaslanır. */
@@ -105,7 +106,7 @@ export function TabloGorunumu(props: {
         <caption>{props.ad}</caption>
         <thead>
           <tr>
-            {secim && <th scope="col">Seç</th>}
+            {secim && <th scope="col">{cev("Seç")}</th>}
             {props.sutunlar.map((s, n) => (
               <th
                 // biome-ignore lint/suspicious/noArrayIndexKey: birleştirmede aynı ad iki kez geçebilir
@@ -121,13 +122,13 @@ export function TabloGorunumu(props: {
                 )}
                 {s.ad}
                 {props.turler && (
-                  <small>{`${s.tur} · ${s.bos ? "NULL olabilir" : "NOT NULL"}`}</small>
+                  <small>{`${s.tur} · ${s.bos ? cev("NULL olabilir") : cev("NOT NULL")}`}</small>
                 )}
               </th>
             ))}
-            {grup && <th scope="col">Grup</th>}
-            {props.neden && <th scope="col">Neden</th>}
-            {durum && <th scope="col">Satır durumu</th>}
+            {grup && <th scope="col">{cev("Grup")}</th>}
+            {props.neden && <th scope="col">{cev("Neden")}</th>}
+            {durum && <th scope="col">{cev("Satır durumu")}</th>}
           </tr>
         </thead>
         <tbody>
@@ -145,7 +146,11 @@ export function TabloGorunumu(props: {
                 <td>
                   <input
                     type="checkbox"
-                    aria-label={`${i + 1}. satır: ${r.map((d) => d ?? "NULL").join(", ")}`}
+                    aria-label={cev(
+                      "{0}. satır: {1}",
+                      i + 1,
+                      r.map((d) => d ?? "NULL").join(", "),
+                    )}
                     checked={secim.secili.has(i)}
                     onChange={() => secim.degistir(i)}
                   />
@@ -171,7 +176,7 @@ export function TabloGorunumu(props: {
           {!props.satirlar.length && (
             <tr>
               <td colSpan={props.sutunlar.length || 1}>
-                {props.bosMetin ?? "Sonuç boş: hiçbir satır dönmez."}
+                {props.bosMetin ?? cev("Sonuç boş: hiçbir satır dönmez.")}
               </td>
             </tr>
           )}
@@ -181,8 +186,9 @@ export function TabloGorunumu(props: {
   );
 }
 
-const HAZIR_NOT =
-  "Hazır örnek: sonuçlar ders için hesaplandı. Bu ekran SQL Server çalıştırmaz.";
+const HAZIR_NOT = cev(
+  "Hazır örnek: sonuçlar ders için hesaplandı. Bu ekran SQL Server çalıştırmaz.",
+);
 
 /** Sorgu ile beklenen sonucu yan yana gösterir. */
 export function SorguVeSonuc({ sorgu }: { sorgu: Sorgu }) {
@@ -192,7 +198,7 @@ export function SorguVeSonuc({ sorgu }: { sorgu: Sorgu }) {
       <div className="pb-sql-ikili">
         <SorguMetni satirlar={sorguSatirlari(sorgu).map((s) => s.metin)} />
         <TabloGorunumu
-          ad={`Beklenen sonuç · ${r.satirlar.length} satır`}
+          ad={cev("Beklenen sonuç · {0} satır", r.satirlar.length)}
           sutunlar={r.sutunlar.map((s) => ({ ...s, anahtar: undefined }))}
           satirlar={r.satirlar}
         />
@@ -211,7 +217,7 @@ function AdimTablolari({ tablolar }: { tablolar: Gorunen[] }) {
           // biome-ignore lint/suspicious/noArrayIndexKey: tablolar sabit sırada
           key={i}
           {...t}
-          bosMetin="Bu tabloda henüz satır yok."
+          bosMetin={cev("Bu tabloda henüz satır yok.")}
         />
       ))}
     </div>
@@ -222,7 +228,7 @@ function AdimTablolari({ tablolar }: { tablolar: Gorunen[] }) {
 function Iletiler({ satirlar }: { satirlar?: string[] }) {
   return satirlar?.length ? (
     <figure className="pb-sql-sorgu">
-      <figcaption>Beklenen iletiler</figcaption>
+      <figcaption>{cev("Beklenen iletiler")}</figcaption>
       <pre className="pb-io">{satirlar.join("\n")}</pre>
     </figure>
   ) : null;
@@ -254,15 +260,19 @@ export function BetikSahnesi({ betik }: { betik: Betik }) {
   return (
     <>
       <p className="pb-demo-note">
-        {HAZIR_NOT} Adımlar mantıksal işlem sırasını gösterir; sunucunun
-        fiziksel çalışma planı farklı olabilir.
+        {HAZIR_NOT}{" "}
+        {cev(
+          "Adımlar mantıksal işlem sırasını gösterir; sunucunun fiziksel çalışma planı farklı olabilir.",
+        )}
       </p>
       <div className="pb-sql-sahne">
         <div className="pb-sql-sahne-ic">
           <div>
             <SorguMetni satirlar={betik.sql} etkin={a.satir} />
             <p role="status" className="pb-demo-text">
-              <strong>{`${a.asama} · adım ${i + 1} / ${son + 1}`}</strong>
+              <strong>
+                {cev("{0} · adım {1} / {2}", a.asama, i + 1, son + 1)}
+              </strong>
               <br />
               {a.not}
             </p>
@@ -273,7 +283,7 @@ export function BetikSahnesi({ betik }: { betik: Betik }) {
                 disabled={i === 0}
                 onClick={() => setI(i - 1)}
               >
-                Önceki adım
+                {cev("Önceki adım")}
               </button>
               <button
                 type="button"
@@ -281,21 +291,21 @@ export function BetikSahnesi({ betik }: { betik: Betik }) {
                 disabled={i === son}
                 onClick={() => setI(i + 1)}
               >
-                Sonraki adım
+                {cev("Sonraki adım")}
               </button>
               <button
                 type="button"
                 className="pb-button"
                 onClick={() => setI(son)}
               >
-                Sonuca git
+                {cev("Sonuca git")}
               </button>
               <button
                 type="button"
                 className="pb-button"
                 onClick={() => setI(0)}
               >
-                Baştan
+                {cev("Baştan")}
               </button>
             </div>
             {i === son && <Iletiler satirlar={betik.iletiler} />}
@@ -335,8 +345,23 @@ function IliskiGorunumu(props: { cocuk: Tablo; fk: string; ana: Tablo }) {
       </div>
       <p role="status" className="pb-demo-text">
         {hedef === null
-          ? `${cocuk.ad} tablosunun ${i + 1}. satırında ${fk} NULL. Bu satır ${ana.ad} tablosunda hiçbir satıra bağlı değildir.`
-          : `${cocuk.ad} tablosunun ${i + 1}. satırında ${fk} = ${deger}. Aynı değer ${ana.ad} tablosunun ${hedef + 1}. satırındaki ${s?.hedef?.sutun} sütunundadır.`}
+          ? cev(
+              "{0} tablosunun {1}. satırında {2} NULL. Bu satır {3} tablosunda hiçbir satıra bağlı değildir.",
+              cocuk.ad,
+              i + 1,
+              fk,
+              ana.ad,
+            )
+          : cev(
+              "{0} tablosunun {1}. satırında {2} = {3}. Aynı değer {4} tablosunun {5}. satırındaki {6} sütunundadır.",
+              cocuk.ad,
+              i + 1,
+              fk,
+              deger,
+              ana.ad,
+              hedef + 1,
+              s?.hedef?.sutun,
+            )}
       </p>
       <div className="pb-ex-actions">
         <button
@@ -345,7 +370,7 @@ function IliskiGorunumu(props: { cocuk: Tablo; fk: string; ana: Tablo }) {
           disabled={i === 0}
           onClick={() => setI(i - 1)}
         >
-          Önceki satır
+          {cev("Önceki satır")}
         </button>
         <button
           type="button"
@@ -353,7 +378,7 @@ function IliskiGorunumu(props: { cocuk: Tablo; fk: string; ana: Tablo }) {
           disabled={i === cocuk.satirlar.length - 1}
           onClick={() => setI(i + 1)}
         >
-          Sonraki satır
+          {cev("Sonraki satır")}
         </button>
       </div>
     </div>
@@ -397,7 +422,9 @@ export function SorguSahnesi({ sorgu }: { sorgu: Sorgu }) {
         etkin={metin.findIndex((s) => s.bolum === bolum)}
       />
       <p role="status" className="pb-demo-text">
-        <strong>{`${a.asama} · adım ${i + 1} / ${adimlar.length}`}</strong>
+        <strong>
+          {cev("{0} · adım {1} / {2}", a.asama, i + 1, adimlar.length)}
+        </strong>
         <br />
         {a.not}
       </p>
@@ -408,7 +435,7 @@ export function SorguSahnesi({ sorgu }: { sorgu: Sorgu }) {
           disabled={i === 0}
           onClick={() => setI(i - 1)}
         >
-          Önceki adım
+          {cev("Önceki adım")}
         </button>
         <button
           type="button"
@@ -416,28 +443,32 @@ export function SorguSahnesi({ sorgu }: { sorgu: Sorgu }) {
           disabled={i === adimlar.length - 1}
           onClick={() => setI(i + 1)}
         >
-          Sonraki adım
+          {cev("Sonraki adım")}
         </button>
         <button
           type="button"
           className="pb-button"
           onClick={() => setI(adimlar.length - 1)}
         >
-          Sonuca git
+          {cev("Sonuca git")}
         </button>
         <button type="button" className="pb-button" onClick={() => setI(0)}>
-          Baştan
+          {cev("Baştan")}
         </button>
       </div>
       <TabloGorunumu
-        ad={`Kaynak: ${sorgu.tablo.ad}`}
+        ad={cev("Kaynak: {0}", sorgu.tablo.ad)}
         sutunlar={sorgu.tablo.sutunlar}
         satirlar={sorgu.tablo.satirlar}
         durum={a.durum}
       />
       {a.sonuc && (
         <TabloGorunumu
-          ad={`${i === adimlar.length - 1 ? "Beklenen sonuç" : "Ara sonuç"} · ${a.sonuc.satirlar.length} satır`}
+          ad={cev(
+            "{0} · {1} satır",
+            i === adimlar.length - 1 ? cev("Beklenen sonuç") : cev("Ara sonuç"),
+            a.sonuc.satirlar.length,
+          )}
           sutunlar={a.sonuc.sutunlar.map((s) => ({ ...s, anahtar: undefined }))}
           satirlar={a.sonuc.satirlar}
         />

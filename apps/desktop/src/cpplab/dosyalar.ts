@@ -1,4 +1,5 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
+import { cev } from "../dil/index.ts";
 import type { CodeEditor } from "../editor/types";
 import { adDenetle, LAB_DOSYA_EN_COK, LAB_KOD_EN_COK } from "../lab/dosyalar";
 import {
@@ -83,7 +84,9 @@ export function useCppDosyalari(
         },
         () => {
           if (canli)
-            setUyari("Profil dosyaları yüklenemedi. Dosya işlemleri kapalı.");
+            setUyari(
+              cev("Profil dosyaları yüklenemedi. Dosya işlemleri kapalı."),
+            );
         },
       );
     return () => {
@@ -106,7 +109,9 @@ export function useCppDosyalari(
       setUyari(
         ileti(
           e,
-          "Kayıt başarısız. Belgeyi değiştirmeden önce metni koru ve kaydı yeniden dene.",
+          cev(
+            "Kayıt başarısız. Belgeyi değiştirmeden önce metni koru ve kaydı yeniden dene.",
+          ),
         ),
       );
       return false;
@@ -131,7 +136,9 @@ export function useCppDosyalari(
         const code = ed.getValue();
         if (Array.from(code).length > LAB_KOD_EN_COK || code.includes("\0")) {
           setUyari(
-            "Kod en fazla 20.000 karakter olabilir ve boş karakter içeremez. Dosya kaydedilmedi.",
+            cev(
+              "Kod en fazla 20.000 karakter olabilir ve boş karakter içeremez. Dosya kaydedilmedi.",
+            ),
           );
           return false;
         }
@@ -142,11 +149,11 @@ export function useCppDosyalari(
         });
         if (ok) {
           kirli.current = ed.getValue() !== code;
-          if (kirli.current) setDurum("Değiştirildi");
+          if (kirli.current) setDurum(cev("Değiştirildi"));
         }
         return ok && !kirli.current;
       })().catch(() => {
-        setUyari("Kayıt tamamlanamadı. Belge açık tutuldu.");
+        setUyari(cev("Kayıt tamamlanamadı. Belge açık tutuldu."));
         return false;
       }),
     );
@@ -155,7 +162,7 @@ export function useCppDosyalari(
   function degisti(): boolean {
     if (!acik.current || geciyor.current) return false;
     kirli.current = true;
-    setDurum("Değiştirildi");
+    setDurum(cev("Değiştirildi"));
     window.clearTimeout(zaman.current);
     zaman.current = window.setTimeout(() => void kaydet(), 650);
     return true;
@@ -186,11 +193,13 @@ export function useCppDosyalari(
         const mesaj =
           adDenetle(id.slice(4), mevcut) ??
           ([...belgeler.current.keys()].some((k) => ayniAd(k, id))
-            ? "Bu adla bir dosya zaten var (büyük-küçük harf farkı ayrı ad sayılmaz)."
+            ? cev(
+                "Bu adla bir dosya zaten var (büyük-küçük harf farkı ayrı ad sayılmaz).",
+              )
             : null);
         if (mesaj || mevcut.length >= LAB_DOSYA_EN_COK) {
           setUyari(
-            mesaj ?? "Profil başına en fazla 64 C++ dosyası saklanabilir.",
+            mesaj ?? cev("Profil başına en fazla 64 C++ dosyası saklanabilir."),
           );
           return false;
         }
@@ -236,7 +245,9 @@ export function useCppDosyalari(
           digerleri.map((k) => `lab-${k.slice(4)}`),
         ) ??
         (digerleri.some((k) => ayniAd(k, id))
-          ? "Bu adla bir dosya zaten var (büyük-küçük harf farkı ayrı ad sayılmaz)."
+          ? cev(
+              "Bu adla bir dosya zaten var (büyük-küçük harf farkı ayrı ad sayılmaz).",
+            )
           : null);
       if (mesaj) {
         setUyari(mesaj);
@@ -246,7 +257,7 @@ export function useCppDosyalari(
       try {
         surum.current = await renameCppFile(session, surum.current, eski, id);
       } catch (e) {
-        setUyari(ileti(e, "Dosya yeniden adlandırılamadı."));
+        setUyari(ileti(e, cev("Dosya yeniden adlandırılamadı.")));
         return false;
       }
       const belge = belgeler.current.get(eski);
@@ -269,7 +280,7 @@ export function useCppDosyalari(
       try {
         surum.current = await deleteDraft(session, surum.current, id);
       } catch (e) {
-        setUyari(ileti(e, "Dosya silinemedi."));
+        setUyari(ileti(e, cev("Dosya silinemedi.")));
         return false;
       }
       belgeler.current.delete(id);
@@ -303,7 +314,7 @@ export function useCppDosyalari(
         await copuYenile();
         return true;
       } catch (e) {
-        setUyari(ileti(e, "Dosya geri yüklenemedi."));
+        setUyari(ileti(e, cev("Dosya geri yüklenemedi.")));
         return false;
       }
     });
@@ -320,7 +331,7 @@ export function useCppDosyalari(
         await copuYenile();
         return true;
       } catch (e) {
-        setUyari(ileti(e, "Dosya kalıcı olarak silinemedi."));
+        setUyari(ileti(e, cev("Dosya kalıcı olarak silinemedi.")));
         return false;
       }
     });

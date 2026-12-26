@@ -53,7 +53,7 @@ export interface Settings {
   /** `ders`: ders ekranının panelleri (0.9.0). */
   layout: PanelLayout & {
     ders: DersPanelleri;
-    /** Sol menü yalnız simgelerle mi gösterilir (0.9.1). */
+    /** Üst menü yalnız simgelerle mi gösterilir (0.9.1). */
     menuDar: boolean;
   };
   /** 0.6C.4 not defteri: liste genişliği ve çöp kutusu otomatik temizleme süresi (0 = kapalı). */
@@ -64,6 +64,8 @@ export interface Settings {
   accessibility: {
     uiScale: UiScale;
     contrast: Contrast;
+    /** Açık ya da koyu arayüz (0.9.7). */
+    tema: Tema;
     /** Uygulama içi hareketler kapalı mı; kapalı değilse Windows'un tercihi geçerlidir (0.9.2). */
     azHareket: boolean;
   };
@@ -86,9 +88,11 @@ export const DEFAULT_DERS: DersPanelleri = {
 export const UI_SCALES = [100, 110, 125, 150] as const;
 export type UiScale = (typeof UI_SCALES)[number];
 export type Contrast = "normal" | "yuksek";
+export type Tema = "koyu" | "acik";
 export const DEFAULT_ACCESSIBILITY = {
   uiScale: 100 as UiScale,
   contrast: "normal" as Contrast,
+  tema: "koyu" as Tema,
   azHareket: false,
 };
 
@@ -330,6 +334,7 @@ export function normalizeSettings(input: unknown): Settings {
         ["normal", "yuksek"] as const,
         d.accessibility.contrast,
       ),
+      tema: oneOf(er.tema, ["koyu", "acik"] as const, d.accessibility.tema),
       azHareket: bool(er.azHareket, d.accessibility.azHareket),
     },
   };

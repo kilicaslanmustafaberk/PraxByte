@@ -32,7 +32,7 @@ function Invoke-Fixture([string]$Action) {
 }
 function Test-ExtraPaths {
     Invoke-Fixture 'loop'
-    Press 'Eğitimler' 'invoke'
+    Open-Projects
     Press 'Devam et: Otopark sayacı' 'invoke'
     Assert-Step 'Otopark açıldı' (WaitHas 'Otopark sayacı kodu*' 12000)
     $run = Find 'Projeyi değerlendir' 'invoke'
@@ -76,7 +76,7 @@ function Test-ExtraPaths {
     Press '1. yardımı aç*' 'invoke'
     Press 'LOOP' 'invoke'
     Assert-Step 'Derse geçiş' (WaitHas 'Projeye dön')
-    Press 'Eğitimler' 'invoke'
+    Open-Projects
     Assert-Step 'Ders listesi' (WaitHas 'Devam et: Otopark sayacı')
     Press 'Projeye dön' 'invoke'
     Assert-Step 'Dönüş' (WaitHas 'Otopark sayacı kodu*')
@@ -86,7 +86,8 @@ function Test-ExtraPaths {
     Press 'Yeni profil' 'invoke'
     (Find 'Takma ad' 'value').P.SetValue('Ikinci')
     PressButton 'Profil oluştur'
-    Press 'Eğitimler' 'invoke'
+    Close-Welcome
+    Open-Projects
     Assert-Step 'İkinci profil ayrı' ((WaitHas 'Başla: Otopark sayacı') -and -not (Has 'Devam et: Otopark sayacı'))
 }
 function Test-ProjectPaths {
@@ -94,7 +95,7 @@ function Test-ProjectPaths {
     Start-Sleep -Seconds 3
     Measure-ProjectMemory 'Ana ekran'
     foreach ($title in @('Depo sayım denetimi','Sensör tamponu')) {
-        Press 'Eğitimler' 'invoke'
+        Open-Projects
         Press "Devam et: $title" 'invoke'
         Assert-Step "$title açıldı" (WaitHas "$title kodu*" 12000)
         Measure-ProjectMemory "$title giriş"
@@ -108,7 +109,7 @@ function Test-ProjectPaths {
         Assert-Step "$title doğru" (WaitHas 'Proje tamamlandı' 6000)
         Measure-ProjectMemory "$title sonuç"
         Press 'Ana sayfa' 'invoke'
-        Assert-Step "$title dönüş" (WaitHas 'Kod editörünü aç' 6000)
+        Assert-Step "$title dönüş" (WaitHome 6000)
         Start-Sleep -Seconds 3
         Measure-ProjectMemory "$title dönüş 3 sn"
     }
@@ -124,6 +125,7 @@ try {
     [void](Start-Px -NoProfile)
     (Find 'Takma ad' 'value').P.SetValue('Kabul')
     PressButton 'Profil oluştur'
+    Close-Welcome
     Assert-Step 'Profil' (WaitHas 'Profil: Kabul')
     if ($Editor -eq 'monaco') {
         Press 'Ayarlar' 'invoke'

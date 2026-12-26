@@ -6,7 +6,8 @@
 import type { Adim } from "./tip.ts";
 
 export type Rol = "kaynak" | "hedef";
-export type SatirIsareti = "etkin" | "gecti" | "elendi";
+/** "bilinmez" (0.9.5): NULL yüzünden koşulun sonucu bilinmiyor; yanlış olan satırdan ayrı gösterilir. */
+export type SatirIsareti = "etkin" | "gecti" | "elendi" | "bilinmez";
 export type Hucre = string | number | null;
 
 export interface Kutucuk {
@@ -24,6 +25,14 @@ export interface TabloParcasi {
   r: Hucre[][];
   d?: (SatirIsareti | null)[];
   bos?: string;
+  /** Satırın grubu (0, 1, 2…). Renkle birlikte grup numarası da yazılır. */
+  g?: (number | null)[];
+}
+/** Soldaki a. satırdan sağdaki b. satıra; e: bu adımda anlatılan çizgi. */
+export interface Cizgi {
+  a: number | null;
+  b: number | null;
+  e?: boolean;
 }
 export type Parca =
   | { t: "kutu"; k: Kutucuk[] }
@@ -37,9 +46,47 @@ export type Parca =
         rol?: Rol | null;
         u?: string;
         not?: string;
+        /** Artık bakılmayan eleman. */
+        soluk?: boolean;
       }[];
     }
   | { t: "tablo"; l: TabloParcasi[] }
+  /**
+   * İki tablonun satırları arasında çizgiler (0.9.5): birleştirmede eş, sıralamada satırın eski ve yeni yeri.
+   * Bir ucu null olan çizgi eşi bulunmayan satırdır.
+   */
+  | {
+      t: "esle";
+      sol: TabloParcasi;
+      sag: TabloParcasi;
+      c: Cizgi[];
+    }
+  /** İşlemlerin tuttuğu ve beklediği kaynaklar (0.9.5). */
+  | {
+      t: "bekle";
+      ad: string;
+      islem: { ad: string; v: string; d?: "etkin" | "bitti" | null }[];
+      kaynak: string[];
+      ok: { i: number; k: number; tur: "tutuyor" | "bekliyor" }[];
+      /** Bekleme döngüsü oluştu. */
+      dongu?: boolean;
+    }
+  /** Çizgilerle bağlı ağaç (0.9.5). x: 0–100 arası yatay yer, y: kat. */
+  | {
+      t: "agac";
+      ad: string;
+      o: {
+        v: string;
+        x: number;
+        y: number;
+        /** Üst düğümün sırası. */
+        ust?: number;
+        d?: SatirIsareti | null;
+        alt?: string;
+        /** Kutu genişliği; verilmezse kısa değere göredir. */
+        w?: number;
+      }[];
+    }
   /** Bit satırları, en değerli bit solda. */
   | {
       t: "bit";
@@ -53,12 +100,45 @@ export type Parca =
     }
   /** null: 8086 belgesinde tanımsız. */
   | { t: "bayrak"; v: Record<string, number | null> | null; ad?: string[] }
-  | { t: "izgara"; ad: string; r: string[][]; e?: [number, number] | null }
+  | {
+      t: "izgara";
+      ad: string;
+      r: string[][];
+      e?: [number, number] | null;
+      /** Daha önce ziyaret edilen hücreler. */
+      z?: [number, number][];
+    }
+  /** Üst üste duran kayıtlar; ilk eleman en üsttedir. */
+  | {
+      t: "yigin";
+      ad: string;
+      o: { ad: string; v: string; d?: "etkin" | "bitti" | null }[];
+    }
+  /** Okla bağlanan düğümler: bağlı liste, adres ve değer. */
+  | {
+      t: "bag";
+      ad: string;
+      o: { ad: string; v: Hucre; rol?: Rol | null; ok?: string }[];
+      son?: string;
+    }
+  /** Tabloların sütunları ve aralarındaki anahtar bağları. */
+  | {
+      t: "sema";
+      ad: string;
+      l: { ad: string; s: { ad: string; a?: "PK" | "FK" }[]; e?: boolean }[];
+      b: string[];
+    }
   /** Sırayla denenen yollar ya da çalışan aşamalar. */
   | {
       t: "yol";
       ad: string;
       o: { m: string; d?: SatirIsareti | null; yazi?: string }[];
+    }
+  /** Sayıları uzunluğuyla karşılaştıran yatay çubuklar (0.9.5). En büyük değer tam genişliktir. */
+  | {
+      t: "cubuk";
+      ad: string;
+      o: { ad: string; v: number; e?: boolean }[];
     }
   | { t: "cikti"; v: string }
   | { t: "not"; v: string };

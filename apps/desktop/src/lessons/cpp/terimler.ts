@@ -251,5 +251,5 @@ export const TANIMLAR: Record<string, string> = {
   "cpp.C23.tanimsiz-davranis":
     "Standardın sonucunu tanımlamadığı işlem; program öngörülemez davranabilir.",
   "cpp.C23.kod-duzeni":
-    "Bir işlevin ya da sınıfın yalnız tek bir işten sorumlu olması ilkesi.",
+    "Bir fonksiyonun ya da sınıfın yalnız tek bir işten sorumlu olması ilkesi.",
 };

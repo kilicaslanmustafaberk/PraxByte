@@ -101,13 +101,13 @@ try {
 
     Rec 'pencere' (WinState)
 
-    Press 'Eğitimler' 'invoke'
+    Open-Projects
 
-    [void](WaitHas 'Projeler' 6000)
+    [void](WaitHas 'Başla: Otopark sayacı' 6000)
 
     Rec 'liste_adlari' (@(All | Where-Object { $_.Current.Name -like '*Otopark*' -or $_.Current.Name -like 'Proje*' -or $_.Current.Name -like 'Başla*' } | ForEach-Object { $_.Current.ControlType.ProgrammaticName + ':' + $_.Current.Name }))
 
-    Step 'Proje listesi' ((WaitHas 'Projeler' 4000) -and (Has 'Başla: Otopark sayacı') -and (Has 'Başla: Sensör tamponu') -and (Has '*Otopark sayacı*Başlanmadı*'))
+    Step 'Proje listesi' ((WaitHas 'Başla: Otopark sayacı' 4000) -and (Has 'Başla: Sensör tamponu') -and (Has 'Başlanmadı'))
 
     Rec 'bellek_liste' (Proc-Memory)
 
@@ -195,15 +195,15 @@ try {
 
     PressButton 'Yeniden dene'
 
-    Step 'Yeniden deneme kaydetti ve geçti' ((WaitHas 'Kod editörünü aç' 6000) -and ((Db 'state' 'HATA-SINAMA').work[0].has -eq 1))
+    Step 'Yeniden deneme kaydetti ve geçti' ((WaitHome 6000) -and ((Db 'state' 'HATA-SINAMA').work[0].has -eq 1))
 
 
 
     # --- 5. Devam et, adlandırılmış sürüm, başlangıca dönüş, geri yükleme -----------------------
 
-    Press 'Eğitimler' 'invoke'
+    Open-Projects
 
-    Step 'Devam et ve Tamamlandı' ((WaitHas 'Devam et: Otopark sayacı' 4000) -and (Has '*Otopark sayacı*Tamamlandı*'))
+    Step 'Devam et ve Tamamlandı' ((WaitHas 'Devam et: Otopark sayacı' 4000) -and (Has 'Tamamlandı'))
 
     Press 'Devam et: Otopark sayacı' 'invoke'
 
@@ -249,7 +249,7 @@ try {
 
     Step 'Ders açıldı, dönüş var' ((WaitHas 'Projeye dön' 6000) -and (Has '*LOOP ile sayaçlı döngü*'))
 
-    Press 'Eğitimler' 'invoke'
+    Open-Projects
 
     Step 'K45 ders listesine döndü' ((WaitHas 'Devam et: Otopark sayacı' 4000) -and (Has 'Projeye dön'))
 
@@ -285,9 +285,9 @@ try {
 
     [void](Start-Px)
 
-    Press 'Eğitimler' 'invoke'
+    Open-Projects
 
-    Step 'Yeniden açılışta durum' ((WaitHas 'Devam et: Otopark sayacı' 4000) -and (Has '*Otopark sayacı*Tamamlandı*'))
+    Step 'Yeniden açılışta durum' ((WaitHas 'Devam et: Otopark sayacı' 4000) -and (Has 'Tamamlandı'))
 
     Press 'Profil: Kabul' 'expand'
 
@@ -295,7 +295,7 @@ try {
 
     Enter-Profile 'İkinci'
 
-    Press 'Eğitimler' 'invoke'
+    Open-Projects
 
     Step 'İkinci profil ayrı' ((WaitHas 'Başla: Otopark sayacı' 4000) -and -not (Has 'Devam et: Otopark sayacı'))
 

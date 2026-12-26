@@ -1,0 +1,227 @@
+/* 0.9.5 SQLite çalışma ortamı. Üç bölümlü düzen görsel SQL ortamıyla ortaktır (sqlgorsel.css). */
+.pb-so .pb-sg-sol > .pb-button {
+  width: 100%;
+  margin: 4px 0 12px;
+}
+.pb-so-editor {
+  height: clamp(180px, 34vh, 420px);
+  margin: 10px 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.pb-so-editor .pb-editor-host {
+  height: 100%;
+}
+.pb-so .pb-ex-actions {
+  flex-wrap: wrap;
+}
+.pb-so-duyuru {
+  min-height: 1.5em;
+  margin: 8px 0;
+  color: var(--muted);
+}
+.pb-so-ipucu summary {
+  min-height: 24px;
+  cursor: pointer;
+}
+.pb-so .pb-sg-sekme {
+  flex-wrap: wrap;
+}
+.pb-so-ozet,
+.pb-so-komut {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pb-so-komut code {
+  overflow-wrap: anywhere;
+}
+.pb-so-ifade + .pb-so-ifade {
+  margin-top: 14px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
+}
+.pb-so-hata,
+.pb-so-karar {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--error);
+  background: var(--panel);
+}
+.pb-so-karar {
+  border-left-color: var(--warn);
+}
+.pb-so-karar[data-dogru="true"] {
+  border-left-color: var(--accent);
+}
+.pb-so-hata h2,
+.pb-so-karar h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.pb-so-hata p,
+.pb-so-karar p {
+  margin: 0 0 8px;
+}
+.pb-so-ozgun {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.pb-so-cozum pre,
+.pb-so-liste pre {
+  margin: 6px 0;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pb-so-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-so-liste li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.pb-so-liste small {
+  color: var(--muted);
+}
+.pb-so-sakla {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin: 12px 0;
+}
+.pb-so-sakla label {
+  flex: 1 1 220px;
+}
+.pb-so-fark dt {
+  margin-top: 12px;
+  font-weight: 600;
+}
+.pb-so-fark dd {
+  margin: 2px 0 0;
+}
+.pb-so-fark code {
+  display: block;
+  margin-top: 4px;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.pb-so-sorgular {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.pb-so-sorgular .pb-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.pb-so-sema {
+  overflow: auto;
+}
+.pb-so-sema svg {
+  display: block;
+  max-width: none;
+}
+.pb-so-sema text {
+  fill: currentColor;
+  font-size: 13px;
+}
+.pb-so-sema .pb-so-tablo-adi {
+  font-weight: 600;
+}
+.pb-so-sema .pb-so-tur {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.pb-so-kutu {
+  fill: var(--panel);
+  stroke: var(--border);
+}
+.pb-so-bag path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.pb-so-bag circle {
+  fill: var(--accent);
+}
+.pb-so-sorgular {
+  margin-top: 12px;
+}
+.pb-so-sema {
+  margin: 12px 0;
+}
+.pb-so-onay {
+  display: grid;
+  gap: 8px;
+}
+.pb-so-onay p {
+  margin: 0;
+}
+.pb-so-adim {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding-left: 22px;
+}
+.pb-so-adim code {
+  display: block;
+  white-space: pre-wrap;
+}
+.pb-so-motor h3 {
+  margin: 8px 0 4px;
+  font-size: 14px;
+}
+/* Görsel tablo tasarımı */
+.pb-tt {
+  display: grid;
+  gap: 12px;
+}
+.pb-tt-tablo {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.pb-tt-tablo legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.pb-tt-bas,
+.pb-tt-sutun {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+.pb-tt-sutun {
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+.pb-tt-sutun > input.pb-input {
+  width: 130px;
+}
+.pb-tt-sorun {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--warn);
+}
+#pb-so-panel {
+  margin-top: 10px;
+}
+.pb-so .pb-sg-sol > label + p {
+  margin-top: 8px;
+}

@@ -552,7 +552,7 @@ export const L_B3: LessonContent = {
     {
       mistake: "Bayt ve sözcük dizilerinde aynı adımı kullanmak",
       why: "Hep ADD SI, 2 yazılır.",
-      fix: "Adım öğe boyudur.",
+      fix: "Adım öğenin boyudur: bayt dizisinde INC SI, sözcük dizisinde ADD SI, 2 yaz.",
     },
     {
       mistake: "Verilerin adreslerini tahmin etmek",

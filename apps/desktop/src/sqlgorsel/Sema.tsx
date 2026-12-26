@@ -1,3 +1,4 @@
+import { cev } from "../dil";
 import type { Tablo } from "../lessons/tsql/tablo.ts";
 import { iliskiler, katmanlar, type Veritabani } from "./veritabanlari.ts";
 
@@ -52,7 +53,10 @@ export function Sema(props: {
           viewBox={`0 0 ${en} ${yuksek + PAY * 2}`}
           style={{ width: en }}
           role="img"
-          aria-label={`${vt.ad} veritabanının ilişki şeması. Ayrıntılar aşağıdaki listede.`}
+          aria-label={cev(
+            "{0} veritabanının ilişki şeması. Ayrıntılar aşağıdaki listede.",
+            vt.ad,
+          )}
         >
           {il.map((x) => {
             const a = yer.get(x.ana);
@@ -81,7 +85,7 @@ export function Sema(props: {
                   y={y2 - 4}
                   textAnchor={kendi ? "start" : "end"}
                 >
-                  çok
+                  {cev("çok")}
                 </text>
               </g>
             );
@@ -112,22 +116,27 @@ export function Sema(props: {
           ))}
         </svg>
       </div>
-      <h3>İlişkiler</h3>
+      <h3>{cev("İlişkiler")}</h3>
       <ul>
         {il.map((x) => (
           <li key={`${x.cocuk}.${x.fk}`}>
-            <code>{`${x.cocuk}.${x.fk}`}</code> sütunu{" "}
-            <code>{`${x.ana}.${x.pk}`}</code> değerini gösterir.{" "}
+            <code>{`${x.cocuk}.${x.fk}`}</code> {cev("sütunu")}{" "}
+            <code>{`${x.ana}.${x.pk}`}</code> {cev("değerini gösterir.")}{" "}
             {x.ana === x.cocuk
-              ? "Tablo kendisine bağlıdır."
-              : `Bir ${x.ana} satırına birden çok ${x.cocuk} satırı bağlanabilir (1-çok).`}
-            {x.bos ? " Boş (NULL) kalabilir." : ""}
+              ? cev("Tablo kendisine bağlıdır.")
+              : cev(
+                  "Bir {0} satırına birden çok {1} satırı bağlanabilir (1-çok).",
+                  x.ana,
+                  x.cocuk,
+                )}
+            {x.bos ? cev(" Boş (NULL) kalabilir.") : ""}
           </li>
         ))}
         {vt.araTablolar.map(([ara, a, b]) => (
           <li key={ara}>
-            <code>{a}</code> ile <code>{b}</code> arasında çok-çok ilişki
-            vardır; bunu <code>{ara}</code> ara tablosu kurar.
+            <code>{a}</code> {cev("ile")} <code>{b}</code>{" "}
+            {cev("arasında çok-çok ilişki vardır; bunu")} <code>{ara}</code>{" "}
+            {cev("ara tablosu kurar.")}
           </li>
         ))}
       </ul>

@@ -10,8 +10,8 @@
 //! - Oturum profil oturumuna (kimlik + dönem) bağlıdır; profil değişince kapanır.
 //! - Durum olayları `pb-cpp-olay` adıyla yalnız ana pencereye gönderilir; etkin olmayan
 //!   oturumun olayları atılır.
-//! - Güvenlik kabulü tamamlanana kadar öğrenci kodu derlenmez: `KULLANICI_KODU` kapalıdır ve
-//!   yalnız `sabit` modülündeki incelenmiş örnekler kabul edilir (kullanıcı kararı, 20.12.2026).
+//! - Öğrenci kodu 0.9.6'da ürün derlemesinde açıldı (`ogrenci-kodu` özelliği, varsayılan):
+//!   yalnız Program Files'a kurulu, özetle doğrulanan WASI paketiyle çalışır.
 //! - İki yol ayrıdır (0.7.10B): sabit örnek yerel derleyiciye, kayıtlı öğrenci dosyası yalnız
 //!   WebAssembly ortamına gider. Dosyanın içeriği sabit örnekle aynı olsa bile yol değişmez.
 
@@ -19,8 +19,8 @@ use crate::storage::{Profiles, SessionKey, StorageError};
 use praxbyte_cpplab::oturum::{
     Ayar, CalismaSonucu, CppHata, CppLab, DerlemeSonucu, Olay, PaketDurumu,
 };
-use praxbyte_cpplab::{kum, sabit};
 use praxbyte_cpplab::tani::Tani;
+use praxbyte_cpplab::{kum, sabit};
 use serde::Serialize;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -140,11 +140,11 @@ fn yayici(
     (isleyici, son)
 }
 
-
-/// Öğrenci kodunun derlenip çalıştırılmasına izin. Güvenlik kabulüne kadar üründe kapalı kalır;
-/// açılması ayrı kullanıcı kararıdır. Yalnız `ogrenci-sinama` özelliğiyle yapılan hata ayıklama
-/// derlemesinde açılır; o özellikle release derlemesi yapılamaz.
-pub const KULLANICI_KODU: bool = cfg!(feature = "ogrenci-sinama");
+/// Öğrenci kodunun derlenip çalıştırılmasına izin. `ogrenci-kodu` özelliği 0.9.6'da kullanıcı
+/// kararıyla varsayılan oldu; Program Files kurulumu gerçek makinede sınandı. Paket yalnız Program
+/// Files altında ve kullanıcıya yazmaya kapalıysa kullanılır (`koruma`). `ogrenci-sinama` yalnız
+/// hata ayıklama derlemesindedir ve araştırma paketini de kabul eder.
+pub const KULLANICI_KODU: bool = cfg!(any(feature = "ogrenci-sinama", feature = "ogrenci-kodu"));
 
 #[cfg(all(not(debug_assertions), feature = "ogrenci-sinama"))]
 compile_error!("ogrenci-sinama özelliği ürün (release) derlemesinde kullanılamaz.");
@@ -213,6 +213,15 @@ fn kapali() -> CppHataDto {
     }
 }
 
+/// C komutunun izni; C++ dosyalarıyla aynı anahtara bağlıdır.
+pub fn ogrenci_izni() -> Result<(), CppHataDto> {
+    if KULLANICI_KODU {
+        Ok(())
+    } else {
+        Err(kapali())
+    }
+}
+
 /// Kaydedilmiş öğrenci dosyasının derlenecek metni (0.7.7B). Metin ön yüzden alınmaz; etkin
 /// profilin kaydından, belge kimliği ve kayıt sürümüyle okunur. `izin` ürün komutunda her zaman
 /// [`KULLANICI_KODU`]'dur; kapalıyken dosyaya bakılmadan reddedilir.
@@ -253,7 +262,11 @@ pub fn ornekler() -> Vec<OrnekDto> {
     sabit::ORNEKLER
         .iter()
         .map(|(ad, kaynak)| (*ad, *kaynak))
-        .chain(sabit::KUTUPHANE.iter().map(|(ad, kaynak, ..)| (*ad, *kaynak)))
+        .chain(
+            sabit::KUTUPHANE
+                .iter()
+                .map(|(ad, kaynak, ..)| (*ad, *kaynak)),
+        )
         .map(|(ad, kaynak)| OrnekDto {
             ad: ad.into(),
             kaynak: kaynak.into(),

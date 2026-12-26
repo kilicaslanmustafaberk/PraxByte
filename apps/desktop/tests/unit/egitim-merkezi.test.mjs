@@ -24,7 +24,10 @@ import {
 import { egitimDurumu, sonEgitim } from "../../src/lessons/egitimDurumu.ts";
 import { EGITIMLER, egitimBul } from "../../src/lessons/egitimler.ts";
 import {
+  dersBaglari,
+  eksikOnDersler,
   komsuModul,
+  kullananlar,
   modulBaglari,
   yerlestir,
 } from "../../src/lessons/harita.ts";
@@ -284,4 +287,46 @@ test("izlemede görünmeyen değişken 'henüz yok' ya da 'değişti' diye anlat
   assert.deepEqual(durum(2, "p"), ["henüz yok", "3", true]);
   assert.deepEqual(durum(3, "a"), ["burada yok", "0", false]);
   assert.deepEqual(durum(4, "a"), ["0", "3", true]);
+});
+
+test("ders bağları iki yönde tutarlıdır; ders kendine bağlanmaz", () => {
+  let bagsiz = 0;
+  for (const e of EGITIMLER) {
+    for (const l of e.dersler) {
+      const b = dersBaglari(e.dersler, l.id, harita, Number.POSITIVE_INFINITY);
+      assert.ok(![...b.once, ...b.sonra].includes(l), l.id);
+      for (const o of b.once)
+        assert.ok(
+          dersBaglari(e.dersler, o.id, harita, 999).sonra.includes(l),
+          `${o.id} -> ${l.id}`,
+        );
+      if (!b.once.length && !b.sonra.length) bagsiz++;
+      assert.ok(dersBaglari(e.dersler, l.id, harita).sonra.length <= 4);
+    }
+  }
+  assert.ok(bagsiz <= 9, `bağsız ders: ${bagsiz}`);
+});
+
+test("harita eksik hazırlık derslerini ve kullanıldığı işleri doğru seçer", () => {
+  const ders = (...l) => l.map((id) => ({ id }));
+  const butun = ders("a", "b", "c", "d", "e");
+  const on = { d: ["a", "b", "c"], e: ["d", "b"] };
+  const kimlik = (l) => l.map((x) => x.id);
+  // Modülün kendi dersi (d) ve tamamlanan ders (a) listede yer almaz; yinelenen ders bir kez yazılır.
+  assert.deepEqual(
+    kimlik(eksikOnDersler(butun, ders("d", "e"), on, new Set(["a"]))),
+    ["b", "c"],
+  );
+  assert.deepEqual(kimlik(eksikOnDersler(butun, ders("d"), on, new Set(), 2)), [
+    "a",
+    "b",
+  ]);
+  assert.deepEqual(eksikOnDersler(butun, ders("a"), on, new Set()), []);
+  const isler = [
+    { id: "bir", dersler: ["d"] },
+    { id: "yok", dersler: ["a"] },
+    { id: "iki", dersler: ["d", "e"] },
+  ];
+  assert.deepEqual(kimlik(kullananlar(isler, ders("d", "e"))), ["iki", "bir"]);
+  assert.deepEqual(kimlik(kullananlar(isler, ders("d", "e"), 1)), ["iki"]);
 });

@@ -1,4 +1,5 @@
 import { type RefObject, useLayoutEffect, useMemo, useRef } from "react";
+import { cev } from "../dil";
 import { type SozlukSirasi, terimAra } from "./arama";
 import { CATALOG, type LessonMeta } from "./catalog";
 import type { Dizin } from "./dizin";
@@ -75,18 +76,19 @@ export default function Sozluk(props: {
   };
   return (
     <div className="pb-lesson-page">
-      <h1>Sözlük</h1>
+      <h1>{cev("Sözlük")}</h1>
       <p className="pb-lesson-summary">
-        Derslerde geçen teknik terimler. Türkçe ya da İngilizce adıyla
-        arayabilirsin.
+        {cev(
+          "Derslerde geçen teknik terimler. Türkçe ya da İngilizce adıyla arayabilirsin.",
+        )}
       </p>
       <div className="pb-filtreler">
         <label className="pb-secim pb-arama">
-          <span>Terim ara</span>
+          <span>{cev("Terim ara")}</span>
           <input
             type="search"
             value={sorgu}
-            placeholder="Örneğin: işaretçi, join, register"
+            placeholder={cev("Örneğin: işaretçi, join, register")}
             onChange={(e) => {
               degistir({ sorgu: e.target.value, adet: SAYFA, gecmis: [] });
             }}
@@ -99,11 +101,11 @@ export default function Sozluk(props: {
           }}
         />
         <Secim
-          ad="Sıra"
+          ad={cev("Sıra")}
           deger={sira}
           secenekler={[
-            ["tr", "Türkçe ada göre"],
-            ["en", "İngilizce ada göre"],
+            ["tr", cev("Türkçe ada göre")],
+            ["en", cev("İngilizce ada göre")],
           ]}
           degistir={(v) => degistir({ sira: v as SozlukSirasi })}
         />
@@ -111,14 +113,16 @@ export default function Sozluk(props: {
       {onceki && (
         <p>
           <button type="button" className="pb-button" onClick={geri}>
-            {`‹ Geri: ${onceki.ad}`}
+            {cev("‹ Geri: {0}", onceki.ad)}
           </button>
         </p>
       )}
       <p className="pb-lesson-summary" role="status">
         {sonuc.length
-          ? `${sonuc.length} terim`
-          : "Bu aramaya uyan terim yok. Daha kısa bir sözcük ya da “Tüm diller” seçeneğini dene."}
+          ? cev("{0} terim", sonuc.length)
+          : cev(
+              "Bu aramaya uyan terim yok. Daha kısa bir sözcük ya da “Tüm diller” seçeneğini dene.",
+            )}
       </p>
       <ul className="pb-sozluk">
         {sonuc.slice(0, adet).map((t) => (
@@ -162,7 +166,7 @@ export default function Sozluk(props: {
           className="pb-button"
           onClick={() => degistir({ adet: adet + SAYFA })}
         >
-          Daha fazla göster
+          {cev("Daha fazla göster")}
         </button>
       )}
     </div>
@@ -182,25 +186,25 @@ function Ayrinti(props: {
       {t.ayrinti && <p>{t.ayrinti}</p>}
       {t.neden && (
         <>
-          <h3>Neden kullanılır?</h3>
+          <h3>{cev("Neden kullanılır?")}</h3>
           <p>{t.neden}</p>
         </>
       )}
       {t.ornek && (
         <>
-          <h3>Örnek</h3>
+          <h3>{cev("Örnek")}</h3>
           <pre className="pb-io">{t.ornek}</pre>
         </>
       )}
       {t.hata && (
         <>
-          <h3>Sık yapılan hata</h3>
+          <h3>{cev("Sık yapılan hata")}</h3>
           <p>{t.hata}</p>
         </>
       )}
       {t.karisan && (
         <>
-          <h3>Karıştırılan terimler</h3>
+          <h3>{cev("Karıştırılan terimler")}</h3>
           <ul>
             {t.karisan.map(([anahtar, fark]) => {
               const k = adlar.get(anahtar);
@@ -223,7 +227,7 @@ function Ayrinti(props: {
           </ul>
         </>
       )}
-      <h3>Geçtiği dersler</h3>
+      <h3>{cev("Geçtiği dersler")}</h3>
       <div className="pb-actions">
         {dersler.map((l) => (
           <button

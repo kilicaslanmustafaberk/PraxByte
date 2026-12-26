@@ -1,3 +1,5 @@
+import { cev } from "../dil/index.ts";
+
 const INGILIZCE =
   /\b(?:the|is|not|of|cannot|can't|failed|invalid|undefined|null|error|denied|unexpected|unknown|missing|network|timeout)\b/i;
 
@@ -17,6 +19,12 @@ export function hataMetni(e: unknown): string {
           : String(e);
   if (/[çğışöüÇĞİŞÖÜ]/.test(ham) || !INGILIZCE.test(ham)) return ham;
   if (/dynamically imported module|module script|chunk/i.test(ham))
-    return `Uygulamanın bir parçası yüklenemedi. PraxByte'ı kapatıp yeniden aç. Teknik ayrıntı: ${ham}`;
-  return `Beklenmeyen bir sorun oluştu. Yeniden dene; sürerse PraxByte'ı kapatıp aç. Teknik ayrıntı: ${ham}`;
+    return cev(
+      "Uygulamanın bir parçası yüklenemedi. PraxByte'ı kapatıp yeniden aç. Teknik ayrıntı: {0}",
+      ham,
+    );
+  return cev(
+    "Beklenmeyen bir sorun oluştu. Yeniden dene; sürerse PraxByte'ı kapatıp aç. Teknik ayrıntı: {0}",
+    ham,
+  );
 }

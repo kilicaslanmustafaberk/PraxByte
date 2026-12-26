@@ -512,7 +512,7 @@ async function main() {
 					const want = lines(j.output.join("\n"));
 					if (JSON.stringify(got) !== JSON.stringify(want))
 						errs.push(
-							`Çıktı farklı: ${j.where}\n  beklenen: ${JSON.stringify(want)}\n  gözlenen: ${JSON.stringify(got)}`,
+							`Çıktı farklı: ${j.where}\n  beklenen: ${JSON.stringify(want)}\n  gözlenen: ${JSON.stringify(got)} (çıkış ${r.code})`,
 						);
 				}
 				if (j.path)

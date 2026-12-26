@@ -1,5 +1,6 @@
 import { hataMetni } from "../app/hataMetni";
 import { IN_TAURI } from "../app/platform";
+import { cev } from "../dil/index.ts";
 import type { SessionKey } from "../profile/api";
 import { CppTutarlilik } from "./tutarlilik.ts";
 import type {
@@ -35,7 +36,9 @@ export interface CppAkis {
 function kullanilamaz(): CppHata {
   return {
     tur: "kullanilamaz",
-    mesaj: "C++ laboratuvarı yalnız masaüstü uygulamasında kullanılabilir.",
+    mesaj: cev(
+      "C++ laboratuvarı yalnız masaüstü uygulamasında kullanılabilir.",
+    ),
   };
 }
 
@@ -61,11 +64,14 @@ async function cagir<T>(
 function eskiSonuc(): CppHata {
   return {
     tur: "eskiSonuc",
-    mesaj: "Yanıt eski bir oturuma ya da daha eski bir isteğe ait; atıldı.",
+    mesaj: cev(
+      "Yanıt eski bir oturuma ya da daha eski bir isteğe ait; atıldı.",
+    ),
   };
 }
 
 export class CppServisi {
+  private acilis: Promise<CppHata | null> | null = null;
   private donem = 0;
   private readonly t = new CppTutarlilik();
   private profil: SessionKey | null = null;
@@ -87,7 +93,12 @@ export class CppServisi {
   }
 
   /** Oturum açar (paket tam doğrulanır) ve olaylara abone olur. */
-  async ac(
+  ac(profil: SessionKey, olay?: (o: CppOlay) => void): Promise<CppHata | null> {
+    const a = this.oturumAc(profil, olay);
+    this.acilis = a;
+    return a;
+  }
+  private async oturumAc(
     profil: SessionKey,
     olay?: (o: CppOlay) => void,
   ): Promise<CppHata | null> {
@@ -121,6 +132,7 @@ export class CppServisi {
 
   async kapat(): Promise<void> {
     ++this.donem;
+    this.acilis = null;
     const id = this.t.oturum;
     this.t.oturumAyarla(null);
     this.profil = null;
@@ -147,7 +159,7 @@ export class CppServisi {
     if (id === null || this.profil === null) {
       throw {
         tur: "eskiOturum",
-        mesaj: "C++ laboratuvarı açık değil.",
+        mesaj: cev("C++ laboratuvarı açık değil."),
       } satisfies CppHata;
     }
     return { id, profil: this.profil };
@@ -156,6 +168,28 @@ export class CppServisi {
   async derle(kaynak: string): Promise<DerlemeSonucu> {
     const { id, profil } = this.acik();
     const s = await cagir<DerlemeSonucu>("cpp_derle", {
+      session: profil,
+      oturum: id,
+      kaynak,
+    });
+    if (!this.t.yanit(s)) throw eskiSonuc();
+    this.sonDerleme = s.basarili ? s.istek : null;
+    return s;
+  }
+
+  /** C programını C17 olarak derler (0.9.7); çalıştırma `calistir` iledir. */
+  cDerle = (kaynak: string) => this.metinDerle("c_derle", kaynak);
+  /** Arduino kitaplığıyla birleştirilmiş taslağı derler (0.9.7). */
+  arduinoDerle = (kaynak: string) => this.metinDerle("arduino_derle", kaynak);
+  private async metinDerle(
+    komut: string,
+    kaynak: string,
+  ): Promise<DerlemeSonucu> {
+    // Paket denetimi sürerken "Çalıştır"a basılabilir; açılış beklenir, olmazsa asıl nedeni gösterilir.
+    await this.acilis;
+    const { id, profil } = this.acik();
+    this.sonDerleme = null;
+    const s = await cagir<DerlemeSonucu>(komut, {
       session: profil,
       oturum: id,
       kaynak,
@@ -197,7 +231,7 @@ export class CppServisi {
     if (this.sonDerleme === null) {
       throw {
         tur: "derlemeYok",
-        mesaj: "Çalıştırmadan önce kod başarıyla derlenmelidir.",
+        mesaj: cev("Çalıştırmadan önce kod başarıyla derlenmelidir."),
       } satisfies CppHata;
     }
     let bitir: (() => void) | null = null;

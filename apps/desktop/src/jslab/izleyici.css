@@ -1,0 +1,105 @@
+.pb-iz {
+  display: grid;
+  gap: 14px;
+}
+.pb-iz h3,
+.pb-iz caption {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+.pb-iz-denetim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pb-iz-denetim label {
+  display: flex;
+  flex: 1 1 180px;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pb-iz-denetim input {
+  flex: 1;
+  min-width: 60px;
+  min-height: 24px;
+  accent-color: var(--accent);
+}
+.pb-iz-anlatim {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.pb-iz-anlatim p,
+.pb-iz-nesneler p {
+  margin: 0;
+}
+.pb-iz-anlatim p + p {
+  margin-top: 4px;
+}
+.pb-iz-bolum {
+  display: grid;
+  gap: 12px;
+}
+.pb-iz-tablo td:first-child {
+  width: 35%;
+  font-family: var(--mono, Consolas, monospace);
+}
+.pb-iz-tablo code,
+.pb-iz-nesneler code {
+  overflow-wrap: anywhere;
+}
+.pb-iz code[data-nesne] {
+  text-decoration: underline dotted;
+}
+.pb-iz tr[data-yeni] td,
+.pb-iz-nesneler [data-yeni] {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.pb-iz-nesneler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-iz-nesneler > li {
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.pb-iz-nesneler small,
+.pb-iz-tablo small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.pb-iz-nesneler dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 0;
+}
+.pb-iz-nesneler dl > div {
+  padding: 3px 7px;
+  border: 1px solid var(--border-soft);
+  border-radius: 4px;
+}
+.pb-iz-nesneler dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.pb-iz-nesneler dd {
+  margin: 0;
+}
+.pb-iz-yigin {
+  margin: 0;
+  padding-left: 26px;
+}

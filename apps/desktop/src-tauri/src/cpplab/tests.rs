@@ -7,6 +7,7 @@ fn bos_ayar(paket: std::path::PathBuf) -> Ayar {
             paket: paket.join("yok"),
             bildirim_ozeti: praxbyte_cpplab::paket::WASI_BILDIRIM_OZETI.into(),
             surum: praxbyte_cpplab::paket::WASI_SURUM.into(),
+            korumali_ust: None,
         },
         paket,
         bildirim_ozeti: praxbyte_cpplab::paket::BILDIRIM_OZETI.into(),
@@ -21,7 +22,7 @@ fn bos_ayar(paket: std::path::PathBuf) -> Ayar {
 #[test]
 fn ogrenci_kodu_kapali_yalniz_sabit_ornekler_izinli() {
     // Ürün derlemesinde kapalıdır; yalnız açıkça seçilen sınama özelliği açar.
-    const { assert!(KULLANICI_KODU == cfg!(feature = "ogrenci-sinama")) };
+    const { assert!(KULLANICI_KODU == cfg!(any(feature = "ogrenci-sinama", feature = "ogrenci-kodu"))) };
     assert!(kaynak_izinli(sabit::MERHABA).is_ok());
     // Yerel derleyici yolu, öğrenci kodu açık olsa bile yalnız sabit örneği kabul eder.
     let e = kaynak_izinli("int main() { return 0; }\n").unwrap_err();
@@ -44,6 +45,14 @@ fn dosya_komutu_yerel_derleyiciye_gitmez() {
     };
     let dosya = govde("cpp_dosya_derle");
     assert!(dosya.contains(".derle_ogrenci(") && !dosya.contains(".derle("));
+    let c = govde("c_derle");
+    assert!(c.contains(".derle_c(") && c.contains("ogrenci_izni()") && !c.contains(".derle("));
+    let ino = govde("arduino_derle");
+    assert!(
+        ino.contains(".derle_ogrenci(")
+            && ino.contains("ogrenci_izni()")
+            && !ino.contains(".derle(")
+    );
     let metin = govde("cpp_derle");
     assert!(metin.contains(".derle(") && metin.contains("kaynak_izinli("));
 }
@@ -137,7 +146,10 @@ fn dto_alanlari_on_yuz_sozlesmesiyle_ayni() {
 fn ornek_listesi_yalniz_izinli_kaynaklari_verir() {
     let o = ornekler();
     assert_eq!(o.len(), sabit::ORNEKLER.len() + sabit::KUTUPHANE.len());
-    assert!(o.iter().any(|x| x.ad == "iki-sayi-toplam" && x.girdi == "17 25"));
+    assert!(
+        o.iter()
+            .any(|x| x.ad == "iki-sayi-toplam" && x.girdi == "17 25")
+    );
     assert!(o.iter().all(|x| kaynak_izinli(&x.kaynak).is_ok()));
     let ilk = serde_json::to_value(&o[0]).unwrap();
     assert_eq!(ilk["ad"], "merhaba");
@@ -151,14 +163,19 @@ fn kayitli_her_komut_izin_listesinde() {
     let main = include_str!("../main.rs");
     let build = include_str!("../../build.rs");
     let conf = include_str!("../../tauri.conf.json");
-    let bas = main.find("generate_handler![").expect("generate_handler yok") + 18;
+    let bas = main
+        .find("generate_handler![")
+        .expect("generate_handler yok")
+        + 18;
     let son = bas + main[bas..].find(']').unwrap();
     let komutlar: Vec<&str> = main[bas..son]
         .split(',')
         .map(str::trim)
         .filter(|k| !k.is_empty())
+        // Modül yolu (`sqlortam::sql_ac`) komut adına girmez.
+        .map(|k| k.rsplit("::").next().unwrap_or(k))
         .collect();
-    assert!(komutlar.contains(&"cpp_ac"));
+    assert!(komutlar.contains(&"cpp_ac") && komutlar.contains(&"sql_ac"));
     for k in komutlar {
         assert!(build.contains(&format!("\"{k}\"")), "build.rs: {k}");
         let izin = format!("\"allow-{}\"", k.replace('_', "-"));
@@ -244,7 +261,9 @@ fn kayitli_dosya_gercek_paketle_derlenir_ve_tanisi_dogru_sutundadir() {
     let bag = (k.profile_id.clone(), k.epoch);
     let o = lab.ac(bag.clone()).unwrap();
 
-    let r1 = p.save_draft(&k, 0, &taslak("cpp-ödev", sabit::MERHABA)).unwrap();
+    let r1 = p
+        .save_draft(&k, 0, &taslak("cpp-ödev", sabit::MERHABA))
+        .unwrap();
     let kaynak = dosya_kaynagi(true, &p, &k, "cpp-ödev", r1).unwrap();
     // Dosya bir sabit örneğin birebir kopyası olsa da öğrenci yolundan gider.
     let d = lab.derle_ogrenci(o, &bag, &kaynak, &|_| {}).unwrap();

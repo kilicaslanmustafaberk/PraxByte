@@ -1,3 +1,5 @@
+import { cev } from "../dil/index.ts";
+import type { CompletionEntry } from "./completion";
 /**
  * Eğitim ekranlarının kod editörüyle konuştuğu tek arayüz.
  * Ders motoru Monaco veya CodeMirror'ı doğrudan tanımaz; yalnız bu sözleşmeyi kullanır.
@@ -5,7 +7,8 @@
  */
 
 export type EditorKind = "monaco" | "codemirror";
-export type LanguageId = "cpp" | "javascript" | "python" | "sql" | "asm8086";
+export type LanguageId =
+  "cpp" | "javascript" | "python" | "sql" | "asm8086" | "html" | "css" | "c";
 export type ThemeId =
   | "praxbyte-dark"
   | "praxbyte-midnight"
@@ -99,11 +102,19 @@ export interface EditorEvents {
   onGutterClick?: (line: number) => void;
 }
 
+/** Metin ve imleç konumundan (0 tabanlı) öneri üretir; `bas`, değiştirilecek metnin başıdır. */
+export type ExtraCompletions = (
+  text: string,
+  pos: number,
+) => { bas: number; oneriler: readonly CompletionEntry[] } | null;
+
 export interface CodeEditor {
   readonly kind: EditorKind;
   getValue(): string;
   /** Yeni belge yükler; geri alma geçmişi sıfırlanır. */
   setValue(text: string): void;
+  /** Metnin tamamını değiştirir; tek adımda geri alınabilir. */
+  replaceText(text: string): void;
   getLanguage(): LanguageId;
   setLanguage(language: LanguageId): Promise<void>;
   setTheme(theme: ThemeId): void;
@@ -111,6 +122,8 @@ export interface CodeEditor {
   configure(view: EditorViewOptions): void;
   /** null verilirse üzerine gelince açıklama gösterilmez. */
   setHoverExplainer(explainer: HoverExplainer | null): void;
+  /** Dil listesine ek öneriler, ör. açık veritabanının tabloları. Yalnız CodeMirror destekler. */
+  setExtraCompletions?(source: ExtraCompletions | null): void;
   /** Bir ayar ancak editör yeniden açılınca tam uygulanabiliyorsa kullanıcıya gösterilecek not. */
   pendingReload(): string | null;
   getCursor(): CursorPosition;
@@ -164,10 +177,13 @@ export const EDITOR_LABELS: Record<EditorKind, string> = {
 
 export const LANGUAGE_LABELS: Record<LanguageId, string> = {
   cpp: "C++",
+  c: "C",
   javascript: "JavaScript",
   python: "Python",
   sql: "SQL",
   asm8086: "Assembly 8086",
+  html: "HTML",
+  css: "CSS",
 };
 
 /** Yalnız Windows ile gelen yazı tipleri kullanılır; indirme yapılmaz. */
@@ -211,8 +227,8 @@ export const lineHeightPx = (view: EditorViewOptions) =>
 
 export const THEME_LABELS: Record<ThemeId, string> = {
   "praxbyte-dark": "PraxByte Koyu",
-  "praxbyte-midnight": "Gece Yarısı",
-  "praxbyte-graphite": "Grafit",
-  "praxbyte-contrast": "Yüksek Kontrast",
-  "praxbyte-light": "Açık",
+  "praxbyte-midnight": cev("Gece Yarısı"),
+  "praxbyte-graphite": cev("Grafit"),
+  "praxbyte-contrast": cev("Yüksek Kontrast"),
+  "praxbyte-light": cev("Açık"),
 };

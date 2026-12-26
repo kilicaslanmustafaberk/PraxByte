@@ -173,6 +173,13 @@
   border-left: 3px solid var(--error);
   font-size: 13px;
 }
+/* Kesin hata değil, olası neden. */
+.cpp-yardim {
+  max-width: 90ch;
+  border-left-color: var(--warn);
+  font-size: 14px;
+  line-height: 1.5;
+}
 
 .cpp-hata {
   margin-bottom: 8px;
@@ -406,6 +413,11 @@
 }
 .cpp-ekran .lab-arac {
   overflow: visible;
+}
+@media (max-width: 700px) {
+  .cpp-ekran .lab-arac {
+    flex-wrap: wrap;
+  }
 }
 .cpp-ara {
   position: relative;

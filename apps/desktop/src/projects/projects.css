@@ -2,7 +2,8 @@
 .pb-project .pb-center[hidden] {
   display: none;
 }
-.pb-project-editor {
+/* İki sınıf birlikte yazılır: editörün kendi stili sonradan yüklense de proje düzeni geçerli kalır. */
+.pb-editor.pb-project-editor {
   grid-template-rows: 36px auto minmax(0, 1fr);
 }
 .pb-project-run {
@@ -163,12 +164,6 @@ ol.pb-req-list {
   gap: 8px;
   align-items: center;
   margin-top: 6px;
-}
-.pb-return {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
 }
 
 /* 0.7.5A C++ bitirme projesi: tek sütun, kaydırılabilir görev sayfası. */
@@ -412,4 +407,8 @@ ol.pb-req-list {
   .pb-sql-proje > div {
     overflow-y: visible;
   }
+}
+.pb-project-case dd {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

@@ -9,6 +9,9 @@ function Step([string]$name,[bool]$ok) { [void](Rec $name $ok); if (-not $ok) { 
 function Wait-Cond([scriptblock]$test,[int]$ms=4000) {
     $sw=[Diagnostics.Stopwatch]::StartNew(); do { if (& $test) { return $true }; Start-Sleep -Milliseconds 100 } while ($sw.ElapsedMilliseconds -lt $ms); return $false
 }
+# Kod satırı sözdizimi renkleri için parçalara bölünür; ekrandaki metin sırayla birleştirilip aranır.
+function Screen-Text { return ((@(All | Where-Object { $_.Current.ControlType -eq [Windows.Automation.ControlType]::Text } | ForEach-Object { $_.Current.Name }) -join ' ') -replace '\s+',' ') }
+function Has-Code([string]$text) { return ((Screen-Text).Contains($text)) }
 function Snap([string]$tag) { [void][Win]::Capture($script:h,(Join-Path $ShotDir "0017-$tag.png")) }
 function Nth([string]$name,[int]$n,[string]$type='Button') {
     $sw=[Diagnostics.Stopwatch]::StartNew()
@@ -55,10 +58,13 @@ function Close-App { Key $VK.F4 @($VK.Alt); PressButton 'Uygulamadan çık'; $x 
 try {
     # --- Açılış: Eğitimler > Assembly 8086 > Ders 1 ---------------------------------------
     [void](Start-Px)
-    Press 'Eğitimler' 'invoke'
-    Step 'Eğitimler listesi' ((WaitHas 'Assembly 8086' 4000) -and (Has '*MOV: hedef, kaynak ve kopyalama*') -and (Has 'A00 · Başlangıç') -and (Has '*Ders 12*'))
+    Open-Course 'Bütün dersler'
+    PressButton 'Bütün modülleri aç'
+    Step 'Eğitimler listesi' ((WaitHas '*MOV: hedef, kaynak ve kopyalama*' 4000) -and (Has '*Program, işlemci ve komut*') -and (Has '*Bütün modülleri kapat*'))
     Press '*MOV: hedef, kaynak ve kopyalama*' 'invoke'
-    Step 'Ders açıldı' ((WaitHas 'Adım gösterimi' 4000) -and (Has '*MOV: değeri kopyala*') -and (Has 'Kaynaklar'))
+    [void](WaitHas 'Başka bir örneği adım adım izle*' 6000)
+    Press 'Başka bir örneği adım adım izle*'
+    Step 'Ders açıldı' ((WaitHas 'Adım adım izle' 4000) -and (Has '*MOV: değeri kopyala*') -and (Has 'Kaynaklar'))
     Snap 'Ders'
 
     # --- Adım gösterimi ------------------------------------------------------------------------
@@ -81,9 +87,9 @@ try {
     Click 'Kontrol et' 0
     Step 'Kolay: doğru' (WaitHas 'Doğru!*' 2000)
     Click 'Aynı soruyu tekrar çöz' 0
-    Step 'Kolay: aynı soru aynı veri' ((WaitHas 'MOV DX, BX' 2000) -and -not (Has 'Doğru!*'))
-    Click 'Yeni örnek' 0
-    Step 'Kolay: yeni örnek farklı veri' (Wait-Cond { -not (Has 'MOV DX, BX') } 2000)
+    Step 'Kolay: aynı soru aynı veri' ((Wait-Cond { Has-Code 'MOV DX, BX' } 2000) -and -not (Has 'Doğru!*'))
+    Click 'Soruyu değiştir' 0
+    Step 'Kolay: yeni örnek farklı veri' (Wait-Cond { -not (Has-Code 'MOV DX, BX') } 2000)
 
     # --- Orta: geçersiz giriş, yanlış → ipucu → çözüm, doğru -----------------------------------
     Click 'Kontrol et' 1
@@ -104,13 +110,12 @@ try {
     # --- Zor: yeni örnek, boş/sabit/ters reddi; yanlış örnek profilde kalır ---------------------
     # Zor üretecinde üç kurgu ailesi var; "Yeni örnek" başka aile verebilir. Sayaca kopyala ailesi gelene kadar yenilenir.
     for ($k = 0; $k -lt 12; $k++) {
-        Click 'Yeni örnek' 2
+        Click 'Soruyu değiştir' 2
         [void](Wait-Cond { -not (Has '*AX = 250 ve CX = 250*') } 2000)
-        if (@(All | Where-Object { $_.Current.Name -like 'MOV *vardiya hedef*' }).Count -gt 0) { break }
+        if ((Screen-Text) -match 'MOV [A-D]X, \d+ ; vardiya hedef') { break }
     }
-    $line0 = @(All | Where-Object { $_.Current.Name -like 'MOV *vardiya hedef*' })[0].Current.Name
-    $last = @(All | Where-Object { $_.Current.Name -like '; şimdi*olmalı' })[0].Current.Name
-    $m0 = [regex]::Match($line0, '^MOV ([A-D]X), (\d+)'); $src = $m0.Groups[1].Value; $val = $m0.Groups[2].Value
+    $m0 = [regex]::Match((Screen-Text), '(MOV ([A-D]X), (\d+) ; vardiya hedef.*?); şimdi ([^;]*?)olmalı')
+    $line0 = $m0.Groups[1].Value; $last = $m0.Groups[4].Value; $m0 = [regex]::Match($line0, '^MOV ([A-D]X), (\d+)'); $src = $m0.Groups[1].Value; $val = $m0.Groups[2].Value
     $dest = [regex]::Match($last, 've ([A-D]X) =').Groups[1].Value
     Step 'Zor: yeni örnek verisi okundu' ($src -and $dest -and $src -ne $dest -and $line0 -notlike 'MOV AX, 250*')
     Click 'Kontrol et' 2
@@ -119,7 +124,7 @@ try {
     Click 'Kontrol et' 2
     Step 'Zor: sabit değer reddedildi' (WaitHas '*sayısal olarak aynı olur*' 2000)
     Click 'Aynı soruyu tekrar çöz' 2
-    Step 'Zor: tekrar aynı veri' ((WaitHas "MOV $src, $val*" 2000) -and -not (Has '*sayısal olarak*'))
+    Step 'Zor: tekrar aynı veri' ((Wait-Cond { Has-Code "MOV $src, $val" } 2000) -and -not (Has '*sayısal olarak*'))
     Type-Into 'Eksik satır' "mov $($src.ToLower()) , $dest ; ters"
     Click 'Kontrol et' 2
     Step 'Zor: ters yazım reddedildi' (WaitHas '*yer değiştirmiş*' 2000)
@@ -128,9 +133,8 @@ try {
     # --- Yeniden açılış: aynı yanlış örnek geri gelir ----------------------------------------
     Step 'Kapanış' (Close-App)
     [void](Start-Px)
-    Press 'Eğitimler' 'invoke'
-    Press '*MOV: hedef, kaynak ve kopyalama*' 'invoke'
-    Step 'Yeniden açılışta bekleyen örnek' ((WaitHas 'Tekrar bekleyen örnek: 1*' 4000) -and (Has "MOV $src, $val*") -and (@(All | Where-Object { $_.Current.Name -like 'Daha önce yanlış*' }).Count -eq 1))
+    Open-Lesson 'MOV: hedef, kaynak ve kopyalama'
+    Step 'Yeniden açılışta bekleyen örnek' ((WaitHas 'Tekrar bekleyen örnek: 1*' 4000) -and (Has-Code "MOV $src, $val") -and (@(All | Where-Object { $_.Current.Name -like 'Daha önce yanlış*' }).Count -eq 1))
     Snap 'Tekrar-Ornek'
     Type-Into 'Eksik satır' "  MOV $dest,$src   ; kopya"
     Click 'Kontrol et' 2
@@ -140,9 +144,8 @@ try {
     Press 'Profil: Kabul' 'expand'
     Press 'Profil değiştir' 'invoke'
     Enter-Profile 'İkinci'
-    Press 'Eğitimler' 'invoke'
-    Press '*MOV: hedef, kaynak ve kopyalama*' 'invoke'
-    Step 'İkinci profilde bekleyen örnek yok' ((WaitHas 'Adım gösterimi' 4000) -and -not (Has 'Tekrar bekleyen örnek*') -and -not (Has 'Daha önce yanlış*') -and (Has 'MOV DX, BX'))
+    Open-Lesson 'MOV: hedef, kaynak ve kopyalama'
+    Step 'İkinci profilde bekleyen örnek yok' ((WaitHas 'Kaynaklar' 4000) -and -not (Has 'Tekrar bekleyen örnek*') -and -not (Has 'Daha önce yanlış*') -and (Has-Code 'MOV DX, BX'))
     Rec 'giris_yontemi' $script:inputVia
     Step 'Uygulama kapandı' (Close-App)
 }

@@ -374,3 +374,20 @@ for (const [id, seed] of [
     assert.fail(id);
   });
 }
+
+test("kaynaktaki bütün ders bağlantıları gerçek bir derse gider", async () => {
+  const { globSync, readFileSync: oku } = await import("node:fs");
+  const { CATALOG: katalog } = await import("../../src/lessons/catalog.ts");
+  const ders = new Set(katalog.map((l) => l.id));
+  const kok = new URL("../../", import.meta.url);
+  const kopuk = [];
+  for (const f of globSync("src/**/*.{ts,tsx}", { cwd: kok }))
+    for (const [, id] of oku(
+      new URL(f.replaceAll("\\", "/"), kok),
+      "utf8",
+    ).matchAll(
+      /["'`]((?:cpp|asm8086|tsql|javascript|web|git|python|c|elektronik)\.[a-z]\d\d-[a-z0-9-]+)["'`]/g,
+    ))
+      if (!ders.has(id)) kopuk.push(`${f}: ${id}`);
+  assert.deepEqual(kopuk, []);
+});

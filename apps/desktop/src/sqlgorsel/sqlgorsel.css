@@ -166,3 +166,18 @@
     border-top: 1px solid var(--border-soft);
   }
 }
+
+/* Örneğin tahmin sorusu (0.9.4) */
+.pb-sg-soru {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--accent);
+  background: var(--hover);
+}
+.pb-sg-soru p {
+  margin: 0 0 6px;
+}
+.pb-sg-soru summary {
+  min-height: 24px;
+  cursor: pointer;
+}

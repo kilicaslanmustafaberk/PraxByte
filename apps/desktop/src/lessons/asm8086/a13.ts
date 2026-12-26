@@ -604,17 +604,17 @@ export const L_ADC: LessonContent = {
     {
       mistake: "Üst sözcükleri de ADD ile toplamak",
       why: "Alt sözcüğün eldesi kaybolur.",
-      fix: "Üst sözcükte ADC.",
+      fix: "Alt sözcükleri ADD ile, üst sözcükleri ADC ile topla. ADC, bekleyen eldeyi de ekler.",
     },
     {
       mistake: "Önce üst sözcüğü işlemek",
-      why: "Elde henüz oluşmadı.",
-      fix: "Alttan üste.",
+      why: "Sayı soldan okunduğu için üstten başlanır; oysa elde henüz oluşmamıştır.",
+      fix: "Kâğıtta toplar gibi alttan başla: önce alt sözcük, sonra üst sözcük.",
     },
     {
       mistake: "32 bitlik sayıyı INC ile artırmak",
-      why: "INC CF üretmez.",
-      fix: "ADD ..., 1 ve ADC ..., 0.",
+      why: "INC, CF'yi değiştirmez; üst sözcüğe elde geçmez.",
+      fix: "Alt sözcüğe ADD ile 1, ardından üst sözcüğe ADC ile 0 ekle.",
     },
   ],
   realWorld: [
@@ -1050,23 +1050,23 @@ export const L_CARPMA: LessonContent = {
   mistakes: [
     {
       mistake: "MUL AX, BX yazmak",
-      why: "8086'da tek işlenen.",
-      fix: "AX'i hazırla, MUL BX.",
+      why: "ADD ve SUB iki işlenen aldığı için aynısı beklenir; 8086'da MUL tek işlenen alır.",
+      fix: "Çarpanlardan birini AX'e koy, ötekini komuta yaz: MUL BX. Sonuç DX:AX'te oluşur.",
     },
     {
       mistake: "MUL 10 yazmak",
-      why: "Sabit işlenen yok.",
-      fix: "MOV BX, 10 / MUL BX.",
+      why: "ADD AX, 10 yazılabildiği için sanılır; MUL sabit işlenen kabul etmez.",
+      fix: "Sabiti önce yazmaca al: MOV BX, 10, sonra MUL BX.",
     },
     {
       mistake: "MUL'dan sonra DX'teki değeri kullanmak",
-      why: "Sözcük çarpımı DX'i ezer.",
-      fix: "DX'i önceden sakla.",
+      why: "Komutta DX yazmadığı için değişmediği sanılır; sözcük çarpımı DX'e de yazar.",
+      fix: "DX'te gereken bir değer varsa çarpımdan önce başka yazmaca ya da yığına sakla.",
     },
     {
       mistake: "Negatif sayıyı MUL ile çarpmak",
-      why: "Bayt işaretsiz okunur.",
-      fix: "IMUL.",
+      why: "MUL baytı işaretsiz okur: −1 yerine 255 ile çarpar.",
+      fix: "İşaretli sayılarda IMUL kullan.",
     },
   ],
   realWorld: [
@@ -1531,18 +1531,18 @@ export const L_BOLME: LessonContent = {
     },
     {
       mistake: "İşaretli bölmede DX = 0 yapmak",
-      why: "Negatif bölünen pozitif olur.",
-      fix: "CWD.",
+      why: "İşaretsiz bölmedeki hazırlık alışkanlıkla yinelenir; negatif bölünen büyük bir pozitif olur.",
+      fix: "IDIV'den önce CWD yaz. CWD, AX'in işaretini DX'e yayar.",
     },
     {
       mistake: "Bölüm ile kalanın yerini karıştırmak",
       why: "Bölüm alt yarıda (AL/AX), kalan üst yarıda (AH/DX).",
-      fix: "Tabloyu hatırla.",
+      fix: "Kısa bir örnekle denetle: 17 / 5 bayt bölmesinde AL = 3 (bölüm), AH = 2 (kalan) olur.",
     },
     {
       mistake: "Bölenin sıfır olabileceğini unutmak",
-      why: "Program kesilir.",
-      fix: "Önce sına (JCXZ, CMP/JE).",
+      why: "Denemelerde bölen hep dolu verilir. Sıfıra bölmede işlemci INT 0 üretir ve programın akışı kesilir.",
+      fix: "Bölmeden önce sına: CMP BX, 0 ve JE ile bölmeyi atla.",
     },
   ],
   realWorld: [

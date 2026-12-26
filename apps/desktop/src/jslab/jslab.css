@@ -1,0 +1,377 @@
+/* 0.9.5 JavaScript laboratuvarı ve ders içi çalıştırma. */
+.pb-js {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.pb-js > * {
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 18px;
+  overflow-y: auto;
+}
+.pb-js > * + * {
+  border-left: 1px solid var(--border-soft);
+}
+.pb-js h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.pb-js h2:not(:first-child) {
+  margin-top: 20px;
+}
+.pb-js-dosyalar {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-js-dosyalar > li > button {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 0 6px 6px 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.pb-js-dosyalar > li > button:hover {
+  background: var(--panel);
+}
+.pb-js-dosyalar > li > button[aria-current="true"] {
+  border-left-color: var(--accent);
+  background: var(--panel);
+  font-weight: 600;
+}
+.pb-js-islem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 4px 10px 8px 13px;
+  font-size: 13px;
+}
+.pb-js-ad {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+.pb-js-ornekler details {
+  border-top: 1px solid var(--border-soft);
+}
+.pb-js-ornekler summary {
+  min-height: 24px;
+  padding: 7px 2px;
+  cursor: pointer;
+}
+.pb-js-ornekler ul {
+  margin: 0 0 8px;
+  padding-left: 14px;
+  list-style: none;
+}
+.pb-js-ornekler li {
+  padding: 3px 0;
+}
+.pb-js-ana {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+  container-type: inline-size;
+}
+.pb-js-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pb-js-ust h1 {
+  flex: 1 1 160px;
+  margin: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.pb-js-ust small {
+  color: var(--muted);
+}
+.pb-js-iki {
+  display: grid;
+  grid-template-rows: minmax(200px, 1.2fr) minmax(170px, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+.pb-js-iki > * {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.pb-js-iki > .pb-splitter {
+  display: none;
+}
+.pb-js[data-solsuz],
+.pb-js[data-genis] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pb-js[data-solsuz] > aside,
+.pb-js[data-genis] > aside,
+.pb-js[data-genis] .pb-js-iki > :not(#pb-lab-editor) {
+  display: none;
+}
+@container (min-width: 900px) {
+  .pb-js-iki {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, var(--pay, 53%)) 6px minmax(0, 1fr);
+    column-gap: 6px;
+  }
+  .pb-js-iki > .pb-splitter {
+    display: block;
+  }
+}
+.pb-js-editor {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.pb-js-editor .pb-editor-host {
+  height: 100%;
+}
+/* lessons.css yalnız ders açılınca yüklenir; laboratuvar doğrudan açılabildiği için aynı biçim burada da vardır. */
+.pb-js .pb-metin-dugme {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pb-js-ornek > .pb-code {
+  padding: 12px 14px;
+}
+.pb-js-sekme [aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.pb-js-sekme {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.pb-js-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.pb-js-panel textarea,
+.pb-js-ornek {
+  margin: 10px 0 16px;
+}
+.pb-js-dugmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.pb-js-html summary {
+  min-height: 24px;
+  cursor: pointer;
+}
+.pb-js-satirlar {
+  max-height: 420px;
+  overflow: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: var(--bg);
+}
+.pb-js-panel .pb-js-satirlar {
+  max-height: none;
+}
+.pb-js-satirlar pre {
+  margin: 0;
+  padding: 1px 0 1px 10px;
+  border-left: 2px solid transparent;
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pb-js-satirlar pre[data-tur="hata"] {
+  border-left-color: var(--error);
+  color: var(--error);
+}
+.pb-js-satirlar pre[data-tur="uyari"] {
+  border-left-color: var(--warn);
+  color: var(--warn);
+}
+.pb-js-satirlar pre[data-tur="girdi"],
+.pb-js-satirlar pre[data-tur="pencere"] {
+  border-left-color: var(--accent);
+}
+.pb-js-hata {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--error);
+  background: var(--panel);
+}
+.pb-js-hata h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.pb-js-hata p {
+  margin: 0 0 6px;
+}
+.pb-js-ozgun {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.pb-js-yerel {
+  width: 100%;
+  border-collapse: collapse;
+}
+.pb-js-yerel th,
+.pb-js-yerel td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-soft);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+/* Öğrencinin sayfası: açık zeminli, uygulamadan ayrı duran bir tarayıcı sayfası gibi görünür. */
+.pb-sayfa {
+  margin: 0 0 10px;
+  padding: 16px 18px;
+  overflow: auto;
+  contain: content;
+  border-radius: 6px;
+  background: #fff;
+  color: #1c211c;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.pb-sayfa:not([data-canli]) {
+  opacity: 0.75;
+}
+.pb-sayfa :is(h1, h2, h3, h4) {
+  margin: 0 0 8px;
+  color: inherit;
+  line-height: 1.3;
+}
+.pb-sayfa h1 {
+  font-size: 22px;
+}
+.pb-sayfa h2 {
+  font-size: 18px;
+}
+.pb-sayfa p {
+  margin: 0 0 8px;
+}
+.pb-sayfa :is(ul, ol) {
+  margin: 0 0 8px;
+  padding-left: 24px;
+  list-style: revert;
+}
+.pb-sayfa li {
+  padding: 2px 0;
+}
+.pb-sayfa :is(input, select, textarea) {
+  min-height: 32px;
+  margin: 2px 6px 6px 0;
+  padding: 4px 8px;
+  border: 1px solid #767f76;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.pb-sayfa :is(input[type="checkbox"], input[type="radio"]) {
+  min-height: 0;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+.pb-sayfa button {
+  min-height: 32px;
+  margin: 2px 6px 6px 0;
+  padding: 4px 12px;
+  border: 1px solid #767f76;
+  border-radius: 4px;
+  background: #eef1ee;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pb-sayfa button:disabled {
+  color: #646b64;
+  cursor: default;
+}
+.pb-sayfa button.s-baglanti {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1258a8;
+  text-decoration: underline;
+}
+.pb-sayfa table {
+  border-collapse: collapse;
+}
+.pb-sayfa :is(th, td) {
+  padding: 4px 10px;
+  border: 1px solid #b9c0b9;
+  text-align: left;
+}
+.pb-sayfa .s-resim {
+  display: inline-block;
+  padding: 10px 14px;
+  border: 1px dashed #767f76;
+}
+/* Derslerde kullanılan hazır sınıflar. */
+.pb-sayfa .s-gizli {
+  display: none;
+}
+.pb-sayfa .s-yapildi {
+  color: #59615a;
+  text-decoration: line-through;
+}
+.pb-sayfa .s-secili {
+  background: #d3f5cd;
+}
+.pb-sayfa .s-hata {
+  color: #a3180f;
+}
+.pb-sayfa .s-basari {
+  color: #17631b;
+}
+.pb-sayfa .s-kart {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border: 1px solid #b9c0b9;
+  border-radius: 6px;
+}
+/* Yalnız editör: sonuç paneli gizlidir, editör bütün alanı alır (0.9.8). */
+.pb-js[data-genis] .pb-js-iki {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.pb-term-ust {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}

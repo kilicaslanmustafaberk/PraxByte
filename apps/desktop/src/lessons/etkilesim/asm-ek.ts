@@ -8,12 +8,12 @@ import {
 } from "./parca.ts";
 import { type Degerler, hex, type Konu, sayi } from "./tip.ts";
 
-const NOT =
+export const NOT =
   "Hazır anlatım: değerleri PraxByte 8086 kurallarıyla hesaplar. Gerçek çalıştırma laboratuvardadır.";
-type K = Konu<ParcaDurumu>;
+export type K = Konu<ParcaDurumu>;
 type Bayrak = Record<string, number | null>;
 
-const bayt = (id: string, ad: string, v: number) => ({
+export const bayt = (id: string, ad: string, v: number) => ({
   id,
   ad,
   tur: "sayi" as const,
@@ -21,33 +21,33 @@ const bayt = (id: string, ad: string, v: number) => ({
   min: 0,
   max: 255,
 });
-const hx = (id: string, ad: string, v: number, hane = 4) => ({
+export const hx = (id: string, ad: string, v: number, hane = 4) => ({
   id,
   ad,
   tur: "hex" as const,
   v,
   hane,
 });
-const kutu = (...k: Kutucuk[]): Parca => ({ t: "kutu", k });
-const bayrak = (v: Bayrak | null, ad?: string[]): Parca => ({
+export const kutu = (...k: Kutucuk[]): Parca => ({ t: "kutu", k });
+export const bayrak = (v: Bayrak | null, ad?: string[]): Parca => ({
   t: "bayrak",
   v,
   ad,
 });
 /** En değerli bit solda. */
-const bitler = (n: number, g = 8) =>
+export const bitler = (n: number, g = 8) =>
   Array.from({ length: g }, (_, i) => (n >> (g - 1 - i)) & 1);
-const h2 = (n: number) => `${hex(n, 2)}h`;
-const h4 = (n: number) => `${hex(n, 4)}h`;
-const isr = (n: number) => (n > 127 ? n - 256 : n);
+export const h2 = (n: number) => `${hex(n, 2)}h`;
+export const h4 = (n: number) => `${hex(n, 4)}h`;
+export const isr = (n: number) => (n > 127 ? n - 256 : n);
 const cift = (n: number) =>
   bitler(n & 255).reduce((a, b) => a + b, 0) % 2 === 0 ? 1 : 0;
-const temel = (r: number): Bayrak => ({
+export const temel = (r: number): Bayrak => ({
   ZF: r === 0 ? 1 : 0,
   SF: r >> 7,
   PF: cift(r),
 });
-const cikar = (x: number, y: number): { r: number; b: Bayrak } => {
+export const cikar = (x: number, y: number): { r: number; b: Bayrak } => {
   const r = (x - y) & 255;
   const fark = isr(x) - isr(y);
   return {
@@ -900,7 +900,7 @@ const adres: K = {
       );
     ek(
       2,
-      `7 sayısı DS:${h4(e)} adresindeki **bir bayta** yazılır. “byte” sözcüğü boyutu söyler; yazılmazsa NASM kaç bayt yazacağını bilemez.`,
+      `7 sayısı DS:${h4(e)} adresindeki **bir bayta** yazılır. “byte” sözcüğü boyutu söyler; 7 sayısı tek başına kaç bayt yazılacağını belirtmez. Yazmazsan NASM 3.02 sormadan bayt sayar, PraxByte ise bu satırı kabul etmez.`,
       [kutu({ ad: `bellek [${h4(e)}]`, v: "07h", rol: "hedef", u: "m" })],
     );
     ek(

@@ -191,8 +191,7 @@ impl ProfileDb {
             super::lessons::check_id(l)?;
         }
         let tx = self.conn.transaction()?;
-        let id: String = tx
-            .query_row("SELECT lower(hex(randomblob(16)))", [], |r| r.get(0))?;
+        let id: String = tx.query_row("SELECT lower(hex(randomblob(16)))", [], |r| r.get(0))?;
         tx.execute(
             &format!(
                 "INSERT INTO notes (id,title,body,format,revision,created_at,updated_at)

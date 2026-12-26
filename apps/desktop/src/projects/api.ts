@@ -4,6 +4,7 @@
  * yalnız bu oturumun deposunda duran taklit kullanılır (profil değişince silinir).
  */
 import { IN_TAURI } from "../app/platform.ts";
+import { cev } from "../dil/index.ts";
 import type { SessionKey } from "../profile/api.ts";
 import { readSession, writeSession } from "../session.ts";
 
@@ -206,7 +207,7 @@ export async function recordProject(
       const latest = row.versions.find((v) => v.kind === "basarili");
       if (row.code === null || !lastEval) throw stale();
       if (!latest || row.codes[latest.id] !== row.code)
-        version = mockAdd(row, "basarili", "Başarılı çözüm", row.code);
+        version = mockAdd(row, "basarili", cev("Başarılı çözüm"), row.code);
       row.summary.status = "tamam";
       row.summary.completedAt ??= now();
     }

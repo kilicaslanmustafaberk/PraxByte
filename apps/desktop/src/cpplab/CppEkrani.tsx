@@ -15,6 +15,7 @@ import { exitApp } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
 import { editorViewOptions } from "../app/settings";
 import { flushSettings, getSettings, useSettings } from "../app/settingsStore";
+import { cev } from "../dil";
 import { loadEditorModule } from "../editor/loadEditor";
 import {
   type CodeEditor,
@@ -28,6 +29,9 @@ import {
 } from "../editor/types";
 import { LabGorunum } from "../lab/LabGorunum";
 import { CATALOG } from "../lessons/catalog";
+import { diziAnlatimi, diziGozlemi } from "../lessons/diziGozlemi.ts";
+import { hataSay } from "../lessons/hataSayaci.ts";
+import { useYardimBaglami } from "../ogretmen/baglam";
 import { leaveProfile, useProfileState } from "../profile/store";
 import { projectMeta } from "../projects/catalog";
 import { EditorHost } from "../prototype/EditorHost";
@@ -49,6 +53,8 @@ import {
   sureMetni,
 } from "./bicim.ts";
 import { Dosyalarim, HazirOrnekler } from "./CppSol";
+import { calismaYardimi, TUZAK_DERSI } from "./calismaYardimi.ts";
+import { cppBicimle } from "./cppBicimle.ts";
 import {
   type DerstenGelis,
   dersKaydirmasiKaydet,
@@ -58,7 +64,7 @@ import {
 } from "./dersBagi.ts";
 import { useCppDosyalari } from "./dosyalar";
 import { GirdiDefteri } from "./girdiler.ts";
-import { aciklama, hataMaddesi } from "./hataRehberi.ts";
+import { aciklama, HATIRLA, hataMaddesi } from "./hataRehberi.ts";
 import { type Damga, dosyayiDerle, KaynakTakibi } from "./kaynakTakibi.ts";
 import { kopyaAdi, TEMEL_PROGRAM } from "./liste.ts";
 import { tuzakAciklamasi, tuzakBasligi } from "./tuzak.ts";
@@ -69,8 +75,10 @@ import type {
   PaketDurumu,
   SabitOrnek,
 } from "./types.ts";
+import { desteklenmeyenler, type Uyari } from "./yapi.ts";
 import "../prototype/prototype.css";
 import "../lab/lab.css";
+import "../kodlab/kodlab.css";
 import "./cpplab.css";
 
 /**
@@ -85,9 +93,9 @@ type Sekme = "konsol" | "sorunlar" | "derleme";
 type Islem = "derle" | "calistir" | "durdur";
 
 const SEKMELER: { id: Sekme; ad: string }[] = [
-  { id: "konsol", ad: "Konsol" },
-  { id: "sorunlar", ad: "Sorunlar" },
-  { id: "derleme", ad: "Derleme çıktısı" },
+  { id: "konsol", ad: cev("Konsol") },
+  { id: "sorunlar", ad: cev("Sorunlar") },
+  { id: "derleme", ad: cev("Derleme çıktısı") },
 ];
 
 const DUGMELER: {
@@ -96,46 +104,60 @@ const DUGMELER: {
   kisayol: string;
   simge: IconName;
 }[] = [
-  { islem: "derle", ad: "Derle", kisayol: "F7", simge: "build" },
-  { islem: "calistir", ad: "Çalıştır", kisayol: "F5", simge: "play" },
-  { islem: "durdur", ad: "Durdur", kisayol: "Shift+F5", simge: "stop" },
+  { islem: "derle", ad: cev("Derle"), kisayol: "F7", simge: "build" },
+  { islem: "calistir", ad: cev("Çalıştır"), kisayol: "F5", simge: "play" },
+  { islem: "durdur", ad: cev("Durdur"), kisayol: "Shift+F5", simge: "stop" },
 ];
 
 const adimlar = [
   [
     "#cpp-ornek-listesi",
-    "Örnek seç",
-    "Soldaki listeden bir örnek seç. Üstteki arama kutusu hem örneklerde hem dosyalarında arar.",
+    cev("Örnek seç"),
+    cev(
+      "Soldaki listeden bir örnek seç. Üstteki arama kutusu hem örneklerde hem dosyalarında arar.",
+    ),
   ],
   [
     ".cpp-ekran .pb-editor-tabs",
-    "Kodu incele",
-    "Hazır örnekler salt okunur. Değiştirmek için “Kopyala ve düzenle” ile kendi dosyanı oluştur. Yalnız hazır örnekler derlenir.",
+    cev("Kodu incele"),
+    cev(
+      "Hazır örnekler salt okunur. Değiştirmek için “Kopyala ve düzenle” ile kendi dosyanı oluştur. Yalnız hazır örnekler derlenir.",
+    ),
   ],
   [
     "#cpp-konsol",
-    "Konsol",
-    "Program burada çalışır. Senden bir değer isterse sorunun yanına yazıp Enter'a basarsın.",
+    cev("Konsol"),
+    cev(
+      "Program burada çalışır. Senden bir değer isterse sorunun yanına yazıp Enter'a basarsın.",
+    ),
   ],
   [
     "[data-islem=derle]",
-    "Derle",
-    "F7 ile seçtiğin hazır örneği derle. Derleyici hatalarını Sorunlar sekmesinde bulabilirsin.",
+    cev("Derle"),
+    cev(
+      "F7 ile seçtiğin hazır örneği derle. Derleyici hatalarını Sorunlar sekmesinde bulabilirsin.",
+    ),
   ],
   [
     "[data-islem=calistir]",
-    "Çalıştır",
-    "F5 gerekirse önce derler, sonra programı çalıştırır. Çıktı konsolda görünür.",
+    cev("Çalıştır"),
+    cev(
+      "F5 gerekirse önce derler, sonra programı çalıştırır. Çıktı konsolda görünür.",
+    ),
   ],
   [
     "[data-islem=durdur]",
-    "Durdur",
-    "Devam eden derlemeyi veya çalışan programı Shift+F5 ile durdurabilirsin.",
+    cev("Durdur"),
+    cev(
+      "Devam eden derlemeyi veya çalışan programı Shift+F5 ile durdurabilirsin.",
+    ),
   ],
   [
     "#cpp-alt .lab-sekmeler",
-    "Sonuçları incele",
-    "Konsolda çıktıyı oku. Sorunlar sekmesinde bir iletiye basarak satıra git. Derleme çıktısı özgün metni gösterir.",
+    cev("Sonuçları incele"),
+    cev(
+      "Konsolda çıktıyı oku. Sorunlar sekmesinde bir iletiye basarak satıra git. Derleme çıktısı özgün metni gösterir.",
+    ),
   ],
 ] as const;
 const GIRDI_EN_COK = 16 * 1024;
@@ -174,7 +196,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     "aciliyor",
   );
   const [asama, setAsama] = useState<Asama>("bos");
-  const [durum, setDurum] = useState("Hazır");
+  const [durum, setDurum] = useState(cev("Hazır"));
   const [derleme, setDerleme] = useState<DerlemeSonucu | null>(null);
   const [calisma, setCalisma] = useState<CalismaSonucu | null>(null);
   // 0.7.3F etkileşimli konsol: çalışırken girdi gönderme ve canlı çıktı dökümü.
@@ -231,6 +253,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const derlenen = useRef<Damga | null>(null);
   /** Derlemeden sonra kod değişti: sonuçlar eski metne aittir. */
   const [eskidi, setEskidi] = useState(false);
+  /** Son çalışan programın metni; çalışma yardımı olası nedeni burada arar. */
+  const [calisanKaynak, setCalisanKaynak] = useState("");
   const gecis = useRef(false);
 
   const liste = Array.isArray(ornekler) ? ornekler : [];
@@ -296,7 +320,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     if (!session) {
       setOturum({
         tur: "profil",
-        mesaj: "C++ laboratuvarı için bir profille giriş yap.",
+        mesaj: cev("C++ laboratuvarı için bir profille giriş yap."),
       });
       return () => {
         canli = false;
@@ -343,7 +367,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     loadEditorModule(kind).then(
       (m) => canli && setModule(m),
       (e: unknown) =>
-        canli && setEditorHatasi(`Editör yüklenemedi. ${hataMetni(e)}`),
+        canli && setEditorHatasi(cev("Editör yüklenemedi. {0}", hataMetni(e))),
     );
     return () => {
       canli = false;
@@ -357,7 +381,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       theme: getSettings().editor.theme,
       view: editorViewOptions(getSettings()),
       readOnly: true,
-      ariaLabel: "C++ laboratuvarı kod editörü",
+      ariaLabel: cev("C++ laboratuvarı kod editörü"),
     }),
     [],
   );
@@ -370,6 +394,53 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     },
     onCursorChange: setImlec,
   };
+
+  const satirNo = useRef(1);
+  satirNo.current = imlec?.line ?? 1;
+  const ilkHata = derleme?.tanilar.find((t) => t.tur === "hata");
+  const tuzakHata = eskidi ? null : (calisma?.tuzak ?? null);
+  const hataIletisi =
+    ilkHata?.ileti ??
+    (tuzakHata ? tuzakBasligi(tuzakHata, calisma?.stderr) : null);
+  useYardimBaglami(
+    () => ({
+      yer: "cpplab",
+      dil: "cpp",
+      kod: () => editorRef.current?.getValue() ?? "",
+      satir: () => satirNo.current,
+      secim: () => editorRef.current?.getSelectedText() ?? "",
+      hata: () => hataIletisi,
+      hataSatiri: () => ilkHata?.satir ?? tuzakHata?.satir,
+      olgu: () => {
+        if (ilkHata || !tuzakHata) return null;
+        const g =
+          tuzakHata.neden === "diziSiniri" &&
+          diziGozlemi(
+            editorRef.current?.getValue() ?? "",
+            tuzakHata.satir,
+            "cpp",
+          );
+        if (g) return { ...diziAnlatimi(g, "cpp"), ders: "cpp.c06-diziler" };
+        const a = tuzakAciklamasi(tuzakHata, calisma?.stderr);
+        return { neden: `${a.ad}. ${a.oneri}` };
+      },
+      cikti: () => (eskidi ? null : (calisma?.stdout ?? null)),
+    }),
+    [hataIletisi, calisma, eskidi],
+  );
+
+  // Laboratuvarda bulunmayan özellik, derlemeden önce söylenir. İmleç her yazışta ve dosya açılışında oynar.
+  const [yok, setYok] = useState<Uyari | null>(null);
+  const kendiDosyasi = belgeler.dosya;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: imleç, metnin değişmiş olabileceğini bildirir
+  useEffect(() => {
+    const y = kendiDosyasi
+      ? desteklenmeyenler(editorRef.current?.getValue() ?? "")[0]
+      : undefined;
+    setYok((e) =>
+      e?.satir === y?.satir && e?.baslik === y?.baslik ? e : (y ?? null),
+    );
+  }, [imlec, kendiDosyasi, editorHazir]);
 
   // Seçili örnek editöre yüklenir; önceki tanılar ve işaretler kalkar.
   useEffect(() => {
@@ -480,7 +551,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       else
         canliEkle(
           "durum",
-          "Girdi sınırı (16 KiB) aşıldı; program artık yeni girdi alamaz.",
+          cev("Girdi sınırı (16 KiB) aşıldı; program artık yeni girdi alamaz."),
         );
     },
     [canliEkle, parcaEkle],
@@ -493,7 +564,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       if (metin !== null) canliEkle("girdi", metin);
       else canliEkle("durum", "Girdiyi bitirdin.");
       servis.girdiGonder(istek, metin).catch((e) => {
-        canliEkle("durum", `Girdi gönderilemedi. ${hataya(e).mesaj}`);
+        canliEkle("durum", cev("Girdi gönderilemedi. {0}", hataya(e).mesaj));
       });
     },
     [servis, canliEkle],
@@ -513,7 +584,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     async (no: number, o: SabitOrnek | null): Promise<boolean> => {
       setAltAcik(true);
       setAsama("derleniyor");
-      setDurum("Derleniyor…");
+      setDurum(cev("Derleniyor…"));
       derlenen.current = null;
       let d: DerlemeSonucu;
       let damga = takip.current.damga();
@@ -535,13 +606,18 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       setAsama(dm.asama);
       setDurum(dm.metin);
       if (!d.basarili) {
+        hataSay(
+          session?.profileId,
+          "cpp",
+          d.tanilar.map((t) => hataMaddesi(t.ileti)?.id),
+        );
         setSekme(d.tanilar.length > 0 ? "sorunlar" : "derleme");
         return false;
       }
       derlenen.current = damga;
       return true;
     },
-    [servis, belgeler.surum],
+    [servis, belgeler.surum, session?.profileId],
   );
 
   const derle = useCallback(async () => {
@@ -568,7 +644,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       if (!derli && !(await derleAdim(no, ornek))) return;
       if (no !== isNo.current) return;
       setAsama("calisiyor");
-      setDurum("Çalışıyor…");
+      setDurum(cev("Çalışıyor…"));
       let c: CalismaSonucu;
       if (etkilesimli && !okumaz) {
         alinan.current = { cikti: "", hata: "" };
@@ -596,6 +672,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
         c = await servis.calistir(okumaz ? "" : girdi);
       }
       if (no !== isNo.current) return;
+      setCalisanKaynak(editorRef.current?.getValue() ?? "");
       setCalisma(c);
       const cm = calismaDurumu(c);
       setAsama(cm.asama);
@@ -640,11 +717,11 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     setDurum(
       ad
         ? yerelHata
-          ? "Örnek · derleme kapalı"
-          : "Hazır"
+          ? cev("Örnek · derleme kapalı")
+          : cev("Hazır")
         : paket?.kullaniciKodu && !paket.ogrenciHata
-          ? "Hazır"
-          : "Düzenleme · çalıştırma kapalı",
+          ? cev("Hazır")
+          : cev("Düzenleme · çalıştırma kapalı"),
     );
     setDurdurulabilir(false);
     etkinIstek.current = null;
@@ -784,6 +861,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       await is();
       return true;
     });
+  const derseGit = (lesson: string) =>
+    void ayril(() => navigate({ screen: "lessons", lesson }));
   // Dersten gelinen örnek, örnek listesi ve editör hazır olunca bir kez seçilir.
   useEffect(() => {
     if (!dersten || donulen || derstenAcildi.current || !editorHazir) return;
@@ -836,7 +915,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const altGorunur = altAcik && altVar;
   const durumMetni =
     asama === "calisiyor" && bekliyor
-      ? "Çalışıyor · girdi bekliyor olabilir"
+      ? cev("Çalışıyor · girdi bekliyor olabilir")
       : durum;
   const altGercek = Math.min(Math.max(altBoy, ALT_EN_AZ), altEnCok);
   const derleyici = dosya
@@ -848,7 +927,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   return (
     <Shell
       screen="cpplab"
-      trail={["C++ laboratuvarı", ad]}
+      trail={[cev("C++ laboratuvarı"), ad]}
       unsavedFiles={() => []}
       onLeave={(k) =>
         void ayril(async () => {
@@ -869,12 +948,14 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
           className="lab-kimlik"
           title={
             dosya && !dosyaDerlenir
-              ? "Kendi dosyaların şimdilik yalnız düzenlenir ve saklanır; çalıştırma güvenlik incelemesinden sonra açılacak."
+              ? cev(
+                  "Kendi dosyaların şimdilik yalnız düzenlenir ve saklanır; çalıştırma güvenlik incelemesinden sonra açılacak.",
+                )
               : `${derleyici}. ${ortam.not}`
           }
         >
           {dosya && !dosyaDerlenir
-            ? "Düzenleme · C++20"
+            ? cev("Düzenleme · C++20")
             : `${ortam.ad} · C++20`}
         </span>
       }
@@ -883,11 +964,20 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
           <span className={`lab-durum cpp-durum-${asama}`} role="status">
             {durumMetni}
           </span>
-          {derleme && <span>Derleme {sureMetni(derleme.sureMs)}</span>}
-          {calisma && <span>Çalışma {sureMetni(calisma.sureMs)}</span>}
+          {derleme && (
+            <span>
+              {cev("Derleme")} {sureMetni(derleme.sureMs)}
+            </span>
+          )}
+          {calisma && (
+            <span>
+              {cev("Çalışma")} {sureMetni(calisma.sureMs)}
+            </span>
+          )}
           <span className="pb-status-push" />
           <span>
-            Satır {imlec.line}, Sütun {imlec.column}
+            {cev("Satır")} {imlec.line}
+            {cev(", Sütun")} {imlec.column}
           </span>
           <span>{EDITOR_LABELS[kind]}</span>
         </>
@@ -904,7 +994,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
           next={() =>
             adim === adimlar.length - 1 ? bitir("tamam") : setAdim(adim + 1)
           }
-          label={adim === adimlar.length - 1 ? "Bitir" : "İleri"}
+          label={adim === adimlar.length - 1 ? cev("Bitir") : cev("İleri")}
         />
       )}
       <div
@@ -916,11 +1006,11 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
           } as CSSProperties
         }
       >
-        <h1 className="pb-sr">C++ laboratuvarı</h1>
+        <h1 className="pb-sr">{cev("C++ laboratuvarı")}</h1>
         <div
           className="lab-arac"
           role="toolbar"
-          aria-label="C++ laboratuvarı komutları"
+          aria-label={cev("C++ laboratuvarı komutları")}
         >
           {DUGMELER.map((d) => (
             <button
@@ -931,7 +1021,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
               aria-keyshortcuts={d.kisayol}
               title={
                 dosya && !dosyaDerlenir
-                  ? "Şimdilik yalnız hazır örnekler çalıştırılabilir"
+                  ? cev("Şimdilik yalnız hazır örnekler çalıştırılabilir")
                   : `${d.ad} (${d.kisayol})`
               }
               data-islem={d.islem}
@@ -947,10 +1037,10 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
               className="lab-dugme"
               onClick={() => void belgeler.kaydet()}
               aria-keyshortcuts="Control+s"
-              title="Kaydet (Ctrl+S)"
+              title={cev("Kaydet (Ctrl+S)")}
             >
               <Icon name="save" size={16} />
-              <span className="lab-dugme-ad">Kaydet</span>
+              <span className="lab-dugme-ad">{cev("Kaydet")}</span>
             </button>
           )}
           {dosya && (
@@ -959,8 +1049,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                 type="button"
                 className="pb-icon-button"
                 disabled={!editorHazir}
-                aria-label="Geri al"
-                title="Geri al (Ctrl+Z)"
+                aria-label={cev("Geri al")}
+                title={cev("Geri al (Ctrl+Z)")}
                 onClick={() => {
                   editorRef.current?.undo();
                   editorRef.current?.focus();
@@ -972,8 +1062,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                 type="button"
                 className="pb-icon-button"
                 disabled={!editorHazir}
-                aria-label="Yinele"
-                title="Yinele (Ctrl+Y)"
+                aria-label={cev("Yinele")}
+                title={cev("Yinele (Ctrl+Y)")}
                 onClick={() => {
                   editorRef.current?.redo();
                   editorRef.current?.focus();
@@ -987,12 +1077,35 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
             type="button"
             className="pb-icon-button"
             disabled={!editorHazir}
-            aria-label={dosya ? "Bul ve değiştir" : "Kodda bul"}
-            title={`${dosya ? "Bul ve değiştir" : "Kodda bul"} (Ctrl+F)`}
+            aria-label={dosya ? cev("Bul ve değiştir") : cev("Kodda bul")}
+            title={cev(
+              "{0} (Ctrl+F)",
+              dosya ? cev("Bul ve değiştir") : cev("Kodda bul"),
+            )}
             onClick={() => editorRef.current?.openSearch()}
           >
             <Icon name="search" size={17} />
           </button>
+          {dosya && (
+            <button
+              type="button"
+              className="pb-icon-button"
+              disabled={!editorHazir}
+              aria-label={cev("Biçimlendir")}
+              title={cev(
+                "Girintileri düzeltir. Kodun ne yaptığı değişmez; geri alabilirsin.",
+              )}
+              onClick={() => {
+                const e = editorRef.current;
+                const eski = e?.getValue() ?? "";
+                const yeni = cppBicimle(eski);
+                if (yeni !== eski) e?.replaceText(yeni);
+                e?.focus();
+              }}
+            >
+              <Icon name="indent" size={17} />
+            </button>
+          )}
           <span className="lab-arac-bosluk" />
           <button
             type="button"
@@ -1006,15 +1119,21 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
               setAdim(0);
             }}
           >
-            Öğretici
+            {cev("Öğretici")}
           </button>
           <LabGorunum />
           <button
             type="button"
             className="pb-icon-button"
             aria-pressed={solAcik}
-            aria-label={`Dosyalar ve örnekler paneli ${solAcik ? "gizle" : "göster"}`}
-            title={`Dosyalar ve örnekler paneli ${solAcik ? "gizle" : "göster"}`}
+            aria-label={cev(
+              "Dosyalar ve örnekler paneli {0}",
+              solAcik ? cev("gizle") : cev("göster"),
+            )}
+            title={cev(
+              "Dosyalar ve örnekler paneli {0}",
+              solAcik ? cev("gizle") : cev("göster"),
+            )}
             onClick={() => setSolAcik((v) => !v)}
           >
             <Icon name="panelLeft" size={17} />
@@ -1024,8 +1143,11 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
             className="pb-icon-button"
             aria-pressed={altGorunur}
             disabled={!altVar}
-            aria-label={`Alt panel ${altAcik ? "gizle" : "göster"}`}
-            title={`Alt panel ${altAcik ? "gizle" : "göster"}`}
+            aria-label={cev(
+              "Alt panel {0}",
+              altAcik ? cev("gizle") : cev("göster"),
+            )}
+            title={cev("Alt panel {0}", altAcik ? cev("gizle") : cev("göster"))}
             onClick={() => setAltAcik((v) => !v)}
           >
             <Icon name="panelBottom" size={17} />
@@ -1034,15 +1156,22 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
         {dersten && (
           <output className="cpp-bilgi-serit cpp-dersten">
             {projedenMi(dersten.ders)
-              ? `Projeden açıldı: ${projectMeta(dersten.ders)?.title ?? dersten.ders}. Hazır örnek salt okunurdur; kendi çözümünü ayrı bir dosyaya yaz. `
-              : `Dersten açıldı: ${CATALOG.find((l) => l.id === dersten.ders)?.title ?? dersten.ders}. Hazır örnek salt okunurdur; kendi dosyan ayrı kaydedilir. `}
+              ? cev(
+                  "Projeden açıldı: {0}. Hazır örnek salt okunurdur; kendi çözümünü ayrı bir dosyaya yaz. ",
+                  projectMeta(dersten.ders)?.title ?? dersten.ders,
+                )
+              : cev(
+                  "Dersten açıldı: {0}. Hazır örnek salt okunurdur; kendi dosyan ayrı kaydedilir. ",
+                  CATALOG.find((l) => l.id === dersten.ders)?.title ??
+                    dersten.ders,
+                )}
             <button
               type="button"
               className="pb-button"
               disabled={mesgul}
               onClick={derseDon}
             >
-              {projedenMi(dersten.ders) ? "Projeye dön" : "Derse dön"}
+              {projedenMi(dersten.ders) ? cev("Projeye dön") : cev("Derse dön")}
             </button>
           </output>
         )}
@@ -1056,11 +1185,13 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
             <Icon name="warning" size={16} />
             <div>
               <span>
-                {hataBasligi(serit)} Derleme ve çalıştırma şu an yapılamaz;
-                diğer bölümler etkilenmez.
+                {hataBasligi(serit)}{" "}
+                {cev(
+                  "Derleme ve çalıştırma şu an yapılamaz; diğer bölümler etkilenmez.",
+                )}
               </span>
               <details className="cpp-ayrinti">
-                <summary>Teknik ayrıntı</summary>
+                <summary>{cev("Teknik ayrıntı")}</summary>
                 <pre>{serit.mesaj}</pre>
               </details>
             </div>
@@ -1071,18 +1202,31 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
             <Icon name="warning" size={16} />
             <div>
               <span>
-                {hataBasligi(paket.ogrenciHata)} Kendi dosyan düzenlenir ve
-                kaydedilir ama çalıştırılamaz; hazır örnekler etkilenmez.
+                {hataBasligi(paket.ogrenciHata)}{" "}
+                {cev(
+                  "Kendi dosyan düzenlenir ve kaydedilir ama çalıştırılamaz; hazır örnekler etkilenmez.",
+                )}
               </span>
               <details className="cpp-ayrinti">
-                <summary>Teknik ayrıntı</summary>
+                <summary>{cev("Teknik ayrıntı")}</summary>
                 <pre>{paket.ogrenciHata.mesaj}</pre>
               </details>
             </div>
           </div>
         )}
+        {yok && (
+          <output className="cpp-bilgi-serit cpp-yok">
+            <strong>
+              {yok.satir}
+              {cev(". satır:")} {yok.baslik}.
+            </strong>{" "}
+            {yok.metin}
+          </output>
+        )}
         {oturum === "aciliyor" && (
-          <output className="cpp-bilgi-serit">Dil paketi doğrulanıyor…</output>
+          <output className="cpp-bilgi-serit">
+            {cev("Dil paketi doğrulanıyor…")}
+          </output>
         )}
         <div
           ref={alan}
@@ -1098,7 +1242,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
               <aside
                 id="cpp-sol"
                 className="pb-panel cpp-sol"
-                aria-label="C++ örnekleri ve dosyaları"
+                aria-label={cev("C++ örnekleri ve dosyaları")}
               >
                 <div className="cpp-ara">
                   <Icon name="search" size={15} />
@@ -1106,8 +1250,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                     id="cpp-ara"
                     type="search"
                     className="pb-input"
-                    aria-label="Dosyalarda ve örneklerde ara"
-                    placeholder="Dosya veya örnek ara"
+                    aria-label={cev("Dosyalarda ve örneklerde ara")}
+                    placeholder={cev("Dosya veya örnek ara")}
                     autoComplete="off"
                     spellCheck={false}
                     value={arama}
@@ -1129,6 +1273,11 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                     defter.tasi(eski, id);
                     takip.current.adlandir(eski, id);
                   }}
+                  kopyala={(ad) => {
+                    // Kopya, girdisini de yanında götürür.
+                    defter.yaz(`cpp-${ad.trim()}`, girdi);
+                    yeni(editorRef.current?.getValue() ?? "", ad);
+                  }}
                   sil={() =>
                     void belgeler.sil(() => secim(liste[0]?.ad ?? null))
                   }
@@ -1146,7 +1295,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
               </aside>
               <Splitter
                 orientation="vertical"
-                label="Sol panel genişliği"
+                label={cev("Sol panel genişliği")}
                 controls="cpp-sol"
                 value={solBoy}
                 min={SOL_EN_AZ}
@@ -1178,7 +1327,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                     <output
                       className="cpp-kayit"
                       data-durum={belgeler.durum}
-                      aria-label="Kayıt durumu"
+                      aria-label={cev("Kayıt durumu")}
                     >
                       {belgeler.durum}
                     </output>
@@ -1187,21 +1336,25 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                 <div className="lab-editor-bilgi">
                   <span className="lab-not">
                     {!dosya
-                      ? "Hazır örnek · salt okunur"
+                      ? cev("Hazır örnek · salt okunur")
                       : dosyaDerlenir
-                        ? "Otomatik kaydedilir"
-                        : "Otomatik kaydedilir · şimdilik yalnız hazır örnekler çalışır"}
+                        ? cev("Otomatik kaydedilir")
+                        : cev(
+                            "Otomatik kaydedilir · şimdilik yalnız hazır örnekler çalışır",
+                          )}
                   </span>
                   {ornek && (
                     <button
                       type="button"
                       className="lab-dugme cpp-kopyala"
                       disabled={!belgeler.hazir || !editorHazir || mesgul}
-                      title="Bu örneğin düzenlenebilir bir kopyasını Dosyalarım bölümüne ekler"
+                      title={cev(
+                        "Bu örneğin düzenlenebilir bir kopyasını Dosyalarım bölümüne ekler",
+                      )}
                       onClick={() => ornegiKopyala(ornek)}
                     >
                       <Icon name="copy" size={15} />
-                      Kopyala ve düzenle
+                      {cev("Kopyala ve düzenle")}
                     </button>
                   )}
                 </div>
@@ -1220,11 +1373,13 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                     editorRef.current = null;
                     setEditorHazir(false);
                   }}
-                  onError={(m) => setEditorHatasi(`Editör açılamadı: ${m}`)}
+                  onError={(m) =>
+                    setEditorHatasi(cev("Editör açılamadı: {0}", m))
+                  }
                 />
               ) : (
                 <div className="pb-editor-loading" role="status">
-                  {editorHatasi ?? `${EDITOR_LABELS[kind]} yükleniyor…`}
+                  {editorHatasi ?? cev("{0} yükleniyor…", EDITOR_LABELS[kind])}
                 </div>
               )}
             </section>
@@ -1232,7 +1387,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
               <>
                 <Splitter
                   orientation="horizontal"
-                  label="Alt panel yüksekliği"
+                  label={cev("Alt panel yüksekliği")}
                   controls="cpp-alt"
                   value={altGercek}
                   min={ALT_EN_AZ}
@@ -1245,13 +1400,13 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                 <section
                   id="cpp-alt"
                   className="pb-panel"
-                  aria-label="Alt panel"
+                  aria-label={cev("Alt panel")}
                 >
                   <div className="lab-alt">
                     <div
                       className="pb-tabs lab-sekmeler"
                       role="tablist"
-                      aria-label="Alt panel"
+                      aria-label={cev("Alt panel")}
                     >
                       {SEKMELER.map((s) => (
                         <button
@@ -1288,7 +1443,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                             setHata(null);
                             setCanli(null);
                             setAsama("bos");
-                            setDurum("Hazır");
+                            setDurum(cev("Hazır"));
                           }}
                         />
                       )}
@@ -1301,8 +1456,9 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                     >
                       {derlenebilir && eskidi && (
                         <output className="cpp-not">
-                          Kod değişti. Aşağıdaki sonuç önceki metne ait; yeniden
-                          derle.
+                          {cev(
+                            "Kod değişti. Aşağıdaki sonuç önceki metne ait; yeniden derle.",
+                          )}
                         </output>
                       )}
                       {derlenebilir && sekme === "konsol" && (
@@ -1325,6 +1481,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                           bekliyor={bekliyor}
                           gonder={girdiGonder}
                           satiraGit={satiraGit}
+                          kaynak={eskidi ? "" : calisanKaynak}
+                          derseGit={derseGit}
                         />
                       )}
                       {derlenebilir &&
@@ -1332,19 +1490,16 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                         !eskidi &&
                         sorunSayisi > 0 && (
                           <p className="cpp-not">
-                            Bir iletiye basınca ilgili satıra gidersin. F8
-                            sonraki soruna geçer.
+                            {cev(
+                              "Bir iletiye basınca ilgili satıra gidersin. F8 sonraki soruna geçer.",
+                            )}
                           </p>
                         )}
                       {derlenebilir && sekme === "sorunlar" && (
                         <Sorunlar
                           derleme={derleme}
                           satiraGit={satiraGit}
-                          derseGit={(lesson) =>
-                            void ayril(() =>
-                              navigate({ screen: "lessons", lesson }),
-                            )
-                          }
+                          derseGit={derseGit}
                         />
                       )}
                       {derlenebilir && sekme === "derleme" && (
@@ -1370,7 +1525,7 @@ interface CanliParca {
 
 /** Örneğin kendi girdisi. "merhaba" listede girdisizdir; boş ad yerine bir örnek ad konur. */
 function varsayilanGirdi(o: SabitOrnek): string {
-  return o.girdi || (o.ad === "merhaba" ? "Dünya" : "");
+  return o.girdi || (o.ad === "merhaba" ? cev("Dünya") : "");
 }
 
 function KonsolAraclari(p: {
@@ -1386,27 +1541,29 @@ function KonsolAraclari(p: {
         type="button"
         className="lab-dugme"
         disabled={!p.metin}
-        title="Yalnız programın yazdığı çıktıyı kopyalar; senin yazdıkların ve durum iletileri alınmaz"
+        title={cev(
+          "Yalnız programın yazdığı çıktıyı kopyalar; senin yazdıkların ve durum iletileri alınmaz",
+        )}
         onClick={() => {
           navigator.clipboard.writeText(p.metin).then(
-            () => setBildirim("Kopyalandı"),
-            () => setBildirim("Kopyalanamadı"),
+            () => setBildirim(cev("Kopyalandı")),
+            () => setBildirim(cev("Kopyalanamadı")),
           );
           window.setTimeout(() => setBildirim(""), 2500);
         }}
       >
         <Icon name="copy" size={14} />
-        <span className="cpp-arac-ad">Çıktıyı kopyala</span>
+        <span className="cpp-arac-ad">{cev("Çıktıyı kopyala")}</span>
       </button>
       <button
         type="button"
         className="lab-dugme"
         disabled={!p.temizlenebilir}
-        title="Çıktıyı temizler; yazdığın girdi silinmez"
+        title={cev("Çıktıyı temizler; yazdığın girdi silinmez")}
         onClick={p.temizle}
       >
         <Icon name="close" size={14} />
-        <span className="cpp-arac-ad">Temizle</span>
+        <span className="cpp-arac-ad">{cev("Temizle")}</span>
       </button>
     </div>
   );
@@ -1435,8 +1592,28 @@ function Konsol(p: {
   bekliyor: boolean;
   gonder: (metin: string | null) => void;
   satiraGit: (satir: number, sutun: number | null) => void;
+  /** Çalışan programın metni; yalnız olası nedeni aramak için okunur. */
+  kaynak: string;
+  derseGit: (ders: string) => void;
 }) {
   const c = p.calisma;
+  const dizi =
+    c?.tuzak?.neden === "diziSiniri" && p.kaynak
+      ? diziGozlemi(p.kaynak, c.tuzak.satir, "cpp")
+      : null;
+  const gozlem = dizi && diziAnlatimi(dizi, "cpp");
+  const yardim =
+    c &&
+    calismaYardimi(
+      c,
+      p.kaynak,
+      p.canli
+        ? p.canli
+            .filter((x) => x.tur === "girdi")
+            .map((x) => x.metin)
+            .join("")
+        : p.girdi,
+    );
   const [satir, setSatir] = useState("");
   const [giden, setGiden] = useState(0);
   const calisiyor = p.asama === "calisiyor" && p.canli !== null && p.girdiAcik;
@@ -1464,12 +1641,14 @@ function Konsol(p: {
     >
       {p.okumaz ? (
         <p className="cpp-not">
-          Bu örnek girdi istemez; doğrudan çalıştırabilirsin.
+          {cev("Bu örnek girdi istemez; doğrudan çalıştırabilirsin.")}
         </p>
       ) : (
         <div className="cpp-konsol-kip">
           <fieldset className="cpp-etkilesim-secim" disabled={p.kilitli}>
-            <legend className="pb-sr">Programa nasıl girdi vereceksin?</legend>
+            <legend className="pb-sr">
+              {cev("Programa nasıl girdi vereceksin?")}
+            </legend>
             <label>
               <input
                 type="radio"
@@ -1478,7 +1657,7 @@ function Konsol(p: {
                 checked={p.etkilesimli}
                 onChange={() => p.setEtkilesimli(true)}
               />
-              Çalışırken yaz
+              {cev("Çalışırken yaz")}
             </label>
             <label>
               <input
@@ -1488,12 +1667,12 @@ function Konsol(p: {
                 checked={!p.etkilesimli}
                 onChange={() => p.setEtkilesimli(false)}
               />
-              Önceden girdi hazırla
+              {cev("Önceden girdi hazırla")}
             </label>
           </fieldset>
           {p.etkilesimli && ornekSatirlari.length > 0 && (
             <p className="cpp-not cpp-ornek-girdi">
-              {"Örnek girdi: "}
+              {cev("Örnek girdi: ")}
               <code>{ornekSatirlari.join(" ⏎ ")}</code>
               {calisiyor && siradakiOrnek !== undefined && (
                 <button
@@ -1504,7 +1683,7 @@ function Konsol(p: {
                     kutu.current?.focus();
                   }}
                 >
-                  Örnek girdiyi kullan
+                  {cev("Örnek girdiyi kullan")}
                 </button>
               )}
             </p>
@@ -1517,17 +1696,17 @@ function Konsol(p: {
             id="cpp-girdi"
             className="pb-input"
             rows={3}
-            aria-label="Hazırlanan girdi"
+            aria-label={cev("Hazırlanan girdi")}
             spellCheck={false}
             maxLength={GIRDI_EN_COK}
             value={p.girdi}
             readOnly={p.kilitli}
-            placeholder="Programın okuyacağı değerler"
+            placeholder={cev("Programın okuyacağı değerler")}
             aria-describedby="cpp-girdi-not"
             onChange={(e) => p.setGirdi(e.target.value)}
           />
           <p id="cpp-girdi-not" className="cpp-not">
-            Program bunu başlarken okur. Yazdıkların çıktıda görünmez.
+            {cev("Program bunu başlarken okur. Yazdıkların çıktıda görünmez.")}
           </p>
           <div className="cpp-girdi-islem">
             {ornekSatirlari.length > 0 && p.girdi !== p.ornekGirdisi && (
@@ -1537,13 +1716,13 @@ function Konsol(p: {
                 disabled={p.kilitli}
                 onClick={() => p.girdiKoy(p.ornekGirdisi ?? "")}
               >
-                Örnek girdiyi kullan
+                {cev("Örnek girdiyi kullan")}
               </button>
             )}
             {gecmis.length > 0 && (
               <select
                 className="pb-input"
-                aria-label="Önceki girdiler"
+                aria-label={cev("Önceki girdiler")}
                 disabled={p.kilitli}
                 value=""
                 onChange={(e) =>
@@ -1551,7 +1730,8 @@ function Konsol(p: {
                 }
               >
                 <option value="" disabled>
-                  Önceki girdiler ({gecmis.length})
+                  {cev("Önceki girdiler (")}
+                  {gecmis.length})
                 </option>
                 {gecmis.map((g, i) => (
                   <option key={g} value={i}>
@@ -1568,7 +1748,7 @@ function Konsol(p: {
           <div className="cpp-hata" role="alert">
             <strong>{hataBasligi(p.hata)}</strong>
             <details className="cpp-ayrinti">
-              <summary>Teknik ayrıntılar</summary>
+              <summary>{cev("Teknik ayrıntılar")}</summary>
               <pre>{p.hata.mesaj}</pre>
             </details>
           </div>
@@ -1576,7 +1756,7 @@ function Konsol(p: {
         {!c && !p.hata && !calisiyor && (
           <p className="cpp-bos">
             {p.asama === "bos"
-              ? "Programın çıktısı burada görünecek. Çalıştır'a bas (F5)."
+              ? cev("Programın çıktısı burada görünecek. Çalıştır'a bas (F5).")
               : p.durum}
           </p>
         )}
@@ -1588,13 +1768,13 @@ function Konsol(p: {
               if (calisiyor) gonder([satir]);
             }}
           >
-            <span role="log" aria-label="Program çıktısı">
+            <span role="log" aria-label={cev("Program çıktısı")}>
               {canliParcalar.map((x, i) => (
                 // Döküm yalnız sona eklenir; sıra numarası kimliktir.
                 // biome-ignore lint/suspicious/noArrayIndexKey: sıra değişmez
                 <span key={i} className={`cpp-canli-${x.tur}`}>
                   {x.tur === "girdi" && (
-                    <span className="pb-sr">Senin yazdığın: </span>
+                    <span className="pb-sr">{cev("Senin yazdığın:")} </span>
                   )}
                   {x.metin}
                 </span>
@@ -1605,7 +1785,7 @@ function Konsol(p: {
                 id="cpp-canli-girdi"
                 className="cpp-canli-kutu"
                 ref={kutu}
-                aria-label="Programa yaz, Enter ile gönder"
+                aria-label={cev("Programa yaz, Enter ile gönder")}
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
@@ -1634,16 +1814,20 @@ function Konsol(p: {
           <div className="cpp-canli-alt">
             <span className="cpp-not">
               {p.bekliyor
-                ? "Program girdi bekliyor olabilir. Yazıp Enter'a bas."
-                : "Program çalışıyor. Bir değer isterse yazıp Enter'a bas."}
+                ? cev("Program girdi bekliyor olabilir. Yazıp Enter'a bas.")
+                : cev(
+                    "Program çalışıyor. Bir değer isterse yazıp Enter'a bas.",
+                  )}
             </span>
             <button
               type="button"
               className="pb-link"
-              title="Programa başka girdi olmadığını bildirir (EOF). Girdi bitene kadar okuyan programlarda gerekir."
+              title={cev(
+                "Programa başka girdi olmadığını bildirir (EOF). Girdi bitene kadar okuyan programlarda gerekir.",
+              )}
               onClick={() => p.gonder(null)}
             >
-              Girdiyi bitir
+              {cev("Girdiyi bitir")}
             </button>
           </div>
         )}
@@ -1653,31 +1837,65 @@ function Konsol(p: {
               <pre className="cpp-stdout">{c.stdout}</pre>
             )}
             {!p.canli && c.stderr && (
-              <pre className="cpp-stderr" title="Hata akışı (std::cerr)">
+              <pre className="cpp-stderr" title={cev("Hata akışı (std::cerr)")}>
                 {c.stderr}
               </pre>
             )}
             {!c.stdout && !c.stderr && (
-              <p className="cpp-bos">Program ekrana bir şey yazmadı.</p>
+              <p className="cpp-bos">
+                {cev("Program ekrana bir şey yazmadı.")}
+              </p>
             )}
             {c.tuzak && (
               <div className="cpp-tuzak" role="alert">
                 <strong>{tuzakAciklamasi(c.tuzak, c.stderr).ad}</strong>
-                <span>{tuzakAciklamasi(c.tuzak, c.stderr).oneri}</span>
+                {gozlem ? (
+                  <>
+                    <span>{gozlem.neden}</span>
+                    <pre className="pb-kod-ornek">{gozlem.duzeltme}</pre>
+                  </>
+                ) : (
+                  <span>{tuzakAciklamasi(c.tuzak, c.stderr).oneri}</span>
+                )}
                 {c.tuzak.satir !== null && (
                   <button
                     type="button"
                     className="pb-link"
                     onClick={() => p.satiraGit(c.tuzak?.satir ?? 1, null)}
                   >
-                    {c.tuzak.satir}. satıra git
+                    {c.tuzak.satir}
+                    {cev(". satıra git")}
                   </button>
                 )}
+                <DersBagi
+                  ders={TUZAK_DERSI[c.tuzak.neden]}
+                  derseGit={p.derseGit}
+                />
+              </div>
+            )}
+            {yardim && (
+              <div className="cpp-tuzak cpp-yardim" role="status">
+                <strong>{yardim.baslik}</strong>
+                <span>{yardim.oneri}</span>
+                <span>
+                  <b>{cev("Hatırla:")}</b> {yardim.hatirla}
+                </span>
+                {yardim.satir !== null && (
+                  <button
+                    type="button"
+                    className="pb-link"
+                    onClick={() => p.satiraGit(yardim.satir ?? 1, null)}
+                  >
+                    {yardim.satir}
+                    {cev(". satıra git")}
+                  </button>
+                )}
+                <DersBagi ders={yardim.ders} derseGit={p.derseGit} />
               </div>
             )}
             <p className={`cpp-son cpp-durum-${calismaDurumu(c).asama}`}>
               {calismaDurumu(c).metin}
-              {c.tuzak ? "" : ` Çıkış kodu ${cikisKodu(c.cikis)}`} ·{" "}
+              {c.tuzak ? "" : cev(" Çıkış kodu {0}", cikisKodu(c.cikis))} ·{" "}
               {sureMetni(c.sureMs)}
             </p>
           </>
@@ -1693,9 +1911,10 @@ function Sorunlar(p: {
   derseGit: (ders: string) => void;
 }) {
   const t = p.derleme?.tanilar ?? [];
-  if (!p.derleme) return <p className="cpp-bos">Henüz derleme yapılmadı.</p>;
+  if (!p.derleme)
+    return <p className="cpp-bos">{cev("Henüz derleme yapılmadı.")}</p>;
   if (t.length === 0)
-    return <p className="cpp-bos">Derleyici sorun bildirmedi.</p>;
+    return <p className="cpp-bos">{cev("Derleyici sorun bildirmedi.")}</p>;
   return (
     <ul className="cpp-sorunlar">
       {t.map((s, i) => (
@@ -1709,12 +1928,16 @@ function Sorunlar(p: {
             onClick={() => s.satir !== null && p.satiraGit(s.satir, s.sutun)}
           >
             <span className="cpp-sorun-tur">
-              {s.tur === "hata" ? "Hata" : s.tur === "uyari" ? "Uyarı" : "Not"}
+              {s.tur === "hata"
+                ? cev("Hata")
+                : s.tur === "uyari"
+                  ? cev("Uyarı")
+                  : cev("Not")}
             </span>
             {s.satir !== null && (
               <span className="cpp-sorun-yer">
-                Satır {s.satir}
-                {s.sutun !== null ? `, Sütun ${s.sutun}` : ""}
+                {cev("Satır")} {s.satir}
+                {s.sutun !== null ? cev(", Sütun {0}", s.sutun) : ""}
               </span>
             )}
             <span className="cpp-sorun-ileti">
@@ -1733,48 +1956,62 @@ function Sorunlar(p: {
 function HataAyrintisi(p: { ileti: string; derseGit: (ders: string) => void }) {
   const m = hataMaddesi(p.ileti);
   if (!m) return null;
-  const ders = CATALOG.find((d) => d.id === m.ders);
   return (
     <details className="cpp-hata-ayrinti">
-      <summary>Nasıl düzeltirim?</summary>
+      <summary>{cev("Nasıl düzeltirim?")}</summary>
+      {HATIRLA[m.id] && (
+        <p>
+          <b>{cev("Hatırla:")}</b> {HATIRLA[m.id]}
+        </p>
+      )}
       <p>
-        <b>Olası neden:</b> {m.neden}
+        <b>{cev("Olası neden:")}</b> {m.neden}
       </p>
       <div className="cpp-hata-ornek">
         <div>
-          <span>Hatalı örnek</span>
+          <span>{cev("Hatalı örnek")}</span>
           <pre>{m.yanlis}</pre>
         </div>
         <div>
-          <span>Düzeltilmiş örnek</span>
+          <span>{cev("Düzeltilmiş örnek")}</span>
           <pre>{m.dogru}</pre>
         </div>
       </div>
-      {ders && (
-        <button
-          type="button"
-          className="pb-link"
-          onClick={() => p.derseGit(ders.id)}
-        >
-          Derse git: {ders.title}
-        </button>
-      )}
+      <DersBagi ders={m.ders} derseGit={p.derseGit} />
     </details>
   );
 }
 
+function DersBagi(p: {
+  ders: string | undefined;
+  derseGit: (ders: string) => void;
+}) {
+  const ders = CATALOG.find((d) => d.id === p.ders);
+  return (
+    ders && (
+      <button
+        type="button"
+        className="pb-link"
+        onClick={() => p.derseGit(ders.id)}
+      >
+        {cev("Derse git:")} {ders.title}
+      </button>
+    )
+  );
+}
+
 function DerlemeCiktisi({ d }: { d: DerlemeSonucu | null }) {
-  if (!d) return <p className="cpp-bos">Henüz derleme yapılmadı.</p>;
+  if (!d) return <p className="cpp-bos">{cev("Henüz derleme yapılmadı.")}</p>;
   const dm = derlemeDurumu(d);
   return (
     <div className="cpp-derleme">
       <p className={`cpp-son cpp-durum-${dm.asama}`}>
-        {dm.metin} Süre {sureMetni(d.sureMs)}.
+        {dm.metin} {cev("Süre")} {sureMetni(d.sureMs)}.
       </p>
       {d.hamTani ? (
         <pre className="cpp-ham">{d.hamTani}</pre>
       ) : (
-        <p className="cpp-bos">Derleyici ileti yazmadı.</p>
+        <p className="cpp-bos">{cev("Derleyici ileti yazmadı.")}</p>
       )}
     </div>
   );

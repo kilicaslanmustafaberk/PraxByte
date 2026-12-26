@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { cev } from "../dil/index.ts";
 import {
   readSession,
   removeSession,
@@ -146,7 +147,7 @@ export function gecmisiBaslat(view: View) {
 export function komsu(yon: -1 | 1): string | null {
   const g = oku();
   const x = g.girdiler[g.konum + yon];
-  return x ? (x.ad ?? "önceki sayfa") : null;
+  return x ? (x.ad ?? cev("önceki sayfa")) : null;
 }
 
 /** Eğitim merkezinin geçmişte en son açık bırakılan sekmesi; ders açıkken üst sayfaya dönüşte kullanılır. */
@@ -215,6 +216,20 @@ export function useGecmisState<T>(ad: string, baslangic: T | (() => T)) {
   return durum;
 }
 
+/** Yerini tutan `data-yukleniyor` işareti duran, yani henüz çizilmemiş bir bölüm var mı (en çok 2 sn)? */
+const icerikBekleniyor = (tur: number) =>
+  tur < 40 && document.querySelector("[data-yukleniyor]") !== null;
+
+/** Kaydırma konumunu, geç yüklenen bölümler yerine oturunca verir. */
+export function kaydirmaVer(kap: () => HTMLElement | null, y: number, tur = 0) {
+  if (icerikBekleniyor(tur)) {
+    window.setTimeout(() => kaydirmaVer(kap, y, tur + 1), 50);
+    return;
+  }
+  const e = kap();
+  if (e) e.scrollTop = y;
+}
+
 /**
  * Açılır bölümleri ve kaydırmayı geri yükler. İçerik sonradan geldiği için kısa süre yeniden
  * dener; öğrenci kendisi kaydırır ya da tıklarsa durur. Durdurma işlevi döner.
@@ -245,12 +260,14 @@ export function gorunumuGeriYukle(): (() => void) | undefined {
       if (e) e.open = acik;
       return !e;
     });
-    kalan = kalan.filter(([s, sira, y]) => {
-      const e = document.querySelectorAll(s)[sira];
-      if (!e || e.scrollHeight - e.clientHeight < y - 1) return true;
-      e.scrollTop = y;
-      return Math.abs(e.scrollTop - y) > 1;
-    });
+    // Geç gelen bölüm sayfayı uzatmadan konum verilirse, bölüm gelince konum onun boyu kadar kayar.
+    if (!icerikBekleniyor(tur))
+      kalan = kalan.filter(([s, sira, y]) => {
+        const e = document.querySelectorAll(s)[sira];
+        if (!e || e.scrollHeight - e.clientHeight < y - 1) return true;
+        e.scrollTop = y;
+        return Math.abs(e.scrollTop - y) > 1;
+      });
     tur += 1;
     if ((kalan.length || bolumler.length) && tur < 60)
       zaman = window.setTimeout(dene, 50);

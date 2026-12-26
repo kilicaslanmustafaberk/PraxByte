@@ -1,0 +1,87 @@
+// 0.9.3 konularının görev çözümleri: her konu için iki görevin birer çözümü (başlangıç değerlerine eklenir).
+export const EK2_COZUM = {
+  ozyineleme: [{ n: 1 }, { n: 5 }],
+  matris: [
+    { yon: "sutun", i: 1 },
+    { yon: "satir", i: 2 },
+  ],
+  pointerdizi: [{ k: 3 }, { k: 0, y: 0 }],
+  yasam: [{ blok: false }, { c: false }],
+  cokbicim: [
+    { n: "Kopek", v: false },
+    { n: "Kopek", v: true },
+  ],
+  ikiliarama: [{ x: 19 }, { x: 52 }],
+  dosya: [{ s: "x 5" }, { s: "1 2 3" }],
+  dongukalip: [
+    { d0: -5, d1: -2, d2: -9, d3: -4 },
+    { k: "say", d0: 2, d1: 4, d2: 0, d3: 8 },
+  ],
+  karakter: [{ c: "a" }, { c: "z" }],
+  oncelik: [
+    { a: 9, b: 9, c: 9 },
+    { i: "a - (b - c)", b: 1, c: 5 },
+  ],
+  kapsam: [
+    { yeni: false, y: 5 },
+    { x: 7, y: 7 },
+  ],
+  uclu: [{ yas: 25, o: true }, { yas: 17 }],
+  harita: [{ s: "aaaa" }, { s: "araba" }],
+  bagliliste: [{ k: "bas", y: 5 }, { k: "son" }],
+  istisna: [{ b: 3 }, { a: 2, b: 5 }],
+  isaretli: [{ x: 127 }, { x: 255 }],
+  tumleyen: [{ x: 128 }, { x: 255 }],
+  adc: [
+    { x: 1, y: 1 },
+    { x: 0xffff, y: 1 },
+  ],
+  sbb: [
+    { x: 5, y: 1 },
+    { x: 0, y: 1 },
+  ],
+  jcxz: [{ k: false }, { n: 3 }],
+  iciceasm: [
+    { d: 3, i: 4 },
+    { d: 4, i: 1 },
+  ],
+  karar: [{ k: "jge" }, { a: 1, b: 2 }],
+  lea: [{ s: 4 }, { k: "mov", s: 0 }],
+  xchg: [{ y: "xchg" }, { a: 7, b: 7 }],
+  xlat: [{ n: 7 }, { n: 1 }],
+  dondurme: [{ n: 4 }, { n: 8 }],
+  parametreasm: [
+    { a: 5, b: 5 },
+    { a: 4, b: 5 },
+  ],
+  baytsira: [{ v: 0x3434 }, { v: 1 }],
+  kopya: [
+    { d0: 1, d1: 2, d2: 2, d3: 1 },
+    { y: "ayni", d0: 255 },
+  ],
+  daa: [
+    { a: 12, b: 34 },
+    { a: 50, b: 50 },
+  ],
+  top: [{ t: true }, { t: true, n: 4 }],
+  kendi: [{ tur: "LEFT" }, { m: 1 }],
+  cogalan: [{ y: "farkli" }, { m: "2" }],
+  exists: [{ y: "notin" }, { y: "notin", d: "Hazırlanıyor" }],
+  kume: [{ op: "EXCEPT" }, { op: "EXCEPT", t: true }],
+  cte: [{ op: "<" }, { op: "=" }],
+  sayfalama: [{ s: 3 }, { s: 4 }],
+  metinfonk: [
+    { m: "Kitap", f: "RIGHT" },
+    { f: "SUBSTRING", n: 4 },
+  ],
+  tarih: [{ f: "YEAR" }, { f: "YEAR", a: "2026-01-01", b: "2026-12-31" }],
+  donusum: [{ y: "once" }, { y: "sonra" }],
+  kisit: [
+    { ad: "Kefir", s: false },
+    { ad: "Kefir", f: 0 },
+  ],
+  dizin: [{ d: true }, { d: true, k: "fonk" }],
+  normal: [{ y: "iki" }, { y: "hepsi" }],
+  kilit: [{ s: "ayni" }, { e: false }],
+  trycatch: [{ b: 2 }, { t: false }],
+};

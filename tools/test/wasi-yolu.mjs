@@ -8,7 +8,7 @@ export async function ogrenciYolu(kok, env, calistir, subst = (...args) =>
 	const paket = resolve(kok, "research/cpp-lab/arac/cpp-wasi-35");
 	const verilen = env.PRAXBYTE_WASI_PAKET;
 	if (verilen && resolve(verilen).toLowerCase() !== paket.toLowerCase()) return calistir(env);
-	if (!verilen && existsSync(join(process.env.ProgramFiles, "PraxByte/Paketler/cpp-wasi-35"))) return calistir(env);
+	if (!verilen && existsSync(join(process.env.ProgramFiles, "PraxByte/Toolchains/cpp-wasi-35"))) return calistir(env);
 	if (!existsSync(join(paket, "praxbyte-paket.txt"))) throw Error("WASI araştırma paketi eksik.");
 	const hedef = dirname(paket);
 	for (const harf of ["W:", "V:", "U:", "T:"]) {

@@ -33,6 +33,8 @@ export function viewFor(screen: Exclude<Screen, "profile">): View {
   switch (screen) {
     case "home":
       return { screen: "start" };
+    case "map":
+      return { screen: "harita" };
     case "editor":
     case "lab":
       return { screen, editor: getSettings().editor.kind };
@@ -40,6 +42,12 @@ export function viewFor(screen: Exclude<Screen, "profile">): View {
       return { screen };
   }
 }
+
+/** Projeden geri dönülen yer: o eğitimin bitirme projeleri. Eğitim bilinmiyorsa bütün eğitimler. */
+export const projeListesi = (egitim: string | undefined): View =>
+  egitim
+    ? { screen: "lessons", egitim, sekme: "projeler" }
+    : { screen: "lessons" };
 
 /** Görünümü kaydeder, bekleyen ayarları yazar ve doğru belgeyi yeniden yükler. */
 export async function navigate(view: View): Promise<void> {

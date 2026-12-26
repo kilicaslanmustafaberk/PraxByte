@@ -14,12 +14,14 @@
 
 mod db;
 mod drafts;
+mod kayit;
 mod lessons;
 mod notes;
 mod ogrenme;
 mod pratik;
 mod projects;
 pub use drafts::{CopDosyasi, Draft, SessionKey, Workspace};
+pub use kayit::StudentRecord;
 pub use lessons::{LessonProgress, ReviewItem};
 pub use notes::{Note, NoteAction, NoteList, Saved};
 pub use ogrenme::{Attempt, LearningState};
@@ -72,6 +74,8 @@ pub enum StorageError {
     VersionLimit,
     InvalidNote,
     InvalidLesson,
+    /// Öğrenci kaydı yazılamadı; neden kısa Türkçe metindir.
+    InvalidRecord(String),
     NoteNotFound,
     InvalidDraft,
     /// Laboratuvar dosyası sayısı üst sınırda; yeni dosya oluşturulmadı.
@@ -110,6 +114,7 @@ impl fmt::Display for StorageError {
             Self::StaleNote => write!(f, "Not başka bir kayıtla değişti; bu kayıt yazılmadı."),
             Self::InvalidNote => write!(f, "Not bilgisi geçersiz veya çok uzun."),
             Self::InvalidLesson => write!(f, "Ders kimliği geçersiz."),
+            Self::InvalidRecord(m) => write!(f, "Çalışma kaydı yazılamadı: {m}."),
             Self::StaleProject => write!(
                 f,
                 "Proje başka bir kayıtla değişti; bu kayıt yazılmadı. Yeni kayıt korunuyor."

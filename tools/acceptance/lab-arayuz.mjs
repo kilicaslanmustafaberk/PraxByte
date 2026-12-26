@@ -6,7 +6,7 @@
 // (fiziksel ekran değil, görünüm alanı boyutu).
 //
 // Kullanım: node tools/acceptance/lab-arayuz.mjs <exe> <TEMP altı çalışma klasörü> <ekran klasörü>
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, lstatSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
 
@@ -17,7 +17,9 @@ if (!EXE || !WORK || !EKRAN) {
   );
   process.exit(2);
 }
-rmSync(WORK, { recursive: true, force: true });
+mkdirSync(WORK, { recursive: true });
+if (lstatSync(WORK).isSymbolicLink() || readdirSync(WORK).length)
+  throw Error("Boş bir sınama klasörü gerekli.");
 mkdirSync(join(WORK, "temp"), { recursive: true });
 mkdirSync(EKRAN, { recursive: true });
 
@@ -294,7 +296,7 @@ ret`;
 
 // ------------------------------------------------------------------ Senaryo
 async function profilAc(a, ad) {
-  await bekle(a, `document.querySelector(".pb-profile-card, .pb-rail")`, 15000);
+  await bekle(a, `!!document.querySelector(".pb-profile-card, .pb-rail")`, 15000);
   const kart = await d(
     a,
     `!!document.querySelector('.pb-profile-card[aria-label^="${ad}"]')`,
@@ -315,9 +317,10 @@ async function yiginOlc(a) {
   return d(a, "performance.memory.usedJSHeapSize");
 }
 async function labAc(a) {
-  await bekle(a, `document.querySelector('.pb-home [data-lab="asm"]')`, 15000);
+  // Öğenin kendisi değer olarak döndürülemez; var olup olmadığı sorulur.
+  await bekle(a, `!!document.querySelector('.pb-home [data-lab="asm"]')`, 15000);
   await tikla(a, '.pb-home [data-lab="asm"]');
-  await bekle(a, `document.querySelector(".lab-arac")`);
+  await bekle(a, `!!document.querySelector(".lab-arac")`);
   if(await d(a, `!!document.querySelector(".pb-guide")`)) await tikla(a, '.pb-guide [aria-label="Kapat"]');
   return bekle(
     a,
@@ -1095,23 +1098,29 @@ async function senaryo(a, editor, on) {
 
   // Hazır örnek: salt okunur açılır, derlenir, çalışır; kullanıcı dosyası değişmez.
   await tiklaMetin(a, ".lab-oge", "LOOP");
-  await bekle(
+  const loopSecildi = await bekle(
     a,
-    `document.querySelector(".pb-editor-tab")?.textContent.includes("LOOP (örnek)")`,
+    `document.querySelector(".pb-editor-tab")?.title === "LOOP (örnek)" &&
+      document.querySelector('[data-islem="derle"][aria-disabled="false"]') &&
+      !!document.querySelector('[data-islem="calistir"][aria-disabled="true"]')`,
     3000,
   );
+  denetle(E("LOOP seçildi, önceki derleme devre dışı"), !!loopSecildi, await durum(a));
   await tus(a, "F7");
-  await bekle(
+  const loopHazir = await bekle(
     a,
-    `/^Hazır$/.test(document.querySelector(".lab-durum")?.textContent ?? "")`,
+    `/^Hazır/.test(document.querySelector(".lab-durum")?.textContent ?? "") &&
+      !!document.querySelector('[data-islem="calistir"][aria-disabled="false"]')`,
     15000,
   );
+  denetle(E("LOOP derlendi ve çalıştırılabilir"), !!loopHazir, await durum(a));
   await tus(a, "F5");
-  await bekle(
+  const loopBitti = await bekle(
     a,
     `/İşlemci durdu/.test(document.querySelector(".lab-durum")?.textContent ?? "")`,
     5000,
   );
+  denetle(E("LOOP durma komutuna ulaştı"), !!loopBitti, await durum(a));
   denetle(
     E("LOOP örneği: AX 0037h (55)"),
     (await yazmac(a, "ax")) === "0037h",

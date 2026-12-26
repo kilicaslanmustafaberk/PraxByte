@@ -265,7 +265,8 @@ try {
 
 	// --- Dersten laboratuvara geçiş ve geri dönüş
 	await gorunumeGit({ screen: "lessons", lesson: "cpp.c02-cin" });
-	await wait(q("[data-cpp-ornek=iki-sayi-toplam]"));
+	// Uygulama bölümü geç yüklenir ve sayfayı uzatır; konum o geldikten sonra ölçülür.
+	await wait(`${q("[data-cpp-ornek=iki-sayi-toplam]")} && ${q(".pb-et")}`);
 	await d(
 		`${q("[data-cpp-ornek=iki-sayi-toplam]")}.scrollIntoView({block:'center'})`,
 	);
@@ -287,7 +288,7 @@ try {
 	await shot("dersten-laboratuvar");
 	tamam("Dersten laboratuvara geçiş, kaynak ders şeridi ve çalışma");
 	await button("Derse dön");
-	await wait(q("[data-cpp-ornek=iki-sayi-toplam]"));
+	await wait(`${q("[data-cpp-ornek=iki-sayi-toplam]")} && ${q(".pb-et")}`);
 	await sleep(400);
 	const y2 = await d(`${q(".pb-lessons")}.scrollTop`);
 	assert.ok(Math.abs(y2 - y) <= 4, `kaydırma ${y} → ${y2}`);

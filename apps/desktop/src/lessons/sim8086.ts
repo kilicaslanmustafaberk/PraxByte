@@ -270,6 +270,10 @@ const KNOWN = new Set([
   ...Object.keys(JCC),
 ]);
 const LATER_HINT: Record<string, string> = {
+  RETF: "RETF, başka kod segmentinden yapılan (far) çağrıdan döner. Bu eğitim modelinde tek kod segmenti var; RET kullan.",
+  INT3: "INT3, hata ayıklayıcının durma noktası için kullandığı tek baytlık kesmedir. Bu eğitim modelinde hata ayıklayıcı kesmesi yok; programı adım adım çalıştırarak izle.",
+  ALIGN:
+    "ALIGN gerçek adreslere göre boşluk ekler. Bu eğitim modelinde komutların adresi olmadığı için yok; satırı silebilirsin.",
   WAIT: "WAIT, işlemciyi TEST ucu etkin olana dek bekletir (A19). Bu denetleyicide dış donanım yok; çalıştırılamaz.",
   LOCK: "LOCK, sonraki komut süresince veri yolunu kilitleyen öneklerdir (A19). Bu denetleyicide çok işlemcili yol yok; çalıştırılamaz.",
   ESC: "ESC, komutu yardımcı işlemciye (ör. 8087) iletir (A19). 8087 bu müfredatın dışında; çalıştırılamaz.",
@@ -280,7 +284,7 @@ type Op =
   | { t: "r16"; n: Reg16 }
   | { t: "sreg"; n: Reg16 }
   | { t: "r8"; n: string }
-  | { t: "imm"; v: number; label?: string }
+  | { t: "imm"; v: number; label?: string; size?: Size }
   | {
       t: "mem";
       size: Size | null;
@@ -374,29 +378,126 @@ const NUMBER_FORMS: [RegExp, number][] = [
   [/^([0-9]+)[dt]?$/i, 10],
 ];
 
-/** `a+b-c` biçimli toplama/çıkarma ifadesi; adlar `names` ile çözülür. */
-function evalExpr(text: string, names: Record<string, number>): number {
-  const parts = text.replace(/\s+/g, "").match(/[+-]?[^+-]+/g);
-  if (!parts) throw new AsmError("syntax", `Değer okunamadı: ${text}`);
-  let sum = 0;
-  for (const p of parts) {
-    const neg = p.startsWith("-");
-    const body = p.replace(/^[+-]/, "");
-    let v = parseNumber(body);
-    if (v === null) {
-      if (!(body in names)) {
-        if (/^(IP|FLAGS)$/i.test(body))
-          throw new AsmError(
-            "invalid",
-            `${body.toUpperCase()} komutlarda işlenen olarak yazılamaz; ${/^IP$/i.test(body) ? "IP atlama, çağrı ve dönüş komutlarıyla değişir" : "bayraklar işlemlerin sonucuyla ve bayrak komutlarıyla değişir"}.`,
-          );
-        throw new AsmError("syntax", `Tanınmayan ad veya sayı: ${body}`);
-      }
-      v = names[body] ?? 0;
-    }
-    sum += neg ? -v : v;
+/** Karakter sabitleri önce sayıya çevrilir: ' ', '+' ve '-' ayırıcı sanılıp kaybolmasın. */
+const karaktersiz = (text: string) =>
+  text.replace(/'[^']{1,2}'|"[^"]{1,2}"/g, (c) => String(parseNumber(c)));
+
+/** İkili işleçler; büyük sayı önce uygulanır (NASM belgesi 3.5). */
+const ONCELIK: Record<string, number> = {
+  "|": 1,
+  "^": 2,
+  "&": 3,
+  "<<": 4,
+  ">>": 4,
+  "+": 5,
+  "-": 5,
+  "*": 6,
+  "/": 6,
+  "%": 6,
+};
+
+function islem(op: string, a: number, b: number): number {
+  switch (op) {
+    case "|":
+      return a | b;
+    case "^":
+      return a ^ b;
+    case "&":
+      return a & b;
+    case "+":
+      return a + b;
+    case "-":
+      return a - b;
+    case "*":
+      return a * b;
   }
-  return sum;
+  // NASM bölmeyi ve sağa kaydırmayı işaretsiz yapar; eksi sayıda sonuç beklenenden başka olur.
+  if (a < 0 || b < 0)
+    throw new AsmError(
+      "unsupported",
+      `Eksi sayıyla ${op} işlemi bu eğitim modelinde yok; değeri kendin hesaplayıp yaz.`,
+    );
+  if ((op === "<<" || op === ">>") && b > 31)
+    throw new AsmError("invalid", "Kaydırma sayısı 0–31 arasında olmalı.");
+  if (op === "<<") return a * 2 ** b;
+  if (op === ">>") return Math.floor(a / 2 ** b);
+  if (b === 0) throw new AsmError("invalid", "İfadede sıfıra bölme var.");
+  return op === "/" ? Math.floor(a / b) : a % b;
+}
+
+/** Sabit ifade: sayı, ad, parantez ve + - * / % << >> & ^ | ~ işleçleri; adlar `names` ile çözülür. */
+function evalExpr(text: string, names: Record<string, number>): number {
+  const l = karaktersiz(text).match(/<<|>>|[\w.$?@#]+|\S/g) ?? [];
+  if (!l.length) throw new AsmError("syntax", `Değer okunamadı: ${text}`);
+  if (/%[\w(]/.test(text))
+    throw new AsmError(
+      "syntax",
+      "NASM'de % ile sayı bitişik yazılmaz; kalan için boşluk bırak: 17 % 5.",
+    );
+  let i = 0;
+  const deger = (): number => {
+    const t = l[i++];
+    if (t === "-") return -deger();
+    if (t === "+") return deger();
+    if (t === "~") return ~deger();
+    if (t === "(") {
+      const v = ifade(0);
+      if (l[i++] !== ")") throw new AsmError("syntax", "Parantez kapanmadı.");
+      return v;
+    }
+    if (t === undefined)
+      throw new AsmError("syntax", `İfade yarım kaldı: ${text}`);
+    const v = /^\$\d/.test(t) ? parseNumber(`0x${t.slice(1)}`) : parseNumber(t);
+    if (v !== null) return v;
+    if (t in names) return names[t] ?? 0;
+    if (/^(IP|FLAGS)$/i.test(t))
+      throw new AsmError(
+        "invalid",
+        `${t.toUpperCase()} komutlarda işlenen olarak yazılamaz; ${/^IP$/i.test(t) ? "IP atlama, çağrı ve dönüş komutlarıyla değişir" : "bayraklar işlemlerin sonucuyla ve bayrak komutlarıyla değişir"}.`,
+      );
+    if (t === "$" || t === "$$")
+      throw new AsmError(
+        "unsupported",
+        `Bu eğitim modelinde ${t} yalnız veri satırının hemen ardında kullanılır: boy equ $ - metin.`,
+      );
+    throw new AsmError("syntax", `Tanınmayan ad veya sayı: ${t}`);
+  };
+  const ifade = (enAz: number): number => {
+    let sol = deger();
+    for (;;) {
+      const op = l[i] ?? "";
+      const guc = ONCELIK[op];
+      if (guc === undefined || guc <= enAz) return sol;
+      i++;
+      sol = islem(op, sol, ifade(guc));
+    }
+  };
+  const v = ifade(0);
+  if (i < l.length)
+    throw new AsmError("syntax", `Tanınmayan ad veya sayı: ${text.trim()}`);
+  return v;
+}
+
+/** Adresi en dıştaki + ve - işaretlerinden böler; parantez içi bütün kalır. */
+function adresParcalari(text: string): string[] {
+  const out: string[] = [];
+  let derin = 0;
+  let cur = "";
+  for (const c of karaktersiz(text)) {
+    if (c === "(") derin++;
+    else if (c === ")") derin--;
+    else if (
+      (c === "+" || c === "-") &&
+      derin === 0 &&
+      /[^\s+\-*/%&|^~<>]\s*$/.test(cur)
+    ) {
+      out.push(cur.trim());
+      cur = "";
+    }
+    cur += c;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
 }
 
 function parseOperand(raw: string, names: Record<string, number>): Op {
@@ -411,7 +512,7 @@ function parseOperand(raw: string, names: Record<string, number>): Op {
   if ((SREG as string[]).includes(up)) return { t: "sreg", n: up as Reg16 };
   if (R8.includes(up)) return { t: "r8", n: up };
   let size: Size | null = null;
-  const sm = /^(byte|word)\s+(.*)$/i.exec(text);
+  const sm = /^(byte|word)(?:\s+|(?=\[))(.*)$/i.exec(text);
   if (sm) {
     size = sm[1]?.toLowerCase() === "byte" ? 8 : 16;
     text = (sm[2] ?? "").trim();
@@ -424,9 +525,9 @@ function parseOperand(raw: string, names: Record<string, number>): Op {
   if (text.startsWith("[")) {
     if (!text.endsWith("]"))
       throw new AsmError("syntax", "Köşeli parantez kapanmadı.");
-    let inner = text.slice(1, -1).replace(/\s+/g, "");
+    let inner = text.slice(1, -1).trim();
     let seg: Reg16 | null = null;
-    const segm = /^(cs|ds|es|ss):(.*)$/i.exec(inner);
+    const segm = /^(cs|ds|es|ss)\s*:(.*)$/i.exec(inner);
     if (segm) {
       seg = (segm[1] ?? "").toUpperCase() as Reg16;
       inner = segm[2] ?? "";
@@ -434,9 +535,9 @@ function parseOperand(raw: string, names: Record<string, number>): Op {
     let base: "BX" | "BP" | null = null;
     let index: "SI" | "DI" | null = null;
     let disp = 0;
-    for (const p of inner.match(/[+-]?[^+-]+/g) ?? []) {
+    for (const p of adresParcalari(inner)) {
       const neg = p.startsWith("-");
-      const body = p.replace(/^[+-]/, "").toUpperCase();
+      const body = p.replace(/^[+-]/, "").trim().toUpperCase();
       if (LATER_REG.test(body))
         throw new AsmError("not8086", `${body} 8086'da yok.`);
       if (body === "BX" || body === "BP") {
@@ -462,11 +563,37 @@ function parseOperand(raw: string, names: Record<string, number>): Op {
     }
     return { t: "mem", size, base, index, disp: disp & 0xffff, seg };
   }
-  if (size !== null && !text.startsWith("["))
-    return { t: "imm", v: evalExpr(text, names) };
+  if (/^(cs|ds|es|ss)\s*:\s*\[/i.test(text))
+    throw new AsmError(
+      "syntax",
+      "Bu eğitimde segment adı parantezin içine yazılır: [es:200h].",
+    );
+  if (/^[\w.]+\s*\[/.test(text))
+    throw new AsmError(
+      "syntax",
+      `Bu eğitimde adresin bütünü köşeli parantez içinde yazılır: ${text.replace(/^([\w.]+)\s*\[(.*)\]$/, "[$1+$2]")}.`,
+    );
+  if (size !== null) return { t: "imm", v: evalExpr(text, names), size };
   const v = evalExpr(text, names);
   return { t: "imm", v, label: /^[A-Za-z_.]/.test(text) ? text : undefined };
 }
+
+/** NASM 3.02'nin etiket olarak kabul etmediği adlar; NASM ile tek tek denenerek çıkarıldı (0.9.4). */
+const AYRILMIS = new Set(
+  (
+    "abs absolute align at bits bpl byte common cpu default dil extern far float global lock long near org dword qword incbin nosplit wrt asp osp " +
+    "rel rep repe repne repnz repz required seg short sil spl static strict times to wait word " +
+    "ah al ax bh bl bp bx ch cl cs cx dh di dl ds dx es si sp ss fs gs " +
+    "eax ebp ebx ecx edi edx esi esp rax rbp rbx rcx rdi rdx rsi rsp"
+  ).split(" "),
+);
+
+/** k1, st0, r8, tr3 gibi sayıyla biten adlar da sonraki işlemcilerin yazmaçlarıdır. */
+const ayrilmis = (ad: string) =>
+  AYRILMIS.has(ad) ||
+  /^(?:(?:k|st|t?mm|tr)[0-7]|bnd[0-3]|[xy]mm\d+|[cd]r\d|r(?:[89]|[12]\d|3[01])|[ao](?:16|32|64))$/.test(
+    ad,
+  );
 
 /** Programı satırlara ayırır, etiketleri ve veriyi yerleştirir. */
 function assemble(lines: string[]): Program {
@@ -483,6 +610,13 @@ function assemble(lines: string[]): Program {
     scope: string;
   }[] = [];
   let off = DATA_BASE;
+  // $ (buranın adresi) yalnız son yazılan satır veriyse bilinir; komutların boyu bu modelde yoktur.
+  let veriArdi = true;
+  const buraya = (): Record<string, number> => ({
+    ...equ,
+    ...dataLabels,
+    ...(veriArdi ? { $: off } : {}),
+  });
   // NASM yerel etiketi (.dongu) en yakın üstteki normal etikete bağlıdır: ikinci.dongu.
   let scope = "";
   // Birinci geçiş: etiketler, EQU ve veri.
@@ -508,21 +642,34 @@ function assemble(lines: string[]): Program {
     const word = (text.split(/\s+/)[0] ?? "").toUpperCase();
     const rest = text.slice(word.length).trim();
     try {
+      if (label && ayrilmis(label.toLowerCase()))
+        throw new AsmError(
+          "invalid",
+          /^[sd]il$/i.test(label)
+            ? `${label} etiket olamaz: NASM'de 64 bitlik işlemcilerin yazmaç adıdır. ${label}_no gibi bir ad seç.`
+            : `${label} etiket olamaz: NASM bu adı kendine ayırır. Başka bir ad seç.`,
+        );
       if (word === "EQU") {
         if (!label)
           throw new AsmError("syntax", "EQU için bir ad gerekir: BOY equ 4");
-        equ[label] = evalExpr(rest, { ...equ, ...dataLabels });
+        equ[label] = evalExpr(rest, buraya());
         return;
       }
       if (["DB", "DW", "RESB", "RESW", "TIMES"].includes(word)) {
+        veriArdi = true;
         if (label) dataLabels[label] = off;
         let kind = word;
         let items = rest;
         let times = 1;
         if (word === "TIMES") {
-          const tm = /^(\S+)\s+(db|dw)\s+(.*)$/i.exec(rest);
-          if (!tm) throw new AsmError("syntax", "TIMES biçimi: times 4 db 0");
-          times = evalExpr(tm[1] ?? "", equ);
+          const tm = /^(.+?)\s+(db|dw)\s+(.*)$/i.exec(rest);
+          if (!tm)
+            throw new AsmError(
+              "syntax",
+              "TIMES bu eğitim modelinde yalnız veriyle kullanılır: times 4 db 0",
+            );
+          times = evalExpr(tm[1] ?? "", buraya());
+          need(times >= 0, "invalid", "TIMES sayısı eksi olamaz.");
           kind = (tm[2] ?? "").toUpperCase();
           items = tm[3] ?? "";
         }
@@ -534,7 +681,7 @@ function assemble(lines: string[]): Program {
           );
         };
         if (kind === "RESB" || kind === "RESW") {
-          const size = evalExpr(items, equ) * (kind === "RESW" ? 2 : 1);
+          const size = evalExpr(items, buraya()) * (kind === "RESW" ? 2 : 1);
           reserve(size);
           off += size;
           return;
@@ -551,7 +698,7 @@ function assemble(lines: string[]): Program {
           );
         }, 0);
         reserve(size * times);
-        const symbols = { ...equ, ...dataLabels };
+        const symbols = buraya();
         for (let k = 0; k < times; k++)
           for (const it of args) {
             const sm = /^'(.*)'$|^"(.*)"$/.exec(it);
@@ -573,7 +720,7 @@ function assemble(lines: string[]): Program {
     else if (label) scope = label;
     if (label) codeLabels[label] = pending.length;
     if (!text) return;
-    if (["CPU", "BITS", "ORG"].includes(word)) {
+    if (["CPU", "BITS", "ORG", "USE16", "SECTION", "SEGMENT"].includes(word)) {
       if (word === "CPU" && rest.toUpperCase() !== "8086")
         throw Object.assign(
           new AsmError("not8086", "Bu eğitimde CPU 8086 kullanılır."),
@@ -586,7 +733,16 @@ function assemble(lines: string[]): Program {
         );
       return;
     }
-    let op = word;
+    if (word.startsWith("%"))
+      throw Object.assign(
+        new AsmError(
+          "unsupported",
+          `${text.split(/\s+/)[0]} önişlemci satırıdır ve bu eğitim modelinde yok. Sabit için EQU kullan: BOY equ 4.`,
+        ),
+        { line },
+      );
+    veriArdi = false;
+    let op = word === "RETN" ? "RET" : word;
     let prefix: string | null = null;
     let body = rest;
     if (PREFIX.has(op)) {
@@ -619,6 +775,11 @@ function assemble(lines: string[]): Program {
         const written = p.rest
           .replace(/^short\s+/i, "")
           .replace(/^near\s+/i, "");
+        if (/^(far|word)?\s*\[|^(ax|bx|cx|dx|si|di|bp|sp)$/i.test(written))
+          throw new AsmError(
+            "unsupported",
+            `Hedefi yazmaçtan ya da bellekten alan ${p.op} NASM'de geçerlidir, ama bu eğitim modelinde yok; etiket kullan.`,
+          );
         const target = written.startsWith(".") ? p.scope + written : written;
         if (!(target in codeLabels))
           throw new AsmError(
@@ -633,6 +794,10 @@ function assemble(lines: string[]): Program {
       const args = p.rest
         ? splitArgs(p.rest).map((a) => parseOperand(a, names))
         : [];
+      // MOV [200h], word 5: boyut sabitin yanına da yazılabilir.
+      const [d, k] = args;
+      if (p.op === "MOV" && d?.t === "mem" && !d.size && k?.t === "imm")
+        d.size = k.size ?? null;
       validate(p.op, args);
       ins.push({ line: p.line, op: p.op, prefix: p.prefix, args });
     } catch (e) {

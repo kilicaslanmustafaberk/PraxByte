@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
+import { cev, dil, dilSec, yerel } from "../dil";
 import {
   EDITOR_LABELS,
   type EditorKind,
@@ -9,6 +10,7 @@ import {
   THEME_LABELS,
   type ThemeId,
 } from "../editor/types";
+import { ModelKutusu } from "../ogretmen/ModelKutusu";
 import { BackupPanel } from "../profile/BackupPanel";
 import { BACKUPS_AVAILABLE } from "../profile/backup";
 import { reloadRestoredProfile, useProfileState } from "../profile/store";
@@ -33,6 +35,7 @@ import {
   DEFAULT_ACCESSIBILITY,
   DEFAULT_NOTEBOOK,
   DEFAULT_SETTINGS,
+  type Tema,
   type TrashDays,
   UI_SCALES,
   type UiScale,
@@ -51,27 +54,29 @@ type Section =
   | "behavior"
   | "assist"
   | "notes"
+  | "yapayzeka"
   | "backup"
   | "window"
   | "help";
 
 const SECTIONS: Record<Section, string> = {
-  editor: "Editör ve tema",
-  behavior: "Editör davranışı",
-  assist: "Tamamlama ve açıklama",
-  notes: "Not defteri",
-  backup: "Yedekler",
-  access: "Erişilebilirlik",
-  window: "Pencere",
-  help: "Yardım ve tanılama",
+  editor: cev("Editör ve tema"),
+  behavior: cev("Editör davranışı"),
+  assist: cev("Tamamlama ve açıklama"),
+  notes: cev("Not defteri"),
+  yapayzeka: cev("Yapay zekâ"),
+  backup: cev("Yedekler"),
+  access: cev("Erişilebilirlik"),
+  window: cev("Pencere"),
+  help: cev("Yardım ve tanılama"),
 };
 
 const SAVE_TEXT: Record<SaveState, string> = {
   idle: "",
   pending: "Kaydediliyor…",
-  saved: "Ayarlar kaydedildi.",
-  session: "Tarayıcı önizlemesi: ayarlar yalnız bu oturumda tutulur.",
-  failed: "Ayarlar kaydedilemedi. Değişiklikler bu oturumda geçerli.",
+  saved: cev("Ayarlar kaydedildi."),
+  session: cev("Tarayıcı önizlemesi: ayarlar yalnız bu oturumda tutulur."),
+  failed: cev("Ayarlar kaydedilemedi. Değişiklikler bu oturumda geçerli."),
 };
 
 interface SettingsDialogProps {
@@ -206,7 +211,15 @@ export function SettingsDialog(props: SettingsDialogProps) {
   };
 
   const monitorLabel = (m: MonitorInfo, i: number) =>
-    `Ekran ${i + 1} · ${m.width}×${m.height} · %${Math.round(m.scale * 100)}${m.primary ? " · ana ekran" : ""}${m.current ? " · şu an burada" : ""}`;
+    cev(
+      "Ekran {0} · {1}×{2} · %{3}{4}{5}",
+      i + 1,
+      m.width,
+      m.height,
+      Math.round(m.scale * 100),
+      m.primary ? cev(" · ana ekran") : "",
+      m.current ? cev(" · şu an burada") : "",
+    );
   const knownMonitor =
     s.window.monitor === "primary" ||
     s.window.monitor === "active" ||
@@ -220,11 +233,11 @@ export function SettingsDialog(props: SettingsDialogProps) {
       onClose={props.onClose}
     >
       <div className="pb-dialog-head">
-        <h2 id="pb-settings-title">Ayarlar</h2>
+        <h2 id="pb-settings-title">{cev("Ayarlar")}</h2>
         <button
           type="button"
           className="pb-icon-button"
-          aria-label="Ayarları kapat"
+          aria-label={cev("Ayarları kapat")}
           onClick={props.onClose}
         >
           <Icon name="close" size={18} />
@@ -234,7 +247,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
         <div
           role="tablist"
           aria-orientation="vertical"
-          aria-label="Ayar bölümleri"
+          aria-label={cev("Ayar bölümleri")}
           className="pb-settings-tabs"
           onKeyDown={onTabKey}
         >
@@ -260,9 +273,23 @@ export function SettingsDialog(props: SettingsDialogProps) {
           aria-labelledby={`pb-set-tab-${section}`}
           className="pb-settings-panel"
         >
+          {section === "yapayzeka" && <ModelKutusu ayrinti />}
           {section === "access" && (
             <>
-              <Field label="Arayüz yazı boyutu">
+              {import.meta.env.DEV && (
+                <Field label={"Dil / Language"}>
+                  <select
+                    value={dil()}
+                    onChange={(e) =>
+                      dilSec(e.target.value === "en" ? "en" : "tr")
+                    }
+                  >
+                    <option value="tr">{cev("Türkçe")}</option>
+                    <option value="en">{"English (test)"}</option>
+                  </select>
+                </Field>
+              )}
+              <Field label={cev("Arayüz yazı boyutu")}>
                 <select
                   value={s.accessibility.uiScale}
                   onChange={(e) =>
@@ -276,16 +303,18 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   {UI_SCALES.map((y) => (
                     <option key={y} value={y}>
                       %{y}
-                      {y === 100 ? " (varsayılan)" : ""}
+                      {y === 100 ? cev(" (varsayılan)") : ""}
                     </option>
                   ))}
                 </select>
               </Field>
               <p className="pb-field-note">
-                Bütün yazıları, düğmeleri ve simgeleri birlikte büyütür.
-                {!IN_TAURI && " Yalnız masaüstü uygulamasında çalışır."}
+                {cev(
+                  "Bütün yazıları, düğmeleri ve simgeleri birlikte büyütür.",
+                )}
+                {!IN_TAURI && cev(" Yalnız masaüstü uygulamasında çalışır.")}
               </p>
-              <Field label="Kod yazı boyutu">
+              <Field label={cev("Kod yazı boyutu")}>
                 <select
                   value={s.editor.fontSize}
                   onChange={(e) =>
@@ -301,15 +330,38 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   ))}
                 </select>
               </Field>
+              <Choice<Tema>
+                legend={cev("Uygulama teması")}
+                value={s.accessibility.tema}
+                options={[
+                  { value: "koyu", label: cev("Koyu") },
+                  { value: "acik", label: cev("Açık") },
+                ]}
+                onChange={(v) =>
+                  set((d) => {
+                    d.accessibility.tema = v;
+                    // Öğrencinin kendi seçtiği editör teması değişmez.
+                    if (v === "acik" && d.editor.theme === "praxbyte-dark")
+                      d.editor.theme = "praxbyte-light";
+                    else if (
+                      v === "koyu" &&
+                      d.editor.theme === "praxbyte-light"
+                    )
+                      d.editor.theme = "praxbyte-dark";
+                  })
+                }
+              />
               <Choice<Contrast>
-                legend="Renk karşıtlığı"
+                legend={cev("Renk karşıtlığı")}
                 value={s.accessibility.contrast}
                 options={[
-                  { value: "normal", label: "Normal" },
+                  { value: "normal", label: cev("Normal") },
                   {
                     value: "yuksek",
-                    label: "Yüksek",
-                    note: "Yazılar ve kenarlıklar zeminden daha belirgin ayrılır.",
+                    label: cev("Yüksek"),
+                    note: cev(
+                      "Yazılar ve kenarlıklar zeminden daha belirgin ayrılır.",
+                    ),
                   },
                 ]}
                 onChange={(v) =>
@@ -319,12 +371,15 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 }
               />
               <p className="pb-field-note">
-                Kod renklerinin karşıtlığı “Editör ve tema” bölümündeki temadan
-                seçilir.
+                {cev(
+                  "Kod renklerinin karşıtlığı “Editör ve tema” bölümündeki temadan seçilir.",
+                )}
               </p>
               <Toggle
-                label="Hareketleri azalt"
-                note="Ekran geçişleri ve derslerdeki uçan değerler kapanır; adımlar ve düğmeler aynı çalışır. Windows’ta animasyonlar kapalıysa zaten kapalıdır."
+                label={cev("Hareketleri azalt")}
+                note={cev(
+                  "Ekran geçişleri ve derslerdeki uçan değerler kapanır; adımlar ve düğmeler aynı çalışır. Windows’ta animasyonlar kapalıysa zaten kapalıdır.",
+                )}
                 checked={s.accessibility.azHareket}
                 onChange={(v) =>
                   set((d) => {
@@ -342,34 +397,37 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   })
                 }
               >
-                Bu bölümü varsayılana döndür
+                {cev("Bu bölümü varsayılana döndür")}
               </button>
             </>
           )}
           {section === "editor" && (
             <>
               <Choice<EditorKind>
-                legend="Kod editörü"
+                legend={cev("Kod editörü")}
                 value={s.editor.kind}
                 options={[
                   {
                     value: "codemirror",
                     label: EDITOR_LABELS.codemirror,
-                    note: "Varsayılan. Daha az bellek kullanır.",
+                    note: cev("Varsayılan. Daha az bellek kullanır."),
                   },
                   {
                     value: "monaco",
                     label: EDITOR_LABELS.monaco,
-                    note: "VS Code'un editörü. JavaScript'te dilin kendi önerileri vardır.",
+                    note: cev(
+                      "VS Code'un editörü. JavaScript'te dilin kendi önerileri vardır.",
+                    ),
                   },
                 ]}
                 onChange={changeEditor}
               />
               <p className="pb-field-note">
-                Editör değişince kod, imleç, seçim ve kaydırma konumu korunur.
-                Geri alma (undo) geçmişi editörler arasında taşınamaz.
+                {cev(
+                  "Editör değişince kod, imleç, seçim ve kaydırma konumu korunur. Geri alma (undo) geçmişi editörler arasında taşınamaz.",
+                )}
               </p>
-              <Field label="Editör teması">
+              <Field label={cev("Editör teması")}>
                 <select
                   value={s.editor.theme}
                   onChange={(e) =>
@@ -386,10 +444,11 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 </select>
               </Field>
               <p className="pb-field-note">
-                Editör teması uygulama temasından bağımsızdır. Renkler sözdizimi
-                kalıplarına göre verilir; anlamsal çözümleme değildir.
+                {cev(
+                  "Editör teması uygulama temasından bağımsızdır. Renkler sözdizimi kalıplarına göre verilir; anlamsal çözümleme değildir.",
+                )}
               </p>
-              <Field label="Yazı tipi">
+              <Field label={cev("Yazı tipi")}>
                 <select
                   value={s.editor.fontFamily}
                   onChange={(e) =>
@@ -405,7 +464,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   ))}
                 </select>
               </Field>
-              <Field label="Yazı boyutu">
+              <Field label={cev("Yazı boyutu")}>
                 <select
                   value={s.editor.fontSize}
                   onChange={(e) =>
@@ -421,7 +480,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   ))}
                 </select>
               </Field>
-              <Field label="Satır yüksekliği">
+              <Field label={cev("Satır yüksekliği")}>
                 <select
                   value={s.editor.lineHeight}
                   onChange={(e) =>
@@ -432,7 +491,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 >
                   {LINE_HEIGHTS.map((h) => (
                     <option key={h} value={h}>
-                      {h.toLocaleString("tr-TR")}
+                      {h.toLocaleString(yerel())}
                     </option>
                   ))}
                 </select>
@@ -442,7 +501,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
           {section === "behavior" && (
             <div className="pb-toggle-list">
               <Toggle
-                label="Satır numaraları"
+                label={cev("Satır numaraları")}
                 checked={s.editor.lineNumbers}
                 onChange={(v) =>
                   set((d) => {
@@ -451,8 +510,10 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 }
               />
               <Toggle
-                label="Satır kaydırma"
-                note="Uzun satırlar pencereye sığacak şekilde alta geçer."
+                label={cev("Satır kaydırma")}
+                note={cev(
+                  "Uzun satırlar pencereye sığacak şekilde alta geçer.",
+                )}
                 checked={s.editor.wordWrap}
                 onChange={(v) =>
                   set((d) => {
@@ -461,7 +522,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 }
               />
               <Toggle
-                label="Girinti kılavuzları"
+                label={cev("Girinti kılavuzları")}
                 checked={s.editor.indentGuides}
                 onChange={(v) =>
                   set((d) => {
@@ -470,8 +531,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 }
               />
               <Toggle
-                label="Renkli parantezler"
-                note="İç içe parantezler düzeyine göre renk alır."
+                label={cev("Renkli parantezler")}
+                note={cev("İç içe parantezler düzeyine göre renk alır.")}
                 checked={s.editor.bracketColors}
                 onChange={(v) =>
                   set((d) => {
@@ -480,7 +541,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 }
               />
               <Toggle
-                label="Eşleşen parantezi vurgula"
+                label={cev("Eşleşen parantezi vurgula")}
                 checked={s.editor.matchBrackets}
                 onChange={(v) =>
                   set((d) => {
@@ -489,7 +550,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 }
               />
               <Toggle
-                label="Etkin satırı vurgula"
+                label={cev("Etkin satırı vurgula")}
                 checked={s.editor.activeLine}
                 onChange={(v) =>
                   set((d) => {
@@ -498,7 +559,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 }
               />
               <Toggle
-                label="Kod katlama"
+                label={cev("Kod katlama")}
                 checked={s.editor.folding}
                 onChange={(v) =>
                   set((d) => {
@@ -507,8 +568,10 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 }
               />
               <Toggle
-                label="Otomatik girinti"
-                note="Kapalıyken yeni satır yalnız önceki satırın girintisini korur."
+                label={cev("Otomatik girinti")}
+                note={cev(
+                  "Kapalıyken yeni satır yalnız önceki satırın girintisini korur.",
+                )}
                 checked={s.editor.autoIndent}
                 onChange={(v) =>
                   set((d) => {
@@ -517,7 +580,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 }
               />
               <Toggle
-                label="Parantez ve tırnakları otomatik kapat"
+                label={cev("Parantez ve tırnakları otomatik kapat")}
                 checked={s.editor.autoCloseBrackets}
                 onChange={(v) =>
                   set((d) => {
@@ -526,8 +589,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 }
               />
               <Toggle
-                label="Editör odak modu"
-                note="Yan ve alt paneller gizlenir; yalnız kod kalır."
+                label={cev("Editör odak modu")}
+                note={cev("Yan ve alt paneller gizlenir; yalnız kod kalır.")}
                 checked={s.editor.focusMode}
                 onChange={(v) =>
                   set((d) => {
@@ -540,23 +603,27 @@ export function SettingsDialog(props: SettingsDialogProps) {
           {section === "assist" && (
             <>
               <Choice<CompletionMode>
-                legend="Çalışma modu"
+                legend={cev("Çalışma modu")}
                 value={s.completion.mode}
                 options={[
                   {
                     value: "egitim",
-                    label: "Eğitim",
-                    note: "Kısa Türkçe açıklamalı öneriler. Yalnız söz dizimi iskeleti verir, çözüm yazmaz.",
+                    label: cev("Eğitim"),
+                    note: cev(
+                      "Kısa Türkçe açıklamalı öneriler. Yalnız söz dizimi iskeleti verir, çözüm yazmaz.",
+                    ),
                   },
                   {
                     value: "serbest",
-                    label: "Serbest",
-                    note: "Dilin anahtar sözcük ve fonksiyon önerileri.",
+                    label: cev("Serbest"),
+                    note: cev("Dilin anahtar sözcük ve fonksiyon önerileri."),
                   },
                   {
                     value: "sinav",
-                    label: "Sınav",
-                    note: "Seçilen yardımlar kapanır. Yalnız altyapıdır; sınav sistemi değildir.",
+                    label: cev("Sınav"),
+                    note: cev(
+                      "Seçilen yardımlar kapanır. Yalnız altyapıdır; sınav sistemi değildir.",
+                    ),
                   },
                 ]}
                 onChange={(mode) =>
@@ -567,7 +634,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
               />
               <div className="pb-toggle-list">
                 <Toggle
-                  label="Otomatik tamamlama"
+                  label={cev("Otomatik tamamlama")}
                   checked={s.completion.enabled}
                   onChange={(v) =>
                     set((d) => {
@@ -576,8 +643,10 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   }
                 />
                 <Toggle
-                  label="Yazarken önerileri göster"
-                  note="Kapalıyken öneriler yalnız Ctrl+Boşluk ile açılır."
+                  label={cev("Yazarken önerileri göster")}
+                  note={cev(
+                    "Kapalıyken öneriler yalnız Ctrl+Boşluk ile açılır.",
+                  )}
                   checked={s.completion.autoPopup}
                   disabled={!s.completion.enabled}
                   onChange={(v) =>
@@ -588,10 +657,10 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 />
               </div>
               <fieldset className="pb-choice" disabled={!exam}>
-                <legend>Sınav modunda kapat</legend>
+                <legend>{cev("Sınav modunda kapat")}</legend>
                 <div className="pb-toggle-list">
                   <Toggle
-                    label="Otomatik tamamlama"
+                    label={cev("Otomatik tamamlama")}
                     checked={s.completion.exam.completion}
                     disabled={!exam}
                     onChange={(v) =>
@@ -601,8 +670,10 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     }
                   />
                   <Toggle
-                    label="Hazır ipuçları"
-                    note="Örnek hata mesajları ve hazırlanmış satır notları."
+                    label={cev("Hazır ipuçları")}
+                    note={cev(
+                      "Örnek hata mesajları ve hazırlanmış satır notları.",
+                    )}
                     checked={s.completion.exam.hints}
                     disabled={!exam}
                     onChange={(v) =>
@@ -612,8 +683,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     }
                   />
                   <Toggle
-                    label="Öğretici açıklamalar"
-                    note="Satır açıklamaları."
+                    label={cev("Öğretici açıklamalar")}
+                    note={cev("Satır açıklamaları.")}
                     checked={s.completion.exam.explanations}
                     disabled={!exam}
                     onChange={(v) =>
@@ -625,19 +696,19 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 </div>
               </fieldset>
               <Choice<ExplanationMode>
-                legend="Satır açıklamaları"
+                legend={cev("Satır açıklamaları")}
                 value={s.explanations.mode}
                 options={[
                   {
                     value: "both",
-                    label: "Üzerine gelince kısa, tıklayınca ayrıntılı",
+                    label: cev("Üzerine gelince kısa, tıklayınca ayrıntılı"),
                   },
-                  { value: "hover", label: "Yalnız üzerine gelince kısa" },
+                  { value: "hover", label: cev("Yalnız üzerine gelince kısa") },
                   {
                     value: "click",
-                    label: "Yalnız tıklayınca ayrıntılı (sağ panel)",
+                    label: cev("Yalnız tıklayınca ayrıntılı (sağ panel)"),
                   },
-                  { value: "off", label: "Kapalı" },
+                  { value: "off", label: cev("Kapalı") },
                 ]}
                 onChange={(mode) =>
                   set((d) => {
@@ -646,25 +717,26 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 }
               />
               <p className="pb-field-note">
-                İlk açıklamalar 8086 Assembly ve C++ içindir. Tamamlama bir dil
-                sunucusu veya yapay zekâ değildir.
+                {cev(
+                  "İlk açıklamalar 8086 Assembly ve C++ içindir. Tamamlama bir dil sunucusu veya yapay zekâ değildir.",
+                )}
               </p>
             </>
           )}
           {section === "notes" && (
             <>
               <Choice<string>
-                legend="Çöp kutusunu otomatik temizle"
+                legend={cev("Çöp kutusunu otomatik temizle")}
                 value={String(s.notebook.trashDays)}
                 options={[
                   {
                     value: "0",
-                    label: "Kapalı",
-                    note: "Notlar sen silene kadar çöpte kalır.",
+                    label: cev("Kapalı"),
+                    note: cev("Notlar sen silene kadar çöpte kalır."),
                   },
-                  { value: "30", label: "30 gün" },
-                  { value: "60", label: "60 gün" },
-                  { value: "90", label: "90 gün" },
+                  { value: "30", label: cev("30 gün") },
+                  { value: "60", label: cev("60 gün") },
+                  { value: "90", label: cev("90 gün") },
                 ]}
                 onChange={(v) =>
                   set((d) => {
@@ -674,10 +746,10 @@ export function SettingsDialog(props: SettingsDialogProps) {
               />
               {s.notebook.trashDays > 0 && (
                 <p className="pb-field-note" role="note">
-                  Çöp kutusunda {s.notebook.trashDays} günden uzun süredir
-                  bulunan notlar, çöpte zaten olanlar da dahil, bir sonraki
-                  profil açılışında kalıcı olarak silinir. Bu işlem geri
-                  alınamaz.
+                  {cev("Çöp kutusunda")} {s.notebook.trashDays}{" "}
+                  {cev(
+                    "günden uzun süredir bulunan notlar, çöpte zaten olanlar da dahil, bir sonraki profil açılışında kalıcı olarak silinir. Bu işlem geri alınamaz.",
+                  )}
                 </p>
               )}
               <button
@@ -689,7 +761,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   })
                 }
               >
-                Not listesi genişliğini sıfırla
+                {cev("Not listesi genişliğini sıfırla")}
               </button>
             </>
           )}
@@ -700,7 +772,9 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 blocked={
                   props.atHome
                     ? undefined
-                    : "Geri yüklemek için önce ana sayfaya dön. Böylece açık çalışman kaydedilir."
+                    : cev(
+                        "Geri yüklemek için önce ana sayfaya dön. Böylece açık çalışman kaydedilir.",
+                      )
                 }
                 onRestored={async () => {
                   await flushSettings().catch(() => undefined);
@@ -710,24 +784,30 @@ export function SettingsDialog(props: SettingsDialogProps) {
             ) : (
               <p className="pb-field-note">
                 {profile
-                  ? "Tarayıcı önizlemesinde kalıcı profil tutulmadığı için yedek alınmaz."
-                  : "Yedekler profile özeldir. Yedek almak için bir profille giriş yap."}
+                  ? cev(
+                      "Tarayıcı önizlemesinde kalıcı profil tutulmadığı için yedek alınmaz.",
+                    )
+                  : cev(
+                      "Yedekler profile özeldir. Yedek almak için bir profille giriş yap.",
+                    )}
               </p>
             ))}
           {section === "help" && <Tanilama />}
           {section === "window" && (
             <>
               <Choice<WindowMode>
-                legend="Açılışta"
+                legend={cev("Açılışta")}
                 value={s.window.startMode}
                 options={[
                   {
                     value: "fullscreen",
-                    label: "Tam ekran",
-                    note: "Başlık ve görev çubuğu görünmez. F11 ile pencereye geçilir.",
+                    label: cev("Tam ekran"),
+                    note: cev(
+                      "Başlık ve görev çubuğu görünmez. F11 ile pencereye geçilir.",
+                    ),
                   },
-                  { value: "maximized", label: "Büyütülmüş pencere" },
-                  { value: "normal", label: "Normal pencere" },
+                  { value: "maximized", label: cev("Büyütülmüş pencere") },
+                  { value: "normal", label: cev("Normal pencere") },
                 ]}
                 onChange={(mode) =>
                   set((d) => {
@@ -735,7 +815,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   })
                 }
               />
-              <Field label="Açılış ekranı">
+              <Field label={cev("Açılış ekranı")}>
                 <select
                   value={knownMonitor ? s.window.monitor : "primary"}
                   onChange={(e) =>
@@ -744,8 +824,10 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     })
                   }
                 >
-                  <option value="primary">Ana ekran</option>
-                  <option value="active">Fare imlecinin bulunduğu ekran</option>
+                  <option value="primary">{cev("Ana ekran")}</option>
+                  <option value="active">
+                    {cev("Fare imlecinin bulunduğu ekran")}
+                  </option>
                   {monitors.map((m, i) => (
                     <option key={m.id} value={m.id}>
                       {monitorLabel(m, i)}
@@ -754,38 +836,39 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 </select>
               </Field>
               <p className="pb-field-note">
-                Seçilen ekran bulunamazsa etkin ekran, o da yoksa ana ekran
-                kullanılır. Sistem ekran ayarları değiştirilmez.
+                {cev(
+                  "Seçilen ekran bulunamazsa etkin ekran, o da yoksa ana ekran kullanılır. Sistem ekran ayarları değiştirilmez.",
+                )}
               </p>
               {IN_TAURI && (
                 <div className="pb-inline-actions">
-                  <span>Şimdi:</span>
+                  <span>{cev("Şimdi:")}</span>
                   <button
                     type="button"
                     className="pb-button"
                     onClick={() => void applyWindow("fullscreen")}
                   >
-                    Tam ekran
+                    {cev("Tam ekran")}
                   </button>
                   <button
                     type="button"
                     className="pb-button"
                     onClick={() => void applyWindow("maximized")}
                   >
-                    Büyütülmüş
+                    {cev("Büyütülmüş")}
                   </button>
                   <button
                     type="button"
                     className="pb-button"
                     onClick={() => void applyWindow("normal")}
                   >
-                    Normal pencere
+                    {cev("Normal pencere")}
                   </button>
                 </div>
               )}
               {IN_TAURI && monitors.length > 1 && (
                 <div className="pb-inline-actions">
-                  <span>Taşı:</span>
+                  <span>{cev("Taşı:")}</span>
                   {monitors.map((m, i) => (
                     <button
                       key={m.id}
@@ -798,7 +881,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                         )
                       }
                     >
-                      Ekran {i + 1}
+                      {cev("Ekran")} {i + 1}
                     </button>
                   ))}
                 </div>
@@ -815,7 +898,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
       <div className="pb-dialog-foot">
         <p role="status" className="pb-save-state" data-state={saveState}>
           {recovered && saveState === "idle"
-            ? "Ayar dosyası okunamadı; varsayılanlar kullanılıyor."
+            ? cev("Ayar dosyası okunamadı; varsayılanlar kullanılıyor.")
             : SAVE_TEXT[saveState]}
         </p>
         {props.editorNote && (
@@ -827,7 +910,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 className="pb-link"
                 onClick={props.onReopenEditor}
               >
-                Editörü yeniden aç
+                {cev("Editörü yeniden aç")}
               </button>
             )}
           </p>
@@ -837,7 +920,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
           className="pb-button pb-button-primary"
           onClick={props.onClose}
         >
-          Kapat
+          {cev("Kapat")}
         </button>
       </div>
     </Dialog>

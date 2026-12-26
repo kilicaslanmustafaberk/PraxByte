@@ -4,11 +4,13 @@
  * karar vermez; işaretler öğrencinin kendi denetimidir.
  */
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { navigate, viewFor } from "../app/navigation";
+import { navigate, projeListesi, viewFor } from "../app/navigation";
 import { IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
+import { cev, cevAd } from "../dil";
 import { SorguMetni, TabloGorunumu } from "../lessons/tsql/Gorunum";
 import type { SessionKey } from "../profile/api";
+import { useSonYazim } from "../profile/sonYazim";
 import { useProfileState } from "../profile/store";
 import { createAutosave, type SaveStatus } from "../prototype/autosave";
 import { Sema } from "../sqlgorsel/Sema";
@@ -63,6 +65,8 @@ export function SqlProje({
       ),
     [session, meta],
   );
+  // Bekleme süresi dolmadan çıkılırsa son yazılan yine kaydedilir.
+  useSonYazim(() => void autosave.flush().catch(() => undefined));
   useEffect(() => () => autosave.dispose(), [autosave]);
   useEffect(() => {
     let live = true;
@@ -76,7 +80,7 @@ export function SqlProje({
       setContent(p);
       // İlk açılışta kayıt oluşur ve proje listesinde "Devam ediyor" görünür.
       if (!w && session) autosave.change();
-    })().catch(() => live && setHata("Proje açılamadı. Yeniden dene."));
+    })().catch(() => live && setHata(cev("Proje açılamadı. Yeniden dene.")));
     return () => {
       live = false;
     };
@@ -91,7 +95,9 @@ export function SqlProje({
     void autosave
       .flush()
       .then(is, () =>
-        setHata("Sorguların kaydedilemedi; ekrandan çıkılmadı. Yeniden dene."),
+        setHata(
+          cev("Sorguların kaydedilemedi; ekrandan çıkılmadı. Yeniden dene."),
+        ),
       );
   const leave = (s: Screen) =>
     git(() => navigate(viewFor(s === "profile" ? "lessons" : s)));
@@ -104,17 +110,17 @@ export function SqlProje({
   return (
     <Shell
       screen="lessons"
-      trail={["Eğitimler", meta.course.title, "Projeler", meta.title]}
+      trail={[cev("Eğitimler"), meta.course.title, cev("Projeler"), meta.title]}
       unsavedFiles={() => []}
       onGecis={git}
-      onBack={() => leave("lessons")}
-      backLabel="Geri: proje listesi"
+      onBack={() => git(() => navigate(projeListesi(meta.course.id)))}
+      backLabel={cev("Geri: proje listesi")}
       onNavigate={leave}
       status={
         <span>
           {session
-            ? (durum ?? "Sorguların bu profilde saklanır.")
-            : "Profilsiz kullanımda sorguların saklanmaz."}
+            ? (durum ?? cev("Sorguların bu profilde saklanır."))
+            : cev("Profilsiz kullanımda sorguların saklanmaz.")}
         </span>
       }
     >
@@ -125,28 +131,30 @@ export function SqlProje({
       )}
       {!content || !d || !vt ? (
         <div className="loading-screen" role="status">
-          Proje yükleniyor…
+          {cev("Proje yükleniyor…")}
         </div>
       ) : (
         <div className="pb-sql-proje">
           <div>
             <header className="pb-card-section">
-              <p className="pb-lesson-num">{`SQL bitirme projesi · ${meta.level}`}</p>
+              <p className="pb-lesson-num">
+                {cev("SQL bitirme projesi · {0}", cevAd(meta.level))}
+              </p>
               <h1>{meta.title}</h1>
               <p>
-                Bu ekran sorgunu <strong>çalıştırmaz</strong> ve doğru olup
-                olmadığına karar vermez. Sorgunu yaz, beklenen sonucu aç ve
-                kendi yazımının bu sonucu neden vereceğini satır satır denetle.
-                Kendi bilgisayarında SQL Server varsa sorguyu orada
-                deneyebilirsin.
+                {cev("Bu ekran sorgunu")} <strong>{cev("çalıştırmaz")}</strong>{" "}
+                {cev(
+                  "ve doğru olup olmadığına karar vermez. Sorgunu yaz, beklenen sonucu aç ve kendi yazımının bu sonucu neden vereceğini satır satır denetle. Kendi bilgisayarında SQL Server varsa sorguyu orada deneyebilirsin.",
+                )}
               </p>
               <p className="pb-demo-note">
-                Beklenen sonuçlar ders verisiyle hesaplandı ve ayrı bir motorla
-                karşılaştırıldı; gerçek SQL Server’da henüz denenmedi.
+                {cev(
+                  "Beklenen sonuçlar ders verisiyle hesaplandı ve ayrı bir motorla karşılaştırıldı; gerçek SQL Server’da henüz denenmedi.",
+                )}
               </p>
             </header>
             <section className="pb-card-section">
-              <h2>{`Veritabanı: ${vt.ad}`}</h2>
+              <h2>{cev("Veritabanı: {0}", vt.ad)}</h2>
               <Sema vt={vt} secili={tablo} onSec={setTablo} />
               <div className="pb-ex-actions">
                 {vt.tablolar.map((t) => (
@@ -165,7 +173,7 @@ export function SqlProje({
                 <TabloGorunumu {...veri} turler />
               ) : (
                 <p className="pb-project-sub">
-                  Verisini görmek istediğin tabloyu seç.
+                  {cev("Verisini görmek istediğin tabloyu seç.")}
                 </p>
               )}
             </section>
@@ -173,7 +181,11 @@ export function SqlProje({
           </div>
           <div>
             <p className="pb-project-sub" role="status">
-              {`Kendi denetiminden geçirdiğin görev: ${d.gorevler.filter((g) => c.denetlendi.includes(g.id)).length} / ${d.gorevler.length}`}
+              {cev(
+                "Kendi denetiminden geçirdiğin görev: {0} / {1}",
+                d.gorevler.filter((g) => c.denetlendi.includes(g.id)).length,
+                d.gorevler.length,
+              )}
             </p>
             {d.gorevler.map((g, i) => (
               <GorevKarti
@@ -233,11 +245,11 @@ function GorevKarti(props: {
   const n = g.ipuclari.length;
   const siradaki =
     yardim < n
-      ? `${yardim + 1}. ipucunu aç`
+      ? cev("{0}. ipucunu aç", yardim + 1)
       : yardim === n
-        ? "Örnek çözümü göster"
+        ? cev("Örnek çözümü göster")
         : yardim === n + 1
-          ? "Diğer yazımları ve sık yapılan hatayı göster"
+          ? cev("Diğer yazımları ve sık yapılan hatayı göster")
           : null;
   return (
     <section
@@ -247,7 +259,7 @@ function GorevKarti(props: {
       <h2 id={`pb-gorev-${g.id}`}>
         {`${no}. ${g.baslik}`}
         {props.denetlendi && (
-          <span className="pb-badge">Kendin denetledin</span>
+          <span className="pb-badge">{cev("Kendin denetledin")}</span>
         )}
       </h2>
       <p>{g.istek}</p>
@@ -257,10 +269,10 @@ function GorevKarti(props: {
         ))}
       </ul>
       <p className="pb-demo-note">
-        <strong>Sınır durumu:</strong> {g.sinir}
+        <strong>{cev("Sınır durumu:")}</strong> {g.sinir}
       </p>
       <label>
-        Sorgun
+        {cev("Sorgun")}
         <textarea
           className="pb-sql-yazi"
           spellCheck={false}
@@ -278,7 +290,9 @@ function GorevKarti(props: {
           aria-expanded={beklenen}
           onClick={() => setBeklenen(!beklenen)}
         >
-          {beklenen ? "Beklenen sonucu gizle" : "Beklenen sonucu göster"}
+          {beklenen
+            ? cev("Beklenen sonucu gizle")
+            : cev("Beklenen sonucu göster")}
         </button>
         {siradaki && (
           <button type="button" className="pb-button" onClick={props.onYardim}>
@@ -290,7 +304,11 @@ function GorevKarti(props: {
         <div className="pb-sql-beklenen">
           {g.beklenen && (
             <TabloGorunumu
-              ad={`Beklenen sonuç · ${g.beklenen.satirlar.length} satır${g.sirali ? " · sıra önemli" : ""}`}
+              ad={cev(
+                "Beklenen sonuç · {0} satır{1}",
+                g.beklenen.satirlar.length,
+                g.sirali ? cev(" · sıra önemli") : "",
+              )}
               sutunlar={g.beklenen.sutunlar.map(([ad, tur]) => ({ ad, tur }))}
               satirlar={g.beklenen.satirlar}
             />
@@ -305,8 +323,9 @@ function GorevKarti(props: {
               disabled={!sql.trim()}
               onChange={(e) => props.onDenetle(e.target.checked)}
             />
-            Sorgumu bu sonuçla karşılaştırdım; sütunlar, satırlar ve sınır
-            durumu tutuyor.
+            {cev(
+              "Sorgumu bu sonuçla karşılaştırdım; sütunlar, satırlar ve sınır durumu tutuyor.",
+            )}
           </label>
         </div>
       )}
@@ -319,14 +338,16 @@ function GorevKarti(props: {
       )}
       {yardim > n && (
         <>
-          <h3>Örnek çözüm</h3>
+          <h3>{cev("Örnek çözüm")}</h3>
           <p className="pb-project-sub">
-            Tek doğru yazım bu değildir. Senin yazdığın metin değiştirilmedi.
+            {cev(
+              "Tek doğru yazım bu değildir. Senin yazdığın metin değiştirilmedi.",
+            )}
           </p>
           <SorguMetni satirlar={g.cozum} />
           <ul>
             {g.aciklama.map((a) => (
-              <li key={a.line}>{`${a.line}. satır: ${a.text}`}</li>
+              <li key={a.line}>{cev("{0}. satır: {1}", a.line, a.text)}</li>
             ))}
           </ul>
         </>
@@ -335,11 +356,11 @@ function GorevKarti(props: {
         <>
           {g.diger.map((x) => (
             <div key={x.ad}>
-              <h3>{`Başka bir doğru yazım: ${x.ad}`}</h3>
+              <h3>{cev("Başka bir doğru yazım: {0}", x.ad)}</h3>
               <SorguMetni satirlar={x.sql} />
             </div>
           ))}
-          <h3>Sık yapılan hata</h3>
+          <h3>{cev("Sık yapılan hata")}</h3>
           <SorguMetni satirlar={g.tuzak.sql} />
           <p>{g.tuzak.neden}</p>
         </>
@@ -352,25 +373,26 @@ function DenemeGorunumu({ d, vt }: { d: Deneme; vt: Vt }) {
   const degisen = Object.entries(d.degisen);
   return (
     <div>
-      <h3>{`Deneme: ${d.ad}`}</h3>
+      <h3>{cev("Deneme: {0}", d.ad)}</h3>
       {d.degistir && (
         <p>
-          <code>{d.degistir[0]}</code> yerine <code>{d.degistir[1]}</code>{" "}
-          yazılır.
+          <code>{d.degistir[0]}</code> {cev("yerine")}{" "}
+          <code>{d.degistir[1]}</code> {cev("yazılır.")}
         </p>
       )}
       {d.cagri && <SorguMetni satirlar={d.cagri} />}
       {d.hata && (
         <p>
-          Beklenen hata: <strong>{`${d.hata.no} · ${d.hata.ileti}`}</strong>
+          {cev("Beklenen hata:")}{" "}
+          <strong>{`${d.hata.no} · ${d.hata.ileti}`}</strong>
         </p>
       )}
       {d.ileti && (
         <p>
-          Beklenen ileti: <strong>{d.ileti}</strong>
+          {cev("Beklenen ileti:")} <strong>{d.ileti}</strong>
         </p>
       )}
-      {!degisen.length && <p>Hiçbir tablo değişmez.</p>}
+      {!degisen.length && <p>{cev("Hiçbir tablo değişmez.")}</p>}
       {degisen.map(([ad, satirlar]) => {
         const t = vt.tablolar.find((x) => x.ad === ad);
         return (
@@ -378,7 +400,7 @@ function DenemeGorunumu({ d, vt }: { d: Deneme; vt: Vt }) {
             <TabloGorunumu
               key={ad}
               {...denemeTablosu(t, satirlar)}
-              ad={`${ad} · beklenen son hâli`}
+              ad={cev("{0} · beklenen son hâli", ad)}
             />
           )
         );

@@ -319,6 +319,19 @@ const LISTE: LessonContent[] = [
     ],
     details: [
       {
+        h: "Tür adından sonraki ekler",
+        p: [
+          "IDENTITY(1,1), numarayı SQL Server’ın 1’den başlayıp birer artırarak vermesini sağlar. UNIQUE, aynı değerin ikinci kez yazılmasını engeller. DEFAULT, INSERT içinde değer verilmezse kullanılacak değeri belirler. CHECK, parantezdeki koşula uymayan değeri geri çevirir. Kısıtları sonraki derste ayrıntılı göreceksin.",
+        ],
+        kod: [
+          "CREATE TABLE Malzeme (",
+          "    MalzemeId int IDENTITY(1,1) PRIMARY KEY,",
+          "    Kod nvarchar(10) NOT NULL UNIQUE,",
+          "    Stok int NOT NULL DEFAULT 0 CHECK (Stok >= 0)",
+          ");",
+        ],
+      },
+      {
         h: "Veritabanını oluşturmak",
         p: [
           "Tablolar bir veritabanının içinde durur. USE, sonraki komutların hangi veritabanında çalışacağını seçer. GO bir T-SQL komutu değildir; SSMS gibi araçlara komutları buraya kadar tek yığın (batch) olarak göndermelerini söyler.",

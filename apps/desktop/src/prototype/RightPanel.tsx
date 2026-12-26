@@ -1,4 +1,5 @@
 import type { ExplanationMode } from "../app/settings";
+import { cev } from "../dil";
 import type { LineExplanation } from "../explain";
 import { Icon } from "../ui/icons";
 import type { Sample } from "./samples";
@@ -24,7 +25,7 @@ interface RightPanelProps {
 function RestoreButton({ onRestore }: { onRestore: () => void }) {
   return (
     <button className="pb-button" type="button" onClick={onRestore}>
-      Orijinal örneğe dön
+      {cev("Orijinal örneğe dön")}
     </button>
   );
 }
@@ -34,21 +35,23 @@ function Explanation(props: RightPanelProps) {
   if (explainMode === "off")
     return (
       <p className="pb-muted">
-        Satır açıklamaları kapalı. Ayarlar › Tamamlama ve açıklama bölümünden
-        açılabilir.
+        {cev(
+          "Satır açıklamaları kapalı. Ayarlar › Tamamlama ve açıklama bölümünden açılabilir.",
+        )}
       </p>
     );
   if (explainMode === "hover")
     return (
       <p className="pb-muted">
-        Kısa açıklama için satırın üzerine gelin. Ayrıntılı açıklama ayarlardan
-        açılabilir.
+        {cev(
+          "Kısa açıklama için satırın üzerine gelin. Ayrıntılı açıklama ayarlardan açılabilir.",
+        )}
       </p>
     );
   if (!e)
     return (
       <p className="pb-muted">
-        {props.preparedNote ?? "Bu satır için açıklama yok."}
+        {props.preparedNote ?? cev("Bu satır için açıklama yok.")}
       </p>
     );
   return (
@@ -57,26 +60,26 @@ function Explanation(props: RightPanelProps) {
       <code className="pb-explain-code">{e.title}</code>
       <dl className="pb-facts">
         <div>
-          <dt>Ad</dt>
+          <dt>{cev("Ad")}</dt>
           <dd>{e.name}</dd>
         </div>
         <div>
-          <dt>İngilizce</dt>
+          <dt>{cev("İngilizce")}</dt>
           <dd lang="en">{e.english}</dd>
         </div>
         <div>
-          <dt>Türkçe</dt>
+          <dt>{cev("Türkçe")}</dt>
           <dd>{e.meaning}</dd>
         </div>
         {e.changes.length > 0 && (
           <div>
-            <dt>Değişen</dt>
+            <dt>{cev("Değişen")}</dt>
             <dd>{e.changes.join(", ")}</dd>
           </div>
         )}
         {e.preserves.length > 0 && (
           <div>
-            <dt>Korunan</dt>
+            <dt>{cev("Korunan")}</dt>
             <dd>{e.preserves.join(", ")}</dd>
           </div>
         )}
@@ -84,12 +87,12 @@ function Explanation(props: RightPanelProps) {
       <p>{e.purpose}</p>
       {verifiedStep ? (
         <table className="pb-table">
-          <caption>Değerler (onluk, doğrulanmış örnek)</caption>
+          <caption>{cev("Değerler (onluk, doğrulanmış örnek)")}</caption>
           <thead>
             <tr>
-              <th scope="col">Yazmaç</th>
-              <th scope="col">Önce</th>
-              <th scope="col">Sonra</th>
+              <th scope="col">{cev("Yazmaç")}</th>
+              <th scope="col">{cev("Önce")}</th>
+              <th scope="col">{cev("Sonra")}</th>
             </tr>
           </thead>
           <tbody>
@@ -103,7 +106,9 @@ function Explanation(props: RightPanelProps) {
                   <td>{formatRegister(before)}</td>
                   <td className={changed ? "pb-changed" : undefined}>
                     {formatRegister(after)}
-                    {changed && <span className="pb-sr"> (değişti)</span>}
+                    {changed && (
+                      <span className="pb-sr"> {cev("(değişti)")}</span>
+                    )}
                   </td>
                 </tr>
               );
@@ -112,22 +117,23 @@ function Explanation(props: RightPanelProps) {
         </table>
       ) : (
         <p className="pb-muted pb-small">
-          Önce ve sonra değerleri yalnız doğrulanmış örneklerde gösterilir. Kod
-          çalıştırılmaz.
+          {cev(
+            "Önce ve sonra değerleri yalnız doğrulanmış örneklerde gösterilir. Kod çalıştırılmaz.",
+          )}
         </p>
       )}
       {e.mistake && (
         <div className="pb-notice pb-notice-warn">
           <Icon name="warning" size={16} />
           <p>
-            <strong>Sık yapılan hata: </strong>
+            <strong>{cev("Sık yapılan hata:")} </strong>
             {e.mistake}
           </p>
         </div>
       )}
       {(e.more || e.terms.length > 0) && (
         <details className="pb-more">
-          <summary>Daha fazla bilgi</summary>
+          <summary>{cev("Daha fazla bilgi")}</summary>
           {e.more && <p>{e.more}</p>}
           {e.terms.length > 0 && (
             <dl className="pb-terms">
@@ -152,14 +158,15 @@ function StepDemo(props: RightPanelProps) {
   const current = step > 0 ? STEPS[step - 1] : undefined;
   return (
     <section aria-labelledby="pb-step-title" className="pb-card-section">
-      <h2 id="pb-step-title">Adım gösterimi</h2>
+      <h2 id="pb-step-title">{cev("Adım gösterimi")}</h2>
       {!stepValid ? (
         <div className="pb-notice pb-notice-warn" role="status">
           <Icon name="warning" size={16} />
           <div>
             <p>
-              Kod değiştirildi. Hazırlanmış adım gösterimi bu kod için geçerli
-              değil.
+              {cev(
+                "Kod değiştirildi. Hazırlanmış adım gösterimi bu kod için geçerli değil.",
+              )}
             </p>
             <RestoreButton onRestore={props.onRestore} />
           </div>
@@ -173,7 +180,7 @@ function StepDemo(props: RightPanelProps) {
               disabled={step === 0}
               onClick={() => props.onStep(step - 1)}
             >
-              <Icon name="previous" size={16} /> Geri
+              <Icon name="previous" size={16} /> {cev("Geri")}
             </button>
             <button
               type="button"
@@ -181,31 +188,31 @@ function StepDemo(props: RightPanelProps) {
               disabled={step === STEPS.length}
               onClick={() => props.onStep(step + 1)}
             >
-              Adım at <Icon name="next" size={16} />
+              {cev("Adım at")} <Icon name="next" size={16} />
             </button>
             <button
               type="button"
               className="pb-icon-button"
               disabled={step === 0}
               onClick={() => props.onStep(0)}
-              aria-label="Başa dön"
-              title="Başa dön"
+              aria-label={cev("Başa dön")}
+              title={cev("Başa dön")}
             >
               <Icon name="restart" size={16} />
             </button>
           </div>
           <p className="pb-step-count" aria-live="polite">
             {current
-              ? `Adım ${step} / ${STEPS.length}: ${current.code}`
-              : `Başlamadı · ${STEPS.length} adım`}
+              ? cev("Adım {0} / {1}: {2}", step, STEPS.length, current.code)
+              : cev("Başlamadı · {0} adım", STEPS.length)}
           </p>
           <table className="pb-table">
-            <caption>Yazmaçlar (onluk)</caption>
+            <caption>{cev("Yazmaçlar (onluk)")}</caption>
             <thead>
               <tr>
-                <th scope="col">Yazmaç</th>
-                <th scope="col">Önce</th>
-                <th scope="col">Sonra</th>
+                <th scope="col">{cev("Yazmaç")}</th>
+                <th scope="col">{cev("Önce")}</th>
+                <th scope="col">{cev("Sonra")}</th>
               </tr>
             </thead>
             <tbody>
@@ -219,7 +226,9 @@ function StepDemo(props: RightPanelProps) {
                     <td>{formatRegister(before)}</td>
                     <td className={changed ? "pb-changed" : undefined}>
                       {formatRegister(after)}
-                      {changed && <span className="pb-sr"> (değişti)</span>}
+                      {changed && (
+                        <span className="pb-sr"> {cev("(değişti)")}</span>
+                      )}
                     </td>
                   </tr>
                 );
@@ -229,11 +238,14 @@ function StepDemo(props: RightPanelProps) {
           <p className="pb-callout">
             {current
               ? current.explanation
-              : "Başlangıçta AX ve CX'e henüz değer atanmadı. Adım at ile ilk komutu incele."}
+              : cev(
+                  "Başlangıçta AX ve CX'e henüz değer atanmadı. Adım at ile ilk komutu incele.",
+                )}
           </p>
           <p className="pb-muted pb-small">
-            Önceden doğrulanmış örnek durumlar gösterilir. Kod çalıştırılmaz; bu
-            bir emülatör değildir.
+            {cev(
+              "Önceden doğrulanmış örnek durumlar gösterilir. Kod çalıştırılmaz; bu bir emülatör değildir.",
+            )}
           </p>
         </>
       )}
@@ -247,7 +259,9 @@ export function RightPanel(props: RightPanelProps) {
   return (
     <div className="pb-panel-body">
       <section aria-labelledby="pb-line-title" className="pb-card-section">
-        <h2 id="pb-line-title">Satır {cursorLine} açıklaması</h2>
+        <h2 id="pb-line-title">
+          {cev("Satır")} {cursorLine} {cev("açıklaması")}
+        </h2>
         <Explanation {...props} />
       </section>
       {sample.stepDemo ? (
@@ -259,13 +273,13 @@ export function RightPanel(props: RightPanelProps) {
               aria-labelledby="pb-values-title"
               className="pb-card-section"
             >
-              <h2 id="pb-values-title">Örnek değişkenler</h2>
+              <h2 id="pb-values-title">{cev("Örnek değişkenler")}</h2>
               <table className="pb-table">
                 <thead>
                   <tr>
-                    <th scope="col">Ad</th>
-                    <th scope="col">Değer</th>
-                    <th scope="col">Not</th>
+                    <th scope="col">{cev("Ad")}</th>
+                    <th scope="col">{cev("Değer")}</th>
+                    <th scope="col">{cev("Not")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -279,12 +293,17 @@ export function RightPanel(props: RightPanelProps) {
                 </tbody>
               </table>
               <p className="pb-muted pb-small">
-                Önceden hazırlanmış örnek değerler; program çalıştırılmadı.
+                {cev(
+                  "Önceden hazırlanmış örnek değerler; program çalıştırılmadı.",
+                )}
               </p>
             </section>
           )}
           {props.modified && (
-            <section aria-label="Örneği geri yükle" className="pb-card-section">
+            <section
+              aria-label={cev("Örneği geri yükle")}
+              className="pb-card-section"
+            >
               <RestoreButton onRestore={props.onRestore} />
             </section>
           )}

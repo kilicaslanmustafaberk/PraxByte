@@ -23,8 +23,11 @@ pub const GORELI: &[&str] = &["PraxByte", "Paketler", "cpp-llvm-mingw-20261215"]
 /// Geliştirme derlemesinde paket yolunu değiştiren değişken.
 pub const GELISTIRME_DEGISKENI: &str = "PRAXBYTE_CPP_PAKET";
 
-/// Öğrenci kodunun WASI paketi (0.7.10B); aynı üst klasördedir.
-pub const WASI_GORELI: &[&str] = &["PraxByte", "Paketler", "cpp-wasi-35"];
+/// Öğrenci kodunun WASI paketi (0.7.10B). 0.9.5'te kullanıcı kararıyla `Toolchains` altındadır.
+/// Bu ad 8 karakterden uzundur; yalıtılmış clang kısa (8.3 biçimine uyan) klasör adında üst
+/// klasörü listelemek ister (0.9.3 ölçümü). Hazır örneklerin paketi, kurulu sürümler onu
+/// kullandığı için `Paketler` altında kalır.
+pub const WASI_GORELI: &[&str] = &["PraxByte", "Toolchains", "cpp-wasi-35"];
 /// Geliştirme derlemesinde WASI paketinin yolunu değiştiren değişken.
 pub const WASI_GELISTIRME_DEGISKENI: &str = "PRAXBYTE_WASI_PAKET";
 
@@ -101,6 +104,16 @@ pub fn wasi_yolu() -> Result<PathBuf, String> {
     let mut p = program_files()?;
     p.extend(WASI_GORELI);
     Ok(p)
+}
+
+/// Öğrenci paketinin korunması beklenen üst klasör. Geliştirme derlemesinde yol ortam
+/// değişkeniyle verilirse koruma aranmaz; release derlemesinde her zaman Program Files'tır.
+pub fn wasi_korumasi() -> Result<Option<PathBuf>, String> {
+    #[cfg(debug_assertions)]
+    if std::env::var_os(WASI_GELISTIRME_DEGISKENI).is_some() {
+        return Ok(None);
+    }
+    program_files().map(Some)
 }
 
 /// WASI SDK'nın clang ve wasm-ld programları Microsoft Visual C++ çalışma kitaplığını ister.

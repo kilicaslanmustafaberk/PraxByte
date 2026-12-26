@@ -30,6 +30,8 @@ import {
   Uye,
   VERITABANLARI as VERI,
 } from "../lessons/tsql/veri.ts";
+import { EK_ORNEKLER } from "./ornekler-ek.ts";
+import { TEMEL_ORNEKLER } from "./ornekler-temel.ts";
 
 export interface Ornek {
   id: string;
@@ -71,7 +73,7 @@ const birlestir = (
   sag: string,
 ) => ({ tur, tablo, ad, sol, sag });
 
-export const VERITABANLARI: Veritabani[] = [
+const TEMEL: Veritabani[] = [
   {
     id: "universite",
     ...taban("PraxUniversite"),
@@ -472,6 +474,15 @@ export const VERITABANLARI: Veritabani[] = [
   },
 ];
 
+export const VERITABANLARI: Veritabani[] = TEMEL.map((v) => ({
+  ...v,
+  ornekler: [
+    ...v.ornekler,
+    ...(EK_ORNEKLER[v.id] ?? []),
+    ...(TEMEL_ORNEKLER[v.id] ?? []),
+  ],
+}));
+
 export interface Iliski {
   cocuk: string;
   fk: string;
@@ -521,3 +532,24 @@ export function katmanlar(tablolar: Tablo[]): Tablo[][] {
   }
   return k;
 }
+
+/** Örnek listesindeki konu başlıkları; dersin modül kodundan çıkarılır. */
+const KONULAR: readonly [string, readonly string[]][] = [
+  ["Anahtar ve NULL", ["t00"]],
+  ["Seçme, süzme ve sıralama", ["t01", "t02", "t03"]],
+  ["Metin, sayı ve tarih işlemleri", ["t04"]],
+  ["Özetleme ve gruplama", ["t05"]],
+  ["Tabloları birleştirme", ["t06"]],
+  ["Alt sorgular ve pencere fonksiyonları", ["t07", "t08"]],
+  ["Veri ekleme, güncelleme ve silme", ["t09"]],
+  ["Dizin ve başarım", ["t13"]],
+];
+
+/** Örnekleri öğretim sırasındaki konulara ayırır; boş konu gösterilmez. */
+export const konulara = (l: readonly Ornek[]): [string, Ornek[]][] =>
+  KONULAR.map(([ad, m]): [string, Ornek[]] => [
+    ad,
+    l
+      .filter((x) => m.some((k) => x.ders.startsWith(`tsql.${k}-`)))
+      .sort((a, b) => (a.ders.slice(0, 8) < b.ders.slice(0, 8) ? -1 : 0)),
+  ]).filter(([, x]) => x.length > 0);

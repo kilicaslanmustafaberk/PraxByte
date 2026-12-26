@@ -64,12 +64,14 @@ export async function cdpBaslat(exe, { env, cwd, udf }) {
 	});
 	let id = 0;
 	const bekleyen = new Map();
+	/// Etkinleştirilen CDP alanlarından gelen bildirimler (ör. Log.entryAdded); yoksa boş kalır.
+	const bildirimler = [];
 	ws.onmessage = (m) => {
 		const d = JSON.parse(m.data);
 		if (d.id && bekleyen.has(d.id)) {
 			bekleyen.get(d.id).resolve(d);
 			bekleyen.delete(d.id);
-		}
+		} else if (d.method) bildirimler.push(d);
 	};
 	ws.onclose = () => {
 		for (const p of bekleyen.values()) p.reject(new Error("WebView2 yanıt gelmeden kapandı"));
@@ -79,8 +81,17 @@ export async function cdpBaslat(exe, { env, cwd, udf }) {
 		new Promise((resolve, reject) => {
 			if (ws.readyState !== WebSocket.OPEN) throw new Error("WebView2 bağlantısı kapalı");
 			id += 1;
-			bekleyen.set(id, { resolve, reject });
-			ws.send(JSON.stringify({ id, method, params }));
+			// Sayfa tam bu sırada değişirse yanıt hiç gelmeyebilir; test sonsuza dek beklemek yerine kalır.
+			const no = id;
+			const sayac = setTimeout(() => {
+				bekleyen.delete(no);
+				reject(new Error(`WebView2 120 saniyede yanıt vermedi: ${method} ${params?.expression ?? ""}`.slice(0, 400)));
+			}, 120_000);
+			bekleyen.set(no, {
+				resolve: (v) => { clearTimeout(sayac); resolve(v); },
+				reject: (e) => { clearTimeout(sayac); reject(e); },
+			});
+			ws.send(JSON.stringify({ id: no, method, params }));
 		});
 	const deger = async (ifade) => {
 		const d = await gonder("Runtime.evaluate", {
@@ -111,6 +122,7 @@ export async function cdpBaslat(exe, { env, cwd, udf }) {
 		hazirMs,
 		deger,
 		gonder,
+		bildirimler,
 		inv,
 		cikti: () => cikti,
 		kapat: () => ws.close(),

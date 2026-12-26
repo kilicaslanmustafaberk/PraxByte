@@ -1,53 +1,64 @@
 import { useLayoutEffect } from "react";
+import { cev } from "./dil";
 import { Dialog } from "./ui/Dialog";
 
 export const firstLesson = "asm8086.a00-program-ve-islemci";
 export const steps = [
   [
     ".pb-hero",
-    "Ana ekran",
-    "Çalışmaya buradan başlayabilir veya son dersine dönebilirsin.",
+    cev("Ana ekran"),
+    cev("Çalışmaya buradan başlayabilir veya son dersine dönebilirsin."),
   ],
   [
     ".pb-rail",
-    "Sol menü",
-    "Bölümler arasında buradan geçersin. İstersen menüyü daraltıp yalnız simgeleri bırakabilirsin.",
+    cev("Üst menü"),
+    cev(
+      "Bölümler arasında buradan geçersin. İstersen menüyü daraltıp yalnız simgeleri bırakabilirsin.",
+    ),
   ],
-  ['[aria-label="Eğitimler"]', "Eğitimler", "Bütün eğitimler bu düğmede."],
+  [
+    cev('[aria-label="Eğitimler"]'),
+    cev("Eğitimler"),
+    cev("Bütün eğitimler bu düğmede."),
+  ],
   [
     ".pb-egitim-karti",
-    "Eğitim seç",
-    "Her eğitimin kendi merkezi var. Kartı açınca dersleri, öğrenme haritasını ve projeleri görürsün.",
+    cev("Eğitim seç"),
+    cev(
+      "Her eğitimin kendi merkezi var. Kartı açınca dersleri, öğrenme haritasını ve projeleri görürsün.",
+    ),
   ],
   [
     ".pb-lesson-why",
-    "Anlatım",
-    "Önce dersin amacını oku. Başlıkları açarak ayrıntıları incele.",
+    cev("Anlatım"),
+    cev("Önce dersin amacını oku. Başlıkları açarak ayrıntıları incele."),
   ],
   [
     ".pb-ex",
-    "Alıştırmalar",
-    "Yanıtını kontrol et, gerekirse ipucundan yararlan.",
+    cev("Alıştırmalar"),
+    cev("Yanıtını kontrol et, gerekirse ipucundan yararlan."),
   ],
   [
-    '[aria-label="Kod editörü"]',
-    "Kod editörü",
-    "Editörde kod yazabilir ve taslaklarına dönebilirsin.",
+    cev('[aria-label="Kod editörü"]'),
+    cev("Kod editörü"),
+    cev("Editörde kod yazabilir ve taslaklarına dönebilirsin."),
   ],
   [
     '[aria-label="Laboratuvarlar"]',
-    "Laboratuvarlar",
-    "8086 programını adımla, C++ örneklerini çalıştır, SQL sorgusunun sonucunu adım adım izle.",
+    cev("Laboratuvarlar"),
+    cev(
+      "8086 programını adımla, C++ örneklerini çalıştır, SQL sorgusunun sonucunu adım adım izle.",
+    ),
   ],
   [
     '[aria-label="Not defterim"]',
-    "Not defterim",
-    "Öğrendiklerini kendi cümlelerinle profiline kaydet.",
+    cev("Not defterim"),
+    cev("Öğrendiklerini kendi cümlelerinle profiline kaydet."),
   ],
   [
-    '[aria-label="Yardım ve kısayollar"]',
-    "Profil, ayarlar ve yardım",
-    "Üstten profilini, sol alttan ayarları ve bu turu açabilirsin.",
+    cev('[aria-label="Yardım ve kısayollar"]'),
+    cev("Profil, ayarlar ve yardım"),
+    cev("Profilini, ayarları ve bu turu üst bölümden açabilirsin."),
   ],
 ] as const;
 
@@ -138,7 +149,7 @@ export function Guide({
       <div className="pb-actions">
         {back && (
           <button type="button" className="pb-button" onClick={back}>
-            Geri
+            {cev("Geri")}
           </button>
         )}
         <button
@@ -151,11 +162,11 @@ export function Guide({
           {label}
         </button>
         <button type="button" className="pb-button" onClick={close}>
-          Öğreticiyi geç
+          {cev("Öğreticiyi geç")}
         </button>
         <button
           type="button"
-          aria-label="Kapat"
+          aria-label={cev("Kapat")}
           className="pb-button"
           onClick={close}
         >

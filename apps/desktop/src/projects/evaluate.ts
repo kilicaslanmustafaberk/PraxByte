@@ -33,6 +33,14 @@ export function evaluate(
     case "tsql":
       // Uygulamada SQL Server yoktur; öğrenci sorgusu çalıştırılmaz ve doğrulanmış sayılmaz.
       throw new Error("SQL projeleri otomatik değerlendirilmez.");
+    case "javascript":
+      // Motor yalnız işçide ve sonradan yüklenir (evalWorker.ts, js/degerlendir.ts).
+      throw new Error("JavaScript projeleri işçide değerlendirilir.");
+    case "python":
+    case "c":
+    case "arduino":
+      // Program gerçekten çalıştırılır; sonuç eşzamanlı üretilemez (kosu/calistirici.ts).
+      throw new Error("Bu proje kendi çalıştırıcısında değerlendirilir.");
   }
 }
 
@@ -46,6 +54,10 @@ export function quickProblems(
       return syntaxProblems(code);
     case "cpp":
     case "tsql":
+    case "javascript":
+    case "python":
+    case "c":
+    case "arduino":
       return [];
   }
 }

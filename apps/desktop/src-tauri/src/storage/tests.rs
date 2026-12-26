@@ -1,10 +1,10 @@
 //! Yapay verilerle depolama testleri. Her test sistem geçici klasöründe kendi boş alanını kullanır.
 
 use super::db::{self, Migration};
+use super::pratik::IlkSonuc;
 use super::registry::{PROFILE_MIGRATIONS, REGISTRY_MIGRATIONS, validate_name};
 use super::session::profile_document;
 use super::*;
-use super::pratik::IlkSonuc;
 use super::{LessonProgress, ReviewItem};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -2031,7 +2031,8 @@ fn soru_gecmisi_yanlisi_korur_ve_profile_ozeldir() {
     let kb2 = s.open(&kb.profile_id).unwrap().session;
     assert_eq!(s.learning_state(&kb2).unwrap(), LearningState::default());
     assert_eq!(
-        s.exercise_attempt(&ka, &deneme("kolay-a", 7, true), None).err(),
+        s.exercise_attempt(&ka, &deneme("kolay-a", 7, true), None)
+            .err(),
         Some(StorageError::StaleDraft)
     );
     let ka2 = s.open(&ka.profile_id).unwrap().session;
@@ -2111,7 +2112,8 @@ fn eski_yanlis_ornekler_gecmise_aktarilir() {
     assert_eq!((st.history[0].seed, st.history[0].last_ok), (9, false));
     assert_eq!(st.history[0].digest, None);
     // Yeni sürümde düzeltilir, sonra eski sürümde yeniden yanlış yapılır.
-    s.exercise_attempt(&k, &deneme("kolay-a", 9, true), None).unwrap();
+    s.exercise_attempt(&k, &deneme("kolay-a", 9, true), None)
+        .unwrap();
     s.close_active().unwrap();
     eski(
         "INSERT INTO exercise_review VALUES ('cpp.c01-degisken','kolay-a',9,2,'2099-01-01T00:00:00.000Z');",
@@ -2138,7 +2140,8 @@ fn soru_gecmisi_yedekten_geri_gelir() {
     let y = s.backup_create(&k, YedekTuru::Elle).unwrap();
     let ad = s.backup_list(&k.profile_id).unwrap()[0].ad.clone();
     drop(y);
-    s.exercise_attempt(&k, &deneme("kolay-a", 7, true), None).unwrap();
+    s.exercise_attempt(&k, &deneme("kolay-a", 7, true), None)
+        .unwrap();
     s.lesson_bookmark(&k, "cpp.c01-degisken", false).unwrap();
     s.backup_restore(&k.profile_id, &ad).unwrap();
     let k = s.open(&k.profile_id).unwrap().session;
@@ -2288,4 +2291,78 @@ fn ders_notu_derse_bagli_kalir() {
         .query_row("SELECT COUNT(*) FROM note_lessons", [], |r| r.get(0))
         .unwrap();
     assert_eq!(kalan, 0);
+}
+
+/// 0.9.5: araç kayıtları profilde durur, başka profile geçmez, yedekle birlikte geri gelir.
+#[test]
+fn ogrenci_kayitlari_profilde_ve_yedekte_korunur() {
+    let t = TestDir::new("ogrenci-kaydi");
+    let (s, ka, kb) = note_session(&t);
+    let k = |ad: &str, g: Option<&str>| StudentRecord {
+        name: ad.into(),
+        body: g.map(Into::into),
+    };
+    assert_eq!(s.records_load(&ka).unwrap(), vec![]);
+    let ilk = vec![
+        k("hedef", Some("{\"sayi\":3}")),
+        k("soru-kayit/cpp", Some("{}")),
+    ];
+    s.records_save(&ka, &ilk).unwrap();
+    assert_eq!(s.records_load(&ka).unwrap(), ilk);
+    // Partide bir kayıt geçersizse hiçbiri yazılmaz.
+    for kotu in [
+        k("../x", Some("{}")),
+        k("bozuk", Some("{")),
+        k("b", Some(&"1".repeat((1 << 20) + 1))),
+    ] {
+        assert!(
+            s.records_save(&ka, &[k("hedef", Some("null")), kotu])
+                .is_err()
+        );
+    }
+    assert_eq!(s.records_load(&ka).unwrap(), ilk);
+    s.backup_create(&ka, YedekTuru::Elle).unwrap();
+    let ad = s.backup_list(&ka.profile_id).unwrap()[0].ad.clone();
+    s.records_save(&ka, &[k("hedef", None), k("soru-kayit/cpp", Some("[1]"))])
+        .unwrap();
+    assert_eq!(
+        s.records_load(&ka).unwrap(),
+        vec![k("soru-kayit/cpp", Some("[1]"))]
+    );
+    s.backup_restore(&ka.profile_id, &ad).unwrap();
+    let ka = s.open(&ka.profile_id).unwrap().session;
+    assert_eq!(s.records_load(&ka).unwrap(), ilk);
+    let kb = s.open(&kb.profile_id).unwrap().session;
+    assert_eq!(s.records_load(&kb).unwrap(), vec![]);
+}
+
+/// Daha yeni bir sürümün biçimindeki kayıt gösterilmez, silinmez ve üzerine yazılmaz.
+#[test]
+fn yeni_bicimdeki_ogrenci_kaydi_korunur() {
+    let t = TestDir::new("yeni-kayit-bicimi");
+    let (s, ka, _) = note_session(&t);
+    let yol = t.root().join(&ka.profile_id).join(PROFILE_FILE);
+    let c = rusqlite::Connection::open(&yol).unwrap();
+    c.execute(
+        "INSERT INTO student_records VALUES ('hedef', 2, '{}', 'x')",
+        [],
+    )
+    .unwrap();
+    assert_eq!(s.records_load(&ka).unwrap(), vec![]);
+    for body in [None, Some("[]".to_string())] {
+        s.records_save(
+            &ka,
+            &[StudentRecord {
+                name: "hedef".into(),
+                body,
+            }],
+        )
+        .unwrap();
+    }
+    let kalan: (i64, String) = c
+        .query_row("SELECT format, body FROM student_records", [], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })
+        .unwrap();
+    assert_eq!(kalan, (2, "{}".into()));
 }

@@ -624,7 +624,7 @@ export const L_B5: LessonContent = {
     },
   ],
   realWorld: [
-    "C dilinin strlen, memcpy, memset ve memcmp işlevlerinin 8086 sürümleri tam olarak bu kalıplarla yazılırdı.",
+    "C dilinin strlen, memcpy, memset ve memcmp fonksiyonlarının 8086 sürümleri tam olarak bu kalıplarla yazılırdı.",
   ],
   exercises: [B5_EASY, B5_MEDIUM, B5_HARD],
   sources: [

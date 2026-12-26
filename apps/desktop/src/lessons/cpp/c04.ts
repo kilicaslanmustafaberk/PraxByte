@@ -114,7 +114,7 @@ const karsilastirma: LessonContent = {
       heading: "Aralık denetimi",
       paragraphs: [
         "Bir sayının iki sınır arasında olup olmadığı iki karşılaştırmanın && ile birleştirilmesiyle denetlenir: derece >= 18 && derece <= 24.",
-        "Matematikteki gibi 18 <= derece <= 24 yazmak derlenir ama yanlış çalışır: önce 18 <= derece hesaplanır (1 ya da 0), sonra bu 1 ya da 0 değeri 24 ile karşılaştırılır ve sonuç hep doğru çıkar.",
+        "Matematikteki gibi 18 <= derece <= 24 yazılmaz. C++ önce 18 <= derece sonucunu bulur (1 ya da 0), sonra bu sonucu 24 ile karşılaştırır; koşul hep doğru çıkar. PraxByte'taki yeni Clang bu yazımı hata sayar; bazı derleyiciler ise derler ve program yanlış çalışır.",
       ],
       code: prog([
         "int derece = 30;",
@@ -244,7 +244,7 @@ const karsilastirma: LessonContent = {
     },
     {
       mistake: "18 <= x <= 24 biçiminde aralık yazmak",
-      why: "İfade (18 <= x) <= 24 olarak hesaplanır; ilk kısmın sonucu 1 ya da 0'dır ve bu her zaman 24'ten küçüktür.",
+      why: "İfade (18 <= x) <= 24 olarak hesaplanır; ilk kısmın sonucu 1 ya da 0'dır ve bu her zaman 24'ten küçüktür. Yeni Clang derlemez, bazı derleyiciler yalnız uyarır.",
       fix: "x >= 18 && x <= 24 yaz.",
     },
     {

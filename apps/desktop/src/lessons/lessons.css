@@ -24,6 +24,9 @@
   color: var(--muted);
   font-size: 13px;
 }
+.pb-demo-note + .pb-button {
+  margin-top: 10px;
+}
 .pb-lesson-url {
   user-select: all;
   word-break: break-all;
@@ -203,9 +206,17 @@
 }
 .pb-ex-choice {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   border: 1px solid var(--border-soft);
   border-radius: var(--radius);
+}
+.pb-ex-choice[data-uzun] {
+  display: grid;
+  gap: 8px;
+}
+.pb-ex-choice[data-uzun] input {
+  flex: none;
 }
 .pb-ex-choice label,
 .pb-ex-reg {
@@ -509,15 +520,27 @@
 .pb-sql-sorgu {
   margin: 10px 0;
 }
+/* Uzun SQL satırı (CASE, OVER) yana kaçmaz; devamı alt satıra iner. */
+.pb-sql-sorgu .pb-code li {
+  align-items: baseline;
+  width: auto;
+}
+.pb-sql-sorgu .pb-code code {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
 .pb-sql-sorgu figcaption {
   color: var(--muted);
   font-size: 13px;
 }
-.pb-code [data-sozcuk="anahtar"] {
+:is(.pb-code, .pb-uyg-kod, .pb-soru-kod, .pb-renkli, .pb-py-kod)
+  [data-sozcuk="anahtar"] {
   color: var(--accent);
   font-weight: 600;
 }
-.pb-code [data-sozcuk="metin"] {
+:is(.pb-code, .pb-uyg-kod, .pb-soru-kod, .pb-renkli, .pb-py-kod)
+  [data-sozcuk="metin"] {
   color: var(--warn);
 }
 .pb-sql-ikili {
@@ -527,7 +550,8 @@
   align-items: start;
 }
 
-.pb-code [data-sozcuk="yorum"] {
+:is(.pb-code, .pb-uyg-kod, .pb-soru-kod, .pb-renkli, .pb-py-kod)
+  [data-sozcuk="yorum"] {
   color: var(--muted);
   font-style: italic;
 }
@@ -764,17 +788,6 @@
 .pb-yerimi[aria-pressed="true"] {
   border-color: var(--accent);
 }
-.pb-metin-dugme {
-  min-height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  text-align: left;
-  text-decoration: underline;
-  cursor: pointer;
-}
 .pb-sozluk {
   margin: 0 0 16px;
   padding: 0;
@@ -843,7 +856,7 @@
 }
 .pb-genis > :not(.pb-kars) {
   max-width: 796px;
-  margin-inline: auto;
+  margin-inline: 0;
 }
 .pb-genis > h3 {
   margin-block: 20px 4px;
@@ -897,4 +910,46 @@
 }
 .pb-kars-sonuc {
   margin: 8px 0;
+}
+
+.pb-ders-calisma {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.pb-ders-calisma li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.pb-ders-calisma .pb-button {
+  height: auto;
+  min-height: 32px;
+  text-align: left;
+  white-space: normal;
+}
+.pb-ders-calisma span {
+  color: var(--muted);
+}
+.pb-ders-bag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+#pb-bag-once,
+#pb-bag-sonra {
+  margin: 0;
+  font-size: 1em;
+}
+.pb-ders-bag .pb-button {
+  height: auto;
+  min-height: 32px;
+  text-align: left;
+  white-space: normal;
 }

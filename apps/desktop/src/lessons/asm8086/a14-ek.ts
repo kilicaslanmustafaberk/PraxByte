@@ -617,22 +617,22 @@ export const L_PARAM: LessonContent = {
   mistakes: [
     {
       mistake: "Parametreyi [BP+2]'den okumak",
-      why: "Orası dönüş adresi.",
-      fix: "İlk parametre [BP+4].",
+      why: "BP'nin hemen üstü parametre sanılır; orada dönüş adresi durur.",
+      fix: "Yakın çağrıda [BP] eski BP, [BP+2] dönüş adresidir. En son itilen parametre [BP+4]'tedir.",
     },
     {
       mistake: "MOV BP, SP'den önce PUSH BP'yi unutmak",
       why: "Çağıranın BP'si kaybolur.",
-      fix: "Önce PUSH BP.",
+      fix: "Yordama PUSH BP, MOV BP, SP ile başla; çıkışta POP BP ile eski değeri geri ver.",
     },
     {
       mistake: "MOV SP, BP yapmadan POP BP",
       why: "Yerel alan yığında kalır; POP BP yerel değeri çeker.",
-      fix: "Önce MOV SP, BP.",
+      fix: "Önce MOV SP, BP yaz: yerel alan bırakılır. Ardından POP BP doğru değeri çeker.",
     },
   ],
   realWorld: [
-    "16 bitlik DOS derleyicileri (Turbo C, Turbo Pascal) her işlev için tam bu PUSH BP / MOV BP, SP çerçevesini üretirdi.",
+    "16 bitlik DOS derleyicileri (Turbo C, Turbo Pascal) her fonksiyon için tam bu PUSH BP / MOV BP, SP çerçevesini üretirdi.",
   ],
   exercises: [PARAM_EASY, PARAM_MEDIUM, PARAM_HARD],
   sources: [BP_TEXT, CALL_TEXT, STACK_TEXT],
@@ -1076,7 +1076,7 @@ export const L_OZY: LessonContent = {
   id: "asm8086.a14-ozyineleme",
   topic: "asm8086.A14.ozyineleme",
   why: "Bazı problemler kendi küçük kopyalarına bölünerek çözülür: faktöriyel, ağaç gezme, böl ve yönet. Assembly'de özyineleme, yığının her çağrı için ayrı bir çerçeve tutmasıyla mümkün olur.",
-  use: "Faktöriyel, üs alma, iç içe yapıları gezme; derleyicilerin özyinelemeli işlevleri nasıl çalıştırdığını anlama.",
+  use: "Faktöriyel, üs alma, iç içe yapıları gezme; derleyicilerin özyinelemeli fonksiyonları nasıl çalıştırdığını anlama.",
   intro: [
     {
       heading: "Kendini çağıran yordam",
@@ -1170,18 +1170,18 @@ export const L_OZY: LessonContent = {
   mistakes: [
     {
       mistake: "Bitiş koşulunu unutmak",
-      why: "Çağrılar durmaz.",
-      fix: "Önce koşulu sına.",
+      why: "Kuralın yalnız “kendini çağır” kısmı akılda kalır. Çağrılar durmaz, yığın dolar.",
+      fix: "Yordamın başına en küçük durumu sınayan bir CMP ve RET'e giden bir atlama koy.",
     },
     {
       mistake: "Özyinelemeli çağrıdan önce CX'i saklamamak",
       why: "Dönüşte CX en içteki değerde kalır.",
-      fix: "PUSH CX / … / POP CX.",
+      fix: "Çağrıdan önce PUSH CX, dönüşte POP CX yaz; her çağrı kendi değerini geri alır.",
     },
     {
       mistake: "Bitiş koşulunu çağrıdan sonra sınamak",
       why: "Çağrı her durumda yapılır.",
-      fix: "Koşul çağrıdan önce.",
+      fix: "Koşulu CALL'dan önce sına; böylece en küçük durumda yeni çağrı yapılmaz.",
     },
   ],
   realWorld: [

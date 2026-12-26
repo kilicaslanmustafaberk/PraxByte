@@ -1,0 +1,38 @@
+/* Sonuç tablosu hem SQL çalışma ortamında hem uygulamalı çalışmalarda kullanılır. */
+.pb-so-arac {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.pb-so-arac {
+  margin: 8px 0;
+}
+.pb-so-arac label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.pb-so-arac output {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pb-so-sirala {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pb-so-sirala:hover {
+  text-decoration: underline;
+}
+th[aria-sort] .pb-so-sirala::after {
+  content: " ▲";
+}
+th[aria-sort="descending"] .pb-so-sirala::after {
+  content: " ▼";
+}

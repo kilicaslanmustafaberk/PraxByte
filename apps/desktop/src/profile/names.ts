@@ -1,3 +1,4 @@
+import { cev, yerel } from "../dil/index.ts";
 /** Takma ad kuralları; Rust tarafıyla aynı (storage::NAME_MAX_CHARS). */
 export const NAME_MAX_CHARS = 40;
 
@@ -7,15 +8,15 @@ export type NameCheck =
 /** Baştaki ve sondaki boşlukları temizler; boş, uzun veya denetim karakterli adı reddeder. */
 export function checkName(raw: string): NameCheck {
   const name = raw.trim();
-  if (!name) return { ok: false, reason: "Takma ad boş olamaz." };
+  if (!name) return { ok: false, reason: cev("Takma ad boş olamaz.") };
   if ([...name].length > NAME_MAX_CHARS)
     return {
       ok: false,
-      reason: `Takma ad en çok ${NAME_MAX_CHARS} karakter olabilir.`,
+      reason: cev("Takma ad en çok {0} karakter olabilir.", NAME_MAX_CHARS),
     };
   // biome-ignore lint/suspicious/noControlCharactersInRegex: denetim karakterlerini reddetmek için
   if (/[\u0000-\u001f\u007f-\u009f]/.test(name))
-    return { ok: false, reason: "Takma ad görünmeyen karakter içeremez." };
+    return { ok: false, reason: cev("Takma ad görünmeyen karakter içeremez.") };
   return { ok: true, name };
 }
 
@@ -54,11 +55,11 @@ export function lastUsedText(iso: string, now: Date = new Date()): string {
   const t = Date.parse(iso);
   if (Number.isNaN(t)) return "Bilinmiyor";
   const min = Math.max(0, Math.round((now.getTime() - t) / 60000));
-  if (min < 1) return "Az önce";
-  if (min < 60) return `${min} dakika önce`;
+  if (min < 1) return cev("Az önce");
+  if (min < 60) return cev("{0} dakika önce", min);
   const h = Math.round(min / 60);
-  if (h < 24) return `${h} saat önce`;
+  if (h < 24) return cev("{0} saat önce", h);
   const d = Math.round(h / 24);
-  if (d < 30) return `${d} gün önce`;
-  return new Date(t).toLocaleDateString("tr-TR");
+  if (d < 30) return cev("{0} gün önce", d);
+  return new Date(t).toLocaleDateString(yerel());
 }

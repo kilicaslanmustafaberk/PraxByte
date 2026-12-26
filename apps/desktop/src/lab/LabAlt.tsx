@@ -1,14 +1,19 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { LabBottomTab } from "../app/settings";
+import { cev, metinler } from "../dil";
+import { CATALOG } from "../lessons/catalog";
 import { Icon } from "../ui/icons";
 import type { LabServisi } from "./api";
 import { veri } from "./api";
 import { adresCoz, fiziksel, gecmisFarki, hex, portMetni, sayi } from "./bicim";
+import { asmCalismaYardimi, asmHatasi } from "./hataRehberi.ts";
+import { Anahtarlar, SanalPano } from "./SanalPano.tsx";
 import type {
   GecmisAdimi,
   Gorunum,
   LabAsama,
   LabHata,
+  LabNeden,
   NasmTanisi,
   PortIslemi,
   SatirEslesmesi,
@@ -36,21 +41,24 @@ interface Props {
   takip: boolean;
   onTakip: (t: boolean) => void;
   onSatiraGit: (satir: number) => void;
+  neden: LabNeden | null;
+  onDers: (ders: string) => void;
 }
 
 const SEKMELER: { id: LabBottomTab; ad: string }[] = [
-  { id: "bellek", ad: "Bellek" },
-  { id: "yigin", ad: "Yığın" },
-  { id: "makine", ad: "Makine kodu" },
-  { id: "port", ad: "Sanal portlar" },
-  { id: "sorunlar", ad: "Sorunlar" },
-  { id: "gecmis", ad: "Geçmiş" },
+  { id: "bellek", ad: cev("Bellek") },
+  { id: "yigin", ad: cev("Yığın") },
+  { id: "makine", ad: cev("Makine kodu") },
+  { id: "port", ad: cev("Sanal portlar") },
+  { id: "sorunlar", ad: cev("Sorunlar") },
+  { id: "gecmis", ad: cev("Geçmiş") },
 ];
 
 const okunabilir = (a: LabAsama | null) =>
   a === "hazir" || a === "duraklatildi" || a === "bitti";
 
-const hataMetni = (e: unknown) => (e as LabHata)?.mesaj ?? "Veri okunamadı.";
+const hataMetni = (e: unknown) =>
+  (e as LabHata)?.mesaj ?? cev("Veri okunamadı.");
 
 export const LabAlt = memo(function LabAlt(p: Props) {
   const sorun = p.tanilar.length;
@@ -59,7 +67,7 @@ export const LabAlt = memo(function LabAlt(p: Props) {
       <div
         className="pb-tabs lab-sekmeler"
         role="tablist"
-        aria-label="Alt panel"
+        aria-label={cev("Alt panel")}
       >
         {SEKMELER.map((s) => (
           <button
@@ -169,25 +177,25 @@ function Bellek(p: Props) {
           e.preventDefault();
           const a = adresCoz(adres, seg);
           if (!a) {
-            setHata("Adres biçimi: 1234:0100 ya da 0100 (onaltılık).");
+            setHata(cev("Adres biçimi: 1234:0100 ya da 0100 (onaltılık)."));
             return;
           }
           git(a.segment, a.ofset);
         }}
       >
         <label>
-          <span className="pb-sr">Adres (kesim:ofset)</span>
+          <span className="pb-sr">{cev("Adres (kesim:ofset)")}</span>
           <input
             className="lab-girdi"
             value={adres}
             placeholder={`${hex(seg)}:0100`}
             onChange={(e) => setAdres(e.target.value)}
             spellCheck={false}
-            aria-label="Adres (kesim:ofset, onaltılık)"
+            aria-label={cev("Adres (kesim:ofset, onaltılık)")}
           />
         </label>
         <button type="submit" className="pb-button lab-kucuk">
-          Adrese git
+          {cev("Adrese git")}
         </button>
         {y && (
           <>
@@ -196,46 +204,47 @@ function Bellek(p: Props) {
               className="pb-button lab-kucuk"
               onClick={() => git(y.ds, y.si)}
             >
-              DS:SI
+              {cev("DS:SI")}
             </button>
             <button
               type="button"
               className="pb-button lab-kucuk"
               onClick={() => git(y.es, y.di)}
             >
-              ES:DI
+              {cev("ES:DI")}
             </button>
             <button
               type="button"
               className="pb-button lab-kucuk"
               onClick={() => git(y.ss, y.sp)}
             >
-              SS:SP
+              {cev("SS:SP")}
             </button>
             <button
               type="button"
               className="pb-button lab-kucuk"
               onClick={() => git(y.cs, y.ip)}
             >
-              CS:IP
+              {cev("CS:IP")}
             </button>
           </>
         )}
         <span className="lab-not">
-          Kesim {hex(seg)} · fiziksel {hex(fiziksel(seg, ilk * SATIR), 5)}h
+          {cev("Kesim")} {hex(seg)} {cev("· fiziksel")}{" "}
+          {hex(fiziksel(seg, ilk * SATIR), 5)}h
         </span>
         {!okunabilir(p.asama) && (
           <span className="lab-not">
             {p.asama === "calisiyor"
-              ? "Çalışırken bellek okunmaz; duraklatınca güncellenir."
-              : "Program derlenince bellek okunur."}
+              ? cev("Çalışırken bellek okunmaz; duraklatınca güncellenir.")
+              : cev("Program derlenince bellek okunur.")}
           </span>
         )}
         {hata && <span className="lab-hata-metin">{hata}</span>}
       </form>
       {(g?.bellekDegisen.length ?? 0) > 0 && (
         <div className="lab-arac-satir lab-bellek-degisen">
-          <span className="lab-not">Son adımda değişen:</span>
+          <span className="lab-not">{cev("Son adımda değişen:")}</span>
           {g?.bellekDegisen.slice(0, 8).map((d) => {
             // Gösterilen kesimde kalıyorsa o kesimle, değilse fiziksel adresle gidilir.
             const ofs = d.adres - seg * 16;
@@ -257,24 +266,24 @@ function Bellek(p: Props) {
           })}
           {(g?.bellekDegisen.length ?? 0) > 8 && (
             <span className="lab-not">
-              +{(g?.bellekDegisen.length ?? 0) - 8} bayt
+              +{(g?.bellekDegisen.length ?? 0) - 8} {cev("bayt")}
             </span>
           )}
         </div>
       )}
       <div className="lab-bellek-bas" aria-hidden="true">
-        <span className="lab-b-adr">Adres</span>
+        <span className="lab-b-adr">{cev("Adres")}</span>
         <span className="lab-b-hex">
           {Array.from({ length: SATIR }, (_, i) => hex(i, 2)).join(" ")}
         </span>
-        <span className="lab-b-asc">ASCII</span>
+        <span className="lab-b-asc">{cev("ASCII")}</span>
       </div>
       <section
         ref={kutu}
         className="lab-bellek-kutu"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: kaydırılabilir bölge klavyeyle de kaydırılabilmeli
         tabIndex={0}
-        aria-label="Bellek tablosu"
+        aria-label={cev("Bellek tablosu")}
         onScroll={(e) =>
           setIlk(
             Math.min(
@@ -381,31 +390,34 @@ function Yigin(p: Props) {
     };
   }, [p.servis, p.asama, p.tazele]);
 
-  if (!g) return <p className="lab-soluk">Program derlenince yığın görünür.</p>;
+  if (!g)
+    return (
+      <p className="lab-soluk">{cev("Program derlenince yığın görünür.")}</p>
+    );
   const sp = g.yazmaclar.sp;
   // SP farkı son yürütmeden önceki gerçek görünümden gelir (sekme sonradan açılsa da).
   const spFark = p.onceki ? sp - p.onceki.yazmaclar.sp : 0;
   return (
     <div className="lab-tablo-kutu">
       <p className="lab-not">
-        SS:SP = {hex(g.yazmaclar.ss)}:{hex(sp)} · fiziksel{" "}
+        {cev("SS:SP =")} {hex(g.yazmaclar.ss)}:{hex(sp)} {cev("· fiziksel")}{" "}
         {hex(fiziksel(g.yazmaclar.ss, sp), 5)}h
         {spFark === -2 &&
-          " · son adımda bir sözcük yığına yazıldı (SP 2 azaldı)"}
+          cev(" · son adımda bir sözcük yığına yazıldı (SP 2 azaldı)")}
         {spFark === 2 &&
-          " · son adımda bir sözcük yığından alındı (SP 2 arttı)"}
+          cev(" · son adımda bir sözcük yığından alındı (SP 2 arttı)")}
       </p>
       {hata && <p className="lab-hata-metin">{hata}</p>}
       {sozcukler && sozcukler.length === 0 && (
-        <p className="lab-soluk">Yığın boş (SP kesimin sonunda).</p>
+        <p className="lab-soluk">{cev("Yığın boş (SP kesimin sonunda).")}</p>
       )}
       {sozcukler && sozcukler.length > 0 && (
         <table className="lab-tablo">
           <thead>
             <tr>
-              <th scope="col">Adres (SS:ofset)</th>
-              <th scope="col">Değer</th>
-              <th scope="col">Not</th>
+              <th scope="col">{cev("Adres (SS:ofset)")}</th>
+              <th scope="col">{cev("Değer")}</th>
+              <th scope="col">{cev("Not")}</th>
             </tr>
           </thead>
           <tbody>
@@ -423,17 +435,22 @@ function Yigin(p: Props) {
                 </td>
                 <td>{hex(w.deger)}h</td>
                 <td>
-                  {w.ofset === sp && <strong>◀ yığının tepesi (SP) </strong>}
+                  {w.ofset === sp && (
+                    <strong>{cev("◀ yığının tepesi (SP)")} </strong>
+                  )}
                   {w.donusSatiri !== null && (
                     <button
                       type="button"
                       className="lab-baglanti"
-                      title="Bu değer bir CALL komutunun hemen sonrasını gösteriyor. Yığında dönüş adresi olabilir; aynı değer başka bir veri de olabilir, kesin değildir."
+                      title={cev(
+                        "Bu değer bir CALL komutunun hemen sonrasını gösteriyor. Yığında dönüş adresi olabilir; aynı değer başka bir veri de olabilir, kesin değildir.",
+                      )}
                       onClick={() =>
                         w.donusSatiri && p.onSatiraGit(w.donusSatiri)
                       }
                     >
-                      olası dönüş adresi → {w.donusSatiri}. satır
+                      {cev("olası dönüş adresi →")} {w.donusSatiri}
+                      {cev(". satır")}
                     </button>
                   )}
                 </td>
@@ -497,7 +514,7 @@ function Makine(p: Props) {
   if (sat.length === 0 || !g)
     return (
       <p className="lab-soluk">
-        Program derlenince makine kodu burada görünür.
+        {cev("Program derlenince makine kodu burada görünür.")}
       </p>
     );
   const ip = g.yazmaclar.ip;
@@ -520,7 +537,7 @@ function Makine(p: Props) {
               setElle(false);
             }}
           />
-          Sıradaki komutu takip et
+          {cev("Sıradaki komutu takip et")}
         </label>
         {p.takip && elle && (
           <button
@@ -528,7 +545,7 @@ function Makine(p: Props) {
             className="pb-button lab-kucuk"
             onClick={() => setElle(false)}
           >
-            Elle kaydırıldı · sıradakine dön
+            {cev("Elle kaydırıldı · sıradakine dön")}
           </button>
         )}
       </div>
@@ -536,10 +553,10 @@ function Makine(p: Props) {
       <table className="lab-tablo lab-makine">
         <thead>
           <tr>
-            <th scope="col">Satır</th>
-            <th scope="col">CS:IP</th>
-            <th scope="col">Baytlar</th>
-            <th scope="col">Komut</th>
+            <th scope="col">{cev("Satır")}</th>
+            <th scope="col">{cev("CS:IP")}</th>
+            <th scope="col">{cev("Baytlar")}</th>
+            <th scope="col">{cev("Komut")}</th>
           </tr>
         </thead>
         <tbody>
@@ -567,8 +584,11 @@ function Makine(p: Props) {
                 </td>
                 <td>
                   {simdi && (
-                    <span className="lab-ok" title="Sıradaki komut">
-                      ▶<span className="pb-sr"> sıradaki komut</span>{" "}
+                    <span className="lab-ok" title={cev("Sıradaki komut")}>
+                      ▶<span className="pb-sr">
+                        {" "}
+                        {cev("sıradaki komut")}
+                      </span>{" "}
                     </span>
                   )}
                   <code>
@@ -615,20 +635,24 @@ function Portlar(p: Props) {
       .filter(Boolean)
       .map((b) => Number.parseInt(b.replace(/h$/i, ""), 16));
     if (!Number.isInteger(pn) || pn < 0 || pn > 0xffff) {
-      setHata("Port 0–FFFF arasında onaltılık olmalı.");
+      setHata(cev("Port 0–FFFF arasında onaltılık olmalı."));
       return;
     }
     if (
       bs.length === 0 ||
       bs.some((b) => !Number.isInteger(b) || b < 0 || b > 0xff)
     ) {
-      setHata("Baytlar 00–FF arasında onaltılık olmalı (ör. 41, 42).");
+      setHata(cev("Baytlar 00–FF arasında onaltılık olmalı (ör. 41, 42)."));
       return;
     }
     p.servis.portGirdisi(pn, bs).then(
       () => {
         setBilgi(
-          `${bs.length} bayt ${hex(pn)}h portunun giriş kuyruğuna eklendi.`,
+          cev(
+            "{0} bayt {1}h portunun giriş kuyruğuna eklendi.",
+            bs.length,
+            hex(pn),
+          ),
         );
         setHata(null);
       },
@@ -636,13 +660,18 @@ function Portlar(p: Props) {
     );
   };
 
+  // Tek bayt yazılıysa anahtarlar onu gösterir; anahtarla değişen bayt kutuya yazılır.
+  const tek = /^\s*[0-9a-f]{1,2}h?\s*$/i.test(baytlar)
+    ? Number.parseInt(baytlar, 16)
+    : 0;
+
   return (
     <div className="lab-tablo-kutu">
+      {islemler && <SanalPano islemler={islemler} />}
       <p className="lab-not">
-        Portlar yalnız laboratuvarın sanal kaydıdır; gerçek donanıma erişilmez.
-        IN komutu kuyrukta değer yoksa FFh okur. Genişlik yürütülen IN/OUT
-        komutunun işlem kodundan alınır; 16 bitlik işlem port ve port+1
-        baytlarını birlikte kullanır.
+        {cev(
+          "Portlar yalnız laboratuvarın sanal kaydıdır; gerçek donanıma erişilmez. IN komutu kuyrukta değer yoksa FFh okur. Genişlik yürütülen IN/OUT komutunun işlem kodundan alınır; 16 bitlik işlem port ve port+1 baytlarını birlikte kullanır.",
+        )}
       </p>
       <form
         className="lab-arac-satir"
@@ -652,7 +681,7 @@ function Portlar(p: Props) {
         }}
       >
         <label>
-          Port{" "}
+          {cev("Port")}{" "}
           <input
             className="lab-girdi lab-dar"
             value={port}
@@ -661,7 +690,7 @@ function Portlar(p: Props) {
           />
         </label>
         <label>
-          Baytlar{" "}
+          {cev("Baytlar")}{" "}
           <input
             className="lab-girdi"
             value={baytlar}
@@ -669,29 +698,37 @@ function Portlar(p: Props) {
             spellCheck={false}
           />
         </label>
+        <Anahtarlar deger={tek} degistir={(d) => setBaytlar(hex(d, 2))} />
         <button
           type="submit"
           className="pb-button lab-kucuk"
-          disabled={!okunabilir(p.asama)}
+          disabled={!okunabilir(p.asama) || p.asama === "duraklatildi"}
         >
-          Sanal girdi ekle
+          {cev("Sanal girdi ekle")}
         </button>
+        {p.asama === "duraklatildi" && (
+          <span className="lab-not">
+            {cev(
+              "Girdi, program başlamadan önce eklenir. Önce Sıfırla’ya bas.",
+            )}
+          </span>
+        )}
         {bilgi && <span className="lab-not">{bilgi}</span>}
         {hata && <span className="lab-hata-metin">{hata}</span>}
       </form>
       {islemler && islemler.length === 0 && (
-        <p className="lab-soluk">Henüz IN/OUT işlemi yok.</p>
+        <p className="lab-soluk">{cev("Henüz IN/OUT işlemi yok.")}</p>
       )}
       {islemler && islemler.length > 0 && (
         <table className="lab-tablo lab-port-tablo">
           <thead>
             <tr>
-              <th scope="col">Sıra</th>
-              <th scope="col">Adım</th>
-              <th scope="col">Yön</th>
-              <th scope="col">Port</th>
-              <th scope="col">Değer</th>
-              <th scope="col">Genişlik</th>
+              <th scope="col">{cev("Sıra")}</th>
+              <th scope="col">{cev("Adım")}</th>
+              <th scope="col">{cev("Yön")}</th>
+              <th scope="col">{cev("Port")}</th>
+              <th scope="col">{cev("Değer")}</th>
+              <th scope="col">{cev("Genişlik")}</th>
             </tr>
           </thead>
           <tbody>
@@ -699,23 +736,28 @@ function Portlar(p: Props) {
               <tr key={o.sira} data-port-sira={i + 1}>
                 <td>{i + 1}</td>
                 <td>{o.adim ?? "—"}</td>
-                <td>{o.yon === "cikis" ? "OUT (çıkış)" : "IN (giriş)"}</td>
+                <td>
+                  {o.yon === "cikis" ? cev("OUT (çıkış)") : cev("IN (giriş)")}
+                </td>
                 <td>
                   {hex(o.port)}h
                   {o.genislik === 16 && (
-                    <span className="lab-soluk"> ve {hex(o.port + 1)}h</span>
+                    <span className="lab-soluk">
+                      {" "}
+                      {cev("ve")} {hex(o.port + 1)}h
+                    </span>
                   )}
                 </td>
                 <td>
                   {sayi(o.deger, o.genislik === 16 ? 16 : 8, "hex")}
                   {o.yon === "giris" && !o.tanimli && (
-                    <span className="lab-soluk"> · kuyruk boştu</span>
+                    <span className="lab-soluk"> {cev("· kuyruk boştu")}</span>
                   )}
                 </td>
                 <td className={o.genislik ? undefined : "lab-soluk"}>
                   {o.genislik
-                    ? `${o.genislik} bit`
-                    : "bilinmiyor (geçmişten düştü)"}
+                    ? cev("{0} bit", o.genislik)
+                    : cev("bilinmiyor (geçmişten düştü)")}
                 </td>
               </tr>
             ))}
@@ -729,10 +771,33 @@ function Portlar(p: Props) {
 // ------------------------------------------------------------------ Sorunlar
 
 function Sorunlar(p: Props) {
+  const y = asmCalismaYardimi(p.neden, p.kaynak);
+  if (p.tanilar.length === 0 && y)
+    return (
+      <section className="lab-calisma-yardimi" aria-label={y.baslik}>
+        <h3>{y.baslik}</h3>
+        <p>
+          <b>{metinler().hatalar.neden}:</b> {y.neden}
+        </p>
+        <p>
+          <b>{metinler().hatalar.hatirla}:</b> {y.hatirla}
+        </p>
+        {y.satir && (
+          <button
+            type="button"
+            className="pb-link"
+            onClick={() => p.onSatiraGit(y.satir ?? 1)}
+          >
+            {cev("{0}. satıra git", y.satir)}
+          </button>
+        )}
+        <DersDugmesi ders={y.ders} onDers={p.onDers} />
+      </section>
+    );
   if (p.tanilar.length === 0)
     return (
       <p className={p.derlemeOzeti ? "lab-basari" : "lab-soluk"}>
-        {p.derlemeOzeti ?? "Derleme sonucu burada görünür (F7)."}
+        {p.derlemeOzeti ?? cev("Derleme sonucu burada görünür (F7).")}
       </p>
     );
   return (
@@ -746,25 +811,72 @@ function Sorunlar(p: Props) {
             onClick={() => t.satir > 0 && p.onSatiraGit(t.satir)}
           >
             <Icon name="warning" size={14} />
-            <span className="lab-sorun-tur">{t.uyari ? "Uyarı" : "Hata"}</span>
+            <span className="lab-sorun-tur">
+              {t.uyari ? cev("Uyarı") : cev("Hata")}
+            </span>
             <span className="lab-sorun-satir">
-              {t.satir > 0 ? `${t.satir}. satır` : "—"}
+              {t.satir > 0 ? cev("{0}. satır", t.satir) : "—"}
             </span>
             <span className="lab-sorun-mesaj">{t.mesaj}</span>
             <code
               className="lab-sorun-ozgun"
               title={
                 t.kaynak === "nasm"
-                  ? "Özgün NASM iletisi"
-                  : "PraxByte ön denetim kodu"
+                  ? cev("Özgün NASM iletisi")
+                  : cev("PraxByte ön denetim kodu")
               }
             >
               {t.ozgun}
             </code>
           </button>
+          <AsmYardimi ozgun={t.ozgun} onDers={p.onDers} />
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Rehberde bulunan ileti için neden ve küçük örnek. */
+function AsmYardimi(p: { ozgun: string; onDers: (ders: string) => void }) {
+  const m = asmHatasi(p.ozgun);
+  if (!m) return null;
+  const t = metinler().hatalar;
+  return (
+    <details className="lab-sorun-yardim">
+      <summary>{t.nasil}</summary>
+      <p>
+        <b>{t.hatirla}:</b> {m.hatirla}
+      </p>
+      <p>
+        <b>{t.neden}:</b> {m.neden}
+      </p>
+      <div className="lab-sorun-ornek">
+        <div>
+          <span>{t.hatali}</span>
+          <pre>{m.yanlis}</pre>
+        </div>
+        <div>
+          <span>{t.dogru}</span>
+          <pre>{m.dogru}</pre>
+        </div>
+      </div>
+      <DersDugmesi ders={m.ders} onDers={p.onDers} />
+    </details>
+  );
+}
+
+function DersDugmesi(p: { ders: string; onDers: (ders: string) => void }) {
+  const ders = CATALOG.find((d) => d.id === p.ders);
+  return (
+    ders && (
+      <button
+        type="button"
+        className="pb-link"
+        onClick={() => p.onDers(ders.id)}
+      >
+        {metinler().hatalar.ders(ders.title)}
+      </button>
+    )
   );
 }
 
@@ -838,28 +950,29 @@ function Gecmis(p: Props) {
   return (
     <div className="lab-gecmis">
       <p className="lab-not">
-        Arka uçtaki gerçek geçmiş: {toplam} adım
+        {cev("Arka uçtaki gerçek geçmiş:")} {toplam} {cev("adım")}
         {enEski > 1 &&
-          ` (ilk ${enEski - 1} adım geçmiş sınırı nedeniyle düştü)`}
-        . En yeni adım üstte. Kayda tıklamak kaynak satırını gösterir; işlemci
-        durumu değişmez.
+          cev(" (ilk {0} adım geçmiş sınırı nedeniyle düştü)", enEski - 1)}
+        {cev(
+          ". En yeni adım üstte. Kayda tıklamak kaynak satırını gösterir; işlemci durumu değişmez.",
+        )}
         {p.asama === "calisiyor" &&
-          " Çalışırken okunmaz; duraklatınca güncellenir."}
+          cev(" Çalışırken okunmaz; duraklatınca güncellenir.")}
       </p>
       {hata && <p className="lab-hata-metin">{hata}</p>}
       <div className="lab-gecmis-bas" aria-hidden="true">
-        <span>Adım</span>
-        <span>CS:IP</span>
-        <span>Satır</span>
-        <span>Komut</span>
-        <span>Değişenler</span>
+        <span>{cev("Adım")}</span>
+        <span>{cev("CS:IP")}</span>
+        <span>{cev("Satır")}</span>
+        <span>{cev("Komut")}</span>
+        <span>{cev("Değişenler")}</span>
       </div>
       <section
         ref={kutu}
         className="lab-gecmis-kutu"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: kaydırılabilir bölge klavyeyle de kaydırılabilmeli
         tabIndex={0}
-        aria-label="İşlem geçmişi"
+        aria-label={cev("İşlem geçmişi")}
         onScroll={(e) =>
           setIlk(
             Math.max(
@@ -870,7 +983,7 @@ function Gecmis(p: Props) {
         }
       >
         {toplam === 0 ? (
-          <p className="lab-soluk">Henüz yürütülen adım yok.</p>
+          <p className="lab-soluk">{cev("Henüz yürütülen adım yok.")}</p>
         ) : (
           <div
             style={{ height: toplam * GECMIS_SATIR_PX, position: "relative" }}
@@ -908,7 +1021,7 @@ function Gecmis(p: Props) {
                     type="button"
                     className="lab-gecmis-satir"
                     data-gecmis-adim={adim}
-                    title={degisen || "Görünür değişiklik yok"}
+                    title={degisen || cev("Görünür değişiklik yok")}
                     onClick={() => k.satir && p.onSatiraGit(k.satir)}
                   >
                     <span>{adim}</span>
@@ -918,7 +1031,7 @@ function Gecmis(p: Props) {
                     <span>{k.satir ?? "—"}</span>
                     <code>{komut || "—"}</code>
                     <span className="lab-gecmis-degisen">
-                      {degisen || "değişiklik yok"}
+                      {degisen || cev("değişiklik yok")}
                     </span>
                   </button>
                 );

@@ -18,6 +18,7 @@ import {
   setAutoOpen,
 } from "./api";
 import { BACKUPS_AVAILABLE, createBackup } from "./backup";
+import { kayitlariEsitle, kayitlariYaz } from "./ogrenciKaydi";
 
 /** Aktif profil (arayüz tarafı yansıması; asıl durum Rust'tadır). */
 interface State {
@@ -100,6 +101,7 @@ export async function resumeActiveProfile(): Promise<boolean> {
     session: opened.session,
     resume: true,
   });
+  await kayitlariEsitle(opened.session);
   set({
     active: opened.profile,
     session: opened.session ?? null,
@@ -117,6 +119,7 @@ export async function enterProfile(id: string, importDevice = false) {
     session: opened.session,
     importDevice,
   });
+  await kayitlariEsitle(opened.session);
   sessionStorage.removeItem(LOGOUT_KEY);
   set({
     active: opened.profile,
@@ -138,6 +141,7 @@ export async function enterProfile(id: string, importDevice = false) {
  */
 export async function leaveProfile() {
   await flushSettings().catch(() => undefined);
+  await kayitlariYaz();
   await closeProfile();
   clearWorkspace();
   leaveProfileSettings();

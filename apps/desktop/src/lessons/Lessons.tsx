@@ -7,21 +7,30 @@ import {
   useRef,
   useState,
 } from "react";
-import { kaydet, merkezSekmesi, useGecmisState } from "../app/gecmis";
+import {
+  kaydet,
+  kaydirmaVer,
+  merkezSekmesi,
+  useGecmisState,
+} from "../app/gecmis";
+import { ornekIste } from "../app/labOrnek";
 import { navigate } from "../app/navigation";
 import { exitApp, IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
 import { flushSettings, getSettings } from "../app/settingsStore";
 import { dersKaydirmasiAl, dersteAcmaKaydet } from "../cpplab/dersBagi.ts";
+import { cev, metinler } from "../dil";
 import { listNotes, type NoteSummary } from "../notes/api";
+import { useYardimBaglami } from "../ogretmen/baglam";
 import type { SessionKey } from "../profile/api";
 import { leaveProfile, useProfileState } from "../profile/store";
 import { listProjects, type ProjectSummary } from "../projects/api";
 import { projectMeta } from "../projects/catalog";
 import { DraftDialog, type LeaveKind } from "../prototype/DraftDialog";
 import type { EgitimBolumu, MerkezSekmesi } from "../session";
+import { writeSession } from "../session";
 import type { LessonProgress } from "./api";
-import { CATALOG, type LessonMeta } from "./catalog";
+import { CATALOG, dersDili, type LessonMeta } from "./catalog";
 import { type AramaSecimi, aramaVar, BOS_ARAMA, DersArama } from "./DersArama";
 import { DersDenetimleri, DersEkrani, useDersKabugu } from "./DersEkrani";
 import DersNotu, { type NotKapisi } from "./DersNotu";
@@ -52,17 +61,28 @@ const NONE: LessonProgress = { completed: false, review: false };
 const Ilerleme = lazy(() => import("./Ilerleme"));
 const Karsilastirma = lazy(() => import("./Karsilastirma"));
 const Pratik = lazy(() => import("./Pratik"));
+const HataRehberi = lazy(() => import("./HataRehberi"));
+const AlgoritmaKarsilastirma = lazy(() => import("./AlgoritmaKarsilastirma"));
+const BellekAdresi = lazy(() => import("./BellekAdresi"));
+const KonsolSekilleri = lazy(() => import("./KonsolSekilleri"));
+const SayiDonusturucu = lazy(() => import("./SayiDonusturucu"));
+const Sinav = lazy(() => import("./Sinav"));
+const WebAraclari = lazy(() => import("../weblab/WebAraclari"));
+const Meslekler = lazy(() => import("./Meslekler"));
+const Elektronik = lazy(() => import("../lab/Elektronik"));
+const SoruBankasi = lazy(() => import("./SoruBankasi"));
 const Sozluk = lazy(() => import("./Sozluk"));
 const Yanlislar = lazy(() => import("./Yanlislar"));
 
 /** Eğitimler ana sayfasının bölümleri; bütün eğitimleri birlikte kapsar. Ders açıkken gösterilmez. */
 const BOLUMLER: [EgitimBolumu, string][] = [
-  ["dersler", "Eğitimler"],
-  ["pratik", "Pratik"],
-  ["yanlislar", "Yanlışlarım"],
-  ["ilerleme", "İlerleme"],
-  ["sozluk", "Sözlük"],
-  ["karsilastirma", "Diller arası"],
+  ["dersler", cev("Eğitimler")],
+  ["pratik", cev("Pratik")],
+  ["yanlislar", cev("Yanlışlarım")],
+  ["ilerleme", cev("İlerleme")],
+  ["sozluk", cev("Sözlük")],
+  ["karsilastirma", cev("Diller arası")],
+  ["meslekler", cev("Meslek görevleri")],
 ];
 
 /** Son çalışılan derslerin dili; kayıt yoksa ilk dil. */
@@ -84,6 +104,9 @@ export default function Lessons(props: {
   onOpenSql?: () => void;
   /** C++ laboratuvarı; verilmezse bağlantı gösterilmez. */
   onOpenCppLab?: () => void;
+  /** JavaScript laboratuvarını açar (0.9.5). */
+  onOpenJs?: () => void;
+  onOpenWeb?: (proje?: string) => void;
   /** Açılışta gösterilecek ders (ör. projeden gelindiyse). */
   lesson?: string;
   preview?: boolean;
@@ -94,6 +117,8 @@ export default function Lessons(props: {
   /** Açılacak eğitim merkezi ve sekmesi (0.9.0); verilmezse bütün eğitimler. */
   egitim?: string;
   sekme?: MerkezSekmesi;
+  /** Uygulamalar sekmesinde açılacak çalışma (0.9.5). */
+  uygulama?: string;
   /** Ders, son kalınan bölümden açılır (0.8.7C). */
   devam?: boolean;
 }) {
@@ -119,6 +144,10 @@ export default function Lessons(props: {
       }),
     );
   const kaydirma = useRef<HTMLDivElement>(null);
+  useYardimBaglami(
+    () => open && { yer: open.title, dil: dersDili(open.id), ders: open.id },
+    [open],
+  );
   const [content, setContent] = useState<LessonContent | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** Bulunulan sayfa. Ders açıkken, dersten bir üst düzeye çıkınca dönülecek yerdir. */
@@ -131,6 +160,10 @@ export default function Lessons(props: {
   const bolum = yer.bolum;
   const [sekme, setSekme] = useState<MerkezSekmesi>(props.sekme ?? "genel");
   const [dizin, setDizin] = useState<Dizin | null>(null);
+  /** Dersten soru bankasına geçilirken seçili gelecek konu. */
+  const [soruKonusu, setSoruKonusu] = useState("");
+  /** Dersten seçilen uygulamalı çalışma; başka bir sayfaya geçince unutulur. */
+  const [calisma, setCalisma] = useState(props.uygulama ?? "");
   // Arama, ders açılıp geri dönülünce korunur.
   const [arama, setArama] = useGecmisState<AramaSecimi>("arama", BOS_ARAMA);
   const [sozlukDurumu, setSozlukDurumu] = useGecmisState("sozluk", () =>
@@ -160,6 +193,7 @@ export default function Lessons(props: {
     setYer(y);
     setSekme(t);
     setOpen(ders);
+    setCalisma("");
   };
   const dersAc = (m: LessonMeta) =>
     void gec(() => gecisYap(m, props.preview ? yer : dersinUstu(m, yer)));
@@ -179,7 +213,7 @@ export default function Lessons(props: {
     if (!session) return;
     listNotes(session, false).then(
       (l) => setNotlar(l.notes.filter((n) => n.lessonId)),
-      () => setError("Ders notları okunamadı."),
+      () => setError(cev("Ders notları okunamadı.")),
     );
   }, [session]);
   useEffect(notlariOku, [notlariOku]);
@@ -248,9 +282,7 @@ export default function Lessons(props: {
     if (!open || !content) return;
     const y = dersKaydirmasiAl(open.id);
     if (y !== null)
-      requestAnimationFrame(() => {
-        if (kaydirma.current) kaydirma.current.scrollTop = y;
-      });
+      requestAnimationFrame(() => kaydirmaVer(() => kaydirma.current, y));
   }, [open, content]);
   const cppAc = (ornek: string) => {
     if (!open) return;
@@ -271,7 +303,7 @@ export default function Lessons(props: {
     open
       .load()
       .then((c) => live && setContent(c))
-      .catch(() => live && setError("Ders içeriği yüklenemedi."));
+      .catch(() => live && setError(cev("Ders içeriği yüklenemedi.")));
     return () => {
       live = false;
     };
@@ -279,7 +311,9 @@ export default function Lessons(props: {
 
   // Ders dışındaki bölümler dizini kullanır; ders listesi onsuz da açılır.
   useEffect(() => {
-    dizinYukle().then(setDizin, () => setError("Eğitim dizini yüklenemedi."));
+    dizinYukle().then(setDizin, () =>
+      setError(cev("Eğitim dizini yüklenemedi.")),
+    );
   }, []);
 
   useEffect(() => {
@@ -288,11 +322,31 @@ export default function Lessons(props: {
       .then((list) =>
         setProjects(Object.fromEntries(list.map((p) => [p.projectId, p]))),
       )
-      .catch(() => setError("Proje durumları okunamadı."));
+      .catch(() => setError(cev("Proje durumları okunamadı.")));
   }, [session]);
 
   const egitim = egitimBul(open?.course.id ?? yer.egitim);
-  const bolumAdi = BOLUMLER.find(([id]) => id === bolum)?.[1] ?? "";
+  // Soru bankası ve sınav yalnız bir eğitimin içinden açılır; ana sayfanın bölümleri arasında yer almaz.
+  const bolumAdi =
+    bolum === "sorular"
+      ? metinler().soru.baslik
+      : bolum === "sinav"
+        ? metinler().sinav.baslik
+        : bolum === "hatalar"
+          ? metinler().hatalar.baslik
+          : bolum === "sayilar"
+            ? metinler().sayi.baslik
+            : bolum === "web-araclari"
+              ? cev("Etkileşimli araçlar")
+              : bolum === "elektronik"
+                ? cev("Elektronik devreler")
+                : bolum === "adresler"
+                  ? metinler().adres.baslik
+                  : bolum === "algoritmalar"
+                    ? metinler().algoritma.baslik
+                    : bolum === "sekiller"
+                      ? metinler().sekil.baslik
+                      : (BOLUMLER.find(([id]) => id === bolum)?.[1] ?? "");
   const sagVar =
     !!open &&
     content?.id === open.id &&
@@ -318,6 +372,7 @@ export default function Lessons(props: {
     const e = yer.egitim;
     if (b === "sozluk" && e && sozlukDurumu.dil !== e)
       setSozlukDurumu({ ...sozlukBaslangici(), dil: e });
+    setSoruKonusu("");
     gecisYap(null, { ...yer, bolum: b });
   };
   /** Bir üst düzey: ders → merkez ya da bölüm → merkez → Eğitimler → ana sayfa. */
@@ -331,16 +386,22 @@ export default function Lessons(props: {
   const ustAd = open
     ? bolum !== "dersler"
       ? bolumAdi
-      : `${egitim?.ad ?? ""} merkezi`
+      : cev("{0} merkezi", egitim?.ad ?? "")
     : yer.egitim
       ? bolum !== "dersler"
-        ? `${egitim?.ad ?? ""} merkezi`
-        : "Eğitimler"
-      : "ana sayfa";
+        ? cev("{0} merkezi", egitim?.ad ?? "")
+        : cev("Eğitimler")
+      : cev("ana sayfa");
   const lablar = {
     asm: () => props.onNavigate("lab"),
     cpp: props.onOpenCppLab,
     sql: props.onOpenSql,
+    js: props.onOpenJs,
+    web: props.onOpenWeb && (() => props.onOpenWeb?.()),
+    git: () => props.onNavigate("gitlab"),
+    py: () => props.onNavigate("pylab"),
+    c: () => props.onNavigate("clab"),
+    devre: () => props.onNavigate("devrelab"),
   };
   const aramaAlani = (e: Egitim | null) =>
     dizin && (
@@ -368,13 +429,13 @@ export default function Lessons(props: {
       )}
       {returnProject && (
         <p className="pb-notice pb-return" role="note">
-          {`Proje: ${returnProject.title}. Kodun kaydedildi.`}
+          {cev("Proje: {0}. Kodun kaydedildi.", returnProject.title)}
           <button
             type="button"
             className="pb-button pb-button-primary"
             onClick={() => openProject(returnProject.id)}
           >
-            Projeye dön
+            {cev("Projeye dön")}
           </button>
         </p>
       )}
@@ -386,9 +447,9 @@ export default function Lessons(props: {
       screen="lessons"
       trail={
         open
-          ? ["Eğitimler", open.course.title, open.title]
+          ? [cev("Eğitimler"), open.course.title, open.title]
           : [
-              "Eğitimler",
+              cev("Eğitimler"),
               ...(yer.egitim && egitim ? [egitim.ad] : []),
               ...(bolum === "dersler" ? [] : [bolumAdi]),
             ]
@@ -415,7 +476,7 @@ export default function Lessons(props: {
       onLeave={(kind) => void gec(() => void ayril(kind), kind)}
       onGecis={(run) => void gec(run)}
       onBack={() => void gec(ustSayfa)}
-      backLabel={`Geri: ${ustAd}`}
+      backLabel={cev("Geri: {0}", ustAd)}
       // K45: raydaki Eğitimler simgesi bir üst düzeye, en son bütün eğitimlere döndürür.
       onNavigate={(s) =>
         void gec(() => {
@@ -426,7 +487,9 @@ export default function Lessons(props: {
       }
       status={
         session ? undefined : (
-          <span>Profilsiz kullanımda ilerleme işaretleri saklanmaz.</span>
+          <span>
+            {cev("Profilsiz kullanımda ilerleme işaretleri saklanmaz.")}
+          </span>
         )
       }
     >
@@ -452,6 +515,36 @@ export default function Lessons(props: {
           onOpenSql={
             props.onOpenSql && (() => void gec(() => props.onOpenSql?.()))
           }
+          onOpenJs={
+            props.preview || !props.onOpenJs
+              ? undefined
+              : () => void gec(() => props.onOpenJs?.())
+          }
+          onOpenWeb={
+            props.preview || !props.onOpenWeb
+              ? undefined
+              : () => void gec(() => props.onOpenWeb?.())
+          }
+          onOpenGit={
+            props.preview
+              ? undefined
+              : () => void gec(() => props.onNavigate("gitlab"))
+          }
+          onOpenKod={
+            props.preview ||
+            !["py", "c", "devre"].includes(egitim.lab?.tur ?? "")
+              ? undefined
+              : () =>
+                  void gec(() =>
+                    props.onNavigate(
+                      egitim.lab?.tur === "c"
+                        ? "clab"
+                        : egitim.lab?.tur === "devre"
+                          ? "devrelab"
+                          : "pylab",
+                    ),
+                  )
+          }
           gecmis={ogrenme.durum?.history ?? null}
           kalinan={acilis?.bolum ?? null}
           onBolum={(b) => bolumeGit(kaydirma.current, b)}
@@ -466,7 +559,7 @@ export default function Lessons(props: {
             session &&
             !props.preview && (
               <DersNotu
-                key={open.id}
+                key={`${session.profileId}-${open.id}`}
                 session={session}
                 ders={open}
                 notlar={notlar.filter((n) => n.lessonId === open.id)}
@@ -477,6 +570,47 @@ export default function Lessons(props: {
             )
           }
           onOpenCpp={session && IN_TAURI ? cppAc : undefined}
+          onOpenAsm={
+            props.preview
+              ? undefined
+              : (ornek) => {
+                  ornekIste("lab", ornek);
+                  void gec(() => props.onNavigate("lab"));
+                }
+          }
+          onOpenGorsel={
+            props.preview || !props.onOpenSql
+              ? undefined
+              : (vt, ornek) => {
+                  writeSession("praxbyte.sqlgorsel", { vt, ornek });
+                  void gec(() => props.onOpenSql?.());
+                }
+          }
+          onSorular={
+            props.preview
+              ? undefined
+              : () =>
+                  void gec(() => {
+                    setSoruKonusu(open.module.code);
+                    gecisYap(null, {
+                      egitim: open.course.id,
+                      bolum: "sorular",
+                    });
+                  })
+          }
+          onCalisma={
+            props.preview
+              ? undefined
+              : (id) =>
+                  void gec(() => {
+                    gecisYap(
+                      null,
+                      { egitim: open.course.id, bolum: "dersler" },
+                      "uygulamalar",
+                    );
+                    setCalisma(id);
+                  })
+          }
           onKarsilastir={
             props.preview
               ? undefined
@@ -502,7 +636,10 @@ export default function Lessons(props: {
         <div className="pb-lessons" ref={kaydirma}>
           {uyarilar}
           {!open && !yer.egitim && !props.preview && (
-            <nav className="pb-egitim-bolumleri" aria-label="Eğitim bölümleri">
+            <nav
+              className="pb-egitim-bolumleri"
+              aria-label={cev("Eğitim bölümleri")}
+            >
               {BOLUMLER.map(([id, ad]) => (
                 <button
                   key={id}
@@ -517,14 +654,14 @@ export default function Lessons(props: {
           )}
           {open ? (
             <p className="pb-bos pb-bekle" role="status">
-              Ders yükleniyor…
+              {cev("Ders yükleniyor…")}
             </p>
           ) : bolum !== "dersler" ? (
             dizin && ogrenme.durum ? (
               <Suspense
                 fallback={
                   <p className="pb-lesson-page pb-bekle" role="status">
-                    Bölüm yükleniyor…
+                    {cev("Bölüm yükleniyor…")}
                   </p>
                 }
               >
@@ -540,6 +677,7 @@ export default function Lessons(props: {
                 )}
                 {bolum === "ilerleme" && (
                   <Ilerleme
+                    profil={session?.profileId ?? "onizleme"}
                     dizin={dizin}
                     durum={ogrenme.durum}
                     ozetler={ozetler}
@@ -564,6 +702,71 @@ export default function Lessons(props: {
                     onDers={dersAc}
                   />
                 )}
+                {bolum === "sorular" && (
+                  <SoruBankasi
+                    key={yer.egitim}
+                    dil={yer.egitim ?? sonDil(ogrenme.durum)}
+                    konu={soruKonusu}
+                    bitenler={(ogrenme.durum?.progress ?? [])
+                      .filter((p) => p.completed)
+                      .map((p) => p.lessonId)}
+                    onDers={dersAc}
+                    onSinav={() => bolumAc("sinav")}
+                  />
+                )}
+                {bolum === "hatalar" && (
+                  <HataRehberi
+                    profil={session?.profileId ?? "onizleme"}
+                    key={yer.egitim}
+                    dil={yer.egitim ?? sonDil(ogrenme.durum)}
+                    onDers={dersAc}
+                  />
+                )}
+                {bolum === "sayilar" && <SayiDonusturucu />}
+                {bolum === "algoritmalar" && <AlgoritmaKarsilastirma />}
+                {bolum === "sekiller" && <KonsolSekilleri />}
+                {bolum === "adresler" && <BellekAdresi />}
+                {bolum === "web-araclari" && <WebAraclari onLab={lablar.web} />}
+                {bolum === "elektronik" && <Elektronik onLab={lablar.asm} />}
+                {bolum === "meslekler" && (
+                  <Meslekler
+                    onCalisma={(egitim, id) => {
+                      gecisYap(
+                        null,
+                        { egitim, bolum: "dersler" },
+                        "uygulamalar",
+                      );
+                      setCalisma(id);
+                    }}
+                    onWeb={props.onOpenWeb}
+                  />
+                )}
+                {bolum === "sinav" && (
+                  <Sinav
+                    key={yer.egitim}
+                    dizin={dizin}
+                    ogrenme={ogrenme}
+                    dil={yer.egitim ?? sonDil(ogrenme.durum)}
+                    onDers={dersAc}
+                    onCalisma={(id) => {
+                      gecisYap(
+                        null,
+                        {
+                          egitim:
+                            yer.egitim ??
+                            (ogrenme.durum ? sonDil(ogrenme.durum) : undefined),
+                          bolum: "dersler",
+                        },
+                        "uygulamalar",
+                      );
+                      setCalisma(id);
+                    }}
+                    onKarsilastir={(id) => {
+                      setKarsilastirma({ ...karsilastirma, id });
+                      gecisYap(null, { ...yer, bolum: "karsilastirma" });
+                    }}
+                  />
+                )}
                 {bolum === "yanlislar" && (
                   <Yanlislar
                     dizin={dizin}
@@ -576,7 +779,7 @@ export default function Lessons(props: {
               </Suspense>
             ) : (
               <p className="pb-lesson-page pb-bekle" role="status">
-                Bölüm yükleniyor…
+                {cev("Bölüm yükleniyor…")}
               </p>
             )
           ) : egitim && yer.egitim ? (
@@ -596,7 +799,12 @@ export default function Lessons(props: {
               onDers={dersAc}
               onProje={openProject}
               onBolum={bolumAc}
-              onLab={lablar[egitim.lab.tur]}
+              onLab={egitim.lab && lablar[egitim.lab.tur]}
+              calisma={calisma || undefined}
+              onCalisma={(id) => {
+                gecisYap(null, yer, "uygulamalar");
+                setCalisma(id);
+              }}
             />
           ) : (
             <EgitimAna
@@ -615,8 +823,8 @@ export default function Lessons(props: {
       {notSorunu && (
         <DraftDialog
           noun="not"
-          file={`Ders notu: ${open?.title ?? ""}`}
-          lostFiles={[`Ders notu: ${open?.title ?? ""}`]}
+          file={cev("Ders notu: {0}", open?.title ?? "")}
+          lostFiles={[cev("Ders notu: {0}", open?.title ?? "")]}
           code={() => notKapisi.current?.metin() ?? ""}
           restore={false}
           leave={notSorunu.leave}

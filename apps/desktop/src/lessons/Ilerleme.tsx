@@ -1,9 +1,11 @@
 import { useMemo } from "react";
 import { useGecmisState } from "../app/gecmis";
+import { cev } from "../dil";
 import type { ProjectSummary } from "../projects/api";
 import { PROJECTS } from "../projects/catalog";
 import { CATALOG, type LessonMeta } from "./catalog";
 import { DersRozetleri } from "./DersRozetleri";
+import { DonemKarti } from "./DonemKarti";
 import type { Dizin } from "./dizin";
 import {
   DERS_DURUMLARI,
@@ -13,6 +15,7 @@ import {
   yuzde,
 } from "./durum";
 import { DILLER, konular } from "./Filtreler";
+import { HedefKarti } from "./HedefKarti";
 
 const yuzdeMetni = (pay: number, payda: number) => {
   const y = yuzde(pay, payda);
@@ -21,6 +24,7 @@ const yuzdeMetni = (pay: number, payda: number) => {
 
 /** Dil ve konu bazında ilerleme (0.8.7C). Her yüzdenin ölçütü ekranda yazar. */
 export default function Ilerleme(props: {
+  profil: string;
   dizin: Dizin;
   durum: OgrenmeDurumu;
   ozetler: Map<string, DersOzeti>;
@@ -33,7 +37,7 @@ export default function Ilerleme(props: {
   const ozet = (dersler: LessonMeta[]) => {
     const say = Object.fromEntries(DERS_DURUMLARI.map((d) => [d, 0]));
     for (const l of dersler) {
-      const d = ozetler.get(l.id)?.durum ?? "Başlanmadı";
+      const d = ozetler.get(l.id)?.durum ?? cev("Başlanmadı");
       say[d] = (say[d] ?? 0) + 1;
     }
     return {
@@ -78,7 +82,14 @@ export default function Ilerleme(props: {
   const ilk = dersler[0];
   return (
     <div className="pb-lesson-page">
-      <h1>İlerleme</h1>
+      <h1>{cev("İlerleme")}</h1>
+      <HedefKarti key={props.profil} profil={props.profil} durum={durum} />
+      <DonemKarti
+        key={`d-${props.profil}`}
+        profil={props.profil}
+        durum={durum}
+        projeler={props.projeler}
+      />
       <div className="pb-diller">
         {diller.map((d) => (
           <button
@@ -89,21 +100,31 @@ export default function Ilerleme(props: {
             onClick={() => setDil(d.id)}
           >
             <strong>{d.ad}</strong>
-            <span>{`${d.tamam} / ${d.toplam} ders tamamlandı (${yuzdeMetni(d.tamam, d.toplam)})`}</span>
+            <span>
+              {cev(
+                "{0} / {1} ders tamamlandı ({2})",
+                d.tamam,
+                d.toplam,
+                yuzdeMetni(d.tamam, d.toplam),
+              )}
+            </span>
             <progress
               max={d.toplam}
               value={d.tamam}
-              aria-label={`${d.ad} tamamlanan ders`}
+              aria-label={cev("{0} tamamlanan ders", d.ad)}
             />
           </button>
         ))}
       </div>
       {secili && !basladi && (
         <section className="pb-card" aria-labelledby="pb-ilerleme-bos">
-          <h2 id="pb-ilerleme-bos">{`${secili.ad} eğitimine henüz başlamadın`}</h2>
+          <h2 id="pb-ilerleme-bos">
+            {cev("{0} eğitimine henüz başlamadın", secili.ad)}
+          </h2>
           <p>
-            İlk dersi açınca okuduğun dersler, çözdüğün sorular ve tekrar etmen
-            gereken konular burada görünür.
+            {cev(
+              "İlk dersi açınca okuduğun dersler, çözdüğün sorular ve tekrar etmen gereken konular burada görünür.",
+            )}
           </p>
           {ilk && (
             <button
@@ -111,7 +132,7 @@ export default function Ilerleme(props: {
               className="pb-button pb-button-primary"
               onClick={() => props.onDers(ilk)}
             >
-              İlk derse başla
+              {cev("İlk derse başla")}
             </button>
           )}
         </section>
@@ -129,12 +150,19 @@ export default function Ilerleme(props: {
           </dl>
           <p className="pb-lesson-summary">
             {secili.soru.cozulen
-              ? `${secili.soru.cozulen} farklı soru yanıtladın: ${secili.soru.ilk} ilk denemede doğru, ${secili.soru.tekrar} tekrar sonunda doğru, ${secili.soru.cozumle} çözüme bakarak doğru, ${secili.soru.yanlis} hâlâ yanlış.`
-              : "Bu dilde henüz soru yanıtlamadın."}
+              ? cev(
+                  "{0} farklı soru yanıtladın: {1} ilk denemede doğru, {2} tekrar sonunda doğru, {3} çözüme bakarak doğru, {4} hâlâ yanlış.",
+                  secili.soru.cozulen,
+                  secili.soru.ilk,
+                  secili.soru.tekrar,
+                  secili.soru.cozumle,
+                  secili.soru.yanlis,
+                )
+              : cev("Bu dilde henüz soru yanıtlamadın.")}
           </p>
         </>
       )}
-      {basladi && <h2>Yarım kalan ve tekrar gereken dersler</h2>}
+      {basladi && <h2>{cev("Yarım kalan ve tekrar gereken dersler")}</h2>}
       {!basladi ? null : yarim.length ? (
         <ul className="pb-oneri">
           {yarim.map((l) => (
@@ -151,18 +179,20 @@ export default function Ilerleme(props: {
           ))}
         </ul>
       ) : (
-        <p className="pb-lesson-summary">Bu dilde yarım kalan ders yok.</p>
+        <p className="pb-lesson-summary">
+          {cev("Bu dilde yarım kalan ders yok.")}
+        </p>
       )}
-      {konuSatirlari.length > 0 && <h2>Konulara göre</h2>}
+      {konuSatirlari.length > 0 && <h2>{cev("Konulara göre")}</h2>}
       <div className="pb-tablo-kaydir" hidden={!konuSatirlari.length}>
         <table className="pb-lesson-table">
           <thead>
             <tr>
-              <th scope="col">Konu</th>
-              <th scope="col">Tamamlanan ders</th>
-              <th scope="col">Yanıtlanan soru</th>
-              <th scope="col">İlk denemede doğru</th>
-              <th scope="col">Hâlâ yanlış</th>
+              <th scope="col">{cev("Konu")}</th>
+              <th scope="col">{cev("Tamamlanan ders")}</th>
+              <th scope="col">{cev("Yanıtlanan soru")}</th>
+              <th scope="col">{cev("İlk denemede doğru")}</th>
+              <th scope="col">{cev("Hâlâ yanlış")}</th>
             </tr>
           </thead>
           <tbody>
@@ -182,12 +212,12 @@ export default function Ilerleme(props: {
       </div>
       {basladi && baslanmayan > 0 && (
         <p className="pb-lesson-summary">
-          {`${baslanmayan} konuya henüz başlamadın.`}
+          {cev("{0} konuya henüz başlamadın.", baslanmayan)}
         </p>
       )}
       {basladi && projeler.length > 0 && (
         <>
-          <h2>Projeler</h2>
+          <h2>{cev("Projeler")}</h2>
           <ul className="pb-oneri">
             {projeler.map((p) => {
               const s = props.projeler[p.id]?.status;
@@ -200,10 +230,10 @@ export default function Ilerleme(props: {
                     }
                   >
                     {s === "tamam"
-                      ? "Tamamlandı"
+                      ? cev("Tamamlandı")
                       : s
-                        ? "Devam ediyor"
-                        : "Başlanmadı"}
+                        ? cev("Devam ediyor")
+                        : cev("Başlanmadı")}
                   </span>
                 </li>
               );
@@ -212,40 +242,44 @@ export default function Ilerleme(props: {
         </>
       )}
       <details className="pb-lesson-details">
-        <summary>Bu sayılar nasıl hesaplanıyor?</summary>
+        <summary>{cev("Bu sayılar nasıl hesaplanıyor?")}</summary>
         <dl className="pb-lesson-terms">
           <div>
-            <dt>Devam ediyor</dt>
-            <dd>Dersi açtın ya da bir sorusunu yanıtladın.</dd>
+            <dt>{cev("Devam ediyor")}</dt>
+            <dd>{cev("Dersi açtın ya da bir sorusunu yanıtladın.")}</dd>
           </div>
           <div>
-            <dt>İçerik incelendi</dt>
-            <dd>Dersin bütün anlatım bölümleri ekranına geldi.</dd>
+            <dt>{cev("İçerik incelendi")}</dt>
+            <dd>{cev("Dersin bütün anlatım bölümleri ekranına geldi.")}</dd>
           </div>
           <div>
-            <dt>Uygulama yapıldı</dt>
-            <dd>Dersin her alıştırmasını en az bir kez doğru çözdün.</dd>
-          </div>
-          <div>
-            <dt>Tamamlandı</dt>
+            <dt>{cev("Uygulama yapıldı")}</dt>
             <dd>
-              Dersin sonundaki “Tamamladım” düğmesine bastın. Uygulama bu
-              işareti senin yerine koymaz; ders yüzdesi yalnız buna bakar.
+              {cev("Dersin her alıştırmasını en az bir kez doğru çözdün.")}
             </dd>
           </div>
           <div>
-            <dt>Tekrar gerekli</dt>
+            <dt>{cev("Tamamlandı")}</dt>
             <dd>
-              “Tekrar çalışacağım” dedin ya da derste düzeltmediğin bir yanlış
-              var.
+              {cev(
+                "Dersin sonundaki “Tamamladım” düğmesine bastın. Uygulama bu işareti senin yerine koymaz; ders yüzdesi yalnız buna bakar.",
+              )}
             </dd>
           </div>
           <div>
-            <dt>İlk denemede doğru</dt>
+            <dt>{cev("Tekrar gerekli")}</dt>
             <dd>
-              Çözüme bakmadan ilk yanıtta doğru çözdüğün soruların, yanıtladığın
-              farklı sorulara oranı. Aynı alıştırmanın farklı değerleri ayrı
-              soru sayılır.
+              {cev(
+                "“Tekrar çalışacağım” dedin ya da derste düzeltmediğin bir yanlış var.",
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>{cev("İlk denemede doğru")}</dt>
+            <dd>
+              {cev(
+                "Çözüme bakmadan ilk yanıtta doğru çözdüğün soruların, yanıtladığın farklı sorulara oranı. Aynı alıştırmanın farklı değerleri ayrı soru sayılır.",
+              )}
             </dd>
           </div>
         </dl>

@@ -87,7 +87,7 @@ export const ILERI: Record<string, Ileri> = {
       },
       {
         ad: "Elle kapatmanın açığı",
-        p: "Bir işlev dosyayı açıyor, veri hatalıysa return ile çıkıyor, en sonda kapat() çağırıyor. Sorun nedir?",
+        p: "Bir fonksiyon dosyayı açıyor, veri hatalıysa return ile çıkıyor, en sonda kapat() çağırıyor. Sorun nedir?",
         a: "Hatalı veride kapat() satırına hiç ulaşılmaz",
         w: {
           "return yazılınca kapat() kendiliğinden çağrılır":
@@ -154,7 +154,7 @@ export const ILERI: Record<string, Ileri> = {
           blank: 0,
           values: ["0", "nullptr"],
           message:
-            "= 0 sanal işlevleri soyut yapmak içindir. Kopyalamayı yasaklayan sözcük delete'tir.",
+            "= 0 sanal fonksiyonları soyut yapmak içindir. Kopyalamayı yasaklayan sözcük delete'tir.",
         },
       ],
       neden:
@@ -185,8 +185,8 @@ export const ILERI: Record<string, Ileri> = {
       },
       {
         ad: "Kilit nasıl tutulmalı",
-        p: "Üç ayrı return satırı ve istisna atabilen bir çağrısı olan işlevde kilit tutman gerekiyor. Hangisi en güvenlisi?",
-        a: "İşlevin başında std::lock_guard nesnesi kurmak",
+        p: "Üç ayrı return satırı ve istisna atabilen bir çağrısı olan fonksiyonda kilit tutman gerekiyor. Hangisi en güvenlisi?",
+        a: "Fonksiyonun başında std::lock_guard nesnesi kurmak",
         w: {
           "Her return satırından önce unlock() yazmak":
             "İstisna atılırsa hiçbir return satırına gelinmez ve kilit açık kalmaz, kilitli kalır. Yeni bir return eklendiğinde de unutulabilir.",
@@ -240,7 +240,7 @@ export const ILERI: Record<string, Ileri> = {
           "İşin bitince delete ile silmelisin":
             "Sahip hâlâ unique_ptr'dır ve o da silecektir. Aynı nesne iki kez silinir.",
           "Artık sahibi sensin, unique_ptr boşalmıştır":
-            "Bunu yapan release() işlevidir. get() sahipliği değiştirmez.",
+            "Bunu yapan release() fonksiyonudur. get() sahipliği değiştirmez.",
           "Nesnenin bir kopyasını kullanırsın":
             "Dönen, kopya değil aynı nesnenin adresidir. Yaptığın değişiklik asıl nesnede görünür.",
         },
@@ -334,18 +334,18 @@ export const ILERI: Record<string, Ileri> = {
       },
       {
         ad: "Hangi parametre",
-        p: "yaz işlevi bir raporu yalnız okuyup ekrana basacak. Rapor çağıranda unique_ptr<Rapor> olarak duruyor. En uygun parametre hangisi?",
+        p: "yaz fonksiyonu bir raporu yalnız okuyup ekrana basacak. Rapor çağıranda unique_ptr<Rapor> olarak duruyor. En uygun parametre hangisi?",
         a: "const Rapor&",
         w: {
           "std::unique_ptr<Rapor> (değer olarak)":
-            "Bu, sahipliği işleve devretmek demektir. İşlev bitince rapor silinir; çağıran bir daha kullanamaz.",
+            "Bu, sahipliği fonksiyona devretmek demektir. Fonksiyon bitince rapor silinir; çağıran bir daha kullanamaz.",
           "std::shared_ptr<Rapor>":
-            "İşlev raporu yaşatmayacak, yalnız okuyacak. Ortak sahiplik istemek çağıranı gereksiz yere bağlar.",
+            "Fonksiyon raporu yaşatmayacak, yalnız okuyacak. Ortak sahiplik istemek çağıranı gereksiz yere bağlar.",
           "Rapor (değer olarak)":
             "Bütün rapor kopyalanır. Okumak için kopya gerekmez.",
         },
         neden:
-          "İşlev sahiplikle ilgilenmiyorsa imzası da sahiplikten söz etmemeli. Çağıran yaz(*rapor) der.",
+          "Fonksiyon sahiplikle ilgilenmiyorsa imzası da sahiplikten söz etmemeli. Çağıran yaz(*rapor) der.",
       },
     ],
   },
@@ -490,7 +490,7 @@ export const ILERI: Record<string, Ileri> = {
           "return std::move(sonuc);":
             "Çalışır ama derleyicinin nesneyi doğrudan yerine kurmasını (kopya atlama) engeller. Yerel değişken zaten kendiliğinden taşınır.",
           "return &sonuc; (dönüş türünü işaretçi yaparak)":
-            "sonuc işlev bitince yıkılır. Çağıran, ömrü bitmiş bir nesnenin adresini alır.",
+            "sonuc fonksiyon bitince yıkılır. Çağıran, ömrü bitmiş bir nesnenin adresini alır.",
           "return new std::vector<int>(sonuc);":
             "Gereksiz bir kopya yapar ve silme işini çağırana yükler; unutulursa bellek sızar.",
         },
@@ -503,14 +503,14 @@ export const ILERI: Record<string, Ileri> = {
     kolay: [
       {
         ad: "Hangi kural",
-        p: "Sınıfının bütün üyeleri std::string ve std::vector. Hangi özel işlevleri yazmalısın?",
+        p: "Sınıfının bütün üyeleri std::string ve std::vector. Hangi özel fonksiyonları yazmalısın?",
         a: "Hiçbirini (sıfır kuralı)",
         w: {
           "Yalnız yıkıcıyı":
             "Üyeler kendi belleklerini bırakır. Üstelik yıkıcı bildirmek, taşımanın kendiliğinden üretilmesini engeller.",
           "Yıkıcı, kopya kurucusu ve kopya atamasını (üç kuralı)":
             "Üç kuralı, kaynağı ham biçimde kendisi tutan sınıf içindir. Burada kaynağı üyeler tutuyor.",
-          "Beş işlevin hepsini":
+          "Beş fonksiyonun hepsini":
             "Hazır üretilenler zaten doğru çalışır. Elle yazmak yalnız hata yapma yerini artırır.",
         },
         neden:
@@ -533,7 +533,7 @@ export const ILERI: Record<string, Ileri> = {
       },
       {
         ad: "Kuruluş mu atama mı",
-        p: "Belge b = a; satırı hangi işlevi çalıştırır? (b bu satırda ilk kez yazılıyor.)",
+        p: "Belge b = a; satırı hangi fonksiyonu çalıştırır? (b bu satırda ilk kez yazılıyor.)",
         a: "Kopya kurucusunu",
         w: {
           "Kopya atamasını":
@@ -605,7 +605,7 @@ export const ILERI: Record<string, Ileri> = {
           blank: 0,
           values: ["move"],
           message:
-            "move bir işlev adıdır. Hazır üretimi isteyen sözcük default'tur.",
+            "move bir fonksiyon adıdır. Hazır üretimi isteyen sözcük default'tur.",
         },
       ],
       neden:
@@ -645,7 +645,7 @@ export const ILERI: Record<string, Ileri> = {
         w: {
           "Yıkıcıyı silip int* üyeyi bırakmak":
             "Çift silme biter ama artık hiç silinmez; her nesne bellek sızdırır.",
-          "Beş özel işlevi elle yazmak":
+          "Beş özel fonksiyonu elle yazmak":
             "Doğru yazılırsa çalışır ama en az kod değildir. unique_ptr aynı işi hazır verir.",
           "delete p satırından sonra p = nullptr yazmak":
             "Bu yalnız o nesnenin üyesini değiştirir. Kopyadaki p hâlâ eski adresi tutar.",
@@ -787,7 +787,7 @@ export const ILERI: Record<string, Ileri> = {
             "Dönüşüm, sonucun double olduğunu satırda gösterir.",
         },
         neden:
-          "hesapla() adı ne türü ne birimi söyler. Okuyan, işlevin bildirimini aramak zorunda kalır.",
+          "hesapla() adı ne türü ne birimi söyler. Okuyan, fonksiyonun bildirimini aramak zorunda kalır.",
       },
     ],
   },
@@ -925,7 +925,7 @@ export const ILERI: Record<string, Ileri> = {
       },
       {
         ad: "Ne zaman yapı döndür",
-        p: "Bir işlev en düşük ve en yüksek sıcaklığı döndürecek. Hangi dönüş türü çağıran için en açık olanı?",
+        p: "Bir fonksiyon en düşük ve en yüksek sıcaklığı döndürecek. Hangi dönüş türü çağıran için en açık olanı?",
         a: "struct Aralik { int enDusuk, enYuksek; };",
         w: {
           "std::pair<int, int>":
@@ -943,8 +943,8 @@ export const ILERI: Record<string, Ileri> = {
   "cpp.C20.constexpr-consteval": {
     kolay: [
       {
-        ad: "constexpr işlev",
-        p: "constexpr int iki(int n) işlevi, klavyeden okunan bir sayıyla çağrılabilir mi?",
+        ad: "constexpr fonksiyon",
+        p: "constexpr int iki(int n) fonksiyonu, klavyeden okunan bir sayıyla çağrılabilir mi?",
         a: "Evet, o zaman çalışma sırasında hesaplanır",
         w: {
           "Hayır, yalnız sabitlerle çağrılabilir":
@@ -953,7 +953,7 @@ export const ILERI: Record<string, Ileri> = {
             "Derleme sırasında program çalışmaz; kullanıcının gireceği sayı bilinemez.",
         },
         neden:
-          "Aynı işlev, sabit gereken yerde derlemede, sıradan yerde çalışma sırasında kullanılabilir.",
+          "Aynı fonksiyon, sabit gereken yerde derlemede, sıradan yerde çalışma sırasında kullanılabilir.",
       },
       {
         ad: "const ile farkı",
@@ -985,7 +985,7 @@ export const ILERI: Record<string, Ileri> = {
       },
     ],
     yanlis: [
-      [[(x) => x + 2, "iki işlevi 2 eklemez, 2 ile çarpar: n * 2."]],
+      [[(x) => x + 2, "iki fonksiyonu 2 eklemez, 2 ile çarpar: n * 2."]],
       [
         [(x) => x + 2, "paket(2) 2 değil, 2 + 4 = 6 verir."],
         [
@@ -1006,7 +1006,7 @@ export const ILERI: Record<string, Ileri> = {
     ],
     tamamla: {
       ad: "Yalnız derlemede",
-      p: "kare işlevi yalnız derleme sırasında çağrılabilsin; çalışma anında çağrılması hata olsun.",
+      p: "kare fonksiyonu yalnız derleme sırasında çağrılabilsin; çalışma anında çağrılması hata olsun.",
       kod: (n) =>
         p(
           ["___ int kare(int n) { return n * n; }"],
@@ -1019,13 +1019,13 @@ export const ILERI: Record<string, Ileri> = {
           blank: 0,
           values: ["constexpr"],
           message:
-            "Program derlenir ama istenen tam bu değil: constexpr işlev çalışma sırasında da çağrılabilir.",
+            "Program derlenir ama istenen tam bu değil: constexpr fonksiyon çalışma sırasında da çağrılabilir.",
         },
         {
           blank: 0,
           values: ["const", "constinit", "static", "inline"],
           message:
-            "Bu sözcük işlevin derleme sırasında hesaplanmasını sağlamaz.",
+            "Bu sözcük fonksiyonun derleme sırasında hesaplanmasını sağlamaz.",
         },
       ],
       neden: "consteval her çağrının derleme zamanında sonuçlanmasını ister.",
@@ -1039,16 +1039,17 @@ export const ILERI: Record<string, Ileri> = {
           ["int n = 2;", "std::cin >> n;", 'std::cout << paket(n) << "\\n";'],
         ),
         hatali: "derleme",
-        a: "consteval işlev, değeri derlemede bilinmeyen n ile çağrılmış",
+        a: "consteval fonksiyon, değeri derlemede bilinmeyen n ile çağrılmış",
         w: {
-          "consteval işlev int döndüremez":
+          "consteval fonksiyon int döndüremez":
             "Dönüş türü sorun değildir. paket(2) gibi bir çağrı geçerlidir.",
           "n'nin ilk değeri 2 olduğu için sonuç 6'dır, hata yoktur":
             "n sıradan bir değişkendir; ilk değeri sabit olsa da değişebilir ve girişte değişiyor.",
-          "consteval işlev cout ile yazdırılamaz":
+          "consteval fonksiyon cout ile yazdırılamaz":
             "Sonuç sıradan bir int'tir ve yazdırılabilir. Sorun argümandadır.",
         },
-        neden: "Hem sabitle hem girdiyle çağrılacaksa işlev constexpr yapılır.",
+        neden:
+          "Hem sabitle hem girdiyle çağrılacaksa fonksiyon constexpr yapılır.",
       },
       {
         ad: "Doğru sözcüğü seç",
@@ -1077,7 +1078,7 @@ export const ILERI: Record<string, Ileri> = {
           "Bütün elemanlar":
             "Elemanları kopyalayan vector'dür. span elemanların sahibi değildir, yalnız yerlerini bilir.",
           "Hiçbir şey, span kopyalanamaz":
-            "span küçük bir değer türüdür; işlevlere genellikle kopyalanarak verilir.",
+            "span küçük bir değer türüdür; fonksiyonlara genellikle kopyalanarak verilir.",
           "İlk eleman":
             "span tek bir elemanı değil, bir aralığın başlangıcını ve uzunluğunu tutar.",
         },
@@ -1101,18 +1102,18 @@ export const ILERI: Record<string, Ileri> = {
       },
       {
         ad: "Parametre seçimi",
-        p: 'Bir işlev metni yalnız okuyacak; hem std::string hem "sabit metin" alabilmeli, kopya istemiyorsun. Parametre ne olsun?',
+        p: 'Bir fonksiyon metni yalnız okuyacak; hem std::string hem "sabit metin" alabilmeli, kopya istemiyorsun. Parametre ne olsun?',
         a: "std::string_view",
         w: {
           "std::string":
             "Çalışır ama her çağrıda metni kopyalar ya da yeni bir string kurar.",
           "std::string&":
-            "Sabit metin değiştirilebilir bir string'e bağlanamaz; ayrıca işlev metni değiştirecekmiş gibi görünür.",
+            "Sabit metin değiştirilebilir bir string'e bağlanamaz; ayrıca fonksiyon metni değiştirecekmiş gibi görünür.",
           "std::span<int>":
             "span<int> tam sayı dizisini gösterir, metni değil.",
         },
         neden:
-          "string_view iki kaynağı da kopyalamadan gösterir. İşlev bittikten sonra saklanmamalıdır.",
+          "string_view iki kaynağı da kopyalamadan gösterir. Fonksiyon bittikten sonra saklanmamalıdır.",
       },
     ],
     yanlis: [
@@ -1163,7 +1164,7 @@ export const ILERI: Record<string, Ileri> = {
           blank: 0,
           values: ["substr"],
           message:
-            "substr metinlerin işlevidir. span'da karşılığı subspan'dır.",
+            "substr metinlerin fonksiyonudur. span'da karşılığı subspan'dır.",
         },
         {
           blank: 0,
@@ -1191,7 +1192,7 @@ export const ILERI: Record<string, Ileri> = {
           "string_view",
         ),
         hatali: "davranis",
-        a: "s işlev bitince yıkılır, dönen görünüm silinmiş metni gösterir",
+        a: "s fonksiyon bitince yıkılır, dönen görünüm silinmiş metni gösterir",
         w: {
           "string, string_view'a dönüştürülemez":
             "Dönüşüm vardır ve kod derlenir. Bu yüzden hata gözden kolay kaçar.",
@@ -1201,15 +1202,15 @@ export const ILERI: Record<string, Ileri> = {
             "Yazdırılabilir; sorun yazdırma değil, gösterilen metnin artık yaşamamasıdır.",
         },
         neden:
-          "İşlev kendi ürettiği metni döndürecekse dönüş türü std::string olmalıdır.",
+          "Fonksiyon kendi ürettiği metni döndürecekse dönüş türü std::string olmalıdır.",
       },
       {
         ad: "Nerede görünüm olmaz",
         p: "Hangi kullanımda string_view yerine std::string seçmelisin?",
         a: "Nesnenin uzun süre saklayacağı ad üyesinde",
         w: {
-          "Metindeki boşlukları sayan işlevin parametresinde":
-            "İşlev metni yalnız çağrı boyunca okur; kaynak bu sürede yaşar. Görünüm uygundur.",
+          "Metindeki boşlukları sayan fonksiyonun parametresinde":
+            "Fonksiyon metni yalnız çağrı boyunca okur; kaynak bu sürede yaşar. Görünüm uygundur.",
           "Sabit metinle karşılaştırma yaparken":
             "Sabit metin program boyunca yaşar, görünümü güvenlidir.",
           "Bir satırın ilk sözcüğünü yerinde incelerken":
@@ -1224,7 +1225,7 @@ export const ILERI: Record<string, Ileri> = {
     kolay: [
       {
         ad: "optional mı expected mı",
-        p: "İşlev başarısız olunca çağıran nedenini de öğrenmeli. C++23'te hangi tür buna uygundur?",
+        p: "Fonksiyon başarısız olunca çağıran nedenini de öğrenmeli. C++23'te hangi tür buna uygundur?",
         a: "std::expected<int, Hata>",
         w: {
           "std::optional<int>":
@@ -1259,7 +1260,7 @@ export const ILERI: Record<string, Ileri> = {
         w: {
           "0": "Boş optional sıfır tutmaz, hiç değer tutmaz. Yerine senin verdiğin yedek kullanılır.",
           "Bir istisna atar":
-            "İstisna atan value() işlevidir. value_or tam da bunu önlemek içindir.",
+            "İstisna atan value() fonksiyonudur. value_or tam da bunu önlemek içindir.",
           "a artık 1 tutar": "value_or yalnız sonuç verir; a boş kalır.",
         },
         neden: "Değer varsa o, yoksa yedek döner. Nesne değişmez.",
@@ -1286,7 +1287,7 @@ export const ILERI: Record<string, Ileri> = {
     ],
     tamamla: {
       ad: "Yedek değer",
-      p: "Değer yoksa 0 kullanılsın. Boşluğa optional'ın uygun işlevini yaz.",
+      p: "Değer yoksa 0 kullanılsın. Boşluğa optional'ın uygun fonksiyonunu yaz.",
       kod: (n) =>
         p(
           [],

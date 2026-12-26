@@ -472,18 +472,18 @@ export const L_YIGIN: LessonContent = {
   mistakes: [
     {
       mistake: "POP'ları itme sırasıyla yazmak",
-      why: "Değerler yer değiştirir.",
-      fix: "Ters sırada çek.",
+      why: "PUSH sırası kopyalanır; yazmaçların değerleri yer değiştirir.",
+      fix: "Son itilen ilk çekilir. PUSH AX, PUSH BX yazdıysan önce POP BX, sonra POP AX yaz.",
     },
     {
       mistake: "PUSH ile POP sayısını eşitlememek",
       why: "SP kayar; dönüş adresleri yanlış okunur.",
-      fix: "Her PUSH'a bir POP.",
+      fix: "Her PUSH'a karşılık bir POP yaz ve bunu yordamın bütün çıkış yollarında denetle.",
     },
     {
       mistake: "PUSH 5 ya da PUSH AL yazmak",
-      why: "8086'da yok.",
-      fix: "Sözcük yazmaç kullan.",
+      why: "Sonraki işlemcilerde sabit itmek mümkündür; 8086'da PUSH yalnız sözcük yazmaç ya da bellek alır.",
+      fix: "Değeri önce sözcük yazmaca koy: MOV AX, 5, sonra PUSH AX.",
     },
   ],
   realWorld: [
@@ -982,7 +982,7 @@ export const L_CALL: LessonContent = {
     {
       mistake: "Yordama JMP ile gitmek",
       why: "Dönüş adresi saklanmaz; RET yanlış değeri çeker.",
-      fix: "CALL.",
+      fix: "CALL ile git. CALL dönüş adresini yığına koyar, RET onu oradan alır.",
     },
     {
       mistake: "Yordamda PUSH edip POP etmeden RET",
@@ -992,7 +992,7 @@ export const L_CALL: LessonContent = {
     {
       mistake: "RET n'de sözcük sayısı yazmak",
       why: "n bayt cinsindendir.",
-      fix: "Her sözcük 2.",
+      fix: "Her parametre bir sözcük, yani 2 bayttır. İki parametre için RET 4 yaz.",
     },
   ],
   realWorld: [

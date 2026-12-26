@@ -22,6 +22,8 @@ import "monaco-editor/features/readOnlyMessage/register.js";
 // Ctrl+M: Tab tuşunu girinti yerine odak geçişine çevirir (klavye tuzağını önler).
 import "monaco-editor/features/toggleTabFocusMode/register.js";
 import "monaco-editor/languages/definitions/cpp/register.js";
+import "monaco-editor/languages/definitions/css/register.js";
+import "monaco-editor/languages/definitions/html/register.js";
 import "monaco-editor/languages/definitions/javascript/register.js";
 import "monaco-editor/languages/definitions/python/register.js";
 import "monaco-editor/languages/definitions/sql/register.js";
@@ -90,17 +92,23 @@ function track(worker: Worker): Worker {
 
 const MONACO_LANGUAGE: Record<LanguageId, string> = {
   cpp: "cpp",
+  c: "cpp",
   javascript: "javascript",
   python: "python",
   sql: "sql",
   asm8086: "asm8086",
+  html: "html",
+  css: "css",
 };
 const EXTENSION: Record<LanguageId, string> = {
+  c: "c",
   cpp: "cpp",
   javascript: "js",
   python: "py",
   sql: "sql",
   asm8086: "asm",
+  html: "html",
+  css: "css",
 };
 
 /**
@@ -265,6 +273,8 @@ const KIND: Record<
   register: monaco.languages.CompletionItemKind.Variable,
   instruction: monaco.languages.CompletionItemKind.Keyword,
   directive: monaco.languages.CompletionItemKind.Constant,
+  table: monaco.languages.CompletionItemKind.Class,
+  column: monaco.languages.CompletionItemKind.Field,
 };
 
 /** Markdown özel karakterlerini kaçırır; açıklama metni biçim olarak yorumlanmaz. */
@@ -571,6 +581,13 @@ const createEditor: CreateEditor = async (container, options, events) => {
       applyDebug();
       applyNotes();
       applyDiagnostics();
+    },
+    replaceText(text) {
+      editor.pushUndoStop();
+      editor.executeEdits("praxbyte", [
+        { range: model.getFullModelRange(), text },
+      ]);
+      editor.pushUndoStop();
     },
     getLanguage: () => language,
     async setLanguage(next) {

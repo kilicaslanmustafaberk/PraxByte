@@ -218,8 +218,21 @@ fn forbidden_word(w: &str) -> Option<&'static str> {
     if mask_reg || bnd_reg || size_prefix {
         return Some("Bu ad NASM'de sonraki işlemcilerin yazmacı olarak ayrılmıştır; etiket için başka bir ad seç (örneğin `kayit1`).");
     }
+    // Türkçede sık kullanılan `dil` ve `sil` de NASM için 64 bitlik işlemcilerin yazmaçlarıdır (0.9.4).
+    if matches!(w, "dil" | "sil" | "bpl" | "spl") {
+        return Some("Bu ad NASM'de 64 bitlik işlemcilerin yazmacıdır; etiket için başka bir ad seç (örneğin `dil_no` ya da `silme`).");
+    }
     let st_reg = w.len() == 3 && w.starts_with("st") && w.as_bytes()[2].is_ascii_digit();
-    if w.starts_with("xmm") || w.starts_with("ymm") || st_reg {
+    // Bir harf takımı ve sayı: r8–r31, mm0, tmm0, cr1, dr1, tr3 gibi adlar da yazmaçtır (0.9.4).
+    let harf = w.trim_end_matches(|c: char| c.is_ascii_digit());
+    let sayi = w[harf.len()..].parse::<u32>().ok();
+    let sayili = match (harf, sayi) {
+        ("r", Some(n)) => (8..=31).contains(&n),
+        ("mm" | "tmm" | "tr", Some(n)) => n < 8,
+        ("cr" | "dr", Some(n)) => n < 16,
+        _ => false,
+    };
+    if sayili || w.starts_with("xmm") || w.starts_with("ymm") || st_reg {
         return Some("Bu yazmaç 8086'da yok.");
     }
     match w {
@@ -944,7 +957,7 @@ pub fn turkce(msg: &str) -> String {
         "İşlem boyutu belirsiz: `byte` ya da `word` yaz."
     } else if m.contains("mismatch in operand sizes") {
         "İşlenen boyutları uyuşmuyor (8 bit ile 16 bit karışık)."
-    } else if m.contains("invalid effective address") || m.contains("impossible combination of address sizes") {
+    } else if m.contains("effective address") || m.contains("impossible combination of address sizes") {
         "Geçersiz bellek adresi. 8086'da yalnız BX, BP, SI, DI ve izinli birleşimleri kullanılabilir."
     } else if m.contains("invalid combination of opcode and operands") {
         "Bu komut bu işlenenlerle kullanılamaz."
@@ -952,6 +965,8 @@ pub fn turkce(msg: &str) -> String {
         "Atlama hedefi çok uzak (kısa atlama −128…+127 bayt)."
     } else if m.contains("division by zero") {
         "Sıfıra bölme."
+    } else if m.contains("label, instruction or prefix expected") {
+        "Satırın başında bir komut ya da etiket bekleniyordu. NASM'in ayırdığı bir ad etiket olarak kullanılmış olabilir."
     } else if m.contains("instruction expected") {
         "Komut bekleniyordu."
     } else if m.contains("expression syntax error")
@@ -960,7 +975,7 @@ pub fn turkce(msg: &str) -> String {
         || m.contains("syntax")
     {
         "Sözdizimi hatası."
-    } else if m.contains("label alone on a line without a colon") {
+    } else if m.contains("alone on a line without a colon") {
         "Etiketten sonra iki nokta (:) koyun."
     } else if m.contains("byte data exceeds bounds") || m.contains("word data exceeds bounds") || m.contains("exceeds bounds") {
         "Değer bu veri boyutuna sığmıyor."

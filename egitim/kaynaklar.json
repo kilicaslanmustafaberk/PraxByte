@@ -120,6 +120,106 @@
    "dogrulamaTarihi": "2026-12-22",
    "durum": "kismen-dogrulandi",
    "not": "Yalnız algorithm ve bigOnotation maddeleri okundu; dile bağlı olmayan iki tanım için kullanılır. Bölüm alanı madde adıdır (HTML/<madde>.html)."
+  },
+  {
+   "id": "mdn-js",
+   "tur": "ikincil",
+   "baslik": "MDN Web Docs: JavaScript ve Web API belgeleri",
+   "surum": "Çevrimiçi belge, 2026-12-24 erişimi",
+   "baglanti": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+   "dogrulamaTarihi": "2026-12-24",
+   "durum": "kismen-dogrulandi",
+   "not": "Bağlantıların açıldığı denetlendi; dilin davranışı belgeden değil, örneklerin iki ayrı motorda (QuickJS-ng ve V8) çalıştırılmasıyla sınandı. Metinler özgündür; MDN'den çeviri alınmadı. Bölüm alanı, docs/ sonrasındaki yoldur."
+  },
+  {
+   "id": "mdn-web",
+   "tur": "ikincil",
+   "baslik": "MDN Web Docs: HTML, CSS ve web geliştirme öğrenme belgeleri",
+   "surum": "Çevrimiçi belge",
+   "baglanti": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+   "dogrulamaTarihi": "2026-12-25",
+   "durum": "kismen-dogrulandi",
+   "not": "Davranış belgeden değil, bütün örnek ve soruların gerçek tarayıcıda (Edge) ölçülmesiyle sınandı. Metinler özgündür. Bölüm alanı, docs/ sonrasındaki adrestir."
+  },
+  {
+   "id": "git-docs",
+   "tur": "birincil",
+   "baslik": "Git başvuru belgeleri",
+   "surum": "Çevrimiçi belge",
+   "baglanti": "https://git-scm.com/docs",
+   "dogrulamaTarihi": "2026-12-26",
+   "durum": "kismen-dogrulandi",
+   "not": "Davranış ayrıca gerçek Git'te aynı komutlar çalıştırılarak sınandı."
+  },
+  {
+   "id": "python-docs",
+   "tur": "birincil",
+   "baslik": "Python belgeleri",
+   "surum": "3.13",
+   "baglanti": "https://docs.python.org/3.13/",
+   "dogrulamaTarihi": "2026-12-26",
+   "durum": "kismen-dogrulandi",
+   "not": "Davranış ayrıca Python 3.13'te aynı programlar çalıştırılarak sınandı."
+  },
+  {
+   "id": "pro-git",
+   "tur": "ikincil",
+   "baslik": "Pro Git, 2. baskı (Scott Chacon, Ben Straub)",
+   "surum": "Çevrimiçi belge",
+   "baglanti": "https://git-scm.com/book/en/v2",
+   "dogrulamaTarihi": "2026-12-26",
+   "durum": "kismen-dogrulandi",
+   "not": "Yalnız kavram sırası ve doğrulama için kullanıldı; metinler ve örnekler özgündür."
+  },
+  {
+   "id": "github-docs",
+   "tur": "birincil",
+   "baslik": "GitHub Docs",
+   "surum": "Çevrimiçi belge",
+   "baglanti": "https://docs.github.com/en",
+   "dogrulamaTarihi": "2026-12-26",
+   "durum": "kismen-dogrulandi",
+   "not": "GitHub arayüzündeki yerler zamanla değişebilir; dersler düğme yerlerine dayanmaz."
+  },
+  {
+   "id": "arduino-docs",
+   "tur": "birincil",
+   "baslik": "Arduino belgeleri: dil başvurusu, örnekler ve Uno R3 sayfası",
+   "surum": "çevrimiçi",
+   "baglanti": "https://docs.arduino.cc/language-reference/",
+   "dogrulamaTarihi": "2026-12-26",
+   "durum": "kismen-dogrulandi",
+   "not": "Bağlantıların açıldığı denetlendi. Komutların davranışı benzetimde sınandı; gerçek kartta denenmedi."
+  },
+  {
+   "id": "sparkfun-learn",
+   "tur": "ikincil",
+   "baslik": "SparkFun Learn, elektronik dersleri",
+   "surum": "çevrimiçi",
+   "baglanti": "https://learn.sparkfun.com/tutorials",
+   "dogrulamaTarihi": "2026-12-26",
+   "durum": "kismen-dogrulandi",
+   "not": "Bağlantıların açıldığı denetlendi. Devre değerleri ayrıca elle ve çözücüyle hesaplandı."
+  },
+  {
+   "id": "cppreference-c",
+   "tur": "ikincil",
+   "baslik": "cppreference, C bölümü",
+   "surum": "C17",
+   "baglanti": "https://en.cppreference.com/w/c",
+   "dogrulamaTarihi": "2026-12-26",
+   "durum": "kismen-dogrulandi",
+   "not": "Davranış ayrıca Clang ile C17 kipinde aynı programlar derlenip çalıştırılarak sınandı."
+  },
+  {
+   "id": "cert-c",
+   "tur": "ikincil",
+   "baslik": "SEI CERT C kodlama standardı",
+   "surum": "wiki",
+   "baglanti": "https://wiki.sei.cmu.edu/confluence/display/c/SEI+CERT+C+Coding+Standard",
+   "dogrulamaTarihi": "2026-12-26",
+   "durum": "kismen-dogrulandi",
+   "not": "Kural numaraları anılır; metin alıntılanmaz."
   }
  ]
 }

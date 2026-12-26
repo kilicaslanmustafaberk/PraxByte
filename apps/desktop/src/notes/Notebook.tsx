@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGecmisState } from "../app/gecmis";
+import { navigate } from "../app/navigation";
 import { exitApp } from "../app/platform";
 import { Shell } from "../app/Shell";
 import {
@@ -7,9 +8,11 @@ import {
   updateSettings,
   useSettings,
 } from "../app/settingsStore";
+import { cev, yerel } from "../dil";
 import { CATALOG } from "../lessons/catalog";
 import type { SessionKey } from "../profile/api";
 import { leaveProfile, useProfileState } from "../profile/store";
+import { PROJECTS } from "../projects/catalog";
 import { createAutosave, type SaveStatus } from "../prototype/autosave";
 import { DraftDialog, type LeaveKind } from "../prototype/DraftDialog";
 import { Splitter } from "../prototype/Splitter";
@@ -28,9 +31,9 @@ import {
 } from "./api";
 import "./notes.css";
 
-const UNTITLED = "Başlıksız not";
+const UNTITLED = cev("Başlıksız not");
 const PREVIEW_SESSION: SessionKey = { profileId: "onizleme", epoch: 0 };
-const dateFmt = new Intl.DateTimeFormat("tr-TR", {
+const dateFmt = new Intl.DateTimeFormat(yerel(), {
   dateStyle: "medium",
   timeStyle: "short",
 });
@@ -53,7 +56,7 @@ export default function Notebook(props: Props) {
     return (
       <Shell
         screen="notes"
-        trail={["Not defterim"]}
+        trail={[cev("Not defterim")]}
         unsavedFiles={() => []}
         onBack={props.onHome}
         onNavigate={(s) => {
@@ -64,10 +67,11 @@ export default function Notebook(props: Props) {
         }}
       >
         <div className="pb-notes-empty">
-          <h1>Not defterim</h1>
+          <h1>{cev("Not defterim")}</h1>
           <p>
-            Profilsiz kullanımda notlar kalıcı olarak kaydedilmez. Not defterini
-            kullanmak için bir profille giriş yap.
+            {cev(
+              "Profilsiz kullanımda notlar kalıcı olarak kaydedilmez. Not defterini kullanmak için bir profille giriş yap.",
+            )}
           </p>
         </div>
       </Shell>
@@ -184,7 +188,7 @@ function Workspace({
         setError(null);
         await run();
       } catch {
-        setError("İşlem tamamlanamadı. Yeniden dene.");
+        setError(cev("İşlem tamamlanamadı. Yeniden dene."));
       } finally {
         busy.current = false;
       }
@@ -212,7 +216,7 @@ function Workspace({
           list.notes[0]?.id;
         load(id ? await openNote(session, id) : null);
       } catch {
-        setError("Notlar okunamadı.");
+        setError(cev("Notlar okunamadı."));
         setItems([]);
       }
     })();
@@ -226,7 +230,7 @@ function Workspace({
       return;
     }
     const t = window.setTimeout(() => {
-      refresh(mode, query).catch(() => setError("Arama yapılamadı."));
+      refresh(mode, query).catch(() => setError(cev("Arama yapılamadı.")));
     }, 250);
     return () => window.clearTimeout(t);
   }, [mode, query, refresh]);
@@ -294,7 +298,7 @@ function Workspace({
       const next = list.notes[0];
       load(next ? await openNote(session, next.id) : null);
     } catch {
-      setError("Kalıcı silme tamamlanamadı.");
+      setError(cev("Kalıcı silme tamamlanamadı."));
     }
   };
 
@@ -317,15 +321,17 @@ function Workspace({
   const empty = items !== null && items.length === 0;
   const gorunen = yalnizDers ? items?.filter((n) => n.lessonId) : items;
   const dersAdi = (id: string | null | undefined) =>
-    CATALOG.find((l) => l.id === id)?.title;
+    CATALOG.find((l) => l.id === id)?.title ??
+    PROJECTS.find((x) => x.id === id)?.title;
   const seciliDers = dersAdi(selected?.lessonId);
+  const seciliProje = PROJECTS.some((x) => x.id === selected?.lessonId);
   const listWidth = settings.notebook.listWidth;
   const label = selected ? selected.title || UNTITLED : "";
 
   return (
     <Shell
       screen="notes"
-      trail={["Not defterim", ...(trash ? ["Çöp kutusu"] : [])]}
+      trail={[cev("Not defterim"), ...(trash ? [cev("Çöp kutusu")] : [])]}
       unsavedFiles={() => []}
       onLeave={(kind) => void transition(() => finish(kind), kind)}
       onGecis={(run) => void transition(run)}
@@ -342,21 +348,23 @@ function Workspace({
           {status === "Kaydedilemedi" ? (
             <>
               <span role="status" className="pb-notes-failed">
-                Kaydedilemedi. Notun ekranda duruyor.
+                {cev("Kaydedilemedi. Notun ekranda duruyor.")}
               </span>
               <button
                 type="button"
                 className="pb-link-button"
                 onClick={() => void autosave.flush().catch(() => undefined)}
               >
-                Yeniden dene
+                {cev("Yeniden dene")}
               </button>
             </>
           ) : (
             <span role="status">{status ?? ""}</span>
           )}
           <span className="pb-notes-privacy">
-            Notlar bu profilde, bu bilgisayarda saklanır; şifreli değildir.
+            {cev(
+              "Notlar bu profilde, bu bilgisayarda saklanır; şifreli değildir.",
+            )}
           </span>
         </span>
       }
@@ -365,9 +373,13 @@ function Workspace({
         className="pb-notes"
         style={{ "--pb-note-list": `${listWidth}px` } as React.CSSProperties}
       >
-        <aside id="pb-note-list" className="pb-note-side" aria-label="Notlarım">
+        <aside
+          id="pb-note-list"
+          className="pb-note-side"
+          aria-label={cev("Notlarım")}
+        >
           <div className="pb-note-side-head">
-            <h2>{trash ? "Çöp kutusu" : "Notlarım"}</h2>
+            <h2>{trash ? cev("Çöp kutusu") : cev("Notlarım")}</h2>
             {trash ? (
               <button
                 type="button"
@@ -375,7 +387,7 @@ function Workspace({
                 disabled={empty}
                 onClick={() => setConfirm({ kind: "empty" })}
               >
-                Boşalt
+                {cev("Boşalt")}
               </button>
             ) : (
               <button
@@ -384,7 +396,7 @@ function Workspace({
                 onClick={create}
               >
                 <Icon name="plus" size={16} />
-                Yeni not
+                {cev("Yeni not")}
               </button>
             )}
           </div>
@@ -392,8 +404,10 @@ function Workspace({
             <Icon name="search" size={16} />
             <input
               type="search"
-              placeholder={trash ? "Çöpte ara" : "Notlarda ara"}
-              aria-label={trash ? "Çöp kutusunda ara" : "Notlarda ara"}
+              placeholder={trash ? cev("Çöpte ara") : cev("Notlarda ara")}
+              aria-label={
+                trash ? cev("Çöp kutusunda ara") : cev("Notlarda ara")
+              }
               value={query}
               maxLength={200}
               onChange={(e) => setQuery(e.target.value)}
@@ -405,22 +419,25 @@ function Workspace({
               checked={yalnizDers}
               onChange={(e) => setYalnizDers(e.target.checked)}
             />
-            Yalnız ders notları
+            {cev("Yalnız ders notları")}
           </label>
           {yalnizDers && !empty && gorunen?.length === 0 && (
             <p className="pb-note-hint">
-              Burada ders notu yok. Bir dersi açıp “Ders notum” bölümüne
-              yazabilirsin.
+              {cev(
+                "Burada ders notu yok. Bir dersi açıp “Ders notum” bölümüne yazabilirsin.",
+              )}
             </p>
           )}
-          {query && empty && <p className="pb-note-hint">Sonuç bulunamadı.</p>}
+          {query && empty && (
+            <p className="pb-note-hint">{cev("Sonuç bulunamadı.")}</p>
+          )}
           {selected &&
             gorunen &&
             !gorunen.some((n) => n.id === selected.id) && (
               <p className="pb-note-outside" role="status">
-                Açık not bu listede görünmüyor:{" "}
-                <strong>{title || UNTITLED}</strong>. Düzenlemeye devam
-                edebilirsin; kayıt sürer.
+                {cev("Açık not bu listede görünmüyor:")}{" "}
+                <strong>{title || UNTITLED}</strong>
+                {cev(". Düzenlemeye devam edebilirsin; kayıt sürer.")}
               </p>
             )}
           <ul className="pb-note-items">
@@ -436,7 +453,7 @@ function Workspace({
                     {n.title || UNTITLED}
                   </span>
                   {dersAdi(n.lessonId) && (
-                    <small>{`Ders: ${dersAdi(n.lessonId)}`}</small>
+                    <small>{cev("Ders: {0}", dersAdi(n.lessonId))}</small>
                   )}
                   <small>
                     {when(trash && n.deletedAt ? n.deletedAt : n.updatedAt)}
@@ -451,12 +468,12 @@ function Workspace({
             onClick={() => switchMode(trash ? "notes" : "trash")}
           >
             <Icon name={trash ? "back" : "trash"} size={16} />
-            {trash ? "Notlarıma dön" : "Çöp kutusu"}
+            {trash ? cev("Notlarıma dön") : cev("Çöp kutusu")}
           </button>
         </aside>
         <Splitter
           orientation="vertical"
-          label="Not listesi genişliği"
+          label={cev("Not listesi genişliği")}
           controls="pb-note-list"
           value={listWidth}
           min={200}
@@ -472,7 +489,7 @@ function Workspace({
             }))
           }
         />
-        <section className="pb-note-main" aria-label="Not">
+        <section className="pb-note-main" aria-label={cev("Not")}>
           {error && (
             <p className="pb-notice pb-notice-warn" role="alert">
               {error}
@@ -480,17 +497,18 @@ function Workspace({
           )}
           {!selected && empty && !trash && !query ? (
             <div className="pb-notes-empty">
-              <h1>Henüz notun yok</h1>
+              <h1>{cev("Henüz notun yok")}</h1>
               <p>
-                Ders sırasında aklına gelenleri buraya yazabilirsin. Notlar
-                yalnız bu profilde saklanır.
+                {cev(
+                  "Ders sırasında aklına gelenleri buraya yazabilirsin. Notlar yalnız bu profilde saklanır.",
+                )}
               </p>
               <button
                 type="button"
                 className="pb-button pb-button-primary"
                 onClick={create}
               >
-                İlk notunu oluştur
+                {cev("İlk notunu oluştur")}
               </button>
             </div>
           ) : selected?.deletedAt ? (
@@ -502,19 +520,19 @@ function Workspace({
                   className="pb-button"
                   onClick={() => restore(selected)}
                 >
-                  Geri yükle
+                  {cev("Geri yükle")}
                 </button>
                 <button
                   type="button"
                   className="pb-button pb-button-danger"
                   onClick={() => setConfirm({ kind: "purge", note: selected })}
                 >
-                  Kalıcı sil
+                  {cev("Kalıcı sil")}
                 </button>
               </div>
               <textarea
                 className="pb-note-body"
-                aria-label="Not içeriği (çöp kutusunda, salt okunur)"
+                aria-label={cev("Not içeriği (çöp kutusunda, salt okunur)")}
                 value={body}
                 readOnly
               />
@@ -525,7 +543,7 @@ function Workspace({
                 <input
                   ref={titleInput}
                   className="pb-note-title"
-                  aria-label="Not başlığı"
+                  aria-label={cev("Not başlığı")}
                   placeholder={UNTITLED}
                   maxLength={200}
                   value={title}
@@ -539,27 +557,36 @@ function Workspace({
                   <button
                     type="button"
                     className="pb-button"
-                    title={`Ders: ${seciliDers}`}
+                    title={cev("Ders: {0}", seciliDers)}
                     onClick={() => {
                       const id = selected.lessonId;
-                      if (id) void transition(async () => onDers(id));
+                      if (!id) return;
+                      void transition(async () => {
+                        if (seciliProje)
+                          await navigate({
+                            screen: "project",
+                            projectId: id,
+                            editor: settings.editor.kind,
+                          });
+                        else onDers(id);
+                      });
                     }}
                   >
-                    Derse git
+                    {seciliProje ? cev("Projeye git") : cev("Derse git")}
                   </button>
                 )}
                 <button
                   type="button"
                   className="pb-icon-button"
-                  aria-label="Notu çöp kutusuna taşı"
-                  title="Notu çöp kutusuna taşı"
+                  aria-label={cev("Notu çöp kutusuna taşı")}
+                  title={cev("Notu çöp kutusuna taşı")}
                   onClick={moveToTrash}
                 >
                   <Icon name="trash" size={18} />
                 </button>
               </div>
               <p className="pb-note-meta">
-                Son düzenleme:{" "}
+                {cev("Son düzenleme:")}{" "}
                 {when(
                   items?.find((n) => n.id === selected.id)?.updatedAt ??
                     selected.updatedAt,
@@ -567,8 +594,8 @@ function Workspace({
               </p>
               <textarea
                 className="pb-note-body"
-                aria-label="Not içeriği"
-                placeholder="Yazmaya başla…"
+                aria-label={cev("Not içeriği")}
+                placeholder={cev("Yazmaya başla…")}
                 spellCheck={false}
                 maxLength={500000}
                 value={body}
@@ -580,7 +607,7 @@ function Workspace({
             </>
           ) : (
             <p className="pb-note-hint">
-              {trash ? "Çöp kutusu boş." : "Soldan bir not seç."}
+              {trash ? cev("Çöp kutusu boş.") : cev("Soldan bir not seç.")}
             </p>
           )}
         </section>
@@ -614,14 +641,17 @@ function Workspace({
         >
           <h2 id="pb-note-confirm">
             {confirm.kind === "empty"
-              ? "Çöp kutusu boşaltılsın mı?"
-              : "Not kalıcı olarak silinsin mi?"}
+              ? cev("Çöp kutusu boşaltılsın mı?")
+              : cev("Not kalıcı olarak silinsin mi?")}
           </h2>
           <p className="pb-dialog-text">
             {confirm.kind === "empty"
-              ? "Çöp kutusundaki bütün notlar kalıcı olarak silinecek."
-              : `"${confirm.note.title || UNTITLED}" kalıcı olarak silinecek.`}{" "}
-            Bu işlem geri alınamaz.
+              ? cev("Çöp kutusundaki bütün notlar kalıcı olarak silinecek.")
+              : cev(
+                  '"{0}" kalıcı olarak silinecek.',
+                  confirm.note.title || UNTITLED,
+                )}{" "}
+            {cev("Bu işlem geri alınamaz.")}
           </p>
           <div className="pb-exit-actions">
             <button
@@ -630,7 +660,7 @@ function Workspace({
               data-autofocus
               onClick={() => setConfirm(null)}
             >
-              Vazgeç
+              {cev("Vazgeç")}
             </button>
             <button
               type="button"
@@ -640,7 +670,7 @@ function Workspace({
               }}
               onClick={() => void runConfirm()}
             >
-              Evet, kalıcı sil
+              {cev("Evet, kalıcı sil")}
             </button>
           </div>
         </Dialog>

@@ -212,7 +212,7 @@ export const AYRINTILAR: Record<string, TerimEki> = {
   },
   "cpp|reference": {
     neden:
-      "Büyük nesneleri kopyalamadan işleve vermeyi ve çağıranın değişkenini değiştirmeyi sağlar.",
+      "Büyük nesneleri kopyalamadan fonksiyona vermeyi ve çağıranın değişkenini değiştirmeyi sağlar.",
     hata: "Referansın sonradan başka nesneye bağlanacağını sanmak. r = b; bağı değiştirmez, b'nin değerini atar.",
   },
   "cpp|stack / heap": {
@@ -349,7 +349,7 @@ export const AYRINTILAR: Record<string, TerimEki> = {
   },
   "cpp|exception": {
     neden:
-      "Hatayı, onu çözebilecek işleve kadar aradaki her işlevde denetim yazmadan taşır.",
+      "Hatayı, onu çözebilecek fonksiyona kadar aradaki her fonksiyonda denetim yazmadan taşır.",
     ornek:
       'try {\n    throw std::runtime_error("dosya yok");\n} catch (const std::exception& e) {\n    std::cout << e.what();\n}',
     hata: "İstisnayı değer olarak yakalamak. const std::exception& yazılmazsa türetilmiş hatanın ayrıntısı kesilir.",

@@ -82,7 +82,7 @@ function helpers(a) {
 	}
 	/** Eğitimler ana sayfasından ilgili merkezin "Bütün dersler" sekmesini açar. */
 	async function catalog(sec = CPP) {
-		for (let i = 0; i < 4 && !(await d(`!!${q(".pb-egitim-karti")}`)); i++)
+		for (let i = 0; i < 4 && !(await d(`!!${q(`.pb-egitim-karti[data-egitim="${sec}"] h2 button`)}`)); i++)
 			await click('.pb-rail [aria-label="Eğitimler"]');
 		await click(`.pb-egitim-karti[data-egitim="${sec}"] h2 button`);
 		await click("#pb-sekme-dersler");
@@ -123,8 +123,10 @@ function helpers(a) {
 let a = await cdpBaslat(exe, opts);
 try {
 	const h = helpers(a);
-	await h.wait(q("form .pb-input"));
+	// Yazı yalnız odaktaki kutuya gider; yoğun bilgisayarda odak kutudan sonra gelir.
+	await h.wait(`document.activeElement === ${q("form .pb-input")}`);
 	await a.gonder("Input.insertText", { text: "Deneme" });
+	await h.wait(`${q("form .pb-input")}.value === "Deneme"`);
 	await h.click("form button[type=submit]");
 	await h.click("#welcome + p + div button:last-child");
 	await h.offline();

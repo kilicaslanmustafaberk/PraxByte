@@ -16,6 +16,7 @@ import {
   updateSettings,
   useSettings,
 } from "../app/settingsStore";
+import { cev } from "../dil";
 import { loadEditorModule } from "../editor/loadEditor";
 import {
   type CodeEditor,
@@ -84,14 +85,14 @@ type Transition = {
 type Problem = { restore: boolean; retry?: Transition };
 const PANEL_NAMES: Record<PanelId, string> = {
   left: "sol",
-  right: "sağ",
+  right: cev("sağ"),
   bottom: "alt",
 };
 
 const MODE_LABELS = {
-  egitim: "Eğitim modu",
+  egitim: cev("Eğitim modu"),
   serbest: "Serbest mod",
-  sinav: "Sınav modu",
+  sinav: cev("Sınav modu"),
 } as const;
 
 const layoutOf = (s: Settings): Layout => ({
@@ -145,7 +146,7 @@ export default function EditorPrototype({
     return (
       <Shell
         screen="editor"
-        trail={["Kod laboratuvarı"]}
+        trail={[cev("Kod laboratuvarı")]}
         unsavedFiles={() => []}
         onBack={() => void navigate({ screen: "start" })}
         onNavigate={() => void navigate({ screen: "start" })}
@@ -153,17 +154,17 @@ export default function EditorPrototype({
         <div className="loading-screen" role="status">
           {failed ? (
             <>
-              Taslaklar okunamadı. Kayıtlar değiştirilmedi.{" "}
+              {cev("Taslaklar okunamadı. Kayıtlar değiştirilmedi.")}{" "}
               <button
                 type="button"
                 className="pb-button"
                 onClick={() => location.reload()}
               >
-                Yeniden dene
+                {cev("Yeniden dene")}
               </button>
             </>
           ) : (
-            "Taslaklar açılıyor…"
+            cev("Taslaklar açılıyor…")
           )}
         </div>
       </Shell>
@@ -227,7 +228,7 @@ function EditorWorkspace({
   const [measurementState, setMeasurement] = useState<{
     status: string;
     data: Record<string, unknown>;
-  }>({ status: "Hazır", data: {} });
+  }>({ status: cev("Hazır"), data: {} });
   const [area, setArea] = useState({ width: 1000, height: 600 });
 
   const editorRef = useRef<CodeEditor | null>(null);
@@ -253,7 +254,8 @@ function EditorWorkspace({
     let alive = true;
     loadEditorModule(kind).then(
       (m) => alive && setModule(m),
-      (e: unknown) => alive && setError(`Editör yüklenemedi. ${hataMetni(e)}`),
+      (e: unknown) =>
+        alive && setError(cev("Editör yüklenemedi. {0}", hataMetni(e))),
     );
     return () => {
       alive = false;
@@ -365,7 +367,7 @@ function EditorWorkspace({
         await action.run();
         departing = !!action.depart;
       } catch {
-        setError("İşlem tamamlanamadı. Yeniden dene.");
+        setError(cev("İşlem tamamlanamadı. Yeniden dene."));
       } finally {
         if (!departing) {
           if (area) area.inert = false;
@@ -429,7 +431,7 @@ function EditorWorkspace({
       theme: getSettings().editor.theme,
       view: editorViewOptions(getSettings()),
       readOnly: state.current.readOnly,
-      ariaLabel: `${EDITOR_LABELS[kind]} kod editörü`,
+      ariaLabel: cev("{0} kod editörü", EDITOR_LABELS[kind]),
     }),
     [kind, saved],
   );
@@ -712,7 +714,7 @@ function EditorWorkspace({
     ed.focus();
     typingStop.current?.();
     typingStop.current = startLatencyRecorder(host);
-    report("Yazma testi sürüyor", {
+    report(cev("Yazma testi sürüyor"), {
       yazma_basladi: true,
       yazma_oncesi_uzunluk: value.length,
     });
@@ -730,7 +732,7 @@ function EditorWorkspace({
         .map((l) => l.trimEnd())
         .join("\n");
     const text = ed.getValue();
-    report("Yazma testi bitti", {
+    report(cev("Yazma testi bitti"), {
       yazma: {
         tus_olayi: samples.length,
         dogrulandi: normalizeTail(text).endsWith(normalizeTail(TYPING_TEXT)),
@@ -745,7 +747,7 @@ function EditorWorkspace({
   const runMeasurement = async () => {
     const mod = module;
     if (!mod || !editorRef.current) return;
-    report("Senaryo sürüyor", { senaryo_bitti: false });
+    report(cev("Senaryo sürüyor"), { senaryo_bitti: false });
     const result = await runScenario(
       {
         editor: () => editorRef.current as CodeEditor,
@@ -769,12 +771,12 @@ function EditorWorkspace({
           await created;
           return (await afterNextFrame()) - start;
         },
-        progress: (text) => report(`Senaryo: ${text}`),
+        progress: (text) => report(cev("Senaryo: {0}", text)),
       },
       PERFORMANCE_SAMPLE_ID,
       "ornek-cpp",
     );
-    report("Senaryo bitti", { senaryo: result, senaryo_bitti: true });
+    report(cev("Senaryo bitti"), { senaryo: result, senaryo_bitti: true });
   };
 
   const readWorkers = () => ({
@@ -799,7 +801,10 @@ function EditorWorkspace({
 
   const autoHiddenText =
     fitted.autoHidden.length > 0
-      ? `Pencere dar: ${fitted.autoHidden.map((p) => PANEL_NAMES[p]).join(", ")} panel geçici olarak gizlendi.`
+      ? cev(
+          "Pencere dar: {0} panel geçici olarak gizlendi.",
+          fitted.autoHidden.map((p) => PANEL_NAMES[p]).join(", "),
+        )
       : null;
 
   const columns = [
@@ -841,9 +846,9 @@ function EditorWorkspace({
   const actions = (
     <>
       <MenuButton
-        label="Editör"
+        label={cev("Editör")}
         items={[
-          { kind: "label", label: "Kod editörü" },
+          { kind: "label", label: cev("Kod editörü") },
           ...(["codemirror", "monaco"] as const).map((k) => ({
             kind: "radio" as const,
             label: EDITOR_LABELS[k],
@@ -853,27 +858,27 @@ function EditorWorkspace({
           { kind: "separator" },
           {
             kind: "action",
-            label: "Orijinal örneğe dön",
+            label: cev("Orijinal örneğe dön"),
             disabled: !modified,
             onSelect: restoreSample,
           },
           {
             kind: "action",
-            label: "Geri al",
+            label: cev("Geri al"),
             hint: "Ctrl+Z",
             disabled: !ready,
             onSelect: () => editorRef.current?.undo(),
           },
           {
             kind: "action",
-            label: "Yinele",
+            label: cev("Yinele"),
             hint: "Ctrl+Y",
             disabled: !ready,
             onSelect: () => editorRef.current?.redo(),
           },
           {
             kind: "check",
-            label: "Salt okunur",
+            label: cev("Salt okunur"),
             checked: readOnly,
             disabled: !ready,
             onSelect: () => {
@@ -886,14 +891,14 @@ function EditorWorkspace({
         <span className="pb-menu-value">{EDITOR_LABELS[kind]}</span>
       </MenuButton>
       <MenuButton
-        label="Düzen"
+        label={cev("Düzen")}
         items={[
           ...(["left", "right", "bottom"] as const).map((p) => ({
             kind: "check" as const,
             label: {
-              left: "Sol panel",
-              right: "Sağ panel",
-              bottom: "Alt panel",
+              left: cev("Sol panel"),
+              right: cev("Sağ panel"),
+              bottom: cev("Alt panel"),
             }[p],
             checked: panelShown(p),
             onSelect: () => togglePanelFromMenu(p),
@@ -901,14 +906,14 @@ function EditorWorkspace({
           { kind: "separator" },
           {
             kind: "check",
-            label: "Editör odak modu",
+            label: cev("Editör odak modu"),
             checked: layout.editorExpanded,
             onSelect: () =>
               saveLayout({ ...layout, editorExpanded: !layout.editorExpanded }),
           },
           {
             kind: "action",
-            label: "Düzeni sıfırla",
+            label: cev("Düzeni sıfırla"),
             onSelect: () =>
               updateSettings((d) => {
                 d.layout = {
@@ -947,20 +952,21 @@ function EditorWorkspace({
       <span>{EDITOR_LABELS[kind]}</span>
       <span>{LANGUAGE_LABELS[language]}</span>
       <span>
-        Satır {cursor.line}, Sütun {cursor.column}
-        {selectionLength > 0 ? ` · ${selectionLength} seçili` : ""}
+        {cev("Satır")} {cursor.line}
+        {cev(", Sütun")} {cursor.column}
+        {selectionLength > 0 ? cev(" · {0} seçili", selectionLength) : ""}
       </span>
       <span>{MODE_LABELS[settings.completion.mode]}</span>
-      {readOnly && <span>Salt okunur</span>}
+      {readOnly && <span>{cev("Salt okunur")}</span>}
       <span className="pb-status-push" />
       <span
         data-state={!session || status === "Kaydedilemedi" ? "warn" : undefined}
       >
         {error ??
           (!ready
-            ? "Editör yükleniyor"
+            ? cev("Editör yükleniyor")
             : !session
-              ? "Kalıcı kayıt yok · yalnız bu oturum"
+              ? cev("Kalıcı kayıt yok · yalnız bu oturum")
               : status)}
       </span>
     </>
@@ -970,7 +976,7 @@ function EditorWorkspace({
     <Shell
       screen="editor"
       trail={[
-        "Kod laboratuvarı",
+        cev("Kod laboratuvarı"),
         LANGUAGE_LABELS[sample.language],
         sample.fileName,
       ]}
@@ -1006,7 +1012,7 @@ function EditorWorkspace({
       editorNote={editorNote}
       onReopenEditor={() => openWith(kind)}
     >
-      <h1 className="pb-sr">Kod laboratuvarı</h1>
+      <h1 className="pb-sr">{cev("Kod laboratuvarı")}</h1>
       {problem && (
         <DraftDialog
           file={sample.fileName}
@@ -1031,7 +1037,7 @@ function EditorWorkspace({
               () => autosave.dispose(),
               () => {
                 switching.current = false;
-                setError("Çıkış tamamlanamadı. Kodun hâlâ editörde.");
+                setError(cev("Çıkış tamamlanamadı. Kodun hâlâ editörde."));
                 setProblem(null);
               },
             );
@@ -1048,7 +1054,7 @@ function EditorWorkspace({
             <aside
               id="pb-left"
               className="pb-panel"
-              aria-label="Örnek dosyalar ve konu"
+              aria-label={cev("Örnek dosyalar ve konu")}
             >
               <LeftPanel
                 sample={sample}
@@ -1061,7 +1067,7 @@ function EditorWorkspace({
             </aside>
             <Splitter
               orientation="vertical"
-              label="Sol panel genişliği"
+              label={cev("Sol panel genişliği")}
               controls="pb-left"
               value={fitted.left}
               min={MIN_SIZE.left}
@@ -1086,7 +1092,7 @@ function EditorWorkspace({
                 />
               </div>
               <label className="pb-language">
-                <span className="pb-sr">Dil</span>
+                <span className="pb-sr">{cev("Dil")}</span>
                 <select
                   value={language}
                   disabled={!ready}
@@ -1094,11 +1100,14 @@ function EditorWorkspace({
                     void changeLanguage(e.target.value as LanguageId)
                   }
                 >
-                  {Object.entries(LANGUAGE_LABELS).map(([id, label]) => (
-                    <option key={id} value={id}>
-                      {label}
-                    </option>
-                  ))}
+                  {Object.entries(LANGUAGE_LABELS)
+                    // HTML ve CSS kendi laboratuvarında açılır; buradaki örnek dosyalar beş dildedir.
+                    .filter(([id]) => id !== "html" && id !== "css")
+                    .map(([id, label]) => (
+                      <option key={id} value={id}>
+                        {label}
+                      </option>
+                    ))}
                 </select>
               </label>
             </div>
@@ -1112,11 +1121,11 @@ function EditorWorkspace({
                 onDisposed={() => {
                   editorRef.current = null;
                 }}
-                onError={(m) => setError(`Editör açılamadı: ${m}`)}
+                onError={(m) => setError(cev("Editör açılamadı: {0}", m))}
               />
             ) : (
               <div className="pb-editor-loading" role="status">
-                {error ?? `${EDITOR_LABELS[kind]} yükleniyor…`}
+                {error ?? cev("{0} yükleniyor…", EDITOR_LABELS[kind])}
               </div>
             )}
           </section>
@@ -1124,7 +1133,7 @@ function EditorWorkspace({
             <>
               <Splitter
                 orientation="horizontal"
-                label="Alt panel yüksekliği"
+                label={cev("Alt panel yüksekliği")}
                 controls="pb-bottom"
                 value={fitted.bottom}
                 min={MIN_SIZE.bottom}
@@ -1132,7 +1141,11 @@ function EditorWorkspace({
                 panelSide="after"
                 onChange={(v) => setPanelSize("bottom", v)}
               />
-              <aside id="pb-bottom" className="pb-panel" aria-label="Sorunlar">
+              <aside
+                id="pb-bottom"
+                className="pb-panel"
+                aria-label={cev("Sorunlar")}
+              >
                 <BottomPanel
                   editor={kind}
                   sample={sample}
@@ -1170,7 +1183,7 @@ function EditorWorkspace({
           <>
             <Splitter
               orientation="vertical"
-              label="Sağ panel genişliği"
+              label={cev("Sağ panel genişliği")}
               controls="pb-right"
               value={fitted.right}
               min={MIN_SIZE.right}
@@ -1181,7 +1194,7 @@ function EditorWorkspace({
             <aside
               id="pb-right"
               className="pb-panel"
-              aria-label="Satır açıklaması"
+              aria-label={cev("Satır açıklaması")}
             >
               <RightPanel
                 sample={sample}

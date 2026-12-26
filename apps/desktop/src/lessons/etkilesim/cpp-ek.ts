@@ -7,26 +7,32 @@ import {
 } from "./parca.ts";
 import { type Degerler, type Konu, sayi } from "./tip.ts";
 
-const NOT =
+export const NOT =
   "Hazır anlatım: değerleri PraxByte hesaplar, bu ekranda kod derlenmez.";
-type K = Konu<ParcaDurumu>;
+export type K = Konu<ParcaDurumu>;
 
-const ana = (...govde: string[]) => [
+export const ana = (...govde: string[]) => [
   "int main() {",
   ...govde.map((s) => `    ${s}`),
   "}",
 ];
-const iostream = (...k: string[]) => ["#include <iostream>", "", ...k];
+export const iostream = (...k: string[]) => ["#include <iostream>", "", ...k];
 /** Metni içeren ilk satırın sırası; kod değişince vurgu kaymaz. */
-const bul = (kod: string[], parca: string) => {
+export const bul = (kod: string[], parca: string) => {
   const i = kod.findIndex((s) => s.includes(parca));
   if (i < 0) throw new Error(`Satır yok: ${parca}`);
   return i;
 };
-const kutu = (...k: Kutucuk[]): Parca => ({ t: "kutu", k });
-const cikti = (v: string): Parca => ({ t: "cikti", v });
-const not = (v: string): Parca => ({ t: "not", v });
-const tam = (id: string, ad: string, v: number, min: number, max: number) => ({
+export const kutu = (...k: Kutucuk[]): Parca => ({ t: "kutu", k });
+export const cikti = (v: string): Parca => ({ t: "cikti", v });
+export const not = (v: string): Parca => ({ t: "not", v });
+export const tam = (
+  id: string,
+  ad: string,
+  v: number,
+  min: number,
+  max: number,
+) => ({
   id,
   ad,
   tur: "sayi" as const,
@@ -34,7 +40,7 @@ const tam = (id: string, ad: string, v: number, min: number, max: number) => ({
   min,
   max,
 });
-const dy = (b: boolean) => (b ? "doğru" : "yanlış");
+export const dy = (b: boolean) => (b ? "doğru" : "yanlış");
 
 const cin: K = {
   ad: "cin ile girdi",
@@ -1244,7 +1250,7 @@ const metin: K = {
     });
     ek(
       4,
-      `**string** harfleri sırayla tutar. Sıra **0’dan** başlar; ${s.length} harfin son sırası ${s.length - 1}’dir.`,
+      `**string** harfleri sırayla tutar. Sıra **0’dan** başlar; ${s.length} harf için son sıra numarası: ${s.length - 1}.`,
       [g(s)],
     );
     ek(

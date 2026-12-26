@@ -849,7 +849,7 @@ export const L_SINIR: LessonContent = {
       heading: "8086'da olmayanlar",
       paragraphs: [
         "Yazmaçlar 16 bitliktir: EAX, ESI gibi 32 bitlik adlar (80386), FS ve GS (80386), R8–R15 ve RAX (64 bit) yoktur.",
-        "Bazı biçimler sonradan geldi: 1'den büyük sabit kaydırma sayısı (SHL AX, 4), sabit itme (PUSH 5), iki ve üç işlenenli IMUL, PUSHA/POPA, ENTER/LEAVE, BOUND (80186); MOVZX/MOVSX (80386).",
+        "Bazı biçimler sonradan geldi: 1'den büyük sabit kaydırma sayısı (SHL AX, 4), sabit itme (PUSH 5), sabitle çarpan IMUL (IMUL AX, BX, 3), PUSHA/POPA, ENTER/LEAVE, BOUND (80186); MOVZX/MOVSX ve iki yazmacı çarpan IMUL AX, BX (80386).",
       ],
       table: {
         head: ["Sonraki x86", "8086 karşılığı"],
@@ -1365,7 +1365,7 @@ export const L_YONERGE: LessonContent = {
     {
       heading: "Bu uygulamada desteklenen yönergeler",
       paragraphs: [
-        "Denetleyici BITS, CPU, ORG, EQU, DB, DW, TIMES ve yerel etiketleri tanır. EQU ifadelerinde toplama ve çıkarma desteklenir, çarpma desteklenmez. SECTION ve $ desteklenmez; bunlar gerçek NASM'de vardır.",
+        "Denetleyici BITS, CPU, ORG, EQU, DB, DW, TIMES ve yerel etiketleri tanır. Sabitlerde dört işlem, kalan (%), kaydırma ve parantez kullanabilirsin. $ yalnız veri satırlarının ardında çalışır; komutların arasında kullanılamaz. SECTION satırı kabul edilir ama bir şey değiştirmez.",
         "Bu uygulamada veriler her zaman DS:0200h'den başlar; ORG etiket adreslerini değiştirmez (eğitim modeli, K37).",
       ],
     },
@@ -1391,6 +1391,12 @@ export const L_YONERGE: LessonContent = {
       tr: "Yerel etiket",
       en: "local label",
       meaning: "Nokta ile başlayan, bir üst etikete bağlı etiket.",
+    },
+    {
+      tr: "Bulunulan adres",
+      en: "current position ($)",
+      meaning:
+        "NASM’de $ işareti, yazıldığı satırın adresidir. $ - metin, metnin bayt sayısını verir.",
     },
   ],
   mistakes: [

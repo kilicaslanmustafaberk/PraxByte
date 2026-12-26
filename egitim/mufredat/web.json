@@ -1,0 +1,4357 @@
+{
+ "bicim": 1,
+ "dil": {
+  "id": "web",
+  "baslik": "HTML ve CSS",
+  "oncelikGrubu": 5
+ },
+ "kapsam": "Daha önce sayfa yazmamış kişi için HTML ve CSS temelleri. Örneklerdeki ve sorulardaki ölçü, renk ve öğe sayıları gerçek tarayıcıda (Edge) ölçülüp yazılanla karşılaştırılır.",
+ "standart": {
+  "ana": "HTML Living Standard ve CSS",
+  "ek": "Yalnız yaygın tarayıcıların hepsinde bulunan özellikler",
+  "derleyiciNotu": "Öğrencinin sayfası betik çalıştırmayan kısıtlı bir çerçevede gösterilir; JavaScript ayrı motorda çalışır."
+ },
+ "zorlukOlcegi": {
+  "1": "Giriş",
+  "2": "Kolay",
+  "3": "Orta",
+  "4": "Zor",
+  "5": "İleri"
+ },
+ "uygulamaTurleri": {
+  "kavram": "Kavram sorusu",
+  "olcu": "Tarayıcının sonucunu bulma",
+  "eksik-kod": "Eksik kodu tamamlama"
+ },
+ "seviyeler": [
+  {
+   "id": "web.temel",
+   "baslik": "Temel",
+   "sinir": "Sayfa yapısı, metin, form, seçiciler, renk ve yazı. Yerleşim ve betik yok.",
+   "moduller": [
+    {
+     "id": "web.W00",
+     "kod": "W00",
+     "baslik": "HTML temelleri",
+     "amac": "Bir sayfanın iskeletini, metnini, bağlantılarını ve resimlerini yazmak.",
+     "konular": [
+      {
+       "id": "web.W00.html-nedir",
+       "baslik": "HTML nedir?",
+       "hedefler": [
+        "HTML, CSS ve JavaScript'in görevlerini ayırır.",
+        "Başlangıç etiketi, içerik ve bitiş etiketini gösterir."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/Basic_HTML_syntax"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W00.html-nedir.01",
+         "baslik": "Etiket ve öğe"
+        },
+        {
+         "id": "web.W00.html-nedir.02",
+         "baslik": "Üç dilin görevi"
+        },
+        {
+         "id": "web.W00.html-nedir.03",
+         "baslik": "Nitelik"
+        },
+        {
+         "id": "web.W00.html-nedir.04",
+         "baslik": "HTML bir programlama dili mi?"
+        },
+        {
+         "id": "web.W00.html-nedir.05",
+         "baslik": "Bitiş etiketi olmayan öğeler"
+        }
+       ],
+       "uygulamaDersi": "web.w00-html-nedir"
+      },
+      {
+       "id": "web.W00.ilk-sayfa",
+       "baslik": "İlk sayfan",
+       "hedefler": [
+        "Boş bir sayfanın iskeletini yazar.",
+        "head ile body bölümlerinin farkını söyler."
+       ],
+       "onBilgi": [
+        "web.W00.html-nedir"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/Webpage_metadata"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/html"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W00.ilk-sayfa.01",
+         "baslik": "İskelet"
+        },
+        {
+         "id": "web.W00.ilk-sayfa.02",
+         "baslik": "head içinde ne olur?"
+        },
+        {
+         "id": "web.W00.ilk-sayfa.03",
+         "baslik": "İç içe öğeler"
+        },
+        {
+         "id": "web.W00.ilk-sayfa.04",
+         "baslik": "Boşluklar birleşir"
+        },
+        {
+         "id": "web.W00.ilk-sayfa.05",
+         "baslik": "Dosyayı bilgisayarında açmak"
+        }
+       ],
+       "uygulamaDersi": "web.w00-ilk-sayfa"
+      },
+      {
+       "id": "web.W00.basliklar-ve-metin",
+       "baslik": "Başlıklar ve metin",
+       "hedefler": [
+        "Başlık düzeylerini atlamadan kurar.",
+        "strong ve em öğelerini anlamına göre kullanır."
+       ],
+       "onBilgi": [
+        "web.W00.ilk-sayfa"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/Headings_and_paragraphs"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/Emphasis_and_importance"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W00.basliklar-ve-metin.01",
+         "baslik": "Altı başlık düzeyi"
+        },
+        {
+         "id": "web.W00.basliklar-ve-metin.02",
+         "baslik": "Vurgu ve önem"
+        },
+        {
+         "id": "web.W00.basliklar-ve-metin.03",
+         "baslik": "Kod, alıntı ve kısaltma"
+        },
+        {
+         "id": "web.W00.basliklar-ve-metin.04",
+         "baslik": "Büyük yazı için başlık kullanma"
+        },
+        {
+         "id": "web.W00.basliklar-ve-metin.05",
+         "baslik": "Özel işaretler"
+        }
+       ],
+       "uygulamaDersi": "web.w00-basliklar-ve-metin"
+      },
+      {
+       "id": "web.W00.baglantilar-ve-resimler",
+       "baslik": "Bağlantılar ve resimler",
+       "hedefler": [
+        "Başka sayfaya ve aynı sayfadaki bir bölüme bağlantı verir.",
+        "Resme amacını anlatan bir alt metni yazar."
+       ],
+       "onBilgi": [
+        "web.W00.basliklar-ve-metin"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/Creating_links"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/img"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W00.baglantilar-ve-resimler.01",
+         "baslik": "Bağlantı"
+        },
+        {
+         "id": "web.W00.baglantilar-ve-resimler.02",
+         "baslik": "Aynı sayfadaki bölüme gitmek"
+        },
+        {
+         "id": "web.W00.baglantilar-ve-resimler.03",
+         "baslik": "Resim ve alt metni"
+        },
+        {
+         "id": "web.W00.baglantilar-ve-resimler.04",
+         "baslik": "Resim ve açıklaması"
+        },
+        {
+         "id": "web.W00.baglantilar-ve-resimler.05",
+         "baslik": "Adres türleri"
+        },
+        {
+         "id": "web.W00.baglantilar-ve-resimler.06",
+         "baslik": "Genişlik ve yükseklik neden yazılır?"
+        },
+        {
+         "id": "web.W00.baglantilar-ve-resimler.07",
+         "baslik": "Video ve ses eklemek"
+        }
+       ],
+       "uygulamaDersi": "web.w00-baglantilar-ve-resimler"
+      }
+     ]
+    },
+    {
+     "id": "web.W10",
+     "kod": "W10",
+     "baslik": "Web ve belge",
+     "amac": "Sayfanın tarayıcıya nasıl ulaştığını, belge bilgilerini ve dosya yollarını anlamak.",
+     "konular": [
+      {
+       "id": "web.W10.web-nasil-calisir",
+       "baslik": "Web nasıl çalışır?",
+       "hedefler": [
+        "Tarayıcı ile sunucunun işini ayırır.",
+        "Bir web adresinin parçalarını gösterir."
+       ],
+       "onBilgi": [
+        "web.W00.ilk-sayfa"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Getting_started/Web_standards/How_the_web_works"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTTP/Reference/Status"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W10.web-nasil-calisir.01",
+         "baslik": "Adresi yazınca ne olur?"
+        },
+        {
+         "id": "web.W10.web-nasil-calisir.02",
+         "baslik": "Tek sayfa, birden çok istek"
+        },
+        {
+         "id": "web.W10.web-nasil-calisir.03",
+         "baslik": "Adresin parçaları"
+        },
+        {
+         "id": "web.W10.web-nasil-calisir.04",
+         "baslik": "Durum kodları"
+        },
+        {
+         "id": "web.W10.web-nasil-calisir.05",
+         "baslik": "Ön yüz ve arka yüz"
+        }
+       ],
+       "uygulamaDersi": "web.w10-web-nasil-calisir"
+      },
+      {
+       "id": "web.W10.belge-bilgileri",
+       "baslik": "Belge bilgileri",
+       "hedefler": [
+        "DOCTYPE, lang, charset ve viewport satırlarının görevini söyler.",
+        "Sayfaya anlamlı bir başlık ve açıklama yazar."
+       ],
+       "onBilgi": [
+        "web.W00.ilk-sayfa"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/Webpage_metadata"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/meta"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W10.belge-bilgileri.01",
+         "baslik": "Eksiksiz bir başlangıç"
+        },
+        {
+         "id": "web.W10.belge-bilgileri.02",
+         "baslik": "Her satır ne işe yarar?"
+        },
+        {
+         "id": "web.W10.belge-bilgileri.03",
+         "baslik": "UTF-8 nedir?"
+        },
+        {
+         "id": "web.W10.belge-bilgileri.04",
+         "baslik": "Sekme simgesi ve paylaşım bilgisi"
+        }
+       ],
+       "uygulamaDersi": "web.w10-belge-bilgileri"
+      },
+      {
+       "id": "web.W10.adres-yollari",
+       "baslik": "Adresler ve dosya yolları",
+       "hedefler": [
+        "Göreli yolu klasör yapısına bakarak yazar.",
+        "Bağlantının türünü (sayfa, bölüm, e-posta, telefon) seçer."
+       ],
+       "onBilgi": [
+        "web.W00.baglantilar-ve-resimler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/Creating_links"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/a"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W10.adres-yollari.01",
+         "baslik": "Klasöre göre yol yazmak"
+        },
+        {
+         "id": "web.W10.adres-yollari.02",
+         "baslik": "Dört tür bağlantı"
+        },
+        {
+         "id": "web.W10.adres-yollari.03",
+         "baslik": "Yeni sekmede açmak"
+        },
+        {
+         "id": "web.W10.adres-yollari.04",
+         "baslik": "Tam adres ne zaman?"
+        },
+        {
+         "id": "web.W10.adres-yollari.05",
+         "baslik": "Dosya adı kuralları"
+        },
+        {
+         "id": "web.W10.adres-yollari.06",
+         "baslik": "Dosya indirten bağlantı"
+        }
+       ],
+       "uygulamaDersi": "web.w10-adres-yollari"
+      }
+     ]
+    },
+    {
+     "id": "web.W01",
+     "kod": "W01",
+     "baslik": "Sayfanın yapısı",
+     "amac": "Bilgiyi listeye ve tabloya koymak, sayfanın bölümlerine anlam vermek.",
+     "konular": [
+      {
+       "id": "web.W01.listeler-ve-tablolar",
+       "baslik": "Listeler ve tablolar",
+       "hedefler": [
+        "ul ile ol arasında anlama göre seçim yapar.",
+        "Başlık hücreleri olan bir veri tablosu kurar."
+       ],
+       "onBilgi": [
+        "web.W00.basliklar-ve-metin"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/Lists"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/HTML_table_basics"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W01.listeler-ve-tablolar.01",
+         "baslik": "Sırasız ve sıralı liste"
+        },
+        {
+         "id": "web.W01.listeler-ve-tablolar.02",
+         "baslik": "Liste içinde liste"
+        },
+        {
+         "id": "web.W01.listeler-ve-tablolar.03",
+         "baslik": "Veri tablosu"
+        },
+        {
+         "id": "web.W01.listeler-ve-tablolar.04",
+         "baslik": "Hücre birleştirme"
+        },
+        {
+         "id": "web.W01.listeler-ve-tablolar.05",
+         "baslik": "Tablo sayfa düzeni için değildir"
+        }
+       ],
+       "uygulamaDersi": "web.w01-listeler-ve-tablolar"
+      },
+      {
+       "id": "web.W01.anlamli-yapi",
+       "baslik": "Anlamlı sayfa yapısı",
+       "hedefler": [
+        "header, nav, main, section, article ve footer öğelerini yerinde kullanır.",
+        "div öğesini yalnız düzen için kullanır."
+       ],
+       "onBilgi": [
+        "web.W00.baglantilar-ve-resimler",
+        "web.W01.listeler-ve-tablolar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/Structuring_documents"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/main"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W01.anlamli-yapi.01",
+         "baslik": "Sayfanın bölgeleri"
+        },
+        {
+         "id": "web.W01.anlamli-yapi.02",
+         "baslik": "article ve section"
+        },
+        {
+         "id": "web.W01.anlamli-yapi.03",
+         "baslik": "div ve span ne zaman?"
+        },
+        {
+         "id": "web.W01.anlamli-yapi.04",
+         "baslik": "Düğme mi, bağlantı mı?"
+        },
+        {
+         "id": "web.W01.anlamli-yapi.05",
+         "baslik": "Hangi öğeyi seçmeliyim?"
+        }
+       ],
+       "uygulamaDersi": "web.w01-anlamli-yapi"
+      }
+     ]
+    },
+    {
+     "id": "web.W11",
+     "kod": "W11",
+     "baslik": "Metin ve tablo ayrıntıları",
+     "amac": "Metin parçalarına, listelere ve tablo hücrelerine doğru anlamı vermek.",
+     "konular": [
+      {
+       "id": "web.W11.metin-ogeleri",
+       "baslik": "Anlam taşıyan metin öğeleri",
+       "hedefler": [
+        "Alıntı, kısaltma, tarih ve kod için doğru öğeyi seçer.",
+        "br ve hr öğelerini boşluk için kullanmaz."
+       ],
+       "onBilgi": [
+        "web.W00.basliklar-ve-metin"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/Advanced_text_features"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/time"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W11.metin-ogeleri.01",
+         "baslik": "Metnin içindeki özel parçalar"
+        },
+        {
+         "id": "web.W11.metin-ogeleri.02",
+         "baslik": "Alıntı"
+        },
+        {
+         "id": "web.W11.metin-ogeleri.03",
+         "baslik": "Hangi öğe?"
+        },
+        {
+         "id": "web.W11.metin-ogeleri.04",
+         "baslik": "Boşluğu koruyan pre"
+        },
+        {
+         "id": "web.W11.metin-ogeleri.05",
+         "baslik": "Kısaltma"
+        }
+       ],
+       "uygulamaDersi": "web.w11-metin-ogeleri"
+      },
+      {
+       "id": "web.W11.liste-turleri",
+       "baslik": "Liste türleri",
+       "hedefler": [
+        "İç içe listeyi doğru yere yazar.",
+        "Terim ve açıklama çiftleri için dl kullanır."
+       ],
+       "onBilgi": [
+        "web.W01.listeler-ve-tablolar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/Lists"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/dl"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W11.liste-turleri.01",
+         "baslik": "İç içe liste"
+        },
+        {
+         "id": "web.W11.liste-turleri.02",
+         "baslik": "Terim ve açıklama"
+        },
+        {
+         "id": "web.W11.liste-turleri.03",
+         "baslik": "Hangi liste?"
+        },
+        {
+         "id": "web.W11.liste-turleri.04",
+         "baslik": "Numarayı ayarlamak"
+        },
+        {
+         "id": "web.W11.liste-turleri.05",
+         "baslik": "İşareti CSS ile değiştirmek"
+        }
+       ],
+       "uygulamaDersi": "web.w11-liste-turleri"
+      },
+      {
+       "id": "web.W11.birlesik-hucreler",
+       "baslik": "Birleşik hücreler",
+       "hedefler": [
+        "colspan ve rowspan sayısını satırdaki sütunlara göre bulur.",
+        "Başlık hücresinin neyi anlattığını scope ile söyler."
+       ],
+       "onBilgi": [
+        "web.W01.listeler-ve-tablolar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/Table_accessibility"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/td"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W11.birlesik-hucreler.01",
+         "baslik": "Yana doğru birleştirmek"
+        },
+        {
+         "id": "web.W11.birlesik-hucreler.02",
+         "baslik": "Aşağı doğru birleştirmek"
+        },
+        {
+         "id": "web.W11.birlesik-hucreler.03",
+         "baslik": "Satırı denetleme yolu"
+        },
+        {
+         "id": "web.W11.birlesik-hucreler.04",
+         "baslik": "Tablonun bölümleri ve scope"
+        },
+        {
+         "id": "web.W11.birlesik-hucreler.05",
+         "baslik": "Tabloyu yerleşim için kullanma"
+        }
+       ],
+       "uygulamaDersi": "web.w11-birlesik-hucreler"
+      },
+      {
+       "id": "web.W11.div-span-sinif",
+       "baslik": "div, span, sınıf ve kimlik",
+       "hedefler": [
+        "div ile span arasındaki farkı yerleşimden anlatır.",
+        "Sınıf ile kimliği doğru yerde kullanır."
+       ],
+       "onBilgi": [
+        "web.W01.anlamli-yapi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/div"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Global_attributes/class"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W11.div-span-sinif.01",
+         "baslik": "Biri blok, biri satır içi"
+        },
+        {
+         "id": "web.W11.div-span-sinif.02",
+         "baslik": "Sınıf ve kimlik"
+        },
+        {
+         "id": "web.W11.div-span-sinif.03",
+         "baslik": "Hangisini kullanmalı?"
+        },
+        {
+         "id": "web.W11.div-span-sinif.04",
+         "baslik": "İyi ad vermek"
+        },
+        {
+         "id": "web.W11.div-span-sinif.05",
+         "baslik": "data- nitelikleri"
+        }
+       ],
+       "uygulamaDersi": "web.w11-div-span-sinif"
+      }
+     ]
+    },
+    {
+     "id": "web.W02",
+     "kod": "W02",
+     "baslik": "Formlar",
+     "amac": "Kullanıcıdan bilgi almak ve yanlış bilgiyi anlaşılır biçimde bildirmek.",
+     "konular": [
+      {
+       "id": "web.W02.formlar",
+       "baslik": "Formlar",
+       "hedefler": [
+        "Her alanı bir etikete bağlar.",
+        "Bilgiye uygun alan türünü seçer."
+       ],
+       "onBilgi": [
+        "web.W01.anlamli-yapi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/HTML_forms"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/label"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W02.formlar.01",
+         "baslik": "Etiket ve alan"
+        },
+        {
+         "id": "web.W02.formlar.02",
+         "baslik": "Alan türleri"
+        },
+        {
+         "id": "web.W02.formlar.03",
+         "baslik": "Seçmek: onay kutusu, radyo ve liste"
+        },
+        {
+         "id": "web.W02.formlar.04",
+         "baslik": "placeholder etiketin yerini tutmaz"
+        },
+        {
+         "id": "web.W02.formlar.05",
+         "baslik": "Düğmenin türü"
+        }
+       ],
+       "uygulamaDersi": "web.w02-formlar"
+      },
+      {
+       "id": "web.W02.form-denetimi",
+       "baslik": "Form denetimi",
+       "hedefler": [
+        "required, minlength, pattern ve min/max ile denetim kurar.",
+        "Hatayı alanın yanında, ne yapılacağını söyleyen bir cümleyle yazar."
+       ],
+       "onBilgi": [
+        "web.W02.formlar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Extensions/Forms/Form_validation"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Attributes/pattern"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W02.form-denetimi.01",
+         "baslik": "Tarayıcının denetimi"
+        },
+        {
+         "id": "web.W02.form-denetimi.02",
+         "baslik": "Biçim istemek: pattern"
+        },
+        {
+         "id": "web.W02.form-denetimi.03",
+         "baslik": "Kendi iletini yazmak"
+        },
+        {
+         "id": "web.W02.form-denetimi.04",
+         "baslik": "Tarayıcı denetimi güvenlik değildir"
+        },
+        {
+         "id": "web.W02.form-denetimi.05",
+         "baslik": "Hatayı yalnız renkle göstermek yetmez"
+        }
+       ],
+       "uygulamaDersi": "web.w02-form-denetimi"
+      }
+     ]
+    },
+    {
+     "id": "web.W12",
+     "kod": "W12",
+     "baslik": "Form denetimleri",
+     "amac": "Her bilgi için uygun form denetimini seçmek ve veriyi doğru göndermek.",
+     "konular": [
+      {
+       "id": "web.W12.metin-alanlari",
+       "baslik": "Metin alanları",
+       "hedefler": [
+        "Bilgiye uygun type değerini seçer.",
+        "placeholder ile label farkını söyler."
+       ],
+       "onBilgi": [
+        "web.W02.formlar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/input"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/textarea"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W12.metin-alanlari.01",
+         "baslik": "Türler"
+        },
+        {
+         "id": "web.W12.metin-alanlari.02",
+         "baslik": "Uzun metin"
+        },
+        {
+         "id": "web.W12.metin-alanlari.03",
+         "baslik": "placeholder etiket değildir"
+        },
+        {
+         "id": "web.W12.metin-alanlari.04",
+         "baslik": "autocomplete"
+        },
+        {
+         "id": "web.W12.metin-alanlari.05",
+         "baslik": "readonly ve disabled"
+        }
+       ],
+       "uygulamaDersi": "web.w12-metin-alanlari"
+      },
+      {
+       "id": "web.W12.secim-denetimleri",
+       "baslik": "Seçim denetimleri",
+       "hedefler": [
+        "Onay kutusu, radyo düğmesi ve açılır liste arasında seçim yapar.",
+        "Seçenekleri fieldset ve legend ile gruplar."
+       ],
+       "onBilgi": [
+        "web.W12.metin-alanlari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/HTML_forms"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/select"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W12.secim-denetimleri.01",
+         "baslik": "Tek seçim mi, çok seçim mi?"
+        },
+        {
+         "id": "web.W12.secim-denetimleri.02",
+         "baslik": "Açılır liste"
+        },
+        {
+         "id": "web.W12.secim-denetimleri.03",
+         "baslik": "Seçim rehberi"
+        },
+        {
+         "id": "web.W12.secim-denetimleri.04",
+         "baslik": "Yazarken öneri vermek"
+        },
+        {
+         "id": "web.W12.secim-denetimleri.05",
+         "baslik": "İşaretlenmeyen kutu gönderilmez"
+        }
+       ],
+       "uygulamaDersi": "web.w12-secim-denetimleri"
+      },
+      {
+       "id": "web.W12.sayi-tarih-dosya",
+       "baslik": "Sayı, tarih ve dosya",
+       "hedefler": [
+        "min, max ve step ile izin verilen değerleri sınırlar.",
+        "progress ile meter arasındaki farkı söyler."
+       ],
+       "onBilgi": [
+        "web.W12.metin-alanlari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/input/number"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/input/date"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/progress"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W12.sayi-tarih-dosya.01",
+         "baslik": "Sayı ve aralık"
+        },
+        {
+         "id": "web.W12.sayi-tarih-dosya.02",
+         "baslik": "Tarih, saat, renk"
+        },
+        {
+         "id": "web.W12.sayi-tarih-dosya.03",
+         "baslik": "Dosya seçmek"
+        },
+        {
+         "id": "web.W12.sayi-tarih-dosya.04",
+         "baslik": "progress ve meter"
+        },
+        {
+         "id": "web.W12.sayi-tarih-dosya.05",
+         "baslik": "Gizli alan güvenli değildir"
+        }
+       ],
+       "uygulamaDersi": "web.w12-sayi-tarih-dosya"
+      },
+      {
+       "id": "web.W12.dugme-ve-gonderme",
+       "baslik": "Düğme ve gönderme",
+       "hedefler": [
+        "submit, button ve reset türlerini ayırır.",
+        "GET ile POST arasında seçim yapar."
+       ],
+       "onBilgi": [
+        "web.W02.form-denetimi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/button"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Extensions/Forms/Sending_and_retrieving_form_data"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W12.dugme-ve-gonderme.01",
+         "baslik": "Üç tür düğme"
+        },
+        {
+         "id": "web.W12.dugme-ve-gonderme.02",
+         "baslik": "Gönderilen veri"
+        },
+        {
+         "id": "web.W12.dugme-ve-gonderme.03",
+         "baslik": "GET mi, POST mu?"
+        },
+        {
+         "id": "web.W12.dugme-ve-gonderme.04",
+         "baslik": "Sunucusuz form"
+        },
+        {
+         "id": "web.W12.dugme-ve-gonderme.05",
+         "baslik": "Formun dışındaki düğme"
+        }
+       ],
+       "uygulamaDersi": "web.w12-dugme-ve-gonderme"
+      }
+     ]
+    },
+    {
+     "id": "web.W03",
+     "kod": "W03",
+     "baslik": "CSS temelleri",
+     "amac": "Öğeleri seçip biçimlendirmek ve çakışan kurallardan hangisinin uygulandığını bilmek.",
+     "konular": [
+      {
+       "id": "web.W03.css-kurali",
+       "baslik": "CSS kuralı ve seçiciler",
+       "hedefler": [
+        "Bir CSS kuralında seçici, özellik ve değeri gösterir.",
+        "Öğe, sınıf ve kimlik seçicisini ayırır."
+       ],
+       "onBilgi": [
+        "web.W01.anlamli-yapi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Getting_started"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Basic_selectors"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W03.css-kurali.01",
+         "baslik": "Kuralın parçaları"
+        },
+        {
+         "id": "web.W03.css-kurali.02",
+         "baslik": "Sınıf seçicisi"
+        },
+        {
+         "id": "web.W03.css-kurali.03",
+         "baslik": "Üç temel seçici"
+        },
+        {
+         "id": "web.W03.css-kurali.04",
+         "baslik": "İçteki öğeyi seçmek"
+        },
+        {
+         "id": "web.W03.css-kurali.05",
+         "baslik": "Duruma göre: hover ve focus-visible"
+        }
+       ],
+       "uygulamaDersi": "web.w03-css-kurali"
+      },
+      {
+       "id": "web.W03.oncelik-ve-kalitim",
+       "baslik": "Öncelik ve kalıtım",
+       "hedefler": [
+        "İki kuraldan hangisinin uygulandığını söyler.",
+        "Hangi özelliklerin çocuk öğelere geçtiğini ayırır."
+       ],
+       "onBilgi": [
+        "web.W03.css-kurali"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Handling_conflicts"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/--*"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W03.oncelik-ve-kalitim.01",
+         "baslik": "Aynı güçteyse son yazılan"
+        },
+        {
+         "id": "web.W03.oncelik-ve-kalitim.02",
+         "baslik": "Belirli olan kazanır"
+        },
+        {
+         "id": "web.W03.oncelik-ve-kalitim.03",
+         "baslik": "Gücü saymak"
+        },
+        {
+         "id": "web.W03.oncelik-ve-kalitim.04",
+         "baslik": "Kalıtım"
+        },
+        {
+         "id": "web.W03.oncelik-ve-kalitim.05",
+         "baslik": "!important neden son çaredir?"
+        },
+        {
+         "id": "web.W03.oncelik-ve-kalitim.06",
+         "baslik": "CSS değişkeni"
+        }
+       ],
+       "uygulamaDersi": "web.w03-oncelik-ve-kalitim"
+      },
+      {
+       "id": "web.W03.renk-ve-yazi",
+       "baslik": "Renk ve yazı",
+       "hedefler": [
+        "Rengi hex ve rgb biçiminde yazar.",
+        "px, em ve rem birimlerini ayırır.",
+        "Yazı ile zemin arasındaki karşıtlığı denetler."
+       ],
+       "onBilgi": [
+        "web.W03.oncelik-ve-kalitim"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Values_and_units"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Text_styling/Fundamentals"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W03.renk-ve-yazi.01",
+         "baslik": "Rengi yazmak"
+        },
+        {
+         "id": "web.W03.renk-ve-yazi.02",
+         "baslik": "Boyut birimleri"
+        },
+        {
+         "id": "web.W03.renk-ve-yazi.03",
+         "baslik": "Rahat okuma"
+        },
+        {
+         "id": "web.W03.renk-ve-yazi.04",
+         "baslik": "Karşıtlık"
+        },
+        {
+         "id": "web.W03.renk-ve-yazi.05",
+         "baslik": "Yazı tipi listesi"
+        },
+        {
+         "id": "web.W03.renk-ve-yazi.06",
+         "baslik": "Renk geçişi, saydamlık ve alt çizgi"
+        }
+       ],
+       "uygulamaDersi": "web.w03-renk-ve-yazi"
+      }
+     ]
+    },
+    {
+     "id": "web.W20",
+     "kod": "W20",
+     "baslik": "Seçiciler ve öncelik",
+     "amac": "Öğeleri ilişkisine, niteliğine ve durumuna göre seçip kural önceliğini hesaplamak.",
+     "konular": [
+      {
+       "id": "web.W20.css-ekleme-yollari",
+       "baslik": "CSS'yi sayfaya eklemek",
+       "hedefler": [
+        "CSS'yi üç yoldan ekler ve hangisinin ne zaman uygun olduğunu söyler.",
+        "Bir kuralın parçalarını adlandırır."
+       ],
+       "onBilgi": [
+        "web.W03.css-kurali"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Getting_started"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Debugging_CSS"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W20.css-ekleme-yollari.01",
+         "baslik": "Ayrı dosya: her zamanki yol"
+        },
+        {
+         "id": "web.W20.css-ekleme-yollari.02",
+         "baslik": "Sayfanın içinde: style öğesi"
+        },
+        {
+         "id": "web.W20.css-ekleme-yollari.03",
+         "baslik": "Öğenin üzerinde: style niteliği"
+        },
+        {
+         "id": "web.W20.css-ekleme-yollari.04",
+         "baslik": "Kuralın parçaları"
+        },
+        {
+         "id": "web.W20.css-ekleme-yollari.05",
+         "baslik": "Çalışmıyorsa sırayla bak"
+        },
+        {
+         "id": "web.W20.css-ekleme-yollari.06",
+         "baslik": "Açıklama ve yanlış satır"
+        }
+       ],
+       "uygulamaDersi": "web.w20-css-ekleme-yollari"
+      },
+      {
+       "id": "web.W20.birlesik-seciciler",
+       "baslik": "Birleşik seçiciler",
+       "hedefler": [
+        "Boşluk, >, + ve ~ birleştiricilerini ayırır.",
+        "Bitişik ve boşluklu yazımın farkını söyler."
+       ],
+       "onBilgi": [
+        "web.W20.css-ekleme-yollari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Combinators"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Selectors/Child_combinator"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W20.birlesik-seciciler.01",
+         "baslik": "İçindeki ve doğrudan çocuğu"
+        },
+        {
+         "id": "web.W20.birlesik-seciciler.02",
+         "baslik": "Kardeşler"
+        },
+        {
+         "id": "web.W20.birlesik-seciciler.03",
+         "baslik": "Boşluğa dikkat"
+        },
+        {
+         "id": "web.W20.birlesik-seciciler.04",
+         "baslik": "Boşluğu yalnız aralara koymak"
+        },
+        {
+         "id": "web.W20.birlesik-seciciler.05",
+         "baslik": "Uzun zincirden kaçın"
+        }
+       ],
+       "uygulamaDersi": "web.w20-birlesik-seciciler"
+      },
+      {
+       "id": "web.W20.nitelik-secicileri",
+       "baslik": "Nitelik seçicileri",
+       "hedefler": [
+        "Niteliğin varlığına, tam değerine ve bir bölümüne göre seçer.",
+        "Dış bağlantıya ve dosya türüne göre görünüm verir."
+       ],
+       "onBilgi": [
+        "web.W20.birlesik-seciciler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Attribute_selectors"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Selectors/Attribute_selectors"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W20.nitelik-secicileri.01",
+         "baslik": "Var mı, değeri ne?"
+        },
+        {
+         "id": "web.W20.nitelik-secicileri.02",
+         "baslik": "Başı, sonu, içi"
+        },
+        {
+         "id": "web.W20.nitelik-secicileri.03",
+         "baslik": "İşaretler"
+        },
+        {
+         "id": "web.W20.nitelik-secicileri.04",
+         "baslik": "data- ile durum göstermek"
+        },
+        {
+         "id": "web.W20.nitelik-secicileri.05",
+         "baslik": "Büyük-küçük harf"
+        }
+       ],
+       "uygulamaDersi": "web.w20-nitelik-secicileri"
+      },
+      {
+       "id": "web.W20.durum-siniflari",
+       "baslik": "Durum seçicileri",
+       "hedefler": [
+        "Kullanıcının etkileşimine göre biçim verir.",
+        "nth-child kalıplarını okur ve öğeye sıraya göre ulaşır."
+       ],
+       "onBilgi": [
+        "web.W20.nitelik-secicileri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Pseudo_classes_and_elements"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Selectors/:nth-child"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W20.durum-siniflari.01",
+         "baslik": "Etkileşim durumları"
+        },
+        {
+         "id": "web.W20.durum-siniflari.02",
+         "baslik": "Sıraya göre seçmek"
+        },
+        {
+         "id": "web.W20.durum-siniflari.03",
+         "baslik": "Form durumları"
+        },
+        {
+         "id": "web.W20.durum-siniflari.04",
+         "baslik": "Dışarıda bırakmak ve gruplamak"
+        },
+        {
+         "id": "web.W20.durum-siniflari.05",
+         "baslik": "Sözde öğeler"
+        }
+       ],
+       "uygulamaDersi": "web.w20-durum-siniflari"
+      },
+      {
+       "id": "web.W20.ozgulluk-hesabi",
+       "baslik": "Özgüllük hesabı",
+       "hedefler": [
+        "Seçicinin önceliğini üç sayı olarak hesaplar.",
+        "Eşitlikte ve !important durumunda kazananı bulur."
+       ],
+       "onBilgi": [
+        "web.W03.oncelik-ve-kalitim",
+        "web.W20.durum-siniflari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Handling_conflicts"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/At-rules/@layer"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W20.ozgulluk-hesabi.01",
+         "baslik": "Üç basamaklı puan"
+        },
+        {
+         "id": "web.W20.ozgulluk-hesabi.02",
+         "baslik": "Puanı yüksek olan kazanır"
+        },
+        {
+         "id": "web.W20.ozgulluk-hesabi.03",
+         "baslik": "Eşitlikte sonuncu kazanır"
+        },
+        {
+         "id": "web.W20.ozgulluk-hesabi.04",
+         "baslik": "Sıralamanın tamamı"
+        },
+        {
+         "id": "web.W20.ozgulluk-hesabi.05",
+         "baslik": "Puanı sıfırlayan :where()"
+        },
+        {
+         "id": "web.W20.ozgulluk-hesabi.06",
+         "baslik": "Katmanlar"
+        }
+       ],
+       "uygulamaDersi": "web.w20-ozgulluk-hesabi"
+      },
+      {
+       "id": "web.W20.ozel-degerler",
+       "baslik": "Kalıtım ve özel değerler",
+       "hedefler": [
+        "Hangi özelliklerin devralındığını tahmin eder.",
+        "inherit, initial, unset ve revert değerlerini ayırır."
+       ],
+       "onBilgi": [
+        "web.W20.ozgulluk-hesabi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Handling_conflicts"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Values/revert"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/all"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W20.ozel-degerler.01",
+         "baslik": "Neler devralınır?"
+        },
+        {
+         "id": "web.W20.ozel-degerler.02",
+         "baslik": "inherit: üsttekini al"
+        },
+        {
+         "id": "web.W20.ozel-degerler.03",
+         "baslik": "Dört sözcük"
+        },
+        {
+         "id": "web.W20.ozel-degerler.04",
+         "baslik": "initial ile revert farkı"
+        },
+        {
+         "id": "web.W20.ozel-degerler.05",
+         "baslik": "all ile hepsini birden"
+        }
+       ],
+       "uygulamaDersi": "web.w20-ozel-degerler"
+      }
+     ]
+    },
+    {
+     "id": "web.W21",
+     "kod": "W21",
+     "baslik": "Renk ve yazı ayrıntıları",
+     "amac": "Renk, arka plan, yazı ve birimleri okunabilirliği koruyarak kullanmak.",
+     "konular": [
+      {
+       "id": "web.W21.renk-bicimleri",
+       "baslik": "Renk biçimleri",
+       "hedefler": [
+        "HEX, RGB ve HSL yazımlarını birbirine çevirir.",
+        "Yazı ile zemin arasındaki karşıtlığı denetler."
+       ],
+       "onBilgi": [
+        "web.W03.renk-ve-yazi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Values/color_value"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W21.renk-bicimleri.01",
+         "baslik": "Aynı renk, üç yazım"
+        },
+        {
+         "id": "web.W21.renk-bicimleri.02",
+         "baslik": "Saydamlık"
+        },
+        {
+         "id": "web.W21.renk-bicimleri.03",
+         "baslik": "Hangisi ne zaman?"
+        },
+        {
+         "id": "web.W21.renk-bicimleri.04",
+         "baslik": "Okunabilirlik: karşıtlık oranı"
+        },
+        {
+         "id": "web.W21.renk-bicimleri.05",
+         "baslik": "Açık ve koyu tonlar"
+        }
+       ],
+       "uygulamaDersi": "web.w21-renk-bicimleri"
+      },
+      {
+       "id": "web.W21.arka-planlar",
+       "baslik": "Arka plan resmi",
+       "hedefler": [
+        "Resmin yinelenmesini, konumunu ve boyutunu ayarlar.",
+        "cover ile contain arasında seçim yapar."
+       ],
+       "onBilgi": [
+        "web.W21.renk-bicimleri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Backgrounds_and_borders"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/background-size"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W21.arka-planlar.01",
+         "baslik": "Yineleme, konum, boyut"
+        },
+        {
+         "id": "web.W21.arka-planlar.02",
+         "baslik": "cover ve contain"
+        },
+        {
+         "id": "web.W21.arka-planlar.03",
+         "baslik": "Kısa yazım"
+        },
+        {
+         "id": "web.W21.arka-planlar.04",
+         "baslik": "Resim üstünde okunan yazı"
+        },
+        {
+         "id": "web.W21.arka-planlar.05",
+         "baslik": "img mi, arka plan mı?"
+        }
+       ],
+       "uygulamaDersi": "web.w21-arka-planlar"
+      },
+      {
+       "id": "web.W21.renk-gecisleri",
+       "baslik": "Renk geçişleri",
+       "hedefler": [
+        "Doğrusal, dairesel ve konik geçiş yazar.",
+        "Renk duraklarıyla keskin şerit elde eder."
+       ],
+       "onBilgi": [
+        "web.W21.arka-planlar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Values/gradient/linear-gradient"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Values/gradient/conic-gradient"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W21.renk-gecisleri.01",
+         "baslik": "Doğrusal geçiş"
+        },
+        {
+         "id": "web.W21.renk-gecisleri.02",
+         "baslik": "Duraklar ve keskin şerit"
+        },
+        {
+         "id": "web.W21.renk-gecisleri.03",
+         "baslik": "Üç tür"
+        },
+        {
+         "id": "web.W21.renk-gecisleri.04",
+         "baslik": "Pasta grafiği"
+        },
+        {
+         "id": "web.W21.renk-gecisleri.05",
+         "baslik": "Yazı üstüne geçiş"
+        }
+       ],
+       "uygulamaDersi": "web.w21-renk-gecisleri"
+      },
+      {
+       "id": "web.W21.yazi-tipleri",
+       "baslik": "Yazı tipleri",
+       "hedefler": [
+        "Yedekli font-family listesi yazar.",
+        "Kalınlık, eğiklik ve kısa font yazımını kullanır."
+       ],
+       "onBilgi": [
+        "web.W03.renk-ve-yazi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Text_styling/Fundamentals"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Text_styling/Web_fonts"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W21.yazi-tipleri.01",
+         "baslik": "Yazı tipi listesi"
+        },
+        {
+         "id": "web.W21.yazi-tipleri.02",
+         "baslik": "Kalınlık ve eğiklik"
+        },
+        {
+         "id": "web.W21.yazi-tipleri.03",
+         "baslik": "Yazı tipi dosyası eklemek"
+        },
+        {
+         "id": "web.W21.yazi-tipleri.04",
+         "baslik": "Kısa yazım"
+        },
+        {
+         "id": "web.W21.yazi-tipleri.05",
+         "baslik": "Türkçe harfler"
+        }
+       ],
+       "uygulamaDersi": "web.w21-yazi-tipleri"
+      },
+      {
+       "id": "web.W21.metin-bicimi",
+       "baslik": "Metin biçimi",
+       "hedefler": [
+        "Satır yüksekliği, uzunluğu ve hizalamayı okunabilirlik için ayarlar.",
+        "Uzun metni kısaltır, büyük harfe çevirir ve süslemesini değiştirir."
+       ],
+       "onBilgi": [
+        "web.W21.yazi-tipleri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Text_styling/Fundamentals"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/line-height"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/text-overflow"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W21.metin-bicimi.01",
+         "baslik": "Okunan paragraf"
+        },
+        {
+         "id": "web.W21.metin-bicimi.02",
+         "baslik": "Hizalama ve süsleme"
+        },
+        {
+         "id": "web.W21.metin-bicimi.03",
+         "baslik": "Sık kullanılan metin özellikleri"
+        },
+        {
+         "id": "web.W21.metin-bicimi.04",
+         "baslik": "Tek satırda üç nokta"
+        },
+        {
+         "id": "web.W21.metin-bicimi.05",
+         "baslik": "Büyük harfi CSS'ye bırak"
+        }
+       ],
+       "uygulamaDersi": "web.w21-metin-bicimi"
+      },
+      {
+       "id": "web.W21.birimler",
+       "baslik": "CSS birimleri",
+       "hedefler": [
+        "em ile rem farkını hesaplar.",
+        "Yüzde, vw ve vh değerlerini piksele çevirir."
+       ],
+       "onBilgi": [
+        "web.W21.yazi-tipleri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Values_and_units"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Values/length"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W21.birimler.01",
+         "baslik": "rem ve em"
+        },
+        {
+         "id": "web.W21.birimler.02",
+         "baslik": "Yüzde neyin yüzdesi?"
+        },
+        {
+         "id": "web.W21.birimler.03",
+         "baslik": "Hangi birim nerede?"
+        },
+        {
+         "id": "web.W21.birimler.04",
+         "baslik": "em zinciri"
+        },
+        {
+         "id": "web.W21.birimler.05",
+         "baslik": "vh ve telefon"
+        }
+       ],
+       "uygulamaDersi": "web.w21-birimler"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "web.orta",
+   "baslik": "Orta",
+   "sinir": "Medya ve çizim öğeleri, kutu modeli, flexbox, grid, konumlandırma ve duyarlı tasarım.",
+   "moduller": [
+    {
+     "id": "web.W13",
+     "kod": "W13",
+     "baslik": "Etkileşim ve medya",
+     "amac": "Açılır bölüm, pencere, medya, çizim ve uyarlanan resim eklemek.",
+     "konular": [
+      {
+       "id": "web.W13.ayrinti-ve-pencere",
+       "baslik": "Açılır bölüm ve pencere",
+       "hedefler": [
+        "details ve summary ile açılır bölüm kurar.",
+        "dialog öğesini açar, kapatır ve sonucunu okur."
+       ],
+       "onBilgi": [
+        "web.W12.dugme-ve-gonderme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/details"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/dialog"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W13.ayrinti-ve-pencere.01",
+         "baslik": "Açılır bölüm"
+        },
+        {
+         "id": "web.W13.ayrinti-ve-pencere.02",
+         "baslik": "Pencere"
+        },
+        {
+         "id": "web.W13.ayrinti-ve-pencere.03",
+         "baslik": "show ile showModal farkı"
+        },
+        {
+         "id": "web.W13.ayrinti-ve-pencere.04",
+         "baslik": "Aynı anda bir bölüm açık kalsın"
+        }
+       ],
+       "uygulamaDersi": "web.w13-ayrinti-ve-pencere"
+      },
+      {
+       "id": "web.W13.ses-ve-video",
+       "baslik": "Ses ve video",
+       "hedefler": [
+        "audio ve video öğelerini denetimleriyle ekler.",
+        "Altyazı, afiş resmi ve yedek biçim kullanır."
+       ],
+       "onBilgi": [
+        "web.W10.adres-yollari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/HTML_video_and_audio"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/video"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W13.ses-ve-video.01",
+         "baslik": "Oynatıcı eklemek"
+        },
+        {
+         "id": "web.W13.ses-ve-video.02",
+         "baslik": "Nitelikler"
+        },
+        {
+         "id": "web.W13.ses-ve-video.03",
+         "baslik": "Altyazı"
+        },
+        {
+         "id": "web.W13.ses-ve-video.04",
+         "baslik": "Kendiliğinden oynatma"
+        },
+        {
+         "id": "web.W13.ses-ve-video.05",
+         "baslik": "Birden çok biçim"
+        }
+       ],
+       "uygulamaDersi": "web.w13-ses-ve-video"
+      },
+      {
+       "id": "web.W13.svg",
+       "baslik": "SVG çizimleri",
+       "hedefler": [
+        "viewBox ile ekran boyutu arasındaki farkı açıklar.",
+        "Dikdörtgen, daire, çizgi ve yol çizer."
+       ],
+       "onBilgi": [
+        "web.W00.baglantilar-ve-resimler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/Including_vector_graphics_in_HTML"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/SVG/Reference/Attribute/viewBox"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W13.svg.01",
+         "baslik": "İlk çizim"
+        },
+        {
+         "id": "web.W13.svg.02",
+         "baslik": "viewBox: çizimin kendi birimi"
+        },
+        {
+         "id": "web.W13.svg.03",
+         "baslik": "Yol komutları"
+        },
+        {
+         "id": "web.W13.svg.04",
+         "baslik": "Renk CSS'den gelsin"
+        },
+        {
+         "id": "web.W13.svg.05",
+         "baslik": "Erişilebilir adı"
+        }
+       ],
+       "uygulamaDersi": "web.w13-svg"
+      },
+      {
+       "id": "web.W13.canvas",
+       "baslik": "Canvas ile çizim",
+       "hedefler": [
+        "2d bağlamıyla dikdörtgen, çizgi, daire ve yazı çizer.",
+        "SVG ile canvas arasında seçim yapar."
+       ],
+       "onBilgi": [
+        "web.W13.svg"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/canvas"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/API/Canvas_API/Tutorial/Drawing_shapes"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W13.canvas.01",
+         "baslik": "Boya ve fırça"
+        },
+        {
+         "id": "web.W13.canvas.02",
+         "baslik": "Çizgi, daire ve yazı"
+        },
+        {
+         "id": "web.W13.canvas.03",
+         "baslik": "Silip yeniden çizmek"
+        },
+        {
+         "id": "web.W13.canvas.04",
+         "baslik": "SVG mi, canvas mı?"
+        },
+        {
+         "id": "web.W13.canvas.05",
+         "baslik": "Laboratuvarda desteklenenler"
+        }
+       ],
+       "uygulamaDersi": "web.w13-canvas"
+      },
+      {
+       "id": "web.W13.duyarli-resimler",
+       "baslik": "Uyarlanan resimler",
+       "hedefler": [
+        "srcset ve sizes değerlerini birlikte okur.",
+        "picture ile ekrana göre farklı kırpılmış resim verir."
+       ],
+       "onBilgi": [
+        "web.W13.svg",
+        "web.W10.belge-bilgileri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/HTML_images"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/picture"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Guides/Responsive_images"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W13.duyarli-resimler.01",
+         "baslik": "Seçenekleri listele, tarayıcı seçsin"
+        },
+        {
+         "id": "web.W13.duyarli-resimler.02",
+         "baslik": "picture ile başka resim"
+        },
+        {
+         "id": "web.W13.duyarli-resimler.03",
+         "baslik": "Hangi biçim?"
+        },
+        {
+         "id": "web.W13.duyarli-resimler.04",
+         "baslik": "Tembel yükleme"
+        }
+       ],
+       "uygulamaDersi": "web.w13-duyarli-resimler"
+      }
+     ]
+    },
+    {
+     "id": "web.W04",
+     "kod": "W04",
+     "baslik": "Kutu modeli",
+     "amac": "Kutunun kapladığı yeri hesaplamak ve gösterim biçimini seçmek.",
+     "konular": [
+      {
+       "id": "web.W04.kutu-modeli",
+       "baslik": "Kutu modeli",
+       "hedefler": [
+        "İçerik, padding, border ve margin katmanlarını sırayla gösterir.",
+        "Kutunun ekranda kapladığı genişliği hesaplar."
+       ],
+       "onBilgi": [
+        "web.W03.css-kurali"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Box_model"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/box-sizing"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W04.kutu-modeli.01",
+         "baslik": "Dört katman"
+        },
+        {
+         "id": "web.W04.kutu-modeli.02",
+         "baslik": "width neyin genişliği?"
+        },
+        {
+         "id": "web.W04.kutu-modeli.03",
+         "baslik": "Dört kenarı kısa yazmak"
+        },
+        {
+         "id": "web.W04.kutu-modeli.04",
+         "baslik": "Dış boşluklar birleşir"
+        },
+        {
+         "id": "web.W04.kutu-modeli.05",
+         "baslik": "Taşan içerik"
+        },
+        {
+         "id": "web.W04.kutu-modeli.06",
+         "baslik": "Yuvarlak köşe ve gölge"
+        },
+        {
+         "id": "web.W04.kutu-modeli.07",
+         "baslik": "Yaygın başlangıç satırı"
+        }
+       ],
+       "uygulamaDersi": "web.w04-kutu-modeli"
+      },
+      {
+       "id": "web.W04.blok-ve-satirici",
+       "baslik": "Blok ve satır içi öğeler",
+       "hedefler": [
+        "block, inline ve inline-block davranışını ayırır.",
+        "Öğeyi gizleme yollarının farkını söyler."
+       ],
+       "onBilgi": [
+        "web.W04.kutu-modeli"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Box_model"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/display"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W04.blok-ve-satirici.01",
+         "baslik": "Blok ve satır içi"
+        },
+        {
+         "id": "web.W04.blok-ve-satirici.02",
+         "baslik": "inline-block"
+        },
+        {
+         "id": "web.W04.blok-ve-satirici.03",
+         "baslik": "Gizlemek"
+        },
+        {
+         "id": "web.W04.blok-ve-satirici.04",
+         "baslik": "Ortalamak"
+        }
+       ],
+       "uygulamaDersi": "web.w04-blok-ve-satirici"
+      }
+     ]
+    },
+    {
+     "id": "web.W22",
+     "kod": "W22",
+     "baslik": "Kutunun ayrıntıları",
+     "amac": "Kutunun sınırlarını, çerçevesini, taşmasını ve görünürlüğünü denetlemek.",
+     "konular": [
+      {
+       "id": "web.W22.olcu-sinirlari",
+       "baslik": "Ölçü sınırları",
+       "hedefler": [
+        "width, min-width ve max-width birlikteyken sonucu hesaplar.",
+        "Kutuyu ortalar ve en-boy oranı verir."
+       ],
+       "onBilgi": [
+        "web.W04.kutu-modeli",
+        "web.W21.birimler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Sizing"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/aspect-ratio"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W22.olcu-sinirlari.01",
+         "baslik": "Sayfa gövdesinin kalıbı"
+        },
+        {
+         "id": "web.W22.olcu-sinirlari.02",
+         "baslik": "Sınırlar çakışınca"
+        },
+        {
+         "id": "web.W22.olcu-sinirlari.03",
+         "baslik": "height yerine min-height"
+        },
+        {
+         "id": "web.W22.olcu-sinirlari.04",
+         "baslik": "En-boy oranı"
+        },
+        {
+         "id": "web.W22.olcu-sinirlari.05",
+         "baslik": "İçeriğe göre genişlik"
+        }
+       ],
+       "uygulamaDersi": "web.w22-olcu-sinirlari"
+      },
+      {
+       "id": "web.W22.kenar-ve-golge",
+       "baslik": "Kenarlık, gölge ve dış çizgi",
+       "hedefler": [
+        "Kenarlık, köşe yuvarlaklığı ve gölgeyi yazar.",
+        "Yerleşimi etkilemeyen vurgu seçer."
+       ],
+       "onBilgi": [
+        "web.W22.olcu-sinirlari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Backgrounds_and_borders"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/box-shadow"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W22.kenar-ve-golge.01",
+         "baslik": "Kenarlık"
+        },
+        {
+         "id": "web.W22.kenar-ve-golge.02",
+         "baslik": "Köşe ve gölge"
+        },
+        {
+         "id": "web.W22.kenar-ve-golge.03",
+         "baslik": "Kutuyu büyüten ve büyütmeyen çizgiler"
+        },
+        {
+         "id": "web.W22.kenar-ve-golge.04",
+         "baslik": "Zıplamayan düğme"
+        },
+        {
+         "id": "web.W22.kenar-ve-golge.05",
+         "baslik": "Birden çok gölge"
+        }
+       ],
+       "uygulamaDersi": "web.w22-kenar-ve-golge"
+      },
+      {
+       "id": "web.W22.tasma",
+       "baslik": "Taşma",
+       "hedefler": [
+        "overflow değerleri arasında seçim yapar.",
+        "Taşmanın nedenini bulup kaydırma yerine çözer."
+       ],
+       "onBilgi": [
+        "web.W22.olcu-sinirlari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Overflow"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/overflow"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W22.tasma.01",
+         "baslik": "Dört davranış"
+        },
+        {
+         "id": "web.W22.tasma.02",
+         "baslik": "Geniş tablo"
+        },
+        {
+         "id": "web.W22.tasma.03",
+         "baslik": "Önce nedenini ara"
+        },
+        {
+         "id": "web.W22.tasma.04",
+         "baslik": "Uzun sözcüğü bölmek"
+        },
+        {
+         "id": "web.W22.tasma.05",
+         "baslik": "Satır sayısını sınırlamak"
+        }
+       ],
+       "uygulamaDersi": "web.w22-tasma"
+      },
+      {
+       "id": "web.W22.gorunurluk",
+       "baslik": "Görünürlük ve saydamlık",
+       "hedefler": [
+        "display değerlerinin yerleşime etkisini söyler.",
+        "Duruma uygun gizleme yolunu seçer."
+       ],
+       "onBilgi": [
+        "web.W22.tasma"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/display"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/visibility"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W22.gorunurluk.01",
+         "baslik": "block, inline, inline-block"
+        },
+        {
+         "id": "web.W22.gorunurluk.02",
+         "baslik": "Dört gizleme yolu"
+        },
+        {
+         "id": "web.W22.gorunurluk.03",
+         "baslik": "Karşılaştırma"
+        },
+        {
+         "id": "web.W22.gorunurluk.04",
+         "baslik": "Yalnız ekran okuyucu için metin"
+        },
+        {
+         "id": "web.W22.gorunurluk.05",
+         "baslik": "opacity: 0 tuzağı"
+        }
+       ],
+       "uygulamaDersi": "web.w22-gorunurluk"
+      }
+     ]
+    },
+    {
+     "id": "web.W05",
+     "kod": "W05",
+     "baslik": "Yerleşim",
+     "amac": "Öğeleri satır, sütun ve katman olarak yerleştirmek.",
+     "konular": [
+      {
+       "id": "web.W05.flexbox",
+       "baslik": "Flexbox",
+       "hedefler": [
+        "Öğeleri satıra dizip aralarına boşluk koyar.",
+        "Ana eksen ile çapraz eksende hizalama yapar."
+       ],
+       "onBilgi": [
+        "web.W04.blok-ve-satirici"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/CSS_layout/Flexbox"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/justify-content"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W05.flexbox.01",
+         "baslik": "Satıra dizmek"
+        },
+        {
+         "id": "web.W05.flexbox.02",
+         "baslik": "Boşluğu paylaştırmak"
+        },
+        {
+         "id": "web.W05.flexbox.03",
+         "baslik": "Kalan yeri doldurmak"
+        },
+        {
+         "id": "web.W05.flexbox.04",
+         "baslik": "Yön ve sarma"
+        },
+        {
+         "id": "web.W05.flexbox.05",
+         "baslik": "Hangi özellik nereye yazılır?"
+        }
+       ],
+       "uygulamaDersi": "web.w05-flexbox"
+      },
+      {
+       "id": "web.W05.grid",
+       "baslik": "Grid",
+       "hedefler": [
+        "fr birimiyle sütun kurar.",
+        "Bir öğeyi birden çok sütuna yayar."
+       ],
+       "onBilgi": [
+        "web.W05.flexbox"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/CSS_layout/Grids"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/grid-template-columns"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W05.grid.01",
+         "baslik": "Sütunları tanımlamak"
+        },
+        {
+         "id": "web.W05.grid.02",
+         "baslik": "Yinelenen sütunlar"
+        },
+        {
+         "id": "web.W05.grid.03",
+         "baslik": "Birden çok sütuna yaymak"
+        },
+        {
+         "id": "web.W05.grid.04",
+         "baslik": "Ekrana göre sütun sayısı"
+        },
+        {
+         "id": "web.W05.grid.05",
+         "baslik": "Flex mi, grid mi?"
+        }
+       ],
+       "uygulamaDersi": "web.w05-grid"
+      },
+      {
+       "id": "web.W05.konumlandirma",
+       "baslik": "Konumlandırma",
+       "hedefler": [
+        "relative, absolute, fixed ve sticky değerlerini ayırır.",
+        "Öğeyi istenen üst öğeye göre konumlandırır."
+       ],
+       "onBilgi": [
+        "web.W05.grid"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/CSS_layout/Positioning"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/position"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W05.konumlandirma.01",
+         "baslik": "absolute neye göre?"
+        },
+        {
+         "id": "web.W05.konumlandirma.02",
+         "baslik": "relative: yerinden kaydırmak"
+        },
+        {
+         "id": "web.W05.konumlandirma.03",
+         "baslik": "sticky: kaydırınca yapışan başlık"
+        },
+        {
+         "id": "web.W05.konumlandirma.04",
+         "baslik": "Dört değerin farkı"
+        },
+        {
+         "id": "web.W05.konumlandirma.05",
+         "baslik": "Üst üste binenler: z-index"
+        }
+       ],
+       "uygulamaDersi": "web.w05-konumlandirma"
+      },
+      {
+       "id": "web.W05.grid-alanlari",
+       "baslik": "Adlandırılmış grid alanları",
+       "hedefler": [
+        "Sayfanın krokisini grid-template-areas ile yazar.",
+        "Bir öğeyi grid-area ile alanına yerleştirir."
+       ],
+       "onBilgi": [
+        "web.W05.konumlandirma"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/grid-template-areas"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/CSS_layout/Grids"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W05.grid-alanlari.01",
+         "baslik": "Krokiyi yaz"
+        },
+        {
+         "id": "web.W05.grid-alanlari.02",
+         "baslik": "Boş bırakılan hücre"
+        },
+        {
+         "id": "web.W05.grid-alanlari.03",
+         "baslik": "Satır yüksekliği"
+        },
+        {
+         "id": "web.W05.grid-alanlari.04",
+         "baslik": "Krokinin iki kuralı"
+        },
+        {
+         "id": "web.W05.grid-alanlari.05",
+         "baslik": "Görünen sıra ve okuma sırası"
+        }
+       ],
+       "uygulamaDersi": "web.w05-grid-alanlari"
+      },
+      {
+       "id": "web.W05.sozde-ogeler",
+       "baslik": "Sözde öğeler ve sıraya göre seçim",
+       "hedefler": [
+        "::before ve ::after ile süs ekler.",
+        "nth-child ile sırasına göre öğe seçer."
+       ],
+       "onBilgi": [
+        "web.W05.grid-alanlari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Selectors/::before"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Selectors/:nth-child"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W05.sozde-ogeler.01",
+         "baslik": "::before ve ::after"
+        },
+        {
+         "id": "web.W05.sozde-ogeler.02",
+         "baslik": "Rozet"
+        },
+        {
+         "id": "web.W05.sozde-ogeler.03",
+         "baslik": "Sırasına göre seçmek"
+        },
+        {
+         "id": "web.W05.sozde-ogeler.04",
+         "baslik": "Bilgiyi content içine yazma"
+        },
+        {
+         "id": "web.W05.sozde-ogeler.05",
+         "baslik": "nth-child nasıl sayar?"
+        }
+       ],
+       "uygulamaDersi": "web.w05-sozde-ogeler"
+      }
+     ]
+    },
+    {
+     "id": "web.W23",
+     "kod": "W23",
+     "baslik": "Yerleşim ayrıntıları",
+     "amac": "Flexbox ve grid'de boşluğun nasıl dağıldığını hesaplamak, katman sorununu çözmek.",
+     "konular": [
+      {
+       "id": "web.W23.flex-hizalama",
+       "baslik": "Flex ile hizalama",
+       "hedefler": [
+        "Ana ve çapraz ekseni yöne göre bulur.",
+        "justify-content, align-items ve align-self'i doğru eksende kullanır."
+       ],
+       "onBilgi": [
+        "web.W05.flexbox"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/CSS_layout/Flexbox"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/align-items"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W23.flex-hizalama.01",
+         "baslik": "İki eksen"
+        },
+        {
+         "id": "web.W23.flex-hizalama.02",
+         "baslik": "Boşluğu dağıtmak"
+        },
+        {
+         "id": "web.W23.flex-hizalama.03",
+         "baslik": "Hangi özellik nereye?"
+        },
+        {
+         "id": "web.W23.flex-hizalama.04",
+         "baslik": "Tek öğeyi uca itmek"
+        },
+        {
+         "id": "web.W23.flex-hizalama.05",
+         "baslik": "stretch ve baseline"
+        }
+       ],
+       "uygulamaDersi": "web.w23-flex-hizalama"
+      },
+      {
+       "id": "web.W23.flex-paylasim",
+       "baslik": "Flex ile yer paylaşma",
+       "hedefler": [
+        "Kalan boşluğun paylaşımını hesaplar.",
+        "Sarma ve en küçük genişlik sorununu çözer."
+       ],
+       "onBilgi": [
+        "web.W23.flex-hizalama"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/flex"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/CSS_layout/Flexbox"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W23.flex-paylasim.01",
+         "baslik": "Boşluğu paylaşmak: flex-grow"
+        },
+        {
+         "id": "web.W23.flex-paylasim.02",
+         "baslik": "Kısa yazım: flex"
+        },
+        {
+         "id": "web.W23.flex-paylasim.03",
+         "baslik": "Sarma"
+        },
+        {
+         "id": "web.W23.flex-paylasim.04",
+         "baslik": "Küçülme ve min-width: 0"
+        },
+        {
+         "id": "web.W23.flex-paylasim.05",
+         "baslik": "order kullanırken"
+        }
+       ],
+       "uygulamaDersi": "web.w23-flex-paylasim"
+      },
+      {
+       "id": "web.W23.grid-sutunlari",
+       "baslik": "Grid sütunları",
+       "hedefler": [
+        "fr, minmax, repeat ve auto-fit birlikte okur.",
+        "Kendiliğinden açılan satırların yüksekliğini ayarlar."
+       ],
+       "onBilgi": [
+        "web.W05.grid"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/CSS_layout/Grids"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Values/minmax"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W23.grid-sutunlari.01",
+         "baslik": "Sabit, esnek ve içerik kadar"
+        },
+        {
+         "id": "web.W23.grid-sutunlari.02",
+         "baslik": "Ekrana göre sütun sayısı"
+        },
+        {
+         "id": "web.W23.grid-sutunlari.03",
+         "baslik": "auto-fit ve auto-fill"
+        },
+        {
+         "id": "web.W23.grid-sutunlari.04",
+         "baslik": "Kendiliğinden açılan satırlar"
+        },
+        {
+         "id": "web.W23.grid-sutunlari.05",
+         "baslik": "Dar ekranda taşma"
+        }
+       ],
+       "uygulamaDersi": "web.w23-grid-sutunlari"
+      },
+      {
+       "id": "web.W23.grid-yerlestirme",
+       "baslik": "Grid içinde yerleştirme",
+       "hedefler": [
+        "Çizgi numarası ve span ile öğeyi yayar.",
+        "grid-template-areas ile sayfa iskeleti kurar."
+       ],
+       "onBilgi": [
+        "web.W23.grid-sutunlari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/CSS_layout/Grids"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/grid-template-areas"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W23.grid-yerlestirme.01",
+         "baslik": "Çizgi numaraları"
+        },
+        {
+         "id": "web.W23.grid-yerlestirme.02",
+         "baslik": "Adlandırılmış bölgeler"
+        },
+        {
+         "id": "web.W23.grid-yerlestirme.03",
+         "baslik": "Hizalama"
+        },
+        {
+         "id": "web.W23.grid-yerlestirme.04",
+         "baslik": "Üst üste yerleştirmek"
+        },
+        {
+         "id": "web.W23.grid-yerlestirme.05",
+         "baslik": "Flex mi, grid mi?"
+        }
+       ],
+       "uygulamaDersi": "web.w23-grid-yerlestirme"
+      },
+      {
+       "id": "web.W23.katmanlar",
+       "baslik": "Katman sırası",
+       "hedefler": [
+        "z-index'in hangi öğelerde çalıştığını söyler.",
+        "Yığın bağlamını bulup sorunu doğru yerde çözer."
+       ],
+       "onBilgi": [
+        "web.W05.konumlandirma"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/z-index"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/CSS_layout/Positioning"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W23.katmanlar.01",
+         "baslik": "Hangisi üstte?"
+        },
+        {
+         "id": "web.W23.katmanlar.02",
+         "baslik": "Yığın bağlamı"
+        },
+        {
+         "id": "web.W23.katmanlar.03",
+         "baslik": "Yeni bağlam açanlar"
+        },
+        {
+         "id": "web.W23.katmanlar.04",
+         "baslik": "Sorunu bulma yolu"
+        },
+        {
+         "id": "web.W23.katmanlar.05",
+         "baslik": "Bağlamı bilerek açmak"
+        }
+       ],
+       "uygulamaDersi": "web.w23-katmanlar"
+      }
+     ]
+    },
+    {
+     "id": "web.W06",
+     "kod": "W06",
+     "baslik": "Duyarlı tasarım",
+     "amac": "Sayfayı her genişliğe uydurmak ve hareketi ölçülü kullanmak.",
+     "konular": [
+      {
+       "id": "web.W06.duyarli-tasarim",
+       "baslik": "Her ekrana uyan sayfa",
+       "hedefler": [
+        "Resim ve kapsayıcıyı ekrana sığdırır.",
+        "Ekran sorgusuyla yerleşimi değiştirir."
+       ],
+       "onBilgi": [
+        "web.W05.grid"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/CSS_layout/Responsive_Design"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/CSS_layout/Media_queries"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W06.duyarli-tasarim.01",
+         "baslik": "Sabit değil, en çok"
+        },
+        {
+         "id": "web.W06.duyarli-tasarim.02",
+         "baslik": "Ekran sorgusu"
+        },
+        {
+         "id": "web.W06.duyarli-tasarim.03",
+         "baslik": "Resmi sığdırmak"
+        },
+        {
+         "id": "web.W06.duyarli-tasarim.04",
+         "baslik": "viewport satırı"
+        },
+        {
+         "id": "web.W06.duyarli-tasarim.05",
+         "baslik": "Kırılma noktası nasıl seçilir?"
+        },
+        {
+         "id": "web.W06.duyarli-tasarim.06",
+         "baslik": "Dokunma alanı"
+        }
+       ],
+       "uygulamaDersi": "web.w06-duyarli-tasarim"
+      },
+      {
+       "id": "web.W06.hesaplanan-olculer",
+       "baslik": "Hesaplanan ölçüler",
+       "hedefler": [
+        "calc ile farklı birimleri birlikte kullanır.",
+        "clamp ile alt ve üst sınırı olan bir ölçü yazar."
+       ],
+       "onBilgi": [
+        "web.W06.duyarli-tasarim"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Values/calc"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Values/clamp"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Values_and_units"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W06.hesaplanan-olculer.01",
+         "baslik": "calc: birimleri karıştır"
+        },
+        {
+         "id": "web.W06.hesaplanan-olculer.02",
+         "baslik": "vw: ekranın yüzdesi"
+        },
+        {
+         "id": "web.W06.hesaplanan-olculer.03",
+         "baslik": "clamp: en az, istenen, en çok"
+        },
+        {
+         "id": "web.W06.hesaplanan-olculer.04",
+         "baslik": "min ve max"
+        },
+        {
+         "id": "web.W06.hesaplanan-olculer.05",
+         "baslik": "Yazı boyutunda rem kullan"
+        }
+       ],
+       "uygulamaDersi": "web.w06-hesaplanan-olculer"
+      },
+      {
+       "id": "web.W06.resim-orani",
+       "baslik": "Resim oranları",
+       "hedefler": [
+        "aspect-ratio ile kutunun oranını sabitler.",
+        "object-fit ile resmi oranını bozmadan kutuya yerleştirir."
+       ],
+       "onBilgi": [
+        "web.W06.hesaplanan-olculer"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/aspect-ratio"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/object-fit"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W06.resim-orani.01",
+         "baslik": "aspect-ratio: oranı sabitle"
+        },
+        {
+         "id": "web.W06.resim-orani.02",
+         "baslik": "object-fit: cover"
+        },
+        {
+         "id": "web.W06.resim-orani.03",
+         "baslik": "Eşit boylu kartlar"
+        },
+        {
+         "id": "web.W06.resim-orani.04",
+         "baslik": "cover mı, contain mi?"
+        },
+        {
+         "id": "web.W06.resim-orani.05",
+         "baslik": "Yerini önceden ayır"
+        }
+       ],
+       "uygulamaDersi": "web.w06-resim-orani"
+      },
+      {
+       "id": "web.W06.gecis-ve-hareket",
+       "baslik": "Geçiş ve hareket",
+       "hedefler": [
+        "transition ile yumuşak geçiş kurar.",
+        "Az hareket isteyen kullanıcıya uyar."
+       ],
+       "onBilgi": [
+        "web.W06.duyarli-tasarim"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Guides/Transitions/Using"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/At-rules/@media/prefers-reduced-motion"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W06.gecis-ve-hareket.01",
+         "baslik": "Yumuşak geçiş"
+        },
+        {
+         "id": "web.W06.gecis-ve-hareket.02",
+         "baslik": "Yerinden oynatmadan dönüştürmek"
+        },
+        {
+         "id": "web.W06.gecis-ve-hareket.03",
+         "baslik": "Az hareket isteyenler"
+        },
+        {
+         "id": "web.W06.gecis-ve-hareket.04",
+         "baslik": "Süre ne kadar olmalı?"
+        }
+       ],
+       "uygulamaDersi": "web.w06-gecis-ve-hareket"
+      }
+     ]
+    },
+    {
+     "id": "web.W24",
+     "kod": "W24",
+     "baslik": "Uyarlanan yerleşim",
+     "amac": "Dar ekrandan başlayıp ekrana ve kapsayıcıya göre genişleyen yerleşim yazmak.",
+     "konular": [
+      {
+       "id": "web.W24.mobil-oncelikli",
+       "baslik": "Mobil öncelikli tasarım",
+       "hedefler": [
+        "Temel kuralı dar ekran için yazar, min-width ile genişletir.",
+        "Kırılma noktasını cihaza değil içeriğe göre seçer."
+       ],
+       "onBilgi": [
+        "web.W06.duyarli-tasarim",
+        "web.W23.grid-sutunlari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/CSS_layout/Responsive_Design"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/CSS_layout/Media_queries"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W24.mobil-oncelikli.01",
+         "baslik": "Tek sütundan üç sütuna"
+        },
+        {
+         "id": "web.W24.mobil-oncelikli.02",
+         "baslik": "Bu satır olmadan olmaz"
+        },
+        {
+         "id": "web.W24.mobil-oncelikli.03",
+         "baslik": "Kırılma noktası seçmek"
+        },
+        {
+         "id": "web.W24.mobil-oncelikli.04",
+         "baslik": "Dokunma ve fare"
+        },
+        {
+         "id": "web.W24.mobil-oncelikli.05",
+         "baslik": "Dokunma hedefi"
+        }
+       ],
+       "uygulamaDersi": "web.w24-mobil-oncelikli"
+      },
+      {
+       "id": "web.W24.kapsayici-sorgulari",
+       "baslik": "Kapsayıcı sorguları",
+       "hedefler": [
+        "Kapsayıcı tanımlar ve genişliğine göre kural yazar.",
+        "Medya ve kapsayıcı sorgusu arasında seçim yapar."
+       ],
+       "onBilgi": [
+        "web.W24.mobil-oncelikli"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Guides/Containment/Container_queries"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/container-type"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W24.kapsayici-sorgulari.01",
+         "baslik": "Aynı kart, iki yer"
+        },
+        {
+         "id": "web.W24.kapsayici-sorgulari.02",
+         "baslik": "Kendini sorgulayamaz"
+        },
+        {
+         "id": "web.W24.kapsayici-sorgulari.03",
+         "baslik": "Hangi sorgu?"
+        },
+        {
+         "id": "web.W24.kapsayici-sorgulari.04",
+         "baslik": "Kapsayıcı birimleri"
+        },
+        {
+         "id": "web.W24.kapsayici-sorgulari.05",
+         "baslik": "Ad vermek"
+        }
+       ],
+       "uygulamaDersi": "web.w24-kapsayici-sorgulari"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "web.ileri",
+   "baslik": "İleri",
+   "sinir": "Erişilebilir ve bütün sayfalar, değişkenler, animasyon, tema; üç dilin birlikte kullanımı.",
+   "moduller": [
+    {
+     "id": "web.W14",
+     "kod": "W14",
+     "baslik": "Nitelikli sayfa",
+     "amac": "Sayfayı herkes için kullanılır, bulunur ve düzenli dosyalı hâle getirmek.",
+     "konular": [
+      {
+       "id": "web.W14.erisilebilir-html",
+       "baslik": "Erişilebilir HTML",
+       "hedefler": [
+        "Başlık sırasını, bölge öğelerini ve erişilebilir adları denetler.",
+        "aria niteliğine yalnız gerekince başvurur."
+       ],
+       "onBilgi": [
+        "web.W12.dugme-ve-gonderme",
+        "web.W13.duyarli-resimler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Accessibility/HTML"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/Accessibility/ARIA"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W14.erisilebilir-html.01",
+         "baslik": "Ekran okuyucunun duyduğu sayfa"
+        },
+        {
+         "id": "web.W14.erisilebilir-html.02",
+         "baslik": "Erişilebilir ad"
+        },
+        {
+         "id": "web.W14.erisilebilir-html.03",
+         "baslik": "Önce HTML, sonra ARIA"
+        },
+        {
+         "id": "web.W14.erisilebilir-html.04",
+         "baslik": "Beş dakikalık denetim"
+        },
+        {
+         "id": "web.W14.erisilebilir-html.05",
+         "baslik": "Değişen metni duyurmak"
+        }
+       ],
+       "uygulamaDersi": "web.w14-erisilebilir-html"
+      },
+      {
+       "id": "web.W14.arama-motorlari",
+       "baslik": "Arama motorları için HTML",
+       "hedefler": [
+        "Sayfaya özgü başlık ve açıklama yazar.",
+        "Arama sonucunu etkileyen HTML parçalarını sayar."
+       ],
+       "onBilgi": [
+        "web.W10.belge-bilgileri",
+        "web.W14.erisilebilir-html"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Glossary/SEO"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/meta/name"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/Security/Practical_implementation_guides/Robots_txt"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W14.arama-motorlari.01",
+         "baslik": "Arama motoru ne yapar?"
+        },
+        {
+         "id": "web.W14.arama-motorlari.02",
+         "baslik": "Vitrin: başlık ve açıklama"
+        },
+        {
+         "id": "web.W14.arama-motorlari.03",
+         "baslik": "Gövdede ne okunur?"
+        },
+        {
+         "id": "web.W14.arama-motorlari.04",
+         "baslik": "Paylaşım kartı"
+        },
+        {
+         "id": "web.W14.arama-motorlari.05",
+         "baslik": "Site düzeyindeki dosyalar"
+        }
+       ],
+       "uygulamaDersi": "web.w14-arama-motorlari"
+      },
+      {
+       "id": "web.W14.site-dosyalari",
+       "baslik": "Çok sayfalı site",
+       "hedefler": [
+        "Klasör düzeni kurup dosya adlarını kurala göre verir.",
+        "Bir sayfadan ötekine, resme ve CSS'ye doğru yolu yazar."
+       ],
+       "onBilgi": [
+        "web.W10.adres-yollari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Getting_started/Environment_setup/Dealing_with_files"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/Accessibility/ARIA/Reference/Attributes/aria-current"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W14.site-dosyalari.01",
+         "baslik": "Yalın bir düzen"
+        },
+        {
+         "id": "web.W14.site-dosyalari.02",
+         "baslik": "Ortak menü ve bulunduğun sayfa"
+        },
+        {
+         "id": "web.W14.site-dosyalari.03",
+         "baslik": "Ad verme kuralları"
+        },
+        {
+         "id": "web.W14.site-dosyalari.04",
+         "baslik": "Üst klasördeki dosyaya gitmek"
+        },
+        {
+         "id": "web.W14.site-dosyalari.05",
+         "baslik": "Yayından önce"
+        }
+       ],
+       "uygulamaDersi": "web.w14-site-dosyalari"
+      },
+      {
+       "id": "web.W14.gercek-sayfa",
+       "baslik": "Gerçek bir sayfa kur",
+       "hedefler": [
+        "Yazılı bir istekten sayfa iskeleti çıkarır.",
+        "Bitmiş sayfayı bir denetim listesiyle gözden geçirir."
+       ],
+       "onBilgi": [
+        "web.W14.erisilebilir-html",
+        "web.W14.site-dosyalari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Structuring_content/Structuring_documents"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/address"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W14.gercek-sayfa.01",
+         "baslik": "Müşterinin isteği"
+        },
+        {
+         "id": "web.W14.gercek-sayfa.02",
+         "baslik": "Tamamlanmış iskelet"
+        },
+        {
+         "id": "web.W14.gercek-sayfa.03",
+         "baslik": "Neden bu öğeler?"
+        },
+        {
+         "id": "web.W14.gercek-sayfa.04",
+         "baslik": "Teslimden önce denetim listesi"
+        },
+        {
+         "id": "web.W14.gercek-sayfa.05",
+         "baslik": "Kendin yap"
+        }
+       ],
+       "uygulamaDersi": "web.w14-gercek-sayfa"
+      }
+     ]
+    },
+    {
+     "id": "web.W25",
+     "kod": "W25",
+     "baslik": "Çağdaş CSS",
+     "amac": "Değişken, dönüşüm, animasyon ve temayla bütün bir sayfayı erişilebilir kurmak.",
+     "konular": [
+      {
+       "id": "web.W25.css-degiskenleri",
+       "baslik": "CSS değişkenleri",
+       "hedefler": [
+        "Özel özellik tanımlar ve var() ile kullanır.",
+        "Değişkeni bir bölümde ya da öğede değiştirir."
+       ],
+       "onBilgi": [
+        "web.W20.ozel-degerler",
+        "web.W21.renk-bicimleri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Guides/Cascading_variables/Using_custom_properties"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Values/var"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W25.css-degiskenleri.01",
+         "baslik": "Tanımla ve kullan"
+        },
+        {
+         "id": "web.W25.css-degiskenleri.02",
+         "baslik": "Bir bölümde değiştirmek"
+        },
+        {
+         "id": "web.W25.css-degiskenleri.03",
+         "baslik": "Yedek değer ve hesap"
+        },
+        {
+         "id": "web.W25.css-degiskenleri.04",
+         "baslik": "Adlandırma"
+        },
+        {
+         "id": "web.W25.css-degiskenleri.05",
+         "baslik": "Geçersiz değer"
+        }
+       ],
+       "uygulamaDersi": "web.w25-css-degiskenleri"
+      },
+      {
+       "id": "web.W25.donusumler",
+       "baslik": "Dönüşümler",
+       "hedefler": [
+        "Kaydırma, büyütme ve döndürmeyi yazar, yerleşime etkisini söyler.",
+        "Dönüşümlerin sırasının sonucu değiştirdiğini açıklar."
+       ],
+       "onBilgi": [
+        "web.W06.gecis-ve-hareket"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/transform"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Properties/transform-origin"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W25.donusumler.01",
+         "baslik": "Kaydır, büyüt, döndür"
+        },
+        {
+         "id": "web.W25.donusumler.02",
+         "baslik": "Kendi boyunun yüzdesi"
+        },
+        {
+         "id": "web.W25.donusumler.03",
+         "baslik": "Tek tek yazım"
+        },
+        {
+         "id": "web.W25.donusumler.04",
+         "baslik": "Sıra önemlidir"
+        },
+        {
+         "id": "web.W25.donusumler.05",
+         "baslik": "Dönme noktası ve yan etkiler"
+        }
+       ],
+       "uygulamaDersi": "web.w25-donusumler"
+      },
+      {
+       "id": "web.W25.animasyonlar",
+       "baslik": "Animasyonlar",
+       "hedefler": [
+        "@keyframes ile adımları tanımlar ve öğeye bağlar.",
+        "Hareketi azaltmak isteyen kullanıcıya uyar."
+       ],
+       "onBilgi": [
+        "web.W25.donusumler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Guides/Animations/Using"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/At-rules/@media/prefers-reduced-motion"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W25.animasyonlar.01",
+         "baslik": "Adımları yaz, öğeye bağla"
+        },
+        {
+         "id": "web.W25.animasyonlar.02",
+         "baslik": "Kısa yazımın parçaları"
+        },
+        {
+         "id": "web.W25.animasyonlar.03",
+         "baslik": "Hareketi azalt"
+        },
+        {
+         "id": "web.W25.animasyonlar.04",
+         "baslik": "Akıcı kalması için"
+        },
+        {
+         "id": "web.W25.animasyonlar.05",
+         "baslik": "Süre ve sayı"
+        }
+       ],
+       "uygulamaDersi": "web.w25-animasyonlar"
+      },
+      {
+       "id": "web.W25.koyu-tema",
+       "baslik": "Koyu tema",
+       "hedefler": [
+        "Sistemin renk tercihini okur ve değişkenleri değiştirir.",
+        "Kullanıcının seçimini sistem tercihinin üstünde tutar."
+       ],
+       "onBilgi": [
+        "web.W25.css-degiskenleri",
+        "web.W24.mobil-oncelikli"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/At-rules/@media/prefers-color-scheme"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Values/color_value/light-dark"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W25.koyu-tema.01",
+         "baslik": "Değişkenleri değiştir, kuralları değil"
+        },
+        {
+         "id": "web.W25.koyu-tema.02",
+         "baslik": "Sistemin tercihi"
+        },
+        {
+         "id": "web.W25.koyu-tema.03",
+         "baslik": "Üç seçenek sun"
+        },
+        {
+         "id": "web.W25.koyu-tema.04",
+         "baslik": "Koyu temada renk seçimi"
+        },
+        {
+         "id": "web.W25.koyu-tema.05",
+         "baslik": "light-dark()"
+        }
+       ],
+       "uygulamaDersi": "web.w25-koyu-tema"
+      },
+      {
+       "id": "web.W25.erisilebilir-css",
+       "baslik": "Erişilebilir CSS",
+       "hedefler": [
+        "Odak, karşıtlık, büyütme ve hareket ölçütlerini denetler.",
+        "Görünen sıra ile okunan sırayı birlikte korur."
+       ],
+       "onBilgi": [
+        "web.W14.erisilebilir-html",
+        "web.W25.animasyonlar",
+        "web.W22.gorunurluk"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Accessibility/CSS_and_JavaScript"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/CSS/Reference/Selectors/:focus-visible"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W25.erisilebilir-css.01",
+         "baslik": "Görünen odak"
+        },
+        {
+         "id": "web.W25.erisilebilir-css.02",
+         "baslik": "CSS'nin denetim listesi"
+        },
+        {
+         "id": "web.W25.erisilebilir-css.03",
+         "baslik": "Metin aralığını büyüten kullanıcı"
+        },
+        {
+         "id": "web.W25.erisilebilir-css.04",
+         "baslik": "Sıra"
+        },
+        {
+         "id": "web.W25.erisilebilir-css.05",
+         "baslik": "Yüksek karşıtlık kipi"
+        }
+       ],
+       "uygulamaDersi": "web.w25-erisilebilir-css"
+      },
+      {
+       "id": "web.W25.gercek-yerlesim",
+       "baslik": "Gerçek bir yerleşim",
+       "hedefler": [
+        "Bir sayfanın CSS'sini katman katman kurar.",
+        "Sonucu genişlik, içerik ve tema değiştirerek sınar."
+       ],
+       "onBilgi": [
+        "web.W14.gercek-sayfa",
+        "web.W25.koyu-tema",
+        "web.W25.erisilebilir-css"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 50,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/CSS_layout/Responsive_Design"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Organizing"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W25.gercek-yerlesim.01",
+         "baslik": "İstek ve sıra"
+        },
+        {
+         "id": "web.W25.gercek-yerlesim.02",
+         "baslik": "Bütün sayfa"
+        },
+        {
+         "id": "web.W25.gercek-yerlesim.03",
+         "baslik": "Sınama"
+        },
+        {
+         "id": "web.W25.gercek-yerlesim.04",
+         "baslik": "Başka doğru yollar"
+        },
+        {
+         "id": "web.W25.gercek-yerlesim.05",
+         "baslik": "Sıradaki adım"
+        }
+       ],
+       "uygulamaDersi": "web.w25-gercek-yerlesim"
+      }
+     ]
+    },
+    {
+     "id": "web.W07",
+     "kod": "W07",
+     "baslik": "Üç dil birlikte",
+     "amac": "Üç dili birlikte kullanmak ve sonucu denetlemek.",
+     "konular": [
+      {
+       "id": "web.W07.uc-dil-birlikte",
+       "baslik": "HTML, CSS ve JavaScript birlikte",
+       "hedefler": [
+        "JavaScript ile sınıf ekleyip görünümü CSS'ye bırakır.",
+        "Kullanıcı metnini güvenle sayfaya yazar."
+       ],
+       "onBilgi": [
+        "web.W02.form-denetimi",
+        "web.W06.duyarli-tasarim"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Scripting/DOM_scripting"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Web/HTML/Reference/Elements/output"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W07.uc-dil-birlikte.01",
+         "baslik": "Sınıfı değiştir, görünümü CSS'ye bırak"
+        },
+        {
+         "id": "web.W07.uc-dil-birlikte.02",
+         "baslik": "Formdan listeye"
+        },
+        {
+         "id": "web.W07.uc-dil-birlikte.03",
+         "baslik": "İş bölümü"
+        },
+        {
+         "id": "web.W07.uc-dil-birlikte.04",
+         "baslik": "Durumu tek yerde tut"
+        },
+        {
+         "id": "web.W07.uc-dil-birlikte.05",
+         "baslik": "JavaScript kapalıysa?"
+        }
+       ],
+       "uygulamaDersi": "web.w07-uc-dil-birlikte"
+      },
+      {
+       "id": "web.W07.sayfayi-denetlemek",
+       "baslik": "Sayfayı denetlemek",
+       "hedefler": [
+        "Sayfayı klavye, dar ekran ve büyütülmüş yazıyla dener.",
+        "Görünmeyen bir CSS hatasını adım adım bulur."
+       ],
+       "onBilgi": [
+        "web.W07.uc-dil-birlikte"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Styling_basics/Debugging_CSS"
+        },
+        {
+         "kaynak": "mdn-web",
+         "bolum": "Learn_web_development/Core/Accessibility/Tooling"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "web.W07.sayfayi-denetlemek.01",
+         "baslik": "Beş dakikalık denetim"
+        },
+        {
+         "id": "web.W07.sayfayi-denetlemek.02",
+         "baslik": "Taşan öğeyi bulmak"
+        },
+        {
+         "id": "web.W07.sayfayi-denetlemek.03",
+         "baslik": "Neden uygulanmadı?"
+        },
+        {
+         "id": "web.W07.sayfayi-denetlemek.04",
+         "baslik": "Tarayıcıların geliştirici araçları"
+        },
+        {
+         "id": "web.W07.sayfayi-denetlemek.05",
+         "baslik": "Tab sırası"
+        }
+       ],
+       "uygulamaDersi": "web.w07-sayfayi-denetlemek"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "birlesikUygulamalar": [],
+ "projeler": [
+  {
+   "id": "web.proje.tanitim",
+   "baslik": "Mahalle kitaplığının sayfası",
+   "duzey": "Başlangıç",
+   "gorev": "Mahalle kitaplığının gönüllüleri tek sayfalık bir tanıtım istiyor. Metin hazır ama hepsi düz yazı. Sayfayı anlamlı öğelerle kur, okunur bir görünüm ver.",
+   "kabul": "6 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W00.basliklar-ve-metin",
+    "web.W01.anlamli-yapi",
+    "web.W04.kutu-modeli"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.menu",
+   "baslik": "Kafenin fiyat tablosu",
+   "duzey": "Başlangıç",
+   "gorev": "Bir kafe, içeceklerin küçük ve büyük boy fiyatlarını sayfasına koymuş. Hepsi satır satır yazıldığı için hangi fiyatın hangi boya ait olduğu karışıyor. Bilgiyi gerçek bir tabloya çevir ve sayıları okunur biçimde hizala.",
+   "kabul": "6 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W01.listeler-ve-tablolar",
+    "web.W03.css-kurali"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.tarif",
+   "baslik": "Aşevinin mercimek çorbası tarifi",
+   "duzey": "Başlangıç",
+   "gorev": "Mahalle aşevi, gönüllülerin telefondan okuyacağı bir tarif sayfası istiyor: “Metin hazır ama düz yazı. Malzemeleri ve yapılışı karıştırmadan görelim; adımların sırası belli olsun.”",
+   "kabul": "6 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W01.anlamli-yapi",
+    "web.W11.liste-turleri",
+    "web.W11.metin-ogeleri"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.ozgecmis",
+   "baslik": "İlk özgeçmiş sayfası",
+   "duzey": "Başlangıç",
+   "gorev": "Staj arayan bir öğrenci, tek sayfalık özgeçmişini yayımlayacak. “Bilgilerim tamam ama hepsi birbirine yapışık duruyor. Bölümler ayrılsın, iletişim bilgilerime dokununca doğrudan arayabilsinler.”",
+   "kabul": "7 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W04.kutu-modeli",
+    "web.W03.renk-ve-yazi",
+    "web.W00.baglantilar-ve-resimler"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.program",
+   "baslik": "Halk merkezinin kurs programı",
+   "duzey": "Başlangıç",
+   "gorev": "Halk merkezinin görevlisi: “Programı duvara asıyoruz, sayfada da aynı tablo olsun. Dikiş kursu iki saat sürüyor, bunu iki kez yazmayalım. Telefondan bakanlar da bütün günleri görebilsin.”",
+   "kabul": "6 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W01.listeler-ve-tablolar",
+    "web.W11.birlesik-hucreler",
+    "web.W22.tasma"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.urunler",
+   "baslik": "Telefonda da çalışan ürün listesi",
+   "duzey": "Orta",
+   "gorev": "Küçük bir kırtasiye, ürünlerini telefonda alt alta, bilgisayarda üçer üçer görmek istiyor. HTML hazır; düzeni CSS ile sen kuracaksın.",
+   "kabul": "6 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W05.grid",
+    "web.W06.duyarli-tasarim"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.form",
+   "baslik": "Etkinlik kayıt formu",
+   "duzey": "Orta",
+   "gorev": "Bir yazılım atölyesi kayıt formu istiyor. Form klavyeyle ve ekran okuyucuyla kullanılabilmeli, eksik bilgide anlaşılır bir ileti vermeli.",
+   "kabul": "6 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W02.formlar",
+    "web.W02.form-denetimi",
+    "web.W07.uc-dil-birlikte"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.onarim",
+   "baslik": "Telefonda bozulan duyuru sayfası",
+   "duzey": "Orta",
+   "gorev": "Belediyenin duyuru sayfası bilgisayarda düzgün görünüyor. Telefonda ise sağa sola kayıyor, yazılar güç okunuyor ve ekran okuyucu kullananlar bağlantının nereye gittiğini anlamıyor. İçeriği değiştirmeden hataları onar.",
+   "kabul": "6 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W04.kutu-modeli",
+    "web.W06.duyarli-tasarim"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.sorular",
+   "baslik": "Açılıp kapanan sık sorulan sorular",
+   "duzey": "Orta",
+   "gorev": "Bir yüzme kursunun sayfasında on soru ve uzun yanıtları var; aranan yanıt bulunamıyor. Yanıtlar başta gizli olsun, soruya basınca açılsın. Klavye ve ekran okuyucu kullananlar da aynı kolaylıkla kullanabilsin.",
+   "kabul": "5 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W07.uc-dil-birlikte"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.galeri",
+   "baslik": "Gezi kulübünün fotoğrafları",
+   "duzey": "Orta",
+   "gorev": "Gezi kulübünün fotoğrafları ayrı makinelerle çekildi; kimi yatay, kimi dik. Hepsini aynı boyda kutulara, hiçbirini ezmeden yerleştir.",
+   "kabul": "6 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W00.baglantilar-ve-resimler",
+    "web.W05.grid",
+    "web.W06.resim-orani"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.iskelet",
+   "baslik": "Etkinlik sitesinin yerleşimi",
+   "duzey": "Orta",
+   "gorev": "Kültür merkezinin sitesinde üst başlık, menü, içerik ve alt bilgi var; hepsi alt alta duruyor. Geniş ekranda menü solda, içerik sağda olsun. Telefonda okuma sırası bozulmasın.",
+   "kabul": "6 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W01.anlamli-yapi",
+    "web.W05.grid-alanlari",
+    "web.W06.duyarli-tasarim"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.yazi",
+   "baslik": "Yerel gazetenin yazı sayfası",
+   "duzey": "Orta",
+   "gorev": "Yerel gazetenin editörü: “Uzun yazılarımız geniş ekranda uçtan uca yayılıyor, okur satırı kaybediyor. İçindekiler yanda dursun ve okurken gözden kaybolmasın. Telefonda ise yazının üstünde olsun.”",
+   "kabul": "7 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W24.mobil-oncelikli",
+    "web.W05.konumlandirma",
+    "web.W21.metin-bicimi"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.gezinme",
+   "baslik": "Belediyenin üst menüsü",
+   "duzey": "Orta",
+   "gorev": "Belediyeye gelen şikâyet: “Telefonda menü bağlantıları birbirine çok yakın, yanlışına basıyorum. Klavyeyle gezerken nerede olduğumu göremiyorum. Hangi sayfada olduğum da belli değil.” Menüyü bu üç soruna göre düzelt.",
+   "kabul": "7 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W23.flex-hizalama",
+    "web.W20.durum-siniflari",
+    "web.W14.erisilebilir-html"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.tema",
+   "baslik": "Açık ve koyu tema düğmesi",
+   "duzey": "Orta",
+   "gorev": "Nöbetçi eczane sayfasını gece kullananlar beyaz zeminden şikâyetçi. Sayfaya tema düğmesi ekle. Renkleri tek tek değiştirme; bütün renkler tek yerden yönetilsin.",
+   "kabul": "6 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W25.css-degiskenleri",
+    "web.W25.koyu-tema",
+    "web.W07.uc-dil-birlikte"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.koltuk",
+   "baslik": "Tiyatronun koltuk seçimi",
+   "duzey": "Orta",
+   "gorev": "İlçe tiyatrosunun gişesi: “Koltuklar salondaki gibi dörtlü sıralar hâlinde görünsün. Satılmış koltuk seçilemesin. Seyirci seçtikçe tutarı görsün; bilet 150 TL.”",
+   "kabul": "7 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W12.secim-denetimleri",
+    "web.W23.grid-sutunlari",
+    "web.W07.uc-dil-birlikte"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.pano",
+   "baslik": "Görev panosu",
+   "duzey": "İleri",
+   "gorev": "Dört kişilik bir ekip işlerini üç sütunda izlemek istiyor: yapılacak, sürüyor, bitti. Panoda yeni iş eklenebilmeli, iş bir sonraki sütuna geçebilmeli ve telefonda sütunlar alt alta gelmeli.",
+   "kabul": "6 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W05.grid",
+    "web.W06.duyarli-tasarim",
+    "web.W07.uc-dil-birlikte"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.hesap",
+   "baslik": "Hesabı bölüşme aracı",
+   "duzey": "İleri",
+   "gorev": "Arkadaşlar yemekten sonra hesabı bölüşüyor. Tutar ve kişi sayısı yazılınca kişi başı ücret hemen görünmeli. Bölme tam çıkmazsa kuruşlar yukarı yuvarlanmalı; yoksa kasaya eksik para kalır. Geçersiz girişte anlaşılır bir uyarı istiyorlar.",
+   "kabul": "8 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W02.formlar",
+    "web.W06.duyarli-tasarim",
+    "web.W07.uc-dil-birlikte"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.uyelik",
+   "baslik": "Üyelik kartları",
+   "duzey": "İleri",
+   "gorev": "Bir spor salonu iki üyelik türünü yan yana göstermek istiyor. Renkler tek yerden değişebilmeli, başlık her ekranda uygun boyda olmalı, süsler HTML içine yazılmamalı.",
+   "kabul": "8 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W05.konumlandirma",
+    "web.W05.sozde-ogeler",
+    "web.W06.hesaplanan-olculer"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.katalog",
+   "baslik": "Kütüphane kataloğunda arama",
+   "duzey": "İleri",
+   "gorev": "Kütüphane görevlisi: “Okur kitabın adını yazarken liste daralsın. ‘İ’ ile başlayanı küçük harfle arayınca da bulsun; en çok bundan şikâyet geliyor. Hiçbir şey yoksa boş ekran görmesin.”",
+   "kabul": "7 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W07.uc-dil-birlikte",
+    "web.W12.metin-alanlari",
+    "web.W14.erisilebilir-html"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.gosterge",
+   "baslik": "Kooperatifin satış göstergesi",
+   "duzey": "İleri",
+   "gorev": "Üretici kooperatifinin muhasebecisi: “Aylık satışı grafikle göreyim ama sayılar da kaybolmasın; genel kurulda ekran okuyucu kullanan bir üyemiz var. Veri değişince grafiği elle düzeltmek istemiyorum.”",
+   "kabul": "7 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W25.css-degiskenleri",
+    "web.W06.hesaplanan-olculer",
+    "web.W01.listeler-ve-tablolar"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "web.proje.basvuru",
+   "baslik": "İki adımlı başvuru formu",
+   "duzey": "İleri",
+   "gorev": "Burs veren vakfın çalışanı: “Uzun formu görünce vazgeçiyorlar. Önce kişisel bilgiler, sonra okul bilgisi sorulsun. Eksik varsa ikinci adıma geçilmesin ama yazdıkları da silinmesin.”",
+   "kabul": "7 görevin hepsi gerçek önizlemede ölçülerek sağlanır.",
+   "gerekli": [
+    "web.W02.form-denetimi",
+    "web.W12.dugme-ve-gonderme",
+    "web.W07.uc-dil-birlikte"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  }
+ ],
+ "degisiklikler": [
+  {
+   "tarih": "2026-12-25",
+   "aciklama": "0.9.5: ilk müfredat; 24 ders."
+  },
+  {
+   "tarih": "2026-12-26",
+   "aciklama": "0.9.6: HTML ve CSS ayrı yollara ayrıldı, 49 ders eklendi; toplam 73."
+  }
+ ]
+}

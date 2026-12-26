@@ -10,6 +10,7 @@ import { gecmisiBaslat, kaydet } from "./app/gecmis";
 import { gorunumBagla, navigate } from "./app/navigation";
 import type { Screen } from "./app/Shell";
 import { getSettings } from "./app/settingsStore";
+import { cev } from "./dil";
 import { ProfileGate } from "./profile/ProfileScreens";
 import { useProfileState } from "./profile/store";
 import { type EgitimBolumu, markOpenStarted, type View } from "./session";
@@ -29,6 +30,16 @@ const ProjectWorkspace = lazy(() => import("./projects/ProjectWorkspace"));
 // 8086 laboratuvarı ayrı pakettir; yalnız açılınca yüklenir.
 const LabEkrani = lazy(() => import("./lab/LabEkrani"));
 // C++ laboratuvarı da ayrı pakettir (0.7.3B).
+const JsEkrani = lazy(() => import("./jslab/JsEkrani"));
+// Web laboratuvarı (0.9.5): HTML, CSS ve JavaScript birlikte.
+const WebEkrani = lazy(() => import("./weblab/WebEkrani"));
+// Git laboratuvarı (0.9.6): komutlar bellekteki sanal depoda çalışır.
+const MotorEkrani = lazy(() => import("./sqlmotor/MotorEkrani"));
+const CEkrani = lazy(() => import("./clab/CEkrani"));
+const DevreEkrani = lazy(() => import("./devre/DevreEkrani"));
+const PyEkrani = lazy(() => import("./pylab/PyEkrani"));
+const HaritaEkrani = lazy(() => import("./lessons/HaritaEkrani"));
+const GitEkrani = lazy(() => import("./gitdepo/GitEkrani"));
 const CppEkrani = lazy(() => import("./cpplab/CppEkrani"));
 // Laboratuvar merkezi ayrı pakettir; laboratuvarları yüklemez (0.9.1).
 const LabMerkezi = lazy(() => import("./labs/LabMerkezi"));
@@ -36,15 +47,23 @@ const LabMerkezi = lazy(() => import("./labs/LabMerkezi"));
 const SqlEkrani = lazy(() => import("./sqlgorsel/SqlEkrani"));
 
 const EKRAN_ADLARI: Record<View["screen"], string> = {
-  start: "Ana sayfa",
-  editor: "Kod editörü",
-  lab: "Laboratuvar",
-  cpplab: "C++ laboratuvarı",
-  sqllab: "Görsel SQL ortamı",
-  labs: "Laboratuvarlar",
-  notes: "Not defteri",
-  lessons: "Eğitimler",
-  project: "Proje",
+  start: cev("Ana sayfa"),
+  editor: cev("Kod editörü"),
+  lab: cev("Laboratuvar"),
+  cpplab: cev("C++ laboratuvarı"),
+  sqllab: cev("SQL çalışma alanı"),
+  jslab: cev("JavaScript laboratuvarı"),
+  pylab: cev("Python laboratuvarı"),
+  clab: cev("C laboratuvarı"),
+  devrelab: cev("Devre ve Arduino laboratuvarı"),
+  sqlmotor: cev("Gerçek veritabanı laboratuvarı"),
+  weblab: cev("Web laboratuvarı"),
+  gitlab: cev("Git laboratuvarı"),
+  labs: cev("Laboratuvarlar"),
+  harita: cev("Öğrenme haritası"),
+  notes: cev("Not defteri"),
+  lessons: cev("Eğitimler"),
+  project: cev("Proje"),
 };
 /** Bundan kısa süren yüklemede öğrenci yalnız eski ekranı, sonra yenisini görür. */
 const UZUN_YUKLEME = 300;
@@ -117,7 +136,7 @@ export function App({ initialView }: { initialView: View }) {
           close={() => setTour(-1)}
           back={tour ? () => setTour(tour - 1) : undefined}
           next={() => setTour(tour === 9 ? -1 : tour + 1)}
-          label={tour === 9 ? "Bitir" : "İleri"}
+          label={tour === 9 ? cev("Bitir") : cev("İleri")}
         />
       </>
     );
@@ -135,7 +154,12 @@ export function App({ initialView }: { initialView: View }) {
       return;
     }
     if (screen === "profile") return;
-    const next: View = screen === "home" ? { screen: "start" } : { screen };
+    const next: View =
+      screen === "home"
+        ? { screen: "start" }
+        : screen === "map"
+          ? { screen: "harita" }
+          : { screen };
     kaydet(next);
     setView(next);
   };
@@ -156,8 +180,39 @@ export function App({ initialView }: { initialView: View }) {
     setView(next);
   };
 
-  const openLearning = (bolum: EgitimBolumu) => {
-    const next: View = { screen: "lessons", bolum };
+  const openJs = () => {
+    const next: View = { screen: "jslab" };
+    kaydet(next);
+    setView(next);
+  };
+
+  /** Tıklama olayı da gelebilir; yalnız metin proje sayılır. */
+  const openWeb = (proje?: unknown) => {
+    const next: View = {
+      screen: "weblab",
+      ...(typeof proje === "string" ? { proje } : {}),
+    };
+    kaydet(next);
+    setView(next);
+  };
+
+  const openLearning = (bolum: EgitimBolumu, egitim?: string) => {
+    const next: View = {
+      screen: "lessons",
+      bolum,
+      ...(egitim ? { egitim } : {}),
+    };
+    kaydet(next);
+    setView(next);
+  };
+
+  const openUygulama = (egitim: string, uygulama: string) => {
+    const next: View = {
+      screen: "lessons",
+      egitim,
+      sekme: "uygulamalar",
+      uygulama,
+    };
     kaydet(next);
     setView(next);
   };
@@ -174,7 +229,7 @@ export function App({ initialView }: { initialView: View }) {
         {ekran()}
       </Suspense>
       <p className="pb-sr" role="status">
-        {uzun ? `${EKRAN_ADLARI[hedef]} açılıyor…` : ""}
+        {uzun ? cev("{0} açılıyor…", EKRAN_ADLARI[hedef]) : ""}
       </p>
       {uzun && <Iskelet ad={EKRAN_ADLARI[hedef]} ustte />}
     </>
@@ -197,12 +252,73 @@ export function App({ initialView }: { initialView: View }) {
       return <SqlEkrani onNavigate={go} onDers={learn} />;
     }
 
+    if (view.screen === "pylab") {
+      return <PyEkrani onNavigate={go} onDers={learn} />;
+    }
+
+    if (view.screen === "sqlmotor") {
+      return <MotorEkrani onNavigate={go} onDers={learn} onSqlite={openSql} />;
+    }
+
+    if (view.screen === "clab") {
+      return <CEkrani onNavigate={go} onDers={learn} />;
+    }
+
+    if (view.screen === "devrelab") {
+      return <DevreEkrani onNavigate={go} onDers={learn} />;
+    }
+
+    if (view.screen === "jslab") {
+      return <JsEkrani onNavigate={go} onDers={learn} />;
+    }
+    if (view.screen === "weblab") {
+      return <WebEkrani proje={view.proje} onNavigate={go} onDers={learn} />;
+    }
+
+    if (view.screen === "gitlab") {
+      return <GitEkrani onNavigate={go} onDers={learn} />;
+    }
+
+    if (view.screen === "harita") {
+      return (
+        <HaritaEkrani
+          key={gecis}
+          onNavigate={go}
+          onDers={learn}
+          onLab={(l) =>
+            ({
+              asm: () => go("lab"),
+              cpp: openCpp,
+              sql: openSql,
+              js: openJs,
+              web: () => openWeb(),
+              git: () => go("gitlab"),
+              py: () => go("pylab"),
+              c: () => go("clab"),
+              devre: () => go("devrelab"),
+            })[l]()
+          }
+          onIs={(tur, egitim, is) => {
+            if (tur === "uygulamalar") return openUygulama(egitim, is);
+            if (egitim === "web") return openWeb(is);
+            void navigate({
+              screen: "project",
+              projectId: is,
+              editor: getSettings().editor.kind,
+            });
+          }}
+        />
+      );
+    }
+
     if (view.screen === "labs") {
       return (
         <LabMerkezi
           onNavigate={go}
           onOpenCppLab={openCpp}
           onOpenSql={openSql}
+          onOpenJs={openJs}
+          onOpenWeb={openWeb}
         />
       );
     }
@@ -226,11 +342,14 @@ export function App({ initialView }: { initialView: View }) {
           onNavigate={go}
           onOpenSql={openSql}
           onOpenCppLab={openCpp}
+          onOpenJs={openJs}
+          onOpenWeb={openWeb}
           lesson={view.lesson}
           returnTo={view.returnTo}
           bolum={view.bolum}
           egitim={view.egitim}
           sekme={view.sekme}
+          uygulama={view.uygulama}
           devam={view.devam}
         />
       );
@@ -246,10 +365,11 @@ export function App({ initialView }: { initialView: View }) {
       <>
         {welcome && (
           <Dialog titleId="welcome" className="pb-guide" onClose={dismiss}>
-            <h2 id="welcome">PraxByte'a hoş geldin!</h2>
+            <h2 id="welcome">{cev("PraxByte'a hoş geldin!")}</h2>
             <p>
-              Assembly, C++ ve SQL derslerini adım adım çalış, örnekleri
-              laboratuvarda dene.
+              {cev(
+                "Programlama, veritabanı, web, Git ve elektronik derslerini adım adım çalış, örnekleri laboratuvarda dene.",
+              )}
             </p>
             <div className="pb-actions">
               <button
@@ -260,10 +380,10 @@ export function App({ initialView }: { initialView: View }) {
                   setTour(0);
                 }}
               >
-                Bana uygulamayı öğret
+                {cev("Bana uygulamayı öğret")}
               </button>
               <button type="button" className="pb-button" onClick={dismiss}>
-                Kendim keşfedeyim
+                {cev("Kendim keşfedeyim")}
               </button>
             </div>
           </Dialog>
@@ -274,6 +394,9 @@ export function App({ initialView }: { initialView: View }) {
           onNavigate={go}
           onOpenCppLab={openCpp}
           onOpenSql={openSql}
+          onOpenJs={openJs}
+          onOpenWeb={openWeb}
+          onUygulama={openUygulama}
           onEgitim={openEgitim}
           onLearning={openLearning}
           onOpenProject={(projectId) =>

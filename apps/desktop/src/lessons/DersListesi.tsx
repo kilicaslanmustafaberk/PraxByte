@@ -1,3 +1,4 @@
+import { cev } from "../dil";
 import { Icon } from "../ui/icons";
 import type { LessonMeta } from "./catalog";
 import type { DersOzeti } from "./durum";
@@ -18,10 +19,10 @@ export function DurumSimgesi({
   durum: "tamam" | "burada" | "acildi" | "yok";
 }) {
   const ad = {
-    tamam: "Tamamlandı",
-    burada: "Kaldığın yer",
-    acildi: "Devam ediyor",
-    yok: "Başlanmadı",
+    tamam: cev("Tamamlandı"),
+    burada: cev("Kaldığın yer"),
+    acildi: cev("Devam ediyor"),
+    yok: cev("Başlanmadı"),
   }[durum];
   return (
     <span className="pb-im" data-durum={durum} title={ad}>
@@ -46,11 +47,11 @@ export function DersSatiri(
   const o = ozetler.get(ders.id);
   const burada = d.kaldigi && d.siradaki.id === ders.id;
   const etiketler = [
-    burada && !props.acik && "Kaldığın yer",
+    burada && !props.acik && cev("Kaldığın yer"),
     o?.durum === "İçerik incelendi" && o.durum,
-    o?.tekrar && "Tekrar gerekli",
-    o?.yerImi && "Yer imi",
-    props.notlu.has(ders.id) && "Not",
+    o?.tekrar && cev("Tekrar gerekli"),
+    o?.yerImi && cev("Yer imi"),
+    props.notlu.has(ders.id) && cev("Not"),
   ].filter(Boolean);
   return (
     <button
@@ -113,10 +114,10 @@ export function ModulListesi(
           <span className="pb-modul-sayi">
             {tamam && <Icon name="check" size={15} />}
             {tamam
-              ? `${m.dersler.length} ders tamam`
+              ? cev("{0} ders tamam", m.dersler.length)
               : biten
-                ? `${biten} / ${m.dersler.length} ders`
-                : `${m.dersler.length} ders`}
+                ? cev("{0} / {1} ders", biten, m.dersler.length)
+                : cev("{0} ders", m.dersler.length)}
           </span>
         </summary>
         <ul>
@@ -141,9 +142,9 @@ export function IlerlemeCubugu(props: {
       <progress
         value={props.biten}
         max={props.sayi}
-        aria-label={`${props.ad} ilerlemesi`}
+        aria-label={cev("{0} ilerlemesi", props.ad)}
       />
-      <span>{`${props.biten} / ${props.sayi} ders tamamlandı`}</span>
+      <span>{cev("{0} / {1} ders tamamlandı", props.biten, props.sayi)}</span>
     </span>
   );
 }

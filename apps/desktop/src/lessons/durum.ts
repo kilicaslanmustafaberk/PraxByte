@@ -1,3 +1,4 @@
+import { cev } from "../dil/index.ts";
 /**
  * Öğrenme durumu hesapları (0.8.7). Saf işlevlerdir; ekranlar ve testler aynı ölçütleri kullanır.
  * "Tamamlandı" yalnız öğrencinin işaretidir (K34); ders açmak ya da soru çözmek onu değiştirmez.
@@ -98,11 +99,11 @@ export function guncelSoru(h: SoruGecmisi, dizin: Dizin): boolean {
 }
 
 export const DERS_DURUMLARI = [
-  "Başlanmadı",
-  "Devam ediyor",
-  "İçerik incelendi",
-  "Uygulama yapıldı",
-  "Tamamlandı",
+  cev("Başlanmadı"),
+  cev("Devam ediyor"),
+  cev("İçerik incelendi"),
+  cev("Uygulama yapıldı"),
+  cev("Tamamlandı"),
 ] as const;
 export type DersDurumu = (typeof DERS_DURUMLARI)[number];
 
@@ -138,14 +139,14 @@ export function dersOzetleri(
       const a = etkin.get(id);
       const c = cozulen.get(id);
       const durum: DersDurumu = p?.completed
-        ? "Tamamlandı"
+        ? cev("Tamamlandı")
         : ders.sorular.length > 0 && ders.sorular.every((s) => c?.has(s.id))
-          ? "Uygulama yapıldı"
+          ? cev("Uygulama yapıldı")
           : a?.seen
-            ? "İçerik incelendi"
+            ? cev("İçerik incelendi")
             : a?.lastAt || denenen.has(id)
-              ? "Devam ediyor"
-              : "Başlanmadı";
+              ? cev("Devam ediyor")
+              : cev("Başlanmadı");
       return [
         id,
         {

@@ -1,3 +1,4 @@
+import { cev } from "../dil/index.ts";
 /**
  * Eğitim dizini (0.8.7). `dizin.json`, derslerden `node tools/egitim/dizin.mjs` ile üretilir; elle
  * düzenlenmez. Pratik, yanlışlar, sözlük ve arama bütün ders içeriğini belleğe almadan çalışsın
@@ -10,12 +11,12 @@ export type Zorluk = Exercise["level"];
 
 export const ZORLUKLAR: Zorluk[] = ["Kolay", "Orta", "Zor"];
 export const TUR_ADLARI: Record<SoruTuru, string> = {
-  choice: "Seçmeli",
-  predict: "Değer hesaplama",
-  output: "Çıktı tahmini",
-  fill: "Eksik kodu tamamlama",
-  write: "Komut yazma",
-  rows: "Satır seçme",
+  choice: cev("Seçmeli"),
+  predict: cev("Değer hesaplama"),
+  output: cev("Çıktı tahmini"),
+  fill: cev("Eksik kodu tamamlama"),
+  write: cev("Komut yazma"),
+  rows: cev("Satır seçme"),
 };
 
 export interface DizinSorusu {

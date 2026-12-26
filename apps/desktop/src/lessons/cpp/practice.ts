@@ -1,6 +1,9 @@
 import type { Family, LessonContent, Source } from "../types.ts";
 import { generator, int } from "../types.ts";
+import { ANA } from "./anaOrnekler.ts";
 import { at, choice, fprog, outEx, st } from "./common.ts";
+import { GIRISLER } from "./girisler.ts";
+import { HATALAR } from "./hatalar.ts";
 import { ILERI, type Ileri, type Soru } from "./ileri.ts";
 import { ILERI2 } from "./ileri2.ts";
 import { EK_TERIMLER, TANIMLAR } from "./terimler.ts";
@@ -33,6 +36,12 @@ export function practice(
   const id = topic.toLowerCase().replace(/\.(?=[^.]+$)/, "-");
   const [tr, , meaning] = term;
   const ileri = ileriVerisi(topic);
+  const ek = HATALAR[id.replace("cpp.", "")];
+  const giris = GIRISLER[id.replace("cpp.", "")];
+  const ana = ANA[id.replace("cpp.", "")];
+  if (!ana) throw new RangeError(`Ana örnek yok: ${topic}`);
+  if (!giris) throw new RangeError(`Giriş metni yok: ${topic}`);
+  if (!ek) throw new RangeError(`Hata açıklaması yok: ${topic}`);
   function sample(i: number, x: number, chain = false) {
     const a = cases[i],
       b = cases[(i + 1) % 3];
@@ -165,7 +174,12 @@ export function practice(
   const vars = { giris: "6", ara: String(y), sonuc: String(z) };
   const sections = cases.map(([heading, , , explanation], i) => {
     const { code, output } = sample(i, 5);
-    return { heading, paragraphs: [explanation], code, output };
+    return {
+      heading: `Kısa deneme: ${heading.toLocaleLowerCase("tr")}`,
+      paragraphs: [explanation],
+      code,
+      output,
+    };
   });
   return {
     id,
@@ -180,27 +194,24 @@ export function practice(
       en,
       meaning,
     })),
-    intro: [{ heading: tr, paragraphs: [meaning] }, ...sections.slice(0, 1)],
+    intro: [{ heading: tr, paragraphs: [giris, meaning] }, ana],
     details: [
       { heading: "Uygulama ilkeleri", paragraphs: [detail] },
       ...(inceleme
         ? [
             {
               heading: inceleme[0],
-              paragraphs: [
-                `“${cases[0][0]}” ve ardından “${cases[1][0]}” örneğindeki işlevlerin giriş 6 ile art arda çağrıldığını düşün.`,
-                ...inceleme.slice(1),
-              ],
+              paragraphs: [...inceleme.slice(1)],
             },
           ]
         : []),
-      ...sections.slice(1),
+      ...sections,
     ],
-    realWorld: [use],
-    mistakes: cases.map(([name, , , why, mistake]) => ({
+    realWorld: [ek.gercek],
+    mistakes: cases.map(([, , , , mistake], i) => ({
       mistake,
-      why,
-      fix: `“${name}” örneğinde dönüş değerini adım adım hesapla.`,
+      why: ek.hatalar[i]?.[0] ?? "",
+      fix: ek.hatalar[i]?.[1] ?? "",
     })),
     trace: {
       code,

@@ -1,0 +1,3832 @@
+{
+ "bicim": 1,
+ "dil": {
+  "id": "javascript",
+  "baslik": "JavaScript",
+  "oncelikGrubu": 4
+ },
+ "kapsam": "Daha önce program yazmamış kişi için temelden küçük uygulamaya kadar JavaScript. Örnekler yalıtılmış motorda, sayfa gerektirmeyenler ayrıca Node.js'te çalıştırılıp yazılı çıktıyla karşılaştırılır.",
+ "standart": {
+  "ana": "ECMAScript 2024",
+  "ek": "Tarayıcı özelliklerinden yalnız derslerde anlatılanlar",
+  "derleyiciNotu": "Öğrenci kodu uygulama içindeki QuickJS-ng motorunda (WebAssembly) çalışır; tarayıcı bölümü derslerin kullandığı öğelerle sınırlı bir modeldir."
+ },
+ "zorlukOlcegi": {
+  "1": "Giriş",
+  "2": "Kolay",
+  "3": "Orta",
+  "4": "Zor",
+  "5": "İleri"
+ },
+ "uygulamaTurleri": {
+  "kavram": "Kavram sorusu",
+  "cikti-tahmini": "Çıktıyı tahmin etme",
+  "eksik-kod": "Eksik kodu tamamlama"
+ },
+ "seviyeler": [
+  {
+   "id": "javascript.temel",
+   "baslik": "Temel",
+   "sinir": "Değerler, işleçler, koşullar ve döngüler. Sayfa ve ağ yok.",
+   "moduller": [
+    {
+     "id": "javascript.J00",
+     "kod": "J00",
+     "baslik": "Başlangıç",
+     "amac": "İlk programı çalıştırıp dilin, motorun ve konsolun görevini ayırmak.",
+     "konular": [
+      {
+       "id": "javascript.J00.javascript-nedir",
+       "baslik": "JavaScript nedir?",
+       "hedefler": [
+        "JavaScript dilini, onu çalıştıran motoru ve tarayıcıyı birbirinden ayırır.",
+        "HTML, CSS ve JavaScript'in görevlerini söyler."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Learn_web_development/Core/Scripting/What_is_JavaScript"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Introduction"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J00.javascript-nedir.01",
+         "baslik": "Dil, motor ve ortam"
+        },
+        {
+         "id": "javascript.J00.javascript-nedir.02",
+         "baslik": "Üç dil, üç görev"
+        },
+        {
+         "id": "javascript.J00.javascript-nedir.03",
+         "baslik": "Bir ad dilden mi, ortamdan mı?"
+        },
+        {
+         "id": "javascript.J00.javascript-nedir.04",
+         "baslik": "Java ile ilgisi var mı?"
+        },
+        {
+         "id": "javascript.J00.javascript-nedir.05",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j00-javascript-nedir"
+      },
+      {
+       "id": "javascript.J00.ilk-program",
+       "baslik": "İlk program",
+       "hedefler": [
+        "Birkaç satırlık bir program yazıp çalıştırır.",
+        "Deyim, yorum ve yazım hatasını tanır."
+       ],
+       "onBilgi": [
+        "javascript.J00.javascript-nedir"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Grammar_and_types"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Lexical_grammar"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J00.ilk-program.01",
+         "baslik": "Satırlar yukarıdan aşağıya çalışır"
+        },
+        {
+         "id": "javascript.J00.ilk-program.02",
+         "baslik": "Metin ve sayı farklıdır"
+        },
+        {
+         "id": "javascript.J00.ilk-program.03",
+         "baslik": "Yorumlar"
+        },
+        {
+         "id": "javascript.J00.ilk-program.04",
+         "baslik": "Yazım hatası varsa program hiç başlamaz"
+        },
+        {
+         "id": "javascript.J00.ilk-program.05",
+         "baslik": "Çalışırken oluşan hata"
+        },
+        {
+         "id": "javascript.J00.ilk-program.06",
+         "baslik": "Noktalı virgül zorunlu mu?"
+        }
+       ],
+       "uygulamaDersi": "javascript.j00-ilk-program"
+      },
+      {
+       "id": "javascript.J00.konsol",
+       "baslik": "Konsol ve console.log",
+       "hedefler": [
+        "Birden çok değeri ve şablon metnini yazdırır.",
+        "log, warn, error ve table arasındaki farkı bilir."
+       ],
+       "onBilgi": [
+        "javascript.J00.ilk-program"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/console/log_static"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Template_literals"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J00.konsol.01",
+         "baslik": "Birden çok değer yazdırmak"
+        },
+        {
+         "id": "javascript.J00.konsol.02",
+         "baslik": "Şablon metni"
+        },
+        {
+         "id": "javascript.J00.konsol.03",
+         "baslik": "Uyarı ve hata satırları"
+        },
+        {
+         "id": "javascript.J00.konsol.04",
+         "baslik": "Liste ve nesneleri yazdırmak"
+        },
+        {
+         "id": "javascript.J00.konsol.05",
+         "baslik": "Tablo olarak görmek"
+        },
+        {
+         "id": "javascript.J00.konsol.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j00-konsol"
+      }
+     ]
+    },
+    {
+     "id": "javascript.J01",
+     "kod": "J01",
+     "baslik": "Değerler ve türler",
+     "amac": "Değerleri doğru türle saklamak ve türler arasında bilerek geçmek.",
+     "konular": [
+      {
+       "id": "javascript.J01.let-const-var",
+       "baslik": "let, const ve var",
+       "hedefler": [
+        "let ile const arasında doğru seçimi yapar.",
+        "const'un neyi koruduğunu, neyi korumadığını açıklar."
+       ],
+       "onBilgi": [
+        "javascript.J00.konsol"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Statements/let"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Statements/const"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Grammar_and_types"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J01.let-const-var.01",
+         "baslik": "const: değişmeyecek ad"
+        },
+        {
+         "id": "javascript.J01.let-const-var.02",
+         "baslik": "let: değişebilen ad"
+        },
+        {
+         "id": "javascript.J01.let-const-var.03",
+         "baslik": "Değer verilmemiş değişken"
+        },
+        {
+         "id": "javascript.J01.let-const-var.04",
+         "baslik": "const içindeki dizi değişebilir"
+        },
+        {
+         "id": "javascript.J01.let-const-var.05",
+         "baslik": "var neden kullanılmıyor?"
+        },
+        {
+         "id": "javascript.J01.let-const-var.06",
+         "baslik": "C++ ile farkı"
+        },
+        {
+         "id": "javascript.J01.let-const-var.07",
+         "baslik": "Ad kuralları"
+        }
+       ],
+       "uygulamaDersi": "javascript.j01-let-const-var"
+      },
+      {
+       "id": "javascript.J01.veri-turleri",
+       "baslik": "Veri türleri",
+       "hedefler": [
+        "Temel türleri typeof ile ayırır.",
+        "undefined ile null arasındaki farkı ve ondalık sayıların sınırını açıklar."
+       ],
+       "onBilgi": [
+        "javascript.J01.let-const-var"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Data_structures"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Operators/typeof"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Number"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J01.veri-turleri.01",
+         "baslik": "En çok kullanacağın türler"
+        },
+        {
+         "id": "javascript.J01.veri-turleri.02",
+         "baslik": "undefined ve null"
+        },
+        {
+         "id": "javascript.J01.veri-turleri.03",
+         "baslik": "Diziler ve nesneler"
+        },
+        {
+         "id": "javascript.J01.veri-turleri.04",
+         "baslik": "Ondalık sayılar tam saklanmaz"
+        },
+        {
+         "id": "javascript.J01.veri-turleri.05",
+         "baslik": "Özel sayılar: NaN ve Infinity"
+        },
+        {
+         "id": "javascript.J01.veri-turleri.06",
+         "baslik": "Çok büyük tam sayılar"
+        },
+        {
+         "id": "javascript.J01.veri-turleri.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j01-veri-turleri"
+      },
+      {
+       "id": "javascript.J01.tur-donusumleri",
+       "baslik": "Tür dönüşümleri",
+       "hedefler": [
+        "Metni sayıya, sayıyı metne bilerek çevirir.",
+        "Çevrilemeyen girdiyi Number.isNaN ile yakalar."
+       ],
+       "onBilgi": [
+        "javascript.J01.veri-turleri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Number"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/parseInt"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Glossary/Falsy"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J01.tur-donusumleri.01",
+         "baslik": "Metin gelen sayı"
+        },
+        {
+         "id": "javascript.J01.tur-donusumleri.02",
+         "baslik": "Bilerek çevirmek"
+        },
+        {
+         "id": "javascript.J01.tur-donusumleri.03",
+         "baslik": "Çevrilemeyen girdiyi yakalamak"
+        },
+        {
+         "id": "javascript.J01.tur-donusumleri.04",
+         "baslik": "Number, parseInt ve parseFloat"
+        },
+        {
+         "id": "javascript.J01.tur-donusumleri.05",
+         "baslik": "Doğru ya da yanlış sayılan değerler"
+        },
+        {
+         "id": "javascript.J01.tur-donusumleri.06",
+         "baslik": "Virgüllü ondalık"
+        },
+        {
+         "id": "javascript.J01.tur-donusumleri.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j01-tur-donusumleri"
+      }
+     ]
+    },
+    {
+     "id": "javascript.J02",
+     "kod": "J02",
+     "baslik": "İşleçler",
+     "amac": "Hesap yapmak, karşılaştırmak ve koşulları birleştirmek.",
+     "konular": [
+      {
+       "id": "javascript.J02.operatorler",
+       "baslik": "Aritmetik ve atama",
+       "hedefler": [
+        "Aritmetik işleçleri ve önceliklerini kullanır.",
+        "Kalan işlecini (%) ve ++ işlecinin iki biçimini açıklar."
+       ],
+       "onBilgi": [
+        "javascript.J01.tur-donusumleri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Expressions_and_operators"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Operators/Operator_precedence"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Math"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J02.operatorler.01",
+         "baslik": "Dört işlem ve kalan"
+        },
+        {
+         "id": "javascript.J02.operatorler.02",
+         "baslik": "Öncelik ve parantez"
+        },
+        {
+         "id": "javascript.J02.operatorler.03",
+         "baslik": "Kalan işlecinin kullanımları"
+        },
+        {
+         "id": "javascript.J02.operatorler.04",
+         "baslik": "Kısa atamalar"
+        },
+        {
+         "id": "javascript.J02.operatorler.05",
+         "baslik": "++ önce mi, sonra mı?"
+        },
+        {
+         "id": "javascript.J02.operatorler.06",
+         "baslik": "Yuvarlama"
+        },
+        {
+         "id": "javascript.J02.operatorler.07",
+         "baslik": "C++ ile farkı"
+        },
+        {
+         "id": "javascript.J02.operatorler.08",
+         "baslik": "Rastgele sayı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j02-operatorler"
+      },
+      {
+       "id": "javascript.J02.esitlik",
+       "baslik": "== ve === farkı",
+       "hedefler": [
+        "=== ile == arasındaki farkı açıklar ve === kullanır.",
+        "Nesnelerin eşitliğinin neyi sorduğunu bilir."
+       ],
+       "onBilgi": [
+        "javascript.J02.operatorler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Operators/Strict_equality"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Equality_comparisons_and_sameness"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J02.esitlik.01",
+         "baslik": "=== türü de sorar"
+        },
+        {
+         "id": "javascript.J02.esitlik.02",
+         "baslik": "== neden güvenilmez?"
+        },
+        {
+         "id": "javascript.J02.esitlik.03",
+         "baslik": "Büyüklük karşılaştırması"
+        },
+        {
+         "id": "javascript.J02.esitlik.04",
+         "baslik": "Nesnelerde eşitlik kimlik sorar"
+        },
+        {
+         "id": "javascript.J02.esitlik.05",
+         "baslik": "== için tek yaygın kullanım"
+        },
+        {
+         "id": "javascript.J02.esitlik.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j02-esitlik"
+      },
+      {
+       "id": "javascript.J02.mantiksal",
+       "baslik": "Mantıksal işleçler",
+       "hedefler": [
+        "&&, || ve ! ile birleşik koşul yazar.",
+        "|| ile ?? arasındaki farkı 0 ve boş metin üzerinden açıklar."
+       ],
+       "onBilgi": [
+        "javascript.J02.esitlik"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Operators/Logical_AND"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Operators/Nullish_coalescing"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Glossary/Truthy"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J02.mantiksal.01",
+         "baslik": "Ve, veya, değil"
+        },
+        {
+         "id": "javascript.J02.mantiksal.02",
+         "baslik": "Aralık sormak"
+        },
+        {
+         "id": "javascript.J02.mantiksal.03",
+         "baslik": "Varsayılan değer: ??"
+        },
+        {
+         "id": "javascript.J02.mantiksal.04",
+         "baslik": "Kısa devre"
+        },
+        {
+         "id": "javascript.J02.mantiksal.05",
+         "baslik": "İşleçler değerin kendisini verir"
+        },
+        {
+         "id": "javascript.J02.mantiksal.06",
+         "baslik": "Üçlü işleç"
+        },
+        {
+         "id": "javascript.J02.mantiksal.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j02-mantiksal"
+      },
+      {
+       "id": "javascript.J02.dogru-ve-yanlis-sayilanlar",
+       "baslik": "Doğru ve yanlış sayılanlar",
+       "hedefler": [
+        "Yanlış sayılan sekiz değeri tanır.",
+        "0 ve boş metni “değer yok” durumundan ayırır."
+       ],
+       "onBilgi": [
+        "javascript.J02.mantiksal"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Glossary/Falsy"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Operators/Nullish_coalescing"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Operators/Logical_OR"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J02.dogru-ve-yanlis-sayilanlar.01",
+         "baslik": "Koşul her değeri kabul eder"
+        },
+        {
+         "id": "javascript.J02.dogru-ve-yanlis-sayilanlar.02",
+         "baslik": "Yanlış sayılanlar kısa bir listedir"
+        },
+        {
+         "id": "javascript.J02.dogru-ve-yanlis-sayilanlar.03",
+         "baslik": "Şaşırtan doğrular"
+        },
+        {
+         "id": "javascript.J02.dogru-ve-yanlis-sayilanlar.04",
+         "baslik": "0 geçerli bir değerse"
+        },
+        {
+         "id": "javascript.J02.dogru-ve-yanlis-sayilanlar.05",
+         "baslik": "|| ve ?? farkı"
+        },
+        {
+         "id": "javascript.J02.dogru-ve-yanlis-sayilanlar.06",
+         "baslik": "&& ve || değer döndürür"
+        },
+        {
+         "id": "javascript.J02.dogru-ve-yanlis-sayilanlar.07",
+         "baslik": "Çift ünlem"
+        },
+        {
+         "id": "javascript.J02.dogru-ve-yanlis-sayilanlar.08",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j02-dogru-ve-yanlis-sayilanlar"
+      }
+     ]
+    },
+    {
+     "id": "javascript.J03",
+     "kod": "J03",
+     "baslik": "Karar ve döngü",
+     "amac": "Programın yolunu seçmesini ve işi tekrarlamasını sağlamak.",
+     "konular": [
+      {
+       "id": "javascript.J03.if-else",
+       "baslik": "if ve else",
+       "hedefler": [
+        "if, else if ve else ile sıralı kararlar yazar.",
+        "Koşulların sırasının sonucu nasıl değiştirdiğini açıklar."
+       ],
+       "onBilgi": [
+        "javascript.J02.mantiksal"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Statements/if...else"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Control_flow_and_error_handling"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J03.if-else.01",
+         "baslik": "Bir koşul, iki yol"
+        },
+        {
+         "id": "javascript.J03.if-else.02",
+         "baslik": "Sıralı koşullar"
+        },
+        {
+         "id": "javascript.J03.if-else.03",
+         "baslik": "Sıra yanlış olursa"
+        },
+        {
+         "id": "javascript.J03.if-else.04",
+         "baslik": "Erken çıkış"
+        },
+        {
+         "id": "javascript.J03.if-else.05",
+         "baslik": "Süslü ayraç koy"
+        },
+        {
+         "id": "javascript.J03.if-else.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j03-if-else"
+      },
+      {
+       "id": "javascript.J03.switch",
+       "baslik": "switch",
+       "hedefler": [
+        "switch, case, break ve default kullanır.",
+        "break unutulunca ne olduğunu açıklar."
+       ],
+       "onBilgi": [
+        "javascript.J03.if-else"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Statements/switch"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Statements/break"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J03.switch.01",
+         "baslik": "Seçenekleri sıralamak"
+        },
+        {
+         "id": "javascript.J03.switch.02",
+         "baslik": "break yoksa sonraki case de çalışır"
+        },
+        {
+         "id": "javascript.J03.switch.03",
+         "baslik": "Birkaç değere aynı yanıt"
+        },
+        {
+         "id": "javascript.J03.switch.04",
+         "baslik": "Karşılaştırma === ile yapılır"
+        },
+        {
+         "id": "javascript.J03.switch.05",
+         "baslik": "Nesneyle eşleme"
+        },
+        {
+         "id": "javascript.J03.switch.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j03-switch"
+      },
+      {
+       "id": "javascript.J03.for",
+       "baslik": "for ve for...of",
+       "hedefler": [
+        "for döngüsünün üç bölümünü ve çalışma sırasını açıklar.",
+        "for...of ile dizi gezer; break ve continue kullanır."
+       ],
+       "onBilgi": [
+        "javascript.J03.if-else"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Statements/for"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Statements/for...of"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Loops_and_iteration"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J03.for.01",
+         "baslik": "Döngünün üç bölümü"
+        },
+        {
+         "id": "javascript.J03.for.02",
+         "baslik": "Dizi gezmek"
+        },
+        {
+         "id": "javascript.J03.for.03",
+         "baslik": "for...of"
+        },
+        {
+         "id": "javascript.J03.for.04",
+         "baslik": "break ve continue"
+        },
+        {
+         "id": "javascript.J03.for.05",
+         "baslik": "İç içe döngü"
+        },
+        {
+         "id": "javascript.J03.for.06",
+         "baslik": "for...in dizi için değildir"
+        },
+        {
+         "id": "javascript.J03.for.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j03-for"
+      },
+      {
+       "id": "javascript.J03.while",
+       "baslik": "while ve do...while",
+       "hedefler": [
+        "while ve do...while arasında seçim yapar.",
+        "Sonsuz döngünün nedenini bulur."
+       ],
+       "onBilgi": [
+        "javascript.J03.for"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Statements/while"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Statements/do...while"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J03.while.01",
+         "baslik": "Koşul sürdükçe"
+        },
+        {
+         "id": "javascript.J03.while.02",
+         "baslik": "Önce yap, sonra sor"
+        },
+        {
+         "id": "javascript.J03.while.03",
+         "baslik": "Bir sayının basamakları"
+        },
+        {
+         "id": "javascript.J03.while.04",
+         "baslik": "Bitmeyen döngü"
+        },
+        {
+         "id": "javascript.J03.while.05",
+         "baslik": "for mu, while mı?"
+        }
+       ],
+       "uygulamaDersi": "javascript.j03-while"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "javascript.orta",
+   "baslik": "Orta",
+   "sinir": "Fonksiyonlar, diziler, nesneler, metin, hata yönetimi ve sayfayla çalışma.",
+   "moduller": [
+    {
+     "id": "javascript.J04",
+     "kod": "J04",
+     "baslik": "Fonksiyonlar",
+     "amac": "İşi fonksiyonlara bölmek ve değişkenlerin nerede yaşadığını bilmek.",
+     "konular": [
+      {
+       "id": "javascript.J04.fonksiyonlar",
+       "baslik": "Fonksiyonlar",
+       "hedefler": [
+        "Parametre alan ve değer döndüren fonksiyon yazar.",
+        "return ile console.log arasındaki farkı açıklar."
+       ],
+       "onBilgi": [
+        "javascript.J03.for"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Functions"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Functions/Default_parameters"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J04.fonksiyonlar.01",
+         "baslik": "Tanımla ve çağır"
+        },
+        {
+         "id": "javascript.J04.fonksiyonlar.02",
+         "baslik": "return: sonucu geri vermek"
+        },
+        {
+         "id": "javascript.J04.fonksiyonlar.03",
+         "baslik": "return yoksa sonuç undefined olur"
+        },
+        {
+         "id": "javascript.J04.fonksiyonlar.04",
+         "baslik": "Varsayılan parametre"
+        },
+        {
+         "id": "javascript.J04.fonksiyonlar.05",
+         "baslik": "Fazla ve eksik değerler"
+        },
+        {
+         "id": "javascript.J04.fonksiyonlar.06",
+         "baslik": "return satırını bölme"
+        },
+        {
+         "id": "javascript.J04.fonksiyonlar.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j04-fonksiyonlar"
+      },
+      {
+       "id": "javascript.J04.ok-fonksiyonlari",
+       "baslik": "Ok fonksiyonları",
+       "hedefler": [
+        "Ok fonksiyonunu tek ifadeli ve bloklu biçimiyle yazar.",
+        "Bloklu biçimde return gerektiğini bilir."
+       ],
+       "onBilgi": [
+        "javascript.J04.fonksiyonlar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Functions/Arrow_functions"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J04.ok-fonksiyonlari.01",
+         "baslik": "Üç yazım, aynı iş"
+        },
+        {
+         "id": "javascript.J04.ok-fonksiyonlari.02",
+         "baslik": "Tek ifade kendiliğinden döner"
+        },
+        {
+         "id": "javascript.J04.ok-fonksiyonlari.03",
+         "baslik": "Parametre sayısı"
+        },
+        {
+         "id": "javascript.J04.ok-fonksiyonlari.04",
+         "baslik": "Nesne döndürmek"
+        },
+        {
+         "id": "javascript.J04.ok-fonksiyonlari.05",
+         "baslik": "this farkı"
+        },
+        {
+         "id": "javascript.J04.ok-fonksiyonlari.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j04-ok-fonksiyonlari"
+      },
+      {
+       "id": "javascript.J04.kapsam",
+       "baslik": "Kapsam",
+       "hedefler": [
+        "Genel, fonksiyon ve blok kapsamını ayırır.",
+        "Gölgelemeyi tanır."
+       ],
+       "onBilgi": [
+        "javascript.J04.ok-fonksiyonlari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Glossary/Scope"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Statements/block"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J04.kapsam.01",
+         "baslik": "Ad, tanımlandığı blokta yaşar"
+        },
+        {
+         "id": "javascript.J04.kapsam.02",
+         "baslik": "Arama içten dışa yapılır"
+        },
+        {
+         "id": "javascript.J04.kapsam.03",
+         "baslik": "Tanım mı, atama mı?"
+        },
+        {
+         "id": "javascript.J04.kapsam.04",
+         "baslik": "Döngü değişkeni"
+        },
+        {
+         "id": "javascript.J04.kapsam.05",
+         "baslik": "Genel değişkenleri azalt"
+        },
+        {
+         "id": "javascript.J04.kapsam.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j04-kapsam"
+      },
+      {
+       "id": "javascript.J04.hoisting",
+       "baslik": "Hoisting (öne alma)",
+       "hedefler": [
+        "function, var, let ve const'un öne alma davranışını ayırır.",
+        "Geçici ölü bölge hatasını okur."
+       ],
+       "onBilgi": [
+        "javascript.J04.kapsam"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Glossary/Hoisting"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Errors/Cant_access_lexical_declaration_before_init"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J04.hoisting.01",
+         "baslik": "Fonksiyon tanımı önceden hazırdır"
+        },
+        {
+         "id": "javascript.J04.hoisting.02",
+         "baslik": "let ve const hazır değildir"
+        },
+        {
+         "id": "javascript.J04.hoisting.03",
+         "baslik": "var undefined verir"
+        },
+        {
+         "id": "javascript.J04.hoisting.04",
+         "baslik": "Karşılaştırma"
+        },
+        {
+         "id": "javascript.J04.hoisting.05",
+         "baslik": "Önemli olan satır sırası değil, çalışma sırasıdır"
+        },
+        {
+         "id": "javascript.J04.hoisting.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j04-hoisting"
+      },
+      {
+       "id": "javascript.J04.callback",
+       "baslik": "Callback",
+       "hedefler": [
+        "Fonksiyonu değer olarak başka fonksiyona verir.",
+        "f ile f() arasındaki farkı açıklar."
+       ],
+       "onBilgi": [
+        "javascript.J04.kapsam"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Glossary/Callback_function"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Window/setTimeout"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J04.callback.01",
+         "baslik": "Fonksiyonu değer olarak vermek"
+        },
+        {
+         "id": "javascript.J04.callback.02",
+         "baslik": "f mi, f() mi?"
+        },
+        {
+         "id": "javascript.J04.callback.03",
+         "baslik": "Kuralı dışarıdan almak"
+        },
+        {
+         "id": "javascript.J04.callback.04",
+         "baslik": "Fazla değerler"
+        },
+        {
+         "id": "javascript.J04.callback.05",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j04-callback"
+      },
+      {
+       "id": "javascript.J04.closure",
+       "baslik": "Closure",
+       "hedefler": [
+        "Closure'un hangi değişkenleri koruduğunu açıklar.",
+        "Fonksiyon döndüren fonksiyon yazar."
+       ],
+       "onBilgi": [
+        "javascript.J04.callback"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Closures"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J04.closure.01",
+         "baslik": "Değişkenini yanında taşıyan fonksiyon"
+        },
+        {
+         "id": "javascript.J04.closure.02",
+         "baslik": "Her çağrı yeni bir değişken kurar"
+        },
+        {
+         "id": "javascript.J04.closure.03",
+         "baslik": "Ayarı içinde saklamak"
+        },
+        {
+         "id": "javascript.J04.closure.04",
+         "baslik": "Değerin kopyası değil, kendisi"
+        },
+        {
+         "id": "javascript.J04.closure.05",
+         "baslik": "Döngüde var tuzağı"
+        },
+        {
+         "id": "javascript.J04.closure.06",
+         "baslik": "Gizli durum"
+        },
+        {
+         "id": "javascript.J04.closure.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j04-closure"
+      }
+     ]
+    },
+    {
+     "id": "javascript.J05",
+     "kod": "J05",
+     "baslik": "Diziler",
+     "amac": "Listeleri oluşturmak, dönüştürmek, süzmek ve sıralamak.",
+     "konular": [
+      {
+       "id": "javascript.J05.diziler",
+       "baslik": "Diziler",
+       "hedefler": [
+        "Dizi oluşturur, okur ve değiştirir.",
+        "push, pop, shift ve unshift'i doğru uçta kullanır."
+       ],
+       "onBilgi": [
+        "javascript.J03.for"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Array"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Indexed_collections"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J05.diziler.01",
+         "baslik": "Oluşturmak ve okumak"
+        },
+        {
+         "id": "javascript.J05.diziler.02",
+         "baslik": "Değiştirmek"
+        },
+        {
+         "id": "javascript.J05.diziler.03",
+         "baslik": "Baştan eklemek ve çıkarmak"
+        },
+        {
+         "id": "javascript.J05.diziler.04",
+         "baslik": "Sınırın dışı"
+        },
+        {
+         "id": "javascript.J05.diziler.05",
+         "baslik": "splice: ortadan çıkarmak"
+        },
+        {
+         "id": "javascript.J05.diziler.06",
+         "baslik": "İki boyutlu dizi"
+        },
+        {
+         "id": "javascript.J05.diziler.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j05-diziler"
+      },
+      {
+       "id": "javascript.J05.dizi-metotlari",
+       "baslik": "Dizi metotları",
+       "hedefler": [
+        "includes, indexOf, find, some ve every arasından uygun olanı seçer.",
+        "Diziyi değiştiren metotları değiştirmeyenlerden ayırır."
+       ],
+       "onBilgi": [
+        "javascript.J05.diziler",
+        "javascript.J04.callback"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Array/find"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Array/slice"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J05.dizi-metotlari.01",
+         "baslik": "Var mı, nerede?"
+        },
+        {
+         "id": "javascript.J05.dizi-metotlari.02",
+         "baslik": "Koşula uyan ilk öğe"
+        },
+        {
+         "id": "javascript.J05.dizi-metotlari.03",
+         "baslik": "Hepsi mi, en az biri mi?"
+        },
+        {
+         "id": "javascript.J05.dizi-metotlari.04",
+         "baslik": "slice ve splice"
+        },
+        {
+         "id": "javascript.J05.dizi-metotlari.05",
+         "baslik": "Birleştirmek"
+        },
+        {
+         "id": "javascript.J05.dizi-metotlari.06",
+         "baslik": "Hangisi asıl diziyi değiştirir?"
+        },
+        {
+         "id": "javascript.J05.dizi-metotlari.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j05-dizi-metotlari"
+      },
+      {
+       "id": "javascript.J05.map-filter-reduce",
+       "baslik": "map, filter ve reduce",
+       "hedefler": [
+        "map, filter ve reduce'un ne döndürdüğünü açıklar.",
+        "Üçünü art arda bağlar."
+       ],
+       "onBilgi": [
+        "javascript.J05.dizi-metotlari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Array/map"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Array/filter"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Array/reduce"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J05.map-filter-reduce.01",
+         "baslik": "map: her öğeyi dönüştür"
+        },
+        {
+         "id": "javascript.J05.map-filter-reduce.02",
+         "baslik": "filter: uyanları seç"
+        },
+        {
+         "id": "javascript.J05.map-filter-reduce.03",
+         "baslik": "reduce: tek değere indir"
+        },
+        {
+         "id": "javascript.J05.map-filter-reduce.04",
+         "baslik": "reduce'u adım adım izle"
+        },
+        {
+         "id": "javascript.J05.map-filter-reduce.05",
+         "baslik": "Zincirlemek"
+        },
+        {
+         "id": "javascript.J05.map-filter-reduce.06",
+         "baslik": "Saymak ve gruplamak"
+        },
+        {
+         "id": "javascript.J05.map-filter-reduce.07",
+         "baslik": "forEach farkı"
+        },
+        {
+         "id": "javascript.J05.map-filter-reduce.08",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j05-map-filter-reduce"
+      },
+      {
+       "id": "javascript.J05.siralama",
+       "baslik": "Sıralama",
+       "hedefler": [
+        "Karşılaştırma fonksiyonu yazar.",
+        "Türkçe metinleri localeCompare ile sıralar."
+       ],
+       "onBilgi": [
+        "javascript.J05.map-filter-reduce"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Array/sort"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/String/localeCompare"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J05.siralama.01",
+         "baslik": "Kuralsız sort metin gibi sıralar"
+        },
+        {
+         "id": "javascript.J05.siralama.02",
+         "baslik": "Karşılaştırma fonksiyonu nasıl çalışır?"
+        },
+        {
+         "id": "javascript.J05.siralama.03",
+         "baslik": "Türkçe adlar"
+        },
+        {
+         "id": "javascript.J05.siralama.04",
+         "baslik": "sort diziyi değiştirir"
+        },
+        {
+         "id": "javascript.J05.siralama.05",
+         "baslik": "İki ölçütle sıralamak"
+        },
+        {
+         "id": "javascript.J05.siralama.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j05-siralama"
+      },
+      {
+       "id": "javascript.J05.ic-ice-diziler",
+       "baslik": "İç içe diziler",
+       "hedefler": [
+        "Satır ve sütunla öğe okur, değiştirir.",
+        "İç içe diziyi flat ve flatMap ile düzleştirir.",
+        "Aynı satırın yinelenmesi tuzağını tanır."
+       ],
+       "onBilgi": [
+        "javascript.J05.dizi-metotlari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Array/flat"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Array/flatMap"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Array/from"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J05.ic-ice-diziler.01",
+         "baslik": "Önce satır, sonra sütun"
+        },
+        {
+         "id": "javascript.J05.ic-ice-diziler.02",
+         "baslik": "Hepsini gezmek"
+        },
+        {
+         "id": "javascript.J05.ic-ice-diziler.03",
+         "baslik": "Boş tahta kurmak"
+        },
+        {
+         "id": "javascript.J05.ic-ice-diziler.04",
+         "baslik": "Aynı satırı yinelemek"
+        },
+        {
+         "id": "javascript.J05.ic-ice-diziler.05",
+         "baslik": "Olmayan satır"
+        },
+        {
+         "id": "javascript.J05.ic-ice-diziler.06",
+         "baslik": "Düzleştirmek"
+        },
+        {
+         "id": "javascript.J05.ic-ice-diziler.07",
+         "baslik": "Tahtanın kopyası"
+        },
+        {
+         "id": "javascript.J05.ic-ice-diziler.08",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j05-ic-ice-diziler"
+      }
+     ]
+    },
+    {
+     "id": "javascript.J06",
+     "kod": "J06",
+     "baslik": "Nesneler",
+     "amac": "Kayıtları nesneyle anlatmak ve kopya ile başvuruyu ayırmak.",
+     "konular": [
+      {
+       "id": "javascript.J06.nesneler",
+       "baslik": "Nesneler",
+       "hedefler": [
+        "Nesne oluşturur, özellik okur ve değiştirir.",
+        "Nokta ve köşeli ayraç kullanımını ayırır; ?. ile güvenli okur."
+       ],
+       "onBilgi": [
+        "javascript.J05.diziler",
+        "javascript.J04.fonksiyonlar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Working_with_objects"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Operators/Optional_chaining"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J06.nesneler.01",
+         "baslik": "Ad ve değer çiftleri"
+        },
+        {
+         "id": "javascript.J06.nesneler.02",
+         "baslik": "Ad bir değişkendeyse köşeli ayraç"
+        },
+        {
+         "id": "javascript.J06.nesneler.03",
+         "baslik": "Metot: nesnenin fonksiyonu"
+        },
+        {
+         "id": "javascript.J06.nesneler.04",
+         "baslik": "Olmayan özellik ve ?."
+        },
+        {
+         "id": "javascript.J06.nesneler.05",
+         "baslik": "Özellikleri gezmek"
+        },
+        {
+         "id": "javascript.J06.nesneler.06",
+         "baslik": "Özellik var mı, nasıl silinir?"
+        },
+        {
+         "id": "javascript.J06.nesneler.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j06-nesneler"
+      },
+      {
+       "id": "javascript.J06.basvuru-ve-kopya",
+       "baslik": "Başvuru ve kopya",
+       "hedefler": [
+        "Değerin kopyalandığı ve başvurunun paylaşıldığı durumları ayırır.",
+        "Sığ ve derin kopya arasındaki farkı açıklar."
+       ],
+       "onBilgi": [
+        "javascript.J06.nesneler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Operators/Spread_syntax"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Glossary/Shallow_copy"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J06.basvuru-ve-kopya.01",
+         "baslik": "Sayı kopyalanır, nesne paylaşılır"
+        },
+        {
+         "id": "javascript.J06.basvuru-ve-kopya.02",
+         "baslik": "Fonksiyona verilen nesne"
+        },
+        {
+         "id": "javascript.J06.basvuru-ve-kopya.03",
+         "baslik": "Kopya almak"
+        },
+        {
+         "id": "javascript.J06.basvuru-ve-kopya.04",
+         "baslik": "Sığ kopya"
+        },
+        {
+         "id": "javascript.J06.basvuru-ve-kopya.05",
+         "baslik": "Derin kopya"
+        },
+        {
+         "id": "javascript.J06.basvuru-ve-kopya.06",
+         "baslik": "Dondurmak"
+        },
+        {
+         "id": "javascript.J06.basvuru-ve-kopya.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j06-basvuru-ve-kopya"
+      },
+      {
+       "id": "javascript.J06.parcalama",
+       "baslik": "Parçalama (destructuring)",
+       "hedefler": [
+        "Nesne ve diziyi parçalayarak değişkenlere alır.",
+        "Varsayılan değer ve yeni ad verir."
+       ],
+       "onBilgi": [
+        "javascript.J06.nesneler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Operators/Destructuring"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J06.parcalama.01",
+         "baslik": "Nesneyi parçalamak"
+        },
+        {
+         "id": "javascript.J06.parcalama.02",
+         "baslik": "Diziyi parçalamak"
+        },
+        {
+         "id": "javascript.J06.parcalama.03",
+         "baslik": "Varsayılan değer ve yeni ad"
+        },
+        {
+         "id": "javascript.J06.parcalama.04",
+         "baslik": "Parametrede parçalama"
+        },
+        {
+         "id": "javascript.J06.parcalama.05",
+         "baslik": "İki değişkeni yer değiştirmek"
+        },
+        {
+         "id": "javascript.J06.parcalama.06",
+         "baslik": "Döngüde ve iç içe"
+        },
+        {
+         "id": "javascript.J06.parcalama.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j06-parcalama"
+      },
+      {
+       "id": "javascript.J06.yayma-ve-toplama",
+       "baslik": "Yayma ve toplama",
+       "hedefler": [
+        "Yayma ve toplama kullanımını ayırır.",
+        "Kopya üreterek dizi ve nesne günceller."
+       ],
+       "onBilgi": [
+        "javascript.J06.basvuru-ve-kopya",
+        "javascript.J06.parcalama"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Operators/Spread_syntax"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Functions/rest_parameters"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Set"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J06.yayma-ve-toplama.01",
+         "baslik": "Yayma: açmak"
+        },
+        {
+         "id": "javascript.J06.yayma-ve-toplama.02",
+         "baslik": "Toplama: bir araya getirmek"
+        },
+        {
+         "id": "javascript.J06.yayma-ve-toplama.03",
+         "baslik": "Nesneyi güncellemek"
+        },
+        {
+         "id": "javascript.J06.yayma-ve-toplama.04",
+         "baslik": "Parçalamada kalanlar"
+        },
+        {
+         "id": "javascript.J06.yayma-ve-toplama.05",
+         "baslik": "Metni açmak ve yinelenenleri atmak"
+        },
+        {
+         "id": "javascript.J06.yayma-ve-toplama.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j06-yayma-ve-toplama"
+      },
+      {
+       "id": "javascript.J06.map-ve-set",
+       "baslik": "Map ve Set",
+       "hedefler": [
+        "Sayma ve gruplama işini Map ile yapar.",
+        "Dizi, nesne, Map ve Set arasında seçim yapar."
+       ],
+       "onBilgi": [
+        "javascript.J05.dizi-metotlari",
+        "javascript.J06.nesneler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Map"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Set"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J06.map-ve-set.01",
+         "baslik": "Set: her değer bir kez"
+        },
+        {
+         "id": "javascript.J06.map-ve-set.02",
+         "baslik": "Map: anahtardan değere"
+        },
+        {
+         "id": "javascript.J06.map-ve-set.03",
+         "baslik": "Saymak"
+        },
+        {
+         "id": "javascript.J06.map-ve-set.04",
+         "baslik": "Gezmek"
+        },
+        {
+         "id": "javascript.J06.map-ve-set.05",
+         "baslik": "Nesne mi, Map mi?"
+        },
+        {
+         "id": "javascript.J06.map-ve-set.06",
+         "baslik": "Nesneler başvuruyla karşılaştırılır"
+        },
+        {
+         "id": "javascript.J06.map-ve-set.07",
+         "baslik": "JSON'a çevirmek"
+        },
+        {
+         "id": "javascript.J06.map-ve-set.08",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j06-map-ve-set"
+      },
+      {
+       "id": "javascript.J06.this",
+       "baslik": "this nereyi gösterir?",
+       "hedefler": [
+        "Çağrının biçimine bakıp this değerini söyler.",
+        "Metodu callback olarak verirken this'i korur."
+       ],
+       "onBilgi": [
+        "javascript.J04.ok-fonksiyonlari",
+        "javascript.J06.nesneler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Operators/this"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Function/bind"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Function/call"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J06.this.01",
+         "baslik": "Noktanın solundaki nesne"
+        },
+        {
+         "id": "javascript.J06.this.02",
+         "baslik": "Metodu koparınca"
+        },
+        {
+         "id": "javascript.J06.this.03",
+         "baslik": "Callback olarak vermek"
+        },
+        {
+         "id": "javascript.J06.this.04",
+         "baslik": "bind: this'i sabitlemek"
+        },
+        {
+         "id": "javascript.J06.this.05",
+         "baslik": "call ve apply: bir kez seçmek"
+        },
+        {
+         "id": "javascript.J06.this.06",
+         "baslik": "Ok fonksiyonunun this'i yoktur"
+        },
+        {
+         "id": "javascript.J06.this.07",
+         "baslik": "Bakılacak sıra"
+        },
+        {
+         "id": "javascript.J06.this.08",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j06-this"
+      },
+      {
+       "id": "javascript.J06.ozyineleme",
+       "baslik": "Özyineleme",
+       "hedefler": [
+        "Durma koşulu ve küçülen adımı olan bir özyineleme yazar.",
+        "Çağrı yığınının nasıl büyüyüp boşaldığını anlatır."
+       ],
+       "onBilgi": [
+        "javascript.J04.fonksiyonlar",
+        "javascript.J06.nesneler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Glossary/Recursion"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Glossary/Call_stack"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Functions"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J06.ozyineleme.01",
+         "baslik": "Kendini çağıran fonksiyon"
+        },
+        {
+         "id": "javascript.J06.ozyineleme.02",
+         "baslik": "Çağrılar üst üste birikir"
+        },
+        {
+         "id": "javascript.J06.ozyineleme.03",
+         "baslik": "Durma koşulu yoksa"
+        },
+        {
+         "id": "javascript.J06.ozyineleme.04",
+         "baslik": "Ağaç gezmek"
+        },
+        {
+         "id": "javascript.J06.ozyineleme.05",
+         "baslik": "Sonucu birleştirmek"
+        },
+        {
+         "id": "javascript.J06.ozyineleme.06",
+         "baslik": "Döngü mü, özyineleme mi?"
+        },
+        {
+         "id": "javascript.J06.ozyineleme.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j06-ozyineleme"
+      }
+     ]
+    },
+    {
+     "id": "javascript.J07",
+     "kod": "J07",
+     "baslik": "Metin, hata ve veri",
+     "amac": "Metni işlemek, hatayı yönetmek ve veriyi taşınabilir biçime çevirmek.",
+     "konular": [
+      {
+       "id": "javascript.J07.metin-islemleri",
+       "baslik": "Metin işlemleri",
+       "hedefler": [
+        "Metni arar, keser, böler ve birleştirir.",
+        "Türkçe büyük-küçük harf dönüşümünü doğru yapar."
+       ],
+       "onBilgi": [
+        "javascript.J05.dizi-metotlari"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/String"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/String/toLocaleUpperCase"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J07.metin-islemleri.01",
+         "baslik": "Uzunluk, karakter, arama"
+        },
+        {
+         "id": "javascript.J07.metin-islemleri.02",
+         "baslik": "Metin yerinde değişmez"
+        },
+        {
+         "id": "javascript.J07.metin-islemleri.03",
+         "baslik": "Bölmek ve birleştirmek"
+        },
+        {
+         "id": "javascript.J07.metin-islemleri.04",
+         "baslik": "Kesmek ve değiştirmek"
+        },
+        {
+         "id": "javascript.J07.metin-islemleri.05",
+         "baslik": "Türkçe i ve ı"
+        },
+        {
+         "id": "javascript.J07.metin-islemleri.06",
+         "baslik": "Basit bir arama"
+        },
+        {
+         "id": "javascript.J07.metin-islemleri.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j07-metin-islemleri"
+      },
+      {
+       "id": "javascript.J07.hata-yonetimi",
+       "baslik": "Hata yönetimi",
+       "hedefler": [
+        "try, catch ve finally akışını izler.",
+        "throw new Error ile anlamlı hata bildirir."
+       ],
+       "onBilgi": [
+        "javascript.J07.metin-islemleri",
+        "javascript.J06.nesneler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Statements/try...catch"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Error"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J07.hata-yonetimi.01",
+         "baslik": "Hatayı yakalamak"
+        },
+        {
+         "id": "javascript.J07.hata-yonetimi.02",
+         "baslik": "Kendi hatanı bildirmek"
+        },
+        {
+         "id": "javascript.J07.hata-yonetimi.03",
+         "baslik": "finally her durumda çalışır"
+        },
+        {
+         "id": "javascript.J07.hata-yonetimi.04",
+         "baslik": "Hata türleri"
+        },
+        {
+         "id": "javascript.J07.hata-yonetimi.05",
+         "baslik": "Boş catch bırakma"
+        },
+        {
+         "id": "javascript.J07.hata-yonetimi.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j07-hata-yonetimi"
+      },
+      {
+       "id": "javascript.J07.json",
+       "baslik": "JSON",
+       "hedefler": [
+        "JSON.stringify ve JSON.parse ile çevirir.",
+        "JSON'un nesne yazımından farkını ve neyi taşıyamadığını bilir."
+       ],
+       "onBilgi": [
+        "javascript.J07.hata-yonetimi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/JSON"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Working_with_objects"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J07.json.01",
+         "baslik": "Nesneden metne, metinden nesneye"
+        },
+        {
+         "id": "javascript.J07.json.02",
+         "baslik": "Okunaklı yazmak"
+        },
+        {
+         "id": "javascript.J07.json.03",
+         "baslik": "Bozuk metin hata fırlatır"
+        },
+        {
+         "id": "javascript.J07.json.04",
+         "baslik": "JSON'un taşıyamadıkları"
+        },
+        {
+         "id": "javascript.J07.json.05",
+         "baslik": "JSON ile nesne yazımı arasındaki fark"
+        },
+        {
+         "id": "javascript.J07.json.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j07-json"
+      },
+      {
+       "id": "javascript.J07.duzenli-ifadeler",
+       "baslik": "Düzenli ifadeler",
+       "hedefler": [
+        "Basit bir kalıbı okur ve yazar.",
+        "Bir metnin bütününü ya da içindeki parçaları denetler."
+       ],
+       "onBilgi": [
+        "javascript.J07.metin-islemleri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Regular_expressions"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/RegExp/test"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/String/match"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J07.duzenli-ifadeler.01",
+         "baslik": "Kalıp iki eğik çizgi arasına yazılır"
+        },
+        {
+         "id": "javascript.J07.duzenli-ifadeler.02",
+         "baslik": "Bütün metni denetlemek"
+        },
+        {
+         "id": "javascript.J07.duzenli-ifadeler.03",
+         "baslik": "En çok kullanılan parçalar"
+        },
+        {
+         "id": "javascript.J07.duzenli-ifadeler.04",
+         "baslik": "Eşleşen parçayı almak"
+        },
+        {
+         "id": "javascript.J07.duzenli-ifadeler.05",
+         "baslik": "Hepsini bulmak: g"
+        },
+        {
+         "id": "javascript.J07.duzenli-ifadeler.06",
+         "baslik": "Bul ve değiştir"
+        },
+        {
+         "id": "javascript.J07.duzenli-ifadeler.07",
+         "baslik": "Türkçe harfler"
+        },
+        {
+         "id": "javascript.J07.duzenli-ifadeler.08",
+         "baslik": "Nokta her karakterdir"
+        },
+        {
+         "id": "javascript.J07.duzenli-ifadeler.09",
+         "baslik": "Ne zaman kullanma?"
+        },
+        {
+         "id": "javascript.J07.duzenli-ifadeler.10",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j07-duzenli-ifadeler"
+      },
+      {
+       "id": "javascript.J07.tarih-ve-saat",
+       "baslik": "Tarih ve saat",
+       "hedefler": [
+        "Tarih kurar, parçalarını okur ve iki tarihin farkını bulur.",
+        "Saklanan an ile ekranda yazılan yerel tarihi ayırır."
+       ],
+       "onBilgi": [
+        "javascript.J07.metin-islemleri",
+        "javascript.J06.nesneler"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Date"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Date/toISOString"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Date/UTC"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J07.tarih-ve-saat.01",
+         "baslik": "Date bir anı saklar"
+        },
+        {
+         "id": "javascript.J07.tarih-ve-saat.02",
+         "baslik": "Aylar 0'dan başlar"
+        },
+        {
+         "id": "javascript.J07.tarih-ve-saat.03",
+         "baslik": "İki tarihin farkı"
+        },
+        {
+         "id": "javascript.J07.tarih-ve-saat.04",
+         "baslik": "Gün eklemek"
+        },
+        {
+         "id": "javascript.J07.tarih-ve-saat.05",
+         "baslik": "UTC mi, yerel saat mi?"
+        },
+        {
+         "id": "javascript.J07.tarih-ve-saat.06",
+         "baslik": "Saklarken ve gösterirken"
+        },
+        {
+         "id": "javascript.J07.tarih-ve-saat.07",
+         "baslik": "Geçersiz tarih"
+        },
+        {
+         "id": "javascript.J07.tarih-ve-saat.08",
+         "baslik": "Yalnız tarih, yalnız metin"
+        },
+        {
+         "id": "javascript.J07.tarih-ve-saat.09",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j07-tarih-ve-saat"
+      }
+     ]
+    },
+    {
+     "id": "javascript.J08",
+     "kod": "J08",
+     "baslik": "Tarayıcı",
+     "amac": "Sayfayı değiştirmek, kullanıcıya yanıt vermek ve veriyi yerelde saklamak.",
+     "konular": [
+      {
+       "id": "javascript.J08.dom",
+       "baslik": "DOM",
+       "hedefler": [
+        "Öğe seçer, metnini ve sınıfını değiştirir.",
+        "Yeni öğe oluşturup sayfaya ekler."
+       ],
+       "onBilgi": [
+        "javascript.J06.nesneler",
+        "javascript.J07.metin-islemleri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Document_Object_Model/Introduction"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Document/querySelector"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Node/textContent"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J08.dom.01",
+         "baslik": "Öğe seçmek"
+        },
+        {
+         "id": "javascript.J08.dom.02",
+         "baslik": "Değiştirmek"
+        },
+        {
+         "id": "javascript.J08.dom.03",
+         "baslik": "Yeni öğe eklemek"
+        },
+        {
+         "id": "javascript.J08.dom.04",
+         "baslik": "textContent mi, innerHTML mi?"
+        },
+        {
+         "id": "javascript.J08.dom.05",
+         "baslik": "Ağaçta gezmek ve silmek"
+        },
+        {
+         "id": "javascript.J08.dom.06",
+         "baslik": "Kendi verini öğede saklamak"
+        },
+        {
+         "id": "javascript.J08.dom.07",
+         "baslik": "Bu laboratuvarın sayfası"
+        }
+       ],
+       "uygulamaDersi": "javascript.j08-dom"
+      },
+      {
+       "id": "javascript.J08.olaylar",
+       "baslik": "Olaylar",
+       "hedefler": [
+        "addEventListener ile tıklama ve tuş dinler.",
+        "event.target ile olay yayılmasını kullanır."
+       ],
+       "onBilgi": [
+        "javascript.J08.dom",
+        "javascript.J04.callback"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/EventTarget/addEventListener"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Learn_web_development/Core/Scripting/Event_bubbling"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J08.olaylar.01",
+         "baslik": "Tıklamayı dinlemek"
+        },
+        {
+         "id": "javascript.J08.olaylar.02",
+         "baslik": "Olay nesnesi"
+        },
+        {
+         "id": "javascript.J08.olaylar.03",
+         "baslik": "Olaylar yukarı yayılır"
+        },
+        {
+         "id": "javascript.J08.olaylar.04",
+         "baslik": "Yayılmayı ve olağan davranışı durdurmak"
+        },
+        {
+         "id": "javascript.J08.olaylar.05",
+         "baslik": "Dinleyiciyi kaldırmak"
+        }
+       ],
+       "uygulamaDersi": "javascript.j08-olaylar"
+      },
+      {
+       "id": "javascript.J08.formlar",
+       "baslik": "Form işlemleri",
+       "hedefler": [
+        "submit olayını yakalar ve alan değerlerini okur.",
+        "Girdiyi denetleyip anlaşılır hata iletisi gösterir."
+       ],
+       "onBilgi": [
+        "javascript.J08.olaylar",
+        "javascript.J01.tur-donusumleri"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Learn_web_development/Extensions/Forms/Form_validation"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/FormData"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Regular_expressions"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J08.formlar.01",
+         "baslik": "Formu yakalamak"
+        },
+        {
+         "id": "javascript.J08.formlar.02",
+         "baslik": "Denetlemek ve geri bildirim vermek"
+        },
+        {
+         "id": "javascript.J08.formlar.03",
+         "baslik": "Bütün alanları birden okumak"
+        },
+        {
+         "id": "javascript.J08.formlar.04",
+         "baslik": "Yazarken tepki vermek"
+        },
+        {
+         "id": "javascript.J08.formlar.05",
+         "baslik": "Tarayıcı denetimi yetmez"
+        }
+       ],
+       "uygulamaDersi": "javascript.j08-formlar"
+      },
+      {
+       "id": "javascript.J08.yerel-kayit",
+       "baslik": "LocalStorage",
+       "hedefler": [
+        "Veriyi JSON ile saklar ve geri okur.",
+        "localStorage'ın sınırlarını ve neyin saklanmaması gerektiğini bilir."
+       ],
+       "onBilgi": [
+        "javascript.J07.json",
+        "javascript.J08.dom"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Window/localStorage"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Web_Storage_API/Using_the_Web_Storage_API"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J08.yerel-kayit.01",
+         "baslik": "Saklamak ve okumak"
+        },
+        {
+         "id": "javascript.J08.yerel-kayit.02",
+         "baslik": "Yalnız metin saklanır"
+        },
+        {
+         "id": "javascript.J08.yerel-kayit.03",
+         "baslik": "Güvenli okuma"
+        },
+        {
+         "id": "javascript.J08.yerel-kayit.04",
+         "baslik": "Silmek"
+        },
+        {
+         "id": "javascript.J08.yerel-kayit.05",
+         "baslik": "Sınırlar"
+        },
+        {
+         "id": "javascript.J08.yerel-kayit.06",
+         "baslik": "Ne saklanmaz?"
+        },
+        {
+         "id": "javascript.J08.yerel-kayit.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j08-yerel-kayit"
+      },
+      {
+       "id": "javascript.J08.oturum-kaydi",
+       "baslik": "SessionStorage ve veri ömrü",
+       "hedefler": [
+        "Değişken, SessionStorage ve LocalStorage'ın ömrünü ayırır.",
+        "Bir bilgi için doğru yeri gerekçesiyle seçer."
+       ],
+       "onBilgi": [
+        "javascript.J08.yerel-kayit"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Window/sessionStorage"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Web_Storage_API"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J08.oturum-kaydi.01",
+         "baslik": "Üç yer, üç ömür"
+        },
+        {
+         "id": "javascript.J08.oturum-kaydi.02",
+         "baslik": "Kullanımı aynıdır"
+        },
+        {
+         "id": "javascript.J08.oturum-kaydi.03",
+         "baslik": "İki kayıt birbirine karışmaz"
+        },
+        {
+         "id": "javascript.J08.oturum-kaydi.04",
+         "baslik": "Yarım kalan formu geri getirmek"
+        },
+        {
+         "id": "javascript.J08.oturum-kaydi.05",
+         "baslik": "Seçerken sorulacak üç soru"
+        },
+        {
+         "id": "javascript.J08.oturum-kaydi.06",
+         "baslik": "Gizli bilgi için uygun değildir"
+        },
+        {
+         "id": "javascript.J08.oturum-kaydi.07",
+         "baslik": "Bu laboratuvarda"
+        },
+        {
+         "id": "javascript.J08.oturum-kaydi.08",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j08-oturum-kaydi"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "javascript.ileri",
+   "baslik": "İleri",
+   "sinir": "Asenkron kod, modüller, sınıflar, güvenlik ve baştan sona uygulama.",
+   "moduller": [
+    {
+     "id": "javascript.J09",
+     "kod": "J09",
+     "baslik": "Asenkron JavaScript",
+     "amac": "Bekleyen işleri sayfayı dondurmadan yönetmek.",
+     "konular": [
+      {
+       "id": "javascript.J09.asenkron",
+       "baslik": "Asenkron kod ve zamanlayıcılar",
+       "hedefler": [
+        "setTimeout ve setInterval kullanır, durdurur.",
+        "Kodun yazılış sırası ile çalışma sırasını ayırır."
+       ],
+       "onBilgi": [
+        "javascript.J04.callback",
+        "javascript.J08.olaylar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Window/setTimeout"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Window/setInterval"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Learn_web_development/Extensions/Async_JS/Introducing"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J09.asenkron.01",
+         "baslik": "Yazılış sırası, çalışma sırası değildir"
+        },
+        {
+         "id": "javascript.J09.asenkron.02",
+         "baslik": "Yinelenen iş"
+        },
+        {
+         "id": "javascript.J09.asenkron.03",
+         "baslik": "Süre bir alt sınırdır"
+        },
+        {
+         "id": "javascript.J09.asenkron.04",
+         "baslik": "Vazgeçmek"
+        },
+        {
+         "id": "javascript.J09.asenkron.05",
+         "baslik": "Asenkron sonucu return ile alamazsın"
+        },
+        {
+         "id": "javascript.J09.asenkron.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j09-asenkron"
+      },
+      {
+       "id": "javascript.J09.promise",
+       "baslik": "Promise",
+       "hedefler": [
+        "Promise'in üç durumunu açıklar.",
+        "then, catch ve Promise.all kullanır."
+       ],
+       "onBilgi": [
+        "javascript.J09.asenkron",
+        "javascript.J07.hata-yonetimi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Promise"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Using_promises"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J09.promise.01",
+         "baslik": "Üç durum"
+        },
+        {
+         "id": "javascript.J09.promise.02",
+         "baslik": "Zincirlemek"
+        },
+        {
+         "id": "javascript.J09.promise.03",
+         "baslik": "Hata zinciri atlar"
+        },
+        {
+         "id": "javascript.J09.promise.04",
+         "baslik": "Birlikte beklemek"
+        },
+        {
+         "id": "javascript.J09.promise.05",
+         "baslik": "İlk biten"
+        },
+        {
+         "id": "javascript.J09.promise.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j09-promise"
+      },
+      {
+       "id": "javascript.J09.async-await",
+       "baslik": "async ve await",
+       "hedefler": [
+        "async fonksiyon yazar, await ile sonucu bekler.",
+        "try/catch ile hatayı yakalar; gereksiz sıralı beklemeyi fark eder."
+       ],
+       "onBilgi": [
+        "javascript.J09.promise"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Statements/async_function"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Operators/await"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J09.async-await.01",
+         "baslik": "await sonucu bekler"
+        },
+        {
+         "id": "javascript.J09.async-await.02",
+         "baslik": "async fonksiyon hep Promise döndürür"
+        },
+        {
+         "id": "javascript.J09.async-await.03",
+         "baslik": "Hata için try ve catch"
+        },
+        {
+         "id": "javascript.J09.async-await.04",
+         "baslik": "Sırayla mı, birlikte mi?"
+        },
+        {
+         "id": "javascript.J09.async-await.05",
+         "baslik": "Döngüde await"
+        },
+        {
+         "id": "javascript.J09.async-await.06",
+         "baslik": "Modülde doğrudan await"
+        },
+        {
+         "id": "javascript.J09.async-await.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j09-async-await"
+      },
+      {
+       "id": "javascript.J09.fetch",
+       "baslik": "fetch",
+       "hedefler": [
+        "fetch ile JSON alır ve gönderir.",
+        "Ağ hatası ile sunucu hatasını ayırır."
+       ],
+       "onBilgi": [
+        "javascript.J09.async-await",
+        "javascript.J07.json"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Fetch_API/Using_Fetch"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Response/ok"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/HTTP/Guides/CORS"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J09.fetch.01",
+         "baslik": "Veri almak"
+        },
+        {
+         "id": "javascript.J09.fetch.02",
+         "baslik": "Yanıt geldi ama başarılı mı?"
+        },
+        {
+         "id": "javascript.J09.fetch.03",
+         "baslik": "Veri göndermek"
+        },
+        {
+         "id": "javascript.J09.fetch.04",
+         "baslik": "Yükleniyor, hata, sonuç"
+        },
+        {
+         "id": "javascript.J09.fetch.05",
+         "baslik": "Bozuk gövde"
+        },
+        {
+         "id": "javascript.J09.fetch.06",
+         "baslik": "Köken kuralı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j09-fetch"
+      },
+      {
+       "id": "javascript.J09.olay-dongusu",
+       "baslik": "Olay döngüsü",
+       "hedefler": [
+        "Çağrı yığını, mikro görev ve görev kuyruğunu ayırır.",
+        "Karışık bir programın çıktı sırasını tahmin eder."
+       ],
+       "onBilgi": [
+        "javascript.J09.async-await"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 5,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Execution_model"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/HTML_DOM_API/Microtask_guide"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J09.olay-dongusu.01",
+         "baslik": "Üç yer, tek kural"
+        },
+        {
+         "id": "javascript.J09.olay-dongusu.02",
+         "baslik": "Mikro görevler tükenene kadar"
+        },
+        {
+         "id": "javascript.J09.olay-dongusu.03",
+         "baslik": "await nereye düşer?"
+        },
+        {
+         "id": "javascript.J09.olay-dongusu.04",
+         "baslik": "Uzun iş her şeyi bekletir"
+        },
+        {
+         "id": "javascript.J09.olay-dongusu.05",
+         "baslik": "Çağrı yığını"
+        },
+        {
+         "id": "javascript.J09.olay-dongusu.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j09-olay-dongusu"
+      },
+      {
+       "id": "javascript.J09.zaman-asimi-ve-yeniden-deneme",
+       "baslik": "Zaman aşımı ve yeniden deneme",
+       "hedefler": [
+        "Bir işe süre sınırı koyar.",
+        "Başarısız işi sınırlı sayıda yeniden dener.",
+        "Geç gelen eski yanıtı yok sayar."
+       ],
+       "onBilgi": [
+        "javascript.J09.async-await",
+        "javascript.J09.fetch"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Promise/race"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/AbortController"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/AbortSignal/timeout_static"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J09.zaman-asimi-ve-yeniden-deneme.01",
+         "baslik": "Süre sınırı"
+        },
+        {
+         "id": "javascript.J09.zaman-asimi-ve-yeniden-deneme.02",
+         "baslik": "Yeniden denemek"
+        },
+        {
+         "id": "javascript.J09.zaman-asimi-ve-yeniden-deneme.03",
+         "baslik": "Geç gelen eski yanıt"
+        },
+        {
+         "id": "javascript.J09.zaman-asimi-ve-yeniden-deneme.04",
+         "baslik": "Neyi yeniden denememeli?"
+        },
+        {
+         "id": "javascript.J09.zaman-asimi-ve-yeniden-deneme.05",
+         "baslik": "Sonucu beklemek ile işi durdurmak"
+        },
+        {
+         "id": "javascript.J09.zaman-asimi-ve-yeniden-deneme.06",
+         "baslik": "Çift tıklama"
+        },
+        {
+         "id": "javascript.J09.zaman-asimi-ve-yeniden-deneme.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j09-zaman-asimi-ve-yeniden-deneme"
+      },
+      {
+       "id": "javascript.J09.geciktirme-ve-seyreltme",
+       "baslik": "Geciktirme ve seyreltme",
+       "hedefler": [
+        "Geciktirme (debounce) ile seyreltmeyi (throttle) ayırır.",
+        "İkisini de closure ve zamanlayıcıyla yazar."
+       ],
+       "onBilgi": [
+        "javascript.J04.closure",
+        "javascript.J09.asenkron"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Glossary/Debounce"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Glossary/Throttle"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Window/clearTimeout"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J09.geciktirme-ve-seyreltme.01",
+         "baslik": "Geciktirme: durunca çalış"
+        },
+        {
+         "id": "javascript.J09.geciktirme-ve-seyreltme.02",
+         "baslik": "Seyreltme: belli aralıkla çalış"
+        },
+        {
+         "id": "javascript.J09.geciktirme-ve-seyreltme.03",
+         "baslik": "Hangisini seçmeli?"
+        },
+        {
+         "id": "javascript.J09.geciktirme-ve-seyreltme.04",
+         "baslik": "Neden closure?"
+        },
+        {
+         "id": "javascript.J09.geciktirme-ve-seyreltme.05",
+         "baslik": "Sayfada kullanmak"
+        },
+        {
+         "id": "javascript.J09.geciktirme-ve-seyreltme.06",
+         "baslik": "Kapanırken unutma"
+        },
+        {
+         "id": "javascript.J09.geciktirme-ve-seyreltme.07",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j09-geciktirme-ve-seyreltme"
+      }
+     ]
+    },
+    {
+     "id": "javascript.J10",
+     "kod": "J10",
+     "baslik": "Modüller ve sınıflar",
+     "amac": "Kodu dosyalara ve sınıflara ayırarak büyütmek.",
+     "konular": [
+      {
+       "id": "javascript.J10.moduller",
+       "baslik": "Modüller",
+       "hedefler": [
+        "export ve import yazar.",
+        "Adlı ve varsayılan dışa aktarmayı ayırır."
+       ],
+       "onBilgi": [
+        "javascript.J04.kapsam",
+        "javascript.J06.parcalama"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Modules"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Statements/import"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J10.moduller.01",
+         "baslik": "Dışa aktarmak ve almak"
+        },
+        {
+         "id": "javascript.J10.moduller.02",
+         "baslik": "Varsayılan dışa aktarma"
+        },
+        {
+         "id": "javascript.J10.moduller.03",
+         "baslik": "Yeni ad ve toplu alma"
+        },
+        {
+         "id": "javascript.J10.moduller.04",
+         "baslik": "Modül bir kez çalışır"
+        },
+        {
+         "id": "javascript.J10.moduller.05",
+         "baslik": "Tarayıcıda modül"
+        },
+        {
+         "id": "javascript.J10.moduller.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j10-moduller"
+      },
+      {
+       "id": "javascript.J10.siniflar",
+       "baslik": "Sınıflar",
+       "hedefler": [
+        "class, constructor ve metot yazar.",
+        "Gizli alan (#) ve get kullanır."
+       ],
+       "onBilgi": [
+        "javascript.J06.nesneler",
+        "javascript.J04.closure"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Classes"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Classes/Private_elements"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J10.siniflar.01",
+         "baslik": "Kalıp ve örnek"
+        },
+        {
+         "id": "javascript.J10.siniflar.02",
+         "baslik": "Gizli alan"
+        },
+        {
+         "id": "javascript.J10.siniflar.03",
+         "baslik": "get ve set"
+        },
+        {
+         "id": "javascript.J10.siniflar.04",
+         "baslik": "static"
+        },
+        {
+         "id": "javascript.J10.siniflar.05",
+         "baslik": "Metodu callback olarak vermek"
+        },
+        {
+         "id": "javascript.J10.siniflar.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j10-siniflar"
+      },
+      {
+       "id": "javascript.J10.kalitim",
+       "baslik": "Kalıtım ve prototip",
+       "hedefler": [
+        "extends ve super kullanır.",
+        "Prototip zincirinde aramanın nasıl yapıldığını açıklar."
+       ],
+       "onBilgi": [
+        "javascript.J10.siniflar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Inheritance_and_the_prototype_chain"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Classes/extends"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J10.kalitim.01",
+         "baslik": "Üst sınıftan türetmek"
+        },
+        {
+         "id": "javascript.J10.kalitim.02",
+         "baslik": "Prototip zinciri"
+        },
+        {
+         "id": "javascript.J10.kalitim.03",
+         "baslik": "Metotlar paylaşılır"
+        },
+        {
+         "id": "javascript.J10.kalitim.04",
+         "baslik": "Kendi hata türün"
+        },
+        {
+         "id": "javascript.J10.kalitim.05",
+         "baslik": "Kalıtım mı, birleştirme mi?"
+        },
+        {
+         "id": "javascript.J10.kalitim.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j10-kalitim"
+      },
+      {
+       "id": "javascript.J10.uretecler",
+       "baslik": "Yineleyiciler ve üreteçler",
+       "hedefler": [
+        "next, value ve done üçlüsünü okur.",
+        "function* ve yield ile bir üreteç yazar.",
+        "Değerlerin istendikçe üretildiğini gösterir."
+       ],
+       "onBilgi": [
+        "javascript.J04.closure",
+        "javascript.J06.map-ve-set"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Guide/Iterators_and_generators"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Statements/function*"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Iteration_protocols"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J10.uretecler.01",
+         "baslik": "Üreteç duraklayabilen fonksiyondur"
+        },
+        {
+         "id": "javascript.J10.uretecler.02",
+         "baslik": "Elle ilerletmek"
+        },
+        {
+         "id": "javascript.J10.uretecler.03",
+         "baslik": "İstendikçe üretmek"
+        },
+        {
+         "id": "javascript.J10.uretecler.04",
+         "baslik": "Kendi nesneni gezilebilir yapmak"
+        },
+        {
+         "id": "javascript.J10.uretecler.05",
+         "baslik": "Parça parça işlemek"
+        },
+        {
+         "id": "javascript.J10.uretecler.06",
+         "baslik": "Üreteç bir kez gezilir"
+        },
+        {
+         "id": "javascript.J10.uretecler.07",
+         "baslik": "yield* ile devretmek"
+        },
+        {
+         "id": "javascript.J10.uretecler.08",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j10-uretecler"
+      }
+     ]
+    },
+    {
+     "id": "javascript.J11",
+     "kod": "J11",
+     "baslik": "Uygulama geliştirme",
+     "amac": "Hatasını bulabildiğin, güvenli ve bitmiş bir uygulama kurmak.",
+     "konular": [
+      {
+       "id": "javascript.J11.hata-ayiklama",
+       "baslik": "Hata ayıklama",
+       "hedefler": [
+        "Hata iletisinden dosya, satır ve nedeni okur.",
+        "Sorunu küçülterek ve varsayımı sınayarak bulur."
+       ],
+       "onBilgi": [
+        "javascript.J07.hata-yonetimi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Learn_web_development/Core/Scripting/Debugging_JavaScript"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/console/assert_static"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J11.hata-ayiklama.01",
+         "baslik": "Hata iletisini oku"
+        },
+        {
+         "id": "javascript.J11.hata-ayiklama.02",
+         "baslik": "Hata iletisi yoksa"
+        },
+        {
+         "id": "javascript.J11.hata-ayiklama.03",
+         "baslik": "Dört adım"
+        },
+        {
+         "id": "javascript.J11.hata-ayiklama.04",
+         "baslik": "Tarayıcıda durdurarak izlemek"
+        },
+        {
+         "id": "javascript.J11.hata-ayiklama.05",
+         "baslik": "console.assert ile kural yazmak"
+        },
+        {
+         "id": "javascript.J11.hata-ayiklama.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j11-hata-ayiklama"
+      },
+      {
+       "id": "javascript.J11.guvenli-kod",
+       "baslik": "Güvenli kod",
+       "hedefler": [
+        "Kullanıcı metnini güvenli gösterir (XSS).",
+        "Girdiyi doğrular; gizli bilgiyi ön yüz koduna koymaz."
+       ],
+       "onBilgi": [
+        "javascript.J08.formlar",
+        "javascript.J07.json"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/Security/Attacks/XSS"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Element/innerHTML"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J11.guvenli-kod.01",
+         "baslik": "Kullanıcı metni kod değildir"
+        },
+        {
+         "id": "javascript.J11.guvenli-kod.02",
+         "baslik": "İzin verileni tanımla"
+        },
+        {
+         "id": "javascript.J11.guvenli-kod.03",
+         "baslik": "Metni kod olarak çalıştırma"
+        },
+        {
+         "id": "javascript.J11.guvenli-kod.04",
+         "baslik": "Ön yüzde sır olmaz"
+        },
+        {
+         "id": "javascript.J11.guvenli-kod.05",
+         "baslik": "Paketlere dikkat"
+        },
+        {
+         "id": "javascript.J11.guvenli-kod.06",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j11-guvenli-kod"
+      },
+      {
+       "id": "javascript.J11.birim-sinama",
+       "baslik": "Birim sınama",
+       "hedefler": [
+        "Sınanması kolay, girdisi ve çıktısı belli fonksiyon yazar.",
+        "Olağan, sınır ve hatalı durum için örnek seçer."
+       ],
+       "onBilgi": [
+        "javascript.J11.hata-ayiklama",
+        "javascript.J07.hata-yonetimi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "https://nodejs.org/api/test.html"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "https://nodejs.org/api/assert.html"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J11.birim-sinama.01",
+         "baslik": "Beklenen ile geleni karşılaştır"
+        },
+        {
+         "id": "javascript.J11.birim-sinama.02",
+         "baslik": "Sınama hatayı görünür yapar"
+        },
+        {
+         "id": "javascript.J11.birim-sinama.03",
+         "baslik": "Hangi örnekler?"
+        },
+        {
+         "id": "javascript.J11.birim-sinama.04",
+         "baslik": "Hata beklemek de sınamadır"
+        },
+        {
+         "id": "javascript.J11.birim-sinama.05",
+         "baslik": "Sınanabilir fonksiyon yaz"
+        },
+        {
+         "id": "javascript.J11.birim-sinama.06",
+         "baslik": "Hatayı düzeltmeden önce"
+        },
+        {
+         "id": "javascript.J11.birim-sinama.07",
+         "baslik": "Gerçek projede"
+        },
+        {
+         "id": "javascript.J11.birim-sinama.08",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j11-birim-sinama"
+      },
+      {
+       "id": "javascript.J11.uygulama-kurmak",
+       "baslik": "Gerçek uygulama kurmak",
+       "hedefler": [
+        "Durum, çizim ve olay katmanlarını ayırır.",
+        "Hesaplayan kodu sayfadan bağımsız yazıp sınar."
+       ],
+       "onBilgi": [
+        "javascript.J08.yerel-kayit",
+        "javascript.J08.formlar",
+        "javascript.J05.map-filter-reduce"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 45,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Learn_web_development/Core/Scripting/DOM_scripting"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Document_Object_Model/Introduction"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J11.uygulama-kurmak.01",
+         "baslik": "Tek yönlü akış"
+        },
+        {
+         "id": "javascript.J11.uygulama-kurmak.02",
+         "baslik": "Küçük bir yapılacaklar listesi"
+        },
+        {
+         "id": "javascript.J11.uygulama-kurmak.03",
+         "baslik": "Hesabı sayfadan ayır"
+        },
+        {
+         "id": "javascript.J11.uygulama-kurmak.04",
+         "baslik": "Bitmiş sayılmadan önce"
+        },
+        {
+         "id": "javascript.J11.uygulama-kurmak.05",
+         "baslik": "Kütüphaneler ne ekler?"
+        }
+       ],
+       "uygulamaDersi": "javascript.j11-uygulama-kurmak"
+      },
+      {
+       "id": "javascript.J11.degismez-durum",
+       "baslik": "Değişmez durum",
+       "hedefler": [
+        "Ekleme, silme ve güncellemeyi yeni dizi üreterek yazar.",
+        "Eski durumları saklayarak geri almayı kurar."
+       ],
+       "onBilgi": [
+        "javascript.J06.yayma-ve-toplama",
+        "javascript.J11.uygulama-kurmak"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Array/with"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Array/toSpliced"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Operators/Spread_syntax"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J11.degismez-durum.01",
+         "baslik": "Değiştirme, yenisini üret"
+        },
+        {
+         "id": "javascript.J11.degismez-durum.02",
+         "baslik": "Tek kaydı güncellemek"
+        },
+        {
+         "id": "javascript.J11.degismez-durum.03",
+         "baslik": "Geri alma kendiliğinden gelir"
+        },
+        {
+         "id": "javascript.J11.degismez-durum.04",
+         "baslik": "Değişti mi sorusu ucuzlar"
+        },
+        {
+         "id": "javascript.J11.degismez-durum.05",
+         "baslik": "İç içe durum"
+        },
+        {
+         "id": "javascript.J11.degismez-durum.06",
+         "baslik": "Yerinde değiştiren ve yenisini veren metotlar"
+        },
+        {
+         "id": "javascript.J11.degismez-durum.07",
+         "baslik": "Bedeli nedir?"
+        },
+        {
+         "id": "javascript.J11.degismez-durum.08",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j11-degismez-durum"
+      },
+      {
+       "id": "javascript.J11.yavas-kodu-bulmak",
+       "baslik": "Yavaş kodu bulmak",
+       "hedefler": [
+        "Kodun kaç işlem yaptığını sayar.",
+        "İç içe aramayı Map ya da Set ile hızlandırır.",
+        "Önce ölçer, sonra değiştirir."
+       ],
+       "onBilgi": [
+        "javascript.J06.map-ve-set",
+        "javascript.J09.olay-dongusu"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/API/Performance/now"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/JavaScript/Reference/Global_Objects/Set/has"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Web/Performance"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J11.yavas-kodu-bulmak.01",
+         "baslik": "İşlemleri say"
+        },
+        {
+         "id": "javascript.J11.yavas-kodu-bulmak.02",
+         "baslik": "Gizli iç içe döngü"
+        },
+        {
+         "id": "javascript.J11.yavas-kodu-bulmak.03",
+         "baslik": "Set ile bir kez bak"
+        },
+        {
+         "id": "javascript.J11.yavas-kodu-bulmak.04",
+         "baslik": "Büyüme nasıl hissedilir?"
+        },
+        {
+         "id": "javascript.J11.yavas-kodu-bulmak.05",
+         "baslik": "Süreyi ölçmek"
+        },
+        {
+         "id": "javascript.J11.yavas-kodu-bulmak.06",
+         "baslik": "Aynı hesabı yinelememek"
+        },
+        {
+         "id": "javascript.J11.yavas-kodu-bulmak.07",
+         "baslik": "Sayfada"
+        },
+        {
+         "id": "javascript.J11.yavas-kodu-bulmak.08",
+         "baslik": "Ne zaman durmalı?"
+        },
+        {
+         "id": "javascript.J11.yavas-kodu-bulmak.09",
+         "baslik": "C++ ile farkı"
+        }
+       ],
+       "uygulamaDersi": "javascript.j11-yavas-kodu-bulmak"
+      },
+      {
+       "id": "javascript.J11.bitirme-projesi",
+       "baslik": "Bitirme projesi",
+       "hedefler": [
+        "İsteği küçük, sınanabilir adımlara böler.",
+        "Verinin yapısını koddan önce tasarlar."
+       ],
+       "onBilgi": [
+        "javascript.J11.uygulama-kurmak",
+        "javascript.J11.hata-ayiklama"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 40,
+       "uygulamaTurleri": [
+        "kavram",
+        "cikti-tahmini",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Learn_web_development/Extensions/Client-side_APIs"
+        },
+        {
+         "kaynak": "mdn-js",
+         "bolum": "Learn_web_development/Core/Scripting"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "javascript.J11.bitirme-projesi.01",
+         "baslik": "Önce veriyi tasarla"
+        },
+        {
+         "id": "javascript.J11.bitirme-projesi.02",
+         "baslik": "Adımları sınanabilir yaz"
+        },
+        {
+         "id": "javascript.J11.bitirme-projesi.03",
+         "baslik": "Çalışma sırası"
+        },
+        {
+         "id": "javascript.J11.bitirme-projesi.04",
+         "baslik": "PraxByte'taki projeler"
+        },
+        {
+         "id": "javascript.J11.bitirme-projesi.05",
+         "baslik": "Projeni anlatmak"
+        }
+       ],
+       "uygulamaDersi": "javascript.j11-bitirme-projesi"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "birlesikUygulamalar": [],
+ "projeler": [
+  {
+   "id": "javascript.proje.harcama-takibi",
+   "baslik": "Harcama takibi",
+   "duzey": "Kolay",
+   "gorev": "Harcamaları doğrulayıp ekle, türlere göre topla, ay raporunu büyükten küçüğe sıralı yaz.",
+   "kabul": "Beş fonksiyon da boş liste dahil bütün sınamalarda doğru değeri döndürür.",
+   "gerekli": [
+    "javascript.J05.map-filter-reduce",
+    "javascript.J06.yayma-ve-toplama",
+    "javascript.J07.hata-yonetimi"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "javascript.proje.cevrimdisi-quiz",
+   "baslik": "Çevrimdışı quiz",
+   "duzey": "Orta",
+   "gorev": "Soruları sırayla veren, sonucu hesaplayan ve ara verilince kaldığı yerden süren Quiz sınıfı.",
+   "kabul": "Quiz baştan sona oynanır, ara verilip sürdürülür ve bozuk kayıt programı durdurmaz.",
+   "gerekli": [
+    "javascript.J10.siniflar",
+    "javascript.J07.json"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "javascript.proje.urun-katalogu",
+   "baslik": "Ürün kataloğu",
+   "duzey": "Zor",
+   "gorev": "Ürünleri sunucudan al, ara, sırala ve sayfada göster; ağ hatasını anlaşılır biçimde bildir.",
+   "kabul": "Açılışta liste gelir, arama listeyi daraltır, sunucu hatasında sayfa anlaşılır bir ileti gösterir.",
+   "gerekli": [
+    "javascript.J09.fetch",
+    "javascript.J08.olaylar",
+    "javascript.J11.uygulama-kurmak"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  }
+ ],
+ "degisiklikler": [
+  {
+   "tarih": "2026-12-24",
+   "aciklama": "0.9.5: ilk müfredat; 46 ders ve üç bitirme projesi."
+  }
+ ]
+}

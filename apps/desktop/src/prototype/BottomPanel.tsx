@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { cev } from "../dil";
 import type { EditorKind } from "../editor/types";
 import type { OpenRecord } from "../session";
 import type { Sample } from "./samples";
@@ -31,14 +32,14 @@ interface BottomPanelProps {
 }
 
 const TAB_LABELS: Record<Tab, string> = {
-  problems: "Sorunlar",
-  diagnostics: "Tanılama",
+  problems: cev("Sorunlar"),
+  diagnostics: cev("Tanılama"),
 };
 
 const SEVERITY_LABEL = {
-  error: "Hata",
-  warning: "Uyarı",
-  info: "Bilgi",
+  error: cev("Hata"),
+  warning: cev("Uyarı"),
+  info: cev("Bilgi"),
 } as const;
 
 export function BottomPanel(props: BottomPanelProps) {
@@ -64,7 +65,7 @@ export function BottomPanel(props: BottomPanelProps) {
       <div
         className="pb-tabs"
         role="tablist"
-        aria-label="Alt panel"
+        aria-label={cev("Alt panel")}
         onKeyDown={onTabKey}
       >
         {tabs.map((t) => (
@@ -101,7 +102,7 @@ function ProblemsTab(props: BottomPanelProps) {
   if (!props.hints)
     return (
       <p className="pb-muted">
-        Sınav modunda hazır ipuçları ve örnek mesajlar kapalı.
+        {cev("Sınav modunda hazır ipuçları ve örnek mesajlar kapalı.")}
       </p>
     );
   return (
@@ -117,8 +118,9 @@ function ProblemsTab(props: BottomPanelProps) {
         </p>
       )}
       <p className="pb-muted pb-small">
-        Önceden hazırlanmış örnek mesajlar. Derleyici, dil sunucusu veya
-        çalıştırma sonucu değildir.
+        {cev(
+          "Önceden hazırlanmış örnek mesajlar. Derleyici, dil sunucusu veya çalıştırma sonucu değildir.",
+        )}
       </p>
       <label className="pb-check">
         <input
@@ -127,10 +129,10 @@ function ProblemsTab(props: BottomPanelProps) {
           disabled={!props.ready || list.length === 0}
           onChange={(e) => props.onShowSampleDiagnostics(e.target.checked)}
         />
-        Örnek mesajları editörde işaretle
+        {cev("Örnek mesajları editörde işaretle")}
       </label>
       {list.length === 0 ? (
-        <p>Bu dosya için hazırlanmış örnek mesaj yok.</p>
+        <p>{cev("Bu dosya için hazırlanmış örnek mesaj yok.")}</p>
       ) : (
         <ul className="pb-problems">
           {list.map((d) => (
@@ -141,7 +143,9 @@ function ProblemsTab(props: BottomPanelProps) {
                 onClick={() => props.onGoToLine(d.line)}
               >
                 <span className="pb-sev">{SEVERITY_LABEL[d.severity]}</span>
-                <span>Satır {d.line}</span>
+                <span>
+                  {cev("Satır")} {d.line}
+                </span>
                 <span>{d.message}</span>
               </button>
             </li>
@@ -166,33 +170,35 @@ function DiagnosticsTab(props: BottomPanelProps) {
     <div className="pb-diag">
       <dl className="pb-status-grid">
         <div>
-          <dt>Açılış süreleri</dt>
+          <dt>{cev("Açılış süreleri")}</dt>
           <dd>
             {last.length
               ? last
-                  .map((o) => `${o.ms} ms${o.first ? " (ilk)" : ""}`)
+                  .map((o) => `${o.ms} ms${o.first ? cev(" (ilk)") : ""}`)
                   .join(", ")
-              : "Ölçülmedi"}
+              : cev("Ölçülmedi")}
           </dd>
         </div>
         <div>
-          <dt>İşçi (Web Worker)</dt>
+          <dt>{cev("İşçi (Web Worker)")}</dt>
           <dd>
-            {workers.active} açık, {workers.created} başlatıldı
+            {workers.active} {cev("açık,")} {workers.created}{" "}
+            {cev("başlatıldı")}
           </dd>
         </div>
         <div>
-          <dt>JS yığını</dt>
-          <dd>{heap === null ? "Okunamıyor" : `${heap} MiB`}</dd>
+          <dt>{cev("JS yığını")}</dt>
+          <dd>{heap === null ? cev("Okunamıyor") : cev("{0} MiB", heap)}</dd>
         </div>
         <div>
-          <dt>Ölçüm</dt>
+          <dt>{cev("Ölçüm")}</dt>
           <dd>{props.measurementStatus}</dd>
         </div>
       </dl>
       <p className="pb-muted pb-small">
-        Geliştirme ölçümleri. Sonuçlar tools/performance betiği tarafından
-        okunur.
+        {cev(
+          "Geliştirme ölçümleri. Sonuçlar tools/performance betiği tarafından okunur.",
+        )}
       </p>
       <div className="pb-diag-actions">
         <button
@@ -201,7 +207,7 @@ function DiagnosticsTab(props: BottomPanelProps) {
           disabled={!props.ready}
           onClick={props.onStartTyping}
         >
-          Yazma testini başlat
+          {cev("Yazma testini başlat")}
         </button>
         <button
           type="button"
@@ -209,7 +215,7 @@ function DiagnosticsTab(props: BottomPanelProps) {
           disabled={!props.ready}
           onClick={props.onFinishTyping}
         >
-          Yazma testini bitir
+          {cev("Yazma testini bitir")}
         </button>
         <button
           type="button"
@@ -217,26 +223,26 @@ function DiagnosticsTab(props: BottomPanelProps) {
           disabled={!props.ready}
           onClick={props.onRunScenario}
         >
-          Ölçüm senaryosunu çalıştır
+          {cev("Ölçüm senaryosunu çalıştır")}
         </button>
       </div>
       <div className="pb-diag-text">
         <label>
-          Yazma metni
+          {cev("Yazma metni")}
           <textarea
             readOnly
             rows={3}
             value={props.typingSample}
-            aria-label="Yazma metni"
+            aria-label={cev("Yazma metni")}
           />
         </label>
         <label>
-          Ölçüm sonucu
+          {cev("Ölçüm sonucu")}
           <textarea
             readOnly
             rows={3}
             value={props.readMeasurementJson()}
-            aria-label="Ölçüm sonucu"
+            aria-label={cev("Ölçüm sonucu")}
           />
         </label>
       </div>

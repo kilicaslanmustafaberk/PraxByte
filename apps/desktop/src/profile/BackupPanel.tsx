@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { hataMetni } from "../app/hataMetni";
+import { cev } from "../dil";
 import {
   BACKUP_LABELS,
   type Backup,
@@ -57,11 +58,11 @@ export function BackupPanel(props: BackupPanelProps) {
   };
 
   const create = () =>
-    run("Yedek alınıyor…", async () => {
+    run(cev("Yedek alınıyor…"), async () => {
       if (!session) throw new Error("Açık profil yok.");
       await createBackup(session, false);
       clearBackupError();
-      return "Yedek alındı ve doğrulandı.";
+      return cev("Yedek alındı ve doğrulandı.");
     });
   const confirm = () => {
     if (!pending) return;
@@ -70,13 +71,13 @@ export function BackupPanel(props: BackupPanelProps) {
       void run("Yedek siliniyor…", async () => {
         if (!session) throw new Error("Açık profil yok.");
         await deleteBackup(session, name);
-        return "Yedek silindi.";
+        return cev("Yedek silindi.");
       });
     else
-      void run("Geri yükleniyor…", async () => {
+      void run(cev("Geri yükleniyor…"), async () => {
         await restoreBackup(props.profileId, name);
         await props.onRestored();
-        return "Yedek geri yüklendi.";
+        return cev("Yedek geri yüklendi.");
       });
   };
 
@@ -86,10 +87,9 @@ export function BackupPanel(props: BackupPanelProps) {
       {!props.recover && (
         <>
           <p className="pb-field-note">
-            Profilin değiştiyse günde bir kez kendiliğinden yedeklenir ve son üç
-            sağlam otomatik yedek tutulur. Kendi aldığın yedekler sen silene
-            kadar kalır. Yedekler bu bilgisayardadır ve şifreli değildir; disk
-            arızasına karşı koruma sağlamaz.
+            {cev(
+              "Profilin değiştiyse günde bir kez kendiliğinden yedeklenir ve son üç sağlam otomatik yedek tutulur. Kendi aldığın yedekler sen silene kadar kalır. Yedekler bu bilgisayardadır ve şifreli değildir; disk arızasına karşı koruma sağlamaz.",
+            )}
           </p>
           <div className="pb-inline-actions">
             <button
@@ -98,12 +98,12 @@ export function BackupPanel(props: BackupPanelProps) {
               disabled={busy !== null || !session}
               onClick={() => void create()}
             >
-              Şimdi yedekle
+              {cev("Şimdi yedekle")}
             </button>
             <span>
               {newest
-                ? `Son yedek: ${dateText(newest.zaman)}`
-                : list && "Henüz yedek yok."}
+                ? cev("Son yedek: {0}", dateText(newest.zaman))
+                : list && cev("Henüz yedek yok.")}
             </span>
           </div>
         </>
@@ -113,11 +113,11 @@ export function BackupPanel(props: BackupPanelProps) {
       </p>
       {(error ?? backupError) && (
         <p className="pb-field-error" role="alert">
-          {error ?? `Son otomatik yedekleme başarısız: ${backupError}`}
+          {error ?? cev("Son otomatik yedekleme başarısız: {0}", backupError)}
         </p>
       )}
       {props.recover && list?.length === 0 && !error && (
-        <p>Bu profil için alınmış yedek bulunamadı.</p>
+        <p>{cev("Bu profil için alınmış yedek bulunamadı.")}</p>
       )}
       {props.blocked && list && list.length > 0 && (
         <p className="pb-field-note" role="note">
@@ -133,10 +133,10 @@ export function BackupPanel(props: BackupPanelProps) {
                 <small>
                   {BACKUP_LABELS[b.tur]} · {sizeText(b.boyut)} ·{" "}
                   {b.saglam ? (
-                    "Sağlam"
+                    cev("Sağlam")
                   ) : (
                     <span className="pb-backup-bad">
-                      Bozuk, geri yüklenemez
+                      {cev("Bozuk, geri yüklenemez")}
                     </span>
                   )}
                 </small>
@@ -148,20 +148,20 @@ export function BackupPanel(props: BackupPanelProps) {
                   disabled={
                     busy !== null || !b.saglam || props.blocked !== undefined
                   }
-                  aria-label={`${dateText(b.zaman)} yedeğini geri yükle`}
+                  aria-label={cev("{0} yedeğini geri yükle", dateText(b.zaman))}
                   onClick={() => setPending({ action: "restore", name: b.ad })}
                 >
-                  Geri yükle
+                  {cev("Geri yükle")}
                 </button>
                 {!props.recover && b.tur !== "otomatik" && (
                   <button
                     type="button"
                     className="pb-button"
                     disabled={busy !== null}
-                    aria-label={`${dateText(b.zaman)} yedeğini sil`}
+                    aria-label={cev("{0} yedeğini sil", dateText(b.zaman))}
                     onClick={() => setPending({ action: "delete", name: b.ad })}
                   >
-                    Sil
+                    {cev("Sil")}
                   </button>
                 )}
               </div>
@@ -172,8 +172,10 @@ export function BackupPanel(props: BackupPanelProps) {
                 >
                   <p>
                     {pending.action === "restore"
-                      ? "Dersler, notlar, kodlar ve projeler bu yedekteki hâline döner. Şimdiki hâlin silinmez, “Geri yükleme öncesi” adıyla bu listede kalır."
-                      : "Bu yedek kalıcı olarak silinecek."}
+                      ? cev(
+                          "Dersler, notlar, kodlar ve projeler bu yedekteki hâline döner. Şimdiki hâlin silinmez, “Geri yükleme öncesi” adıyla bu listede kalır.",
+                        )
+                      : cev("Bu yedek kalıcı olarak silinecek.")}
                   </p>
                   <div className="pb-inline-actions">
                     <button
@@ -181,7 +183,7 @@ export function BackupPanel(props: BackupPanelProps) {
                       className="pb-button pb-button-primary"
                       onClick={() => setPending(null)}
                     >
-                      Vazgeç
+                      {cev("Vazgeç")}
                     </button>
                     <button
                       type="button"
@@ -189,8 +191,8 @@ export function BackupPanel(props: BackupPanelProps) {
                       onClick={confirm}
                     >
                       {pending.action === "restore"
-                        ? "Bu yedeğe dön"
-                        : "Kalıcı olarak sil"}
+                        ? cev("Bu yedeğe dön")
+                        : cev("Kalıcı olarak sil")}
                     </button>
                   </div>
                 </div>

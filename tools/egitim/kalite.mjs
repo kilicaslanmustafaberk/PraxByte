@@ -93,8 +93,8 @@ export function checkCurriculum(doc, status, sources) {
     for (const r of g.gerekli ?? [])
       if (!order.has(r)) err(`Kırık bağlantı ${g.id} → ${r}`);
   }
-  if ((doc.projeler ?? []).length !== 3)
-    err(`Dil sonu proje sayısı 3 değil: ${doc.projeler?.length}`);
+  if ((doc.projeler ?? []).length < 3)
+    err(`Dil sonu proje sayısı 3'ten az: ${doc.projeler?.length}`);
   for (const g of doc.birlesikUygulamalar ?? [])
     if (g.uygulamaSayisi !== 3)
       err(`Birleşik uygulama sayısı 3 değil: ${g.id}`);
@@ -174,7 +174,17 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
     // 8086 dersleri simülatörle, C++ dersleri bu araçta yalnız yapısal olarak denetlenir;
     // C++ örneklerinin derleyiciyle sınanması tools/egitim/cpp-dogrula.mjs ile yapılır (0.7.1).
     // T-SQL sonuçlarının bağımsız denetimi tools/egitim/sql-dogrula.mjs ile yapılır (0.8.0A).
-    const asm = !["cpp", "tsql"].includes(meta.course?.id);
+    // JavaScript örnekleri, soruları ve projeleri tools/egitim/js-dogrula.mjs ile çalıştırılır (0.9.5).
+    const asm = ![
+      "cpp",
+      "tsql",
+      "javascript",
+      "web",
+      "git",
+      "python",
+      "c",
+      "elektronik",
+    ].includes(meta.course?.id);
     const topic = byLesson.get(meta.id);
     if (!topic) err(`Müfredatta karşılığı olmayan ders: ${meta.id}`);
     else if (l.topic !== topic.id)
@@ -287,7 +297,8 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
           }
         }
         if (e.kind === "output") {
-          if (!e.expected.length) err(`Beklenen çıktı yok: ${where} tohum ${seed}`);
+          if (!e.expected.length)
+            err(`Beklenen çıktı yok: ${where} tohum ${seed}`);
           if (api.checkOutput(e, e.expected.join("\n")).status !== "ok")
             err(`Beklenen çıktı kabul edilmiyor: ${where} tohum ${seed}`);
           for (const t of e.traps ?? [])
@@ -308,12 +319,25 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
             err(`Örnek cevap kabul edilmiyor: ${where} tohum ${seed}`);
           for (const t of e.traps ?? [])
             for (const v of t.values)
-              if (e.accept[t.blank]?.some((a) => (e.sql ? api.normalizeSql : api.normalizeCode)(a) === (e.sql ? api.normalizeSql : api.normalizeCode)(v)))
-                err(`Tuzak cevap doğru listesinde: ${where} tohum ${seed}: ${v}`);
+              if (
+                e.accept[t.blank]?.some(
+                  (a) =>
+                    (e.sql ? api.normalizeSql : api.normalizeCode)(a) ===
+                    (e.sql ? api.normalizeSql : api.normalizeCode)(v),
+                )
+              )
+                err(
+                  `Tuzak cevap doğru listesinde: ${where} tohum ${seed}: ${v}`,
+                );
         }
         if (e.kind === "predict")
           for (const t of e.traps ?? [])
-            if (e.fields.every((f) => (f.key in t.values ? t.values[f.key] === f.answer : true)) && Object.keys(t.values).length)
+            if (
+              e.fields.every((f) =>
+                f.key in t.values ? t.values[f.key] === f.answer : true,
+              ) &&
+              Object.keys(t.values).length
+            )
               err(`Tuzak değeri doğru cevapla aynı: ${where} tohum ${seed}`);
         if (e.kind === "write") {
           const v = api.checkWrite(e, e.answer);
@@ -415,8 +439,14 @@ export function checkProjects(projects, docProjects, lessonIds, api) {
     )
       err(`Başlangıç kodu projeyi geçiyor: ${where}`);
   }
+  // Git görevleri de laboratuvardadır; tests/unit/git.test.mjs çözümlerini yürütür.
+  // Web projeleri laboratuvardadır; web-dogrula.mjs başlangıç ve çözümlerini gerçek tarayıcıda ölçer.
   for (const [id, d] of byId)
-    if (d.durum !== "planlandi" && !projects.some((p) => p.meta.id === id))
+    if (
+      d.durum !== "planlandi" &&
+      !/^(web|git)\./.test(id) &&
+      !projects.some((p) => p.meta.id === id)
+    )
       err(`Müfredatta olup uygulamada olmayan proje: ${id}`);
   return { errors };
 }

@@ -3,7 +3,8 @@
  * ders açılınca yüklenir (Vite her dinamik içe aktarımı ayrı parçaya böler).
  * Kimlikler değişmez; sıra müfredattaki önerilen sıradır (egitim/mufredat/asm8086.json).
  */
-import type { LessonContent } from "./types.ts";
+import type { YardimDili } from "../ogretmen/baglam.ts";
+import type { LessonContent, Section } from "./types.ts";
 
 export interface LessonMeta {
   id: string;
@@ -19,8 +20,82 @@ type ModuleFile = { LESSONS: Record<string, LessonContent> };
 const ASM = { id: "asm8086", title: "Assembly 8086" };
 const CPP = { id: "cpp", title: "C++" };
 const TSQL = { id: "tsql", title: "SQL ve T-SQL" };
+const JS = { id: "javascript", title: "JavaScript" };
+const WEB = { id: "web", title: "HTML ve CSS" };
+const GIT = { id: "git", title: "Git ve GitHub" };
+const PYTHON = { id: "python", title: "Python" };
+const C = { id: "c", title: "C" };
+const ELEKTRONIK = { id: "elektronik", title: "Elektronik ve Arduino" };
 
 const MODULES: Record<string, () => Promise<ModuleFile>> = {
+  G00: () => import("./git/g00.ts"),
+  G01: () => import("./git/g01.ts"),
+  G02: () => import("./git/g02.ts"),
+  G03: () => import("./git/g03.ts"),
+  G04: () => import("./git/g04.ts"),
+  G05: () => import("./git/g05.ts"),
+  G06: () => import("./git/g06.ts"),
+  P00: () => import("./python/p00.ts"),
+  P01: () => import("./python/p01.ts"),
+  P02: () => import("./python/p02.ts"),
+  P03: () => import("./python/p03.ts"),
+  P04: () => import("./python/p04.ts"),
+  P05: () => import("./python/p05.ts"),
+  P06: () => import("./python/p06.ts"),
+  P07: () => import("./python/p07.ts"),
+  P08: () => import("./python/p08.ts"),
+  P09: () => import("./python/p09.ts"),
+  P10: () => import("./python/p10.ts"),
+  P11: () => import("./python/p11.ts"),
+  E00: () => import("./elektronik/e00.ts"),
+  E01: () => import("./elektronik/e01.ts"),
+  E02: () => import("./elektronik/e02.ts"),
+  E03: () => import("./elektronik/e03.ts"),
+  E04: () => import("./elektronik/e04.ts"),
+  E05: () => import("./elektronik/e05.ts"),
+  E06: () => import("./elektronik/e06.ts"),
+  K00: () => import("./c/k00.ts"),
+  K01: () => import("./c/k01.ts"),
+  K02: () => import("./c/k02.ts"),
+  K03: () => import("./c/k03.ts"),
+  K04: () => import("./c/k04.ts"),
+  K05: () => import("./c/k05.ts"),
+  K06: () => import("./c/k06.ts"),
+  K07: () => import("./c/k07.ts"),
+  K08: () => import("./c/k08.ts"),
+  K09: () => import("./c/k09.ts"),
+  K10: () => import("./c/k10.ts"),
+  J00: () => import("./javascript/j00.ts"),
+  J01: () => import("./javascript/j01.ts"),
+  J02: () => import("./javascript/j02.ts"),
+  J03: () => import("./javascript/j03.ts"),
+  J04: () => import("./javascript/j04.ts"),
+  J05: () => import("./javascript/j05.ts"),
+  J06: () => import("./javascript/j06.ts"),
+  J07: () => import("./javascript/j07.ts"),
+  J08: () => import("./javascript/j08.ts"),
+  J09: () => import("./javascript/j09.ts"),
+  J10: () => import("./javascript/j10.ts"),
+  J11: () => import("./javascript/j11.ts"),
+  W00: () => import("./web/w00.ts"),
+  W01: () => import("./web/w01.ts"),
+  W02: () => import("./web/w02.ts"),
+  W03: () => import("./web/w03.ts"),
+  W04: () => import("./web/w04.ts"),
+  W05: () => import("./web/w05.ts"),
+  W06: () => import("./web/w06.ts"),
+  W07: () => import("./web/w07.ts"),
+  W10: () => import("./web/w10.ts"),
+  W11: () => import("./web/w11.ts"),
+  W12: () => import("./web/w12.ts"),
+  W13: () => import("./web/w13.ts"),
+  W14: () => import("./web/w14.ts"),
+  W20: () => import("./web/w20.ts"),
+  W21: () => import("./web/w21.ts"),
+  W22: () => import("./web/w22.ts"),
+  W23: () => import("./web/w23.ts"),
+  W24: () => import("./web/w24.ts"),
+  W25: () => import("./web/w25.ts"),
   T00: () => import("./tsql/t00.ts"),
   T01: () => import("./tsql/t01.ts"),
   T02: () => import("./tsql/t02.ts"),
@@ -92,6 +167,17 @@ const CPP_MODULES: Record<string, () => Promise<ModuleFile>> = {
   C18: () => import("./cpp/c18.ts"),
 };
 
+interface EkDosyasi {
+  EK: Record<string, Section[]>;
+  /** Derse eklenen sık yapılan hatalar: [hata, neden yapılır, doğrusu]. */
+  HATA?: Record<string, [string, string, string][]>;
+}
+const EKLER: Record<string, () => Promise<EkDosyasi>> = {
+  cpp: () => import("./ekAnlatim/cpp.ts"),
+  asm8086: () => import("./ekAnlatim/asm.ts"),
+  tsql: () => import("./ekAnlatim/sql.ts"),
+};
+
 function lesson(
   level: LessonMeta["level"],
   code: string,
@@ -113,10 +199,1792 @@ function lesson(
       const file = await (modules[code] as () => Promise<ModuleFile>)();
       const content = file.LESSONS[id];
       if (!content) throw new Error(`Ders bulunamadı: ${id}`);
-      return content;
+      // Kısa kalan derslerin çalışan örnekleri ayrı dosyalardadır (0.9.4).
+      const dosya: EkDosyasi | undefined = await EKLER[course.id]?.();
+      const ek = dosya?.EK[id];
+      const hata = dosya?.HATA?.[id];
+      if (!ek && !hata) return content;
+      return {
+        ...content,
+        details: [...content.details, ...(ek ?? [])],
+        mistakes: [
+          ...content.mistakes,
+          ...(hata ?? []).map(([mistake, why, fix]) => ({ mistake, why, fix })),
+        ],
+      };
     },
   };
 }
+
+/** Dersin eğitim kimliği: "cpp", "asm8086", "tsql". */
+export const dersDili = (id: string | undefined): YardimDili | undefined =>
+  CATALOG.find((l) => l.id === id)?.course.id as YardimDili | undefined;
+
+/** JavaScript dersleri (0.9.5). Dosyalar src/lessons/javascript altındadır; kimlikler `javascript.jNN-ad`. */
+const JS_DERSLERI: LessonMeta[] = (
+  [
+    [
+      "Temel",
+      "J00",
+      "Başlangıç",
+      [
+        [
+          "javascript-nedir",
+          "JavaScript nedir?",
+          "Dili, motoru ve tarayıcıyı ayır; kodun nerede çalıştığını gör.",
+        ],
+        [
+          "ilk-program",
+          "İlk program",
+          "Birkaç satır yaz, çalıştır ve yazım hatasını tanı.",
+        ],
+        [
+          "konsol",
+          "Konsol ve console.log",
+          "Değerleri yazdır, şablon metni kullan, tabloyla göster.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "J01",
+      "Değerler ve türler",
+      [
+        [
+          "let-const-var",
+          "let, const ve var",
+          "Değere ad ver; değişecek mi, değişmeyecek mi karar ver.",
+        ],
+        [
+          "veri-turleri",
+          "Veri türleri",
+          "Sayı, metin, mantıksal değer, null ve undefined.",
+        ],
+        [
+          "tur-donusumleri",
+          "Tür dönüşümleri",
+          "Metin gelen sayıyı güvenle sayıya çevir.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "J02",
+      "İşleçler",
+      [
+        [
+          "operatorler",
+          "Aritmetik ve atama",
+          "Öncelik, kalan, yuvarlama ve kısa atamalar.",
+        ],
+        [
+          "esitlik",
+          "== ve === farkı",
+          "Tür çevirmeden karşılaştır, şaşırtıcı sonuçlardan kaçın.",
+        ],
+        [
+          "mantiksal",
+          "Mantıksal işleçler",
+          "Ve, veya, değil; varsayılan değer ve üçlü işleç.",
+        ],
+        [
+          "dogru-ve-yanlis-sayilanlar",
+          "Doğru ve yanlış sayılanlar",
+          "Boş metin, 0 ve boş dizi koşulda nasıl davranır?",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "J03",
+      "Karar ve döngü",
+      [
+        ["if-else", "if ve else", "Programın duruma göre yol seçmesini sağla."],
+        ["switch", "switch", "Belirli seçenekleri alt alta, tek bakışta yaz."],
+        [
+          "for",
+          "for ve for...of",
+          "Bir işi sayılı tekrarla, dizinin öğelerini gez.",
+        ],
+        [
+          "while",
+          "while ve do...while",
+          "Koşul sürdükçe tekrarla, sonsuz döngüyü tanı.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "J04",
+      "Fonksiyonlar",
+      [
+        [
+          "fonksiyonlar",
+          "Fonksiyonlar",
+          "İşi bir kez yaz, adıyla çağır, sonucu geri al.",
+        ],
+        [
+          "ok-fonksiyonlari",
+          "Ok fonksiyonları",
+          "Kısa yazım, kendiliğinden dönen değer ve this farkı.",
+        ],
+        ["kapsam", "Kapsam", "Bir adın nerede geçerli olduğunu bul."],
+        [
+          "hoisting",
+          "Hoisting (öne alma)",
+          "Tanımdan önce kullanılan adların davranışını öğren.",
+        ],
+        ["callback", "Callback", "Yapılacak işi bir fonksiyon olarak ver."],
+        ["closure", "Closure", "Değişkenini yanında taşıyan fonksiyonlar yaz."],
+      ],
+    ],
+    [
+      "Orta",
+      "J05",
+      "Diziler",
+      [
+        ["diziler", "Diziler", "Sıralı değerleri oluştur, oku, ekle ve çıkar."],
+        ["dizi-metotlari", "Dizi metotları", "Ara, denetle, kes ve birleştir."],
+        [
+          "map-filter-reduce",
+          "map, filter ve reduce",
+          "Listeyi dönüştür, süz ve tek sonuca indir.",
+        ],
+        [
+          "siralama",
+          "Sıralama",
+          "Sayıları, Türkçe adları ve kayıtları doğru sırala.",
+        ],
+        [
+          "ic-ice-diziler",
+          "İç içe diziler",
+          "Satır ve sütunlu tahta kur, düzleştir.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "J06",
+      "Nesneler",
+      [
+        [
+          "nesneler",
+          "Nesneler",
+          "Birbirine ait değerleri adlarıyla bir arada tut.",
+        ],
+        [
+          "basvuru-ve-kopya",
+          "Başvuru ve kopya",
+          "Kopya değişince aslı neden değişir, nasıl önlenir?",
+        ],
+        [
+          "parcalama",
+          "Parçalama (destructuring)",
+          "Dizi ve nesnenin parçalarını tek satırda al.",
+        ],
+        [
+          "yayma-ve-toplama",
+          "Yayma ve toplama",
+          "Üç noktayla birleştir, kopyala, kalanları topla.",
+        ],
+        [
+          "map-ve-set",
+          "Map ve Set",
+          "Say, grupla, yineleneni at ve hızlı bul.",
+        ],
+        [
+          "this",
+          "this nereyi gösterir?",
+          "Çağrının biçimine bakıp nesneyi bul, metodu koparma.",
+        ],
+        [
+          "ozyineleme",
+          "Özyineleme",
+          "Kendini çağıran fonksiyonla ağaç gez, yığını izle.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "J07",
+      "Metin, hata ve veri",
+      [
+        [
+          "metin-islemleri",
+          "Metin işlemleri",
+          "Metni ara, böl, temizle; Türkçe harfleri doğru çevir.",
+        ],
+        [
+          "hata-yonetimi",
+          "Hata yönetimi",
+          "Beklenen hatayı yakala, kendi hatanı bildir.",
+        ],
+        ["json", "JSON", "Nesneyi metne, metni nesneye çevir."],
+        [
+          "duzenli-ifadeler",
+          "Düzenli ifadeler",
+          "Metindeki biçimi tek satırlık kalıpla ara ve değiştir.",
+        ],
+        [
+          "tarih-ve-saat",
+          "Tarih ve saat",
+          "Tarih kur, fark al, saat dilimi tuzağından kaçın.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "J08",
+      "Tarayıcı",
+      [
+        ["dom", "DOM", "Sayfadaki öğeleri seç, değiştir ve ekle."],
+        ["olaylar", "Olaylar", "Tıklama ve tuşlara yanıt ver."],
+        [
+          "formlar",
+          "Form işlemleri",
+          "Girdiyi al, denetle, anlaşılır ileti göster.",
+        ],
+        [
+          "yerel-kayit",
+          "LocalStorage",
+          "Küçük verileri tarayıcıda sakla ve geri oku.",
+        ],
+        [
+          "oturum-kaydi",
+          "SessionStorage ve veri ömrü",
+          "Verinin nerede ve ne kadar duracağını seç.",
+        ],
+      ],
+    ],
+    [
+      "İleri",
+      "J09",
+      "Asenkron JavaScript",
+      [
+        [
+          "asenkron",
+          "Asenkron kod ve zamanlayıcılar",
+          "Beklerken başka iş yap; zamanlayıcı kur ve durdur.",
+        ],
+        [
+          "promise",
+          "Promise",
+          "İleride gelecek sonucu bekle, hatasını yakala.",
+        ],
+        [
+          "async-await",
+          "async ve await",
+          "Asenkron adımları sırayla okunur yaz.",
+        ],
+        ["fetch", "fetch", "Sunucudan veri al, gönder, hatayı ayır."],
+        [
+          "olay-dongusu",
+          "Olay döngüsü",
+          "Hangi satırın ne zaman çalışacağını tahmin et.",
+        ],
+        [
+          "zaman-asimi-ve-yeniden-deneme",
+          "Zaman aşımı ve yeniden deneme",
+          "Yavaş ağa dayan, geç gelen eski yanıtı ele.",
+        ],
+        [
+          "geciktirme-ve-seyreltme",
+          "Geciktirme ve seyreltme",
+          "Sık gelen olayları debounce ve throttle ile azalt.",
+        ],
+      ],
+    ],
+    [
+      "İleri",
+      "J10",
+      "Modüller ve sınıflar",
+      [
+        ["moduller", "Modüller", "Kodu dosyalara böl, gerekeni dışarı aç."],
+        ["siniflar", "Sınıflar", "Aynı yapıdaki nesneler için kalıp yaz."],
+        [
+          "kalitim",
+          "Kalıtım ve prototip",
+          "Üst sınıftan türet, metodun nereden geldiğini gör.",
+        ],
+        [
+          "uretecler",
+          "Yineleyiciler ve üreteçler",
+          "Değerleri istendikçe üret, nesneni gezilebilir yap.",
+        ],
+      ],
+    ],
+    [
+      "İleri",
+      "J11",
+      "Uygulama geliştirme",
+      [
+        [
+          "hata-ayiklama",
+          "Hata ayıklama",
+          "Sorunu yeniden oluştur, küçült ve nedenini bul.",
+        ],
+        [
+          "guvenli-kod",
+          "Güvenli kod",
+          "Kullanıcı metnini güvenle göster, girdiyi doğrula.",
+        ],
+        [
+          "birim-sinama",
+          "Birim sınama",
+          "Beklenen sonucu kodla yaz, hatayı geri döndürme.",
+        ],
+        [
+          "uygulama-kurmak",
+          "Gerçek uygulama kurmak",
+          "Durumu, çizimi ve olayları ayır.",
+        ],
+        [
+          "degismez-durum",
+          "Değişmez durum",
+          "Yerinde değiştirme; yenisini üret ve geri al.",
+        ],
+        [
+          "yavas-kodu-bulmak",
+          "Yavaş kodu bulmak",
+          "İşlemi say, ölç ve gizli döngüyü kaldır.",
+        ],
+        [
+          "bitirme-projesi",
+          "Bitirme projesi",
+          "Projeni planla, sına ve anlat.",
+        ],
+      ],
+    ],
+  ] as [
+    LessonMeta["level"],
+    string,
+    string,
+    [ad: string, baslik: string, ozet: string][],
+  ][]
+).flatMap(([seviye, kod, modul, dersler]) =>
+  dersler.map(([ad, baslik, ozet]) =>
+    lesson(
+      seviye,
+      kod,
+      modul,
+      `javascript.${kod.toLowerCase()}-${ad}`,
+      baslik,
+      ozet,
+      JS,
+    ),
+  ),
+);
+
+/** HTML ve CSS dersleri (0.9.5). Dosyalar src/lessons/web altındadır; kimlikler `web.wNN-ad`.
+ * 0.9.6: W10-W14 HTML, W20-W25 CSS ayrıntılarıdır. Modüller öğrenme sırasındadır, kod numarası sırasında değil. */
+const WEB_DERSLERI: LessonMeta[] = (
+  [
+    [
+      "Temel",
+      "W00",
+      "HTML temelleri",
+      [
+        [
+          "html-nedir",
+          "HTML nedir?",
+          "Etiket, öğe ve nitelik; HTML, CSS ve JavaScript'in görevleri.",
+        ],
+        [
+          "ilk-sayfa",
+          "İlk sayfan",
+          "Sayfanın iskeleti, head ile body ve iç içe öğeler.",
+        ],
+        [
+          "basliklar-ve-metin",
+          "Başlıklar ve metin",
+          "Başlık düzeyleri, vurgu ve özel işaretler.",
+        ],
+        [
+          "baglantilar-ve-resimler",
+          "Bağlantılar ve resimler",
+          "Sayfalar arasında bağ kur, resme alt metni yaz.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "W10",
+      "Web ve belge",
+      [
+        [
+          "web-nasil-calisir",
+          "Web nasıl çalışır?",
+          "Tarayıcı, sunucu, istek ve web adresinin parçaları.",
+        ],
+        [
+          "belge-bilgileri",
+          "Belge bilgileri",
+          "DOCTYPE, dil, harf kodlaması ve görünüm alanı.",
+        ],
+        [
+          "adres-yollari",
+          "Adresler ve dosya yolları",
+          "Göreli yol yaz, bağlantı türünü seç.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "W01",
+      "Sayfanın yapısı",
+      [
+        [
+          "listeler-ve-tablolar",
+          "Listeler ve tablolar",
+          "Sıralı bilgiyi listeye, satır ve sütunu tabloya koy.",
+        ],
+        [
+          "anlamli-yapi",
+          "Anlamlı sayfa yapısı",
+          "header, nav, main ve article ile bölümlere ad ver.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "W11",
+      "Metin ve tablo ayrıntıları",
+      [
+        [
+          "metin-ogeleri",
+          "Anlam taşıyan metin öğeleri",
+          "Alıntı, kısaltma, tarih, kod ve satır sonu.",
+        ],
+        [
+          "liste-turleri",
+          "Liste türleri",
+          "İç içe liste, açıklama listesi ve numara ayarı.",
+        ],
+        [
+          "birlesik-hucreler",
+          "Birleşik hücreler",
+          "colspan ve rowspan ile tablo başlıklarını birleştir.",
+        ],
+        [
+          "div-span-sinif",
+          "div, span, sınıf ve kimlik",
+          "Öğeleri grupla, sınıf ve kimlik ver.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "W02",
+      "Formlar",
+      [
+        ["formlar", "Formlar", "Alanı etikete bağla, bilgiye uygun türü seç."],
+        [
+          "form-denetimi",
+          "Form denetimi",
+          "Yanlış bilgiyi göndermeden yakala, anlaşılır ileti yaz.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "W12",
+      "Form denetimleri",
+      [
+        [
+          "metin-alanlari",
+          "Metin alanları",
+          "Parola, e-posta, telefon ve uzun metin alanları.",
+        ],
+        [
+          "secim-denetimleri",
+          "Seçim denetimleri",
+          "Onay kutusu, radyo düğmesi ve açılır liste.",
+        ],
+        [
+          "sayi-tarih-dosya",
+          "Sayı, tarih ve dosya",
+          "Sayı, aralık, tarih, renk ve ilerleme göstergesi.",
+        ],
+        [
+          "dugme-ve-gonderme",
+          "Düğme ve gönderme",
+          "Düğme türleri, GET ile POST ve gönderilen veri.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "W13",
+      "Etkileşim ve medya",
+      [
+        [
+          "ayrinti-ve-pencere",
+          "Açılır bölüm ve pencere",
+          "details, summary ve dialog.",
+        ],
+        [
+          "ses-ve-video",
+          "Ses ve video",
+          "Oynatıcı, altyazı ve kendiliğinden oynatma.",
+        ],
+        ["svg", "SVG çizimleri", "Büyüyünce bozulmayan şekiller çiz."],
+        [
+          "canvas",
+          "Canvas ile çizim",
+          "JavaScript ile dikdörtgen, çizgi ve daire çiz.",
+        ],
+        [
+          "duyarli-resimler",
+          "Uyarlanan resimler",
+          "srcset, sizes ve picture ile uygun resmi seçtir.",
+        ],
+      ],
+    ],
+    [
+      "İleri",
+      "W14",
+      "Nitelikli sayfa",
+      [
+        [
+          "erisilebilir-html",
+          "Erişilebilir HTML",
+          "Erişilebilir ad, atlama bağlantısı ve ARIA'nın sınırı.",
+        ],
+        [
+          "arama-motorlari",
+          "Arama motorları için HTML",
+          "Başlık, açıklama, bağlantı metni ve sayfa hiyerarşisi.",
+        ],
+        [
+          "site-dosyalari",
+          "Çok sayfalı site",
+          "Klasörleri düzenle, ortak menüyü ve CSS'yi paylaş.",
+        ],
+        [
+          "gercek-sayfa",
+          "Gerçek bir sayfa kur",
+          "Müşteri isteğinden bir kütüphane sayfasının iskeletini kur.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "W03",
+      "CSS temelleri",
+      [
+        [
+          "css-kurali",
+          "CSS kuralı ve seçiciler",
+          "Hangi öğenin nasıl görüneceğini yaz.",
+        ],
+        [
+          "oncelik-ve-kalitim",
+          "Öncelik ve kalıtım",
+          "Çakışan kurallardan hangisi uygulanır?",
+        ],
+        [
+          "renk-ve-yazi",
+          "Renk ve yazı",
+          "Renk, boyut birimleri, satır aralığı ve karşıtlık.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "W20",
+      "Seçiciler ve öncelik",
+      [
+        [
+          "css-ekleme-yollari",
+          "CSS'yi sayfaya eklemek",
+          "Dosya, style öğesi ve satır içi biçimin farkı.",
+        ],
+        [
+          "birlesik-seciciler",
+          "Birleşik seçiciler",
+          "Torun, çocuk ve kardeş öğeleri seç.",
+        ],
+        [
+          "nitelik-secicileri",
+          "Nitelik seçicileri",
+          "Öğeyi türüne ya da adresine göre seç.",
+        ],
+        [
+          "durum-siniflari",
+          "Durum seçicileri",
+          ":hover, :focus-visible, :checked, :not ve :has.",
+        ],
+        [
+          "ozgulluk-hesabi",
+          "Özgüllük hesabı",
+          "Seçicinin puanını hesapla, kuralları katmanlara ayır.",
+        ],
+        [
+          "ozel-degerler",
+          "Kalıtım ve özel değerler",
+          "inherit, initial, unset, revert ve all.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "W21",
+      "Renk ve yazı ayrıntıları",
+      [
+        [
+          "renk-bicimleri",
+          "Renk biçimleri",
+          "HEX, RGB ve HSL yazımı, saydamlık ve karşıtlık.",
+        ],
+        [
+          "arka-planlar",
+          "Arka plan resmi",
+          "Resmi yerleştir, boyutlandır ve tekrarını yönet.",
+        ],
+        [
+          "renk-gecisleri",
+          "Renk geçişleri",
+          "Doğrusal, dairesel ve konik geçiş yaz.",
+        ],
+        [
+          "yazi-tipleri",
+          "Yazı tipleri",
+          "Yedekli yazı tipi listesi, kalınlık ve kısa yazım.",
+        ],
+        [
+          "metin-bicimi",
+          "Metin biçimi",
+          "Hizalama, çizgi, harf aralığı ve üç nokta.",
+        ],
+        ["birimler", "CSS birimleri", "px, em, rem, yüzde, vw ve ch."],
+      ],
+    ],
+    [
+      "Orta",
+      "W04",
+      "Kutu modeli",
+      [
+        [
+          "kutu-modeli",
+          "Kutu modeli",
+          "İçerik, iç boşluk, kenarlık ve dış boşluğu hesapla.",
+        ],
+        [
+          "blok-ve-satirici",
+          "Blok ve satır içi öğeler",
+          "display değerleri, ortalama ve gizleme.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "W22",
+      "Kutunun ayrıntıları",
+      [
+        [
+          "olcu-sinirlari",
+          "Ölçü sınırları",
+          "min-width, max-width, ortalama ve en-boy oranı.",
+        ],
+        [
+          "kenar-ve-golge",
+          "Kenarlık, gölge ve dış çizgi",
+          "Çizgi türleri, köşe, gölge ve outline.",
+        ],
+        ["tasma", "Taşma", "overflow değerleri ve kaydırılan alan."],
+        [
+          "gorunurluk",
+          "Görünürlük ve saydamlık",
+          "display, visibility, opacity ve hidden farkı.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "W05",
+      "Yerleşim",
+      [
+        [
+          "flexbox",
+          "Flexbox",
+          "Öğeleri tek yönde diz, ortala, boşluğu paylaştır.",
+        ],
+        ["grid", "Grid", "Satır ve sütunları birlikte kur."],
+        [
+          "konumlandirma",
+          "Konumlandırma",
+          "relative, absolute, fixed ve sticky.",
+        ],
+        [
+          "grid-alanlari",
+          "Adlandırılmış grid alanları",
+          "Sayfanın krokisini CSS'ye yaz, öğeleri adıyla yerleştir.",
+        ],
+        [
+          "sozde-ogeler",
+          "Sözde öğeler ve sıraya göre seçim",
+          "::before, ::after ve nth-child.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "W23",
+      "Yerleşim ayrıntıları",
+      [
+        [
+          "flex-hizalama",
+          "Flex ile hizalama",
+          "justify-content, align-items ve align-self.",
+        ],
+        [
+          "flex-paylasim",
+          "Flex ile yer paylaşma",
+          "flex-grow, flex-shrink, flex-basis ve satıra sarma.",
+        ],
+        [
+          "grid-sutunlari",
+          "Grid sütunları",
+          "fr, minmax, auto-fit ve auto-fill.",
+        ],
+        [
+          "grid-yerlestirme",
+          "Grid içinde yerleştirme",
+          "Çizgi numarası, span ve adlandırılmış bölgeler.",
+        ],
+        ["katmanlar", "Katman sırası", "z-index ve yığın bağlamı."],
+      ],
+    ],
+    [
+      "Orta",
+      "W06",
+      "Duyarlı tasarım",
+      [
+        [
+          "duyarli-tasarim",
+          "Her ekrana uyan sayfa",
+          "Esnek genişlik ve ekran sorguları.",
+        ],
+        [
+          "hesaplanan-olculer",
+          "Hesaplanan ölçüler",
+          "calc, min, max ve clamp ile ekrana uyan ölçü yaz.",
+        ],
+        [
+          "resim-orani",
+          "Resim oranları",
+          "aspect-ratio ve object-fit ile eşit boylu kartlar kur.",
+        ],
+        [
+          "gecis-ve-hareket",
+          "Geçiş ve hareket",
+          "Yumuşak geçiş kur, az hareket isteyene uy.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "W24",
+      "Uyarlanan yerleşim",
+      [
+        [
+          "mobil-oncelikli",
+          "Mobil öncelikli tasarım",
+          "Küçük ekrandan başla, yer oldukça genişlet.",
+        ],
+        [
+          "kapsayici-sorgulari",
+          "Kapsayıcı sorguları",
+          "Kartı ekrana değil, bulunduğu yere uydur.",
+        ],
+      ],
+    ],
+    [
+      "İleri",
+      "W25",
+      "Çağdaş CSS",
+      [
+        [
+          "css-degiskenleri",
+          "CSS değişkenleri",
+          "Renk ve ölçüleri tek yerden yönet.",
+        ],
+        ["donusumler", "Dönüşümler", "translate, scale ve rotate."],
+        ["animasyonlar", "Animasyonlar", "@keyframes ile çok adımlı hareket."],
+        ["koyu-tema", "Koyu tema", "Sistem tercihine uyan renkler."],
+        [
+          "erisilebilir-css",
+          "Erişilebilir CSS",
+          "Odak, karşıtlık, büyütme ve okuma sırası.",
+        ],
+        [
+          "gercek-yerlesim",
+          "Gerçek bir yerleşim",
+          "Kütüphane sayfasını katman katman biçimlendir.",
+        ],
+      ],
+    ],
+    [
+      "İleri",
+      "W07",
+      "Üç dil birlikte",
+      [
+        [
+          "uc-dil-birlikte",
+          "HTML, CSS ve JavaScript birlikte",
+          "Üç dilin işini ayır, sayfaya davranış ekle.",
+        ],
+        [
+          "sayfayi-denetlemek",
+          "Sayfayı denetlemek",
+          "Klavye, dar ekran ve büyük yazıyla dene; CSS hatasını bul.",
+        ],
+      ],
+    ],
+  ] as [
+    LessonMeta["level"],
+    string,
+    string,
+    [ad: string, baslik: string, ozet: string][],
+  ][]
+).flatMap(([seviye, kod, modul, dersler]) =>
+  dersler.map(([ad, baslik, ozet]) =>
+    lesson(
+      seviye,
+      kod,
+      modul,
+      `web.${kod.toLowerCase()}-${ad}`,
+      baslik,
+      ozet,
+      WEB,
+    ),
+  ),
+);
+
+/** Git ve GitHub dersleri (0.9.6). Dosyalar src/lessons/git altındadır; kimlikler `git.gNN-ad`. */
+const GIT_DERSLERI: LessonMeta[] = (
+  [
+    [
+      "Temel",
+      "G00",
+      "Başlangıç",
+      [
+        [
+          "git-nedir",
+          "Git nedir?",
+          "Sürüm denetiminin çözdüğü sorun, commit ve geçmiş.",
+        ],
+        [
+          "github-nedir",
+          "GitHub nedir?",
+          "Yerel ve uzak depo; Git ile GitHub'ın farkı.",
+        ],
+        [
+          "git-bash",
+          "Git Bash ve ilk ayarlar",
+          "Komut penceresi, dosya komutları, ad ve e-posta.",
+        ],
+        [
+          "terminal-mantigi",
+          "Terminalin mantığı",
+          "Komutun parçaları, klasör ve hata iletisini okuma.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "G01",
+      "İlk depo",
+      [
+        [
+          "depo-ve-durum",
+          "Depo ve durum",
+          "Depo başlat, git status çıktısını oku.",
+        ],
+        [
+          "hazirla-ve-kaydet",
+          "Hazırla ve kaydet",
+          "Hazırlık alanı, commit ve iyi bir ileti.",
+        ],
+        [
+          "iyi-commit",
+          "İyi bir commit",
+          "İşi küçük adımlara böl, anlaşılır ileti yaz.",
+        ],
+        [
+          "gecmisi-oku",
+          "Geçmişi oku",
+          "git log ile geçmişi, git diff ile farkı gör.",
+        ],
+        [
+          "farki-oku",
+          "Farkı satır satır oku",
+          "Artı ve eksi satırlar; hangi iki hâl karşılaştırılır.",
+        ],
+        [
+          "yok-sayma",
+          "Dosyaları yok sayma",
+          "Gizli ve üretilen dosyaları .gitignore ile dışarıda tut.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "G02",
+      "Geri dönüş",
+      [
+        [
+          "degisikligi-geri-al",
+          "Değişikliği geri al",
+          "Dosyayı son hâline döndür, hazırlıktan çıkar.",
+        ],
+        [
+          "commiti-geri-al",
+          "Commit'i geri al",
+          "revert, amend ve reset arasında doğru seçimi yap.",
+        ],
+        [
+          "reset-kipleri",
+          "reset'in üç kipi",
+          "soft, mixed ve hard; hangisi veri siler?",
+        ],
+        [
+          "stash",
+          "Yarım işi kenara koyma",
+          "git stash ile işini sakla, sonra geri getir.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "G03",
+      "Dallar",
+      [
+        [
+          "dal-acma",
+          "Dal açma",
+          "Çalışan sürümü bozmadan ayrı bir kolda çalış.",
+        ],
+        [
+          "birlestirme",
+          "Dalları birleştirme",
+          "Doğrudan ilerletme ve birleştirme commit'i.",
+        ],
+        [
+          "dal-duzeni",
+          "Dalla çalışma düzeni",
+          "Bir iş, bir dal: aç, bitir, birleştir, sil.",
+        ],
+        [
+          "cakisma",
+          "Çakışma çözme",
+          "Çakışma işaretlerini oku, karar ver, tamamla.",
+        ],
+        [
+          "zor-cakismalar",
+          "Zor çakışmalar",
+          "Silinen dosya, birden çok dosya ve vazgeçme.",
+        ],
+        [
+          "rebase",
+          "Rebase kavramı",
+          "Commit'leri yeni tabana taşımak ve altın kural.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "G04",
+      "Uzak depo",
+      [
+        [
+          "clone-ve-push",
+          "Kopyalama ve gönderme",
+          "git clone ile al, git push ile gönder.",
+        ],
+        [
+          "uzak-depo",
+          "Uzak depo kavramı",
+          "origin, origin/main ve dalları eşleştirme.",
+        ],
+        [
+          "fetch-ve-pull",
+          "Yenilikleri alma",
+          "fetch ile bak, pull ile al, reddedilen push'u çöz.",
+        ],
+        [
+          "reddedilen-push",
+          "Reddedilen push",
+          "Arkadaşının işini silmeden gönder.",
+        ],
+      ],
+    ],
+    [
+      "İleri",
+      "G05",
+      "Birlikte çalışma",
+      [
+        [
+          "fork-ve-pull-request",
+          "Fork ve pull request",
+          "Projeye öneri hazırla, incelemeden geçir.",
+        ],
+        [
+          "issue",
+          "Issue ile iş takibi",
+          "Hata bildir, işi dala ve pull request'e bağla.",
+        ],
+        [
+          "kod-inceleme",
+          "Kod inceleme",
+          "Dalı dene, yapıcı yorum yaz, yorumu düzelt.",
+        ],
+        [
+          "ortak-calisma",
+          "Ortak çalışma ve yazarlık",
+          "Günlük düzen ve Co-authored-by satırı.",
+        ],
+        [
+          "sizan-bilgi",
+          "Sızan gizli bilgi",
+          "Depoya giren parolada doğru sıra.",
+        ],
+      ],
+    ],
+    [
+      "İleri",
+      "G06",
+      "Yayın ve sunum",
+      [
+        ["etiket", "Sürüm etiketi", "git tag ile bir commit'e kalıcı ad ver."],
+        ["surum-numarasi", "Sürüm numaraları", "1.4.2'deki üç sayının anlamı."],
+        ["release", "GitHub Release", "Sürüm notu yaz, programı paylaş."],
+        ["readme", "README hazırlama", "Projeni bir dakikada anlatan sayfa."],
+        [
+          "lisans",
+          "Lisans kavramı",
+          "Başkasının kodu ve kendi kodun için koşullar.",
+        ],
+        ["proje-sunumu", "Projeni sunma", "Depoyu denetle, üç dakikada anlat."],
+      ],
+    ],
+  ] as [
+    LessonMeta["level"],
+    string,
+    string,
+    [ad: string, baslik: string, ozet: string][],
+  ][]
+).flatMap(([seviye, kod, modul, dersler]) =>
+  dersler.map(([ad, baslik, ozet]) =>
+    lesson(
+      seviye,
+      kod,
+      modul,
+      `git.${kod.toLowerCase()}-${ad}`,
+      baslik,
+      ozet,
+      GIT,
+    ),
+  ),
+);
+
+/** Python dersleri (0.9.6). Dosyalar src/lessons/python altındadır; kimlikler `python.pNN-ad`. */
+const PYTHON_DERSLERI: LessonMeta[] = (
+  [
+    [
+      "Temel",
+      "P00",
+      "Başlangıç",
+      [
+        [
+          "python-nedir",
+          "Python nedir?",
+          "Nerelerde kullanılır, yazdığın kod nasıl çalışır?",
+        ],
+        ["ilk-program", "İlk program", "print, metin, yorum ve satır sırası."],
+        [
+          "hata-okuma",
+          "Hata iletisini okuma",
+          "Son satırdan başla, türü ve satırı bul.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "P01",
+      "Değerler",
+      [
+        ["degiskenler", "Değişkenler", "Değere ad ver, güncelle, türünü sor."],
+        ["sayilar", "Sayılar", "Bölme çeşitleri, kalan, üs ve yuvarlama."],
+        ["metinler", "Metinler", "Sıra, dilim, f-string ve sık metotlar."],
+        [
+          "girdi-ve-donusum",
+          "Girdi ve dönüşüm",
+          "input ile al, int ve float ile çevir.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "P02",
+      "Karar ve döngü",
+      [
+        [
+          "if-elif-else",
+          "Karar vermek: if",
+          "Girinti, elif, else ve birleşik koşul.",
+        ],
+        [
+          "while",
+          "while döngüsü",
+          "Koşul doğru oldukça tekrar, break ve continue.",
+        ],
+        [
+          "for-ve-range",
+          "for ve range",
+          "Sırayla dolaş, belli sayıda tekrarla.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "P03",
+      "Veri yapıları",
+      [
+        [
+          "listeler",
+          "Listeler",
+          "Ekle, çıkar, sırala; kopya ile ikinci adı ayır.",
+        ],
+        [
+          "dilim-ve-gezme",
+          "Dilim ve süzme",
+          "Parça al, süz, tek satırda yeni liste üret.",
+        ],
+        [
+          "demet-ve-kume",
+          "Demet ve küme",
+          "Değişmeyen değerler ve tekrarsız topluluk.",
+        ],
+        [
+          "sozlukler",
+          "Sözlükler",
+          "Anahtarla değere ulaş, say, iç içe veriyi oku.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "P04",
+      "Fonksiyonlar",
+      [
+        [
+          "def-ve-return",
+          "Fonksiyon tanımlama",
+          "def, return ve yerel değişken.",
+        ],
+        [
+          "parametreler",
+          "Parametreler",
+          "Varsayılan ve adlı değerler, liste tuzağı.",
+        ],
+        [
+          "hata-yakalama",
+          "Hata yakalama",
+          "try, except ve raise ile durmayan program.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "P05",
+      "Metin ve liste işleme",
+      [
+        [
+          "metin-yontemleri",
+          "Metni temizlemek ve bölmek",
+          "strip, split, join, replace ve arama.",
+        ],
+        [
+          "bicimli-yazma",
+          "Biçimli yazma",
+          "Basamak, genişlik, hizalama ve yüzde.",
+        ],
+        [
+          "uretimle-topluluk",
+          "Üretimle yeni liste",
+          "Süz, dönüştür; sözlük ve küme üret.",
+        ],
+        [
+          "siralama-ve-lambda",
+          "Sıralama ve lambda",
+          "sort, sorted, key ve iki ölçüt.",
+        ],
+        [
+          "ic-ice-veri",
+          "İç içe veri",
+          "Liste içinde sözlük, tablo ve derin kopya.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "P06",
+      "Modüller ve hata yönetimi",
+      [
+        [
+          "kapsam",
+          "Kapsam ve kapanış",
+          "Ad nerede aranır, global ve nonlocal.",
+        ],
+        [
+          "modul-ve-import",
+          "Modül ve import",
+          "Kodu dosyalara ayır, hazır modülü getir.",
+        ],
+        [
+          "standart-kitaplik",
+          "Standart kitaplık",
+          "Tarih, rastgelelik, sayma ve para hesabı.",
+        ],
+        [
+          "hata-turleri-ve-finally",
+          "Hata türleri ve finally",
+          "Doğru hatayı yakala, kaynağı bırak.",
+        ],
+        [
+          "kendi-hatan",
+          "Kendi hatanı bildir",
+          "raise, özel hata türü ve hata zinciri.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "P07",
+      "Dosyalar ve veri",
+      [
+        [
+          "dosya-okuma-yazma",
+          "Dosya okuma ve yazma",
+          "with, kipler ve kodlama.",
+        ],
+        [
+          "klasor-ve-yol",
+          "Klasör ve yol",
+          "pathlib ile gez, düzenle, önce dene.",
+        ],
+        ["csv", "CSV dosyaları", "Tabloyu oku, bozuk satırı ayır, yaz."],
+        ["json", "JSON", "İç içe veriyi sakla ve geri oku."],
+      ],
+    ],
+    [
+      "İleri",
+      "P08",
+      "Sınıflar",
+      [
+        [
+          "sinif-ve-nesne",
+          "Sınıf ve nesne",
+          "class, __init__, self ve yöntem.",
+        ],
+        [
+          "sinif-duzeyi",
+          "Ortak alanlar",
+          "Sınıf alanı, classmethod ve paylaşılan liste tuzağı.",
+        ],
+        [
+          "ozel-yontemler",
+          "Özel yöntemler",
+          "Yazdırma, eşitlik, toplama ve uzunluk.",
+        ],
+        ["kapsulleme", "Kapsülleme", "Kuralı koruyan alan: property."],
+        [
+          "kalitim",
+          "Kalıtım ve bileşim",
+          "Devral, geçersiz kıl, super; doğru ilişkiyi seç.",
+        ],
+        ["veri-sinifi", "Veri sınıfı", "dataclass ile kısa kayıt türleri."],
+      ],
+    ],
+    [
+      "İleri",
+      "P09",
+      "Yineleyiciler ve üreteçler",
+      [
+        ["yineleyici", "Yineleyiciler", "for'un arkası, next ve tükenme."],
+        ["uretec", "Üreteçler", "yield, tembel hesap ve boru hattı."],
+        [
+          "itertools-ve-with",
+          "Hazır araçlar ve bezeyici",
+          "itertools, kendi with bloğun, bezeyici.",
+        ],
+      ],
+    ],
+    [
+      "İleri",
+      "P10",
+      "Test ve hata ayıklama",
+      [
+        [
+          "assert-ile-test",
+          "assert ile test",
+          "Beklediğini yaz, sınır değerlerini dene.",
+        ],
+        ["unittest", "unittest", "Test sınıfı, hazırlık ve sonucu okuma."],
+        [
+          "hata-ayiklama",
+          "Hata ayıklama",
+          "Küçült, ara değere bak, nedeni bul.",
+        ],
+        [
+          "okunur-kod",
+          "Okunur kod",
+          "Ad, tür notu, belge metni ve yeniden düzenleme.",
+        ],
+      ],
+    ],
+    [
+      "İleri",
+      "P11",
+      "Algoritma ve otomasyon",
+      [
+        [
+          "arama-ve-hiz",
+          "Arama ve hız",
+          "İkili arama, büyüme hızı, küme ve sözlük.",
+        ],
+        [
+          "siralama-algoritmalari",
+          "Sıralama algoritmaları",
+          "Kabarcık, seçmeli ve birleştirmeli.",
+        ],
+        ["ozyineleme", "Özyineleme", "Durma koşulu, çağrı yığını, önbellek."],
+        [
+          "duzenli-ifadeler",
+          "Düzenli ifadeler",
+          "Metnin biçimini tarif et, bul, değiştir.",
+        ],
+        [
+          "otomasyon-betigi",
+          "Otomasyon betiği",
+          "Oku, işle, yaz; argparse ve güvenli tekrar.",
+        ],
+      ],
+    ],
+  ] as [
+    LessonMeta["level"],
+    string,
+    string,
+    [ad: string, baslik: string, ozet: string][],
+  ][]
+).flatMap(([seviye, kod, modul, dersler]) =>
+  dersler.map(([ad, baslik, ozet]) =>
+    lesson(
+      seviye,
+      kod,
+      modul,
+      `python.${kod.toLowerCase()}-${ad}`,
+      baslik,
+      ozet,
+      PYTHON,
+    ),
+  ),
+);
+
+/** Elektronik ve Arduino dersleri (0.9.7). Dosyalar src/lessons/elektronik altındadır; kimlikler `elektronik.eNN-ad`. */
+const ELEKTRONIK_DERSLERI: LessonMeta[] = (
+  [
+    [
+      "Temel",
+      "E00",
+      "Elektrik",
+      [
+        [
+          "elektrik-nedir",
+          "Akım, gerilim ve direnç",
+          "Üç büyüklüğü ve birimlerini tanı.",
+        ],
+        [
+          "kapali-devre",
+          "Açık, kapalı ve kısa devre",
+          "Akımın yolunu izle, kopukluğu bul.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "E01",
+      "Ohm kanunu ve güç",
+      [
+        [
+          "ohm-kanunu",
+          "Ohm kanunu",
+          "Akımı, gerilimi ve direnci birbirinden hesapla.",
+        ],
+        [
+          "guc",
+          "Güç ve ısınma",
+          "Parçanın dayanıp dayanmayacağını ve pilin ömrünü bul.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "E02",
+      "Seri ve paralel",
+      [
+        [
+          "seri-baglanti",
+          "Seri bağlantı",
+          "Tek yol, ortak akım, bölüşülen gerilim.",
+        ],
+        [
+          "paralel-baglanti",
+          "Paralel bağlantı",
+          "Ayrı kollar, ortak gerilim ve breadboard.",
+        ],
+        [
+          "gerilim-bolucu",
+          "Gerilim bölücü ve potansiyometre",
+          "İki dirençle istediğin gerilimi al.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "E03",
+      "Parçalar",
+      [
+        [
+          "led-ve-direnc",
+          "LED ve koruma direnci",
+          "Doğru direnci hesapla, LED’i yakma.",
+        ],
+        [
+          "kondansator-ve-diyot",
+          "Kondansatör ve diyot",
+          "Enerjiyi kısa süre sakla, akımı tek yöne geçir.",
+        ],
+        ["transistor", "Transistör", "Küçük akımla büyük akımı aç ve kapat."],
+        [
+          "sensorler",
+          "Buton, anahtar ve sensörler",
+          "Dünyadaki olayı gerilime çevir.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "E04",
+      "Dijital dünya",
+      [
+        [
+          "dijital-ve-analog",
+          "Dijital ve analog",
+          "Gerilimin sayıya nasıl çevrildiğini gör.",
+        ],
+        [
+          "mantik-kapilari",
+          "Mantık kapıları",
+          "VE, VEYA ve DEĞİL’i anahtarlarla kur.",
+        ],
+        [
+          "mikrodenetleyici",
+          "Mikrodenetleyici ve mikroişlemci",
+          "Uno ile bilgisayarın farkı nedir?",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "E05",
+      "Arduino’ya giriş",
+      [
+        [
+          "karti-taniyalim",
+          "Arduino ve kartın bölümleri",
+          "Bacakları ve sınırlarını tanı.",
+        ],
+        [
+          "setup-ve-loop",
+          "setup ve loop",
+          "Bir kez çalışan ile sürekli çalışanı ayır.",
+        ],
+        [
+          "dijital-cikis",
+          "Dijital çıkış",
+          "pinMode ve digitalWrite ile LED’i yönet.",
+        ],
+        [
+          "dijital-giris",
+          "Dijital giriş",
+          "Butonu çekme direnciyle güvenilir oku.",
+        ],
+        [
+          "analog-giris",
+          "Analog giriş ve map",
+          "Ara değerleri oku, işine yarayan aralığa çevir.",
+        ],
+        ["pwm", "PWM ile parlaklık", "Çok hızlı açıp kapatarak gücü ayarla."],
+        [
+          "seri-monitor",
+          "Seri monitör",
+          "Kartın yazdığını gör, karta komut gönder.",
+        ],
+      ],
+    ],
+    [
+      "İleri",
+      "E06",
+      "Arduino uygulamaları",
+      [
+        [
+          "trafik-lambasi",
+          "Trafik lambası ve ses",
+          "Birden çok çıkışı sırayla yönet.",
+        ],
+        ["sirali-led", "Sıralı LED", "Bacakları dizide tut, döngüyle gez."],
+        ["buton-sayaci", "Buton sayacı", "Durumu değil, değişimi yakala."],
+        [
+          "sicaklik",
+          "Sanal sıcaklık sensörü",
+          "Gerilimi dereceye çevir, iki eşikle karar ver.",
+        ],
+        [
+          "gece-lambasi",
+          "Karanlıkta yanan lamba",
+          "Giriş, karar ve çıkışı birleştir.",
+        ],
+        [
+          "millis",
+          "millis ile beklemeden çalışma",
+          "İki işi birbirini durdurmadan yürüt.",
+        ],
+        ["servo", "Servo motor", "İstediğin açıya giden motoru yönet."],
+        [
+          "robot-el",
+          "İki servolu robot el",
+          "Öğrendiklerini tek projede birleştir.",
+        ],
+      ],
+    ],
+  ] as [
+    LessonMeta["level"],
+    string,
+    string,
+    [ad: string, baslik: string, ozet: string][],
+  ][]
+).flatMap(([seviye, kod, modul, dersler]) =>
+  dersler.map(([ad, baslik, ozet]) =>
+    lesson(
+      seviye,
+      kod,
+      modul,
+      `elektronik.${kod.toLowerCase()}-${ad}`,
+      baslik,
+      ozet,
+      ELEKTRONIK,
+    ),
+  ),
+);
+
+/** C dersleri (0.9.7). Dosyalar src/lessons/c altındadır; kimlikler `c.kNN-ad`. */
+const C_DERSLERI: LessonMeta[] = (
+  [
+    [
+      "Temel",
+      "K00",
+      "Başlangıç",
+      [
+        [
+          "c-nedir",
+          "C nedir?",
+          "Nerelerde kullanılır, C++ ile ilişkisi nedir?",
+        ],
+        [
+          "derleme",
+          "Koddan programa",
+          "Önişleme, derleme, bağlama ve çalıştırma.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "K01",
+      "İlk program",
+      [
+        ["ilk-program", "İlk program", "main, printf, satır sonu ve return."],
+        [
+          "bicim-belirtecleri",
+          "printf ile değer yazma",
+          "%d, %f, %s, %c ve genişlik.",
+        ],
+        [
+          "hata-okuma",
+          "Hata ve uyarıları okuma",
+          "Satırı bul, iletiyi çöz, uyarıyı ciddiye al.",
+        ],
+      ],
+    ],
+    [
+      "Temel",
+      "K02",
+      "Değerler",
+      [
+        [
+          "degiskenler",
+          "Değişkenler",
+          "Bildir, ilk değer ver, const ile koru.",
+        ],
+        [
+          "tamsayi-turleri",
+          "Tam sayı türleri",
+          "Boyut, sınır, taşma ve unsigned.",
+        ],
+        [
+          "ondalik-ve-char",
+          "Ondalık sayı ve karakter",
+          "double, char ve tür dönüşümü.",
+        ],
+        ["aritmetik", "İşlemler", "Bölme, kalan, öncelik ve artırma."],
+        ["scanf", "Klavyeden okuma", "scanf, & işareti ve dönüş değeri."],
+      ],
+    ],
+    [
+      "Temel",
+      "K03",
+      "Karar ve döngü",
+      [
+        ["if", "Karar vermek: if", "0 ve 0 dışı, else if, && ve ||."],
+        ["switch", "switch", "Tek değere göre seçim ve break."],
+        ["while", "while ve do while", "Koşul sürdükçe tekrar."],
+        ["for", "for döngüsü", "Sayarak tekrar ve iç içe döngü."],
+      ],
+    ],
+    [
+      "Temel",
+      "K04",
+      "Fonksiyonlar",
+      [
+        [
+          "fonksiyonlar",
+          "Fonksiyon yazmak",
+          "Parametre, dönüş değeri ve bildirim.",
+        ],
+        [
+          "kapsam-ve-static",
+          "Kapsam ve static",
+          "Değişken nerede görünür, ne kadar yaşar?",
+        ],
+        [
+          "ozyineleme",
+          "Özyineleme",
+          "Kendini çağıran fonksiyon ve durma koşulu.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "K05",
+      "Diziler ve metinler",
+      [
+        ["diziler", "Diziler", "Aynı türden değerler, indis ve sizeof."],
+        ["metinler", "Metin bir dizidir", "char dizisi ve sondaki sıfır."],
+        [
+          "string-h",
+          "Metin fonksiyonları",
+          "strlen, strcmp, snprintf ve strchr.",
+        ],
+        ["satir-okuma", "Satır okuma", "fgets, satır sonu ve sayıya çevirme."],
+      ],
+    ],
+    [
+      "Orta",
+      "K06",
+      "Bellek ve adres",
+      [
+        [
+          "adres-ve-isaretci",
+          "Adres ve işaretçi",
+          "& ile adres al, * ile değere ulaş.",
+        ],
+        [
+          "isaretci-parametre",
+          "Fonksiyona adres vermek",
+          "Çağıranın değişkenini değiştir.",
+        ],
+        [
+          "isaretci-ve-dizi",
+          "İşaretçi ve dizi",
+          "Dizi adı, adres hesabı ve sizeof tuzağı.",
+        ],
+        [
+          "const-isaretci",
+          "const ile söz vermek",
+          "Değişmeyecek veriyi belirt.",
+        ],
+      ],
+    ],
+    [
+      "Orta",
+      "K07",
+      "Kendi türün",
+      [
+        ["struct", "struct", "İlgili alanları tek türde topla."],
+        ["enum-ve-typedef", "enum ve typedef", "Sayılara ve türlere ad ver."],
+        ["bitler", "Bitlerle çalışmak", "Maske, kaydırma ve bayraklar."],
+      ],
+    ],
+    [
+      "İleri",
+      "K08",
+      "Dinamik bellek",
+      [
+        [
+          "malloc-ve-free",
+          "malloc ve free",
+          "Çalışırken bellek al ve geri ver.",
+        ],
+        ["buyuyen-dizi", "Büyüyen dizi", "realloc ile yer aç."],
+        ["bagli-liste", "Bağlı liste", "Düğümleri adresle birbirine bağla."],
+      ],
+    ],
+    [
+      "İleri",
+      "K09",
+      "Dosya ve proje düzeni",
+      [
+        ["dosya", "Dosya okuma ve yazma", "fopen, fprintf, fgets ve fclose."],
+        ["onislemci", "Önişlemci", "#define, #if ve makro tuzakları."],
+        ["cok-dosya", "Birden çok dosya", "Başlık dosyası, extern ve static."],
+      ],
+    ],
+    [
+      "İleri",
+      "K10",
+      "Güvenli C",
+      [
+        [
+          "tanimsiz-davranis",
+          "Tanımsız davranış",
+          "Derleyicinin söz vermediği durumlar.",
+        ],
+        ["guvenli-metin", "Taşmayan metin", "Boyutu bilen fonksiyonlar."],
+        ["hata-yonetimi", "Hatayı bildirmek", "Dönüş kodu, errno ve temizlik."],
+      ],
+    ],
+  ] as [
+    LessonMeta["level"],
+    string,
+    string,
+    [ad: string, baslik: string, ozet: string][],
+  ][]
+).flatMap(([seviye, kod, modul, dersler]) =>
+  dersler.map(([ad, baslik, ozet]) =>
+    lesson(seviye, kod, modul, `c.${kod.toLowerCase()}-${ad}`, baslik, ozet, C),
+  ),
+);
 
 export const CATALOG: LessonMeta[] = [
   lesson(
@@ -1417,7 +3285,7 @@ export const CATALOG: LessonMeta[] = [
     "Gerçek programlama",
     "cpp.c23-coklu-dosya",
     "Birden çok dosyalı program",
-    "Bir işlevin nasıl çağrıldığını gövdesinden ayır. Böylece farklı kaynak dosyaları aynı bildirimi kullanabilir.",
+    "Bir fonksiyonun nasıl çağrıldığını gövdesinden ayır. Böylece farklı kaynak dosyaları aynı bildirimi kullanabilir.",
     CPP,
   ),
   lesson(
@@ -2025,6 +3893,12 @@ export const CATALOG: LessonMeta[] = [
     TSQL,
   ),
   /* T04+ son */
+  ...JS_DERSLERI,
+  ...WEB_DERSLERI,
+  ...GIT_DERSLERI,
+  ...PYTHON_DERSLERI,
+  ...C_DERSLERI,
+  ...ELEKTRONIK_DERSLERI,
 ];
 
 /**

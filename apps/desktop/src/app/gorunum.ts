@@ -16,6 +16,7 @@ export const hareketAz = () =>
 export function gorunumUygula(a: Settings["accessibility"]) {
   if (typeof document === "undefined") return;
   document.documentElement.dataset.karsitlik = a.contrast;
+  document.documentElement.dataset.tema = a.tema;
   document.documentElement.dataset.hareket = a.azHareket ? "az" : "normal";
   if (!IN_TAURI || a.uiScale === uygulanan) return;
   const onceki = uygulanan;

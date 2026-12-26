@@ -834,7 +834,7 @@ export const L_BMOV: LessonContent = {
     {
       heading: "Kısıtlar",
       paragraphs: [
-        "İki bellek işleneni aynı komutta olamaz: MOV [a], [b] yoktur; önce bir yazmaca alınır. Belleğe sabit yazarken ya da tek işlenenli komutta (INC, DEC, NEG) boyut belli değilse byte ya da word yazılır (A03 boyut dersi): MOV word [x], 5.",
+        "İki bellek işleneni aynı komutta olamaz: MOV [a], [b] yoktur; önce bir yazmaca alınır. Belleğe sabit yazarken ya da tek işlenenli komutta (INC, DEC, NEG) boyut belli değilse byte ya da word yazılır (A03 boyut dersi): MOV word [x], 5. Boyutu yazmazsan bazı çeviriciler hata verir; bu uygulamadaki NASM ise uyarmadan bir bayt yazar ve hatayı ancak bellekte görürsün.",
       ],
       table: {
         head: ["Satır", "Geçerli mi", "Neden"],
@@ -842,7 +842,11 @@ export const L_BMOV: LessonContent = {
           ["MOV AX, [x]", "Evet", "bellek → yazmaç"],
           ["MOV [x], AL", "Evet", "yazmaç → bellek (1 bayt)"],
           ["MOV [a], [b]", "Hayır", "iki bellek işleneni"],
-          ["MOV [x], 5", "Hayır", "boyut belli değil"],
+          [
+            "MOV [x], 5",
+            "Yazma",
+            "boyut belli değil; çevirici sormadan bayt sayabilir",
+          ],
           ["MOV word [x], 5", "Evet", "boyut belirtilmiş"],
           ["INC word [x]", "Evet", "bellekte artırma"],
         ],
@@ -1298,7 +1302,7 @@ export const L_LEA: LessonContent = {
     {
       mistake: "LEA'nın belleği okuduğunu sanmak",
       why: "Köşeli parantez okuma çağrıştırır.",
-      fix: "LEA yalnız hesaplar.",
+      fix: "LEA yalnız adresi (ofseti) hesaplar ve yazmaca koyar. O adresteki değeri okumak için MOV kullan.",
     },
     {
       mistake: "LEA ile segment yazmacı yüklemeye çalışmak",

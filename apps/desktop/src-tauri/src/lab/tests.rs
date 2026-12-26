@@ -482,7 +482,7 @@ fn hazir_ornekler_derlenir_ve_calisir() {
         };
     }
     // (ad, kaynak, beklenen yazmaçlar)
-    let ornekler: [Ornek; 9] = [
+    let ornekler: [Ornek; 49] = [
         (
             ornek!("01-mov-yazmaclar").0,
             ornek!("01-mov-yazmaclar").1,
@@ -527,6 +527,190 @@ fn hazir_ornekler_derlenir_ve_calisir() {
         ),
         (ornek!("08-dizi").0, ornek!("08-dizi").1, &[]),
         (ornek!("09-sanal-port").0, ornek!("09-sanal-port").1, &[]),
+        (
+            ornek!("10-carpma").0,
+            ornek!("10-carpma").1,
+            &[("ax", 54464), ("dx", 1), ("si", 600)],
+        ),
+        (
+            ornek!("11-basamaklar").0,
+            ornek!("11-basamaklar").1,
+            &[("ax", 776), ("dx", 776)],
+        ),
+        (ornek!("12-maske").0, ornek!("12-maske").1, &[("bx", 1)]),
+        (
+            ornek!("13-kaydirma").0,
+            ornek!("13-kaydirma").1,
+            &[("ax", 370), ("bx", 37), ("dx", 65532)],
+        ),
+        (
+            ornek!("14-bit-sayma").0,
+            ornek!("14-bit-sayma").1,
+            &[("bx", 4), ("cx", 0)],
+        ),
+        (
+            ornek!("15-genis-toplama").0,
+            ornek!("15-genis-toplama").1,
+            &[("ax", 18928), ("dx", 2)],
+        ),
+        (
+            ornek!("16-dizi-kopyalama").0,
+            ornek!("16-dizi-kopyalama").1,
+            &[("ax", 16976), ("cx", 0)],
+        ),
+        (
+            ornek!("17-karakter-arama").0,
+            ornek!("17-karakter-arama").1,
+            &[("bx", 3), ("cx", 4)],
+        ),
+        (ornek!("18-xlat").0, ornek!("18-xlat").1, &[("ax", 66)]),
+        (
+            ornek!("19-kesme").0,
+            ornek!("19-kesme").1,
+            &[("ax", 42), ("bx", 22)],
+        ),
+        (
+            ornek!("20-parametre").0,
+            ornek!("20-parametre").1,
+            &[("ax", 18)],
+        ),
+        (
+            ornek!("21-ozyineleme").0,
+            ornek!("21-ozyineleme").1,
+            &[("ax", 15), ("cx", 5)],
+        ),
+        (
+            ornek!("22-siralama").0,
+            ornek!("22-siralama").1,
+            &[("ax", 1026), ("bx", 9), ("cx", 0), ("dx", 0)],
+        ),
+        (
+            ornek!("23-buyuk-harf").0,
+            ornek!("23-buyuk-harf").1,
+            &[("ax", 20299), ("dx", 2)],
+        ),
+        (
+            ornek!("24-tasma").0,
+            ornek!("24-tasma").1,
+            &[("ax", 150), ("bx", 44)],
+        ),
+        (
+            ornek!("25-mutlak-deger").0,
+            ornek!("25-mutlak-deger").1,
+            &[("ax", 25)],
+        ),
+        (
+            ornek!("26-inc-dec").0,
+            ornek!("26-inc-dec").1,
+            &[("ax", 0), ("bx", 0), ("cx", 4)],
+        ),
+        (
+            ornek!("27-isaretli-karsilastirma").0,
+            ornek!("27-isaretli-karsilastirma").1,
+            &[("bx", 257)],
+        ),
+        (
+            ornek!("28-jcxz").0,
+            ornek!("28-jcxz").1,
+            &[("ax", 0), ("cx", 0)],
+        ),
+        (
+            ornek!("29-obeb").0,
+            ornek!("29-obeb").1,
+            &[("ax", 12), ("bx", 12)],
+        ),
+        (
+            ornek!("30-bayt-sirasi").0,
+            ornek!("30-bayt-sirasi").1,
+            &[("ax", 4660), ("bx", 16961), ("cx", 7)],
+        ),
+        (
+            ornek!("31-segment").0,
+            ornek!("31-segment").1,
+            &[("bx", 90)],
+        ),
+        (
+            ornek!("32-tablo").0,
+            ornek!("32-tablo").1,
+            &[("ax", 17), ("di", 6)],
+        ),
+        (
+            ornek!("33-yer-degistirme").0,
+            ornek!("33-yer-degistirme").1,
+            &[("ax", 8857), ("bx", 4369), ("cx", 34)],
+        ),
+        (ornek!("34-bcd").0, ornek!("34-bcd").1, &[("ax", 133)]),
+        (ornek!("35-aam").0, ornek!("35-aam").1, &[("ax", 13875)]),
+        (
+            ornek!("36-yarim-yazmac").0,
+            ornek!("36-yarim-yazmac").1,
+            &[("ax", 4608), ("bx", 13330)],
+        ),
+        (
+            ornek!("37-sayi-tabanlari").0,
+            ornek!("37-sayi-tabanlari").1,
+            &[("ax", 0), ("bx", 0), ("cx", 10)],
+        ),
+        (
+            ornek!("38-isaret-genisletme").0,
+            ornek!("38-isaret-genisletme").1,
+            &[("ax", 65531), ("bx", 5)],
+        ),
+        (
+            ornek!("39-indirim").0,
+            ornek!("39-indirim").1,
+            &[("ax", 335), ("bx", 380)],
+        ),
+        (
+            ornek!("40-bayrak-okuma").0,
+            ornek!("40-bayrak-okuma").1,
+            &[("ax", 1), ("bx", 0)],
+        ),
+        (
+            ornek!("41-kat-sayma").0,
+            ornek!("41-kat-sayma").1,
+            &[("ax", 2), ("bx", 6), ("cx", 0)],
+        ),
+        (
+            ornek!("42-iki-indis").0,
+            ornek!("42-iki-indis").1,
+            &[("ax", 8), ("bx", 2053)],
+        ),
+        (
+            ornek!("43-en-buyuk").0,
+            ornek!("43-en-buyuk").1,
+            &[("ax", 300), ("cx", 0)],
+        ),
+        (
+            ornek!("44-uzak-isaretci").0,
+            ornek!("44-uzak-isaretci").1,
+            &[("ax", 7), ("di", 16)],
+        ),
+        (
+            ornek!("45-genis-kaydirma").0,
+            ornek!("45-genis-kaydirma").1,
+            &[("ax", 32768), ("dx", 3)],
+        ),
+        (
+            ornek!("46-ters-cevirme").0,
+            ornek!("46-ters-cevirme").1,
+            &[("ax", 17220), ("bx", 16706), ("dx", 4)],
+        ),
+        (
+            ornek!("47-olculen-uzunluk").0,
+            ornek!("47-olculen-uzunluk").1,
+            &[("ax", 60), ("bx", 0), ("cx", 5)],
+        ),
+        (
+            ornek!("48-tasma-kesmesi").0,
+            ornek!("48-tasma-kesmesi").1,
+            &[("ax", 128), ("bx", 1), ("sp", 65534)],
+        ),
+        (
+            ornek!("49-yedi-parca").0,
+            ornek!("49-yedi-parca").1,
+            &[("si", 10), ("cx", 0)],
+        ),
     ];
     let st = LabState::default();
     let (id, _rx) = ac(&st);
@@ -870,4 +1054,40 @@ fn gecmis_kaydi_boyutu() {
     let n = praxbyte_lab8086::kanca::Journal::entry_size();
     println!("günlük kaydı {n} bayt");
     assert!(n <= 64, "{n}");
+}
+
+/// Ön yüzdeki hata rehberi (`src/lab/hataRehberi.ts`) ön denetim kodlarına bağlanır: örnekler bu kodları vermelidir.
+#[test]
+fn hata_rehberi_ornekleri_on_denetim_kodunu_verir() {
+    use praxbyte_lab8086::nasm::{Limits, denetle, turkce};
+    let lim = Limits::default();
+    for (kaynak, kod) in [
+        ("inc [200h]", "DENETIM:BOYUT_BELIRSIZ"),
+        ("movv ax, 5", "DENETIM:KOMUT"),
+        ("db 'merhaba", "DENETIM:TIRNAK"),
+        ("döngü: loop döngü", "DENETIM:ASCII"),
+        ("test: nop", "DENETIM:ETIKET"),
+        ("dil: db 1", "DENETIM:ETIKET"),
+        ("tr3: db 1", "DENETIM:ETIKET"),
+        ("r8: db 1", "DENETIM:ETIKET"),
+        ("sil db 1", "DENETIM:"),
+        ("mov al, [dil]", "DENETIM:SOZCUK"),
+        ("mov %ax, 5", "DENETIM:ONISLEMCI"),
+        ("mov eax, 5", "DENETIM:SOZCUK"),
+    ] {
+        let d = denetle(kaynak, &lim).expect_err(kaynak);
+        assert!(d[0].ozgun.starts_with(kod), "{kaynak}: {}", d[0].ozgun);
+    }
+    // NASM 3.02'nin gerçek iletileri; önceki kalıplar bu ikisini tanımıyordu.
+    assert!(
+        turkce("error: invalid 16-bit effective address").starts_with("Geçersiz bellek adresi")
+    );
+    assert!(
+        turkce("warning: label `x' alone on a line without a colon might be in error")
+            .starts_with("Etiketten sonra")
+    );
+    assert!(
+        turkce("error: label, instruction or prefix expected at start of line, found `abs'")
+            .starts_with("Satırın başında")
+    );
 }

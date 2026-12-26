@@ -299,6 +299,14 @@ impl Profiles {
         self.with_active(key, |db| db.exercise_attempt(a, pratik))
     }
 
+    pub fn records_load(&self, key: &SessionKey) -> Result<Vec<super::StudentRecord>> {
+        self.with_active(key, |db| db.records_load())
+    }
+
+    pub fn records_save(&self, key: &SessionKey, l: &[super::StudentRecord]) -> Result<()> {
+        self.with_active(key, |db| db.records_save(l))
+    }
+
     pub fn practice_load(&self, key: &SessionKey) -> Result<Option<super::SavedPractice>> {
         self.with_active(key, |db| db.practice_load())
     }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { cev } from "../dil";
 import { type LabHata, LabServisi, type LabYanit } from "../lab/api";
 import type { SessionKey } from "../profile/api";
 import { Dialog } from "../ui/Dialog";
@@ -53,7 +54,7 @@ export default function LessonLab({
       fail(
         h.tanilar?.map((t) => t.mesaj).join(" ") ||
           h.mesaj ||
-          "İşlem tamamlanamadı.",
+          cev("İşlem tamamlanamadı."),
       );
       show(null);
     } finally {
@@ -68,13 +69,16 @@ export default function LessonLab({
   }
   return (
     <Dialog titleId="lesson-lab" className="lesson-lab" onClose={leave}>
-      <h2 id="lesson-lab">{title} · Assembly laboratuvarı</h2>
+      <h2 id="lesson-lab">
+        {title} {cev("· Assembly laboratuvarı")}
+      </h2>
       <p>
-        NASM 3.02 · MartyPC 8086 · Geçici kopya. Derse dönünce değişiklikler
-        silinir. ORG ve HLT eklendi. Adresler ders modelinden farklı olabilir.
+        {cev(
+          "NASM 3.02 · MartyPC 8086 · Geçici kopya. Derse dönünce değişiklikler silinir. ORG ve HLT eklendi. Adresler ders modelinden farklı olabilir.",
+        )}
       </p>
       <textarea
-        aria-label="Ders kodu"
+        aria-label={cev("Ders kodu")}
         spellCheck={false}
         value={code}
         readOnly={busy}
@@ -91,7 +95,7 @@ export default function LessonLab({
           disabled={busy}
           onClick={() => void act("build")}
         >
-          Derle
+          {cev("Derle")}
         </button>
         <button
           type="button"
@@ -99,7 +103,7 @@ export default function LessonLab({
           disabled={disabled}
           onClick={() => void act("step")}
         >
-          Tek adım
+          {cev("Tek adım")}
         </button>
         <button
           type="button"
@@ -107,23 +111,23 @@ export default function LessonLab({
           disabled={disabled}
           onClick={() => void act("run")}
         >
-          Çalıştır
+          {cev("Çalıştır")}
         </button>
         <button type="button" className="pb-button" onClick={leave}>
-          Derse dön
+          {cev("Derse dön")}
         </button>
       </div>
       <p role="status">
         {busy
-          ? "İşlem sürüyor…"
+          ? cev("İşlem sürüyor…")
           : error ||
             state?.neden?.aciklama ||
-            (g ? "Hazır" : "Derlemek için Derle’ye bas.")}
+            (g ? cev("Hazır") : cev("Derlemek için Derle’ye bas."))}
       </p>
       {g && (
         <>
           <p>
-            Adım {g.adim} · Sıradaki satır{" "}
+            {cev("Adım")} {g.adim} {cev("· Sıradaki satır")}{" "}
             {state?.asama === "bitti" ? "—" : g.satir}
           </p>
           <code>

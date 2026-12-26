@@ -1,0 +1,5 @@
+# Temizle.ps1 bu doğrulama adaylarını silmez. Her satırda bir klasör adı; artık gerekmeyince satırı kaldır.
+aday-0.9.6
+aday-0.9.7
+aday-0.9.8
+aday-0.9.8-duzeltme1

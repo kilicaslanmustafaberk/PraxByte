@@ -1,5 +1,11 @@
 import { DIRECTIVES_8086, MNEMONICS_8086, REGISTERS_8086 } from "./asm8086";
 import type { LanguageId } from "./types";
+import {
+  CSS_EDUCATION,
+  CSS_OZELLIKLERI,
+  HTML_EDUCATION,
+  HTML_OGELERI,
+} from "./webTamamlama";
 
 /**
  * İki editörün ortak tamamlama listeleri.
@@ -17,7 +23,9 @@ export type CompletionKind =
   | "snippet"
   | "register"
   | "instruction"
-  | "directive";
+  | "directive"
+  | "table"
+  | "column";
 
 export interface CompletionEntry {
   label: string;
@@ -133,6 +141,109 @@ const CPP_EDUCATION: CompletionEntry[] = [
     "keyword",
     "fonksiyondan dön",
     "Fonksiyonu bitirir ve varsa değeri geri verir.",
+  ),
+  e(
+    "std::string",
+    "type",
+    "metin",
+    "Metin tutar. size uzunluğu verir, + birleştirir. <string> başlığı gerekir.",
+    "std::string #{ad};",
+  ),
+  e(
+    "std::getline",
+    "function",
+    "satır okur",
+    "Boşlukları da içeren bütün satırı okur.",
+    "std::getline(std::cin, #{metin});",
+  ),
+  e(
+    "for (öğe : dizi)",
+    "snippet",
+    "öğe öğe dolaş",
+    "Dizideki her öğeyi sırayla verir. Öğeyi değiştirmek için const yerine yalnız auto& yazılır.",
+    "for (const auto& #{oge} : #{dizi}) {\n    #{}\n}",
+  ),
+  e(
+    "do while",
+    "snippet",
+    "sonda denetimli döngü",
+    "Blok önce çalışır, koşul sonra sınanır; en az bir tur döner.",
+    "do {\n    #{}\n} while (#{kosul});",
+  ),
+  e(
+    "switch",
+    "snippet",
+    "değere göre seçim",
+    "Tek bir değeri sabitlerle karşılaştırır. break unutulursa sonraki case de çalışır.",
+    "switch (#{deger}) {\n    case #{sabit}:\n        #{}\n        break;\n    default:\n        break;\n}",
+  ),
+  e(
+    "else if",
+    "snippet",
+    "değilse eğer",
+    "Önceki koşul yanlışsa yeni koşulu dener.",
+    "else if (#{kosul}) {\n    #{}\n}",
+  ),
+  e(
+    "fonksiyon",
+    "snippet",
+    "fonksiyon tanımla",
+    "Dönüş türü, ad ve parametreler yazılır. Değer döndürmüyorsa tür void olur.",
+    "#{int} #{ad}(#{int x}) {\n    #{}\n}",
+  ),
+  e(
+    "class",
+    "snippet",
+    "sınıf",
+    "Üyeleri varsayılan olarak dışarıya kapalıdır; public: sonrası dışarıdan kullanılır.",
+    "class #{Ad} {\npublic:\n    #{}\n\nprivate:\n};",
+  ),
+  e(
+    "static_cast",
+    "function",
+    "tür dönüşümü",
+    "Değeri istenen türe açıkça çevirir.",
+    "static_cast<#{tur}>(#{deger})",
+  ),
+  e(
+    "std::sort",
+    "function",
+    "sıralar",
+    "Aralığı küçükten büyüğe sıralar. <algorithm> başlığı gerekir.",
+    "std::sort(#{v}.begin(), #{v}.end());",
+  ),
+  e(
+    "std::map",
+    "type",
+    "anahtar ve değer",
+    "Değerleri anahtarıyla bulur, anahtarları sıralı tutar. <map> başlığı gerekir.",
+    "std::map<#{anahtar}, #{deger}> #{ad};",
+  ),
+  e(
+    "size",
+    "function",
+    "öğe sayısı",
+    "Kapsayıcıdaki öğe ya da metindeki bayt sayısını verir.",
+    "size()",
+  ),
+  e(
+    "break",
+    "keyword",
+    "döngüden çık",
+    "En içteki döngüyü ya da switch'i bitirir.",
+  ),
+  e(
+    "continue",
+    "keyword",
+    "tura son ver",
+    "Gövdenin kalanını atlayıp sonraki tura geçer.",
+  ),
+  e(
+    "try",
+    "snippet",
+    "hatayı yakala",
+    "Bloktaki istisnayı catch bölümünde ele alır.",
+    "try {\n    #{}\n} catch (const std::exception& e) {\n    std::cerr << e.what() << '\\n';\n}",
   ),
 ];
 
@@ -361,6 +472,159 @@ const JS_EDUCATION: CompletionEntry[] = [
     "Dizinin sonuna eleman ekler.",
     "push(#{deger})",
   ),
+  e(
+    "while",
+    "snippet",
+    "koşullu döngü",
+    "Koşul doğru olduğu sürece tekrarlar.",
+    "while (#{kosul}) {\n  #{}\n}",
+  ),
+  e(
+    "for of",
+    "snippet",
+    "öğe öğe dolaş",
+    "Dizinin öğelerini sırayla verir.",
+    "for (const #{oge} of #{dizi}) {\n  #{}\n}",
+  ),
+  e(
+    "else",
+    "snippet",
+    "değilse",
+    "Önceki koşul yanlışsa çalışır.",
+    "else {\n  #{}\n}",
+  ),
+  e(
+    "else if",
+    "snippet",
+    "değilse eğer",
+    "Önceki koşul yanlışsa yeni koşulu dener.",
+    "else if (#{kosul}) {\n  #{}\n}",
+  ),
+  e(
+    "switch",
+    "snippet",
+    "değere göre seçim",
+    "Tek bir değeri === ile karşılaştırır. break unutulursa sonraki case de çalışır.",
+    "switch (#{deger}) {\n  case #{sabit}:\n    #{}\n    break;\n  default:\n    break;\n}",
+  ),
+  e(
+    "ok fonksiyonu",
+    "snippet",
+    "=> ile kısa fonksiyon",
+    "Kısa işler ve başka fonksiyona verilenler için uygundur.",
+    "const #{ad} = (#{x}) => #{sonuc};",
+  ),
+  e(
+    "map",
+    "function",
+    "her öğeyi dönüştürür",
+    "Her öğeden yeni bir değer üretip yeni dizi verir.",
+    "map((#{x}) => #{sonuc})",
+  ),
+  e(
+    "filter",
+    "function",
+    "koşula uyanları seçer",
+    "Uyan öğelerden yeni dizi verir.",
+    "filter((#{x}) => #{kosul})",
+  ),
+  e(
+    "find",
+    "function",
+    "ilk uyan öğe",
+    "Uyan ilk öğeyi, yoksa undefined verir.",
+    "find((#{x}) => #{kosul})",
+  ),
+  e(
+    "reduce",
+    "function",
+    "tek sonuca indirger",
+    "Başlangıç değerini de yaz; yoksa boş dizide hata oluşur.",
+    "reduce((#{toplam}, #{x}) => #{toplam} + #{x}, 0)",
+  ),
+  e(
+    "sort",
+    "function",
+    "sıralar",
+    "Diziyi yerinde sıralar. Sayılar için karşılaştırma fonksiyonu gerekir.",
+    "sort((#{a}, #{b}) => #{a} - #{b})",
+  ),
+  e(
+    "forEach",
+    "function",
+    "her öğe için çalıştırır",
+    "Yeni dizi üretmez.",
+    "forEach((#{x}) => {\n  #{}\n})",
+  ),
+  e("length", "keyword", "uzunluk", "Dizinin öğe ya da metnin birim sayısı."),
+  e(
+    "try",
+    "snippet",
+    "hatayı yakala",
+    "Bloktaki hatayı catch bölümünde ele alır.",
+    "try {\n  #{}\n} catch (hata) {\n  console.log(hata.message);\n}",
+  ),
+  e(
+    "throw",
+    "snippet",
+    "hata fırlat",
+    "Fonksiyonun işini yapamadığını bildirir.",
+    "throw new Error('#{ileti}');",
+  ),
+  e(
+    "class",
+    "snippet",
+    "sınıf",
+    "Aynı yapıdaki nesnelerin kalıbı.",
+    "class #{Ad} {\n  constructor(#{x}) {\n    this.#{x} = #{x};\n  }\n}",
+  ),
+  e(
+    "async function",
+    "snippet",
+    "asenkron fonksiyon",
+    "İçinde await kullanılır, Promise döndürür.",
+    "async function #{ad}(#{}) {\n  \n}",
+  ),
+  e(
+    "await",
+    "keyword",
+    "sonucu bekle",
+    "Promise sonuçlanana kadar bulunduğu fonksiyonu bekletir.",
+  ),
+  e(
+    "JSON.parse",
+    "function",
+    "metinden veri",
+    "Bozuk metinde hata fırlatır.",
+    "JSON.parse(#{metin})",
+  ),
+  e(
+    "JSON.stringify",
+    "function",
+    "veriden metin",
+    "Nesneyi JSON metnine çevirir.",
+    "JSON.stringify(#{deger})",
+  ),
+  e(
+    "document.querySelector",
+    "function",
+    "öğe bul",
+    "CSS seçicisine uyan ilk öğeyi, yoksa null verir.",
+    "document.querySelector('#{secici}')",
+  ),
+  e(
+    "addEventListener",
+    "function",
+    "olayı dinle",
+    "Olay olunca verilen fonksiyonu çağırır.",
+    "addEventListener('#{click}', () => {\n  #{}\n})",
+  ),
+  e(
+    "textContent",
+    "keyword",
+    "öğenin yazısı",
+    "Metni düz yazı olarak koyar; HTML çalıştırmaz.",
+  ),
 ];
 
 const SQL_EDUCATION: CompletionEntry[] = [
@@ -435,18 +699,206 @@ const SQL_EDUCATION: CompletionEntry[] = [
     "Sayısal sütunun ortalamasını verir.",
     "AVG(#{sutun})",
   ),
+  e(
+    "SELECT DISTINCT",
+    "snippet",
+    "yinelenenleri at",
+    "Sonuçtaki aynı satırları bire indirir.",
+    "SELECT DISTINCT #{sutun}\nFROM #{tablo};",
+  ),
+  e(
+    "LEFT JOIN",
+    "snippet",
+    "soldakileri koru",
+    "Eşi olmayan sol satırları da tutar; sağ sütunlar NULL olur.",
+    "LEFT JOIN #{tablo} AS #{t} ON #{t}.#{sutun} = #{}",
+  ),
+  e(
+    "HAVING",
+    "keyword",
+    "grupları süz",
+    "GROUP BY sonrasında özet değere göre süzer.",
+    "HAVING #{kosul}",
+  ),
+  e(
+    "BETWEEN",
+    "keyword",
+    "iki uç arasında",
+    "İki ucu da içine alır.",
+    "BETWEEN #{alt} AND #{ust}",
+  ),
+  e(
+    "IN",
+    "keyword",
+    "listeden biri",
+    "Değer listedekilerden birine eşitse doğrudur.",
+    "IN (#{degerler})",
+  ),
+  e(
+    "LIKE",
+    "keyword",
+    "metin deseni",
+    "% herhangi bir metin, _ tek karakterdir.",
+    "LIKE '%#{metin}%'",
+  ),
+  e("IS NULL", "keyword", "değer yok", "NULL aramak için = değil bu yazılır."),
+  e("IS NOT NULL", "keyword", "değer var", "NULL olmayan satırları seçer."),
+  e(
+    "CASE",
+    "snippet",
+    "koşula göre değer",
+    "İlk doğru WHEN'in sonucunu verir.",
+    "CASE WHEN #{kosul} THEN #{deger} ELSE #{deger2} END",
+  ),
+  e(
+    "EXISTS",
+    "snippet",
+    "satır var mı",
+    "Alt sorgu en az bir satır bulursa doğrudur.",
+    "EXISTS (\n  SELECT 1 FROM #{tablo} WHERE #{kosul}\n)",
+  ),
+  e(
+    "WITH",
+    "snippet",
+    "ara sonuca ad ver",
+    "CTE: hemen ardındaki sorguda tablo gibi kullanılır.",
+    "WITH #{Ad} AS (\n  SELECT #{}\n)\nSELECT * FROM #{Ad};",
+  ),
+  e(
+    "UNION ALL",
+    "keyword",
+    "sonuçları alt alta ekle",
+    "Yinelenen satırları da tutar; UNION onları atar.",
+  ),
+  e(
+    "COALESCE",
+    "function",
+    "ilk dolu değer",
+    "Sırayla bakar, NULL olmayan ilk değeri verir.",
+    "COALESCE(#{sutun}, #{yedek})",
+  ),
+  e(
+    "ROUND",
+    "function",
+    "yuvarla",
+    "Sayıyı istenen basamağa yuvarlar.",
+    "ROUND(#{sayi}, #{basamak})",
+  ),
+  e("MIN", "function", "en küçük", "En küçük değeri verir.", "MIN(#{sutun})"),
+  e("MAX", "function", "en büyük", "En büyük değeri verir.", "MAX(#{sutun})"),
+  e(
+    "DELETE FROM",
+    "snippet",
+    "satır sil",
+    "WHERE unutulursa bütün satırlar silinir.",
+    "DELETE FROM #{tablo} WHERE #{kosul};",
+  ),
+  e(
+    "CREATE TABLE",
+    "snippet",
+    "tablo oluştur",
+    "Sütunları ve kuralları tanımlar.",
+    "CREATE TABLE #{Ad} (\n  #{Id} INTEGER PRIMARY KEY,\n  #{Ad2} TEXT NOT NULL\n);",
+  ),
+  e(
+    "ROW_NUMBER",
+    "function",
+    "sıra numarası",
+    "Pencere fonksiyonudur; sırayı OVER içindeki ORDER BY belirler.",
+    "ROW_NUMBER() OVER (ORDER BY #{sutun})",
+  ),
+];
+
+const C_EDUCATION: CompletionEntry[] = [
+  e(
+    "printf",
+    "function",
+    "ekrana yaz",
+    "Biçim metnindeki %d tam sayının, %s metnin, %f ondalıklı sayının yerini tutar.",
+    'printf("#{%d}\\n", #{deger});',
+  ),
+  e(
+    "scanf",
+    "function",
+    "klavyeden oku",
+    "Okunan değeri yazacağı adresi ister; bu yüzden değişkenin önüne & konur.",
+    'scanf("#{%d}", &#{degisken})',
+  ),
+  e(
+    "fgets",
+    "function",
+    "satır oku",
+    "Dizinin boyunu da verdiğin için taşma olmaz; satır sonu karakteri de okunur.",
+    "fgets(#{metin}, sizeof #{metin}, stdin)",
+  ),
+  e(
+    "malloc",
+    "function",
+    "bellek iste",
+    "Bayt sayısını ister. Yer yoksa NULL döner; işin bitince free ile geri ver.",
+    "malloc(#{adet} * sizeof *#{isaretci})",
+  ),
+  e(
+    "free",
+    "function",
+    "belleği geri ver",
+    "malloc ile alınan belleği bırakır.",
+    "free(#{isaretci});",
+  ),
+  e(
+    "strlen",
+    "function",
+    "metnin uzunluğu",
+    "Sondaki \\0 sayılmaz.",
+    "strlen(#{metin})",
+  ),
+  e(
+    "strcmp",
+    "function",
+    "metinleri karşılaştır",
+    "Metinler aynıysa 0 döner.",
+    "strcmp(#{a}, #{b}) == 0",
+  ),
+  e(
+    "main",
+    "snippet",
+    "programın başlangıcı",
+    "Her C programı main fonksiyonundan başlar.",
+    "#include <stdio.h>\n\nint main(void) {\n    #{}\n    return 0;\n}",
+  ),
+  e(
+    "for",
+    "snippet",
+    "sayılı döngü",
+    "Başlangıç, sürme koşulu ve her turdan sonraki adım tek satırdadır.",
+    "for (int i = 0; i < #{n}; i++) {\n    #{}\n}",
+  ),
+  e(
+    "struct",
+    "snippet",
+    "kendi türün",
+    "Birbiriyle ilgili alanları tek adda toplar.",
+    "struct #{Ad} {\n    int #{alan};\n};",
+  ),
 ];
 
 const EDUCATION: Record<LanguageId, CompletionEntry[]> = {
   cpp: CPP_EDUCATION,
+  c: C_EDUCATION,
   asm8086: ASM_EDUCATION,
   python: PYTHON_EDUCATION,
   javascript: JS_EDUCATION,
   sql: SQL_EDUCATION,
+  html: HTML_EDUCATION,
+  css: CSS_EDUCATION,
 };
 
 const CPP_KEYWORDS =
   "auto bool break case char class const constexpr continue default delete do double else enum explicit false float for friend if inline int long namespace new nullptr operator private protected public return short signed sizeof static struct switch template this throw true try catch typedef typename union unsigned using virtual void volatile while".split(
+    " ",
+  );
+const C_KEYWORDS =
+  "auto break case char const continue default do double else enum extern float for goto if inline int long register return short signed sizeof static struct switch typedef union unsigned void volatile while NULL".split(
     " ",
   );
 const PYTHON_KEYWORDS =
@@ -467,6 +919,7 @@ const keywords = (list: readonly string[], kind: CompletionKind) =>
 
 const FREE: Record<LanguageId, CompletionEntry[]> = {
   cpp: keywords(CPP_KEYWORDS, "keyword"),
+  c: keywords(C_KEYWORDS, "keyword"),
   asm8086: [
     ...keywords(MNEMONICS_8086, "instruction"),
     ...keywords(REGISTERS_8086, "register"),
@@ -475,6 +928,8 @@ const FREE: Record<LanguageId, CompletionEntry[]> = {
   python: keywords(PYTHON_KEYWORDS, "keyword"),
   javascript: keywords(JS_KEYWORDS, "keyword"),
   sql: keywords(SQL_KEYWORDS, "keyword"),
+  html: keywords(HTML_OGELERI, "type"),
+  css: keywords(CSS_OZELLIKLERI, "function"),
 };
 
 export function completionEntries(
@@ -486,10 +941,11 @@ export function completionEntries(
 
 /** #{ad} yer tutucularını Monaco kod parçası (snippet) biçimine çevirir. */
 export function toMonacoSnippet(template: string): string {
-  let index = 0;
+  // Aynı ad aynı numarayı alır; biri değişince ötekiler de değişir.
+  const sira = new Map<string, number>();
   return template.replace(/#\{([^}]*)\}/g, (_m, name: string) => {
     if (name === "") return "$0";
-    index += 1;
-    return `\${${index}:${name}}`;
+    if (!sira.has(name)) sira.set(name, sira.size + 1);
+    return `\${${sira.get(name)}:${name}}`;
   });
 }

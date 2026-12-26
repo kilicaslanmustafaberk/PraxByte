@@ -1,3 +1,4 @@
+import { metinler } from "../dil";
 import { Icon } from "../ui/icons";
 import type { LessonMeta } from "./catalog";
 import { IlerlemeCubugu } from "./DersListesi";
@@ -15,6 +16,7 @@ export function EgitimKarti(props: {
   onDers: (l: LessonMeta) => void;
 }) {
   const { e, d } = props;
+  const m = metinler().merkez.kart;
   return (
     <li className="pb-egitim-karti" data-egitim={e.id} data-durum={d.durum}>
       <Kapak egitim={e.id} olcu="(max-width: 900px) 100vw, 34vw" />
@@ -27,11 +29,11 @@ export function EgitimKarti(props: {
         <p>{e.tanim}</p>
         {props.sayilar && (
           <p className="pb-egitim-sayi">
-            {`${e.dersler.length} ders · ${e.moduller.length} modül · ${e.projeler.length} proje`}
+            {m.sayilar(e.dersler.length, e.moduller.length, e.projeSayisi)}
           </p>
         )}
         {d.durum === "yeni" ? (
-          <p className="pb-egitim-sayi">Henüz başlamadın</p>
+          <p className="pb-egitim-sayi">{m.yeni}</p>
         ) : (
           <IlerlemeCubugu
             ad={e.ad}
@@ -42,7 +44,7 @@ export function EgitimKarti(props: {
         {d.durum === "tamam" ? (
           <p className="pb-egitim-tamam">
             <Icon name="check" size={16} />
-            Bütün dersleri tamamladın
+            {m.bitti}
           </p>
         ) : (
           <button
@@ -51,7 +53,7 @@ export function EgitimKarti(props: {
             onClick={() => props.onDers(d.siradaki)}
           >
             <span>
-              {`${d.durum === "yeni" ? "Başla" : "Devam et"}: ${d.siradaki.title}`}
+              {(d.durum === "yeni" ? m.basla : m.surdur)(d.siradaki.title)}
             </span>
             <Icon name="forward" size={16} />
           </button>

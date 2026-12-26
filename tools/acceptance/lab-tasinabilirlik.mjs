@@ -37,8 +37,8 @@ if (WORK.toLowerCase().startsWith(PROJE.toLowerCase())) {
   console.error("Çalışma klasörü geliştirme klasörünün dışında olmalı.");
   process.exit(2);
 }
-rmSync(WORK, { recursive: true, force: true });
-mkdirSync(WORK, { recursive: true });
+// Verilen klasör önceden varsa içeriğine dokunmadan dur.
+mkdirSync(WORK);
 const TEMP = join(WORK, "temp");
 mkdirSync(TEMP);
 

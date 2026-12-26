@@ -134,7 +134,7 @@ const derleyiciIletileri: LessonContent = {
       heading: "İletinin parçaları",
       paragraphs: [
         "MSVC iletisi şu biçimdedir: dosya(satır): error C2065: 'toplm': undeclared identifier. Sırasıyla dosya adı, parantez içinde satır numarası, iletinin türü ve kodu, son olarak açıklama gelir. Kod (C2065) belgelerde aranarak ayrıntılı açıklama ve örnekler bulunur.",
-        "Aşağıdaki program derlenmez: toplam yerine toplm yazılmış. İleti 5. satırı ve tanımlanmamış adı gösterir.",
+        "Aşağıdaki program derlenmez: toplam yerine toplm yazılmış. İleti 6. satırı ve tanımlanmamış adı gösterir.",
       ],
       code: prog([
         "int toplam = 0;",
@@ -146,7 +146,7 @@ const derleyiciIletileri: LessonContent = {
         head: ["Parça", "Örnek", "Anlamı"],
         rows: [
           ["Dosya", "main.cpp", "Hatanın bulunduğu dosya"],
-          ["Satır", "(5)", "Derleyicinin sorunu fark ettiği satır"],
+          ["Satır", "(6)", "Derleyicinin sorunu fark ettiği satır"],
           [
             "Tür ve kod",
             "error C2065",
@@ -160,7 +160,7 @@ const derleyiciIletileri: LessonContent = {
       heading: "İlk hatadan başla",
       paragraphs: [
         "Tek bir yanlışlık art arda birçok ileti üretebilir: eksik bir noktalı virgül ya da süslü parantez, derleyicinin sonraki satırları da yanlış anlamasına yol açar. Bu yüzden her zaman listenin en üstündeki ilk hatayı düzelt ve yeniden derle; sonrakilerin çoğu kendiliğinden kaybolur.",
-        "Satır numarası her zaman hatanın kendisini değil, derleyicinin fark ettiği yeri gösterir. Eksik noktalı virgülde ileti çoğu zaman bir sonraki satırı gösterir; o satırın hemen öncesine de bak.",
+        "Satır numarası her zaman hatanın kendisini değil, derleyicinin fark ettiği yeri gösterir. Eksik noktalı virgülde Clang o satırın sonunu, MSVC bir sonraki satırı gösterir; iletideki satırın hemen öncesine de bak.",
       ],
       code: prog(["int a = 3", 'std::cout << a << "\\n";']),
       compileError: true,
@@ -187,14 +187,18 @@ const derleyiciIletileri: LessonContent = {
     {
       heading: "Uyarı veren ama çalışan program",
       paragraphs: [
-        'Aşağıdaki program derlenir ve çalışır, ama koşuldaki = yüzünden her zaman "sifir" yazar ve sayi değişkenini bozar. /W4 bu satır için C4706 uyarısı verir; uyarıyı okumak hatayı çalıştırmadan bulmayı sağlar. Parça bilerek hatalıdır ve çalıştırılmaz.',
+        'Aşağıdaki program derlenir ve çalışır, ama = karşılaştırma değil atamadır: sayi 0 olur ve koşulun değeri de 0, yani yanlıştır. Bu yüzden "sifir" hiçbir zaman yazılmaz; üstelik 5 değeri kaybolur. /W4 bu satır için C4706 uyarısı verir; uyarıyı okumak hatayı çalıştırmadan bulmayı sağlar.',
       ],
-      code: [
+      code: prog([
         "int sayi = 5;",
         "if (sayi = 0) {          // HATALI: == olmalı (C4706)",
         '    std::cout << "sifir\\n";',
+        "} else {",
+        '    std::cout << "sifir degil\\n";',
         "}",
-      ],
+        'std::cout << sayi << "\\n";',
+      ]),
+      output: ["sifir degil", "0"],
     },
   ],
   terms: [
@@ -233,7 +237,7 @@ const derleyiciIletileri: LessonContent = {
     },
     {
       mistake: "Yalnız gösterilen satıra bakmak",
-      why: "Eksik ; ya da } gibi hatalarda derleyici sorunu bir sonraki satırda fark eder.",
+      why: "Eksik ; ya da } gibi hatalarda derleyici sorunu daha sonra fark edebilir; eksik } çoğu zaman dosyanın sonunda bildirilir.",
       fix: "Gösterilen satırın hemen öncesini de incele.",
     },
   ],
@@ -1202,12 +1206,18 @@ const assertTest: LessonContent = {
     {
       heading: "Başarısız assert",
       paragraphs: [
-        "Koşul yanlışsa MSVC şu biçimde bir ileti yazar ve program anormal sonlanır: Assertion failed: adet > 0, file main.cpp, line 6. Aşağıdaki parça bilerek başarısız olur ve çalıştırılmaz.",
+        "Koşul yanlışsa MSVC şu biçimde bir ileti yazar ve program anormal sonlanır: Assertion failed: adet > 0, file main.cpp, line 6. Aşağıdaki program bilerek durur; bu yüzden derste çalıştırılmaz.",
       ],
       code: [
-        "int adet = 0;",
-        "assert(adet > 0);        // program burada durur",
-        'std::cout << "Buraya gelinmez\\n";',
+        "#include <cassert>",
+        "#include <iostream>",
+        "",
+        "int main() {",
+        "    int adet = 0;",
+        "    assert(adet > 0);    // program burada durur",
+        '    std::cout << "Buraya gelinmez\\n";',
+        "    return 0;",
+        "}",
       ],
     },
     {

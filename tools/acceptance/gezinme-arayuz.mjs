@@ -150,6 +150,14 @@ try {
 		await yan("forward");
 		await izBekle(ad);
 	});
+	for (const [ad, proje] of [["Assembly 8086", "asm8086.proje.otopark"], ["SQL ve T-SQL", null]])
+		await adim(`${ad} projesinde ESC, eğitimin proje listesine döner`, async () => {
+			const kimlik = proje ?? (await t.d(`import("/src/projects/catalog.ts").then((m) => m.PROJECTS.find((p) => p.course.id === "tsql").id)`));
+			await t.git({ screen: "project", projectId: kimlik, editor: "codemirror" });
+			await t.bekle(`document.querySelector("main h1, main h2") && !document.querySelector(".loading-screen")`);
+			await t.d(`(document.activeElement?.blur(), window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })), true)`);
+			await t.bekle(`document.getElementById("pb-sekme-projeler")?.getAttribute("aria-selected") === "true"`);
+		});
 	await adim("profil değişince önceki profilin geçmişi silinir", async () => {
 		await t.tikla(`document.querySelector(".pb-profile-button .pb-menu-button")`);
 		await t.tikla(`[...document.querySelectorAll('[role="menuitem"]')].find((b) => b.innerText.includes("Profil değiştir"))`);

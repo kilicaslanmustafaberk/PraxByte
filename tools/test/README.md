@@ -12,7 +12,9 @@ Bütün testler tek katalogdadır: [katalog.mjs](katalog.mjs). Varsayılan komut
 
 `--yalniz=ad,ad` tek tek seçer. `liste` bütün testleri ve nedenlerini yazar.
 
-Öğrenci sınama derlemesi için proje kökünde `node tools/test/calistir.mjs gizli --yalniz=cpp-ogrenci --ogrenci=apps/desktop/src-tauri/target/debug/praxbyte.exe` çalıştırılır. Kurulu WASI paketi veya özel paket yolu varsa korunur. Araştırma paketinde LLVM üst dizinleri çözemeyebilir. Çalıştırıcı bu pakete yalnız sınama süresince boş bir sürücü harfi üzerinden erişir ve kendi eşlemesini kaldırır. İzinleri değiştirmez. Bu sınama üretim sürümünde öğrenci kodunu açmaz.
+`cpp-ogrenci` ve `cpp-ozellikler`, öğrencinin kendi kodunu ürün EXE'sinde Program Files'a kurulu paketle dener (0.9.6); paket kurulu değilse "çalışmadı" yazılır.
+
+Paket kurulu değilken öğrenci sınama derlemesi için proje kökünde `node tools/test/calistir.mjs gizli --yalniz=cpp-ogrenci-sinama --ogrenci=apps/desktop/src-tauri/target/debug/praxbyte.exe` çalıştırılır. Kurulu WASI paketi veya özel paket yolu varsa korunur. Araştırma paketinde LLVM üst dizinleri çözemeyebilir. Çalıştırıcı bu pakete yalnız sınama süresince boş bir sürücü harfi üzerinden erişir ve kendi eşlemesini kaldırır. İzinleri değiştirmez.
 
 ## Kurallar
 
@@ -28,3 +30,9 @@ Bütün testler tek katalogdadır: [katalog.mjs](katalog.mjs). Varsayılan komut
 Her çalıştırma sonuçlarını `%TEMP%\praxbyte-test-sonuc` altında kendi `kosu-<zaman>-<işlem no>` klasörüne yazar; aynı anda çalışan iki deneme birbirinin çıktısını ezmez. Biten son 10 deneme saklanır, süren ya da tanınmayan klasöre dokunulmaz.
 
 Sınırlar: pano ve ses Windows oturumunda ortaktır; testler panoyu taklit eder. Gerçek klavye, mouse yan tuşu, F11, monitör geçişi, ekran ölçeği ve performans sonucu bu yolla kanıtlanmaz.
+
+## Sonuçları yorumlama
+
+`--yalniz=ad,ad` içindeki her ad seçilen grupta çalıştırılabilir olmalıdır. Yanlış ad veya grup çıkış kodu 2 üretir. Açıkça seçilen isteğe bağlı sınama, gerekli EXE yoksa 1 ile biter. Tam gizli koşuda özel derleme ayrı denenebilir. C++ süreç denetimleri çalışırken başka bir derleme başlatma. Süreç listesi aynı ada sahip diğer derleyicileri de sayar.
+
+`lab-tasinabilirlik.mjs` ve `lab-k32.mjs` için henüz oluşturulmamış bir çalışma klasörü ver. Önceden var olan klasörlerin silinmesini önlemek için testler mevcut klasörleri reddeder.

@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { IN_TAURI } from "../app/platform";
+import { cev, cevAd, yerel } from "../dil";
 import type { SessionKey } from "../profile/api";
 import { CATALOG, type LessonMeta } from "./catalog";
 import {
@@ -82,7 +83,7 @@ export default function Pratik(props: Props) {
   if (!ilk)
     return (
       <p className="pb-lesson-page pb-bekle" role="status">
-        Pratik hazırlanıyor…
+        {cev("Pratik hazırlanıyor…")}
       </p>
     );
   return <Ekran {...props} ilk={ilk.kayit} okunamadi={ilk.hata} />;
@@ -203,9 +204,9 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
           yanitlar: [...temel.yanitlar, null],
         });
       else if (n) kaydet({ ...temel, bitti: true });
-      else setUyari("Bu seçime uyan soru bulunamadı. Seçimi genişlet.");
+      else setUyari(cev("Bu seçime uyan soru bulunamadı. Seçimi genişlet."));
     } catch {
-      setUyari("Soru hazırlanamadı. Yeniden dene.");
+      setUyari(cev("Soru hazırlanamadı. Yeniden dene."));
     } finally {
       setBekliyor(false);
     }
@@ -230,20 +231,24 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
       if (await degismedi(son)) {
         if (yanitli)
           setNot(
-            "Bu soruyu yanıtlamıştın; sonucun sayıldı. İstersen yeniden çözebilir ya da sonrakine geçebilirsin.",
+            cev(
+              "Bu soruyu yanıtlamıştın; sonucun sayıldı. İstersen yeniden çözebilir ya da sonrakine geçebilirsin.",
+            ),
           );
         goster(o);
         return;
       }
       setNot(
-        "Ders içeriği güncellendiği için kaldığın sorunun yerine başka bir soru hazırlandı.",
+        cev(
+          "Ders içeriği güncellendiği için kaldığın sorunun yerine başka bir soru hazırlandı.",
+        ),
       );
       const hedef = o.liste?.length ?? o.secim.adet;
       if (!yanitli) await ekle(sonSoruyuCikar(o));
       else if (hedef > 0 && n >= hedef) kaydet({ ...o, bitti: true });
       else await ekle(o);
     } catch {
-      setUyari("Soru hazırlanamadı. Yeniden dene.");
+      setUyari(cev("Soru hazırlanamadı. Yeniden dene."));
     } finally {
       setBekliyor(false);
     }
@@ -251,8 +256,9 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
 
   const kayitUyarisi = kayitHatasi && (
     <p className="pb-notice pb-notice-warn" role="alert">
-      Pratik oturumu kaydedilemedi. Uygulamayı kapatırsan son adımlar
-      kaybolabilir.
+      {cev(
+        "Pratik oturumu kaydedilemedi. Uygulamayı kapatırsan son adımlar kaybolabilir.",
+      )}
     </p>
   );
 
@@ -283,10 +289,10 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
     return (
       <div className="pb-lesson-page">
         <h1 ref={baslik} tabIndex={-1}>
-          Karışık pratik
+          {cev("Karışık pratik")}
         </h1>
         <p className="pb-lesson-num" role="status">
-          {`Soru ${n}${hedef ? ` / ${hedef}` : ""}`}
+          {cev("Soru {0}{1}", n, hedef ? ` / ${hedef}` : "")}
           {m && ` · ${m.course.title} · ${m.module.title}`}
         </p>
         {not && (
@@ -340,7 +346,7 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
                 void ekle(oturum);
               }}
             >
-              {yanit ? "Sonraki soru" : "Boş bırak ve geç"}
+              {yanit ? cev("Sonraki soru") : cev("Boş bırak ve geç")}
             </button>
           )}
           <button
@@ -351,7 +357,7 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
             disabled={bekliyor}
             onClick={() => kaydet({ ...oturum, bitti: true })}
           >
-            Pratiği bitir
+            {cev("Pratiği bitir")}
           </button>
           {m && (
             <button
@@ -359,7 +365,7 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
               className="pb-button"
               onClick={() => props.onDers(m)}
             >
-              Derse git
+              {cev("Derse git")}
             </button>
           )}
         </div>
@@ -374,29 +380,35 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
     // Ekranda duran son soru henüz boş geçilmiş sayılmaz.
     const bekleyen = o.yanitlar.at(-1) ? 0 : 1;
     const sayilar = [
-      `${t.dogru} doğru`,
-      `${t.yanlis} yanlış`,
-      ...(t.cozumle ? [`${t.cozumle} çözüme bakılan`] : []),
-      `${t.bos - bekleyen} boş`,
+      cev("{0} doğru", t.dogru),
+      cev("{0} yanlış", t.yanlis),
+      ...(t.cozumle ? [cev("{0} çözüme bakılan", t.cozumle)] : []),
+      cev("{0} boş", t.bos - bekleyen),
     ];
     return (
       <div className="pb-lesson-page">
         <h1 ref={baslik} tabIndex={-1}>
-          Karışık pratik
+          {cev("Karışık pratik")}
         </h1>
         <section className="pb-card pb-yarim" aria-labelledby="pb-yarim">
-          <h2 id="pb-yarim">Yarım kalan pratiğin var</h2>
+          <h2 id="pb-yarim">{cev("Yarım kalan pratiğin var")}</h2>
           <p>
             {[
               DILLER.find(([id]) => id === o.secim.dil)?.[1] ?? o.secim.dil,
               hedef
-                ? `${hedef} sorunun ${o.sorular.length}. sorusu`
-                : `serbest pratik, ${o.sorular.length}. soru`,
+                ? cev("{0} sorunun {1}. sorusu", hedef, o.sorular.length)
+                : cev("serbest pratik, {0}. soru", o.sorular.length),
               ...sayilar,
             ].join(" · ")}
           </p>
           <p className="pb-lesson-summary">
-            {`Son çalışma: ${new Date(yarim.updatedAt).toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short" })}`}
+            {cev(
+              "Son çalışma: {0}",
+              new Date(yarim.updatedAt).toLocaleString(yerel(), {
+                dateStyle: "long",
+                timeStyle: "short",
+              }),
+            )}
           </p>
           {uyari && (
             <p className="pb-notice pb-notice-warn" role="alert">
@@ -410,7 +422,7 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
               disabled={bekliyor}
               onClick={() => void surdur(o)}
             >
-              Pratiğe devam et
+              {cev("Pratiğe devam et")}
             </button>
             <button
               type="button"
@@ -418,7 +430,7 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
               disabled={bekliyor}
               onClick={() => setYeniKur(true)}
             >
-              Yeni pratik başlat
+              {cev("Yeni pratik başlat")}
             </button>
             <button
               type="button"
@@ -426,7 +438,7 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
               disabled={bekliyor}
               onClick={() => kaydet({ ...o, bitti: true })}
             >
-              Yarım kalan pratiği sonlandır
+              {cev("Yarım kalan pratiği sonlandır")}
             </button>
           </div>
         </section>
@@ -452,38 +464,40 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
   return (
     <div className="pb-lesson-page">
       <h1 ref={baslik} tabIndex={-1}>
-        Karışık pratik
+        {cev("Karışık pratik")}
       </h1>
       <p className="pb-lesson-summary">
-        Seçtiğin konulardan karışık sorular çöz. Süre sınırı yok; istediğin
-        soruyu boş geçebilir, istediğin an bitirebilirsin.
+        {cev(
+          "Seçtiğin konulardan karışık sorular çöz. Süre sınırı yok; istediğin soruyu boş geçebilir, istediğin an bitirebilirsin.",
+        )}
       </p>
       {props.okunamadi && (
         <p className="pb-notice pb-notice-warn" role="alert">
-          Yarım kalan pratik kaydı okunamadı. Yeni bir pratik başlatırsan onun
-          yerine geçer.
+          {cev(
+            "Yarım kalan pratik kaydı okunamadı. Yeni bir pratik başlatırsan onun yerine geçer.",
+          )}
         </p>
       )}
       {yarim && (
         <div className="pb-notice" role="note">
           <p>
-            Yarım kalan pratiğin duruyor. “Pratiğe başla” düğmesine basınca
-            yerine yenisi geçer; verdiğin yanıtlar ve yanlışların profilinde
-            kalır.
+            {cev(
+              "Yarım kalan pratiğin duruyor. “Pratiğe başla” düğmesine basınca yerine yenisi geçer; verdiğin yanıtlar ve yanlışların profilinde kalır.",
+            )}
           </p>
           <button
             type="button"
             className="pb-button"
             onClick={() => setYeniKur(false)}
           >
-            Yarım kalan pratiğe dön
+            {cev("Yarım kalan pratiğe dön")}
           </button>
         </div>
       )}
       {kayitUyarisi}
       <div className="pb-filtreler">
         <Secim
-          ad="Dil"
+          ad={cev("Dil")}
           deger={secim.dil}
           secenekler={DILLER}
           degistir={(dil) =>
@@ -491,38 +505,38 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
           }
         />
         <Secim
-          ad="Sorular"
+          ad={cev("Sorular")}
           deger={secim.kaynak}
           secenekler={[
-            ["tum", "Tüm konulardan"],
-            ["calisilan", "Yalnız çalıştığım derslerden"],
-            ["yanlis", "Yalnız yanlış sorularım"],
+            ["tum", cev("Tüm konulardan")],
+            ["calisilan", cev("Yalnız çalıştığım derslerden")],
+            ["yanlis", cev("Yalnız yanlış sorularım")],
           ]}
           degistir={(k) => degistir({ kaynak: k as Kaynak })}
         />
         <Secim
-          ad="Zorluk"
+          ad={cev("Zorluk")}
           deger={secim.zorluk}
           secenekler={[
-            ["", "Karışık"],
-            ...ZORLUKLAR.map((z): [string, string] => [z, z]),
+            ["", cev("Karışık")],
+            ...ZORLUKLAR.map((z): [string, string] => [z, cevAd(z)]),
           ]}
           degistir={(z) => degistir({ zorluk: z as Zorluk | "" })}
         />
         <Secim
-          ad="Soru sayısı"
+          ad={cev("Soru sayısı")}
           deger={String(secim.adet)}
           secenekler={[
-            ["5", "5 soru"],
-            ["10", "10 soru"],
-            ["20", "20 soru"],
-            ["0", "Serbest"],
+            ["5", cev("5 soru")],
+            ["10", cev("10 soru")],
+            ["20", cev("20 soru")],
+            ["0", cev("Serbest")],
           ]}
           degistir={(a) => degistir({ adet: Number(a) })}
         />
       </div>
       <fieldset className="pb-coklu">
-        <legend>Soru türü (seçmezsen hepsi)</legend>
+        <legend>{cev("Soru türü (seçmezsen hepsi)")}</legend>
         {dilinTurleri.map((t) => (
           <label key={t}>
             <input
@@ -534,8 +548,8 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
           </label>
         ))}
       </fieldset>
-      <fieldset className="pb-coklu">
-        <legend>Konular (seçmezsen hepsi)</legend>
+      <fieldset className="pb-coklu pb-pratik-konular">
+        <legend>{cev("Konular (seçmezsen hepsi)")}</legend>
         {konular(secim.dil).map(([kod, ad]) => (
           <label key={kod}>
             <input
@@ -549,33 +563,43 @@ function Ekran(props: Props & { ilk: PratikKaydi | null; okunamadi: boolean }) {
           </label>
         ))}
       </fieldset>
-      <p className="pb-lesson-summary" role="status">
-        {farkli.size === 0
-          ? yanlistan
-            ? "Bu seçimde düzeltilmemiş yanlış soru yok."
-            : secim.kaynak === "calisilan"
-              ? "Bu seçimde çalıştığın ders yok. Önce bir ders aç ya da “Tüm konulardan” seç."
-              : "Bu seçime uyan soru yok."
-          : yanlistan
-            ? `${farkli.size} yanlış soru, aynı değerlerle yeniden sorulacak.`
-            : `${farkli.size} farklı alıştırma; her soruda yeni değerler üretilir.`}
-      </p>
-      {uyari && (
-        <p className="pb-notice pb-notice-warn" role="alert">
-          {uyari}
+      <div className="pb-pratik-basla">
+        <p className="pb-lesson-summary" role="status">
+          {farkli.size === 0
+            ? yanlistan
+              ? cev("Bu seçimde düzeltilmemiş yanlış soru yok.")
+              : secim.kaynak === "calisilan"
+                ? cev(
+                    "Bu seçimde çalıştığın ders yok. Önce bir ders aç ya da “Tüm konulardan” seç.",
+                  )
+                : cev("Bu seçime uyan soru yok.")
+            : yanlistan
+              ? cev(
+                  "{0} yanlış soru, aynı değerlerle yeniden sorulacak.",
+                  farkli.size,
+                )
+              : cev(
+                  "{0} farklı alıştırma; her soruda yeni değerler üretilir.",
+                  farkli.size,
+                )}
         </p>
-      )}
-      <button
-        type="button"
-        className="pb-button pb-button-primary"
-        disabled={bekliyor || farkli.size === 0}
-        onClick={() => {
-          setNot(null);
-          basla(secim);
-        }}
-      >
-        Pratiğe başla
-      </button>
+        {uyari && (
+          <p className="pb-notice pb-notice-warn" role="alert">
+            {uyari}
+          </p>
+        )}
+        <button
+          type="button"
+          className="pb-button pb-button-primary"
+          disabled={bekliyor || farkli.size === 0}
+          onClick={() => {
+            setNot(null);
+            basla(secim);
+          }}
+        >
+          {cev("Pratiğe başla")}
+        </button>
+      </div>
     </div>
   );
 }
@@ -604,20 +628,22 @@ function Sonuc(props: {
   const s = useMemo(() => oturumSonucu(props.oturum, CATALOG), [props.oturum]);
   const t = s.toplam;
   const kutular: [string, number][] = [
-    ["Doğru", t.dogru],
-    ["Yanlış", t.yanlis],
-    ...(t.cozumle ? [["Çözüme bakılan", t.cozumle] as [string, number]] : []),
-    ["Boş", t.bos],
+    [cev("Doğru"), t.dogru],
+    [cev("Yanlış"), t.yanlis],
+    ...(t.cozumle
+      ? [[cev("Çözüme bakılan"), t.cozumle] as [string, number]]
+      : []),
+    [cev("Boş"), t.bos],
   ];
   return (
     <div className="pb-lesson-page">
       <h1 ref={props.baslik} tabIndex={-1}>
-        Pratik sonucu
+        {cev("Pratik sonucu")}
       </h1>
       <p className="pb-lesson-summary">
-        Doğru ve yanlış, her sorudaki ilk yanıtına göre sayılır.
+        {cev("Doğru ve yanlış, her sorudaki ilk yanıtına göre sayılır.")}
         {t.duzelen > 0 &&
-          ` Yanlış yanıtladığın ${t.duzelen} soruyu sonra doğru çözdün.`}
+          cev(" Yanlış yanıtladığın {0} soruyu sonra doğru çözdün.", t.duzelen)}
       </p>
       <dl className="pb-sayilar">
         {kutular.map(([ad, n]) => (
@@ -627,16 +653,16 @@ function Sonuc(props: {
           </div>
         ))}
       </dl>
-      <h2>Konulara göre</h2>
+      <h2>{cev("Konulara göre")}</h2>
       <div className="pb-tablo-kaydir">
         <table className="pb-lesson-table">
           <thead>
             <tr>
-              <th scope="col">Konu</th>
-              <th scope="col">Doğru</th>
-              <th scope="col">Yanlış</th>
-              <th scope="col">Çözüme bakılan</th>
-              <th scope="col">Boş</th>
+              <th scope="col">{cev("Konu")}</th>
+              <th scope="col">{cev("Doğru")}</th>
+              <th scope="col">{cev("Yanlış")}</th>
+              <th scope="col">{cev("Çözüme bakılan")}</th>
+              <th scope="col">{cev("Boş")}</th>
             </tr>
           </thead>
           <tbody>
@@ -654,7 +680,7 @@ function Sonuc(props: {
       </div>
       {s.oneri.length > 0 && (
         <>
-          <h2>Tekrar önerilen dersler</h2>
+          <h2>{cev("Tekrar önerilen dersler")}</h2>
           <ul className="pb-oneri">
             {s.oneri.flatMap((k) =>
               [...k.dersler].map((id) => {
@@ -691,7 +717,7 @@ function Sonuc(props: {
             disabled={props.bekliyor}
             onClick={() => props.onTekrar(s.yanlislar)}
           >
-            {`Yanlışları yeniden çöz (${s.yanlislar.length})`}
+            {cev("Yanlışları yeniden çöz ({0})", s.yanlislar.length)}
           </button>
         )}
         <button
@@ -701,10 +727,10 @@ function Sonuc(props: {
           }
           onClick={props.onYeni}
         >
-          Yeni pratik
+          {cev("Yeni pratik")}
         </button>
         <button type="button" className="pb-button" onClick={props.onYanlislar}>
-          Tüm yanlışlarım
+          {cev("Tüm yanlışlarım")}
         </button>
       </div>
     </div>

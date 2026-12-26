@@ -1,0 +1,145 @@
+/* 0.9.7 gerçek veritabanı laboratuvarı: solda motor ve tablolar, ortada editör, sağda sonuç. */
+.pb-mot {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.pb-mot > * {
+  min-width: 0;
+  padding: 18px;
+  overflow: auto;
+}
+.pb-mot-sol {
+  border-right: 1px solid var(--border-soft);
+}
+.pb-mot-orta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pb-mot h1 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+.pb-mot h2 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+}
+.pb-mot-sol .pb-input,
+.pb-mot-sol > .pb-button {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.pb-mot-motor {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pb-mot-motor legend {
+  padding: 0 0 4px;
+  font-weight: 600;
+}
+.pb-mot-motor label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.pb-mot-motor label:has(:checked) {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.pb-mot-motor label span {
+  display: grid;
+}
+.pb-mot small {
+  color: var(--muted);
+}
+.pb-mot-tablolar summary {
+  padding: 5px 0;
+  cursor: pointer;
+}
+.pb-mot-tablolar ul {
+  margin: 0 0 8px;
+  padding: 0 0 0 16px;
+  list-style: none;
+}
+.pb-mot-tablolar li {
+  display: grid;
+  padding: 3px 0;
+  font-size: 13px;
+}
+.pb-mot-durum,
+.pb-mot-onay {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pb-mot-durum p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+.pb-mot-durum ol {
+  margin: 8px 0 12px;
+  padding-left: 22px;
+}
+.pb-mot-durum li {
+  margin: 4px 0;
+}
+.pb-mot-durum progress {
+  flex: 1 1 160px;
+  accent-color: var(--accent);
+}
+.pb-mot-onay {
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+.pb-mot-onay p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.pb-mot .pb-so-editor {
+  flex: 1;
+  height: auto;
+  min-height: 220px;
+  margin: 0;
+}
+.pb-mot-konu {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+.pb-mot select {
+  height: 34px;
+  padding-block: 0;
+}
+.pb-mot [role="tabpanel"],
+.pb-mot-sag > div + div {
+  margin-top: 12px;
+}
+.pb-mot .pb-so-motor {
+  margin: 14px 0;
+}
+.pb-mot .pb-so-motor pre {
+  margin: 6px 0;
+  padding: 10px 14px;
+}
+.pb-mot-sag pre {
+  overflow-x: auto;
+}
+@media (max-width: 1180px) {
+  .pb-mot {
+    grid-template-columns: 220px minmax(0, 1fr);
+    height: auto;
+  }
+  .pb-mot-sag {
+    grid-column: 2;
+  }
+}

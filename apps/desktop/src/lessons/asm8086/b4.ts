@@ -579,7 +579,7 @@ export const L_B4: LessonContent = {
     {
       mistake: "32 bit sağa kaydırmada alt sözcükten başlamak",
       why: "Üst sözcüğün çıkan biti alt sözcüğe girmeli.",
-      fix: "SHR üst, RCR alt.",
+      fix: "Önce üst sözcüğe SHR, sonra alt sözcüğe RCR uygula. Çıkan bit CF üzerinden alta geçer.",
     },
   ],
   realWorld: [

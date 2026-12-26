@@ -122,6 +122,8 @@ try {
 	await shot("konsol-yanit");
 	tamam("Soru ve yanıt normal konsoldaki gibi yan yana; kopyada yalnız programın çıktısı var");
 	await basla("yas-sor");
+	// Soru görünmeden yazılan satır gerçek konsolda da sorudan önce görünür; öğrenci gibi soruyu bekle.
+	await wait(`${canli}?.includes('Yaşınızı giriniz: ')`, 100);
 	await satirGonder("yirmi");
 	await bitti(1);
 	assert.equal(await dokum(), "Yaşınızı giriniz: yirmi\nLütfen bir sayı yaz.\n");

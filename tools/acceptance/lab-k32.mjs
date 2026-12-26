@@ -4,7 +4,7 @@
 // Ölçüm tools/performance/Snapshot-PraxByte.ps1 ile (Measure-PraxByte.ps1 ile aynı hesap).
 // Kullanım: node tools/acceptance/lab-k32.mjs <praxbyte.exe> <çalışma klasörü> <sonuç.json>
 import { spawn } from "node:child_process";
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
@@ -55,7 +55,7 @@ function olcer(pid) {
       String(pid),
       "-Serve",
     ],
-    { stdio: ["pipe", "pipe", "inherit"] },
+    { windowsHide: true, stdio: ["pipe", "pipe", "inherit"] },
   );
   let tampon = "";
   const bekleyen = [];
@@ -85,7 +85,7 @@ function olcer(pid) {
 
 async function editorOturumu(editor) {
   const kok = join(WORK, editor);
-  rmSync(kok, { recursive: true, force: true });
+  mkdirSync(kok);
   const temp = join(kok, "temp");
   mkdirSync(temp, { recursive: true });
   const a = await cdpBaslat(EXE, {
@@ -184,7 +184,13 @@ async function editorOturumu(editor) {
     await bekle(`/^Hazır/.test(${durum})`);
     t = Date.now();
     await tikla('[data-islem="calistir"]');
-    await sleep(300);
+    // "Hazır" yazısı derleme isteği kapanmadan görünebilir; o anda gelen çalıştırma isteği işlenmez.
+    for (let i = 0; i < 20; i++) {
+      await sleep(300);
+      if (!/^Hazır/.test(await d(durum))) break;
+      t = Date.now();
+      await tikla('[data-islem="calistir"]');
+    }
     await bekle(`!/Çalışıyor/.test(${durum})`, 60000);
     const son = await d(durum);
     if (!/İşlemci durdu/.test(son))
@@ -209,6 +215,9 @@ async function editorOturumu(editor) {
   return kayit;
 }
 
+if (editorArg && !["codemirror", "monaco"].includes(editorArg))
+  throw Error("Bilinmeyen editör");
+mkdirSync(WORK);
 const sonuc = {};
 for (const ed of editorArg ? [editorArg] : ["codemirror", "monaco"]) {
   sonuc[ed] = await editorOturumu(ed);
@@ -220,4 +229,4 @@ for (const ed of editorArg ? [editorArg] : ["codemirror", "monaco"]) {
       .join(" "),
   );
 }
-writeFileSync(ciktiArg, JSON.stringify(sonuc, null, 2));
+writeFileSync(ciktiArg, JSON.stringify(sonuc, null, 2), { flag: "wx" });

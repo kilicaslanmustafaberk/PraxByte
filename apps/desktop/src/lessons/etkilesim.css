@@ -8,8 +8,24 @@
   background: var(--panel-2);
   container-type: inline-size;
 }
-.pb-lesson-page .pb-et > h2 {
-  margin-top: 0;
+.pb-et-bas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.pb-lesson-page .pb-et-bas > h2 {
+  margin: 0;
+}
+.pb-et-kod {
+  min-width: 0;
+}
+.pb-et-kod li {
+  cursor: pointer;
+}
+.pb-et-kod li:hover {
+  background: color-mix(in srgb, var(--dil) 12%, transparent);
 }
 .pb-et h3 {
   font-size: 16px;
@@ -288,6 +304,10 @@
   gap: 8px;
   margin: 0;
 }
+/* Altı bayrak 5 + 1 bölünmesin. */
+.pb-et-bayrak:has(> :nth-child(6):last-child) {
+  grid-template-columns: repeat(auto-fit, minmax(max(136px, 30%), 1fr));
+}
 .pb-et-bayrak > div {
   padding: 8px 12px;
   border: 2px solid var(--border);
@@ -313,6 +333,53 @@
   border-radius: 8px;
   background: var(--panel);
   font-size: 14px;
+}
+/* Tek başına duran küçük tablo sahnede kaybolmasın. */
+.pb-et-sira:only-child > .pb-et-tablo:only-child {
+  font-size: 16px;
+}
+.pb-et-sira:only-child > .pb-et-tablo:only-child :is(th, td) {
+  padding: 6px 16px;
+}
+.pb-et-cubuk {
+  width: min(100%, 640px);
+  justify-self: center;
+}
+.pb-et-cubuk ul {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-et-cubuk li {
+  display: grid;
+  grid-template-columns: minmax(96px, 24%) 1fr 5ch;
+  gap: 12px;
+  align-items: center;
+}
+.pb-et-cubuk i {
+  height: 24px;
+  border-radius: 4px;
+  background: var(--panel);
+}
+.pb-et-cubuk b {
+  display: block;
+  min-width: 3px;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--muted);
+}
+.pb-et-cubuk [data-etkin] b {
+  background: var(--dil);
+}
+.pb-et-cubuk [data-etkin] > span {
+  font-weight: 700;
+}
+.pb-et-cubuk strong {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  text-align: right;
 }
 .pb-et-tablo caption {
   padding-block: 4px;
@@ -341,6 +408,103 @@
   color: var(--muted);
   text-decoration: line-through;
 }
+/* NULL yüzünden sonucu bilinmeyen satır: ne geçti ne de koşula aykırı. */
+.pb-et-tablo [data-durum="bilinmez"] > td {
+  color: var(--warn);
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--warn) 12%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+}
+.pb-et-tablo [data-durum="bilinmez"] > td:first-child::before {
+  content: "? ";
+  font-weight: 700;
+}
+.pb-et-esle {
+  --satir: 30px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: safe center;
+}
+.pb-et-esle .pb-et-tablo :is(caption, th, td) {
+  box-sizing: border-box;
+  height: var(--satir);
+  padding-block: 0;
+  white-space: nowrap;
+}
+.pb-et-esle caption {
+  line-height: var(--satir);
+}
+.pb-et-esle svg {
+  flex: none;
+  color: var(--muted);
+}
+.pb-et-esle svg path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+.pb-et-esle svg > path {
+  marker-end: url("#pb-et-esle-ok");
+}
+.pb-et-esle marker path {
+  fill: context-stroke;
+  stroke: none;
+}
+.pb-et-esle svg [data-etkin],
+.pb-et-esle svg [data-etkin] path {
+  stroke: var(--dil);
+  stroke-width: 3;
+}
+.pb-et-esle [data-tek] path {
+  stroke-dasharray: 4 4;
+}
+.pb-et-esle svg text {
+  fill: var(--warn);
+  font-size: 13px;
+  font-weight: 600;
+  dominant-baseline: middle;
+}
+.pb-et-esle svg text[data-sag] {
+  text-anchor: end;
+}
+.pb-et-bekle [data-bekle] path {
+  stroke: var(--warn);
+  stroke-dasharray: 10 8;
+  stroke-width: 3;
+}
+.pb-et-bekle g > path {
+  marker-end: url("#pb-et-ok");
+}
+.pb-et-esle svg text,
+.pb-et-bekle path + text {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 6px;
+}
+.pb-et-bekle text[data-yol][data-etkin] {
+  fill: var(--warn);
+}
+.pb-et-agac text {
+  font-size: 20px;
+  font-weight: 600;
+}
+.pb-et-agac [data-durum="etkin"] rect {
+  fill: color-mix(in srgb, var(--dil) 24%, var(--panel));
+  stroke: var(--dil);
+  stroke-width: 4;
+}
+.pb-et-agac [data-durum="gecti"] rect {
+  stroke: var(--dil);
+  stroke-width: 3;
+}
+.pb-et-agac [data-durum="elendi"] rect {
+  stroke-dasharray: 6 5;
+}
+.pb-et-agac [data-durum="elendi"] text {
+  fill: var(--muted);
+}
 .pb-et-tablo [data-secili] {
   background: color-mix(in srgb, var(--dil) 20%, transparent);
   color: var(--text);
@@ -357,6 +521,122 @@
 }
 .pb-et-yigin td:last-child {
   min-width: 168px;
+}
+/* Gruplar yalnız renkle değil, ilk sütundaki numarayla da ayrılır. */
+.pb-et-tablo [data-grup="0"] > .pb-et-grupno {
+  box-shadow: inset 4px 0 var(--dil);
+}
+.pb-et-tablo [data-grup="1"] > .pb-et-grupno {
+  box-shadow: inset 4px 0 var(--warn);
+}
+.pb-et-tablo [data-grup="2"] > .pb-et-grupno {
+  box-shadow: inset 4px 0 var(--accent);
+}
+.pb-et-tablo [data-grup="3"] > .pb-et-grupno {
+  box-shadow: inset 4px 0 var(--muted);
+}
+.pb-et-tablo .pb-et-grupno {
+  color: var(--text);
+  white-space: nowrap;
+}
+.pb-et-dizi > [data-soluk] {
+  border-style: dashed;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.pb-et-izgara [data-gezildi]:not([data-etkin]) {
+  background: color-mix(in srgb, var(--dil) 20%, var(--panel));
+}
+.pb-et-cagri,
+.pb-et-bag,
+.pb-et-semabag,
+.pb-et-sema ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-et-cagri {
+  display: grid;
+  gap: 4px;
+  width: min(100%, 420px);
+  margin-inline: auto;
+}
+.pb-et-cagri li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.pb-et-cagri [data-durum="etkin"] {
+  border-color: var(--dil);
+}
+.pb-et-cagri [data-durum="bitti"] {
+  border-style: dashed;
+}
+.pb-et-cagri [data-bos] {
+  justify-content: center;
+  border-style: dashed;
+  color: var(--muted);
+}
+.pb-et-bag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.pb-et-bag > li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.pb-et-bag .pb-et-kutu {
+  min-width: 88px;
+}
+.pb-et-ok {
+  display: grid;
+  justify-items: center;
+  font-size: 24px;
+  line-height: 1;
+}
+.pb-et-bagson {
+  color: var(--muted);
+}
+.pb-et-sema {
+  min-width: 168px;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.pb-et-sema[data-etkin] {
+  border-color: var(--dil);
+}
+.pb-et-sema > strong {
+  display: block;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.pb-et-sema li {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 4px 12px;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 14px;
+}
+.pb-et-sema [data-anahtar] {
+  color: var(--dil);
+}
+.pb-et-semabag {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+  text-align: center;
 }
 .pb-et-anlatim {
   display: grid;
@@ -440,7 +720,7 @@
   display: block;
 }
 .pb-et-gorevler [data-tamam] :is(svg, small) {
-  color: var(--accent);
+  color: var(--ok);
 }
 .pb-et-ucan {
   position: absolute;
@@ -449,7 +729,7 @@
   padding: 4px 12px;
   border-radius: 6px;
   background: var(--dil);
-  color: #0c120e;
+  color: var(--bg);
   font:
     700 16px / 1.4 "Cascadia Mono",
     Consolas,
@@ -567,4 +847,50 @@
 }
 .pb-diger-izleme[open] > summary {
   margin-bottom: 12px;
+}
+/* Büyütülmüş görünüm (0.9.4): aynı bölüm en üst katmanda bütün pencereyi kaplar. */
+.pb-et[data-buyuk] {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 16px 24px 24px;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  color: var(--text);
+}
+.pb-et[data-buyuk]::backdrop {
+  background: var(--bg);
+}
+.pb-et[data-buyuk] .pb-et-metin {
+  font-size: 20px;
+  line-height: 1.5;
+}
+.pb-et[data-buyuk] .pb-code {
+  font-size: 16px;
+}
+@container (min-width: 900px) {
+  .pb-et[data-buyuk] .pb-et-sahne > * {
+    zoom: 1.2;
+  }
+}
+@container (min-width: 1500px) {
+  .pb-et[data-buyuk] .pb-et-ic {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  .pb-et[data-buyuk] .pb-et-sahne {
+    min-height: 56vh;
+    align-content: center;
+  }
+  .pb-et[data-buyuk] .pb-et-sahne > * {
+    zoom: 1.5;
+  }
+  .pb-et[data-buyuk] .pb-code {
+    font-size: 18px;
+  }
 }

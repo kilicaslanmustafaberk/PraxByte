@@ -19,7 +19,7 @@ const dugme = (t) => `[...document.querySelectorAll("button")].find((b) => b.inn
 async function olcer(pid) {
 	const ps = spawn("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
 		join(dirname(fileURLToPath(import.meta.url)), "Snapshot-PraxByte.ps1"), "-RootPid", String(pid), "-CpuSampleMs", "300", "-Serve"],
-		{ stdio: ["pipe", "pipe", "inherit"] });
+		{ windowsHide: true, stdio: ["pipe", "pipe", "inherit"] });
 	let tampon = "";
 	const bekleyen = [];
 	ps.stdout.setEncoding("utf8").on("data", (v) => {
@@ -45,7 +45,7 @@ async function tur() {
 		throw Error(`Beklenen durum yok: ${s}`);
 	};
 	const tikla = async (s) => { await bekle(`${s} && !${s}.disabled`); await d(`${s}.click()`); await sleep(140); };
-	const tus = async (k, c) => { for (const type of ["keyDown", "keyUp"]) await a.gonder("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: c }); };
+	const tus = async (k, c) => { for (const type of ["keyDown", "keyUp"]) await a.gonder("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: c, ...(k === "Enter" && type === "keyDown" ? { text: "\r" } : {}) }); };
 	/** Durum çubuğundaki "Derleme 537 ms" ya da "Derleme 1.01 sn" değerini ms olarak okur. */
 	const sure = async (ad) => {
 		const m = await d(`[...document.querySelectorAll("span")].map((x) => x.textContent).find((x) => /^${ad} [\\d.]+ (ms|sn)$/.test(x))`);
@@ -85,6 +85,11 @@ async function tur() {
 		await izle;
 		r.derlemeTepeOzelMib = Math.max(...ornekler.map((x) => x.ozel_calisma_kumesi_mib));
 		await tus("F5", 116);
+		// Örnek iki sayı ister; canlı konsola tek satırda verilir. Süre, yazma beklemesini de içerir.
+		await bekle(q("#cpp-canli-girdi"));
+		await d(`(${q("#cpp-canli-girdi")}.focus(), true)`);
+		await a.gonder("Input.insertText", { text: "2 3" });
+		await tus("Enter", 13);
 		await bekle(q(".cpp-son"));
 		r.calistirmaMs = await sure("Çalışma");
 		await sleep(5000);

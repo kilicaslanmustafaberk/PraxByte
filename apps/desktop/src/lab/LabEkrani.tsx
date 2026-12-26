@@ -24,6 +24,7 @@ import {
   updateSettings,
   useSettings,
 } from "../app/settingsStore";
+import { cev } from "../dil";
 import { loadEditorModule } from "../editor/loadEditor";
 import {
   type CodeEditor,
@@ -33,6 +34,8 @@ import {
   type EditorModule,
   type EditorOptions,
 } from "../editor/types";
+import { hataSay } from "../lessons/hataSayaci.ts";
+import { useYardimBaglami } from "../ogretmen/baglam";
 import { deleteDraft, loadWorkspace, saveDraft } from "../profile/api";
 import { leaveProfile, useProfileState } from "../profile/store";
 import { createAutosave, type SaveStatus } from "../prototype/autosave";
@@ -68,6 +71,7 @@ import {
   labDosyasiMi,
   labKimligi,
 } from "./dosyalar";
+import { asmHatasi } from "./hataRehberi.ts";
 import { LabAlt, type YurutmeTuru } from "./LabAlt";
 import { LabDosyalar } from "./LabDosyalar";
 import { LabGorunum } from "./LabGorunum";
@@ -110,26 +114,36 @@ interface Dugme {
 }
 
 const DUGMELER: Dugme[] = [
-  { islem: "derle", ad: "Derle", kisayol: "F7", simge: "build" },
-  { islem: "calistir", ad: "Çalıştır", kisayol: "F5", simge: "play" },
-  { islem: "duraklat", ad: "Duraklat", kisayol: "F6", simge: "pause" },
-  { islem: "devam", ad: "Devam et", kisayol: "F5", simge: "play" },
-  { islem: "durdur", ad: "Durdur", kisayol: "Shift+F5", simge: "stop" },
-  { islem: "adim", ad: "Tek adım", kisayol: "F8", simge: "stepInto" },
+  { islem: "derle", ad: cev("Derle"), kisayol: "F7", simge: "build" },
+  { islem: "calistir", ad: cev("Çalıştır"), kisayol: "F5", simge: "play" },
+  { islem: "duraklat", ad: cev("Duraklat"), kisayol: "F6", simge: "pause" },
+  { islem: "devam", ad: cev("Devam et"), kisayol: "F5", simge: "play" },
+  { islem: "durdur", ad: cev("Durdur"), kisayol: "Shift+F5", simge: "stop" },
+  { islem: "adim", ad: cev("Tek adım"), kisayol: "F8", simge: "stepInto" },
   {
     islem: "uzerinden",
-    ad: "Üzerinden geç",
+    ad: cev("Üzerinden geç"),
     kisayol: "F10",
     simge: "stepOver",
   },
-  { islem: "geri", ad: "Geri adım", kisayol: "Shift+F8", simge: "stepBack" },
+  {
+    islem: "geri",
+    ad: cev("Geri adım"),
+    kisayol: "Shift+F8",
+    simge: "stepBack",
+  },
   {
     islem: "imlec",
-    ad: "İmlece kadar çalıştır",
+    ad: cev("İmlece kadar çalıştır"),
     kisayol: "Ctrl+F10",
     simge: "runToCursor",
   },
-  { islem: "sifirla", ad: "Sıfırla", kisayol: "Ctrl+Shift+F5", simge: "reset" },
+  {
+    islem: "sifirla",
+    ad: cev("Sıfırla"),
+    kisayol: "Ctrl+Shift+F5",
+    simge: "reset",
+  },
 ];
 
 export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
@@ -241,7 +255,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
     loadEditorModule(kind).then(
       (m) => canli && setModule(m),
       (e: unknown) =>
-        canli && setEditorHatasi(`Editör yüklenemedi. ${hataMetni(e)}`),
+        canli && setEditorHatasi(cev("Editör yüklenemedi. {0}", hataMetni(e))),
     );
     return () => {
       canli = false;
@@ -292,8 +306,9 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
         () =>
           setMesaj({
             tur: "hata",
-            metin:
+            metin: cev(
               "Dosya kaydedilemedi. Kodun editörde duruyor; Ctrl+S ile yeniden dene.",
+            ),
           }),
       ),
     [session],
@@ -335,16 +350,19 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
     [session, eskimeDenetle, sonaEkle],
   );
 
+  const secildi = useRef(false);
   const belgeAc = useCallback(
     async (id: string) => {
+      secildi.current = true;
       if (id === acikRef.current) return;
       try {
         await autosave.flush();
       } catch {
         setMesaj({
           tur: "hata",
-          metin:
+          metin: cev(
             "Açık dosya kaydedilemedi; geçiş yapılmadı. Kodun editörde duruyor.",
+          ),
         });
         return;
       }
@@ -375,7 +393,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
         if (!canli) return;
         setMesaj({
           tur: "hata",
-          metin: "Çalışma dosyaları okunamadı. Örnekler kullanılabilir.",
+          metin: cev("Çalışma dosyaları okunamadı. Örnekler kullanılabilir."),
         });
         setYuklendi(true);
       },
@@ -389,14 +407,39 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
   const oncekiBelge = useEkranKaydi("lab-acik", acik);
   const ilkAcildi = useRef(false);
   // "Örnekle başla" ile gelindiyse o örnek, son dosyadan önce gelir (0.9.1).
+  const satirNo = useRef(1);
+  satirNo.current = imlec;
+  const ilkHata = tanilar.find((t) => !t.uyari);
+  const hataIletisi = ilkHata?.ozgun ?? null;
+  useYardimBaglami(
+    () => ({
+      yer: "lab",
+      dil: "asm8086",
+      kod: () => editorRef.current?.getValue() ?? "",
+      satir: () => satirNo.current,
+      secim: () => editorRef.current?.getSelectedText() ?? "",
+      hata: () => hataIletisi,
+      hataSatiri: () => ilkHata?.satir,
+    }),
+    [hataIletisi],
+  );
   const [istenen] = useState(() => istenenOrnek("lab"));
   useEffect(() => ornekIstegiSil(), []);
   useEffect(() => {
     if (guide === "ask" || !yuklendi || !editorHazir || ilkAcildi.current)
       return;
     ilkAcildi.current = true;
+    // Hazırlık sürerken öğrenci bir belge seçtiyse o belge açılır; ilk örnek onun yerine geçmez.
+    if (secildi.current && guide !== "run") {
+      belgeYukle(acikRef.current);
+      return;
+    }
     const son =
       ORNEKLER.find((o) => !oncekiBelge && o.id === istenen)?.id ??
+      // Uygulamalı çalışmadan gelen dosya (0.9.4).
+      (!oncekiBelge && istenen && kodlar.current.has(istenen)
+        ? istenen
+        : null) ??
       (oncekiBelge &&
       (kodlar.current.has(oncekiBelge) ||
         ORNEKLER.some((o) => o.id === oncekiBelge))
@@ -498,8 +541,8 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
           ? (metin[kayit.satir - 1] ?? "").replace(/;.*$/, "").trim()
           : "";
         ham.komut = kaynak
-          ? `Geri alındı: ${kaynak} (${once.adim}. adım)`
-          : `Geri adım: ${once.adim}. adım geri alındı`;
+          ? cev("Geri alındı: {0} ({1}. adım)", kaynak, once.adim)
+          : cev("Geri adım: {0}. adım geri alındı", once.adim);
         // Geri yüklenen bellek: o adımın yazdığı baytlar eski değerlerine döner.
         ham.bellek = (kayit?.bellek ?? []).map((d) => ({
           adres: d.adres,
@@ -521,8 +564,8 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
         ham.bellek = [];
         ham.komut =
           tur === "sifir"
-            ? "Program başa yüklendi"
-            : `${Math.abs(fark)} komut yürütüldü`;
+            ? cev("Program başa yüklendi")
+            : cev("{0} komut yürütüldü", Math.abs(fark));
         setAciklama(ham);
         setSonSatir(null);
         // Toplam değişim ile son komutun etkisi ayrı gösterilir.
@@ -550,7 +593,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
     if (!session) {
       setOturum({
         tur: "hata",
-        metin: "Laboratuvar için bir profille giriş yap.",
+        metin: cev("Laboratuvar için bir profille giriş yap."),
       });
       return;
     }
@@ -663,7 +706,12 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
       setTanilar(d.uyarilar);
       setDerlemeHatasi(false);
       setDerlemeOzeti(
-        `Derleme başarılı: ${d.bayt} bayt, ${d.satir} komut satırı${d.uyari ? `, ${d.uyari} uyarı` : ", uyarı yok"}.`,
+        cev(
+          "Derleme başarılı: {0} bayt, {1} komut satırı{2}.",
+          d.bayt,
+          d.satir,
+          d.uyari ? cev(", {0} uyarı", d.uyari) : cev(", uyarı yok"),
+        ),
       );
       asamaRef.current = y.asama;
       setAsama(y.asama);
@@ -677,7 +725,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
       if (kalan.length < once.length)
         setMesaj({
           tur: "bilgi",
-          metin: "Komut olmayan satırlardaki kesme noktaları kaldırıldı.",
+          metin: cev("Komut olmayan satırlardaki kesme noktaları kaldırıldı."),
         });
       gorunumRef.current = null;
       komutRef.current = null;
@@ -692,6 +740,11 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
       if (h?.tur === "eskiSonuc") return;
       if (h?.tur === "derleme") {
         setTanilar(h.tanilar ?? []);
+        hataSay(
+          session?.profileId,
+          "asm8086",
+          (h.tanilar ?? []).map((t) => asmHatasi(t.ozgun)?.id),
+        );
         setDerlemeHatasi(true);
         setDerlemeOzeti(null);
         setLab(() => ({ bottomTab: "sorunlar" }));
@@ -712,7 +765,15 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
       bekliyorRef.current = false;
       setBekliyor(false);
     }
-  }, [servis, kesmeEsitle, gorunumOku, eskimeDenetle, hataGoster, setLab]);
+  }, [
+    servis,
+    kesmeEsitle,
+    gorunumOku,
+    eskimeDenetle,
+    hataGoster,
+    setLab,
+    session?.profileId,
+  ]);
 
   // ------------------------------------------------------------ Kesme noktaları
   const programGuncel =
@@ -735,7 +796,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
         if (yeni && !komutSatirlari.has(satir)) {
           setMesaj({
             tur: "bilgi",
-            metin: `${satir}. satırda komut yok; kesme noktası konamaz.`,
+            metin: cev("{0}. satırda komut yok; kesme noktası konamaz.", satir),
           });
           return;
         }
@@ -764,7 +825,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
     asama: oturum === "acik" ? asama : null,
     kullanilamaz:
       oturum === "aciliyor"
-        ? "Laboratuvar açılıyor."
+        ? cev("Laboratuvar açılıyor.")
         : typeof oturum === "object"
           ? oturum.metin
           : null,
@@ -777,7 +838,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
   if (derlenen === null && oturum === "acik") {
     for (const k of Object.keys(durum) as Islem[])
       if (k !== "derle" && k !== "duraklat" && k !== "durdur" && durum[k].etkin)
-        durum[k] = { etkin: false, neden: "Önce programı derle (F7)." };
+        durum[k] = { etkin: false, neden: cev("Önce programı derle (F7).") };
   }
 
   const calistir = useCallback(
@@ -933,7 +994,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
       theme: getSettings().editor.theme,
       view: editorViewOptions(getSettings()),
       readOnly: true,
-      ariaLabel: "8086 laboratuvarı kod editörü",
+      ariaLabel: cev("8086 laboratuvarı kod editörü"),
       debugGutter: true,
     }),
     [],
@@ -971,7 +1032,10 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
       if (dosyalar.length >= LAB_DOSYA_EN_COK) {
         setMesaj({
           tur: "hata",
-          metin: `Laboratuvarda en çok ${LAB_DOSYA_EN_COK} dosya tutulabilir.`,
+          metin: cev(
+            "Laboratuvarda en çok {0} dosya tutulabilir.",
+            LAB_DOSYA_EN_COK,
+          ),
         });
         return false;
       }
@@ -994,7 +1058,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
       } catch (e) {
         setMesaj({
           tur: "hata",
-          metin: `Dosya oluşturulamadı: ${hataMetni(e)}`,
+          metin: cev("Dosya oluşturulamadı: {0}", hataMetni(e)),
         });
         return false;
       }
@@ -1031,7 +1095,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
       } catch (e) {
         setMesaj({
           tur: "hata",
-          metin: `Yeniden adlandırılamadı: ${hataMetni(e)}`,
+          metin: cev("Yeniden adlandırılamadı: {0}", hataMetni(e)),
         });
         return false;
       }
@@ -1065,7 +1129,10 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
       if (session)
         revizyon.current = await deleteDraft(session, revizyon.current, id);
     } catch (e) {
-      setMesaj({ tur: "hata", metin: `Dosya silinemedi: ${hataMetni(e)}` });
+      setMesaj({
+        tur: "hata",
+        metin: cev("Dosya silinemedi: {0}", hataMetni(e)),
+      });
       return;
     }
     kodlar.current.delete(id);
@@ -1086,8 +1153,9 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
         gecis.current = false;
         setMesaj({
           tur: "hata",
-          metin:
+          metin: cev(
             "Dosya kaydedilemedi; laboratuvardan çıkılmadı. Kodun editörde duruyor.",
+          ),
         });
         return;
       }
@@ -1104,6 +1172,12 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
     [ayril],
   );
 
+  const derseGit = useCallback(
+    (lesson: string) =>
+      void ayril(() => navigate({ screen: "lessons", lesson })),
+    [ayril],
+  );
+
   const editorDegistir = useCallback(
     (yeni: EditorKind) => {
       if (yeni === kind) return;
@@ -1115,7 +1189,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
   // ------------------------------------------------------------ Görünüm
   const ornek =
     acik === tutorial.id ? tutorial : ORNEKLER.find((o) => o.id === acik);
-  const dosyaAdi = ornek ? `${ornek.ad} (örnek)` : `${labAdi(acik)}.asm`;
+  const dosyaAdi = ornek ? cev("{0} (örnek)", ornek.ad) : `${labAdi(acik)}.asm`;
   const dm = durumMetni(oturum === "acik" ? asama : null, neden, derlemeHatasi);
   const gorunurAsama = oturum === "acik" ? asama : null;
 
@@ -1133,18 +1207,18 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
     setLayout((l) => resizePanel(l, p, v, boyut.width, boyut.height));
 
   const kayitMetni: Record<Kayit, string> = {
-    salt: "Örnek: salt okunur",
-    bellekte: "Yalnız bu oturumda",
-    Kaydedildi: "Kaydedildi",
+    salt: cev("Örnek: salt okunur"),
+    bellekte: cev("Yalnız bu oturumda"),
+    Kaydedildi: cev("Kaydedildi"),
     Kaydediliyor: "Kaydediliyor…",
-    "Değişiklik var": "Değişiklik var",
-    Kaydedilemedi: "Kaydedilemedi",
+    "Değişiklik var": cev("Değişiklik var"),
+    Kaydedilemedi: cev("Kaydedilemedi"),
   };
 
   return (
     <Shell
       screen="lab"
-      trail={["Assembly 8086 laboratuvarı", dosyaAdi]}
+      trail={[cev("Assembly 8086 laboratuvarı"), dosyaAdi]}
       unsavedFiles={() =>
         autosave.pending() && labDosyasiMi(acikRef.current)
           ? [`${labAdi(acikRef.current)}.asm`]
@@ -1164,26 +1238,37 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
       actions={
         <span
           className="lab-kimlik"
-          title="Gerçek laboratuvar: kod NASM 3.02 ile derlenir ve MartyPC 8086 çekirdeğinde çalışır. BIOS, DOS ya da gerçek donanım yoktur. Eğitim derslerindeki benzetim (sim8086) ayrıdır."
+          title={cev(
+            "Gerçek laboratuvar: kod NASM 3.02 ile derlenir ve MartyPC 8086 çekirdeğinde çalışır. BIOS, DOS ya da gerçek donanım yoktur. Eğitim derslerindeki benzetim (sim8086) ayrıdır.",
+          )}
         >
-          Gerçek laboratuvar · NASM 3.02 · MartyPC 8086
+          {cev("Gerçek laboratuvar · NASM 3.02 · MartyPC 8086")}
         </span>
       }
       status={
         <>
           <span className={`lab-durum lab-durum-${dm.tur}`} role="status">
             {dm.metin}
-            {eskimis && derlenen !== null && " · kaynak değişti, yeniden derle"}
+            {eskimis &&
+              derlenen !== null &&
+              cev(" · kaynak değişti, yeniden derle")}
           </span>
           {gorunum && (
             <span>
-              CS:IP {hex(gorunum.yazmaclar.cs)}:{hex(gorunum.yazmaclar.ip)}
+              {cev("CS:IP")} {hex(gorunum.yazmaclar.cs)}:
+              {hex(gorunum.yazmaclar.ip)}
             </span>
           )}
           {(gorunum || canliAdim !== null) && (
-            <span>Adım {canliAdim ?? gorunum?.adim ?? 0}</span>
+            <span>
+              {cev("Adım")} {canliAdim ?? gorunum?.adim ?? 0}
+            </span>
           )}
-          {gorunum && <span>Geçmiş: {gorunum.adim} adım geri alınabilir</span>}
+          {gorunum && (
+            <span>
+              {cev("Geçmiş:")} {gorunum.adim} {cev("adım geri alınabilir")}
+            </span>
+          )}
           {mesaj && (
             <span
               className={
@@ -1208,12 +1293,14 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
           count={1}
           step={[
             "",
-            "Assembly laboratuvarını tanı",
-            "Ayrı bir örnekte iki sayıyı topla. Kendi dosyaların değişmez.",
+            cev("Assembly laboratuvarını tanı"),
+            cev(
+              "Ayrı bir örnekte iki sayıyı topla. Kendi dosyaların değişmez.",
+            ),
           ]}
           close={() => choose(false)}
           next={() => choose(true)}
-          label="Başla"
+          label={cev("Başla")}
         />
       )}
       {guide === "run" && (
@@ -1223,7 +1310,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
             mesaj?.tur === "hata"
               ? mesaj.metin
               : derlemeHatasi
-                ? "Derleme başarısız. NASM dosyalarını denetle."
+                ? cev("Derleme başarısız. NASM dosyalarını denetle.")
                 : ""
           }
           close={() => git("home")}
@@ -1235,11 +1322,11 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
         className="lab-ekran"
         style={{ "--lab-olcek": lab.uiScale / 100 } as CSSProperties}
       >
-        <h1 className="pb-sr">Assembly 8086 laboratuvarı</h1>
+        <h1 className="pb-sr">{cev("Assembly 8086 laboratuvarı")}</h1>
         <div
           className="lab-arac"
           role="toolbar"
-          aria-label="Laboratuvar komutları"
+          aria-label={cev("Laboratuvar komutları")}
         >
           {DUGMELER.filter((d) =>
             d.islem === "devam"
@@ -1259,7 +1346,12 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
                 title={
                   s.etkin
                     ? `${d.ad} (${d.kisayol})`
-                    : `${d.ad} (${d.kisayol}) kullanılamıyor: ${s.neden ?? ""}`
+                    : cev(
+                        "{0} ({1}) kullanılamıyor: {2}",
+                        d.ad,
+                        d.kisayol,
+                        s.neden ?? "",
+                      )
                 }
                 data-islem={d.islem}
                 onClick={() => calistir(d.islem)}
@@ -1273,10 +1365,10 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
           {(["left", "bottom", "right"] as PanelId[]).map((p) => {
             const ad =
               p === "left"
-                ? "Sol panel"
+                ? cev("Sol panel")
                 : p === "right"
-                  ? "Sağ panel"
-                  : "Alt panel";
+                  ? cev("Sağ panel")
+                  : cev("Alt panel");
             const acikMi =
               p === "left"
                 ? fitted.showLeft
@@ -1289,8 +1381,8 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
                 type="button"
                 className="pb-icon-button"
                 aria-pressed={acikMi}
-                aria-label={`${ad} ${acikMi ? "gizle" : "göster"}`}
-                title={`${ad} ${acikMi ? "gizle" : "göster"}`}
+                aria-label={`${ad} ${acikMi ? cev("gizle") : cev("göster")}`}
+                title={`${ad} ${acikMi ? cev("gizle") : cev("göster")}`}
                 onClick={() => setLayout((l) => togglePanel(l, p))}
               >
                 <Icon
@@ -1310,8 +1402,8 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
           <button
             type="button"
             className="pb-icon-button"
-            aria-label="Varsayılan düzene dön"
-            title="Varsayılan düzene dön"
+            aria-label={cev("Varsayılan düzene dön")}
+            title={cev("Varsayılan düzene dön")}
             onClick={() =>
               setLayout(() => ({
                 ...DEFAULT_LAB_LAYOUT,
@@ -1326,8 +1418,10 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
           <div className="lab-uyari-serit" role="alert">
             <Icon name="warning" size={16} />
             <span>
-              {oturum.metin} Editör ve dosyalar kullanılabilir; derleme ve
-              çalıştırma şu an yapılamaz. Diğer bölümler etkilenmez.
+              {oturum.metin}{" "}
+              {cev(
+                "Editör ve dosyalar kullanılabilir; derleme ve çalıştırma şu an yapılamaz. Diğer bölümler etkilenmez.",
+              )}
             </span>
           </div>
         )}
@@ -1341,7 +1435,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
               <aside
                 id="lab-sol"
                 className="pb-panel"
-                aria-label="Dosyalar ve kesme noktaları"
+                aria-label={cev("Dosyalar ve kesme noktaları")}
               >
                 <LabDosyalar
                   dosyalar={dosyalar}
@@ -1364,7 +1458,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
               </aside>
               <Splitter
                 orientation="vertical"
-                label="Sol panel genişliği"
+                label={cev("Sol panel genişliği")}
                 controls="lab-sol"
                 value={fitted.left}
                 min={MIN_SIZE.left}
@@ -1387,20 +1481,25 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
                 <div className="lab-editor-bilgi">
                   {ornek && (
                     <>
-                      <span className="lab-not">Salt okunur örnek</span>
+                      <span className="lab-not">
+                        {cev("Salt okunur örnek")}
+                      </span>
                       <button
                         type="button"
                         className="pb-button lab-kucuk"
                         onClick={ornegiKopyala}
                       >
-                        <Icon name="copy" size={14} /> Kopyala ve düzenle
+                        <Icon name="copy" size={14} />{" "}
+                        {cev("Kopyala ve düzenle")}
                       </button>
                     </>
                   )}
                   {eskimis && derlenen !== null && (
                     <span className="lab-eskimis" role="status">
-                      <Icon name="warning" size={14} /> Kaynak değişti: son
-                      derleme eski, çalıştırmak için yeniden derle (F7)
+                      <Icon name="warning" size={14} />{" "}
+                      {cev(
+                        "Kaynak değişti: son derleme eski, çalıştırmak için yeniden derle (F7)",
+                      )}
                     </span>
                   )}
                 </div>
@@ -1418,11 +1517,13 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
                   onDisposed={() => {
                     editorRef.current = null;
                   }}
-                  onError={(m) => setEditorHatasi(`Editör açılamadı: ${m}`)}
+                  onError={(m) =>
+                    setEditorHatasi(cev("Editör açılamadı: {0}", m))
+                  }
                 />
               ) : (
                 <div className="pb-editor-loading" role="status">
-                  {editorHatasi ?? `${EDITOR_LABELS[kind]} yükleniyor…`}
+                  {editorHatasi ?? cev("{0} yükleniyor…", EDITOR_LABELS[kind])}
                 </div>
               )}
             </section>
@@ -1430,7 +1531,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
               <>
                 <Splitter
                   orientation="horizontal"
-                  label="Alt panel yüksekliği"
+                  label={cev("Alt panel yüksekliği")}
                   controls="lab-alt"
                   value={fitted.bottom}
                   min={MIN_SIZE.bottom}
@@ -1446,7 +1547,9 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
                 <aside
                   id="lab-alt"
                   className="pb-panel"
-                  aria-label="Bellek, yığın, makine kodu, portlar, sorunlar ve geçmiş"
+                  aria-label={cev(
+                    "Bellek, yığın, makine kodu, portlar, sorunlar ve geçmiş",
+                  )}
                 >
                   <LabAlt
                     servis={servis}
@@ -1465,6 +1568,8 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
                     takip={lab.followCode}
                     onTakip={(t) => setLab(() => ({ followCode: t }))}
                     onSatiraGit={satiraGit}
+                    neden={neden}
+                    onDers={derseGit}
                   />
                 </aside>
               </>
@@ -1474,7 +1579,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
             <>
               <Splitter
                 orientation="vertical"
-                label="Sağ panel genişliği"
+                label={cev("Sağ panel genişliği")}
                 controls="lab-sag"
                 value={fitted.right}
                 min={MIN_SIZE.right}
@@ -1485,7 +1590,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
               <aside
                 id="lab-sag"
                 className="pb-panel"
-                aria-label="Canlı işlemci durumu"
+                aria-label={cev("Canlı işlemci durumu")}
               >
                 <LabIslemci
                   gorunum={gorunum}
@@ -1506,8 +1611,8 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
       </div>
       {pencere?.tur === "yeni" && (
         <AdPenceresi
-          baslik="Yeni laboratuvar dosyası"
-          dugme="Oluştur"
+          baslik={cev("Yeni laboratuvar dosyası")}
+          dugme={cev("Oluştur")}
           ilk={bosAd("program", dosyalar)}
           denetle={(ad) => adDenetle(ad, dosyalar)}
           onKapat={() => setPencere(null)}
@@ -1518,11 +1623,13 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
       )}
       {pencere?.tur === "adlandir" && (
         <AdPenceresi
-          baslik="Dosyayı yeniden adlandır"
-          dugme="Yeniden adlandır"
+          baslik={cev("Dosyayı yeniden adlandır")}
+          dugme={cev("Yeniden adlandır")}
           ilk={labAdi(acik)}
           denetle={(ad) =>
-            ad === labAdi(acik) ? "Yeni bir ad yaz." : adDenetle(ad, dosyalar)
+            ad === labAdi(acik)
+              ? cev("Yeni bir ad yaz.")
+              : adDenetle(ad, dosyalar)
           }
           onKapat={() => setPencere(null)}
           onTamam={async (ad) => {
@@ -1536,10 +1643,17 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
           className="pb-exit"
           onClose={() => setPencere(null)}
         >
-          <h2 id="lab-sil-baslik">{labAdi(acik)}.asm silinsin mi?</h2>
+          <h2 id="lab-sil-baslik">
+            {labAdi(acik)}
+            {cev(".asm silinsin mi?")}
+          </h2>
           <div className="pb-notice pb-notice-warn" role="note">
             <Icon name="warning" size={18} />
-            <p>Dosya bu profilden kalıcı olarak silinir ve geri alınamaz.</p>
+            <p>
+              {cev(
+                "Dosya bu profilden kalıcı olarak silinir ve geri alınamaz.",
+              )}
+            </p>
           </div>
           <div className="pb-exit-actions">
             <button
@@ -1548,7 +1662,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
               data-autofocus
               onClick={() => setPencere(null)}
             >
-              Vazgeç
+              {cev("Vazgeç")}
             </button>
             <button
               type="button"
@@ -1561,7 +1675,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
                 void sil();
               }}
             >
-              Kalıcı olarak sil
+              {cev("Kalıcı olarak sil")}
             </button>
           </div>
         </Dialog>
@@ -1597,7 +1711,7 @@ function AdPenceresi(p: {
           setBekle(false);
         }}
       >
-        <label htmlFor="lab-ad-girdi">Dosya adı (uzantısız)</label>
+        <label htmlFor="lab-ad-girdi">{cev("Dosya adı (uzantısız)")}</label>
         <div className="lab-ad-satir">
           <input
             id="lab-ad-girdi"
@@ -1613,14 +1727,14 @@ function AdPenceresi(p: {
               setHata(null);
             }}
           />
-          <span className="lab-soluk">.asm</span>
+          <span className="lab-soluk">{".asm"}</span>
         </div>
         <p id="lab-ad-hata" className="lab-hata-metin" aria-live="polite">
           {hata ?? ""}
         </p>
         <div className="pb-exit-actions">
           <button type="button" className="pb-button" onClick={p.onKapat}>
-            Vazgeç
+            {cev("Vazgeç")}
           </button>
           <button
             type="submit"

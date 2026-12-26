@@ -387,7 +387,7 @@ export const L_XCHG: LessonContent = {
     {
       mistake: "XCHG AX, 5 yazmak",
       why: "MOV gibi sanılır.",
-      fix: "İki işlenen de yazılabilir olmalı.",
+      fix: "XCHG iki tarafa da yazar; sabit sayıya yazılamaz. Sabiti MOV ile yükle.",
     },
   ],
   realWorld: [

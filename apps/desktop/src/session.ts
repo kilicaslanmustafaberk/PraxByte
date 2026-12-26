@@ -19,6 +19,8 @@ export type View =
       egitim?: string;
       /** Eğitim merkezinin açık sekmesi. */
       sekme?: MerkezSekmesi;
+      /** Uygulamalar sekmesinde açılacak çalışma (0.9.5). */
+      uygulama?: string;
       /** Ders, son kalınan bölümden açılır. */
       devam?: boolean;
     }
@@ -30,6 +32,20 @@ export type View =
   | { screen: "cpplab"; editor: EditorKind }
   /** 0.8.4 görsel SQL ortamı (hazır örnekler). */
   | { screen: "sqllab" }
+  /** 0.9.5 JavaScript laboratuvarı. */
+  | { screen: "jslab" }
+  /** `proje`: meslek görevinden gelindiyse açılacak web projesi (0.9.6). */
+  | { screen: "weblab"; proje?: string }
+  /** 0.9.6 Git laboratuvarı (sanal depo). */
+  | { screen: "gitlab" }
+  /** 0.9.7 Python ve C laboratuvarları. */
+  | { screen: "pylab" }
+  | { screen: "clab" }
+  | { screen: "devrelab" }
+  /** 0.9.7 gerçek MySQL ve SQL Server. */
+  | { screen: "sqlmotor" }
+  /** 0.9.7 bütün eğitimlerin öğrenme haritası. */
+  | { screen: "harita" }
   /** 0.9.1 laboratuvar merkezi. */
   | { screen: "labs" };
 
@@ -40,11 +56,28 @@ const BOLUMLER = [
   "ilerleme",
   "sozluk",
   "karsilastirma",
+  "sorular",
+  "sinav",
+  "hatalar",
+  "sayilar",
+  "algoritmalar",
+  "sekiller",
+  "adresler",
+  "web-araclari",
+  "elektronik",
+  "meslekler",
 ] as const;
 /** Eğitimler ekranının bölümü (0.8.7). */
 export type EgitimBolumu = (typeof BOLUMLER)[number];
 
-const SEKMELER = ["genel", "dersler", "harita", "projeler", "tekrar"] as const;
+const SEKMELER = [
+  "genel",
+  "dersler",
+  "harita",
+  "uygulamalar",
+  "projeler",
+  "tekrar",
+] as const;
 /** Bir eğitimin merkezindeki sekmeler (0.9.0). */
 export type MerkezSekmesi = (typeof SEKMELER)[number];
 
@@ -89,7 +122,19 @@ export function readView(): View {
   ) {
     return v;
   }
-  if (v?.screen === "notes" || v?.screen === "sqllab" || v?.screen === "labs")
+  if (
+    v?.screen === "notes" ||
+    v?.screen === "sqllab" ||
+    v?.screen === "jslab" ||
+    v?.screen === "weblab" ||
+    v?.screen === "gitlab" ||
+    v?.screen === "harita" ||
+    v?.screen === "pylab" ||
+    v?.screen === "clab" ||
+    v?.screen === "devrelab" ||
+    v?.screen === "sqlmotor" ||
+    v?.screen === "labs"
+  )
     return v;
   if (
     (v?.screen === "lab" || v?.screen === "cpplab") &&
@@ -104,6 +149,7 @@ export function readView(): View {
       ...(v.bolum && BOLUMLER.includes(v.bolum) ? { bolum: v.bolum } : {}),
       ...(typeof v.egitim === "string" ? { egitim: v.egitim } : {}),
       ...(v.sekme && SEKMELER.includes(v.sekme) ? { sekme: v.sekme } : {}),
+      ...(typeof v.uygulama === "string" ? { uygulama: v.uygulama } : {}),
       ...(v.devam === true ? { devam: true } : {}),
     };
   if (

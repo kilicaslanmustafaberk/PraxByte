@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_LAB, LAB_UI_SCALES, type LabUiScale } from "../app/settings";
 import { updateSettings, useSettings } from "../app/settingsStore";
+import { cev } from "../dil";
 import { DEFAULT_FONT_SIZE, FONT_SIZES } from "../editor/types";
 
 /**
@@ -63,21 +64,21 @@ export function LabGorunum() {
         className="pb-icon-button lab-gorunum-dugme"
         aria-expanded={acik}
         aria-controls="lab-gorunum-panel"
-        aria-label="Yazı boyutu"
-        title="Yazı boyutu (editör ve arayüz)"
+        aria-label={cev("Yazı boyutu")}
+        title={cev("Yazı boyutu (editör ve arayüz)")}
         onClick={() => setAcik((a) => !a)}
       >
-        <span aria-hidden="true">Aa</span>
+        <span aria-hidden="true">{"Aa"}</span>
       </button>
       {acik && (
         <fieldset id="lab-gorunum-panel" className="lab-gorunum-panel">
-          <legend className="pb-sr">Yazı boyutu</legend>
+          <legend className="pb-sr">{cev("Yazı boyutu")}</legend>
           <div className="lab-gorunum-satir">
-            <span>Editör yazısı</span>
+            <span>{cev("Editör yazısı")}</span>
             <button
               type="button"
               className="pb-button lab-kucuk"
-              aria-label="Editör yazısını küçült"
+              aria-label={cev("Editör yazısını küçült")}
               disabled={yazi <= FONT_SIZES[0]}
               onClick={() => yaziAdim(-1)}
             >
@@ -87,7 +88,7 @@ export function LabGorunum() {
             <button
               type="button"
               className="pb-button lab-kucuk"
-              aria-label="Editör yazısını büyüt"
+              aria-label={cev("Editör yazısını büyüt")}
               disabled={yazi >= (FONT_SIZES.at(-1) ?? 0)}
               onClick={() => yaziAdim(1)}
             >
@@ -95,11 +96,11 @@ export function LabGorunum() {
             </button>
           </div>
           <div className="lab-gorunum-satir">
-            <span>Arayüz yazısı</span>
+            <span>{cev("Arayüz yazısı")}</span>
             <button
               type="button"
               className="pb-button lab-kucuk"
-              aria-label="Arayüz yazısını küçült"
+              aria-label={cev("Arayüz yazısını küçült")}
               disabled={olcek <= LAB_UI_SCALES[0]}
               onClick={() => olcekAdim(-1)}
             >
@@ -109,7 +110,7 @@ export function LabGorunum() {
             <button
               type="button"
               className="pb-button lab-kucuk"
-              aria-label="Arayüz yazısını büyüt"
+              aria-label={cev("Arayüz yazısını büyüt")}
               disabled={olcek >= (LAB_UI_SCALES.at(-1) ?? 0)}
               onClick={() => olcekAdim(1)}
             >
@@ -117,8 +118,11 @@ export function LabGorunum() {
             </button>
           </div>
           <p className="lab-not">
-            Windows ölçeği %{windows}. Buradaki ayarlar ona ek olarak yalnız
-            uygulamada geçerlidir ve profilinize kaydedilir.
+            {cev("Windows ölçeği %")}
+            {windows}
+            {cev(
+              ". Buradaki ayarlar ona ek olarak yalnız uygulamada geçerlidir ve profilinize kaydedilir.",
+            )}
           </p>
           <button
             type="button"
@@ -131,7 +135,7 @@ export function LabGorunum() {
               }))
             }
           >
-            Varsayılan yazı boyutlarına dön
+            {cev("Varsayılan yazı boyutlarına dön")}
           </button>
         </fieldset>
       )}

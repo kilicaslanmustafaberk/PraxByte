@@ -9,6 +9,7 @@
 //! - `arac`: LLVM-MinGW derle → bağla → çalıştır hattı (sabit seçenekler).
 //! - `paket`: dil paketi bildirimi, tam ve hızlı bütünlük denetimi, oturum boyu kilit.
 //! - `konum`: paketin Program Files altındaki yeri (bilinen klasör API'si).
+//! - `koruma`: öğrenci paketinin sıradan kullanıcıya yazmaya kapalı olduğunun denetimi.
 //! - `tani`: derleyici tanıları, satır ve UTF-16 sütun.
 //! - `oturum`: oturum ve istek kimlikleri, profil bağı, iptal, eski sonuçların atılması.
 //! - `wasi`: öğrenci kodunun hibrit hattı (C++ → WebAssembly → koşucu); yerel EXE üretmez.
@@ -25,6 +26,7 @@ pub const KONTROL_KOSUSU: bool = cfg!(feature = "kontrol-kosusu");
 
 pub mod arac;
 pub mod konum;
+pub mod koruma;
 pub mod kum;
 pub mod oturum;
 pub mod paket;

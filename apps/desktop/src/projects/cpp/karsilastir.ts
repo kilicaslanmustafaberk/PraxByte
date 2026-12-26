@@ -1,3 +1,4 @@
+import { cev } from "../../dil/index.ts";
 /**
  * C++ proje çıktısının beklenen metinle karşılaştırılması (0.7.7C). Saf işlevlerdir; program
  * çalıştırmaz. Kurallar:
@@ -44,15 +45,17 @@ function sayilarYakin(a: string, b: string, tolerans: number): boolean {
 
 function neden(b: string, g: string): string {
   if (g.includes("\uFFFD"))
-    return "Çıktıda okunamayan karakter var. Türkçe harfler UTF-8 olarak yazılmalı.";
-  if (b === g.trimEnd()) return "Satırın sonunda fazladan boşluk var.";
+    return cev(
+      "Çıktıda okunamayan karakter var. Türkçe harfler UTF-8 olarak yazılmalı.",
+    );
+  if (b === g.trimEnd()) return cev("Satırın sonunda fazladan boşluk var.");
   if (b.replace(/\s+/g, "") === g.replace(/\s+/g, ""))
-    return "Yalnız boşluklar farklı.";
+    return cev("Yalnız boşluklar farklı.");
   if (b.toLocaleLowerCase("tr") === g.toLocaleLowerCase("tr"))
-    return "Yalnız büyük-küçük harf farklı.";
+    return cev("Yalnız büyük-küçük harf farklı.");
   if (b.replace(SAYI, "#") === g.replace(SAYI, "#"))
-    return "Metin doğru, hesaplanan sayı farklı.";
-  return "Satır beklenenden farklı.";
+    return cev("Metin doğru, hesaplanan sayı farklı.");
+  return cev("Satır beklenenden farklı.");
 }
 
 /** Tek satır kuralı: aynı metin, serbest satır ya da istenmişse sayısal yakınlık. */
@@ -130,9 +133,9 @@ export function ilkFark(
       ? null
       : {
           satir: 1,
-          beklenen: "(açıklayıcı bir ileti)",
+          beklenen: cev("(açıklayıcı bir ileti)"),
           gercek: null,
-          neden: "Program hiçbir ileti yazmadı.",
+          neden: cev("Program hiçbir ileti yazmadı."),
         };
   const b = satirlar(beklenen.cikti);
   for (let i = 0; i < Math.max(b.length, g.length); i++) {
@@ -143,7 +146,7 @@ export function ilkFark(
         satir: i + 1,
         beklenen: null,
         gercek: y ?? "",
-        neden: "Çıktı burada bitmeliydi; fazladan satır yazıldı.",
+        neden: cev("Çıktı burada bitmeliydi; fazladan satır yazıldı."),
       };
     if (y === undefined)
       return {
@@ -151,8 +154,10 @@ export function ilkFark(
         beklenen: x,
         gercek: null,
         neden: satirlar(hataCiktisi).includes(x)
-          ? "Bu satır std::cerr ile yazılmış. Beklenen çıktı std::cout ile yazılmalı."
-          : "Çıktı erken bitti; bu satır yazılmadı.",
+          ? cev(
+              "Bu satır std::cerr ile yazılmış. Beklenen çıktı std::cout ile yazılmalı.",
+            )
+          : cev("Çıktı erken bitti; bu satır yazılmadı."),
       };
     if (satirUyar(beklenen, i, x, y)) continue;
     return { satir: i + 1, beklenen: x, gercek: y, neden: neden(x, y) };

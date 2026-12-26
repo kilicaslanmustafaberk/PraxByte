@@ -85,13 +85,22 @@ function Start-Px([switch]$Measure, [switch]$NoProfile, [switch]$Natural) {
     return $shownMs
 }
 # Profil ekranı açıksa test profiline girer (yoksa oluşturur).
+# Yeni profilin ilk açılışındaki karşılama penceresi menüyü örter; ESC ile kapanır.
+function Close-Welcome {
+    $kosul = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::AutomationIdProperty, 'welcome')
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.ElapsedMilliseconds -lt 6000) {
+        if ([Windows.Automation.AutomationElement]::FromHandle($script:h).FindFirst([Windows.Automation.TreeScope]::Descendants, $kosul)) { Start-Sleep -Milliseconds 300; Key $VK.Esc; Start-Sleep -Milliseconds 700; return }
+        Start-Sleep -Milliseconds 200
+    }
+}
 function Enter-Profile([string]$name) {
     if (WaitHas "Profil: $name" 1500) { return }
     if (Has 'Kim çalışıyor?') {
         if (Has "$name profilini aç*") { Press "$name profilini aç*" 'invoke' } else { Press 'Yeni profil' 'invoke' }
     }
     # Takma ad alanı ekran açılınca odaktadır.
-    if (WaitHas 'Takma ad' 3000) { Start-Sleep -Milliseconds 500; TypeText $name; PressButton 'Profil oluştur' }
+    if (WaitHas 'Takma ad' 3000) { Start-Sleep -Milliseconds 500; TypeText $name; PressButton 'Profil oluştur'; Close-Welcome }
     if (-not (WaitHas "Profil: $name" 10000)) { throw "Profile girilemedi: $name" }
     Start-Sleep -Milliseconds 800
 }
@@ -172,6 +181,34 @@ function Press([string]$pattern, [string]$kind = 'any') {
 function FocusName([string]$pattern) {
     foreach ($e in (All)) { if ($e.Current.Name -like $pattern -and $e.Current.IsKeyboardFocusable) { $e.SetFocus(); Start-Sleep -Milliseconds 400; return } }
     throw "Odaklanamadı: $pattern"
+}
+# 0.9.7 kabuğu: üst gezinmedeki düğmeler her ekranda vardır; bu yüzden ana sayfa başlığından tanınır.
+function WaitHome([int]$ms = 8000) { return (WaitHas 'Merhaba*' $ms) }
+# Eğitim merkezi > Assembly 8086 > verilen sekme.
+function Open-Course([string]$tab) {
+    Press 'Eğitimler' 'invoke'
+    if (-not (WaitHas $tab 1500)) { Press 'Assembly 8086' 'invoke' }
+    Press $tab 'select'
+}
+# Ana sayfadaki "Son çalışmaların" listesinden örnek dosyaya döner.
+function Resume-File([string]$name) { if (-not (WaitHome)) { throw 'Ana sayfa yok.' }; Press "$name*" 'invoke' }
+function Open-Projects { Open-Course 'Bitirme projeleri' }
+function Open-Lesson([string]$name) {
+    Open-Course 'Bütün dersler'
+    if (Has 'Bütün modülleri aç') { PressButton 'Bütün modülleri aç' }
+    Press "*$name*" 'invoke'
+}
+# Kaydedilen sonuçlarda hata ya da "hayır" varsa betik başarısız sayılır. Pencere durumu alanları ölçümdür, denetim değildir.
+function Exit-IfFailed {
+    $durum = 'baslik_cubugu', 'ekrani_kaplar', 'buyutulmus'
+    $kalan = @()
+    foreach ($k in $results.Keys) {
+        $v = $results[$k]
+        if ($k -eq 'HATA') { $kalan += "HATA: $v" }
+        elseif ($v -is [bool]) { if (-not $v) { $kalan += $k } }
+        elseif ($v -is [Collections.IDictionary]) { foreach ($a in $v.Keys) { if ($v[$a] -is [bool] -and -not $v[$a] -and $a -notin $durum) { $kalan += "$k.$a" } } }
+    }
+    if ($kalan.Count) { Log ('KALDI: ' + ($kalan -join '; ')); exit 1 }
 }
 function WriteSettings([string]$json) { [IO.File]::WriteAllText((Join-Path $settingsDir 'ayarlar.json'), $json, (New-Object Text.UTF8Encoding $false)) }
 function ReadMeasure {

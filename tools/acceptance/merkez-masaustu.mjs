@@ -45,7 +45,7 @@ try {
 	await tikla(q("#welcome + p + div button:last-child"));
 	await bekle(q(".pb-home"));
 	await git({});
-	await bekle(`document.querySelectorAll(".pb-egitim-karti").length === 3`);
+	await bekle(`document.querySelectorAll(".pb-egitim-karti").length === 9`);
 	assert.equal(await d(`!!${q(".pb-devam")}`), false, "yeni öğrencide uydurma ilerleme yok");
 	assert.ok(await d(`[...document.querySelectorAll(".pb-egitim-karti img, .pb-devam img")].every((i) => i.complete && i.naturalWidth > 0)`), "kapaklar yüklendi");
 	await cek("egitimler-yeni-ogrenci");

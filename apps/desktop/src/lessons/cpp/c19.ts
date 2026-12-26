@@ -222,7 +222,7 @@ const lessons = [
       "weak pointer",
       "std::weak_ptr paylaşılan nesneyi yaşatmaz. lock() ile geçici bir shared_ptr al ve erişmeden önce dolu olduğunu denetle.",
     ],
-    "make_unique tek sahip oluşturur. get() ile alınan ham işaretçi ödünçtür, delete çağırma. make_shared ortak sahiplik başlatır. Son güçlü sahip ayrılınca nesne yıkılır. A ve B birbirini shared_ptr ile tutarsa dış bağlantılar kopsa bile sayaçlar sıfırlanmaz. Geri bağlantıyı weak_ptr yap. use_count anlık bilgi verir, eşzamanlı erişim için kilit sağlamaz.",
+    "make_unique tek sahip oluşturur. unique_ptr kopyalanamaz, çünkü kopya ikinci bir sahip demektir; sahiplik std::move(p) ile devredilir ve p boş kalır (ayrıntısı sonraki derste). get() ile alınan ham işaretçi ödünçtür, delete çağırma. make_shared ortak sahiplik başlatır. Son güçlü sahip ayrılınca nesne yıkılır. A ve B birbirini shared_ptr ile tutarsa dış bağlantılar kopsa bile sayaçlar sıfırlanmaz. Geri bağlantıyı weak_ptr yap. use_count anlık bilgi verir, eşzamanlı erişim için kilit sağlamaz.",
     ["memory"],
     [],
     [
@@ -376,7 +376,7 @@ const lessons = [
     ],
     [
       "Belgenin bir kopyasını düzenlemek",
-      "Altı nokta ile tek noktayı karıştırma. Belge a{{6}} tek elemanlı bir vektör kurar. Yeni b belgesinin ilk noktası 7 olduğunda özgün nokta 6 kalır. İkinci işlevde b zaten vardır. Atama 1 değerini 6 ile değiştirir ve dönüş ifadesi buna 1 ekler.",
+      "Altı nokta ile tek noktayı karıştırma. Belge a{{6}} tek elemanlı bir vektör kurar. Yeni b belgesinin ilk noktası 7 olduğunda özgün nokta 6 kalır. İkinci fonksiyonda b zaten vardır. Atama 1 değerini 6 ile değiştirir ve dönüş ifadesi buna 1 ekler.",
       "Noktalar yerine bir dosya tanıtıcısı sakladığını düşün. Aynı tanıtıcıyı iki kez kapatmak hatadır. Önce kaynağı bir sahip sınıfına bırakmayı dene. Kopya anlamlı değilse kopya kurucusunu ve kopya atamasını kapat. Taşımaya izin verirsen eski sahibin yıkıcısı da güvenle çalışabilmeli.",
     ],
   ),

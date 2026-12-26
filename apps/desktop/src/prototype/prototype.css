@@ -100,11 +100,6 @@
 .pb-editor-host > .cm-editor {
   height: 100%;
 }
-.pb-editor-loading {
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-}
 .pb-saved-diff {
   font-size: 16px;
   font-weight: 600;
@@ -165,8 +160,8 @@
   background: var(--hover);
 }
 .pb-file-btn[aria-current="true"] {
-  background: #213021;
-  border-color: #33503a;
+  background: var(--secili);
+  border-color: var(--secili-cizgi);
 }
 .pb-file-lang {
   color: var(--muted);
@@ -296,14 +291,14 @@
 .pb-callout {
   margin: 10px 0 6px;
   padding: 10px 12px;
-  border: 1px solid #2c4660;
+  border: 1px solid var(--secili-cizgi);
   border-radius: var(--radius);
-  background: #15212c;
+  background: var(--secili);
 }
 .pb-confirm {
   margin-top: 8px;
   padding: 10px;
-  border: 1px solid #5a3633;
+  border: 1px solid var(--error-cizgi);
   border-radius: 6px;
 }
 .pb-confirm div {

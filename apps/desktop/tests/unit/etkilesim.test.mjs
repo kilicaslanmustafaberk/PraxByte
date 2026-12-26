@@ -16,6 +16,10 @@ import { genis } from "../../src/lessons/tsql/genis.ts";
 import { sorguSonucu } from "../../src/lessons/tsql/tablo.ts";
 import { Bolum, Ogrenci } from "../../src/lessons/tsql/veri.ts";
 import { EK_COZUM } from "./etkilesim-ek-cozum.mjs";
+import { EK2_COZUM } from "./etkilesim-ek2-cozum.mjs";
+import { EK3_COZUM } from "./etkilesim-ek3-cozum.mjs";
+import { EK4_COZUM } from "./etkilesim-ek4-cozum.mjs";
+import { JS_COZUM } from "./js-etkilesim-cozum.mjs";
 
 const duz = (s) => s.replaceAll("**", "");
 
@@ -194,6 +198,10 @@ test("SQL konuları genel sorgu değerlendiricisiyle aynı sonucu verir", () => 
 test("her görevin bir çözümü vardır ve başlangıç değerleri görevi çözmez", () => {
   const cozum = {
     ...EK_COZUM,
+    ...EK2_COZUM,
+    ...EK3_COZUM,
+    ...EK4_COZUM,
+    ...JS_COZUM,
     degisken: [
       { a: 5, y: 5 },
       { a: 5, y: -5 },
@@ -237,7 +245,18 @@ test("her görevin bir çözümü vardır ve başlangıç değerleri görevi ç�
 });
 
 // Koddan alınan bu parçalar HTML ya da kalın yazı işareti değildir.
-const KOD = ["static_cast<double>", "*p", "COUNT(*)"];
+const KOD = [
+  "static_cast<double>",
+  "static_cast<int>",
+  "*(d + 2)",
+  "*p",
+  "COUNT(*)",
+  "5 * c",
+  "#include <iostream>",
+  "optional<int>",
+  "başına * konur",
+  "*it",
+];
 
 test("anlatım metninde HTML ya da kapanmamış işaret yoktur", () => {
   for (const k of Object.values(KONULAR))

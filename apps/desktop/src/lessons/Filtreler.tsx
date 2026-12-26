@@ -1,3 +1,4 @@
+import { cev } from "../dil";
 import { CATALOG } from "./catalog";
 
 export const DILLER = [
@@ -44,9 +45,9 @@ export const DilSecimi = (props: {
   degistir: (v: string) => void;
 }) => (
   <Secim
-    ad="Dil"
+    ad={cev("Dil")}
     deger={props.deger}
-    secenekler={[["", "Tüm diller"], ...DILLER]}
+    secenekler={[["", cev("Tüm diller")], ...DILLER]}
     degistir={props.degistir}
   />
 );
@@ -58,11 +59,11 @@ export const KonuSecimi = (props: {
   degistir: (v: string) => void;
 }) => (
   <Secim
-    ad="Konu"
+    ad={cev("Konu")}
     deger={props.deger}
     kapali={!props.dil}
     secenekler={[
-      ["", props.dil ? "Tüm konular" : "Önce dil seç"],
+      ["", props.dil ? cev("Tüm konular") : cev("Önce dil seç")],
       ...konular(props.dil),
     ]}
     degistir={props.degistir}

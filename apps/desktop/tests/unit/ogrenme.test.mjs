@@ -63,9 +63,11 @@ test("terim anahtarı yazım farklarını birleştirir, dilleri ayırır", () =>
   );
 });
 
+const UC_KURGU = ["web", "git", "javascript", "python", "c", "elektronik"];
 test("aynı tohum aynı soruyu verir; dizindeki tür tohumdan bilinir; doğru yanıt kabul edilir", async () => {
   let farkli = 0;
   let toplam = 0;
+  let sabit = 0;
   for (const m of CATALOG) {
     const c = await m.load();
     for (const [i, g] of c.exercises.entries()) {
@@ -81,7 +83,10 @@ test("aynı tohum aynı soruyu verir; dizindeki tür tohumdan bilinir; doğru ya
         const v = dogruYanitDenetimi(a);
         assert.equal(v.status, "ok", `${m.id} ${g.id} ${seed}: ${v.message}`);
         assert.ok(soruGecerli(a), `${m.id} ${g.id} ${seed}`);
-        if (k >= n) {
+        // Bu dillerde boşluk soruları üç ayrı kurgudur; aynı kurguda sayı değişmez.
+        if (k >= n && UC_KURGU.includes(m.course.id) && a.kind === "fill")
+          sabit++;
+        else if (k >= n) {
           toplam++;
           if (soruOzeti(a) !== soruOzeti(g.make(seed - n * 987_654))) farkli++;
         }
@@ -90,6 +95,8 @@ test("aynı tohum aynı soruyu verir; dizindeki tür tohumdan bilinir; doğru ya
   }
   // Yeni değer isteyen sorular gerçekten değişmeli.
   assert.ok(farkli / toplam > 0.9, `${farkli}/${toplam}`);
+  const webDersi = CATALOG.filter((m) => UC_KURGU.includes(m.course.id)).length;
+  assert.ok(sabit <= 3 * webDersi, `${sabit} sabit boşluk sorusu`);
 });
 
 test("içerik değişirse özet değişir, ipucu düzeltmesi değiştirmez", async () => {

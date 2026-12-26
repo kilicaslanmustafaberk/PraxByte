@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { cev } from "../dil";
 import { CATALOG } from "../lessons/catalog";
 import { dizinYukle } from "../lessons/dizin";
 import type { OgrenmeDurumu } from "../lessons/durum";
 import { ExerciseCard } from "../lessons/Exercises";
+import { kodDili } from "../lessons/kodRengi";
 import type { Ogrenme } from "../lessons/ogrenme";
 import {
   type Aday,
@@ -100,27 +102,32 @@ export function HizliPratik(props: {
   const yanlis = props.durum.history.filter((h) => !h.lastOk).length;
   return (
     <section className="pb-ana-pratik" aria-labelledby="pb-pratik-baslik">
-      <h2 id="pb-pratik-baslik">Hızlı pratik</h2>
+      <h2 id="pb-pratik-baslik">{cev("Hızlı pratik")}</h2>
       {secilen === null && (
         <p className="pb-muted pb-bekle" role="status">
-          Soru hazırlanıyor…
+          {cev("Soru hazırlanıyor…")}
         </p>
       )}
       {secilen === "yok" && (
         <p className="pb-muted">
           {ogrenilenler(props.durum).size > 0
-            ? "Çalıştığın derslerin soruları buraya sığmıyor. Pratik ekranında çözebilirsin."
-            : "Bir dersi tamamlayınca o dersten kısa bir soru burada görünür."}
+            ? cev(
+                "Çalıştığın derslerin soruları buraya sığmıyor. Pratik ekranında çözebilirsin.",
+              )
+            : cev(
+                "Bir dersi tamamlayınca o dersten kısa bir soru burada görünür.",
+              )}
         </p>
       )}
       {secilen && secilen !== "yok" && (
         <>
-          <p className="pb-muted">{`Konu: ${secilen.ders}`}</p>
+          <p className="pb-muted">{cev("Konu: {0}", secilen.ders)}</p>
           <ExerciseCard
             key={`${secilen.soru.soru}-${secilen.soru.seed}`}
             gen={secilen.gen}
             initialSeed={secilen.soru.seed}
             fromReview={false}
+            dil={kodDili(secilen.soru.ders)}
             sabit
             onAttempt={(y) =>
               props.deneme({
@@ -136,7 +143,7 @@ export function HizliPratik(props: {
       <div className="pb-actions">
         {secilen && secilen !== "yok" && (
           <button type="button" className="pb-button" onClick={baska}>
-            Başka soru
+            {cev("Başka soru")}
           </button>
         )}
         <button
@@ -144,7 +151,7 @@ export function HizliPratik(props: {
           className="pb-button"
           onClick={() => props.onBolum("pratik")}
         >
-          Karışık pratik
+          {cev("Karışık pratik")}
         </button>
         {yanlis > 0 && (
           <button
@@ -152,7 +159,7 @@ export function HizliPratik(props: {
             className="pb-button"
             onClick={() => props.onBolum("yanlislar")}
           >
-            {`Yanlışlarım (${yanlis})`}
+            {cev("Yanlışlarım ({0})", yanlis)}
           </button>
         )}
       </div>

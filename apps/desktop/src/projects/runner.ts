@@ -1,3 +1,4 @@
+import { cev } from "../dil/index.ts";
 /**
  * Arayüz tarafı değerlendirme yöneticisi (K43). Aynı anda tek değerlendirme yürür; yenisi
  * başlarsa eskisi iptal edilir. Her istek bir numara taşır: eski veya iptal edilmiş
@@ -5,10 +6,18 @@
  * iptalde işçi durdurulur (sonsuz döngü arayüzü dondurmaz); sonraki istek yeni işçi açar.
  */
 import { LIMITS } from "./asm8086/evaluator.ts";
+import type { JsDegerlendirilen } from "./js/degerlendir.ts";
 import type { EvalMode, EvalReport, EvalStatus } from "./types.ts";
 
 export interface Runner {
-  run(projectId: string, code: string, mode: EvalMode): Promise<EvalReport>;
+  /** `sureMs`: bütün değerlendirmenin süresi; verilmezse eğitim modelinin sınırı. */
+  run(
+    projectId: string,
+    code: string,
+    mode: EvalMode,
+    sureMs?: number,
+    js?: JsDegerlendirilen,
+  ): Promise<EvalReport>;
   cancel(): void;
   dispose(): void;
   /** Açık işçi sayısı (temizlik sınaması için). */
@@ -73,7 +82,11 @@ export function createRunner(
       if (!current || data.runId !== current.runId) return;
       if (data.failure !== undefined)
         finish(
-          ended(current, "error", "Değerlendirme yapılamadı. Yeniden dene."),
+          ended(
+            current,
+            "error",
+            cev("Değerlendirme yapılamadı. Yeniden dene."),
+          ),
         );
       else finish(data);
     };
@@ -82,7 +95,11 @@ export function createRunner(
       kill();
       if (current)
         finish(
-          ended(current, "error", "Değerlendirme yapılamadı. Yeniden dene."),
+          ended(
+            current,
+            "error",
+            cev("Değerlendirme yapılamadı. Yeniden dene."),
+          ),
         );
     };
     worker = w;
@@ -92,11 +109,11 @@ export function createRunner(
   const cancel = () => {
     if (!current) return;
     kill();
-    finish(ended(current, "cancelled", "Değerlendirme durduruldu."));
+    finish(ended(current, "cancelled", cev("Değerlendirme durduruldu.")));
   };
 
   return {
-    run(projectId, code, mode) {
+    run(projectId, code, mode, sureMs = LIMITS.totalMs, js) {
       cancel();
       if (disposed) return Promise.reject(new Error("Değerlendirici kapalı."));
       const runId = next++;
@@ -109,17 +126,22 @@ export function createRunner(
             ended(
               current,
               "timeout",
-              `Değerlendirme ${LIMITS.totalMs / 1000} saniyede bitmedi ve durduruldu. Kodda çok uzun bir döngü olabilir.`,
+              cev(
+                "Değerlendirme {0} saniyede bitmedi ve durduruldu. Kodda çok uzun bir döngü olabilir.",
+                sureMs / 1000,
+              ),
             ),
           );
-        }, LIMITS.totalMs);
+        }, sureMs);
         current = { runId, projectId, mode, resolve, timer, started };
         try {
-          ensure().postMessage({ runId, projectId, code, mode });
+          ensure().postMessage({ runId, projectId, code, mode, js });
         } catch {
           kill();
           if (current)
-            finish(ended(current, "error", "Değerlendirici başlatılamadı."));
+            finish(
+              ended(current, "error", cev("Değerlendirici başlatılamadı.")),
+            );
         }
       });
     },

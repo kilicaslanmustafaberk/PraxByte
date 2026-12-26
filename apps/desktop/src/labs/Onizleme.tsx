@@ -1,6 +1,16 @@
+import { cev } from "../dil";
 import { Bolum, Ogrenci } from "../lessons/tsql/veri";
 
-export type LabId = "asm8086" | "cpp" | "tsql";
+export type LabId =
+  | "asm8086"
+  | "cpp"
+  | "tsql"
+  | "javascript"
+  | "web"
+  | "git"
+  | "python"
+  | "c"
+  | "elektronik";
 
 function Kod(props: { satirlar: string[]; etkin: number }) {
   return (
@@ -70,8 +80,123 @@ export function Onizleme({ lab }: { lab: LabId }) {
             etkin={2}
           />
           <pre className="pb-oniz-kod" data-terminal>
-            {"Tur 1\nTur 2\nTur 3\n\nÇıkış kodu: 0"}
+            {cev("Tur 1\nTur 2\nTur 3\n\nÇıkış kodu: 0")}
           </pre>
+        </>
+      )}
+      {lab === "javascript" && (
+        <>
+          <Kod
+            satirlar={[
+              "let toplam = 0;",
+              "for (const n of [1, 2, 3, 4, 5]) {",
+              "  toplam += n;",
+              "}",
+              "console.log(toplam);",
+            ]}
+            etkin={2}
+          />
+          <pre className="pb-oniz-kod" data-terminal>
+            {cev("15\n\nProgram bitti.")}
+          </pre>
+        </>
+      )}
+      {lab === "elektronik" && (
+        <>
+          <Kod
+            satirlar={[
+              "void loop() {",
+              "  digitalWrite(13, HIGH);",
+              "  delay(1000);",
+              "  digitalWrite(13, LOW);",
+              "  delay(500);",
+              "}",
+            ]}
+            etkin={1}
+          />
+          <svg viewBox="0 0 150 60" className="pb-oniz-devre">
+            <title>{cev("Devre")}</title>
+            <path d="M10 50V20H34M74 20H96M124 20H140V50H10" />
+            <rect x="34" y="12" width="40" height="16" rx="6" />
+            <circle cx="110" cy="20" r="13" />
+          </svg>
+        </>
+      )}
+      {lab === "c" && (
+        <>
+          <Kod
+            satirlar={[
+              "int sayi = 7;",
+              "int *adres = &sayi;",
+              "*adres = 12;",
+              'printf("%d\\n", sayi);',
+            ]}
+            etkin={2}
+          />
+          <pre className="pb-oniz-kod" data-terminal>
+            {cev("12\n\nProgram başarıyla bitti.")}
+          </pre>
+        </>
+      )}
+      {lab === "python" && (
+        <>
+          <Kod
+            satirlar={[
+              "toplam = 0",
+              "for n in [1, 2, 3, 4, 5]:",
+              "    toplam += n",
+              'print("Toplam:", toplam)',
+            ]}
+            etkin={2}
+          />
+          <pre className="pb-oniz-kod" data-terminal>
+            {cev("Toplam: 15\n\nProgram bitti.")}
+          </pre>
+        </>
+      )}
+      {lab === "git" && (
+        <>
+          <Kod
+            satirlar={[
+              "git switch -c menu",
+              "git add menu.txt",
+              "git commit -m 'Menü'",
+              "git switch main",
+              "git merge menu",
+            ]}
+            etkin={4}
+          />
+          <svg className="pb-oniz-dal" aria-hidden="true" viewBox="0 0 150 90">
+            <path d="M15 65H135M15 65Q40 65 45 25H95Q105 65 135 65" />
+            {[
+              [15, 65],
+              [60, 25],
+              [95, 25],
+              [80, 65],
+              [135, 65],
+            ].map(([x, y]) => (
+              <circle key={`${x}-${y}`} cx={x} cy={y} r="7" />
+            ))}
+          </svg>
+        </>
+      )}
+      {lab === "web" && (
+        <>
+          <Kod
+            satirlar={[
+              ".kart {",
+              "  width: 120px;",
+              "  padding: 12px;",
+              "  border: 4px solid;",
+              "}",
+            ]}
+            etkin={2}
+          />
+          <div className="pb-oniz-kutu">
+            <span>
+              <b>{"120"}</b>
+            </span>
+          </div>
         </>
       )}
       {lab === "tsql" && (
@@ -88,8 +213,8 @@ export function Onizleme({ lab }: { lab: LabId }) {
           <table>
             <tbody>
               <tr>
-                <th>Ad</th>
-                <th>BolumId</th>
+                <th>{cev("Ad")}</th>
+                <th>{"BolumId"}</th>
               </tr>
               {ogrenciler.map((o, i) => (
                 <tr key={String(o[0])} data-etkin={!i || undefined}>
@@ -102,8 +227,8 @@ export function Onizleme({ lab }: { lab: LabId }) {
           <table>
             <tbody>
               <tr>
-                <th>Ad</th>
-                <th>Bolum</th>
+                <th>{cev("Ad")}</th>
+                <th>{"Bolum"}</th>
               </tr>
               {ogrenciler.map((o, i) => (
                 <tr key={String(o[0])} data-etkin={!i || undefined}>

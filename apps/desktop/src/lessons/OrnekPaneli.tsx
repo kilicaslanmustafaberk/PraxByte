@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from "react";
+import { cev, cevAd } from "../dil";
 import { useProfileState } from "../profile/store";
 import { AkisSemasi } from "./AkisSemasi";
 import { akisAdimi, akisCikar, degiskenDurumu } from "./akis";
@@ -29,21 +30,21 @@ export function OrnekPaneli(props: {
   const adimli = o.iz || o.demo || o.sorgu || o.betik;
   return (
     <section className="pb-demo pb-ornek" aria-labelledby="pb-ornek-baslik">
-      <h2 id="pb-ornek-baslik">Adım adım izle</h2>
+      <h2 id="pb-ornek-baslik">{cev("Adım adım izle")}</h2>
       {ornekler.length > 1 ? (
         <label className="pb-secim pb-ornek-secim">
-          <span>Gösterilen örnek</span>
+          <span>{cev("Gösterilen örnek")}</span>
           <select value={o.id} onChange={(e) => props.onSec(e.target.value)}>
             {ornekler.map((x) => (
               <option key={x.id} value={x.id}>
-                {`${x.ad}${x.iz || x.demo || x.sorgu || x.betik ? "" : " (yalnız kod ve çıktı)"}`}
+                {`${x.ad}${x.iz || x.demo || x.sorgu || x.betik ? "" : cev(" (yalnız kod ve çıktı)")}`}
               </option>
             ))}
           </select>
         </label>
       ) : (
         <p className="pb-ornek-ad">
-          Gösterilen örnek: <strong>{o.ad}</strong>
+          {cev("Gösterilen örnek:")} <strong>{o.ad}</strong>
         </p>
       )}
       {o.demo && <Demo key={o.id} lesson={props.lesson} />}
@@ -55,19 +56,20 @@ export function OrnekPaneli(props: {
           <Code lines={o.bolum.code ?? []} dil="cpp" />
           {o.bolum.input && (
             <div className="pb-io-block">
-              <span>Klavyeden girilenler</span>
+              <span>{cev("Klavyeden girilenler")}</span>
               <pre className="pb-io">{o.bolum.input.join("\n")}</pre>
             </div>
           )}
           {o.bolum.output && (
             <div className="pb-io-block">
-              <span>Beklenen çıktı</span>
+              <span>{cev("Beklenen çıktı")}</span>
               <pre className="pb-io">{o.bolum.output.join("\n")}</pre>
             </div>
           )}
           <p className="pb-demo-note">
-            Bu örneğin adım adım izlemesi yok; kodu ve beklenen çıktısı
-            gösteriliyor.
+            {cev(
+              "Bu örneğin adım adım izlemesi yok; kodu ve beklenen çıktısı gösteriliyor.",
+            )}
           </p>
         </>
       )}
@@ -90,7 +92,7 @@ function Demo({ lesson }: { lesson: LessonContent }) {
   return (
     <>
       {trying && source && session && (
-        <Suspense fallback={<p>Laboratuvar açılıyor…</p>}>
+        <Suspense fallback={<p>{cev("Laboratuvar açılıyor…")}</p>}>
           <LessonLab
             source={source}
             session={session}
@@ -112,7 +114,7 @@ function Demo({ lesson }: { lesson: LessonContent }) {
               disabled={i === 0}
               onClick={() => setI(i - 1)}
             >
-              Önceki adım
+              {cev("Önceki adım")}
             </button>
             <button
               type="button"
@@ -120,7 +122,7 @@ function Demo({ lesson }: { lesson: LessonContent }) {
               disabled={i === steps.length - 1}
               onClick={() => setI(i + 1)}
             >
-              Sonraki adım
+              {cev("Sonraki adım")}
             </button>
             <button
               type="button"
@@ -128,7 +130,7 @@ function Demo({ lesson }: { lesson: LessonContent }) {
               disabled={i === 0}
               onClick={() => setI(0)}
             >
-              Baştan
+              {cev("Baştan")}
             </button>
             {source && session && (
               <button
@@ -136,18 +138,18 @@ function Demo({ lesson }: { lesson: LessonContent }) {
                 className="pb-button"
                 onClick={() => openLab(true)}
               >
-                Laboratuvarda dene
+                {cev("Laboratuvarda dene")}
               </button>
             )}
           </div>
         </div>
         <table className="pb-demo-regs">
-          <caption>{`Adım ${i} / ${steps.length - 1}`}</caption>
+          <caption>{cev("Adım {0} / {1}", i, steps.length - 1)}</caption>
           <thead>
             <tr>
-              <th scope="col">Ad</th>
-              <th scope="col">Önce</th>
-              <th scope="col">Sonra</th>
+              <th scope="col">{cev("Ad")}</th>
+              <th scope="col">{cev("Önce")}</th>
+              <th scope="col">{cev("Sonra")}</th>
             </tr>
           </thead>
           <tbody>
@@ -159,7 +161,7 @@ function Demo({ lesson }: { lesson: LessonContent }) {
                 <tr key={k} data-changed={changed || undefined}>
                   <th scope="row">{keyLabel(k)}</th>
                   <td>{i === 0 ? "–" : formatValue(k, a, d.format)}</td>
-                  <td>{`${formatValue(k, b, d.format)}${changed ? " · değişti" : ""}`}</td>
+                  <td>{`${formatValue(k, b, d.format)}${changed ? cev(" · değişti") : ""}`}</td>
                 </tr>
               );
             })}
@@ -167,10 +169,11 @@ function Demo({ lesson }: { lesson: LessonContent }) {
         </table>
       </div>
       <p className="pb-demo-note">
-        Hazır örnek: kod ve değerler ders için önceden belirlendi. Bu ekran kod
-        çalıştırmaz; satırları senin yerine izler.
+        {cev(
+          "Hazır örnek: kod ve değerler ders için önceden belirlendi. Bu ekran kod çalıştırmaz; satırları senin yerine izler.",
+        )}
       </p>
-      <p className="pb-demo-note">{d.assumption}</p>
+      <p className="pb-demo-note">{cevAd(d.assumption)}</p>
     </>
   );
 }
@@ -181,26 +184,26 @@ function IzBilgisi({ b, satir }: { b: AdimBilgisi; satir: number }) {
   return (
     <dl className="pb-iz-bilgi">
       <div>
-        <dt>Çalışan satır</dt>
+        <dt>{cev("Çalışan satır")}</dt>
         <dd>{satir + 1}</dd>
       </div>
       {b.turlar.map((t, n) => (
         <div key={t.satir}>
           <dt>
             {!cok
-              ? "Döngü turu"
+              ? cev("Döngü turu")
               : n === 0
-                ? "Dış döngü turu"
+                ? cev("Dış döngü turu")
                 : n === b.turlar.length - 1
-                  ? "İç döngü turu"
-                  : "Ara döngü turu"}
+                  ? cev("İç döngü turu")
+                  : cev("Ara döngü turu")}
           </dt>
           <dd>{t.tur}</dd>
         </div>
       ))}
       {b.kosul && (
         <div data-sonuc={b.kosul.sonuc}>
-          <dt>Koşul</dt>
+          <dt>{cev("Koşul")}</dt>
           <dd>
             <code>{b.kosul.kosul}</code>
             {b.kosul.degerli && (
@@ -210,7 +213,7 @@ function IzBilgisi({ b, satir }: { b: AdimBilgisi; satir: number }) {
               </>
             )}
             {" → "}
-            <strong>{b.kosul.sonuc ? "doğru" : "yanlış"}</strong>
+            <strong>{b.kosul.sonuc ? cev("doğru") : cev("yanlış")}</strong>
           </dd>
         </div>
       )}
@@ -232,7 +235,7 @@ function TraceView({ trace }: { trace: Trace }) {
         <div>
           <Code lines={trace.code} active={step.line} dil="cpp" />
           <p role="status" className="pb-demo-text">
-            {step.note}
+            {cevAd(step.note)}
           </p>
           <div className="pb-ex-actions">
             <button
@@ -241,7 +244,7 @@ function TraceView({ trace }: { trace: Trace }) {
               disabled={i === 0}
               onClick={() => setI(i - 1)}
             >
-              Önceki adım
+              {cev("Önceki adım")}
             </button>
             <button
               type="button"
@@ -249,7 +252,7 @@ function TraceView({ trace }: { trace: Trace }) {
               disabled={i === trace.steps.length - 1}
               onClick={() => setI(i + 1)}
             >
-              Sonraki adım
+              {cev("Sonraki adım")}
             </button>
             <button
               type="button"
@@ -257,7 +260,7 @@ function TraceView({ trace }: { trace: Trace }) {
               disabled={i === 0}
               onClick={() => setI(0)}
             >
-              Baştan
+              {cev("Baştan")}
             </button>
           </div>
         </div>
@@ -265,12 +268,14 @@ function TraceView({ trace }: { trace: Trace }) {
           {b && step.line !== null && <IzBilgisi b={b} satir={step.line} />}
           {trace.vars.length > 0 && (
             <table className="pb-demo-regs">
-              <caption>{`Adım ${i} / ${trace.steps.length - 1}`}</caption>
+              <caption>
+                {cev("Adım {0} / {1}", i, trace.steps.length - 1)}
+              </caption>
               <thead>
                 <tr>
-                  <th scope="col">Değişken</th>
-                  <th scope="col">Önce</th>
-                  <th scope="col">Sonra</th>
+                  <th scope="col">{cev("Değişken")}</th>
+                  <th scope="col">{cev("Önce")}</th>
+                  <th scope="col">{cev("Sonra")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -280,7 +285,7 @@ function TraceView({ trace }: { trace: Trace }) {
                     <tr key={k} data-changed={v.degisti || undefined}>
                       <th scope="row">{k}</th>
                       <td>{v.once}</td>
-                      <td>{`${v.sonra}${v.degisti ? " · değişti" : ""}`}</td>
+                      <td>{`${v.sonra}${v.degisti ? cev(" · değişti") : ""}`}</td>
                     </tr>
                   );
                 })}
@@ -288,16 +293,18 @@ function TraceView({ trace }: { trace: Trace }) {
             </table>
           )}
           {trace.vars.length === 0 && (
-            <p className="pb-demo-note">{`Adım ${i} / ${trace.steps.length - 1}`}</p>
+            <p className="pb-demo-note">
+              {cev("Adım {0} / {1}", i, trace.steps.length - 1)}
+            </p>
           )}
           {trace.input && (
             <div className="pb-io-block">
-              <span>Klavyeden girilenler</span>
+              <span>{cev("Klavyeden girilenler")}</span>
               <pre className="pb-io">{trace.input.join("\n")}</pre>
             </div>
           )}
           <div className="pb-io-block">
-            <span>Ekran çıktısı (bu adıma kadar)</span>
+            <span>{cev("Ekran çıktısı (bu adıma kadar)")}</span>
             <pre className="pb-io">
               {step.out.length ? step.out.join("\n") : " "}
             </pre>
@@ -308,10 +315,13 @@ function TraceView({ trace }: { trace: Trace }) {
         </div>
       </div>
       <p className="pb-demo-note">
-        Hazır örnek: değerler ders için önceden hazırlandı ve derleyiciyle
-        sınandı. Bu ekran kod çalıştırmaz; satırları senin yerine izler.
+        {cev(
+          "Hazır örnek: değerler ders için önceden hazırlandı ve derleyiciyle sınandı. Bu ekran kod çalıştırmaz; satırları senin yerine izler.",
+        )}
       </p>
-      {trace.assumption && <p className="pb-demo-note">{trace.assumption}</p>}
+      {trace.assumption && (
+        <p className="pb-demo-note">{cevAd(trace.assumption)}</p>
+      )}
     </>
   );
 }

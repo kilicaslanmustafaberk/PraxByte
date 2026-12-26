@@ -13,7 +13,7 @@ import type {
 } from "./cpp";
 import type { KonuId } from "./dersler";
 import { Parcalar } from "./Parcalar";
-import type { ParcaDurumu } from "./parca";
+import type { ParcaDurumu, SatirIsareti } from "./parca";
 import {
   BOLUM_SATIRLARI,
   type Hucre,
@@ -507,9 +507,11 @@ function Tablo(props: {
   ad: string;
   sutunlar: string[];
   satirlar: Hucre[][];
-  durum?: (i: number) => "etkin" | "elendi" | "gecti" | undefined;
+  durum?: (i: number) => SatirIsareti | undefined;
   secili?: number[];
   bos?: string;
+  /** Uçan sütun adının kaynağı ya da hedefi. */
+  u?: (j: number) => string;
 }) {
   return (
     <table className="pb-et-tablo">
@@ -520,6 +522,7 @@ function Tablo(props: {
             <th
               key={s}
               scope="col"
+              data-u={props.u?.(j)}
               data-secili={e(!!props.secili?.includes(j))}
             >
               {s}
@@ -563,6 +566,7 @@ function Select({ d }: { d: SelectDurumu }) {
         sutunlar={SELECT_SUTUNLARI}
         satirlar={SELECT_SATIRLARI}
         secili={d.secili}
+        u={(j) => `s${j}`}
       />
       <Tablo
         ad="Sonuç"
@@ -573,6 +577,7 @@ function Select({ d }: { d: SelectDurumu }) {
             : []
         }
         bos="Henüz sütun seçilmedi"
+        u={(j) => `r${j}`}
       />
     </div>
   );
@@ -594,7 +599,9 @@ function Where({ d }: { d: WhereDurumu }) {
               ? undefined
               : d.sonuclar[i]
                 ? "gecti"
-                : "elendi"
+                : d.sonuclar[i] === null
+                  ? "bilinmez"
+                  : "elendi"
         }
       />
       <Tablo
@@ -607,30 +614,51 @@ function Where({ d }: { d: WhereDurumu }) {
 }
 
 function Join({ d }: { d: JoinDurumu }) {
-  const id = d.i === null ? null : BOLUM_SATIRLARI[d.i]?.[0];
+  // Bakılmış bölümlerin çizgileri kalır, o an bakılan belirgindir.
+  const c = BOLUM_SATIRLARI.slice(0, d.bakilan).flatMap((b, a) => {
+    const es = d.ogrenciler.flatMap((o, n) => (o[2] === b[0] ? [n] : []));
+    const e = a === d.i;
+    return es.length
+      ? es.map((n) => ({ a, b: n, e }))
+      : [{ a, b: null as number | null, e }];
+  });
   return (
-    <div className="pb-et-sira">
-      <Tablo
-        ad="Bolum (b), sol"
-        sutunlar={["BolumId", "Ad"]}
-        satirlar={BOLUM_SATIRLARI}
-        durum={(i) => (i === d.i ? "etkin" : undefined)}
+    <>
+      <Parcalar
+        l={[
+          {
+            t: "esle",
+            sol: {
+              ad: "Bolum (b), sol",
+              s: ["BolumId", "Ad"],
+              r: BOLUM_SATIRLARI,
+              d: BOLUM_SATIRLARI.map((_, i) => (i === d.i ? "etkin" : null)),
+            },
+            sag: {
+              ad: "Ogrenci (o), sağ",
+              s: ["BolumId", "OgrenciNo", "Ad"],
+              r: d.ogrenciler.map(([no, ad, b]) => [
+                b ?? null,
+                no ?? null,
+                ad ?? null,
+              ]),
+              d: d.ogrenciler.map((_, n) =>
+                c.some((x) => x.e && x.b === n) ? "etkin" : null,
+              ),
+            },
+            c,
+          },
+        ]}
       />
-      <Tablo
-        ad="Ogrenci (o), sağ"
-        sutunlar={["OgrenciNo", "Ad", "BolumId"]}
-        satirlar={d.ogrenciler}
-        durum={(i) =>
-          id !== null && d.ogrenciler[i]?.[2] === id ? "etkin" : undefined
-        }
-      />
-      <Tablo
-        ad="Sonuç"
-        sutunlar={["Bolum", "Ogrenci"]}
-        satirlar={d.sonuc}
-        durum={(i) => (i >= d.sonuc.length - d.yeni ? "etkin" : undefined)}
-      />
-    </div>
+      <div className="pb-et-sira">
+        <Tablo
+          ad="Sonuç"
+          sutunlar={["Bolum", "Ogrenci"]}
+          satirlar={d.sonuc}
+          durum={(i) => (i >= d.sonuc.length - d.yeni ? "etkin" : undefined)}
+        />
+      </div>
+    </>
   );
 }
 

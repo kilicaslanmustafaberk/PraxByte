@@ -16,8 +16,11 @@ interface StartScreenProps {
   onTour?: () => void;
   onOpenCppLab?: () => void;
   onOpenSql?: () => void;
+  onOpenJs?: () => void;
+  onOpenWeb?: () => void;
+  onUygulama?: (egitim: string, id: string) => void;
   onEgitim?: (egitim: string) => void;
-  onLearning?: (bolum: EgitimBolumu) => void;
+  onLearning?: (bolum: EgitimBolumu, dil?: string) => void;
   onOpenProject?: (id: string) => void;
 }
 
@@ -65,8 +68,16 @@ export function StartScreen(props: StartScreenProps) {
             onOpenNotes={() => onNavigate("notes")}
             onOpenLab={() => onNavigate("lab")}
             onOpenLabs={() => onNavigate("labs")}
+            onOpenHarita={() => onNavigate("map")}
+            onOpenGit={() => onNavigate("gitlab")}
+            onOpenPython={() => onNavigate("pylab")}
+            onOpenC={() => onNavigate("clab")}
+            onOpenDevre={() => onNavigate("devrelab")}
             onOpenCppLab={props.onOpenCppLab ?? yok}
             onOpenSql={props.onOpenSql ?? yok}
+            onOpenJs={props.onOpenJs ?? yok}
+            onOpenWeb={props.onOpenWeb ?? yok}
+            onUygulama={props.onUygulama ?? yok}
             onOpenProject={props.onOpenProject ?? yok}
           />
         </Suspense>

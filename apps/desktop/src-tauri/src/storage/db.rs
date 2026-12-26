@@ -37,11 +37,7 @@ pub fn connect_read_only(path: &Path) -> Result<Connection> {
 /// Dosya adlarında kullanılan UTC zaman damgası (`20261222T101500Z`).
 pub fn utc_damga() -> Result<String> {
     let conn = Connection::open_in_memory()?;
-    Ok(
-        conn.query_row("SELECT strftime('%Y%m%dT%H%M%SZ','now')", [], |r| {
-            r.get(0)
-        })?,
-    )
+    Ok(conn.query_row("SELECT strftime('%Y%m%dT%H%M%SZ','now')", [], |r| r.get(0))?)
 }
 
 fn open(path: &Path, flags: OpenFlags) -> Result<Connection> {

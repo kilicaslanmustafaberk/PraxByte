@@ -175,7 +175,7 @@ export const ILERI2: Record<string, Ileri> = {
           "a üstteki değeri alır, eleman silinir":
             "Birçok dilde pop böyledir. C++'ta okuma top(), silme pop() ile ayrı yapılır.",
           "a üstteki değeri alır, eleman kalır":
-            "Bu top() işlevinin davranışıdır.",
+            "Bu top() fonksiyonunun davranışıdır.",
           "a kalan eleman sayısını alır": "Eleman sayısını size() verir.",
         },
         neden: "Doğrusu: int a = s.top(); s.pop();",
@@ -221,7 +221,7 @@ export const ILERI2: Record<string, Ileri> = {
     ],
     tamamla: {
       ad: "Sıradakini oku",
-      p: "Yazıcı sırasındaki ilk belgeyi oku. Boşluğa kuyruğun işlevini yaz.",
+      p: "Yazıcı sırasındaki ilk belgeyi oku. Boşluğa kuyruğun fonksiyonunu yaz.",
       kod: (n) =>
         p(
           [],
@@ -549,8 +549,8 @@ export const ILERI2: Record<string, Ileri> = {
           "if (auto it = stok.find(20); it != stok.end() && it->second > 0) eklemeden denetler.",
       },
       {
-        ad: "Kötü karma işlevi",
-        p: "Bir karma işlevi her anahtar için 0 döndürüyor. 10 000 kayıtlı tabloda ne olur?",
+        ad: "Kötü karma fonksiyonu",
+        p: "Bir karma fonksiyonu her anahtar için 0 döndürüyor. 10 000 kayıtlı tabloda ne olur?",
         a: "Sonuçlar doğru kalır ama arama doğrusal yavaşlar",
         w: {
           "Kayıtlar birbirinin üzerine yazılır":
@@ -561,7 +561,7 @@ export const ILERI2: Record<string, Ileri> = {
             "Karma değeri hep 0 olduğu için kova sayısı ne olursa olsun aynı kova seçilir.",
         },
         neden:
-          "Karma işlevi doğruluğu değil hızı belirler; iyi dağıtması gerekir.",
+          "Karma fonksiyonu doğruluğu değil hızı belirler; iyi dağıtması gerekir.",
       },
     ],
   },
@@ -735,7 +735,7 @@ export const ILERI2: Record<string, Ileri> = {
         w: {
           "std::sort":
             "Eşit sayılanların sırasını garanti etmez. Küçük bir denemede korunması güvence değildir.",
-          "std::binary_search": "Bu bir arama işlevidir, sıralama yapmaz.",
+          "std::binary_search": "Bu bir arama fonksiyonudur, sıralama yapmaz.",
           "Hiçbiri, eşitlerin sırası korunamaz":
             "stable_sort tam bu söz için vardır.",
         },
@@ -978,7 +978,7 @@ export const ILERI2: Record<string, Ileri> = {
         a: "O(n²), çünkü count her turda bütün diziyi gezer",
         w: {
           "O(n), çünkü tek döngü yazılmış":
-            "Döngü sayısını görünen for'lardan sayma. Çağrılan işlevin içinde de bir tarama var.",
+            "Döngü sayısını görünen for'lardan sayma. Çağrılan fonksiyonun içinde de bir tarama var.",
           "O(1), çünkü dizide 4 eleman var":
             "Buradaki 4 yalnız örnektir. Büyüme, eleman sayısı artınca ne olacağını sorar.",
           "O(log n), çünkü count sıralı arama yapar":
@@ -1007,18 +1007,18 @@ export const ILERI2: Record<string, Ileri> = {
     kolay: [
       {
         ad: "Başlıkta ne durur",
-        p: "ucret işlevi iki .cpp dosyasından çağrılacak. ucret.hpp içine ne yazılır?",
+        p: "ucret fonksiyonu iki .cpp dosyasından çağrılacak. ucret.hpp içine ne yazılır?",
         a: "int ucret(int adet); bildirimi",
         w: {
           "int ucret(int adet) { return adet * 3; } tanımı":
-            "Başlığı alan her .cpp aynı işlevi yeniden tanımlar ve bağlama sırasında çift tanım hatası çıkar.",
+            "Başlığı alan her .cpp aynı fonksiyonu yeniden tanımlar ve bağlama sırasında çift tanım hatası çıkar.",
           '#include "ucret.cpp"':
             "Bu da gövdeyi her dosyaya kopyalar; sonuç yine çift tanımdır.",
-          "Hiçbir şey, derleyici işlevi kendisi bulur":
+          "Hiçbir şey, derleyici fonksiyonu kendisi bulur":
             "Derleyici her .cpp dosyasını ayrı işler ve öteki dosyayı görmez. Bildirim gerekir.",
         },
         neden:
-          "Bildirim “böyle bir işlev var” der; gövde tek bir .cpp dosyasında kalır.",
+          "Bildirim “böyle bir fonksiyon var” der; gövde tek bir .cpp dosyasında kalır.",
       },
       {
         ad: "Hatayı kim verir",
@@ -1030,7 +1030,7 @@ export const ILERI2: Record<string, Ileri> = {
           "Program çalışırken işletim sistemi":
             "Çalıştırılabilir dosya hiç oluşmaz; iş çalışmaya kadar gelmez.",
           "Ön işlemci":
-            "Ön işlemci #include ve #define ile metin düzenler; işlevleri tanımaz.",
+            "Ön işlemci #include ve #define ile metin düzenler; fonksiyonları tanımaz.",
         },
         neden:
           "“Çözümlenmemiş dış simge” iletisi bağlayıcıdan gelir: çağrı var, tanım yok.",
@@ -1042,7 +1042,7 @@ export const ILERI2: Record<string, Ileri> = {
         w: {
           "Başlığın iki ayrı .cpp dosyasında kullanılmasını":
             "Her .cpp ayrı derlenir ve başlığı alabilmelidir; koruma her birinde baştan başlar.",
-          "İşlevin iki .cpp dosyasında tanımlanmasını":
+          "Fonksiyonun iki .cpp dosyasında tanımlanmasını":
             "Bunu koruma değil, tek tanım kuralı yasaklar; hata bağlamada çıkar.",
           "Başlığın değiştirilmesini": "Koruma dosyaya erişimi kısıtlamaz.",
         },
@@ -1053,7 +1053,10 @@ export const ILERI2: Record<string, Ileri> = {
     yanlis: [
       [[(x) => x + 3, "Gövde 3 eklemez, 3 ile çarpar: adet * 3."]],
       [
-        [(x) => 3 * x, "Çağrılan ucret değil ek işlevidir; o yalnız 2 ekler."],
+        [
+          (x) => 3 * x,
+          "Çağrılan ucret değil ek fonksiyonudur; o yalnız 2 ekler.",
+        ],
         [(x) => 2 * x, "ek, tutarı 2 ile çarpmaz; 2 ekler."],
       ],
       [
@@ -1066,7 +1069,7 @@ export const ILERI2: Record<string, Ileri> = {
     ],
     tamamla: {
       ad: "Başlıkta tanım",
-      p: "Küçük bir işlevin gövdesi başlıkta duracak ve birden çok .cpp bu başlığı alacak. Çift tanım hatasını önleyen sözcüğü yaz.",
+      p: "Küçük bir fonksiyonun gövdesi başlıkta duracak ve birden çok .cpp bu başlığı alacak. Çift tanım hatasını önleyen sözcüğü yaz.",
       kod: (n) =>
         p(
           ["// kdv.hpp", "___ int kdvEkle(int tutar) { return tutar + 2; }"],
@@ -1079,19 +1082,19 @@ export const ILERI2: Record<string, Ileri> = {
           blank: 0,
           values: ["static"],
           message:
-            "static de bağlanır ama her .cpp kendi ayrı kopyasını taşır. Başlıktaki ortak işlev için beklenen inline'dır.",
+            "static de bağlanır ama her .cpp kendi ayrı kopyasını taşır. Başlıktaki ortak fonksiyon için beklenen inline'dır.",
         },
         {
           blank: 0,
           values: ["extern"],
           message:
-            "extern başka yerdeki tanımı duyurur. Gövdeli işlevde çift tanımı önlemez.",
+            "extern başka yerdeki tanımı duyurur. Gövdeli fonksiyonda çift tanımı önlemez.",
         },
         {
           blank: 0,
           values: ["constexpr"],
           message:
-            "constexpr işlev kendiliğinden inline sayılır, yani çalışır; ama burada amacı doğrudan söyleyen sözcük inline'dır.",
+            "constexpr fonksiyon kendiliğinden inline sayılır, yani çalışır; ama burada amacı doğrudan söyleyen sözcük inline'dır.",
         },
       ],
       neden:
@@ -1104,14 +1107,14 @@ export const ILERI2: Record<string, Ileri> = {
         a: "Derlenir ama bağlanmaz; ucret(int) gövdesi yoktur",
         w: {
           "Çalışır, int kendiliğinden long'a dönüşür":
-            "Dönüşüm, derleyici iki işlevi birlikte görseydi olurdu. main.cpp yalnız ucret(int) bildirimini görür.",
+            "Dönüşüm, derleyici iki fonksiyonu birlikte görseydi olurdu. main.cpp yalnız ucret(int) bildirimini görür.",
           "main.cpp derlenmez":
             "main.cpp kendi içinde tutarlıdır: bildirim var, çağrı ona uyuyor.",
           "Program açılınca hata verir":
             "Çalıştırılabilir dosya oluşmaz; hata bağlamada çıkar.",
         },
         neden:
-          "Farklı parametre türü C++'ta farklı işlevdir. Tanımın bulunduğu dosya da başlığı alırsa bu tür farkları bulmak kolaylaşır.",
+          "Farklı parametre türü C++'ta farklı fonksiyondur. Tanımın bulunduğu dosya da başlığı alırsa bu tür farkları bulmak kolaylaşır.",
       },
       {
         ad: "Eksik bildirim",
@@ -1129,7 +1132,7 @@ export const ILERI2: Record<string, Ileri> = {
         hatali: "derleme",
         a: "Çağrıdan önce ucret bildirilmemiş",
         w: {
-          "Bir dosyada main'den sonra işlev yazılamaz":
+          "Bir dosyada main'den sonra fonksiyon yazılamaz":
             "Yazılabilir. Yukarıya int ucret(int); bildirimi eklemek yeterlidir.",
           "ucret inline olmadığı için main onu göremez":
             "inline görünürlüğü değil, çoklu tanımı ilgilendirir.",
@@ -1297,7 +1300,7 @@ export const ILERI2: Record<string, Ileri> = {
     kolay: [
       {
         ad: "Adlandırma",
-        p: "Kuruş cinsinden sepet toplamını döndüren işlev için en açıklayıcı ad hangisi?",
+        p: "Kuruş cinsinden sepet toplamını döndüren fonksiyon için en açıklayıcı ad hangisi?",
         a: "sepetToplamiKurus",
         w: {
           hesapla:
@@ -1323,14 +1326,14 @@ export const ILERI2: Record<string, Ileri> = {
         neden: "İyi yorum “ne”yi değil “neden”i açıklar.",
       },
       {
-        ad: "İşlevi bölme",
-        p: "Bir işlev dosyayı okuyor, ortalamayı buluyor ve sonucu ekrana yazıyor. Neden bölünmeli?",
+        ad: "Fonksiyonu bölme",
+        p: "Bir fonksiyon dosyayı okuyor, ortalamayı buluyor ve sonucu ekrana yazıyor. Neden bölünmeli?",
         a: "Hesap, dosya ve ekran olmadan sınanabilsin diye",
         w: {
-          "Kısa işlevler her zaman daha hızlı çalıştığı için":
+          "Kısa fonksiyonlar her zaman daha hızlı çalıştığı için":
             "Bölmenin amacı hız değildir; okunabilirlik ve sınanabilirliktir.",
-          "Bir işlevde birden çok satır olması yasak olduğu için":
-            "Böyle bir kural yoktur. Ölçü satır sayısı değil, işlevin tek bir işi olmasıdır.",
+          "Bir fonksiyonda birden çok satır olması yasak olduğu için":
+            "Böyle bir kural yoktur. Ölçü satır sayısı değil, fonksiyonun tek bir işi olmasıdır.",
           "Bölünmezse derlenmediği için":
             "Derlenir ve çalışır; sorun ilerideki değişikliklerde çıkar.",
         },
@@ -1412,14 +1415,14 @@ export const ILERI2: Record<string, Ileri> = {
       },
       {
         ad: "Yinelenen kural",
-        p: "KDV hesabı üç ayrı işlevde aynı formülle yazılmış. Oran değişti. En sağlam düzeltme hangisi?",
-        a: "Formülü tek işleve taşıyıp üç yerden onu çağırmak",
+        p: "KDV hesabı üç ayrı fonksiyonda aynı formülle yazılmış. Oran değişti. En sağlam düzeltme hangisi?",
+        a: "Formülü tek fonksiyona taşıyıp üç yerden onu çağırmak",
         w: {
           "Üç yerdeki oranı da elle değiştirmek":
             "Bugün çalışır; bir sonraki değişiklikte biri unutulursa toplamlar tutmaz.",
           "Her yere hangi oranın geçerli olduğunu yorum olarak yazmak":
             "Yorum hesabı değiştirmez ve kodla uyumu bozulabilir.",
-          "Üç işlevi tek büyük işlevde birleştirmek":
+          "Üç fonksiyonu tek büyük fonksiyonda birleştirmek":
             "Yineleme biter ama ayrı işler birbirine karışır; her biri tek başına kullanılamaz.",
         },
         neden:

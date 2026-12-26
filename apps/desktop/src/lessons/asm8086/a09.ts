@@ -981,7 +981,7 @@ export const L_JCXZ: LessonContent = {
     {
       mistake: "Döngü sonrası CX'e bakarak bulunup bulunmadığına karar vermek",
       why: "Son turda bulunursa CX de 0 olabilir.",
-      fix: "ZF'ye bak.",
+      fix: "ZF'ye bak: aranan bulunduysa CMP onu 1 yapmıştır. LOOP komutları bayrakları değiştirmez.",
     },
   ],
   realWorld: [

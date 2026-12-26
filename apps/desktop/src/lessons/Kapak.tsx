@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { KAPAKLAR } from "./kapaklar";
+import "./kapak.css";
 
 /**
  * Eğitim kapağı (0.9.1). Kartlarda yalın görsel, eğitim merkezinde açıklamalı görsel kullanılır.

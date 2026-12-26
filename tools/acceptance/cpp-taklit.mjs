@@ -47,7 +47,7 @@ export function ornekler() {
 }
 
 /** Sayfada çalışır. Durum sessionStorage'dadır; belge değişince (Monaco) korunur. */
-function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHatasi }) {
+function sahteArkaUc({ sqlAdres, izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHatasi }) {
 	const ANAHTAR = "taklit";
 	const bas = () => ({
 		aktif: null, revizyon: 1, taslaklar: {}, cop: {}, ayar: null, projeler: {}, epoch: 0,
@@ -153,7 +153,7 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 		profile_active: () => (d.aktif ? acik() : null),
 		profile_close: () => { d.aktif = null; oturum = null; yaz(); },
 		profile_settings_save: ({ document }) => { d.ayar = document; yaz(); },
-		workspace_load: () => ({ revision: d.revizyon, lastDocument: null, drafts: Object.values(d.taslaklar) }),
+		workspace_load: async () => { if (t.yavasDosya) await bekle(t.yavasDosya); return { revision: d.revizyon, lastDocument: null, drafts: Object.values(d.taslaklar) }; },
 		draft_save: ({ revision, draft }) => { const r = surum(revision); d.taslaklar[draft.id] = draft; yaz(); return r; },
 		draft_delete: ({ revision, id }) => { const r = surum(revision); d.cop[id] = d.taslaklar[id]; delete d.taslaklar[id]; yaz(); return r; },
 		cpp_file_rename: ({ revision, old, new: y }) => { const r = surum(revision); d.taslaklar[y] = { ...d.taslaklar[old], id: y }; delete d.taslaklar[old]; yaz(); return r; },
@@ -175,7 +175,8 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 		backup_restore: async ({ name }) => { await bekle(20); if (t.geriHatasi) throw t.geriHatasi; d.geriYuklenen = name; d.epoch += 1; yaz(); },
 		backup_delete: ({ name }) => { d.yedekler = d.yedekler.filter((y) => y.ad !== name); yaz(); },
 		// Notlar: yalnız arayüz akışı için; saklama kuralı Rust'ta sınanır.
-		note_list: ({ trash, query }) => {
+		note_list: async ({ trash, query }) => {
+			if (d.notBekle) await bekle(d.notBekle);
 			const q = query?.toLocaleLowerCase("tr") ?? "";
 			return {
 				lastNote: d.sonNot ?? null,
@@ -208,6 +209,8 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 		lesson_progress: () => [],
 		// Öğrenme kayıtları (0.8.7): saklama kuralı Rust'ta ve durum.ts testlerinde sınanır.
 		learning_state: () => { if (t.ogrenmeHatasi) throw t.ogrenmeHatasi; return ogr(); },
+		records_load: () => Object.entries(d.kayitlar ?? {}).map(([name, body]) => ({ name, body })),
+		records_save: ({ records }) => { d.kayitlar ??= {}; for (const k of records) if (k.body === null) delete d.kayitlar[k.name]; else d.kayitlar[k.name] = k.body; yaz(); },
 		practice_load: () => { if (t.pratikHatasi) throw t.pratikHatasi; return d.pratik ?? null; },
 		practice_save: ({ practice }) => {
 			if (t.pratikHatasi) throw t.pratikHatasi;
@@ -306,20 +309,24 @@ function sahteArkaUc({ izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHa
 		transformCallback: (f) => { const id = no++; geri.set(id, f); return id; },
 		unregisterCallback: (id) => geri.delete(id),
 		invoke: async (k, a = {}) => {
+			// SQL komutları yerel SQLite sunucusuna gider (sql-motor.mjs).
+			if (sqlAdres && k.startsWith("sql_")) return (await fetch(sqlAdres, { method: "POST", body: JSON.stringify({ k, a }) })).json();
 			if (!(k in komut)) { t.bilinmeyen = [...(t.bilinmeyen ?? []), k]; return null; }
 			return structuredClone(await komut[k](structuredClone(a)));
 		},
 	};
 }
 
-export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, paketHatasi = null, ogrenciHatasi = null, gorunum, w = 1920, h = 1080 } = {}) {
+export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, paketHatasi = null, ogrenciHatasi = null, sqlAdres = null, gorunum, w = 1920, h = 1080, olcek = 0 } = {}) {
+	// olcek: Windows ekran ölçeği (1.25 gibi). CDP öykünmesi kenarlık yuvarlamasını değiştirmediği için tarayıcıya açılışta verilir.
 	// Vite, masaüstü projesinin kendi bağımlılığıdır; oradan yüklenir.
 	const { createServer } = await import(
 		pathToFileURL(join(masaustu, "node_modules/vite/dist/node/index.js")).href
 	);
 	const server = await createServer({
 		root: masaustu, configFile: join(masaustu, "vite.config.ts"), logLevel: "error",
-		server: { host: "127.0.0.1", port: 0, strictPort: false },
+		// Eşzamanlı derleme ve dosya değişimleri çalışan sınamanın sayfasını yenilemesin.
+		server: { host: "127.0.0.1", port: 0, strictPort: false, hmr: false, watch: null },
 	});
 	await server.listen();
 	const adres = `http://127.0.0.1:${server.httpServer.address().port}/`;
@@ -332,7 +339,7 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, pake
 	const surec = spawn(edge, [
 		"--headless=new", `--user-data-dir=${klasor}`, "--remote-debugging-port=0", "--no-first-run",
 		"--no-default-browser-check", "--disable-extensions", "--disable-background-networking",
-		"--disable-sync", "about:blank",
+		"--disable-sync", ...(olcek ? [`--force-device-scale-factor=${olcek}`] : []), "about:blank",
 	], { stdio: "ignore", windowsHide: true });
 	let port;
 	const portDosyasi = join(klasor, "DevToolsActivePort");
@@ -352,6 +359,9 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, pake
 			hatalar.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
 		if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error")
 			hatalar.push(m.params.args.map((a) => a.value ?? a.description).join(" "));
+		// Yüklenemeyen betiğin gerçek nedeni (ağ değişimi, iptal, sunucu) yalnız burada görünür.
+		if (m.method === "Network.loadingFailed" && m.params.type === "Script" && !m.params.canceled)
+			hatalar.push(`betik yüklenemedi: ${m.params.errorText}`);
 		bekleyen.get(m.id)?.(m);
 		bekleyen.delete(m.id);
 	});
@@ -372,15 +382,28 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, pake
 		if (x) throw Error(`${x.exception?.description ?? x.text} · ${ifade}`);
 		return r.result?.result?.value;
 	};
+	// Uzun iş: 30 saniyelik sınır tarayıcının yanıt vermesi içindir, işin süresi için değil. İş sayfada sürer,
+	// bitip bitmediği kısa sorularla izlenir. Yoğun bilgisayarda süren iş böylece "yanıt vermedi" sayılmaz.
+	const uzun = async (ifade, enCokMs = 600_000) => {
+		const ad = `__uzun${++no}`;
+		await d(`(window.${ad} = {}, Promise.resolve(${ifade}).then((v) => { window.${ad}.v = v ?? null; }, (e) => { window.${ad}.h = String(e?.stack ?? e); }), true)`);
+		for (const son = Date.now() + enCokMs; Date.now() < son; await sleep(200)) {
+			const r = await d(`!window.${ad} ? { h: "Sayfa yenilendi, beklenen işin sonucu kayboldu" } : "h" in window.${ad} ? { h: window.${ad}.h || "İş başarısız" } : "v" in window.${ad} ? { v: window.${ad}.v } : null`);
+			if (r?.h) throw Error(r.h);
+			if (r) { await d(`delete window.${ad}`); return r.v; }
+		}
+		throw Error(`İş ${enCokMs / 1000} saniyede bitmedi`);
+	};
 	await gonder("Page.enable");
 	await gonder("Runtime.enable");
+	await gonder("Network.enable");
 	await gonder("Emulation.setFocusEmulationEnabled", { enabled: true });
 	const boyut = (gen, yuk, olcek = 1) =>
 		gonder("Emulation.setDeviceMetricsOverride", { width: gen, height: yuk, deviceScaleFactor: olcek, mobile: false });
-	await boyut(w, h);
+	await boyut(w, h, olcek ? 0 : 1);
 	const ilk = { aktif: true, gorunum };
 	await gonder("Page.addScriptToEvaluateOnNewDocument", {
-		source: `if (location.protocol === "http:") { (${sahteArkaUc})(${JSON.stringify({ izin, ornekler: ornekler(), senaryo, dosyalar, paketHatasi, ogrenciHatasi })});
+		source: `if (location.protocol === "http:") { (${sahteArkaUc})(${JSON.stringify({ sqlAdres, izin, ornekler: ornekler(), senaryo, dosyalar, paketHatasi, ogrenciHatasi })});
 			if (!sessionStorage.getItem("taklit-ilk")) {
 				sessionStorage.setItem("taklit-ilk", "1");
 				window.__taklit.d.aktif = ${JSON.stringify(ilk.aktif)} ? "p1" : null;
@@ -413,7 +436,7 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, pake
 	};
 	const VK = { F5: 116, F7: 118, F8: 119, F11: 122, Escape: 27, Enter: 13, Tab: 9, s: 83, f: 70, ArrowUp: 38, ArrowDown: 40, "+": 187, "-": 189, 0: 48 };
 	return {
-		d, q, metin, bekle, tikla, git, boyut, gonder, hatalar,
+		d, uzun, q, metin, bekle, tikla, git, boyut, gonder, hatalar,
 		/** Değiştirici: 2 = Ctrl, 8 = Shift. */
 		tus: async (key, modifiers = 0) => {
 			for (const type of ["keyDown", "keyUp"])
@@ -437,8 +460,18 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, pake
 			ws.close();
 			await Promise.race([server.close(), sleep(5000)]);
 			await sleep(700);
-			if (surec.exitCode === null) surec.kill();
-			rmSync(klasor, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
+			if (surec.exitCode === null && surec.signalCode === null) {
+				const bitti = new Promise((r) => surec.once("exit", r));
+				surec.kill();
+				await Promise.race([bitti, sleep(5000)]);
+			}
+			// Edge'in alt süreçleri dosyaları biraz daha tutabilir. Geçici klasörün kalması ekran hatası değildir;
+			// yine de görünür olsun diye bildirilir.
+			try {
+				rmSync(klasor, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
+			} catch (e) {
+				console.warn(`UYARI: geçici klasör silinemedi (${e.code}): ${klasor}`);
+			}
 		},
 	};
 }

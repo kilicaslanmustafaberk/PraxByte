@@ -1,5 +1,6 @@
 import { hataMetni } from "../app/hataMetni";
 import { IN_TAURI } from "../app/platform";
+import { cev } from "../dil/index.ts";
 import type { SessionKey } from "../profile/api";
 import { LabTutarlilik } from "./tutarlilik.ts";
 import type {
@@ -28,8 +29,9 @@ const OLAY_ADI = "pb-lab-olay";
 function kullanilamaz(): LabHata {
   return {
     tur: "kullanilamaz",
-    mesaj:
+    mesaj: cev(
       "Gerçek 8086 laboratuvarı yalnız masaüstü uygulamasında kullanılabilir.",
+    ),
   };
 }
 
@@ -125,7 +127,7 @@ export class LabServisi {
     if (o.asama === "hata") {
       d.oturumKapandi?.({
         tur: "islemciHatasi",
-        mesaj: "Laboratuvar oturumu beklenmedik bir hatayla durdu.",
+        mesaj: cev("Laboratuvar oturumu beklenmedik bir hatayla durdu."),
       });
       return;
     }
@@ -143,7 +145,7 @@ export class LabServisi {
     if (id === null || this.profil === null) {
       throw {
         tur: "eskiOturum",
-        mesaj: "Laboratuvar açık değil.",
+        mesaj: cev("Laboratuvar açık değil."),
       } satisfies LabHata;
     }
     const derleme = k.tur === "assemble";
@@ -155,7 +157,7 @@ export class LabServisi {
     if (!this.t.yanit(y, derleme)) {
       throw {
         tur: "eskiSonuc",
-        mesaj: "Yanıt eski bir oturuma ya da kaynak sürümüne ait; atıldı.",
+        mesaj: cev("Yanıt eski bir oturuma ya da kaynak sürümüne ait; atıldı."),
       } satisfies LabHata;
     }
     return y;
@@ -202,7 +204,7 @@ export function veri<T extends LabVeri["tur"]>(
   if (y.veri.tur !== tur) {
     throw {
       tur: "sistem",
-      mesaj: `Beklenmeyen yanıt: ${y.veri.tur}`,
+      mesaj: cev("Beklenmeyen yanıt: {0}", y.veri.tur),
     } satisfies LabHata;
   }
   return y.veri as Extract<LabVeri, { tur: T }>;

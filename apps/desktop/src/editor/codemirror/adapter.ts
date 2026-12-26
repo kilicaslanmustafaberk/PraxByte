@@ -14,6 +14,7 @@ import {
   historyKeymap,
   indentWithTab,
   insertNewlineKeepIndent,
+  isolateHistory,
   redo,
   undo,
 } from "@codemirror/commands";
@@ -63,6 +64,7 @@ import type {
   Diagnostic,
   EditorModule,
   EditorViewOptions,
+  ExtraCompletions,
   HoverExplainer,
   LanguageId,
   LineNote,
@@ -75,6 +77,7 @@ import { educationDecorations, setNotes, setStepLine } from "./decorations";
 import { indentGuides } from "./indentGuides";
 import { TURKISH_PHRASES } from "./phrases";
 import { editorTheme } from "./theme";
+import { cssParser, htmlParser } from "./web";
 
 /**
  * Katı CSP için stil nonce'u. Tauri, HTML içindeki __TAURI_STYLE_NONCE__ simgesini her
@@ -93,6 +96,7 @@ async function loadLanguage(
 ): Promise<LanguageSupport | Extension> {
   switch (language) {
     case "cpp":
+    case "c":
       return (await import("@codemirror/lang-cpp")).cpp();
     case "javascript":
       return (await import("@codemirror/lang-javascript")).javascript();
@@ -102,6 +106,10 @@ async function loadLanguage(
       return (await import("@codemirror/lang-sql")).sql();
     case "asm8086":
       return [StreamLanguage.define(asm8086Parser), indentFolding];
+    case "html":
+      return [StreamLanguage.define(htmlParser), indentFolding];
+    case "css":
+      return [StreamLanguage.define(cssParser), indentFolding];
   }
 }
 
@@ -113,6 +121,8 @@ const KIND_TYPE: Record<CompletionEntry["kind"], string> = {
   register: "variable",
   instruction: "keyword",
   directive: "constant",
+  table: "class",
+  column: "property",
 };
 
 function toCompletion(entry: CompletionEntry): Completion {
@@ -136,17 +146,35 @@ function listSource(
   );
 }
 
+/** Belgedeki sözcükler; dil listesinde açıklamasıyla zaten bulunanlar yinelenmez. */
+function documentWords(language: LanguageId): CmCompletionSource {
+  const known = new Set(
+    completionEntries(language, "egitim").map((x) => x.label),
+  );
+  return async (context) => {
+    const r = await completeAnyWord(context);
+    return r && { ...r, options: r.options.filter((o) => !known.has(o.label)) };
+  };
+}
+
 /** Dil paketinin kendi önerisi olmayan dillerde serbest modda anahtar sözcük listesi eklenir. */
 const NATIVE_COMPLETION: Record<LanguageId, boolean> = {
   cpp: false,
+  c: false,
   asm8086: false,
   javascript: true,
   python: true,
   sql: true,
+  html: false,
+  css: false,
 };
 
 /** Ayar değiştikçe yeniden kurulan özellikler. Belge ve geri alma geçmişi etkilenmez. */
-function features(view: EditorViewOptions, language: LanguageId): Extension {
+function features(
+  view: EditorViewOptions,
+  language: LanguageId,
+  extra: CmCompletionSource,
+): Extension {
   const ext: Extension[] = [];
   if (view.lineNumbers) ext.push(lineNumbers());
   if (view.activeLine) {
@@ -168,7 +196,17 @@ function features(view: EditorViewOptions, language: LanguageId): Extension {
   if (view.completion === "egitim") {
     ext.push(
       autocompletion({
-        override: [listSource(language, "egitim"), completeAnyWord],
+        override: [
+          extra,
+          // `Tablo.` sonrasında yalnız o tablonun sütunları yazılabilir.
+          ...[listSource(language, "egitim"), documentWords(language)].map(
+            (source): CmCompletionSource =>
+              (context) =>
+                context.matchBefore(/\.[\p{L}\p{N}_]*$/u) && extra(context)
+                  ? null
+                  : source(context),
+          ),
+        ],
         activateOnTyping: view.completionAutoPopup,
       }),
     );
@@ -176,6 +214,7 @@ function features(view: EditorViewOptions, language: LanguageId): Extension {
     ext.push(
       autocompletion({ activateOnTyping: view.completionAutoPopup }),
       EditorState.languageData.of(() => [
+        { autocomplete: extra },
         { autocomplete: completeAnyWord },
         ...(NATIVE_COMPLETION[language]
           ? []
@@ -186,6 +225,13 @@ function features(view: EditorViewOptions, language: LanguageId): Extension {
   return ext;
 }
 
+/** Ctrl+H: bul panelini açar ve değiştir alanına gider (0.9.8). Salt okunur editörde o alan yoktur. */
+const degistirAc = (view: EditorView): boolean => {
+  openSearchPanel(view);
+  view.dom.querySelector<HTMLInputElement>("[name=replace]")?.focus();
+  return true;
+};
+
 const createEditor: CreateEditor = async (container, options, events) => {
   let language = options.language;
   let theme: ThemeId = options.theme;
@@ -193,6 +239,17 @@ const createEditor: CreateEditor = async (container, options, events) => {
   let readOnly = options.readOnly;
   let languageExtension = await loadLanguage(language);
   let explainer: HoverExplainer | null = null;
+  let extra: ExtraCompletions | null = null;
+  const extraSource: CmCompletionSource = (context) => {
+    const r = extra?.(context.state.doc.toString(), context.pos);
+    if (!r?.oneriler.length) return null;
+    return {
+      from: r.bas,
+      // Genel sözcüklerin önünde görünsün.
+      options: r.oneriler.map((x) => ({ ...toCompletion(x), boost: 20 })),
+      validFor: /^[\p{L}\p{N}_]*$/u,
+    };
+  };
 
   const languageSlot = new Compartment();
   const themeSlot = new Compartment();
@@ -256,11 +313,12 @@ const createEditor: CreateEditor = async (container, options, events) => {
         keymap.of([
           ...defaultKeymap,
           ...searchKeymap,
+          { key: "Mod-h", run: degistirAc, preventDefault: true },
           ...historyKeymap,
           ...lintKeymap,
           indentWithTab,
         ]),
-        featureSlot.of(features(viewOptions, language)),
+        featureSlot.of(features(viewOptions, language, extraSource)),
         languageSlot.of(languageExtension),
         themeSlot.of(themeFor()),
         readOnlySlot.of(EditorState.readOnly.of(readOnly)),
@@ -320,6 +378,13 @@ const createEditor: CreateEditor = async (container, options, events) => {
       view.setState(buildState(text));
       pushDecorations();
     },
+    replaceText(text) {
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: text },
+        // Yazmayla birleşmesin; geri alınca yalnız bu değişiklik döner.
+        annotations: isolateHistory.of("full"),
+      });
+    },
     getLanguage: () => language,
     async setLanguage(next) {
       if (next === language) return;
@@ -330,7 +395,7 @@ const createEditor: CreateEditor = async (container, options, events) => {
       view.dispatch({
         effects: [
           languageSlot.reconfigure(extension),
-          featureSlot.reconfigure(features(viewOptions, language)),
+          featureSlot.reconfigure(features(viewOptions, language, extraSource)),
           themeSlot.reconfigure(themeFor()),
         ],
       });
@@ -343,10 +408,13 @@ const createEditor: CreateEditor = async (container, options, events) => {
       viewOptions = next;
       view.dispatch({
         effects: [
-          featureSlot.reconfigure(features(viewOptions, language)),
+          featureSlot.reconfigure(features(viewOptions, language, extraSource)),
           themeSlot.reconfigure(themeFor()),
         ],
       });
+    },
+    setExtraCompletions(next) {
+      extra = next;
     },
     setHoverExplainer(next) {
       explainer = next;

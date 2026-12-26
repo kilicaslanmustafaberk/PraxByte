@@ -1,6 +1,6 @@
 {
   "name": "praxbyte-desktop",
-  "version": "0.9.2-aday",
+  "version": "0.9.8-aday",
   "private": true,
   "type": "module",
   "scripts": {
@@ -32,9 +32,12 @@
     "@codemirror/search": "6.7.3",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.3",
+    "@jitl/quickjs-ng-wasmfile-release-sync": "0.32.0",
     "@lezer/highlight": "1.2.5",
     "@tauri-apps/api": "2.13.0",
     "monaco-editor": "0.58.0",
+    "pyodide": "314.0.8",
+    "quickjs-emscripten-core": "0.32.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

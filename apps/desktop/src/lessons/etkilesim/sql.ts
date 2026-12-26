@@ -65,7 +65,12 @@ const select: Konu<SelectDurumu> = {
     );
     for (const i of secili) {
       d.secili.push(i);
-      ek(0, `**${SELECT_SUTUNLARI[i]}** sütunu seçilir ve sonuca eklenir.`);
+      const ad = SELECT_SUTUNLARI[i] as string;
+      ek(0, `**${ad}** sütunu seçilir ve sonuca eklenir.`, {
+        kaynak: `s${i}`,
+        hedef: `r${d.secili.length - 1}`,
+        yazi: ad,
+      });
     }
     ek(
       [0, 1],
@@ -206,6 +211,8 @@ export interface JoinDurumu {
   ogrenciler: Hucre[][];
   /** İncelenen bölümün sırası. */
   i: number | null;
+  /** Şu ana kadar bakılan bölüm sayısı; bu bölümlerin çizgileri ekranda kalır (0.9.5). */
+  bakilan: number;
   sonuc: Hucre[][];
   /** Bu adımda eklenen satır sayısı. */
   yeni: number;
@@ -260,7 +267,13 @@ const join: Konu<JoinDurumu> = {
   hesapla(p) {
     const sol = p.tur === "LEFT";
     const ogrenciler = joinOgrencileri(p.ek === true);
-    const d: JoinDurumu = { ogrenciler, i: null, sonuc: [], yeni: 0 };
+    const d: JoinDurumu = {
+      ogrenciler,
+      i: null,
+      bakilan: 0,
+      sonuc: [],
+      yeni: 0,
+    };
     const { adimlar, ek } = adimlayici(d);
     ek(
       [1, 2],
@@ -269,6 +282,7 @@ const join: Konu<JoinDurumu> = {
     BOLUM_SATIRLARI.forEach(([id, ad], i) => {
       const es = ogrenciler.filter((o) => o[2] === id);
       d.i = i;
+      d.bakilan = i + 1;
       d.yeni = es.length || (sol ? 1 : 0);
       if (es.length) {
         for (const o of es) d.sonuc.push([ad, o[1] as Hucre]);

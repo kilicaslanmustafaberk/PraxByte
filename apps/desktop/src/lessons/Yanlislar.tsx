@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useGecmisState } from "../app/gecmis";
+import { cev, yerel } from "../dil";
 import { CATALOG, type LessonMeta } from "./catalog";
 import { type Dizin, type DizinSorusu, ZORLUKLAR, type Zorluk } from "./dizin";
 import { guncelSoru, type SoruGecmisi, soruSayilari } from "./durum";
@@ -21,7 +22,7 @@ const anahtar = (h: SoruGecmisi) =>
   `${h.lessonId}|${h.exerciseId}|${h.seed}|${h.generator}`;
 
 export const tarih = (iso: string) =>
-  new Date(iso).toLocaleString("tr-TR", {
+  new Date(iso).toLocaleString(yerel(), {
     dateStyle: "short",
     timeStyle: "short",
   });
@@ -83,12 +84,13 @@ export default function Yanlislar(props: {
     <div className="pb-yanlis-kart">
       {s.h.reason && (
         <p className="pb-demo-note">
-          <strong>Son yanlışının nedeni:</strong> {s.h.reason}
+          <strong>{cev("Son yanlışının nedeni:")}</strong> {s.h.reason}
         </p>
       )}
       <p className="pb-demo-note">
-        “Soruyu değiştir” aynı konuyu farklı değerlerle sorar; “Çözümü göster”
-        doğru cevabı açıklar.
+        {cev(
+          "“Soruyu değiştir” aynı konuyu farklı değerlerle sorar; “Çözümü göster” doğru cevabı açıklar.",
+        )}
       </p>
       <SoruKarti
         key={anahtar(s.h)}
@@ -115,12 +117,13 @@ export default function Yanlislar(props: {
   if (!satirlar.length && !kaldirilan)
     return (
       <div className="pb-lesson-page">
-        <h1>Yanlış sorularım</h1>
+        <h1>{cev("Yanlış sorularım")}</h1>
         <section className="pb-card" aria-labelledby="pb-yanlis-bos">
-          <h2 id="pb-yanlis-bos">Burada bekleyen soru yok</h2>
+          <h2 id="pb-yanlis-bos">{cev("Burada bekleyen soru yok")}</h2>
           <p>
-            Derslerde ya da pratikte yanlış yanıtladığın sorular aynı değerlerle
-            burada birikir. İstediğin zaman yeniden çözebilirsin.
+            {cev(
+              "Derslerde ya da pratikte yanlış yanıtladığın sorular aynı değerlerle burada birikir. İstediğin zaman yeniden çözebilirsin.",
+            )}
           </p>
           {props.onPratik && (
             <button
@@ -128,7 +131,7 @@ export default function Yanlislar(props: {
               className="pb-button pb-button-primary"
               onClick={props.onPratik}
             >
-              Karışık pratik yap
+              {cev("Karışık pratik yap")}
             </button>
           )}
         </section>
@@ -139,39 +142,40 @@ export default function Yanlislar(props: {
   const listede = acik && ogeler.some((s) => anahtar(s.h) === anahtar(acik.h));
   return (
     <div className="pb-lesson-page">
-      <h1>Yanlış sorularım</h1>
+      <h1>{cev("Yanlış sorularım")}</h1>
       <p className="pb-lesson-summary">
-        Yanlış yanıtladığın her soru, aynı değerlerle yeniden çözebilmen için
-        burada durur. Doğru çözünce “düzeltilen” olur; geçmişi silinmez.
+        {cev(
+          "Yanlış yanıtladığın her soru, aynı değerlerle yeniden çözebilmen için burada durur. Doğru çözünce “düzeltilen” olur; geçmişi silinmez.",
+        )}
       </p>
       <dl className="pb-sayilar">
         <div>
-          <dt>İlk denemede doğru</dt>
+          <dt>{cev("İlk denemede doğru")}</dt>
           <dd>{sayilar.ilk}</dd>
         </div>
         <div>
-          <dt>Tekrar sonunda doğru</dt>
+          <dt>{cev("Tekrar sonunda doğru")}</dt>
           <dd>{sayilar.tekrar}</dd>
         </div>
         {sayilar.cozumle > 0 && (
           <div>
-            <dt>Çözüme bakarak doğru</dt>
+            <dt>{cev("Çözüme bakarak doğru")}</dt>
             <dd>{sayilar.cozumle}</dd>
           </div>
         )}
         <div>
-          <dt>Hâlâ yanlış</dt>
+          <dt>{cev("Hâlâ yanlış")}</dt>
           <dd>{sayilar.yanlis}</dd>
         </div>
       </dl>
       <div className="pb-filtreler">
         <Secim
-          ad="Göster"
+          ad={cev("Göster")}
           deger={goster}
           secenekler={[
-            ["yanlis", "Henüz düzeltilmemiş"],
-            ["duzeltilen", "Sonradan düzeltilen"],
-            ["tumu", "Tümü"],
+            ["yanlis", cev("Henüz düzeltilmemiş")],
+            ["duzeltilen", cev("Sonradan düzeltilen")],
+            ["tumu", cev("Tümü")],
           ]}
           degistir={(v) => {
             setGoster(v as Goster);
@@ -195,10 +199,10 @@ export default function Yanlislar(props: {
           }}
         />
         <Secim
-          ad="Zorluk"
+          ad={cev("Zorluk")}
           deger={zorluk}
           secenekler={[
-            ["", "Tümü"],
+            ["", cev("Tümü")],
             ...ZORLUKLAR.map((z): [string, string] => [z, z]),
           ]}
           degistir={(v) => {
@@ -209,24 +213,26 @@ export default function Yanlislar(props: {
       </div>
       <p className="pb-lesson-summary" role="status">
         {suzulen.length
-          ? `${suzulen.length} soru`
+          ? cev("{0} soru", suzulen.length)
           : satirlar.length
-            ? "Bu seçime uyan soru yok."
-            : "Yanlış yanıtladığın soru yok. Derslerde ya da pratikte yanlış yanıtladıkların burada görünür."}
+            ? cev("Bu seçime uyan soru yok.")
+            : cev(
+                "Yanlış yanıtladığın soru yok. Derslerde ya da pratikte yanlış yanıtladıkların burada görünür.",
+              )}
       </p>
       {acik && !listede && (
         <section
           className="pb-yanlis-acik"
-          aria-label={`Açık soru: ${acik.soru.baslik}`}
+          aria-label={cev("Açık soru: {0}", acik.soru.baslik)}
         >
           <p className="pb-demo-note">
-            {`${acik.m.title} · Bu soru artık seçili listede değil.`}{" "}
+            {cev("{0} · Bu soru artık seçili listede değil.", acik.m.title)}{" "}
             <button
               type="button"
               className="pb-button"
               onClick={() => setAcik(null)}
             >
-              Kapat
+              {cev("Kapat")}
             </button>
           </p>
           {kart(acik)}
@@ -250,15 +256,20 @@ export default function Yanlislar(props: {
                   >
                     {s.h.lastOk
                       ? s.h.helped
-                        ? "Çözüme bakılarak düzeltildi"
-                        : "Düzeltildi"
-                      : "Henüz düzeltilmedi"}
+                        ? cev("Çözüme bakılarak düzeltildi")
+                        : cev("Düzeltildi")
+                      : cev("Henüz düzeltilmedi")}
                   </span>
                   {!s.guncel && (
-                    <span className="pb-badge">Soru güncellendi</span>
+                    <span className="pb-badge">{cev("Soru güncellendi")}</span>
                   )}
                   <span className="pb-lesson-summary">
-                    {`${s.h.wrongCount} yanlış · ${s.h.attempts} deneme · ${tarih(s.h.lastAt)}`}
+                    {cev(
+                      "{0} yanlış · {1} deneme · {2}",
+                      s.h.wrongCount,
+                      s.h.attempts,
+                      tarih(s.h.lastAt),
+                    )}
                   </span>
                 </span>
                 <span className="pb-ex-actions">
@@ -266,18 +277,18 @@ export default function Yanlislar(props: {
                     type="button"
                     className="pb-button pb-button-primary"
                     aria-expanded={buAcik}
-                    aria-label={`${buAcik ? "Kapat" : "Tekrar çöz"}: ${s.m.title}, ${s.soru.baslik}`}
+                    aria-label={`${buAcik ? cev("Kapat") : cev("Tekrar çöz")}: ${s.m.title}, ${s.soru.baslik}`}
                     onClick={() => setAcik(buAcik ? null : s)}
                   >
-                    {buAcik ? "Kapat" : "Tekrar çöz"}
+                    {buAcik ? cev("Kapat") : cev("Tekrar çöz")}
                   </button>
                   <button
                     type="button"
                     className="pb-button"
-                    aria-label={`Derse git: ${s.m.title}`}
+                    aria-label={cev("Derse git: {0}", s.m.title)}
                     onClick={() => props.onDers(s.m)}
                   >
-                    Derse git
+                    {cev("Derse git")}
                   </button>
                 </span>
               </div>
@@ -292,12 +303,15 @@ export default function Yanlislar(props: {
           className="pb-button"
           onClick={() => setAdet(adet + SAYFA)}
         >
-          Daha fazla göster
+          {cev("Daha fazla göster")}
         </button>
       )}
       {kaldirilan > 0 && (
         <p className="pb-demo-note">
-          {`${kaldirilan} eski kayıt, artık eğitimlerde bulunmayan sorulara ait; kayıtlar korunuyor ama gösterilemiyor.`}
+          {cev(
+            "{0} eski kayıt, artık eğitimlerde bulunmayan sorulara ait; kayıtlar korunuyor ama gösterilemiyor.",
+            kaldirilan,
+          )}
         </p>
       )}
     </div>

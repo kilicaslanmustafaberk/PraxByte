@@ -1,3 +1,4 @@
+import { cev } from "../../dil/index.ts";
 /**
  * Assembly 8086 proje değerlendiricisi (0.6C.11, K40, K43).
  *
@@ -143,20 +144,27 @@ export function limitProblem(code: string): Problem | null {
     return {
       line: 0,
       severity: "error",
-      message: `Kod ${LIMITS.chars} karakteri aşıyor; bu projeler için çok uzun.`,
+      message: cev(
+        "Kod {0} karakteri aşıyor; bu projeler için çok uzun.",
+        LIMITS.chars,
+      ),
     };
   if (lines.length > LIMITS.lines)
     return {
       line: LIMITS.lines + 1,
       severity: "error",
-      message: `Kod ${LIMITS.lines} satırı aşıyor.`,
+      message: cev("Kod {0} satırı aşıyor.", LIMITS.lines),
     };
   const ops = lines.filter((l) => !DIRECTIVES.has(mnemonic(l))).length;
   if (ops > LIMITS.instructions)
     return {
       line: 0,
       severity: "error",
-      message: `Kodda ${ops} komut var; en çok ${LIMITS.instructions} komut değerlendirilir.`,
+      message: cev(
+        "Kodda {0} komut var; en çok {1} komut değerlendirilir.",
+        ops,
+        LIMITS.instructions,
+      ),
     };
   return null;
 }
@@ -204,8 +212,8 @@ export function evaluateAsm(
       problems,
       ms: performance.now() - t0,
       message: problems.length
-        ? "Sözdizimi hatası var; önce onu düzelt."
-        : "Sözdizimi ve 8086 uyumu tamam. Henüz çalıştırılmadı.",
+        ? cev("Sözdizimi hatası var; önce onu düzelt.")
+        : cev("Sözdizimi ve 8086 uyumu tamam. Henüz çalıştırılmadı."),
     };
   const lines = code.split(/\r\n|\r|\n/);
   const driver = spec.driver ?? [];
@@ -255,7 +263,7 @@ export function evaluateAsm(
         line: inDriver ? 0 : r.error.line - driver.length + 1,
         severity: "error",
         message: inDriver
-          ? `Sınama sürücüsü çalışamadı: ${r.error.message}`
+          ? cev("Sınama sürücüsü çalışamadı: {0}", r.error.message)
           : r.error.message,
       };
       if (c.errorHint) failures.push({ requirement: "", message: c.errorHint });
@@ -338,9 +346,11 @@ export function evaluateAsm(
     ms: performance.now() - t0,
     message: allOk
       ? mode === "full"
-        ? "Bütün sınamalar ve gereksinimler geçti."
-        : "Görünür örnekler geçti. Projeyi tamamlamak için tam değerlendirme gerekir."
-      : `${results.length - passedCount} sınama geçmedi.`,
+        ? cev("Bütün sınamalar ve gereksinimler geçti.")
+        : cev(
+            "Görünür örnekler geçti. Projeyi tamamlamak için tam değerlendirme gerekir.",
+          )
+      : cev("{0} sınama geçmedi.", results.length - passedCount),
   };
 }
 

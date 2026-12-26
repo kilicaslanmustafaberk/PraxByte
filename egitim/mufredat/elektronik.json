@@ -1,0 +1,1820 @@
+{
+  "bicim": 1,
+  "dil": {
+    "id": "elektronik",
+    "baslik": "Elektronik ve Arduino",
+    "oncelikGrubu": 9
+  },
+  "kapsam": "Hiç elektronik bilmeyen kişi için devre temellerinden iki servolu robot ele uzanan Türkçe eğitim. Yalnız düşük gerilimli doğru akım işlenir; şebeke gerilimi, baskı devre tasarımı ve gerçek karta yükleme kapsam dışıdır.",
+  "standart": {
+    "ana": "Arduino Uno R3 (ATmega328P)",
+    "ek": "Arduino dili (C++); yalnız Servo kitaplığı",
+    "derleyiciNotu": "Taslaklar gerçek karta yüklenmez. Clang ile WebAssembly'ye derlenir, yalıtılmış ortamda çalışır ve bacakları devre benzetimine bağlanır. Benzetimde int 32 bittir, Uno'da 16 bittir."
+  },
+  "zorlukOlcegi": {
+    "1": "Giriş",
+    "2": "Kolay",
+    "3": "Orta",
+    "4": "Zor",
+    "5": "İleri"
+  },
+  "uygulamaTurleri": {
+    "kavram": "Kavram sorusu",
+    "olcu": "Çıktıyı bulma",
+    "eksik-kod": "Eksik kodu tamamlama"
+  },
+  "seviyeler": [
+    {
+      "id": "elektronik.temel",
+      "baslik": "Temel",
+      "sinir": "Pil ve dirençle doğru akım devreleri. Alternatif akım ve şebeke gerilimi yok.",
+      "moduller": [
+        {
+          "id": "elektronik.E00",
+          "kod": "E00",
+          "baslik": "Elektrik",
+          "amac": "Akım, gerilim ve direnci ayırmak; akımın yolunu izleyip kopukluğu bulmak.",
+          "konular": [
+            {
+              "id": "elektronik.E00.elektrik-nedir",
+              "baslik": "Akım, gerilim ve direnç",
+              "hedefler": [
+                "Gerilim, akım ve direnci kendi cümlesiyle anlatmak",
+                "Volt, amper ve ohm birimlerini doğru büyüklükle eşleştirmek",
+                "Miliamper ile amper arasında çevirmek"
+              ],
+              "onBilgi": [],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "what-is-electricity"
+                },
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "voltage-current-resistance-and-ohms-law"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E00.elektrik-nedir.01",
+                  "baslik": "Hareket eden küçük parçacıklar"
+                },
+                {
+                  "id": "elektronik.E00.elektrik-nedir.02",
+                  "baslik": "Üç büyüklük"
+                },
+                {
+                  "id": "elektronik.E00.elektrik-nedir.03",
+                  "baslik": "Üçünü bir arada gör"
+                },
+                {
+                  "id": "elektronik.E00.elektrik-nedir.04",
+                  "baslik": "Küçük akımlar: miliamper"
+                },
+                {
+                  "id": "elektronik.E00.elektrik-nedir.05",
+                  "baslik": "Akımın yönü"
+                },
+                {
+                  "id": "elektronik.E00.elektrik-nedir.06",
+                  "baslik": "Gerilim hep iki nokta arasındadır"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e00-elektrik-nedir"
+            },
+            {
+              "id": "elektronik.E00.kapali-devre",
+              "baslik": "Açık, kapalı ve kısa devre",
+              "hedefler": [
+                "Kapalı ve açık devreyi ayırt etmek",
+                "Kısa devrenin neden tehlikeli olduğunu açıklamak",
+                "Artı, eksi ve toprak kavramlarını kullanmak"
+              ],
+              "onBilgi": [
+                "elektronik.E00.elektrik-nedir"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "what-is-a-circuit"
+                },
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "voltage-current-resistance-and-ohms-law"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E00.kapali-devre.01",
+                  "baslik": "Akım bir halka ister"
+                },
+                {
+                  "id": "elektronik.E00.kapali-devre.02",
+                  "baslik": "Anahtar halkayı açar ve kapatır"
+                },
+                {
+                  "id": "elektronik.E00.kapali-devre.03",
+                  "baslik": "Artı, eksi ve toprak"
+                },
+                {
+                  "id": "elektronik.E00.kapali-devre.04",
+                  "baslik": "Kısa devre"
+                },
+                {
+                  "id": "elektronik.E00.kapali-devre.05",
+                  "baslik": "Çalışmayan devrede nereye bakılır?"
+                },
+                {
+                  "id": "elektronik.E00.kapali-devre.06",
+                  "baslik": "Şebeke elektriği bu dersin konusu değil"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e00-kapali-devre"
+            }
+          ]
+        },
+        {
+          "id": "elektronik.E01",
+          "kod": "E01",
+          "baslik": "Ohm kanunu ve güç",
+          "amac": "Ohm kanunu ve güç hesabını basit devrelerde kullanmak.",
+          "konular": [
+            {
+              "id": "elektronik.E01.ohm-kanunu",
+              "baslik": "Ohm kanunu",
+              "hedefler": [
+                "Akımı, gerilimi ve direnci birbirinden hesaplamak",
+                "Hesapta birimleri doğru kullanmak",
+                "Sonucun yaklaşık doğru olup olmadığını sezmek"
+              ],
+              "onBilgi": [
+                "elektronik.E00.kapali-devre"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "voltage-current-resistance-and-ohms-law"
+                },
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "resistors"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E01.ohm-kanunu.01",
+                  "baslik": "Üç büyüklüğü bağlayan kural"
+                },
+                {
+                  "id": "elektronik.E01.ohm-kanunu.02",
+                  "baslik": "Üç yazılış, tek kural"
+                },
+                {
+                  "id": "elektronik.E01.ohm-kanunu.03",
+                  "baslik": "Hesabı devrede doğrula"
+                },
+                {
+                  "id": "elektronik.E01.ohm-kanunu.04",
+                  "baslik": "Birimler hesabın yarısıdır"
+                },
+                {
+                  "id": "elektronik.E01.ohm-kanunu.05",
+                  "baslik": "Sonucu sezgiyle denetle"
+                },
+                {
+                  "id": "elektronik.E01.ohm-kanunu.06",
+                  "baslik": "Her parça Ohm kanununa uymaz"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e01-ohm-kanunu"
+            },
+            {
+              "id": "elektronik.E01.guc",
+              "baslik": "Güç ve ısınma",
+              "hedefler": [
+                "Gücü gerilim ve akımdan hesaplamak",
+                "Direncin güç sınırını denetlemek",
+                "Pil ömrünü yaklaşık hesaplamak"
+              ],
+              "onBilgi": [
+                "elektronik.E01.ohm-kanunu"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "electric-power"
+                },
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "resistors"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E01.guc.01",
+                  "baslik": "Güç: saniyede harcanan enerji"
+                },
+                {
+                  "id": "elektronik.E01.guc.02",
+                  "baslik": "Dirençlerin sınırı"
+                },
+                {
+                  "id": "elektronik.E01.guc.03",
+                  "baslik": "Laboratuvarda dene"
+                },
+                {
+                  "id": "elektronik.E01.guc.04",
+                  "baslik": "Üç yazılış"
+                },
+                {
+                  "id": "elektronik.E01.guc.05",
+                  "baslik": "Pil ne kadar dayanır?"
+                },
+                {
+                  "id": "elektronik.E01.guc.06",
+                  "baslik": "Adaptör seçimi"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e01-guc"
+            }
+          ]
+        },
+        {
+          "id": "elektronik.E02",
+          "kod": "E02",
+          "baslik": "Seri ve paralel",
+          "amac": "Seri ve paralel bağlantıda akım ile gerilimin nasıl paylaşıldığını bulmak.",
+          "konular": [
+            {
+              "id": "elektronik.E02.seri-baglanti",
+              "baslik": "Seri bağlantı",
+              "hedefler": [
+                "Seri bağlantıyı tanımak",
+                "Toplam direnci ve ortak akımı hesaplamak",
+                "Gerilimin parçalar arasında nasıl bölüştüğünü bulmak"
+              ],
+              "onBilgi": [
+                "elektronik.E01.ohm-kanunu"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "series-and-parallel-circuits"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E02.seri-baglanti.01",
+                  "baslik": "Tek yol, tek akım"
+                },
+                {
+                  "id": "elektronik.E02.seri-baglanti.02",
+                  "baslik": "Dirençler toplanır"
+                },
+                {
+                  "id": "elektronik.E02.seri-baglanti.03",
+                  "baslik": "Gerilim bölüşülür"
+                },
+                {
+                  "id": "elektronik.E02.seri-baglanti.04",
+                  "baslik": "Adım adım bir örnek"
+                },
+                {
+                  "id": "elektronik.E02.seri-baglanti.05",
+                  "baslik": "Seri bağlı piller"
+                },
+                {
+                  "id": "elektronik.E02.seri-baglanti.06",
+                  "baslik": "Zayıf halka"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e02-seri-baglanti"
+            },
+            {
+              "id": "elektronik.E02.paralel-baglanti",
+              "baslik": "Paralel bağlantı",
+              "hedefler": [
+                "Paralel bağlantıyı seri bağlantıdan ayırmak",
+                "Toplam akımı kolların akımından bulmak",
+                "İki paralel direncin eşdeğerini hesaplamak"
+              ],
+              "onBilgi": [
+                "elektronik.E02.seri-baglanti"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "series-and-parallel-circuits"
+                },
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "how-to-use-a-breadboard"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E02.paralel-baglanti.01",
+                  "baslik": "Aynı iki noktaya bağlanan parçalar"
+                },
+                {
+                  "id": "elektronik.E02.paralel-baglanti.02",
+                  "baslik": "Kollar birbirinden bağımsızdır"
+                },
+                {
+                  "id": "elektronik.E02.paralel-baglanti.03",
+                  "baslik": "Seri ile yan yana"
+                },
+                {
+                  "id": "elektronik.E02.paralel-baglanti.04",
+                  "baslik": "Toplam direnç neden küçülür?"
+                },
+                {
+                  "id": "elektronik.E02.paralel-baglanti.05",
+                  "baslik": "İki farklı direnç"
+                },
+                {
+                  "id": "elektronik.E02.paralel-baglanti.06",
+                  "baslik": "Breadboard’da paralel bağlantı"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e02-paralel-baglanti"
+            },
+            {
+              "id": "elektronik.E02.gerilim-bolucu",
+              "baslik": "Gerilim bölücü ve potansiyometre",
+              "hedefler": [
+                "İki dirençle istenen gerilimi üretmek",
+                "Potansiyometrenin orta ucundaki gerilimi yorumlamak",
+                "Bölücünün neden güç kaynağı gibi kullanılmayacağını açıklamak"
+              ],
+              "onBilgi": [
+                "elektronik.E02.seri-baglanti",
+                "elektronik.E02.paralel-baglanti"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "voltage-dividers"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E02.gerilim-bolucu.01",
+                  "baslik": "Ortadan alınan gerilim"
+                },
+                {
+                  "id": "elektronik.E02.gerilim-bolucu.02",
+                  "baslik": "Potansiyometre hazır bir bölücüdür"
+                },
+                {
+                  "id": "elektronik.E02.gerilim-bolucu.03",
+                  "baslik": "Örnek hesap"
+                },
+                {
+                  "id": "elektronik.E02.gerilim-bolucu.04",
+                  "baslik": "5 volttan 3,3 volta"
+                },
+                {
+                  "id": "elektronik.E02.gerilim-bolucu.05",
+                  "baslik": "Bölücü bir güç kaynağı değildir"
+                },
+                {
+                  "id": "elektronik.E02.gerilim-bolucu.06",
+                  "baslik": "Sensör bir direnç gibi davranınca"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e02-gerilim-bolucu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elektronik.orta",
+      "baslik": "Orta",
+      "sinir": "Temel parçalar, dijital ve analog sinyal, Arduino'nun temel komutları.",
+      "moduller": [
+        {
+          "id": "elektronik.E03",
+          "kod": "E03",
+          "baslik": "Parçalar",
+          "amac": "LED, direnç, kondansatör, diyot, transistör ve sensörleri doğru bağlamak.",
+          "konular": [
+            {
+              "id": "elektronik.E03.led-ve-direnc",
+              "baslik": "LED ve koruma direnci",
+              "hedefler": [
+                "LED’in artı ve eksi bacağını ayırt etmek",
+                "LED için gereken direnci hesaplamak",
+                "LED neden yanmıyor sorusunu sırayla araştırmak"
+              ],
+              "onBilgi": [
+                "elektronik.E01.guc",
+                "elektronik.E02.seri-baglanti"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "light-emitting-diodes-leds"
+                },
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "resistors"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E03.led-ve-direnc.01",
+                  "baslik": "Tek yöne ileten ışık"
+                },
+                {
+                  "id": "elektronik.E03.led-ve-direnc.02",
+                  "baslik": "Dirençsiz LED neden bozulur?"
+                },
+                {
+                  "id": "elektronik.E03.led-ve-direnc.03",
+                  "baslik": "Direncin hesabı"
+                },
+                {
+                  "id": "elektronik.E03.led-ve-direnc.04",
+                  "baslik": "Renge göre ileri gerilim"
+                },
+                {
+                  "id": "elektronik.E03.led-ve-direnc.05",
+                  "baslik": "LED yanmıyorsa"
+                },
+                {
+                  "id": "elektronik.E03.led-ve-direnc.06",
+                  "baslik": "Direncin üzerindeki renkler"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e03-led-ve-direnc"
+            },
+            {
+              "id": "elektronik.E03.kondansator-ve-diyot",
+              "baslik": "Kondansatör ve diyot",
+              "hedefler": [
+                "Kondansatörün dolup boşalmasını açıklamak",
+                "Zaman sabitini hesaplamak",
+                "Diyodun koruma görevini anlatmak"
+              ],
+              "onBilgi": [
+                "elektronik.E03.led-ve-direnc"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "capacitors"
+                },
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "diodes"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E03.kondansator-ve-diyot.01",
+                  "baslik": "Kondansatör: küçük bir enerji deposu"
+                },
+                {
+                  "id": "elektronik.E03.kondansator-ve-diyot.02",
+                  "baslik": "Ne kadar sürede dolar?"
+                },
+                {
+                  "id": "elektronik.E03.kondansator-ve-diyot.03",
+                  "baslik": "Diyot: tek yönlü yol"
+                },
+                {
+                  "id": "elektronik.E03.kondansator-ve-diyot.04",
+                  "baslik": "Sığa birimleri"
+                },
+                {
+                  "id": "elektronik.E03.kondansator-ve-diyot.05",
+                  "baslik": "Kutuplu kondansatör ters takılmaz"
+                },
+                {
+                  "id": "elektronik.E03.kondansator-ve-diyot.06",
+                  "baslik": "Motorun geri tepmesi"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e03-kondansator-ve-diyot"
+            },
+            {
+              "id": "elektronik.E03.transistor",
+              "baslik": "Transistör",
+              "hedefler": [
+                "Transistörün üç bacağını tanımak",
+                "Transistörü anahtar olarak kullanmak",
+                "Baz direncini yaklaşık hesaplamak"
+              ],
+              "onBilgi": [
+                "elektronik.E03.led-ve-direnc"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "transistors"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E03.transistor.01",
+                  "baslik": "Elektrikle açılan musluk"
+                },
+                {
+                  "id": "elektronik.E03.transistor.02",
+                  "baslik": "Anahtar olarak"
+                },
+                {
+                  "id": "elektronik.E03.transistor.03",
+                  "baslik": "Kazanç"
+                },
+                {
+                  "id": "elektronik.E03.transistor.04",
+                  "baslik": "Baz direnci"
+                },
+                {
+                  "id": "elektronik.E03.transistor.05",
+                  "baslik": "Üç bölge"
+                },
+                {
+                  "id": "elektronik.E03.transistor.06",
+                  "baslik": "Yük nereye bağlanır?"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e03-transistor"
+            },
+            {
+              "id": "elektronik.E03.sensorler",
+              "baslik": "Buton, anahtar ve sensörler",
+              "hedefler": [
+                "Buton ile anahtarı ayırt etmek",
+                "Dijital ve analog sensörleri ayırmak",
+                "Üç uçlu sensörleri doğru beslemek"
+              ],
+              "onBilgi": [
+                "elektronik.E02.gerilim-bolucu"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "voltage-dividers"
+                },
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "analog-vs-digital"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E03.sensorler.01",
+                  "baslik": "İki uçlu olanlar"
+                },
+                {
+                  "id": "elektronik.E03.sensorler.02",
+                  "baslik": "Üç uçlu olanlar"
+                },
+                {
+                  "id": "elektronik.E03.sensorler.03",
+                  "baslik": "Potansiyometreyi çevir"
+                },
+                {
+                  "id": "elektronik.E03.sensorler.04",
+                  "baslik": "Sensörün cümlesini kur"
+                },
+                {
+                  "id": "elektronik.E03.sensorler.05",
+                  "baslik": "Boşta kalan uç"
+                },
+                {
+                  "id": "elektronik.E03.sensorler.06",
+                  "baslik": "Gerçek sensör kusursuz değildir"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e03-sensorler"
+            }
+          ]
+        },
+        {
+          "id": "elektronik.E04",
+          "kod": "E04",
+          "baslik": "Dijital dünya",
+          "amac": "Gerilimden dijital bilgiye geçmek; mantık kapılarını ve mikrodenetleyiciyi tanımak.",
+          "konular": [
+            {
+              "id": "elektronik.E04.dijital-ve-analog",
+              "baslik": "Dijital ve analog",
+              "hedefler": [
+                "Dijital ile analog sinyali ayırmak",
+                "Gerilimi analogRead sayısına ve geriye çevirmek",
+                "Bit sayısı ile basamak sayısı arasındaki ilişkiyi kurmak"
+              ],
+              "onBilgi": [
+                "elektronik.E03.sensorler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "analog-vs-digital"
+                },
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "analog-to-digital-conversion"
+                },
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "logic-levels"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E04.dijital-ve-analog.01",
+                  "baslik": "Merdiven ve rampa"
+                },
+                {
+                  "id": "elektronik.E04.dijital-ve-analog.02",
+                  "baslik": "Aradaki gerilim ne olur?"
+                },
+                {
+                  "id": "elektronik.E04.dijital-ve-analog.03",
+                  "baslik": "Gerilimden sayıya"
+                },
+                {
+                  "id": "elektronik.E04.dijital-ve-analog.04",
+                  "baslik": "Bit ve basamak"
+                },
+                {
+                  "id": "elektronik.E04.dijital-ve-analog.05",
+                  "baslik": "Sayıdan gerilime"
+                },
+                {
+                  "id": "elektronik.E04.dijital-ve-analog.06",
+                  "baslik": "Neden dijital tercih edilir?"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e04-dijital-ve-analog"
+            },
+            {
+              "id": "elektronik.E04.mantik-kapilari",
+              "baslik": "Mantık kapıları",
+              "hedefler": [
+                "VE, VEYA, DEĞİL kapılarının sonuç tablolarını yazmak",
+                "Anahtarlarla VE ve VEYA kurmak",
+                "Kapıları C++ koşullarıyla eşleştirmek"
+              ],
+              "onBilgi": [
+                "elektronik.E02.paralel-baglanti",
+                "elektronik.E04.dijital-ve-analog"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "digital-logic"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E04.mantik-kapilari.01",
+                  "baslik": "Anahtarla mantık"
+                },
+                {
+                  "id": "elektronik.E04.mantik-kapilari.02",
+                  "baslik": "Sonuç tabloları"
+                },
+                {
+                  "id": "elektronik.E04.mantik-kapilari.03",
+                  "baslik": "DEĞİL kapısı"
+                },
+                {
+                  "id": "elektronik.E04.mantik-kapilari.04",
+                  "baslik": "Kapı, koşul ve komut"
+                },
+                {
+                  "id": "elektronik.E04.mantik-kapilari.05",
+                  "baslik": "İki sayıyı kapılarla toplamak"
+                },
+                {
+                  "id": "elektronik.E04.mantik-kapilari.06",
+                  "baslik": "Gerçek hayatta koşul kurmak"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e04-mantik-kapilari"
+            },
+            {
+              "id": "elektronik.E04.mikrodenetleyici",
+              "baslik": "Mikrodenetleyici ve mikroişlemci",
+              "hedefler": [
+                "Mikrodenetleyici ile mikroişlemciyi ayırmak",
+                "Uno’nun bellek türlerini tanımak",
+                "Bir iş için doğru platformu seçmek"
+              ],
+              "onBilgi": [
+                "elektronik.E04.dijital-ve-analog"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 15,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "Tech specs"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "Microcontrollers"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E04.mikrodenetleyici.01",
+                  "baslik": "Tek çipte küçük bilgisayar"
+                },
+                {
+                  "id": "elektronik.E04.mikrodenetleyici.02",
+                  "baslik": "Yan yana"
+                },
+                {
+                  "id": "elektronik.E04.mikrodenetleyici.03",
+                  "baslik": "8086 nerede durur?"
+                },
+                {
+                  "id": "elektronik.E04.mikrodenetleyici.04",
+                  "baslik": "Uno’nun üç belleği"
+                },
+                {
+                  "id": "elektronik.E04.mikrodenetleyici.05",
+                  "baslik": "2 KB ne kadardır?"
+                },
+                {
+                  "id": "elektronik.E04.mikrodenetleyici.06",
+                  "baslik": "Hangisini seçmeli?"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e04-mikrodenetleyici"
+            }
+          ]
+        },
+        {
+          "id": "elektronik.E05",
+          "kod": "E05",
+          "baslik": "Arduino’ya giriş",
+          "amac": "Arduino taslağı yazmak; dijital, analog ve PWM bacaklarını ve seri monitörü kullanmak.",
+          "konular": [
+            {
+              "id": "elektronik.E05.karti-taniyalim",
+              "baslik": "Arduino ve kartın bölümleri",
+              "hedefler": [
+                "Uno’nun bölümlerini ve bacaklarını tanımak",
+                "PWM ve analog bacakları ayırt etmek",
+                "Akım ve gerilim sınırlarına uymak"
+              ],
+              "onBilgi": [
+                "elektronik.E04.mikrodenetleyici",
+                "elektronik.E03.led-ve-direnc"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "Tech specs"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "Microcontrollers"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E05.karti-taniyalim.01",
+                  "baslik": "Arduino nedir?"
+                },
+                {
+                  "id": "elektronik.E05.karti-taniyalim.02",
+                  "baslik": "Kartın bölümleri"
+                },
+                {
+                  "id": "elektronik.E05.karti-taniyalim.03",
+                  "baslik": "Kart ve devre birlikte"
+                },
+                {
+                  "id": "elektronik.E05.karti-taniyalim.04",
+                  "baslik": "Uyulması gereken sınırlar"
+                },
+                {
+                  "id": "elektronik.E05.karti-taniyalim.05",
+                  "baslik": "0 ve 1 numaralı bacaklar"
+                },
+                {
+                  "id": "elektronik.E05.karti-taniyalim.06",
+                  "baslik": "Bu uygulamada ne var, ne yok?"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e05-karti-taniyalim"
+            },
+            {
+              "id": "elektronik.E05.setup-ve-loop",
+              "baslik": "setup ve loop",
+              "hedefler": [
+                "setup ile loop’un görevini ayırmak",
+                "Değişkeni doğru yerde tanımlamak",
+                "delay’in programı durdurduğunu açıklamak"
+              ],
+              "onBilgi": [
+                "elektronik.E05.karti-taniyalim"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "setup"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "loop"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "delay"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E05.setup-ve-loop.01",
+                  "baslik": "Bir kez ve sürekli"
+                },
+                {
+                  "id": "elektronik.E05.setup-ve-loop.02",
+                  "baslik": "Gizli main"
+                },
+                {
+                  "id": "elektronik.E05.setup-ve-loop.03",
+                  "baslik": "delay: bekle"
+                },
+                {
+                  "id": "elektronik.E05.setup-ve-loop.04",
+                  "baslik": "Değişken nerede tanımlanmalı?"
+                },
+                {
+                  "id": "elektronik.E05.setup-ve-loop.05",
+                  "baslik": "Eksik parça"
+                },
+                {
+                  "id": "elektronik.E05.setup-ve-loop.06",
+                  "baslik": "Zaman birimleri"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e05-setup-ve-loop"
+            },
+            {
+              "id": "elektronik.E05.dijital-cikis",
+              "baslik": "Dijital çıkış",
+              "hedefler": [
+                "pinMode ve digitalWrite kullanmak",
+                "Bacağın HIGH ve LOW durumunda devrede ne olduğunu açıklamak",
+                "Yanıp sönme süresini hesaplamak"
+              ],
+              "onBilgi": [
+                "elektronik.E05.setup-ve-loop"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "Blink"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "digitalwrite"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "pinMode"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E05.dijital-cikis.01",
+                  "baslik": "Yanıp sönen LED"
+                },
+                {
+                  "id": "elektronik.E05.dijital-cikis.02",
+                  "baslik": "Neden iki delay var?"
+                },
+                {
+                  "id": "elektronik.E05.dijital-cikis.03",
+                  "baslik": "Üç adım"
+                },
+                {
+                  "id": "elektronik.E05.dijital-cikis.04",
+                  "baslik": "Durumu değişkenle çevirmek"
+                },
+                {
+                  "id": "elektronik.E05.dijital-cikis.05",
+                  "baslik": "Bacak akım verir ya da alır"
+                },
+                {
+                  "id": "elektronik.E05.dijital-cikis.06",
+                  "baslik": "pinMode’u unutursan"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e05-dijital-cikis"
+            },
+            {
+              "id": "elektronik.E05.dijital-giris",
+              "baslik": "Dijital giriş",
+              "hedefler": [
+                "digitalRead ile buton okumak",
+                "INPUT_PULLUP kullanmanın nedenini açıklamak",
+                "Basılınca neden LOW okunduğunu anlatmak"
+              ],
+              "onBilgi": [
+                "elektronik.E05.dijital-cikis"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "InputPullupSerial"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "digitalread"
+                },
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "pull-up-resistors"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E05.dijital-giris.01",
+                  "baslik": "Basılıyken yanan LED"
+                },
+                {
+                  "id": "elektronik.E05.dijital-giris.02",
+                  "baslik": "Çekme direnci neden gerekli?"
+                },
+                {
+                  "id": "elektronik.E05.dijital-giris.03",
+                  "baslik": "Ters mantığı oku"
+                },
+                {
+                  "id": "elektronik.E05.dijital-giris.04",
+                  "baslik": "Kodu Türkçe gibi okutmak"
+                },
+                {
+                  "id": "elektronik.E05.dijital-giris.05",
+                  "baslik": "Dıştan bağlanan direnç"
+                },
+                {
+                  "id": "elektronik.E05.dijital-giris.06",
+                  "baslik": "Sensörler de buton gibidir"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e05-dijital-giris"
+            },
+            {
+              "id": "elektronik.E05.analog-giris",
+              "baslik": "Analog giriş ve map",
+              "hedefler": [
+                "analogRead sonucunu yorumlamak",
+                "map ile aralık değiştirmek",
+                "Okunan sayıyı gerilime çevirmek"
+              ],
+              "onBilgi": [
+                "elektronik.E05.dijital-giris",
+                "elektronik.E04.dijital-ve-analog",
+                "elektronik.E02.gerilim-bolucu"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "analogRead"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "map"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "AnalogReadSerial"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E05.analog-giris.01",
+                  "baslik": "Potansiyometreyi oku"
+                },
+                {
+                  "id": "elektronik.E05.analog-giris.02",
+                  "baslik": "map: bir aralıktan ötekine"
+                },
+                {
+                  "id": "elektronik.E05.analog-giris.03",
+                  "baslik": "Yüzde olarak yaz"
+                },
+                {
+                  "id": "elektronik.E05.analog-giris.04",
+                  "baslik": "Gerilime çevir"
+                },
+                {
+                  "id": "elektronik.E05.analog-giris.05",
+                  "baslik": "Titreyen değerler"
+                },
+                {
+                  "id": "elektronik.E05.analog-giris.06",
+                  "baslik": "map ve sınırlar"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e05-analog-giris"
+            },
+            {
+              "id": "elektronik.E05.pwm",
+              "baslik": "PWM ile parlaklık",
+              "hedefler": [
+                "Doluluk oranını açıklamak",
+                "analogWrite değerini orana çevirmek",
+                "PWM bacaklarını doğru kullanmak"
+              ],
+              "onBilgi": [
+                "elektronik.E05.analog-giris"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "analogWrite"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "Fade"
+                },
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "pulse-width-modulation"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E05.pwm.01",
+                  "baslik": "Çok hızlı yanıp sönmek"
+                },
+                {
+                  "id": "elektronik.E05.pwm.02",
+                  "baslik": "analogWrite"
+                },
+                {
+                  "id": "elektronik.E05.pwm.03",
+                  "baslik": "Potansiyometreyle parlaklık"
+                },
+                {
+                  "id": "elektronik.E05.pwm.04",
+                  "baslik": "Yavaşça yanan LED"
+                },
+                {
+                  "id": "elektronik.E05.pwm.05",
+                  "baslik": "Göz parlaklığı eşit adımlarla görmez"
+                },
+                {
+                  "id": "elektronik.E05.pwm.06",
+                  "baslik": "PWM olmayan bacak"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e05-pwm"
+            },
+            {
+              "id": "elektronik.E05.seri-monitor",
+              "baslik": "Seri monitör",
+              "hedefler": [
+                "Serial.begin, print ve println kullanmak",
+                "Gelen karakteri okuyup karar vermek",
+                "Yazdırarak hata aramak"
+              ],
+              "onBilgi": [
+                "elektronik.E05.setup-ve-loop",
+                "elektronik.E05.dijital-cikis"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "print"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "available"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E05.seri-monitor.01",
+                  "baslik": "Kart yazıyor"
+                },
+                {
+                  "id": "elektronik.E05.seri-monitor.02",
+                  "baslik": "Kart dinliyor"
+                },
+                {
+                  "id": "elektronik.E05.seri-monitor.03",
+                  "baslik": "Hangi komut ne yapar?"
+                },
+                {
+                  "id": "elektronik.E05.seri-monitor.04",
+                  "baslik": "Yazdırarak hata aramak"
+                },
+                {
+                  "id": "elektronik.E05.seri-monitor.05",
+                  "baslik": "Karakter ile sayı"
+                },
+                {
+                  "id": "elektronik.E05.seri-monitor.06",
+                  "baslik": "Anlamsız işaretler görürsen"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e05-seri-monitor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elektronik.ileri",
+      "baslik": "İleri",
+      "sinir": "Birden çok giriş ve çıkışlı uygulamalar. Kesme, EEPROM, I2C, SPI ve kablosuz iletişim yok.",
+      "moduller": [
+        {
+          "id": "elektronik.E06",
+          "kod": "E06",
+          "baslik": "Arduino uygulamaları",
+          "amac": "Sensörü, kararı ve çıkışı birleştirip beklemesiz çalışan uygulamalar kurmak.",
+          "konular": [
+            {
+              "id": "elektronik.E06.trafik-lambasi",
+              "baslik": "Trafik lambası ve ses",
+              "hedefler": [
+                "Birden çok LED’i ayrı bacaklardan yönetmek",
+                "Tekrarlanan işi fonksiyona ayırmak",
+                "Bir durum dizisini süreleriyle planlamak"
+              ],
+              "onBilgi": [
+                "elektronik.E05.dijital-cikis"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "digitalwrite"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "tone"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E06.trafik-lambasi.01",
+                  "baslik": "Önce kâğıtta plan"
+                },
+                {
+                  "id": "elektronik.E06.trafik-lambasi.02",
+                  "baslik": "Tablodan programa"
+                },
+                {
+                  "id": "elektronik.E06.trafik-lambasi.03",
+                  "baslik": "Her LED’e kendi direnci"
+                },
+                {
+                  "id": "elektronik.E06.trafik-lambasi.04",
+                  "baslik": "Aynı düzenle ses"
+                },
+                {
+                  "id": "elektronik.E06.trafik-lambasi.05",
+                  "baslik": "Fonksiyon neyi kazandırır?"
+                },
+                {
+                  "id": "elektronik.E06.trafik-lambasi.06",
+                  "baslik": "Gerçek kavşakta ne farklıdır?"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e06-trafik-lambasi"
+            },
+            {
+              "id": "elektronik.E06.sirali-led",
+              "baslik": "Sıralı LED",
+              "hedefler": [
+                "Bacak numaralarını dizide tutmak",
+                "for ile bütün bacakları gezmek",
+                "Doluluk göstergesi kurmak"
+              ],
+              "onBilgi": [
+                "elektronik.E06.trafik-lambasi"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "Arrays"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E06.sirali-led.01",
+                  "baslik": "Yürüyen ışık"
+                },
+                {
+                  "id": "elektronik.E06.sirali-led.02",
+                  "baslik": "Dizi sıfırdan başlar"
+                },
+                {
+                  "id": "elektronik.E06.sirali-led.03",
+                  "baslik": "Döngünün bir turu"
+                },
+                {
+                  "id": "elektronik.E06.sirali-led.04",
+                  "baslik": "Doluluk çubuğu"
+                },
+                {
+                  "id": "elektronik.E06.sirali-led.05",
+                  "baslik": "Gidip gelen ışık"
+                },
+                {
+                  "id": "elektronik.E06.sirali-led.06",
+                  "baslik": "Bacak yetmeyince"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e06-sirali-led"
+            },
+            {
+              "id": "elektronik.E06.buton-sayaci",
+              "baslik": "Buton sayacı",
+              "hedefler": [
+                "Durum ile değişimi ayırmak",
+                "Önceki değeri saklamak",
+                "Buton sıçramasını açıklamak ve önlemek"
+              ],
+              "onBilgi": [
+                "elektronik.E05.dijital-giris",
+                "elektronik.E05.seri-monitor"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "StateChangeDetection"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "Debounce"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E06.buton-sayaci.01",
+                  "baslik": "Neden doğrudan saymıyoruz?"
+                },
+                {
+                  "id": "elektronik.E06.buton-sayaci.02",
+                  "baslik": "Geçişi yakala"
+                },
+                {
+                  "id": "elektronik.E06.buton-sayaci.03",
+                  "baslik": "Dört olasılık"
+                },
+                {
+                  "id": "elektronik.E06.buton-sayaci.04",
+                  "baslik": "Buton sıçraması"
+                },
+                {
+                  "id": "elektronik.E06.buton-sayaci.05",
+                  "baslik": "Her basışta aç ya da kapat"
+                },
+                {
+                  "id": "elektronik.E06.buton-sayaci.06",
+                  "baslik": "Aynı fikir başka yerde"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e06-buton-sayaci"
+            },
+            {
+              "id": "elektronik.E06.sicaklik",
+              "baslik": "Sanal sıcaklık sensörü",
+              "hedefler": [
+                "Sensör okumasını dereceye çevirmek",
+                "Eşikle karar vermek",
+                "Eşik çevresindeki titremeyi önlemek"
+              ],
+              "onBilgi": [
+                "elektronik.E05.analog-giris",
+                "elektronik.E05.seri-monitor",
+                "elektronik.E03.sensorler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "analogRead"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "Microcontrollers"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E06.sicaklik.01",
+                  "baslik": "Sayıdan dereceye"
+                },
+                {
+                  "id": "elektronik.E06.sicaklik.02",
+                  "baslik": "Sanal termometre"
+                },
+                {
+                  "id": "elektronik.E06.sicaklik.03",
+                  "baslik": "Bu sensör sanaldır"
+                },
+                {
+                  "id": "elektronik.E06.sicaklik.04",
+                  "baslik": "Eşikte titremeyi önlemek"
+                },
+                {
+                  "id": "elektronik.E06.sicaklik.05",
+                  "baslik": "Birkaç ölçümün ortalaması"
+                },
+                {
+                  "id": "elektronik.E06.sicaklik.06",
+                  "baslik": "Arızayı da düşün"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e06-sicaklik"
+            },
+            {
+              "id": "elektronik.E06.gece-lambasi",
+              "baslik": "Karanlıkta yanan lamba",
+              "hedefler": [
+                "Işık sensörünü bölücüyle okumak",
+                "Eşiği ölçerek belirlemek",
+                "Projeyi giriş, karar, çıkış diye ayırmak"
+              ],
+              "onBilgi": [
+                "elektronik.E06.sicaklik",
+                "elektronik.E02.gerilim-bolucu"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "voltage-dividers"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "analogRead"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E06.gece-lambasi.01",
+                  "baslik": "Projeyi üçe böl"
+                },
+                {
+                  "id": "elektronik.E06.gece-lambasi.02",
+                  "baslik": "Karanlıkta yanan lamba"
+                },
+                {
+                  "id": "elektronik.E06.gece-lambasi.03",
+                  "baslik": "Eşik nereden gelir?"
+                },
+                {
+                  "id": "elektronik.E06.gece-lambasi.04",
+                  "baslik": "Eşiği karta öğret"
+                },
+                {
+                  "id": "elektronik.E06.gece-lambasi.05",
+                  "baslik": "Lamba sensörü aydınlatırsa"
+                },
+                {
+                  "id": "elektronik.E06.gece-lambasi.06",
+                  "baslik": "Gerçek lambaya geçiş"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e06-gece-lambasi"
+            },
+            {
+              "id": "elektronik.E06.millis",
+              "baslik": "millis ile beklemeden çalışma",
+              "hedefler": [
+                "millis ile zaman farkı ölçmek",
+                "delay kullanmadan yanıp sönmek",
+                "Aynı programda iki bağımsız iş yürütmek"
+              ],
+              "onBilgi": [
+                "elektronik.E06.buton-sayaci"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "millis"
+                },
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "BlinkWithoutDelay"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E06.millis.01",
+                  "baslik": "Mutfaktaki saat"
+                },
+                {
+                  "id": "elektronik.E06.millis.02",
+                  "baslik": "İki iş birden"
+                },
+                {
+                  "id": "elektronik.E06.millis.03",
+                  "baslik": "delay ile karşılaştır"
+                },
+                {
+                  "id": "elektronik.E06.millis.04",
+                  "baslik": "İki ayrı süre"
+                },
+                {
+                  "id": "elektronik.E06.millis.05",
+                  "baslik": "Neden unsigned long?"
+                },
+                {
+                  "id": "elektronik.E06.millis.06",
+                  "baslik": "delay ne zaman uygundur?"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e06-millis"
+            },
+            {
+              "id": "elektronik.E06.servo",
+              "baslik": "Servo motor",
+              "hedefler": [
+                "Servoyu üç kablosuyla bağlamak",
+                "Servo kitaplığını kullanmak",
+                "Beslemenin neden ayrı olması gerektiğini açıklamak"
+              ],
+              "onBilgi": [
+                "elektronik.E05.pwm",
+                "elektronik.E05.analog-giris"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "Electronics"
+                },
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "hobby-servo-tutorial"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E06.servo.01",
+                  "baslik": "Servo nedir?"
+                },
+                {
+                  "id": "elektronik.E06.servo.02",
+                  "baslik": "Düğmeyle dönen kol"
+                },
+                {
+                  "id": "elektronik.E06.servo.03",
+                  "baslik": "Açı nasıl gönderilir?"
+                },
+                {
+                  "id": "elektronik.E06.servo.04",
+                  "baslik": "Yavaş hareket"
+                },
+                {
+                  "id": "elektronik.E06.servo.05",
+                  "baslik": "Besleme sorunu"
+                },
+                {
+                  "id": "elektronik.E06.servo.06",
+                  "baslik": "Benzetimin sınırı"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e06-servo"
+            },
+            {
+              "id": "elektronik.E06.robot-el",
+              "baslik": "İki servolu robot el",
+              "hedefler": [
+                "İki servoyu birlikte yönetmek",
+                "Hedefe adım adım yaklaşmak",
+                "Bir projeyi küçük parçalar hâlinde denemek"
+              ],
+              "onBilgi": [
+                "elektronik.E06.servo",
+                "elektronik.E06.millis"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "arduino-docs",
+                  "bolum": "Servo"
+                },
+                {
+                  "kaynak": "sparkfun-learn",
+                  "bolum": "hobby-servo-tutorial"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "elektronik.E06.robot-el.01",
+                  "baslik": "Ne kuruyoruz?"
+                },
+                {
+                  "id": "elektronik.E06.robot-el.02",
+                  "baslik": "Hedefe yumuşakça git"
+                },
+                {
+                  "id": "elektronik.E06.robot-el.03",
+                  "baslik": "Parça parça dene"
+                },
+                {
+                  "id": "elektronik.E06.robot-el.04",
+                  "baslik": "Hedefe yaklaşma fonksiyonu"
+                },
+                {
+                  "id": "elektronik.E06.robot-el.05",
+                  "baslik": "Gerçek ele geçerken"
+                },
+                {
+                  "id": "elektronik.E06.robot-el.06",
+                  "baslik": "Buradan nereye?"
+                }
+              ],
+              "uygulamaDersi": "elektronik.e06-robot-el"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "birlesikUygulamalar": [],
+  "projeler": [
+    {
+      "id": "elektronik.proje.trafik",
+      "baslik": "Akıllı trafik lambası",
+      "duzey": "Kolay",
+      "gorev": "Araçlara yeşil yak; yaya butonuna basılınca trafiği güvenle durdurup yayaya yol ver.",
+      "kabul": "Örnek çözüm, projenin sabit devresinde bütün durumlardan geçer; bilerek bozulan çözümler geçmez.",
+      "gerekli": [
+        "elektronik.E05.dijital-giris",
+        "elektronik.E06.trafik-lambasi"
+      ],
+      "durum": "hazir"
+    },
+    {
+      "id": "elektronik.proje.ortam-takip",
+      "baslik": "Sensörlü ortam takip sistemi",
+      "duzey": "Orta",
+      "gorev": "Sıcaklığı ve ışığı ölç, seri monitöre yaz; aşırı ısınmada alarm ver, karanlıkta lambayı yak.",
+      "kabul": "Örnek çözüm, projenin sabit devresinde bütün durumlardan geçer; bilerek bozulan çözümler geçmez.",
+      "gerekli": [
+        "elektronik.E06.sicaklik",
+        "elektronik.E06.gece-lambasi",
+        "elektronik.E06.millis"
+      ],
+      "durum": "hazir"
+    },
+    {
+      "id": "elektronik.proje.robot-el",
+      "baslik": "İki servolu robot el",
+      "duzey": "Zor",
+      "gorev": "İki parmak grubunu ayrı girişlerle yumuşakça hareket ettir; acil butonunda eli güvenle aç.",
+      "kabul": "Örnek çözüm, projenin sabit devresinde bütün durumlardan geçer; bilerek bozulan çözümler geçmez.",
+      "gerekli": [
+        "elektronik.E06.servo",
+        "elektronik.E06.robot-el",
+        "elektronik.E06.millis"
+      ],
+      "durum": "hazir"
+    }
+  ],
+  "degisiklikler": [
+    {
+      "tarih": "2026-12-26",
+      "aciklama": "0.9.7: 29 ders."
+    }
+  ]
+}

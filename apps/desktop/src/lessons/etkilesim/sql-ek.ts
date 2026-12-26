@@ -5,6 +5,7 @@
 import type { Tablo } from "../tsql/tablo.ts";
 import { Bolum, Calisan, Ogrenci } from "../tsql/veri.ts";
 import {
+  type Cizgi,
   type Hucre,
   type Kutucuk,
   type Parca,
@@ -16,25 +17,25 @@ import {
 import { yazHucre } from "./sql.ts";
 import { type Degerler, type Konu, sayi } from "./tip.ts";
 
-const NOT =
+export const NOT =
   "Hazır anlatım: adımlar sorgunun anlamını gösterir. SQL Server burada çalışmaz.";
-type K = Konu<ParcaDurumu>;
-type Satir = Hucre[];
+export type K = Konu<ParcaDurumu>;
+export type Satir = Hucre[];
 
-const al = (t: Tablo, ...adlar: string[]): Satir[] =>
+export const al = (t: Tablo, ...adlar: string[]): Satir[] =>
   t.satirlar.map((r) =>
     adlar.map((a) => r[t.sutunlar.findIndex((s) => s.ad === a)] as Hucre),
   );
-const tablo = (
+export const tablo = (
   ad: string,
   s: string[],
   r: Satir[],
   d?: (SatirIsareti | null)[],
   bos?: string,
 ): TabloParcasi => ({ ad, s, r, d, bos });
-const T = (...l: TabloParcasi[]): Parca => ({ t: "tablo", l });
-const kutu = (...k: Kutucuk[]): Parca => ({ t: "kutu", k });
-const yol = (ad: string, asama: string[], n: number): Parca => ({
+export const T = (...l: TabloParcasi[]): Parca => ({ t: "tablo", l });
+export const kutu = (...k: Kutucuk[]): Parca => ({ t: "kutu", k });
+export const yol = (ad: string, asama: string[], n: number): Parca => ({
   t: "yol",
   ad,
   o: asama.map((m, i) => ({
@@ -50,7 +51,7 @@ const OS = ["OgrenciNo", "Ad", "Sehir", "Ortalama"];
 const kisa = (l: Satir[]) => l.map((r) => r.slice(0, 4));
 
 /* Üç değerli mantık: null "bilinmiyor". */
-type B3 = boolean | null;
+export type B3 = boolean | null;
 const ve = (a: B3, b: B3): B3 =>
   a === false || b === false ? false : a === null || b === null ? null : true;
 const veya = (a: B3, b: B3): B3 =>
@@ -58,7 +59,7 @@ const veya = (a: B3, b: B3): B3 =>
 const degil = (a: B3): B3 => (a === null ? null : !a);
 const y3 = (b: B3) => (b === null ? "bilinmiyor" : b ? "doğru" : "yanlış");
 /** Satır satır süzme adımlarını üretir; geçen satırları döndürür. */
-function suz(
+export function suz(
   ek: ReturnType<typeof sahneci>["ek"],
   satirNo: number,
   ad: string,
@@ -72,7 +73,7 @@ function suz(
     const b = f(r);
     d[i] = "etkin";
     const once = structuredClone(d);
-    d[i] = b ? "gecti" : "elendi";
+    d[i] = b ? "gecti" : b === null ? "bilinmez" : "elendi";
     ek(satirNo, acikla(r, b), [T(tablo(ad, s, veri, once))]);
   });
   const kalan = veri.filter((r) => f(r) === true);
@@ -161,7 +162,26 @@ const orderBy: K = {
     ek(
       [0, 1, 2],
       "Sıralama yalnız **sonucu** etkiler. Tablodaki kayıtların yeri ya da içeriği değişmez.",
-      [T(tablo("Sonuç", OS, son))],
+      [
+        // Her çizgi bir satırın eski yerinden yeni yerine gider.
+        {
+          t: "esle",
+          sol: tablo(
+            "Ogrenci (saklanan)",
+            ["No", String(p.s)],
+            veri.map((r) => [r[0] ?? null, r[i] ?? null]),
+          ),
+          sag: tablo(
+            "Sonuç (sıralı)",
+            ["No", String(p.s)],
+            son.map((r) => [r[0] ?? null, r[i] ?? null]),
+          ),
+          c: veri.map((r, a) => {
+            const b = son.findIndex((x) => x[0] === r[0]);
+            return { a, b, e: a !== b };
+          }),
+        },
+      ],
     );
     return {
       kod: [
@@ -646,7 +666,7 @@ const ozet: K = {
     neden:
       p.f === "yildiz"
         ? "COUNT(*) satırları sayar; içindeki NULL’a bakmaz."
-        : "Sütun adı verilen özet işlevleri NULL değerleri atlar.",
+        : "Sütun adı verilen özet fonksiyonları NULL değerleri atlar.",
   }),
   gorevler: [
     {
@@ -668,7 +688,7 @@ const ozet: K = {
     const s = ["Ortalama"];
     ek(
       [1, ...(p.sehir === "hepsi" ? [] : [2])],
-      `Hesaba girecek ${veri.length} satır belirlenir. Özet işlevi bu satırlardan **tek değer** üretir.`,
+      `Hesaba girecek ${veri.length} satır belirlenir. Özet fonksiyonu bu satırlardan **tek değer** üretir.`,
       [T(tablo("Satırlar", s, veri))],
     );
     const d: (SatirIsareti | null)[] = veri.map(() => null);
@@ -903,9 +923,30 @@ const having: K = {
       ],
     );
     const grup = hepsi.map((r) => r.slice(0, 2));
+    // Satırlar grup sırasına dizilir; hangi satırın hangi sayıya girdiği böyle izlenir.
+    const dizili = satir
+      .filter((r) => Number(r[2]) >= min)
+      .sort((a, b) => Number(a[1]) - Number(b[1]));
+    const gNo = (r: Satir) => grup.findIndex((x) => x[0] === r[1]);
+    const satirlar = (kalan: (g: number) => boolean): TabloParcasi => ({
+      ...tablo(
+        "Gruplanan satırlar",
+        SS,
+        dizili,
+        dizili.map((r) => (kalan(gNo(r)) ? null : "elendi")),
+      ),
+      g: dizili.map(gNo),
+    });
+    const numarali = (d?: (SatirIsareti | null)[]): TabloParcasi => ({
+      ...tablo("Gruplar", S, grup, d),
+      g: grup.map((_, n) => n),
+    });
     ek(3, "Kalan satırlar BolumId değerine göre gruplanır ve sayılır.", [
       y(2),
-      T(tablo("Gruplar", S, grup)),
+      T(
+        satirlar(() => true),
+        numarali(),
+      ),
     ]);
     ek(
       4,
@@ -913,12 +954,8 @@ const having: K = {
       [
         y(3),
         T(
-          tablo(
-            "Gruplar",
-            S,
-            grup,
-            grup.map((r) => (Number(r[1]) >= n ? "gecti" : "elendi")),
-          ),
+          satirlar((g) => Number(grup[g]?.[1]) >= n),
+          numarali(grup.map((r) => (Number(r[1]) >= n ? "gecti" : "elendi"))),
         ),
       ],
     );
@@ -1015,27 +1052,24 @@ const disBirlesim: K = {
     );
     const son = birlesim(tur);
     const ic = birlesim("INNER");
-    const eslesen = (r: Satir) => r[1] !== null;
+    /** 0: yalnız eşleşenler, 1: eşi olmayan sol satır, 2: eşi olmayan sağ satır belirgin. */
+    const bag = (asama: 0 | 1 | 2): Parca => ({
+      t: "esle",
+      sol: tablo("Sol: Calisan", CS, c),
+      sag: tablo("Sağ: Departman", DSu, d),
+      c: [
+        ...c.flatMap((r, a): Cizgi[] => {
+          const b = d.findIndex((x) => x[0] === r[1]);
+          if (b >= 0) return [{ a, b, e: asama === 0 }];
+          return asama === 1 ? [{ a, b: null, e: true }] : [];
+        }),
+        ...(asama === 2 ? [{ a: null, b: 3, e: true }] : []),
+      ],
+    });
     ek(
       3,
       `ON koşulu eşleşen çiftleri bulur: **${ic.length} satır**. INNER JOIN burada durur.`,
-      [
-        T(
-          tablo(
-            "Sol: Calisan",
-            CS,
-            c,
-            c.map((r) => (eslesen(r) ? "gecti" : null)),
-          ),
-          tablo(
-            "Sağ: Departman",
-            DSu,
-            d,
-            d.map((r) => (r[0] === 4 ? null : "gecti")),
-          ),
-        ),
-        T(tablo("Eşleşenler", S, ic)),
-      ],
+      [bag(0), T(tablo("Eşleşenler", S, ic))],
     );
     ek(
       2,
@@ -1043,6 +1077,7 @@ const disBirlesim: K = {
         ? "Soldaki eşleşmeyen kayıt korunur: **Tolga Bal** gelir, Departman **NULL** olur."
         : "Soldaki eşleşmeyen kayıt (Tolga Bal) **alınmaz**.",
       [
+        bag(1),
         T(
           tablo(
             "Şu ana kadar",
@@ -1057,7 +1092,7 @@ const disBirlesim: K = {
       tur === "RIGHT" || tur === "FULL"
         ? "Sağdaki eşleşmeyen kayıt korunur: **Hukuk** gelir, Calisan **NULL** olur."
         : "Sağdaki eşleşmeyen kayıt (Hukuk) **alınmaz**.",
-      [T(tablo("Şu ana kadar", S, son))],
+      [bag(2), T(tablo("Şu ana kadar", S, son))],
     );
     ek(
       0,
@@ -1620,7 +1655,19 @@ const islem: K = {
       [1, 500 - t],
       [2, 100 + t],
     ];
-    const g = (a: Satir[], k: Satir[], d?: (SatirIsareti | null)[]) => [
+    const asama = [
+      "BEGIN TRANSACTION",
+      `1. hesap: −${t}`,
+      `2. hesap: +${t}`,
+      String(p.son),
+    ];
+    const g = (
+      n: number,
+      a: Satir[],
+      k: Satir[],
+      d?: (SatirIsareti | null)[],
+    ) => [
+      yol("İşlemin aşamaları", asama, n),
       T(tablo("İşlemin içinden görünen", S, a, d), tablo("Kalıcı veri", S, k)),
       kutu({
         ad: "iki bakiyenin toplamı",
@@ -1630,17 +1677,17 @@ const islem: K = {
     ek(
       0,
       "**BEGIN TRANSACTION** ile işlem başlar. Bundan sonraki değişiklikler birlikte kabul edilir ya da birlikte geri alınır.",
-      g(ilk, ilk),
+      g(0, ilk, ilk),
     );
     ek(
       [1, 2],
       `1 numaralı hesaptan **${t}** lira düşülür. Bu anda para eksik görünür: tek başına kalırsa veri yanlış olur.`,
-      g(orta, ilk, ["etkin", null]),
+      g(1, orta, ilk, ["etkin", null]),
     );
     ek(
       [3, 4],
       `2 numaralı hesaba **${t}** lira eklenir. Toplam yeniden 600.`,
-      g(yeni, ilk, [null, "etkin"]),
+      g(2, yeni, ilk, [null, "etkin"]),
     );
     const son = c ? yeni : ilk;
     ek(
@@ -1648,12 +1695,12 @@ const islem: K = {
       c
         ? "**COMMIT**: iki değişiklik birlikte kalıcı oldu. Artık ROLLBACK ile geri alınamaz."
         : "**ROLLBACK**: iki değişiklik de geri alındı. Veri, işlem başlamadan önceki hâlindedir.",
-      g(son, son),
+      g(3, son, son),
     );
     ek(
       5,
       "İki UPDATE arasında hata olursa işlem kendiliğinden doğru bitmez. Bu yüzden hata yakalanıp **ROLLBACK** yapılır.",
-      g(son, son),
+      g(4, son, son),
     );
     return {
       kod: [

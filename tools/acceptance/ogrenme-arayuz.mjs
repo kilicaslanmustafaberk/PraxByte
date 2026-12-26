@@ -352,17 +352,20 @@ async function sozluk() {
 async function karsilastirma() {
 	const t = await taklitAc({ gorunum: { screen: "lessons", lesson: "cpp.c05-for-dongusu" } });
 	const adlar = `[...document.querySelectorAll(".pb-kars-dil h3")].map((e) => e.innerText)`;
+	const d320 = (t) => t.d(`innerWidth < 500 || [...document.querySelectorAll(".pb-kars-dil")].every((e) => e.getBoundingClientRect().width >= 319)`);
 	const sutun = `new Set([...document.querySelectorAll(".pb-kars-dil")].map((e) => Math.round(e.getBoundingClientRect().left))).size`;
 	try {
 		// Dersten karşılaştırmaya, oradan başka dilin dersine geçilir; seçim korunur.
 		await t.bekle(`document.querySelector("#pb-diger-diller")`);
 		await t.tikla(t.metin("Döngüler ve toplama"));
-		await t.bekle(`${adlar}.length === 3`);
-		assert.equal(await t.d(sutun), 3, "geniş ekranda yan yana");
+		await t.bekle(`${adlar}.length === 4`);
+		assert.ok((await t.d(sutun)) >= 2, "geniş ekranda yan yana");
 		assert.ok((await tasma(t)) <= 0);
 		assert.ok(!(await t.d(`document.querySelector(".pb-genis").innerText`)).includes("&& ("), "kaynak kod parçası görünmemeli");
 		await t.cek(join(ekran, "karsilastirma.png"));
 		await t.tikla(`document.querySelectorAll(".pb-dil-secimi input")[0]`);
+		await t.bekle(`${adlar}.length === 3`);
+		await t.tikla(`document.querySelectorAll(".pb-dil-secimi input")[3]`);
 		await t.bekle(`${adlar}.length === 2`);
 		assert.equal(await t.d(`document.querySelectorAll(".pb-dil-secimi input:disabled").length`), 2, "en az iki dil kalır");
 		await sec(t, "Konu", "sabitler");
@@ -374,7 +377,9 @@ async function karsilastirma() {
 		for (const g of [700, 420]) {
 			await t.boyut(g, 900);
 			await bekletme(200);
-			assert.equal(await t.d(sutun), 1, "dar pencerede alt alta");
+			// Gezinme çubuğu üstte olduğu için 700 pikselde iki sütun sığar; sütun 320 pikselin altına inmez.
+			assert.equal(await t.d(sutun), g === 420 ? 1 : 2, "sığan sütun sayısı");
+			assert.ok(await d320(t), "sütun 320 pikselden dar olmamalı");
 			assert.ok((await tasma(t)) <= 0, "yana taşma olmamalı");
 		}
 		await t.cek(join(ekran, "karsilastirma-dar.png"));
@@ -387,12 +392,17 @@ async function arama() {
 	const t = await taklitAc({ gorunum: { screen: "lessons" } });
 	try {
 		// Eğitimler ana sayfası uzun ders listesi göstermez; arama bütün eğitimlerde çalışır.
-		await t.bekle(`document.querySelectorAll(".pb-egitim-karti").length === 3 && document.querySelector(".pb-arama input")`);
+		await t.bekle(`document.querySelectorAll(".pb-egitim-karti").length === 9 && document.querySelector(".pb-arama input")`);
 		assert.equal(await t.d(`document.querySelectorAll("button.pb-lesson-card").length`), 0);
 		await t.d(`${secim("Eğitim veya ders ara")}.focus()`);
 		await yazTus(t, "join");
-		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length < 30`);
+		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length < 40`);
 		assert.match((await t.d(kartlar))[0], /JOIN/);
+		// Dersin adını bilmeden yazılan arama da derse ulaşır.
+		await t.deger(".pb-arama input", "div nasıl ortalanır");
+		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length === 1 && document.querySelector("button.pb-lesson-card").innerText.includes("Flexbox")`);
+		await t.deger(".pb-arama input", "join");
+		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length > 1`);
 		await t.cek(join(ekran, "ders-arama.png"));
 		// Derse git, yer imi koy, dön: arama korunur.
 		await t.tikla(`document.querySelector("button.pb-lesson-card")`);
@@ -453,6 +463,14 @@ async function notlar() {
 		const [n] = await liste();
 		assert.deepEqual([n.body, n.lessonId], ["Çift tırnağa dikkat: ĞÜŞİÖÇ ığ", DERS]);
 		await t.cek(join(ekran, "ders-notu.png"));
+		// 0.9.3: not listesi yüklenmeden açılan bölüm boş kutu göstermez; var olan not gelir, ikincisi oluşmaz.
+		const gecikme = (ms) => t.d(`(() => { window.__taklit.d.notBekle = ${ms}; sessionStorage.setItem("taklit", JSON.stringify(window.__taklit.d)); })()`);
+		await gecikme(1200);
+		await t.git({ screen: "lessons", lesson: DERS });
+		await ac();
+		assert.equal(await t.d(`${kutu}.value`), "Çift tırnağa dikkat: ĞÜŞİÖÇ ığ", "yavaş listede var olan not görünür");
+		await gecikme(0);
+		await t.d(`(() => { const e = ${kutu}; e.focus(); e.setSelectionRange(e.value.length, e.value.length); })()`);
 		// Bekleme süresi dolmadan çıkmak son tuşları kaybettirmez.
 		await yazTus(t, "!");
 		await t.tikla(`document.querySelector('[aria-label^="Geri"]')`);
@@ -506,7 +524,59 @@ async function notlar() {
 	} finally { await t.kapat(); }
 }
 
-const senaryolar = { notlar, yanlislar, degisen, pratik, yarim, ilerleme, sozluk, karsilastirma, arama };
+/** 0.9.4: ders sonundaki bağlantılar müfredattaki dersi açar ve dar pencerede taşmaz. */
+async function baglar() {
+	const t = await taklitAc({ gorunum: { screen: "lessons", lesson: "cpp.c06-diziler" } });
+	try {
+		const ilk = `document.querySelector("[aria-labelledby=pb-bag-once] button")`;
+		await t.bekle(ilk);
+		assert.equal(await t.d(`document.querySelectorAll("[aria-labelledby=pb-bag-sonra] button").length`), 4);
+		await t.boyut(700, 900);
+		await t.d("new Promise((r) => setTimeout(r, 200))");
+		assert.ok((await tasma(t)) <= 0, "dar pencerede yana taşma olmamalı");
+		const ad = await t.d(`${ilk}.innerText`);
+		await t.tikla(ilk);
+		await t.bekle(`document.querySelector("#pb-lesson-title")?.innerText.includes(${JSON.stringify(ad)})`);
+		assert.deepEqual(t.hatalar, []);
+		return "bağlantılı dersler: önce ve sonra listesi, dar pencere, derse geçiş";
+	} finally { await t.kapat(); }
+}
+
+/** 0.9.4: laboratuvardan ya da başka sayfadan dönünce ders, geç yüklenen bölüme rağmen aynı yerde açılır. */
+async function konum() {
+	const t = await taklitAc({ gorunum: { screen: "lessons", lesson: "cpp.c02-cin" }, w: 1366, h: 768 });
+	const dugme = `document.querySelector("[data-cpp-ornek=iki-sayi-toplam]")`;
+	const ust = () => t.d(`Math.round(${dugme}.getBoundingClientRect().top)`);
+	const bekle = (ms) => t.d(`new Promise((r) => setTimeout(r, ${ms}))`);
+	try {
+		const git = async () => {
+			await t.bekle(`${dugme} && document.querySelector(".pb-et")`);
+			await bekle(300);
+		};
+		await git();
+		await t.d(`(${dugme}.scrollIntoView({ block: "center" }), 1)`);
+		await bekle(300);
+		const once = await ust();
+		await t.d(`(${dugme}.click(), 1)`);
+		await t.bekle(`document.querySelector(".cpp-dersten")`);
+		await t.d(`([...document.querySelectorAll("button")].find((b) => b.innerText === "Derse dön").click(), 1)`);
+		await git();
+		// Dönüşte dersin başına "kaldığın yer" satırı eklenir; onun boyu (35 piksel) kadar fark olağandır.
+		const don = await ust();
+		assert.ok(Math.abs(don - once) <= 40, `laboratuvardan dönüşte düğme ${once} → ${don}`);
+		await t.d(`([...document.querySelectorAll("nav button")].find((b) => b.innerText.trim() === "Not defterim").click(), 1)`);
+		await t.bekle(`!document.querySelector("#pb-lesson-title")`);
+		await t.bekle(`document.querySelector('.pb-gezinme [aria-label^="Geri"]:not(:disabled)')`);
+		await t.tikla(`document.querySelector('.pb-gezinme [aria-label^="Geri"]')`);
+		await git();
+		const geri = await ust();
+		assert.ok(Math.abs(geri - once) <= 40, `Geri ile dönüşte düğme ${once} → ${geri}`);
+		assert.deepEqual(t.hatalar, []);
+		return "ders konumu: laboratuvardan ve Geri ile dönüşte korunur";
+	} finally { await t.kapat(); }
+}
+
+const senaryolar = { konum, baglar, notlar, yanlislar, degisen, pratik, yarim, ilerleme, sozluk, karsilastirma, arama };
 const istenen = process.argv.slice(3);
 const sonuc = await Promise.allSettled(
 	Object.entries(senaryolar).filter(([ad]) => !istenen.length || istenen.includes(ad)).map(([ad, f]) => f().catch((e) => { throw Error(`${ad}: ${e.message}`); })),

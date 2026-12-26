@@ -685,7 +685,7 @@ const algoritmalar: LessonContent = {
     {
       mistake: "double toplamak için accumulate'e 0 vermek",
       why: "Başlangıç değeri int olduğu için her adımda kesirler atılır.",
-      fix: "0.0 ver.",
+      fix: "Başlangıcı double yaz: accumulate(v.begin(), v.end(), 0.0).",
     },
     {
       mistake: "Aralığın sonunu dahil sanmak",

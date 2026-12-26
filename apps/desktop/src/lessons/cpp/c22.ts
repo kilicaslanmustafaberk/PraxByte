@@ -201,8 +201,8 @@ const lessons = [
     [ref("algorithm/binary_search", "Arama algoritmaları")],
     [
       "Konum mu, varlık bilgisi mi?",
-      "İlk dizinin değerleri 1, 6 ve 7. Aranan 6 için önce indis 0 elenir. İndis 1 eşleştiğinde döngü durur. Sonraki işlev sayı olarak bu indisi alır ve 1, 3, 5 dizisinde 2 arar. Eşleşme olmadığı için 0 döner.",
-      "İlk işlevde 0 dönebilmesi ilk elemanın bulunduğu anlamına gelebilir. İkinci işlevin 0 değeri ise yanlış anlamına gelir. Katalogda yalnız ürünün varlığını soruyorsan binary_search uygundur. Ürünün konumu gerekiyorsa sıralı aralıkta lower_bound ile adayı bulup hem sonu hem eşitliği denetle.",
+      "İlk dizinin değerleri 1, 6 ve 7. Aranan 6 için önce indis 0 elenir. İndis 1 eşleştiğinde döngü durur. Sonraki fonksiyon sayı olarak bu indisi alır ve 1, 3, 5 dizisinde 2 arar. Eşleşme olmadığı için 0 döner.",
+      "İlk fonksiyonda 0 dönebilmesi ilk elemanın bulunduğu anlamına gelebilir. İkinci fonksiyonun 0 değeri ise yanlış anlamına gelir. Katalogda yalnız ürünün varlığını soruyorsan binary_search uygundur. Ürünün konumu gerekiyorsa sıralı aralıkta lower_bound ile adayı bulup hem sonu hem eşitliği denetle.",
     ],
   ),
   practice(

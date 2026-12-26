@@ -1,3 +1,6 @@
+import type { Sahne } from "../devre/sahneler.ts";
+import { cev } from "../dil/index.ts";
+import type { Adim } from "../gitdepo/depo.ts";
 /**
  * Ders yapısı (0.6C.5, 0.6C.8). Dile bağlı değildir; içerik uygulamayla gelir ve çevrimdışı çalışır.
  * Kimlik (`id`) değişmez: profildeki ilerleme işaretleri ve yanlış örnekler bu kimliğe bağlıdır.
@@ -7,8 +10,21 @@ import { check, hex4, type Init, mnemonic, read, run } from "./sim8086.ts";
 import type { Betik } from "./tsql/genis.ts";
 import type { Deger, SonucTablosu, Sorgu, Tablo } from "./tsql/tablo.ts";
 
+/**
+ * Gerçek tarayıcıda ölçülen değer (0.9.5): seçici, özellik ve beklenen. Özellik; `g`, `h`, `x`, `y` (kutu),
+ * `say` (öğe sayısı), `metin` ya da CSS özelliğinin adıdır. Sayfa genişliği verilmezse 600 pikseldir.
+ */
+export type WebDenetimi = [
+  secici: string,
+  ozellik: string,
+  beklenen: string | number,
+  genislik?: number,
+];
+
 export interface Section {
   heading: string;
+  /** Çeviride bölümün Türkçe başlığı; son okunan yer bununla saklanır, dil değişince kaybolmaz. */
+  asil?: string;
   paragraphs: string[];
   /** Gösterim amaçlı kod; çalıştırılmaz. */
   code?: string[];
@@ -23,7 +39,43 @@ export interface Section {
    */
   izleme?: Omit<Trace, "code" | "input">;
   /** Kod bilerek derlenmeyen bir örnektir (ör. hata gösterimi); kalite aracı derlemenin başarısız olduğunu denetler. */
-  compileError?: boolean;
+  /** true ya da derleyici iletisinden beklenen parça. */ compileError?:
+    | boolean
+    | string;
+  /** JavaScript örneği (0.9.5): başlangıç sayfası, denetimde uygulanacak olaylar ve not. */
+  js?: {
+    html?: string;
+    /** Denetimde sırayla uygulanır: "tikla #ekle", "yaz #ad=Ada", "tus #ad=Enter". */
+    olaylar?: string[];
+    /** Program bilerek hatayla biter; hata iletisinde geçen metin. */
+    hata?: string;
+    not?: string;
+  };
+  /** HTML ve CSS örneği (0.9.5): canlı önizlemesi olan sayfa ve tarayıcıda ölçülecek değerler. */
+  web?: {
+    html: string;
+    css?: string;
+    js?: string;
+    /** İlk açılan kod sekmesi. */
+    ac?: "html" | "css" | "js";
+    /** Telefon, tablet ve masaüstü genişliği seçilebilir. */
+    genis?: boolean;
+    not?: string;
+    /** Ölçümden önce uygulanan olaylar: "tikla #ekle". */
+    olaylar?: string[];
+    denetim: WebDenetimi[];
+  };
+  /** Git örneği (0.9.6): sanal depoda sırayla çalışan komutlar. `once` ekranda yalnız hazır durum olarak görünür. */
+  git?: { komutlar: Adim[]; once?: Adim[]; not?: string };
+  /** Python örneği: gerçek Python ile kaydedilmiş adımların kimliği ve beklenen hata (python/iz.json). */
+  py?: { iz: string; hata?: string; not?: string };
+  /** C örneği (0.9.7): `tuzak` programın bilerek durduğu neden ve satır, `uyari` beklenen derleyici uyarısından bir parça. */
+  c?: { tuzak?: [neden: string, satir: number]; uyari?: string; not?: string };
+  /** Elektronik örneği (0.9.7): hazır devre; Arduino taslağıysa denetimin süresi, olayları ve beklenen bacak durumları. */
+  devre?: {
+    sahne: string;
+    arduino?: Pick<NonNullable<Sahne["dene"]>, "sure" | "olaylar" | "bacak">;
+  };
   /** T-SQL dersi: tablo görünümü, sorgu ve beklenen sonucu, iki tablo arasındaki ilişki (0.8.0A). */
   sql?: {
     tablolar?: Tablo[];
@@ -136,6 +188,16 @@ interface ExerciseBase {
   tablolar?: Tablo[];
   /** T-SQL: istenen sonuç; öğrenci bu sonucu veren sorguyu bulur. */
   sonuc?: SonucTablosu;
+  /** HTML ve CSS sorusunun sayfası ve tarayıcıda ölçülecek sonuç. Yalnız denetim aracı okur. */
+  web?: {
+    html: string;
+    css: string;
+    /** Boşluk doldurmada tamamlanan kodun dili. */
+    alan?: "html" | "css";
+    denetim: WebDenetimi[];
+  };
+  /** Git sorusunun betiği; denetim aracı gerçek Git ile de çalıştırır. */
+  git?: { once: Adim[]; komutlar: Adim[] };
   /** T-SQL: gösterilen kod çalışınca beklenen durum. Yalnız bağımsız denetim aracı okur. */
   denetim?: Denetim;
 }
@@ -399,15 +461,25 @@ export function parseAnswer(
 }
 
 const FORMAT_NOTICE: Record<FieldFormat, (label: string) => string> = {
-  flag: (l) => `${l} için 0 ya da 1 yaz.`,
-  hex: (l) => `${l} için onaltılık bir sayı yaz (ör. 3F, 3Fh ya da 0x3F).`,
+  flag: (l) => cev("{0} için 0 ya da 1 yaz.", l),
+  hex: (l) =>
+    cev("{0} için onaltılık bir sayı yaz (ör. 3F, 3Fh ya da 0x3F).", l),
   bin: (l) =>
-    `${l} için yalnız 0 ve 1 rakamlarıyla ikilik bir sayı yaz (ör. 0101_1010).`,
-  signed: (l) => `${l} için bir tam sayı yaz (eksi olabilir).`,
+    cev(
+      "{0} için yalnız 0 ve 1 rakamlarıyla ikilik bir sayı yaz (ör. 0101_1010).",
+      l,
+    ),
+  signed: (l) => cev("{0} için bir tam sayı yaz (eksi olabilir).", l),
   real: (l) =>
-    `${l} için bir sayı yaz; ondalık ayırıcı olarak nokta ya da virgül kullanabilirsin (ör. 2.5).`,
+    cev(
+      "{0} için bir sayı yaz; ondalık ayırıcı olarak nokta ya da virgül kullanabilirsin (ör. 2.5).",
+      l,
+    ),
   dec: (l) =>
-    `${l} için bir sayı yaz (onluk; onaltılık için 1Fh ya da 0x1F, ikilik için 101b).`,
+    cev(
+      "{0} için bir sayı yaz (onluk; onaltılık için 1Fh ya da 0x1F, ikilik için 101b).",
+      l,
+    ),
 };
 
 /** Doğru cevabı alanın istediği biçimde metne çevirir (testler ve çözüm gösterimi için). */
@@ -418,7 +490,12 @@ export function answerText(f: PredictField): string {
   return String(f.answer);
 }
 
-export type Verdict = { status: "ok" | "notice" | "wrong"; message: string };
+export type Verdict = {
+  status: "ok" | "notice" | "wrong";
+  message: string;
+  /** Yazım tanınmadı; yanlış olduğu kanıtlanmış değildir (0.9.5, yalnız eksik kod sorusu). */
+  taninmadi?: boolean;
+};
 
 /** Seçmeli soru denetimi. */
 export function checkChoice(
@@ -426,9 +503,9 @@ export function checkChoice(
   picked: Record<string, string>,
 ): Verdict {
   if (ex.questions.some((q) => !picked[q.id]))
-    return { status: "notice", message: "Önce her soruda bir seçim yap." };
+    return { status: "notice", message: cev("Önce her soruda bir seçim yap.") };
   const wrong = ex.questions.filter((q) => picked[q.id] !== q.answer);
-  if (!wrong.length) return { status: "ok", message: "Doğru!" };
+  if (!wrong.length) return { status: "ok", message: cev("Doğru!") };
   const why = wrong
     .map((q) => q.why?.[picked[q.id] ?? ""])
     .filter((x): x is string => !!x);
@@ -436,7 +513,10 @@ export function checkChoice(
     status: "wrong",
     message: why.length
       ? why.join(" ")
-      : `${wrong.map((q) => q.label).join(", ")} yanıtını yeniden düşün.`,
+      : cev(
+          "{0} yanıtını yeniden düşün.",
+          wrong.map((q) => q.label).join(", "),
+        ),
   };
 }
 
@@ -461,7 +541,10 @@ export function checkPredict(
     )
       return {
         status: "notice",
-        message: `${f.label}: 16 bitlik bir değer en çok 65535 olabilir.`,
+        message: cev(
+          "{0}: 16 bitlik bir değer en çok 65535 olabilir.",
+          f.label,
+        ),
       };
     values[f.key] = v;
   }
@@ -471,7 +554,7 @@ export function checkPredict(
       : values[f.key] === f.answer;
   const wrong = ex.fields.filter((f) => !same(f));
   if (!wrong.length)
-    return { status: "ok", message: "Doğru! Değerleri doğru izledin." };
+    return { status: "ok", message: cev("Doğru! Değerleri doğru izledin.") };
   const trap = ex.traps?.find((t) =>
     Object.entries(t.values).every(([k, v]) => values[k] === v),
   );
@@ -497,15 +580,16 @@ export function checkOutput(ex: OutputExercise, text: string): Verdict {
   if (!given.length)
     return {
       status: "notice",
-      message:
+      message: cev(
         "Programın ekrana yazacağı satırları yaz. Hiç çıktı yoksa bunu çözümden kontrol et.",
+      ),
     };
   const want = outputLines(ex.expected);
   const key = (l: string[]) => l.join("\n");
   if (key(given) === key(want))
     return {
       status: "ok",
-      message: "Doğru! Çıktıyı satır satır doğru izledin.",
+      message: cev("Doğru! Çıktıyı satır satır doğru izledin."),
     };
   const trap = ex.traps?.find((t) => key(outputLines(t.output)) === key(given));
   if (trap) return { status: "wrong", message: trap.message };
@@ -514,17 +598,31 @@ export function checkOutput(ex: OutputExercise, text: string): Verdict {
     return {
       status: "wrong",
       message:
-        "Karakterler doğru, ama boşluk ya da satır sonu farklı. cout yalnız senin yazdığın boşlukları basar; yeni satıra yalnız \\n ya da std::endl geçirir.",
+        cev("Karakterler doğru, ama boşluk ya da satır sonu farklı. ") +
+        (/\bcout\b/.test((ex.code ?? []).join("\n"))
+          ? cev(
+              "cout yalnız senin yazdığın boşlukları basar; yeni satıra yalnız \\n ya da std::endl geçirir.",
+            )
+          : cev(
+              "console.log virgülle ayrılan değerlerin arasına bir boşluk koyar ve her çağrıdan sonra yeni satıra geçer.",
+            )),
     };
   if (given.length !== want.length)
     return {
       status: "wrong",
-      message: `Satır sayısı farklı: sen ${given.length}, program ${want.length} satır yazar. Hangi komutların yeni satıra geçirdiğine bak.`,
+      message: cev(
+        "Satır sayısı farklı: sen {0}, program {1} satır yazar. Hangi komutların yeni satıra geçirdiğine bak.",
+        given.length,
+        want.length,
+      ),
     };
   const i = want.findIndex((l, n) => l !== given[n]);
   return {
     status: "wrong",
-    message: `${i + 1}. satır farklı. O satırı oluşturan ifadeyi yeniden hesapla.`,
+    message: cev(
+      "{0}. satır farklı. O satırı oluşturan ifadeyi yeniden hesapla.",
+      i + 1,
+    ),
   };
 }
 
@@ -596,31 +694,36 @@ export function checkRows(
   if (!picked.length && !none)
     return {
       status: "notice",
-      message:
+      message: cev(
         "Dönecek satırları işaretle. Hiçbiri dönmüyorsa “Hiçbir satır dönmez” seçeneğini işaretle.",
+      ),
     };
   const fazla = picked.filter((i) => !ex.answer.includes(i));
   const eksik = ex.answer.filter((i) => !picked.includes(i));
   if (!fazla.length && !eksik.length)
-    return { status: "ok", message: "Doğru! Dönen satırları doğru seçtin." };
+    return {
+      status: "ok",
+      message: cev("Doğru! Dönen satırları doğru seçtin."),
+    };
   const parca = [
-    fazla.length ? `${fazla.length} satır fazla` : "",
-    eksik.length ? `${eksik.length} satır eksik` : "",
+    fazla.length ? cev("{0} satır fazla", fazla.length) : "",
+    eksik.length ? cev("{0} satır eksik", eksik.length) : "",
   ].filter(Boolean);
   const bilinmiyor = fazla.some((i) => ex.unknown.includes(i));
   return {
     status: "wrong",
-    message: `${parca.join(", ")}.${bilinmiyor ? " Seçtiğin satırlardan birinde NULL var; karşılaştırma “bilinmiyor” olur ve satır dönmez." : ""}`,
+    message: `${parca.join(", ")}.${bilinmiyor ? cev(" Seçtiğin satırlardan birinde NULL var; karşılaştırma “bilinmiyor” olur ve satır dönmez.") : ""}`,
   };
 }
 
-const TANINMADI =
-  "Bu yazım, bu soruda tanınan doğru yazımlardan biri değil. Yazdığın kod çalıştırılmaz; farklı bir yol denediysen çözümle karşılaştır.";
+const TANINMADI = cev(
+  "Bu yazım, bu soruda tanınan doğru yazımlardan biri değil. Yazdığın kod çalıştırılmaz; farklı bir yol denediysen çözümle karşılaştır.",
+);
 
 /** Eksik kod denetimi: derleme yapılmaz, bilinen doğru yazımlarla karşılaştırılır. */
 export function checkFill(ex: FillExercise, inputs: string[]): Verdict {
   if (ex.accept.some((_, i) => !(inputs[i] ?? "").trim()))
-    return { status: "notice", message: "Her boşluğa bir şey yaz." };
+    return { status: "notice", message: cev("Her boşluğa bir şey yaz.") };
   const sade = ex.sql ? normalizeSql : normalizeCode;
   const tuzak = (i: number, v: string) =>
     ex.traps?.find((t) => t.blank === i && t.values.some((x) => sade(x) === v));
@@ -633,16 +736,25 @@ export function checkFill(ex: FillExercise, inputs: string[]): Verdict {
         (tuzak(b.i, b.v) || !esdegerMi(ex, b.i, inputs[b.i] ?? "")),
     );
   if (!bad.length)
-    return { status: "ok", message: "Doğru! Bu yazım beklenen işi yapar." };
+    return {
+      status: "ok",
+      message: cev("Doğru! Bu yazım beklenen işi yapar."),
+    };
   let status: Verdict["status"] = "notice";
+  let taninmadi = true;
   const msgs = bad.map((b) => {
     const trap = tuzak(b.i, b.v);
     const yakin = trap ? null : yakinYanit(ex, b.i, inputs[b.i] ?? "");
     if (yakin?.durum !== "notice") status = "wrong";
-    const where = ex.accept.length > 1 ? `${b.i + 1}. boşluk: ` : "";
+    if (trap || yakin) taninmadi = false;
+    const where = ex.accept.length > 1 ? cev("{0}. boşluk: ", b.i + 1) : "";
     return `${where}${trap?.message ?? yakin?.ileti ?? TANINMADI}`;
   });
-  return { status, message: msgs.join(" ") };
+  return {
+    status,
+    message: msgs.join(" "),
+    ...(taninmadi && { taninmadi }),
+  };
 }
 
 /** Durum anahtarının okunur adı: `w:0x200` → "sözcük [0200h]". */
@@ -650,18 +762,18 @@ export function keyLabel(k: string): string {
   const io = /^(o|on):(?:0x)?([0-9a-f]+)h?$/i.exec(k);
   if (io)
     return io[1]?.toLowerCase() === "on"
-      ? `port ${io[2]?.toUpperCase()}h yazma sayısı`
-      : `port ${io[2]?.toUpperCase()}h çıkışı`;
+      ? cev("port {0}h yazma sayısı", io[2]?.toUpperCase())
+      : cev("port {0}h çıkışı", io[2]?.toUpperCase());
   const m = /^([bw]):(?:0x)?([0-9a-f]+)$/i.exec(k);
   if (!m) return k;
   const off = Number.parseInt(m[2] ?? "0", k.includes("0x") ? 16 : 10);
-  return `${m[1]?.toLowerCase() === "b" ? "bayt" : "sözcük"} [${hex4(off)}]`;
+  return `${m[1]?.toLowerCase() === "b" ? "bayt" : cev("sözcük")} [${hex4(off)}]`;
 }
 
 /** Yazma sorusu denetimi: satırlar metin olarak okunur ve her sınama durumunda değerlendirilir. */
 export function checkWrite(ex: WriteExercise, inputs: string[]): Verdict {
   if (inputs.every((l) => l.trim() === ""))
-    return { status: "notice", message: "Boş satıra bir komut yaz." };
+    return { status: "notice", message: cev("Boş satıra bir komut yaz.") };
   const fill = (code: string[]) =>
     code.map((l, i) => {
       const k = ex.blanks.indexOf(i);
@@ -669,15 +781,25 @@ export function checkWrite(ex: WriteExercise, inputs: string[]): Verdict {
     });
   const program = fill(ex.code);
   const err = check(program);
+  // Modelde olmayan ama gerçekte geçerli yazım da yanlış yanıt sayılmaz.
+  if (err?.kind === "unsupported")
+    return { status: "notice", message: err.message };
   if (err?.kind === "syntax")
-    return { status: "notice", message: `Komut okunamadı: ${err.message}` };
+    return {
+      status: "notice",
+      message: cev("Komut okunamadı: {0}", err.message),
+    };
   if (err) return { status: "wrong", message: err.message };
   for (const l of inputs) {
     const m = mnemonic(l);
     if (m && !ex.allowed.includes(m))
       return {
         status: "notice",
-        message: `Bu soru ${m} gerektirmiyor. Kullanabileceğin komutlar: ${ex.allowed.join(", ")}.`,
+        message: cev(
+          "Bu soru {0} gerektirmiyor. Kullanabileceğin komutlar: {1}.",
+          m,
+          ex.allowed.join(", "),
+        ),
       };
   }
   const fails: string[] = [];
@@ -700,19 +822,23 @@ export function checkWrite(ex: WriteExercise, inputs: string[]): Verdict {
   if (!fails.length)
     return {
       status: "ok",
-      message: "Doğru! Sonuç denenen başlangıç değerlerinde tutuyor.",
+      message: cev("Doğru! Sonuç denenen başlangıç değerlerinde tutuyor."),
     };
   const hint = ex.diagnose?.(inputs);
   if (hint) return { status: "wrong", message: hint };
   if (firstOk)
     return {
       status: "wrong",
-      message:
+      message: cev(
         "Gösterilen örnekte sonuç doğru, ama başka başlangıç değerlerinde tutmuyor. Değeri sabit sayı olarak mı yazdın, yoksa korunması gereken bir yazmacı mı değiştirdin?",
+      ),
     };
   return {
     status: "wrong",
-    message: `Sonuç beklenenden farklı. Yeniden bakman gereken: ${[...new Set(fails)].map(keyLabel).join(", ")}.`,
+    message: cev(
+      "Sonuç beklenenden farklı. Yeniden bakman gereken: {0}.",
+      [...new Set(fails)].map(keyLabel).join(", "),
+    ),
   };
 }
 

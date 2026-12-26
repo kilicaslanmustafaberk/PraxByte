@@ -12,6 +12,8 @@ import { createPortal } from "react-dom";
 import { registerEscapeMenu } from "../app/escape";
 import type { DersPanelleri } from "../app/settings";
 import { updateSettings, useSettings } from "../app/settingsStore";
+import { cev, dersCevirisi } from "../dil";
+import { dersiCevir } from "../dil/dersCeviri.ts";
 import { Splitter } from "../prototype/Splitter";
 import { Icon } from "../ui/icons";
 import type { LessonProgress } from "./api";
@@ -187,22 +189,22 @@ export function DersDenetimleri({
         onClick={k.odakDegistir}
       >
         <Icon name="close" size={16} />
-        Odak modundan çık
+        {cev("Odak modundan çık")}
       </button>
     );
   return (
     <>
       {dugme(
-        "Ders listesi",
+        cev("Ders listesi"),
         "panelLeft",
         k.duzen.tur === "genis" ? k.duzen.sol > 0 : k.cekmece,
         k.liste,
       )}
       {sagVar &&
         k.duzen.tur !== "dar" &&
-        dugme("Çalışma paneli", "panelRight", k.duzen.sag > 0, k.panel)}
+        dugme(cev("Çalışma paneli"), "panelRight", k.duzen.sag > 0, k.panel)}
       <button type="button" className="pb-button" onClick={k.odakDegistir}>
-        Odak modu
+        {cev("Odak modu")}
       </button>
     </>
   );
@@ -210,7 +212,7 @@ export function DersDenetimleri({
 
 type GorunumProps = Omit<
   Parameters<typeof LessonView>[0],
-  "yazida" | "ornek" | "onIzle" | "altCubuk"
+  "yazida" | "ornek" | "onIzle" | "altCubuk" | "dersler"
 >;
 
 export function DersEkrani(
@@ -233,7 +235,15 @@ export function DersEkrani(
 ) {
   const { k, kap, egitim: e, satir, meta, lesson, progress } = props;
   const { duzen } = k;
-  const ornekler = useMemo(() => dersOrnekleri(lesson, meta), [lesson, meta]);
+  const c = dersCevirisi(meta.id);
+  const gorunen = useMemo(
+    () => (c ? dersiCevir(lesson, c) : lesson),
+    [c, lesson],
+  );
+  const ornekler = useMemo(
+    () => dersOrnekleri(gorunen, meta, c?.baslik),
+    [gorunen, meta, c],
+  );
   const ilk = ilkOrnek(ornekler);
   const [secili, setSecili] = useState(ilk?.id ?? "");
   const izKutusu = useTasinan("pb-tasinan");
@@ -269,14 +279,14 @@ export function DersEkrani(
           <aside
             id="pb-ders-sol"
             className="pb-ders-sol"
-            aria-label="Ders listesi"
+            aria-label={cev("Ders listesi")}
             style={{ width: duzen.sol }}
           >
             {liste}
           </aside>
           <Splitter
             orientation="vertical"
-            label="Ders listesinin genişliği"
+            label={cev("Ders listesinin genişliği")}
             controls="pb-ders-sol"
             value={duzen.sol}
             min={DERS_OLCU.sol.enAz}
@@ -290,6 +300,7 @@ export function DersEkrani(
         {props.ust}
         <LessonView
           {...props}
+          dersler={e.dersler}
           ornek={ilk}
           yazida={
             panelde
@@ -315,7 +326,7 @@ export function DersEkrani(
         <>
           <Splitter
             orientation="vertical"
-            label="Çalışma panelinin genişliği"
+            label={cev("Çalışma panelinin genişliği")}
             controls="pb-ders-sag"
             value={duzen.sag}
             min={DERS_OLCU.sag.enAz}
@@ -327,17 +338,17 @@ export function DersEkrani(
             id="pb-ders-sag"
             ref={calisma}
             className="pb-ders-sag"
-            aria-label="Çalışma paneli"
+            aria-label={cev("Çalışma paneli")}
             style={{ width: duzen.sag }}
           >
             <Yuva kutu={izKutusu} />
-            {props.onOpenSql && e.lab.tur === "sql" && (
+            {props.onOpenSql && e.lab?.tur === "sql" && (
               <button
                 type="button"
                 className="pb-button"
                 onClick={props.onOpenSql}
               >
-                Görsel SQL ortamındaki hazır örnekleri aç
+                {cev("Adım adım izlenen SQL örneklerini aç")}
               </button>
             )}
             {props.not && <Yuva kutu={notKutusu} />}
@@ -348,7 +359,7 @@ export function DersEkrani(
       {k.cekmece && <Cekmece onKapat={k.cekmeceKapat}>{liste}</Cekmece>}
       {createPortal(
         <OrnekPaneli
-          lesson={lesson}
+          lesson={gorunen}
           ornekler={ornekler}
           secili={secili}
           onSec={setSecili}
@@ -398,7 +409,7 @@ function DersListesiPaneli(props: {
           className="pb-metin-dugme"
           onClick={props.onMerkez}
         >
-          {`${e.ad} merkezi`}
+          {cev("{0} merkezi", e.ad)}
         </button>
         <IlerlemeCubugu
           ad={e.ad}
@@ -438,7 +449,7 @@ function Cekmece(props: { onKapat: () => void; children: ReactNode }) {
       <aside
         ref={kutu}
         className="pb-ders-sol pb-cekmece"
-        aria-label="Ders listesi"
+        aria-label={cev("Ders listesi")}
         tabIndex={-1}
         onBlur={(e) => {
           if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
@@ -448,7 +459,7 @@ function Cekmece(props: { onKapat: () => void; children: ReactNode }) {
         <button
           type="button"
           className="pb-icon-button pb-cekmece-kapat"
-          aria-label="Ders listesini kapat"
+          aria-label={cev("Ders listesini kapat")}
           onClick={onKapat}
         >
           <Icon name="close" size={18} />
@@ -475,11 +486,14 @@ function AltCubuk(props: {
         type="button"
         className="pb-komsu-ders"
         data-yon={yon}
+        data-sirada={(yon === "sonraki" && p.completed) || undefined}
         onClick={() => props.onDers(l)}
       >
         {yon === "onceki" && <Icon name="back" size={17} />}
         <span>
-          <small>{yon === "onceki" ? "Önceki ders" : "Sonraki ders"}</small>
+          <small>
+            {yon === "onceki" ? cev("Önceki ders") : cev("Sonraki ders")}
+          </small>
           <span>{l.title}</span>
         </span>
         {yon === "sonraki" && <Icon name="forward" size={17} />}
@@ -488,7 +502,7 @@ function AltCubuk(props: {
       <span className="pb-komsu-ders" />
     );
   return (
-    <nav className="pb-ders-alt" aria-label="Ders sonu">
+    <nav className="pb-ders-alt" aria-label={cev("Ders sonu")}>
       {komsu(e.dersler[i - 1], "onceki")}
       <div className="pb-lesson-marks">
         <button
@@ -498,7 +512,7 @@ function AltCubuk(props: {
           disabled={!props.canMark}
           onClick={() => props.onMark({ completed: !p.completed })}
         >
-          {p.completed ? "✓ Tamamlandı" : "Dersi tamamla"}
+          {p.completed ? cev("✓ Tamamlandı") : cev("Dersi tamamla")}
         </button>
         <button
           type="button"
@@ -507,7 +521,7 @@ function AltCubuk(props: {
           disabled={!props.canMark}
           onClick={() => props.onMark({ review: !p.review })}
         >
-          {p.review ? "✓ Tekrar çalışacağım" : "Tekrar çalışacağım"}
+          {p.review ? cev("✓ Tekrar çalışacağım") : cev("Tekrar çalışacağım")}
         </button>
       </div>
       {komsu(e.dersler[i + 1], "sonraki")}

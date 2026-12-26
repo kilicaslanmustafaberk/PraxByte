@@ -6,6 +6,9 @@
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { taklitAc } from "./cpp-taklit.mjs";
+import { sqlSunucusu } from "./sql-motor.mjs";
+
+const sql = await sqlSunucusu();
 
 const ekran = resolve(process.argv[2]);
 const ayrinti = process.argv.includes("--ayrinti");
@@ -80,12 +83,31 @@ const GRUPLAR = [
 		["merkez-dersler", merkez("cpp", "dersler")],
 		["merkez-harita", merkez("asm8086", "harita"), (t) => t.bekle(`document.querySelector(".pb-harita-modul")`)],
 		["merkez-projeler", merkez("tsql", "projeler")],
+		...["cpp", "asm8086", "tsql", "javascript"].flatMap((e) => [
+			[`uygulamalar-${e}`, merkez(e, "uygulamalar"), (t) => t.bekle(t.q("[data-uygulama]"))],
+			[`uygulama-${e}`, merkez(e, "uygulamalar"), async (t) => {
+				await t.tikla(t.q("[data-uygulama] button"));
+				await t.d(`document.querySelectorAll(".pb-uyg details").forEach((x) => { x.open = true; })`);
+			}],
+		]),
 		["merkez-tekrar", merkez("tsql", "tekrar")],
 		["yanlislarim", bolum("yanlislar")],
 		["ilerleme", bolum("ilerleme")],
 		["sozluk", bolum("sozluk")],
 		["karsilastirma", bolum("karsilastirma")],
 		["not-defteri", { screen: "notes" }],
+	],
+	// 0.9.4 ekranları: soru bankası, sınav ve hata rehberi (bütün açıklamalar açıkken).
+	[
+		["soru-giris", { ...bolum("sorular"), egitim: "cpp" }, (t) => t.bekle(t.q(".pb-soru-kartlar button"))],
+		...["cpp", "asm8086", "tsql", "javascript"].map((e) => [`soru-${e}`, { ...bolum("sorular"), egitim: e }, async (t) => { await t.bekle(t.q(".pb-soru-kartlar button")); await t.tikla(t.q(".pb-soru-kartlar button")); await t.bekle(t.q(".pb-soru-kod input")); }]),
+		["sayi-donusturucu", { ...bolum("sayilar"), egitim: "asm8086" }, (t) => t.bekle(t.q(".pb-bitler button"))],
+		["algoritmalar", { ...bolum("algoritmalar"), egitim: "cpp" }, (t) => t.bekle(t.q(".pb-sayim-cubuk"))],
+		["sekiller", { ...bolum("sekiller"), egitim: "cpp" }, async (t) => { await t.bekle(t.q(".pb-sekil")); await t.tikla(t.metin("Kuralı ve kodu göster")); await t.bekle(t.q(".pb-lesson-page .pb-code")); }],
+		["bellek-adresi", { ...bolum("adresler"), egitim: "asm8086" }, (t) => t.bekle(t.q(".pb-sekil"))],
+		["sinav-kur", { ...bolum("sinav"), egitim: "asm8086" }, (t) => t.bekle(t.q(".pb-soru .pb-button-primary"))],
+		["sinav-soru", { ...bolum("sinav"), egitim: "tsql" }, async (t) => { const b = `[...document.querySelectorAll(".pb-soru button")].find((x) => /^(?:Sınavı başlat|Sınava devam et)$/.test(x.innerText.trim()) && !x.disabled)`; await t.bekle(b); await t.tikla(b); await t.bekle(t.q(".pb-sinav-yol")); }],
+		...["cpp", "asm8086", "tsql", "javascript"].map((e) => [`rehber-${e}`, { ...bolum("hatalar"), egitim: e }, async (t) => { await t.bekle(t.q(".pb-hata-madde")); await t.d(`document.querySelectorAll(".pb-hata-madde").forEach((x) => { x.open = true; })`); }]),
 	],
 	[
 		["ders-cpp", ders("cpp.c05-for-dongusu")],
@@ -107,6 +129,22 @@ const GRUPLAR = [
 		["ayarlar-tanilama", { screen: "start" }, async (t) => { await t.tikla(t.q("[aria-label^='Ayarlar']")); await t.tikla(t.metin("Yardım ve tanılama")); }],
 		["yardim", { screen: "start" }, ac("[aria-label^='Yardım']")],
 	],
+	// 0.9.5 ekranları: yeni laboratuvarlar, HTML ve CSS eğitimi, meslek görevi ve ders yardımcısı.
+	[
+		["laboratuvar-js", { screen: "jslab" }, async (t) => { await t.tikla(t.metin("Çalıştır")); await t.bekle(`/Program/.test(document.querySelector(".pb-js-durum[role=status]")?.innerText ?? "")`); }],
+		["laboratuvar-web", { screen: "weblab" }, (t) => t.bekle(t.q(".pb-web .pb-onizleme iframe"))],
+		["laboratuvar-web-denetim", { screen: "weblab" }, (t) => t.tikla(`[...document.querySelectorAll(".pb-web-sag > .pb-js-sekme button")].find((b) => b.innerText.trim().startsWith("Denetim"))`)],
+		["sql-ortam", { screen: "sqllab" }, async (t) => { if (!(await t.d(`!!document.querySelector(".pb-so-editor")`))) await t.tikla(t.metin("Kendi sorgunu yaz")); await t.bekle(t.q(".pb-so-editor .cm-content")); }],
+		["merkez-web", merkez("web", "genel")],
+		["projeler-web", merkez("web", "projeler")],
+		["ders-web", ders("web.w05-flexbox")],
+		["laboratuvar-git", { screen: "gitlab" }],
+		["merkez-git", merkez("git", "genel")],
+		["merkez-python", merkez("python", "genel")],
+		["ders-python", { screen: "lessons", lesson: "python.p03-sozlukler" }, async (t) => { await t.tikla(t.metin("Adım adım izle")); await t.tikla(t.metin("Sonraki adım")); await t.bekle(t.q(".pb-py-cerceve")); }],
+		["seviye-git", merkez("git", "genel"), async (t) => { await t.tikla(t.metin("Seviyeni bul")); await t.bekle(t.q(".pb-seviye-soru")); }],
+		["ders-js-etkilesim", ders("javascript.j09-olay-dongusu"), (t) => t.bekle(t.q(".pb-et"))],
+	],
 ];
 /** Pencere boyutları: 100, 150 ölçekli Full HD ve arayüz %150 iken kalan alan. */
 const BOYUT = process.argv.some((a) => a.startsWith("--cozunurluk"))
@@ -123,7 +161,7 @@ const goruntule = (ek) => !process.argv.some((a) => a.startsWith("--cozunurluk")
 let toplam = 0;
 const satir = [];
 async function grup(liste) {
-	const t = await taklitAc({ gorunum: { screen: "start" }, w: 1920, h: 1080 });
+	const t = await taklitAc({ gorunum: { screen: "start" }, sqlAdres: sql.adres, w: 1920, h: 1080 });
 	try {
 		for (const [ad, gorunum, hazirla] of liste) {
 			for (const [w, h, ek, olcek = 1] of BOYUT) {
@@ -132,7 +170,17 @@ async function grup(liste) {
 				await t.d("window.__pbEskiBelge = true");
 				await t.git(gorunum);
 				const hazir = `!window.__pbEskiBelge && document.readyState === "complete" && document.querySelector("main") && document.querySelector("h1") && !document.querySelector(".pb-iskelet")`;
-				await t.bekle(hazir);
+				try {
+					await t.bekle(hazir);
+				} catch (e) {
+					// Yalnız geliştirme sunucusundan betik gelmediyse sayfa bir kez yeniden açılır ve kayda yazılır.
+					// Gerçek uygulamada betikler EXE'nin içindedir; orada bu durum gizli EXE testleriyle sınanır.
+					if (!/Failed to fetch dynamically imported module|betik yüklenemedi/.test(e.message)) throw e;
+					satir.push(`YİNELENDİ  ${ad}${ek} · ${e.message.split(" · ").at(-1)}`);
+					t.hatalar.length = 0;
+					await t.git(gorunum);
+					await t.bekle(hazir);
+				}
 				await new Promise((r) => setTimeout(r, 500));
 				if (hazirla) await hazirla(t);
 				await new Promise((r) => setTimeout(r, 200));
@@ -151,8 +199,12 @@ async function grup(liste) {
 		await t.kapat();
 	}
 }
-const son = await Promise.allSettled(GRUPLAR.map(grup));
+// Her grup ayrı sunucu ve ayrı Edge açar. Hepsi birden açılınca bilgisayar boğuluyor ve sağlam ekranlar
+// yanıt vermiyor gibi görünüyordu; bu yüzden aynı anda en çok iki grup çalışır.
+const sira = [...GRUPLAR], son = [];
+await Promise.all([0, 1].map(async () => { while (sira.length) son.push(...(await Promise.allSettled([grup(sira.shift())]))); }));
 console.log(satir.join("\n"));
 for (const r of son) if (r.status === "rejected") { toplam++; console.log("HATA", r.reason.message); }
 console.log(toplam ? `${toplam} bulgu` : "Bütün ekranlar otomatik ölçütleri karşılıyor.");
+sql.kapat();
 process.exit(toplam ? 1 : 0);

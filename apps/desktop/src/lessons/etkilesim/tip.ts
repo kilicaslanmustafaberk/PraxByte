@@ -4,6 +4,8 @@
  * aittir. Öğrencinin yazdığı kod çalıştırılmaz. Hesap modülleri ekrandan bağımsızdır ve testlerde
  * gerçek derleyiciyle, 8086 simülatörüyle ve sorgu değerlendiricisiyle karşılaştırılır.
  */
+import { cev } from "../../dil/index.ts";
+
 export type Deger = string | number | boolean;
 export type Degerler = Record<string, Deger>;
 
@@ -102,22 +104,36 @@ export function girdiOku(
   if (g.tur === "sec")
     return g.sec.some(([v]) => v === m)
       ? { deger: m }
-      : { hata: `${g.ad}: listeden bir seçenek seç.` };
+      : { hata: cev("{0}: listeden bir seçenek seç.", g.ad) };
   if (g.tur === "sayi") {
     const n = Number(m);
     return /^-?\d{1,6}$/.test(m) && n >= g.min && n <= g.max
       ? { deger: n }
-      : { hata: `${g.ad}: ${g.min} ile ${g.max} arasında bir tam sayı yaz.` };
+      : {
+          hata: cev(
+            "{0}: {1} ile {2} arasında bir tam sayı yaz.",
+            g.ad,
+            g.min,
+            g.max,
+          ),
+        };
   }
   return new RegExp(`^[0-9a-f]{1,${g.hane}}h?$`, "i").test(m)
     ? { deger: Number.parseInt(m, 16) }
     : {
-        hata: `${g.ad}: en çok ${g.hane} onaltılık basamak yaz (0-9 ve A-F).`,
+        hata: cev(
+          "{0}: en çok {1} onaltılık basamak yaz (0-9 ve A-F).",
+          g.ad,
+          g.hane,
+        ),
       };
 }
 
 export const hex = (n: number, hane: number) =>
   (n >>> 0).toString(16).toUpperCase().padStart(hane, "0").slice(-hane);
+
+/** Tahmin kutusunun sınırı; en uzun doğru yanıt da sığmalıdır. */
+export const TAHMIN_UZUNLUGU = 60;
 
 /**
  * Tahmin karşılaştırması. Büyük/küçük harf ve fazla boşluk önemsizdir. Onaltılık sayı 3434, 3434h,

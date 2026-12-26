@@ -6,3 +6,27 @@
 @import "./egitim.css";
 @import "./kapak.css";
 @import "./etkilesim.css";
+.pb-donem {
+  margin: 20px 0;
+}
+.pb-donem button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+.pb-donem-gunler {
+  display: grid;
+  gap: 6px;
+  max-width: 620px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-donem-gunler > li {
+  display: grid;
+  grid-template-columns: 130px 1fr 130px;
+  gap: 12px;
+  align-items: center;
+}
+.pb-donem-gunler progress {
+  width: 100%;
+}

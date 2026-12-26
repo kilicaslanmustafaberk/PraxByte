@@ -1,0 +1,98 @@
+/* Python örneği: kod, adım kumandası, değişkenler ve ekran çıktısı (0.9.6). */
+.pb-py {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 12px 0;
+}
+.pb-py-kod {
+  margin: 0;
+  padding: 10px 0;
+  overflow-x: auto;
+}
+.pb-py-kod > span {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 14px 0 0;
+  border-left: 3px solid transparent;
+}
+.pb-py-kod > span[data-simdi] {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.pb-py-kod i {
+  display: inline-block;
+  width: 2.6em;
+  margin-right: 12px;
+  color: var(--muted);
+  font-style: normal;
+  text-align: right;
+  user-select: none;
+}
+.pb-py-kod code {
+  padding: 0;
+  background: none;
+  font: inherit;
+}
+.pb-py-kumanda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pb-py-kumanda > [role="status"] {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pb-py-kumanda [aria-disabled="true"] {
+  opacity: 0.55;
+}
+.pb-py-alt {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.pb-py-alt > section {
+  min-width: 0;
+}
+.pb-py-alt b {
+  display: block;
+  margin-bottom: 6px;
+}
+.pb-py-alt p,
+.pb-py-alt pre {
+  margin: 0;
+}
+.pb-py-cerceve + .pb-py-cerceve {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.pb-py-cerceve small {
+  color: var(--muted);
+}
+.pb-py-cerceve dl {
+  margin: 0;
+}
+.pb-py-cerceve dl > div {
+  display: grid;
+  grid-template-columns: minmax(5em, max-content) minmax(0, 1fr);
+  gap: 12px;
+  padding: 3px 0;
+}
+.pb-py-cerceve dt,
+.pb-py-cerceve dd {
+  margin: 0;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+.pb-py-cerceve dt {
+  color: var(--blue);
+}
+.pb-py-alt .pb-py-hata {
+  margin-top: 8px;
+  border-left: 3px solid var(--error);
+  color: var(--error);
+}

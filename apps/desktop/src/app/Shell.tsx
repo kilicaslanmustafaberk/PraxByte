@@ -1,5 +1,7 @@
 import {
+  lazy,
   type ReactNode,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -7,9 +9,12 @@ import {
   useState,
 } from "react";
 import logo from "../../../../Marka/PraxByte.svg";
-import { metinler } from "../dil";
+import { cev, metinler } from "../dil";
 import type { EditorKind } from "../editor/types";
+import { useYardimAcik } from "../ogretmen/baglam";
+import { SecimDugmesi, YardimDugmesi } from "../ogretmen/YardimDugmesi";
 import { Avatar } from "../profile/avatars";
+import { bekleyenleriYaz, yaziciVar } from "../profile/sonYazim";
 import {
   leaveProfile,
   toggleAutoOpen,
@@ -28,17 +33,29 @@ import {
 } from "./escape";
 import { adlandir, gorunumuGeriYukle, komsu, sonrakiGecis } from "./gecmis";
 import { HelpDialog } from "./HelpDialog";
-import { gecmiseGit } from "./navigation";
+import { gecmiseGit, navigate } from "./navigation";
 import { onCloseRequested, toggleFullscreen, windowInfo } from "./platform";
 import { SettingsDialog } from "./SettingsDialog";
 import { updateSettings, useSettings } from "./settingsStore";
 
 export type Screen =
-  "home" | "lessons" | "editor" | "lab" | "labs" | "notes" | "profile";
+  | "home"
+  | "lessons"
+  | "editor"
+  | "lab"
+  | "labs"
+  | "gitlab"
+  | "map"
+  | "pylab"
+  | "clab"
+  | "devrelab"
+  | "sqlmotor"
+  | "notes"
+  | "profile";
 
 interface ShellProps {
-  /** Laboratuvar ekranlarının hepsi sol menüde "Laboratuvarlar" altında görünür. */
-  screen: Screen | "cpplab" | "sqllab";
+  /** Laboratuvar ekranlarının hepsi üst menüde "Laboratuvarlar" altında görünür. */
+  screen: Screen | "cpplab" | "sqllab" | "jslab" | "weblab";
   /** Başlık satırındaki konum (breadcrumb). */
   trail: string[];
   /** Başlık satırının sağındaki ekrana özel denetimler. */
@@ -76,6 +93,8 @@ interface ShellProps {
   children: ReactNode;
 }
 
+const OgretmenPaneli = lazy(() => import("../ogretmen/OgretmenPaneli"));
+
 type Overlay = "none" | "exit" | "settings" | "help" | "leave";
 
 export function Shell(props: ShellProps) {
@@ -111,14 +130,18 @@ export function Shell(props: ShellProps) {
   const profileItems: MenuItem[] = profile.active
     ? [
         { kind: "label", label: profile.active.displayName },
-        { kind: "action", label: "Profil değiştir", onSelect: requestLeave },
-        { kind: "action", label: "Oturumu kapat", onSelect: requestLeave },
+        {
+          kind: "action",
+          label: cev("Profil değiştir"),
+          onSelect: requestLeave,
+        },
+        { kind: "action", label: cev("Oturumu kapat"), onSelect: requestLeave },
         ...(profile.profileCount === 1
           ? ([
               { kind: "separator" },
               {
                 kind: "check",
-                label: "Açılışta bu profille otomatik gir",
+                label: cev("Açılışta bu profille otomatik gir"),
                 checked: profile.autoOpen,
                 onSelect: () => void toggleAutoOpen(!profile.autoOpen),
               },
@@ -152,7 +175,10 @@ export function Shell(props: ShellProps) {
   useEffect(() => {
     let unlisten: (() => void) | undefined;
     let alive = true;
-    void onCloseRequested(openExit).then((u) => {
+    void onCloseRequested(() => {
+      bekleyenleriYaz();
+      openExit();
+    }).then((u) => {
       if (alive) unlisten = u;
       else u();
     });
@@ -204,6 +230,28 @@ export function Shell(props: ShellProps) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onBack, openExit]);
+
+  // Ctrl+S açık laboratuvarda son yazılanı hemen kaydeder. F5 ve Ctrl+R hiçbir ekranda sayfayı yenilemez (0.9.8).
+  const [kaydedildi, setKaydedildi] = useState(false);
+  const kayitZamani = useRef(0);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tus = e.key.toLowerCase();
+      if (e.key === "F5" || (e.ctrlKey && !e.altKey && tus === "r"))
+        e.preventDefault();
+      if (tus !== "s" || !e.ctrlKey || e.altKey || e.defaultPrevented) return;
+      e.preventDefault();
+      if (e.repeat || !yaziciVar()) return;
+      setKaydedildi(bekleyenleriYaz());
+      window.clearTimeout(kayitZamani.current);
+      kayitZamani.current = window.setTimeout(() => setKaydedildi(false), 2500);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.clearTimeout(kayitZamani.current);
+    };
+  }, []);
 
   const profilde = props.screen === "profile";
   const geri = profilde ? null : komsu(-1);
@@ -286,17 +334,31 @@ export function Shell(props: ShellProps) {
     };
   }, []);
 
+  const yardimAcik = useYardimAcik();
+  const derseGit = (lesson: string) => {
+    // Açık ekranın bekleyen kaydı önce yazılır, sonra derse geçilir.
+    const run = () => navigate({ screen: "lessons", lesson });
+    if (props.onGecis) props.onGecis(run);
+    else void run();
+  };
   const m = metinler().menu;
   const menuDar = useSettings().settings.layout.menuDar;
   const [menuDegisti, setMenuDegisti] = useState(false);
   const labda =
     props.screen === "lab" ||
     props.screen === "cpplab" ||
-    props.screen === "sqllab";
+    props.screen === "sqllab" ||
+    props.screen === "jslab" ||
+    props.screen === "pylab" ||
+    props.screen === "clab" ||
+    props.screen === "devrelab" ||
+    props.screen === "sqlmotor" ||
+    props.screen === "weblab" ||
+    props.screen === "gitlab";
   const rail = (
     screen: Screen,
     label: string,
-    icon: "home" | "book" | "code" | "lab" | "note",
+    icon: "home" | "book" | "map" | "code" | "lab" | "note",
   ) => (
     <button
       type="button"
@@ -334,20 +396,21 @@ export function Shell(props: ShellProps) {
         data-degisti={menuDegisti || undefined}
       >
         <div className="pb-rail-logo">
-          <img src={logo} width="30" height="30" alt="PraxByte" />
+          <img src={logo} width="30" height="30" alt={cev("PraxByte")} />
           <span className="pb-rail-ad" aria-hidden="true">
-            PraxByte
+            {cev("PraxByte")}
           </span>
         </div>
         {props.screen !== "profile" && rail("home", m.anaSayfa, "home")}
         {props.screen !== "profile" && rail("lessons", m.egitimler, "book")}
+        {props.screen !== "profile" && rail("map", m.harita, "map")}
         {props.screen !== "profile" && rail("labs", m.laboratuvarlar, "lab")}
         {props.screen !== "profile" && rail("editor", m.editor, "code")}
         {props.screen !== "profile" && rail("notes", m.notlar, "note")}
         <div className="pb-rail-spacer" />
         <button
           type="button"
-          className="pb-rail-item"
+          className="pb-rail-item pb-rail-ikincil"
           aria-label={m.yardimUzun}
           title={m.yardimUzun}
           onClick={() => setOverlay("help")}
@@ -357,7 +420,7 @@ export function Shell(props: ShellProps) {
         </button>
         <button
           type="button"
-          className="pb-rail-item"
+          className="pb-rail-item pb-rail-ikincil"
           aria-label={m.ayarlar}
           title={m.ayarlar}
           onClick={() => setOverlay("settings")}
@@ -389,9 +452,13 @@ export function Shell(props: ShellProps) {
               type="button"
               className="pb-icon-button"
               aria-label={
-                geri ? `Geri: ${geri}` : (props.backLabel ?? "Geri: ana sayfa")
+                geri
+                  ? cev("Geri: {0}", geri)
+                  : (props.backLabel ?? cev("Geri: ana sayfa"))
               }
-              title={geri ? `Geri: ${geri} (Alt+Sol)` : "Geri (Alt+Sol)"}
+              title={
+                geri ? cev("Geri: {0} (Alt+Sol)", geri) : cev("Geri (Alt+Sol)")
+              }
               disabled={!geri && !onBack}
               onClick={() => gezin(-1)}
             >
@@ -400,8 +467,12 @@ export function Shell(props: ShellProps) {
             <button
               type="button"
               className="pb-icon-button"
-              aria-label={ileri ? `İleri: ${ileri}` : "İleri"}
-              title={ileri ? `İleri: ${ileri} (Alt+Sağ)` : "İleri (Alt+Sağ)"}
+              aria-label={ileri ? cev("İleri: {0}", ileri) : cev("İleri")}
+              title={
+                ileri
+                  ? cev("İleri: {0} (Alt+Sağ)", ileri)
+                  : cev("İleri (Alt+Sağ)")
+              }
               disabled={!ileri}
               onClick={() => gezin(1)}
             >
@@ -409,7 +480,7 @@ export function Shell(props: ShellProps) {
             </button>
           </div>
         )}
-        <nav aria-label="Konum" className="pb-trail">
+        <nav aria-label={cev("Konum")} className="pb-trail">
           <ol>
             {props.trail.map((part, i) => (
               <li
@@ -429,9 +500,10 @@ export function Shell(props: ShellProps) {
         </nav>
         <div className="pb-header-actions">
           {props.actions}
+          {profile.active && !profilde && <YardimDugmesi />}
           {profile.active && props.screen !== "profile" && (
             <MenuButton
-              label={`Profil: ${profile.active.displayName}`}
+              label={cev("Profil: {0}", profile.active.displayName)}
               className="pb-profile-button"
               align="end"
               items={profileItems}
@@ -447,10 +519,14 @@ export function Shell(props: ShellProps) {
               type="button"
               className="pb-icon-button"
               aria-label={
-                fullscreen ? "Pencere moduna geç (F11)" : "Tam ekran (F11)"
+                fullscreen
+                  ? cev("Pencere moduna geç (F11)")
+                  : cev("Tam ekran (F11)")
               }
               title={
-                fullscreen ? "Pencere moduna geç (F11)" : "Tam ekran (F11)"
+                fullscreen
+                  ? cev("Pencere moduna geç (F11)")
+                  : cev("Tam ekran (F11)")
               }
               onClick={() => void toggleFullscreen().then(refreshMode)}
             >
@@ -465,8 +541,15 @@ export function Shell(props: ShellProps) {
       <main className="pb-content" ref={icerik} tabIndex={-1}>
         {props.children}
       </main>
+      {profile.active && !profilde && <SecimDugmesi />}
+      {yardimAcik && profile.active && !profilde && (
+        <Suspense fallback={null}>
+          <OgretmenPaneli onDers={derseGit} />
+        </Suspense>
+      )}
       <footer className="pb-statusbar" hidden={props.odak}>
         {props.status}
+        <span role="status">{kaydedildi ? cev("Kaydedildi") : ""}</span>
       </footer>
       {overlay === "exit" && (
         <ExitDialog
@@ -501,13 +584,15 @@ export function Shell(props: ShellProps) {
           className="pb-exit"
           onClose={() => setOverlay("none")}
         >
-          <h2 id="pb-leave-title">Profilden çıkılsın mı?</h2>
+          <h2 id="pb-leave-title">{cev("Profilden çıkılsın mı?")}</h2>
           <div className="pb-notice pb-notice-warn" role="note">
             <Icon name="warning" size={18} />
             <p>
-              Kaydedilmemiş kod var: <strong>{unsaved.join(", ")}</strong>.
-              Kalıcı kayıt kapalı. Profil değişince bu değişiklikler silinir ve
-              diğer profile taşınmaz.
+              {cev("Kaydedilmemiş kod var:")}{" "}
+              <strong>{unsaved.join(", ")}</strong>
+              {cev(
+                ". Kalıcı kayıt kapalı. Profil değişince bu değişiklikler silinir ve diğer profile taşınmaz.",
+              )}
             </p>
           </div>
           <div className="pb-exit-actions">
@@ -516,7 +601,7 @@ export function Shell(props: ShellProps) {
               className="pb-button pb-button-primary"
               onClick={() => setOverlay("none")}
             >
-              Vazgeç
+              {cev("Vazgeç")}
             </button>
             <button
               type="button"
@@ -526,7 +611,7 @@ export function Shell(props: ShellProps) {
               }}
               onClick={() => void leaveProfile()}
             >
-              Kaydetmeden profilden çık
+              {cev("Kaydetmeden profilden çık")}
             </button>
           </div>
         </Dialog>

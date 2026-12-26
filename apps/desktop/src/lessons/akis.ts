@@ -1,3 +1,4 @@
+import { cev } from "../dil/index.ts";
 /**
  * Tek döngülü C++ örnekleri için akış şeması verisi (0.9.0). Şema, örneğin kodundan ve hazır
  * izlemesinden çıkarılır; ayrıca yazılmaz, bu yüzden kodla çelişemez. Emin olunamayan kodda şema yoktur.
@@ -54,8 +55,8 @@ export function akisCikar(t: Trace): Akis | null {
     govde:
       govde.length === 1
         ? kisalt((govde[0] ?? "").trim())
-        : `${govde.length} satır (${ilk + 2}–${son})`,
-    sonra: sonra ? kisalt(sonra.trim()) : "program sürer",
+        : cev("{0} satır ({1}–{2})", govde.length, ilk + 2, son),
+    sonra: sonra ? kisalt(sonra.trim()) : cev("program sürer"),
     ilk,
     son,
   };
@@ -95,7 +96,7 @@ export function degiskenDurumu(
       -1,
     );
   const metin = (n: number) =>
-    adimlar[n]?.vars[ad] ?? (son(n) < 0 ? "henüz yok" : "burada yok");
+    adimlar[n]?.vars[ad] ?? (son(n) < 0 ? cev("henüz yok") : cev("burada yok"));
   const simdi = adimlar[i]?.vars[ad];
   return {
     once: i === 0 ? "–" : metin(i - 1),

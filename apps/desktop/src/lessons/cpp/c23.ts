@@ -4,14 +4,14 @@ import { practice } from "./practice.ts";
 const lessons = [
   practice(
     "cpp.C23.coklu-dosya",
-    "Bir işlevin nasıl çağrıldığını gövdesinden ayır. Böylece farklı kaynak dosyaları aynı bildirimi kullanabilir.",
+    "Bir fonksiyonun nasıl çağrıldığını gövdesinden ayır. Böylece farklı kaynak dosyaları aynı bildirimi kullanabilir.",
     "Bir ücret modülünü hem kasa programına hem de test programına bağlayabilirsin.",
     [
       "Derleme birimi",
       "translation unit",
       "Bir kaynak dosyasının başlıklarıyla birlikte ön işlemden geçmiş hali ayrı derlenir. Bağlayıcı (linker) birimlerdeki tanım ve kullanımları birleştirir.",
     ],
-    'Örneği ayırmak için int ucret(int); bildirimini ucret.hpp içinde #ifndef UCRET_HPP, #define UCRET_HPP ve sonda #endif ile koru. ucret.cpp ve main.cpp başına #include "ucret.hpp" koy. ucret gövdesini yalnız ucret.cpp içinde tut. MSVC geliştirici terminalinde cl /std:c++20 /EHsc main.cpp ucret.cpp ile bağla. Koruma aynı birimde tekrar eklemeyi önler. #pragma once yaygın bir uzantıdır. Tek tanım kuralı (ODR) dış bağlantılı sıradan bir işlev için program genelinde tek tanım ister. inline ve şablonlar belirli koşullarda birden çok birimde tanımlanabilir. C++20 modülleri export ve import ile arayüz sunar, derleme sırası araç desteğine bağlıdır. Burada tek birimde birleştirilmiş hali çalışıyor.',
+    'Örneği ayırmak için int ucret(int); bildirimini ucret.hpp içinde #ifndef UCRET_HPP, #define UCRET_HPP ve sonda #endif ile koru. ucret.cpp ve main.cpp başına #include "ucret.hpp" koy. ucret gövdesini yalnız ucret.cpp içinde tut. MSVC geliştirici terminalinde cl /std:c++20 /EHsc main.cpp ucret.cpp ile bağla. Koruma aynı birimde tekrar eklemeyi önler. #pragma once yaygın bir uzantıdır. Tek tanım kuralı (ODR) dış bağlantılı sıradan bir fonksiyon için program genelinde tek tanım ister. inline ve şablonlar belirli koşullarda birden çok birimde tanımlanabilir. C++20 modülleri export ve import ile arayüz sunar, derleme sırası araç desteğine bağlıdır. Burada tek birimde birleştirilmiş hali çalışıyor.',
     [],
     [
       "int ucret(int);",
@@ -30,7 +30,7 @@ const lessons = [
         "Başlık yardımı",
         ["return ek(x);"],
         (x) => x + 2,
-        "inline işlevin gövdesi tutara iki ekler. Çağrının yerinde açılması zorunlu değildir.",
+        "inline fonksiyonun gövdesi tutara iki ekler. Çağrının yerinde açılması zorunlu değildir.",
         "inline her zaman çağrıyı makine kodunda ortadan kaldırır.",
       ],
       [
@@ -47,7 +47,7 @@ const lessons = [
     ],
     [
       "Hata hangi aşamada ortaya çıkar?",
-      "6 adet için ucret işlevi 18 üretir. ek bu tutara 2 ekler ve 20 döndürür. Çağrıyı derlemek için işlevin bildirimi yeterlidir. Programı oluştururken bağlayıcının ucret tanımına da ulaşması gerekir.",
+      "6 adet için ucret fonksiyonu 18 üretir. ek bu tutara 2 ekler ve 20 döndürür. Çağrıyı derlemek için fonksiyonun bildirimi yeterlidir. Programı oluştururken bağlayıcının ucret tanımına da ulaşması gerekir.",
       "Bir ücret tarifesini değiştirirken başlıktaki parametre türünü koruyup gövdedeki çarpanı 4 yaparsan sonuçlar 24 ve 26 olur. Gövdenin bulunduğu dosyayı derleme dışında bırakırsan bildirim görünse bile bağlama başarısız olabilir. Bu dersin tek dosyalı örneğinde iki bölüm yan yana durur.",
     ],
   ),
@@ -60,7 +60,7 @@ const lessons = [
       "undefined behavior",
       "Standart bu durumda sonuç için şart koymaz. Dizi dışına erişim, işaretli tam sayı taşması ve ömrü bitmiş nesneyi okuma örnektir.",
     ],
-    "Belirtilmemiş davranışta izinli seçeneklerden hangisinin seçildiği belgelenmek zorunda değildir. Örneğin bağımsız işlev argümanlarının değerlendirme sırası değişebilir. Uygulamaya bağlı davranış belgelenir, düz char türünün işaretliliği gibi. MSVC /W4 ile uyarıları incele. Desteklenen ortamda /fsanitize=address ile bellek hatalarını ara. Temiz bir koşu bütün yolları kanıtlamaz. Aşağıdaki programlar riskli erişimi yapmadan denetler.",
+    "Belirtilmemiş davranışta izinli seçeneklerden hangisinin seçildiği belgelenmek zorunda değildir. Örneğin bağımsız fonksiyon argümanlarının değerlendirme sırası değişebilir. Uygulamaya bağlı davranış belgelenir, düz char türünün işaretliliği gibi. MSVC /W4 ile uyarıları incele. Desteklenen ortamda /fsanitize=address ile bellek hatalarını ara. Temiz bir koşu bütün yolları kanıtlamaz. Aşağıdaki programlar riskli erişimi yapmadan denetler.",
     ["array", "limits"],
     [],
     [
@@ -103,9 +103,9 @@ const lessons = [
     [
       "Tek görev",
       "single responsibility",
-      "Bir işlevin yaptığı işi kısa bir cümleyle söyle. Hesaplama, giriş ve sunumu bağımsız değişebiliyorlarsa ayır.",
+      "Bir fonksiyonun yaptığı işi kısa bir cümleyle söyle. Hesaplama, giriş ve sunumu bağımsız değişebiliyorlarsa ayır.",
     ],
-    "Core Guidelines içinde F.2 tek bir mantıksal işlemi, F.3 kısa ve basit işlevleri ele alır. NL.1 açık kodu tekrarlayan yorumdan kaçınmayı önerir. Örneğin fiyatın kuruş cinsinden tutulma nedenini belgelemek faydalıdır. Adları kapsamla birlikte düşün. Küçük bir döngüde i yeterliyken dış arayüzde adet daha açıktır. Kurallar için gerekçeyi ve istisnaları da oku.",
+    "Core Guidelines içinde F.2 tek bir mantıksal işlemi, F.3 kısa ve basit fonksiyonları ele alır. NL.1 açık kodu tekrarlayan yorumdan kaçınmayı önerir. Örneğin fiyatın kuruş cinsinden tutulma nedenini belgelemek faydalıdır. Adları kapsamla birlikte düşün. Küçük bir döngüde i yeterliyken dış arayüzde adet daha açıktır. Kurallar için gerekçeyi ve istisnaları da oku.",
     [],
     [
       "constexpr int birimKurus = 3;",
@@ -125,7 +125,7 @@ const lessons = [
         ["return indirimKurus(x);"],
         (x) => (x >= 5 ? 2 : 0),
         "Eşitlik koşula dahildir. Beş ve üstü için indirim iki kuruştur.",
-        "Kısa bir işlevin sınır değerlerini sınamaya gerek yoktur.",
+        "Kısa bir fonksiyonun sınır değerlerini sınamaya gerek yoktur.",
       ],
       [
         "Net tutar",
@@ -135,7 +135,7 @@ const lessons = [
           "return brut - indirim;",
         ],
         (x) => 3 * x - (x >= 5 ? 2 : 0),
-        "Ayrı işlevlerden gelen iki kuruş değeri çıkarma işleminde birleşir.",
+        "Ayrı fonksiyonlardan gelen iki kuruş değeri çıkarma işleminde birleşir.",
         "Hesap yapan her fonksiyon sonucunu ayrıca ekrana yazmalıdır.",
       ],
     ],
@@ -145,8 +145,8 @@ const lessons = [
     ],
     [
       "Doğru sayı yanlış birimde olabilir",
-      "6 adet ürünün her biri 3 kuruşsa tutar 18 kuruştur. İzlemede bu 18, adet bekleyen indirimKurus işlevine girer. 18 de 6 da eşikten büyük olduğu için sonuç 2 çıkar. Bu tek deneme birim karışıklığını gizler.",
-      "2 adetle yeniden hesapla. Tutar 6 kuruş eder. İşleve 6 gönderirsen 2 kuruş indirim çıkar, oysa 2 adet eşik altında kalır. Gerçek kasada indirimKurus işlevine doğrudan ürün adedini gönder. Eşiğin iki yanını da dene. 4 adette indirim 0, 5 adette 2 kuruştur.",
+      "6 adet ürünün her biri 3 kuruşsa tutar 18 kuruştur. İzlemede bu 18, adet bekleyen indirimKurus fonksiyonuna girer. 18 de 6 da eşikten büyük olduğu için sonuç 2 çıkar. Bu tek deneme birim karışıklığını gizler.",
+      "2 adetle yeniden hesapla. Tutar 6 kuruş eder. Fonksiyona 6 gönderirsen 2 kuruş indirim çıkar, oysa 2 adet eşik altında kalır. Gerçek kasada indirimKurus fonksiyonuna doğrudan ürün adedini gönder. Eşiğin iki yanını da dene. 4 adette indirim 0, 5 adette 2 kuruştur.",
     ],
   ),
 ];

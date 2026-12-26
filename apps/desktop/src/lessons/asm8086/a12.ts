@@ -503,7 +503,7 @@ export const L_MANTIK: LessonContent = {
     {
       mistake: "Biti kurmak için ADD kullanmak",
       why: "Bit zaten 1 ise elde komşu biti bozar.",
-      fix: "OR kullan.",
+      fix: "OR kullan: bit 0 ise 1 olur, zaten 1 ise değişmez; komşu bitler korunur.",
     },
   ],
   realWorld: [
@@ -931,7 +931,7 @@ export const L_KAYDIRMA: LessonContent = {
     {
       mistake: "Negatif sayıyı SHR ile bölmek",
       why: "Soldan 0 girer; sayı büyük bir pozitife döner.",
-      fix: "SAR kullan.",
+      fix: "SAR kullan. SAR soldan işaret bitini yineler, sayı negatif kalır.",
     },
     {
       mistake: "Taşmayı unutmak",

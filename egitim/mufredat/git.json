@@ -1,0 +1,2148 @@
+{
+ "bicim": 1,
+ "dil": {
+  "id": "git",
+  "baslik": "Git ve GitHub",
+  "oncelikGrubu": 6
+ },
+ "kapsam": "Git'i hiç kullanmamış kişi için Türkçe başlangıç eğitimi. Derslerdeki bütün komutlar ve çıktılar sanal depoda üretilir; aynı komutlar gerçek Git'te çalıştırılıp çıktılar ve dosyalar karşılaştırılır.",
+ "standart": {
+  "ana": "Git 2.x komut satırı",
+  "ek": "GitHub'ın web arayüzü yalnız anlatılır; ekran yerleri zamanla değişebilir",
+  "derleyiciNotu": "Öğrencinin komutları uygulamanın içindeki sanal depoda çalışır; bilgisayardaki dosyalara, gerçek depolara ve internete ulaşmaz."
+ },
+ "zorlukOlcegi": {
+  "1": "Giriş",
+  "2": "Kolay",
+  "3": "Orta",
+  "4": "Zor",
+  "5": "İleri"
+ },
+ "uygulamaTurleri": {
+  "kavram": "Kavram sorusu",
+  "olcu": "Komutun sonucunu bulma",
+  "eksik-kod": "Eksik kodu tamamlama"
+ },
+ "seviyeler": [
+  {
+   "id": "git.temel",
+   "baslik": "Temel",
+   "sinir": "Tek bilgisayarda, tek dalda çalışma. Uzak depo yalnız tanıtılır.",
+   "moduller": [
+    {
+     "id": "git.G00",
+     "kod": "G00",
+     "baslik": "Başlangıç",
+     "amac": "Git'in ve GitHub'ın ne olduğunu, komut satırının nasıl kullanıldığını öğrenmek.",
+     "konular": [
+      {
+       "id": "git.G00.git-nedir",
+       "baslik": "Git nedir?",
+       "hedefler": [
+        "Sürüm denetiminin hangi sorunu çözdüğünü anlatır.",
+        "Commit'in dosyaların o andaki kaydı olduğunu söyler."
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 15,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Getting-Started-About-Version-Control"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Getting-Started-What-is-Git%3F"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/gitglossary"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G00.git-nedir.01",
+         "baslik": "Git ne yapar?"
+        },
+        {
+         "id": "git.G00.git-nedir.02",
+         "baslik": "İlk zincir"
+        },
+        {
+         "id": "git.G00.git-nedir.03",
+         "baslik": "Komut satırı şart mı?"
+        },
+        {
+         "id": "git.G00.git-nedir.04",
+         "baslik": "Git internete bağlı mı?"
+        },
+        {
+         "id": "git.G00.git-nedir.05",
+         "baslik": "Commit kimliği nedir?"
+        }
+       ],
+       "uygulamaDersi": "git.g00-git-nedir"
+      },
+      {
+       "id": "git.G00.github-nedir",
+       "baslik": "GitHub nedir?",
+       "hedefler": [
+        "Git ile GitHub'ın görevlerini ayırır.",
+        "Yerel ve uzak depoyu tanır."
+       ],
+       "onBilgi": [
+        "git.G00.git-nedir"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 15,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "github-docs",
+         "bolum": "get-started/start-your-journey/about-github-and-git"
+        },
+        {
+         "kaynak": "github-docs",
+         "bolum": "repositories/creating-and-managing-repositories/about-repositories"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-remote"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G00.github-nedir.01",
+         "baslik": "Git program, GitHub site"
+        },
+        {
+         "id": "git.G00.github-nedir.02",
+         "baslik": "Yerel ve uzak depo"
+        },
+        {
+         "id": "git.G00.github-nedir.03",
+         "baslik": "Herkese açık mı, özel mi?"
+        },
+        {
+         "id": "git.G00.github-nedir.04",
+         "baslik": "Yıldız, izleme, lisans"
+        },
+        {
+         "id": "git.G00.github-nedir.05",
+         "baslik": "README.md"
+        }
+       ],
+       "uygulamaDersi": "git.g00-github-nedir"
+      },
+      {
+       "id": "git.G00.git-bash",
+       "baslik": "Git Bash ve ilk ayarlar",
+       "hedefler": [
+        "Dosyaları listeler, okur ve yazar.",
+        "Git'e adını ve e-postanı tanıtır."
+       ],
+       "onBilgi": [
+        "git.G00.git-nedir"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Getting-Started-First-Time-Git-Setup"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-config"
+        },
+        {
+         "kaynak": "github-docs",
+         "bolum": "account-and-profile/reference/email-addresses-reference"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G00.git-bash.01",
+         "baslik": "Git Bash nedir?"
+        },
+        {
+         "id": "git.G00.git-bash.02",
+         "baslik": "Dosyalarla dört komut"
+        },
+        {
+         "id": "git.G00.git-bash.03",
+         "baslik": "Git'e kendini tanıt"
+        },
+        {
+         "id": "git.G00.git-bash.04",
+         "baslik": "Klasör değiştirmek"
+        },
+        {
+         "id": "git.G00.git-bash.05",
+         "baslik": "E-postan görünür"
+        },
+        {
+         "id": "git.G00.git-bash.06",
+         "baslik": "Ana dalın adı"
+        }
+       ],
+       "uygulamaDersi": "git.g00-git-bash"
+      },
+      {
+       "id": "git.G00.terminal-mantigi",
+       "baslik": "Terminalin mantığı",
+       "hedefler": [
+        "Bir komutu program, alt komut, seçenek ve hedef diye ayırır.",
+        "Hata iletisinde neyin yanlış olduğunu bulur."
+       ],
+       "onBilgi": [
+        "git.G00.git-bash"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Getting-Started-The-Command-Line"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/gitcli"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G00.terminal-mantigi.01",
+         "baslik": "Bir komutun parçaları"
+        },
+        {
+         "id": "git.G00.terminal-mantigi.02",
+         "baslik": "Neredeyim, burada ne var?"
+        },
+        {
+         "id": "git.G00.terminal-mantigi.03",
+         "baslik": "Sessizlik iyi haberdir"
+        },
+        {
+         "id": "git.G00.terminal-mantigi.04",
+         "baslik": "Hata iletisini oku"
+        },
+        {
+         "id": "git.G00.terminal-mantigi.05",
+         "baslik": "Tırnak neden gerekir?"
+        },
+        {
+         "id": "git.G00.terminal-mantigi.06",
+         "baslik": "Takıldığında"
+        }
+       ],
+       "uygulamaDersi": "git.g00-terminal-mantigi"
+      }
+     ]
+    },
+    {
+     "id": "git.G01",
+     "kod": "G01",
+     "baslik": "İlk depo",
+     "amac": "Depo kurup değişiklikleri seçerek kaydetmek ve geçmişi okumak.",
+     "konular": [
+      {
+       "id": "git.G01.depo-ve-durum",
+       "baslik": "Depo ve durum",
+       "hedefler": [
+        "Klasörü depoya çevirir.",
+        "Durum çıktısındaki izlenmeyen dosyayı tanır."
+       ],
+       "onBilgi": [
+        "git.G00.git-bash"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-init"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-status"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G01.depo-ve-durum.01",
+         "baslik": "Depoyu başlat"
+        },
+        {
+         "id": "git.G01.depo-ve-durum.02",
+         "baslik": "Durumu sor"
+        },
+        {
+         "id": "git.G01.depo-ve-durum.03",
+         "baslik": "Bir dosyanın dört durumu"
+        },
+        {
+         "id": "git.G01.depo-ve-durum.04",
+         "baslik": ".git klasörünü silersen"
+        },
+        {
+         "id": "git.G01.depo-ve-durum.05",
+         "baslik": "Depo olmayan klasör"
+        }
+       ],
+       "uygulamaDersi": "git.g01-depo-ve-durum"
+      },
+      {
+       "id": "git.G01.hazirla-ve-kaydet",
+       "baslik": "Hazırla ve kaydet",
+       "hedefler": [
+        "Dosyayı hazırlık alanına koyar ve commit yapar.",
+        "Hazırlanan ile hazırlanmayan değişikliği ayırır."
+       ],
+       "onBilgi": [
+        "git.G01.depo-ve-durum"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-add"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-commit"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G01.hazirla-ve-kaydet.01",
+         "baslik": "Önce seç, sonra kaydet"
+        },
+        {
+         "id": "git.G01.hazirla-ve-kaydet.02",
+         "baslik": "Kısa yol: -am"
+        },
+        {
+         "id": "git.G01.hazirla-ve-kaydet.03",
+         "baslik": "Üç yer"
+        },
+        {
+         "id": "git.G01.hazirla-ve-kaydet.04",
+         "baslik": "Hazırladıktan sonra yine değiştirirsen"
+        },
+        {
+         "id": "git.G01.hazirla-ve-kaydet.05",
+         "baslik": "İyi bir commit iletisi"
+        }
+       ],
+       "uygulamaDersi": "git.g01-hazirla-ve-kaydet"
+      },
+      {
+       "id": "git.G01.iyi-commit",
+       "baslik": "İyi bir commit",
+       "hedefler": [
+        "Bir işi küçük ve anlamlı commit'lere böler.",
+        "Ne yapıldığını söyleyen bir ileti yazar."
+       ],
+       "onBilgi": [
+        "git.G01.hazirla-ve-kaydet"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-commit"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Distributed-Git-Contributing-to-a-Project"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G01.iyi-commit.01",
+         "baslik": "İyi ileti ne söyler?"
+        },
+        {
+         "id": "git.G01.iyi-commit.02",
+         "baslik": "İki iş, iki commit"
+        },
+        {
+         "id": "git.G01.iyi-commit.03",
+         "baslik": "Uzun açıklama gerekiyorsa"
+        },
+        {
+         "id": "git.G01.iyi-commit.04",
+         "baslik": "Ne kadar küçük?"
+        },
+        {
+         "id": "git.G01.iyi-commit.05",
+         "baslik": "Commit'ten önce son bakış"
+        }
+       ],
+       "uygulamaDersi": "git.g01-iyi-commit"
+      },
+      {
+       "id": "git.G01.gecmisi-oku",
+       "baslik": "Geçmişi oku",
+       "hedefler": [
+        "git log çıktısını okur.",
+        "git diff ile eklenen ve silinen satırı ayırır."
+       ],
+       "onBilgi": [
+        "git.G01.hazirla-ve-kaydet"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-log"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-diff"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Basics-Viewing-the-Commit-History"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G01.gecmisi-oku.01",
+         "baslik": "Geçmiş"
+        },
+        {
+         "id": "git.G01.gecmisi-oku.02",
+         "baslik": "Ne değişti?"
+        },
+        {
+         "id": "git.G01.gecmisi-oku.03",
+         "baslik": "Hazırladığına bak"
+        },
+        {
+         "id": "git.G01.gecmisi-oku.04",
+         "baslik": "Eski commit'i adlandırmak"
+        },
+        {
+         "id": "git.G01.gecmisi-oku.05",
+         "baslik": "Uzun çıktı ekranı doldurursa"
+        }
+       ],
+       "uygulamaDersi": "git.g01-gecmisi-oku"
+      },
+      {
+       "id": "git.G01.farki-oku",
+       "baslik": "Farkı satır satır oku",
+       "hedefler": [
+        "Fark çıktısındaki artı ve eksi satırları okur.",
+        "Hangi iki hâlin karşılaştırıldığını söyler."
+       ],
+       "onBilgi": [
+        "git.G01.gecmisi-oku"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-diff"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-show"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G01.farki-oku.01",
+         "baslik": "Artı ve eksi"
+        },
+        {
+         "id": "git.G01.farki-oku.02",
+         "baslik": "Hangi iki hâl?"
+        },
+        {
+         "id": "git.G01.farki-oku.03",
+         "baslik": "Bir commit ne getirdi?"
+        },
+        {
+         "id": "git.G01.farki-oku.04",
+         "baslik": "@@ satırı"
+        },
+        {
+         "id": "git.G01.farki-oku.05",
+         "baslik": "Neden boş çıktı?"
+        }
+       ],
+       "uygulamaDersi": "git.g01-farki-oku"
+      },
+      {
+       "id": "git.G01.yok-sayma",
+       "baslik": "Dosyaları yok sayma",
+       "hedefler": [
+        ".gitignore dosyasına ad, uzantı ve klasör kuralı yazar.",
+        "Önceden kaydedilmiş dosyayı izlemeden çıkarır."
+       ],
+       "onBilgi": [
+        "git.G01.hazirla-ve-kaydet"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/gitignore"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-rm"
+        },
+        {
+         "kaynak": "github-docs",
+         "bolum": "get-started/git-basics/ignoring-files"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G01.yok-sayma.01",
+         "baslik": "Kural yaz"
+        },
+        {
+         "id": "git.G01.yok-sayma.02",
+         "baslik": "Kural biçimleri"
+        },
+        {
+         "id": "git.G01.yok-sayma.03",
+         "baslik": ".gitignore'u kaydet"
+        },
+        {
+         "id": "git.G01.yok-sayma.04",
+         "baslik": "Dosya zaten kaydedildiyse"
+        },
+        {
+         "id": "git.G01.yok-sayma.05",
+         "baslik": "Hazır şablonlar"
+        }
+       ],
+       "uygulamaDersi": "git.g01-yok-sayma"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "git.orta",
+   "baslik": "Orta",
+   "sinir": "Geri alma, dallar, birleştirme stash, rebase kavramı ve tek uzak depo. Etkileşimli rebase yok.",
+   "moduller": [
+    {
+     "id": "git.G02",
+     "kod": "G02",
+     "baslik": "Geri dönüş",
+     "amac": "Yanlış değişikliği ya da commit'i doğru komutla geri almak.",
+     "konular": [
+      {
+       "id": "git.G02.degisikligi-geri-al",
+       "baslik": "Değişikliği geri al",
+       "hedefler": [
+        "Dosyayı son kaydedilen hâline döndürür.",
+        "Hazırlanan dosyayı içeriğini bozmadan hazırlıktan çıkarır."
+       ],
+       "onBilgi": [
+        "git.G01.gecmisi-oku"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-restore"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Basics-Undoing-Things"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G02.degisikligi-geri-al.01",
+         "baslik": "Dosyayı geri getir"
+        },
+        {
+         "id": "git.G02.degisikligi-geri-al.02",
+         "baslik": "Kutudan çıkar"
+        },
+        {
+         "id": "git.G02.degisikligi-geri-al.03",
+         "baslik": "Hangisi neyi değiştirir?"
+        },
+        {
+         "id": "git.G02.degisikligi-geri-al.04",
+         "baslik": "Silinen dosyayı geri getir"
+        },
+        {
+         "id": "git.G02.degisikligi-geri-al.05",
+         "baslik": "Daha eski bir hâl"
+        }
+       ],
+       "uygulamaDersi": "git.g02-degisikligi-geri-al"
+      },
+      {
+       "id": "git.G02.commiti-geri-al",
+       "baslik": "Commit'i geri al",
+       "hedefler": [
+        "Paylaşılmış commit'i git revert ile geri alır.",
+        "Paylaşılmamış commit'te amend ve reset kullanır."
+       ],
+       "onBilgi": [
+        "git.G02.degisikligi-geri-al"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-revert"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-reset"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-commit"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Tools-Reset-Demystified"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G02.commiti-geri-al.01",
+         "baslik": "Güvenli yol: revert"
+        },
+        {
+         "id": "git.G02.commiti-geri-al.02",
+         "baslik": "Son iletiyi düzelt: amend"
+        },
+        {
+         "id": "git.G02.commiti-geri-al.03",
+         "baslik": "Commit'i kaldır, işi koru: reset"
+        },
+        {
+         "id": "git.G02.commiti-geri-al.04",
+         "baslik": "reset'in üç kipi"
+        },
+        {
+         "id": "git.G02.commiti-geri-al.05",
+         "baslik": "--hard ne yapar?"
+        }
+       ],
+       "uygulamaDersi": "git.g02-commiti-geri-al"
+      },
+      {
+       "id": "git.G02.reset-kipleri",
+       "baslik": "reset'in üç kipi",
+       "hedefler": [
+        "soft, mixed ve hard kiplerinin farkını söyler.",
+        "Veri silebilen komuttan önce durumu denetler."
+       ],
+       "onBilgi": [
+        "git.G02.commiti-geri-al"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-reset"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Tools-Reset-Demystified"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G02.reset-kipleri.01",
+         "baslik": "--soft: yalnız commit gider"
+        },
+        {
+         "id": "git.G02.reset-kipleri.02",
+         "baslik": "--mixed: commit ve hazırlık gider"
+        },
+        {
+         "id": "git.G02.reset-kipleri.03",
+         "baslik": "--hard: dosyadaki satır da gider"
+        },
+        {
+         "id": "git.G02.reset-kipleri.04",
+         "baslik": "Karar tablosu"
+        },
+        {
+         "id": "git.G02.reset-kipleri.05",
+         "baslik": "--hard'dan önce kimliği not al"
+        }
+       ],
+       "uygulamaDersi": "git.g02-reset-kipleri"
+      },
+      {
+       "id": "git.G02.stash",
+       "baslik": "Yarım işi kenara koyma",
+       "hedefler": [
+        "Değişikliği git stash ile kenara koyar ve geri getirir.",
+        "Yeni dosyanın neden kenara gitmediğini açıklar."
+       ],
+       "onBilgi": [
+        "git.G02.degisikligi-geri-al"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-stash"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Tools-Stashing-and-Cleaning"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G02.stash.01",
+         "baslik": "Kenara koy"
+        },
+        {
+         "id": "git.G02.stash.02",
+         "baslik": "Geri getir"
+        },
+        {
+         "id": "git.G02.stash.03",
+         "baslik": "Notla koy"
+        },
+        {
+         "id": "git.G02.stash.04",
+         "baslik": "Yeni dosya kenara gitmez"
+        },
+        {
+         "id": "git.G02.stash.05",
+         "baslik": "pop mu, apply mı, drop mu?"
+        }
+       ],
+       "uygulamaDersi": "git.g02-stash"
+      }
+     ]
+    },
+    {
+     "id": "git.G03",
+     "kod": "G03",
+     "baslik": "Dallar",
+     "amac": "Ayrı dalda çalışıp dalları birleştirmek ve çakışmayı çözmek.",
+     "konular": [
+      {
+       "id": "git.G03.dal-acma",
+       "baslik": "Dal açma",
+       "hedefler": [
+        "Dal açar, dallar arasında geçer.",
+        "Dalın bir commit'i gösteren ad olduğunu açıklar."
+       ],
+       "onBilgi": [
+        "git.G01.gecmisi-oku"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-branch"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-switch"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Branching-Branches-in-a-Nutshell"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G03.dal-acma.01",
+         "baslik": "Dal aç ve geç"
+        },
+        {
+         "id": "git.G03.dal-acma.02",
+         "baslik": "Dalı değiştirince dosyalar da değişir"
+        },
+        {
+         "id": "git.G03.dal-acma.03",
+         "baslik": "Dal aslında nedir?"
+        },
+        {
+         "id": "git.G03.dal-acma.04",
+         "baslik": "İyi dal adı"
+        },
+        {
+         "id": "git.G03.dal-acma.05",
+         "baslik": "Kaydedilmemiş değişiklik varken geçiş"
+        }
+       ],
+       "uygulamaDersi": "git.g03-dal-acma"
+      },
+      {
+       "id": "git.G03.birlestirme",
+       "baslik": "Dalları birleştirme",
+       "hedefler": [
+        "Dalı bulunduğu dala birleştirir.",
+        "Doğrudan ilerletme ile birleştirme commit'ini ayırır."
+       ],
+       "onBilgi": [
+        "git.G03.dal-acma"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-merge"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Branching-Basic-Branching-and-Merging"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G03.birlestirme.01",
+         "baslik": "Önce hedefe geç, sonra birleştir"
+        },
+        {
+         "id": "git.G03.birlestirme.02",
+         "baslik": "İki dal da ilerlediyse"
+        },
+        {
+         "id": "git.G03.birlestirme.03",
+         "baslik": "İşi biten dalı sil"
+        },
+        {
+         "id": "git.G03.birlestirme.04",
+         "baslik": "Birleştirilmemiş dalı silmek"
+        },
+        {
+         "id": "git.G03.birlestirme.05",
+         "baslik": "--no-ff: birleştirme izi kalsın"
+        }
+       ],
+       "uygulamaDersi": "git.g03-birlestirme"
+      },
+      {
+       "id": "git.G03.dal-duzeni",
+       "baslik": "Dalla çalışma düzeni",
+       "hedefler": [
+        "Bir iş için dal açar, bitirir, birleştirir ve siler.",
+        "Dala, işini anlatan bir ad verir."
+       ],
+       "onBilgi": [
+        "git.G03.birlestirme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Branching-Branching-Workflows"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-branch"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G03.dal-duzeni.01",
+         "baslik": "Dalın yaşam döngüsü"
+        },
+        {
+         "id": "git.G03.dal-duzeni.02",
+         "baslik": "Dala ad vermek"
+        },
+        {
+         "id": "git.G03.dal-duzeni.03",
+         "baslik": "İki iş yan yana"
+        },
+        {
+         "id": "git.G03.dal-duzeni.04",
+         "baslik": "Küçük dal, kolay birleştirme"
+        },
+        {
+         "id": "git.G03.dal-duzeni.05",
+         "baslik": "Dalını main ile güncelle"
+        }
+       ],
+       "uygulamaDersi": "git.g03-dal-duzeni"
+      },
+      {
+       "id": "git.G03.cakisma",
+       "baslik": "Çakışma çözme",
+       "hedefler": [
+        "Çakışma işaretlerini okur.",
+        "Çakışmayı çözüp birleştirmeyi tamamlar ya da vazgeçer."
+       ],
+       "onBilgi": [
+        "git.G03.birlestirme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 35,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-merge"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Branching-Basic-Branching-and-Merging"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G03.cakisma.01",
+         "baslik": "Çakışma nasıl görünür?"
+        },
+        {
+         "id": "git.G03.cakisma.02",
+         "baslik": "İşaretlerin anlamı"
+        },
+        {
+         "id": "git.G03.cakisma.03",
+         "baslik": "Çöz ve tamamla"
+        },
+        {
+         "id": "git.G03.cakisma.04",
+         "baslik": "Vazgeçmek"
+        },
+        {
+         "id": "git.G03.cakisma.05",
+         "baslik": "Çakışma ne zaman olmaz?"
+        }
+       ],
+       "uygulamaDersi": "git.g03-cakisma"
+      },
+      {
+       "id": "git.G03.zor-cakismalar",
+       "baslik": "Zor çakışmalar",
+       "hedefler": [
+        "Birden çok dosyadaki çakışmayı tek tek tamamlar.",
+        "Silinen ve değiştirilen dosya çakışmasında karar verir.",
+        "Gerektiğinde birleştirmeden vazgeçer."
+       ],
+       "onBilgi": [
+        "git.G03.cakisma"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-merge"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Tools-Advanced-Merging"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G03.zor-cakismalar.01",
+         "baslik": "Bir taraf sildi, öteki değiştirdi"
+        },
+        {
+         "id": "git.G03.zor-cakismalar.02",
+         "baslik": "İki dosyada çakışma"
+        },
+        {
+         "id": "git.G03.zor-cakismalar.03",
+         "baslik": "Hazır değilsen vazgeç"
+        },
+        {
+         "id": "git.G03.zor-cakismalar.04",
+         "baslik": "Çözerken izlenecek sıra"
+        },
+        {
+         "id": "git.G03.zor-cakismalar.05",
+         "baslik": "İşaretsiz çakışma da olur"
+        }
+       ],
+       "uygulamaDersi": "git.g03-zor-cakismalar"
+      },
+      {
+       "id": "git.G03.rebase",
+       "baslik": "Rebase kavramı",
+       "hedefler": [
+        "Rebase'in commit'leri yeniden yazdığını açıklar.",
+        "Paylaşılmış dalda neden rebase yapılmadığını söyler."
+       ],
+       "onBilgi": [
+        "git.G03.dal-duzeni"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-rebase"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Branching-Rebasing"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G03.rebase.01",
+         "baslik": "Dalı yeni tabana taşı"
+        },
+        {
+         "id": "git.G03.rebase.02",
+         "baslik": "merge ile farkı"
+        },
+        {
+         "id": "git.G03.rebase.03",
+         "baslik": "Sonrası düz ilerler"
+        },
+        {
+         "id": "git.G03.rebase.04",
+         "baslik": "Altın kural"
+        },
+        {
+         "id": "git.G03.rebase.05",
+         "baslik": "Önce işini kaydet"
+        }
+       ],
+       "uygulamaDersi": "git.g03-rebase"
+      }
+     ]
+    },
+    {
+     "id": "git.G04",
+     "kod": "G04",
+     "baslik": "Uzak depo",
+     "amac": "Uzak depoya göndermek, oradan almak ve reddedilen push'u düzeltmek.",
+     "konular": [
+      {
+       "id": "git.G04.clone-ve-push",
+       "baslik": "Kopyalama ve gönderme",
+       "hedefler": [
+        "Uzak depoyu kopyalar ve commit gönderir.",
+        "“ahead” iletisini yorumlar."
+       ],
+       "onBilgi": [
+        "git.G00.github-nedir",
+        "git.G01.gecmisi-oku"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-clone"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-push"
+        },
+        {
+         "kaynak": "github-docs",
+         "bolum": "get-started/git-basics/caching-your-github-credentials-in-git"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G04.clone-ve-push.01",
+         "baslik": "Kopyala: clone"
+        },
+        {
+         "id": "git.G04.clone-ve-push.02",
+         "baslik": "Gönder: push"
+        },
+        {
+         "id": "git.G04.clone-ve-push.03",
+         "baslik": "Göndermediğin commit"
+        },
+        {
+         "id": "git.G04.clone-ve-push.04",
+         "baslik": "GitHub'a giriş"
+        },
+        {
+         "id": "git.G04.clone-ve-push.05",
+         "baslik": "Dalını gönder"
+        }
+       ],
+       "uygulamaDersi": "git.g04-clone-ve-push"
+      },
+      {
+       "id": "git.G04.uzak-depo",
+       "baslik": "Uzak depo kavramı",
+       "hedefler": [
+        "Uzak depo, uzak dal ve izleme dalı kavramlarını ayırır.",
+        "Yerel depoyu GitHub'daki boş depoya bağlar."
+       ],
+       "onBilgi": [
+        "git.G04.clone-ve-push"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Basics-Working-with-Remotes"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-remote"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G04.uzak-depo.01",
+         "baslik": "Üç farklı main"
+        },
+        {
+         "id": "git.G04.uzak-depo.02",
+         "baslik": "Var olan projeyi bağla"
+        },
+        {
+         "id": "git.G04.uzak-depo.03",
+         "baslik": "Kaç commit öndeyim?"
+        },
+        {
+         "id": "git.G04.uzak-depo.04",
+         "baslik": "origin özel bir ad mı?"
+        },
+        {
+         "id": "git.G04.uzak-depo.05",
+         "baslik": "origin/main eskiyebilir"
+        }
+       ],
+       "uygulamaDersi": "git.g04-uzak-depo"
+      },
+      {
+       "id": "git.G04.fetch-ve-pull",
+       "baslik": "Yenilikleri alma",
+       "hedefler": [
+        "fetch ile pull'un farkını açıklar.",
+        "Reddedilen push'u güvenle çözer."
+       ],
+       "onBilgi": [
+        "git.G04.clone-ve-push",
+        "git.G03.birlestirme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-fetch"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-pull"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Basics-Working-with-Remotes"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G04.fetch-ve-pull.01",
+         "baslik": "Al ve birleştir: pull"
+        },
+        {
+         "id": "git.G04.fetch-ve-pull.02",
+         "baslik": "Önce bak: fetch"
+        },
+        {
+         "id": "git.G04.fetch-ve-pull.03",
+         "baslik": "Push reddedilirse"
+        },
+        {
+         "id": "git.G04.fetch-ve-pull.04",
+         "baslik": "Neden --no-rebase?"
+        },
+        {
+         "id": "git.G04.fetch-ve-pull.05",
+         "baslik": "origin/main nedir?"
+        }
+       ],
+       "uygulamaDersi": "git.g04-fetch-ve-pull"
+      },
+      {
+       "id": "git.G04.reddedilen-push",
+       "baslik": "Reddedilen push",
+       "hedefler": [
+        "Push'un neden reddedildiğini iletiden okur.",
+        "Çekip birleştirerek yeniden gönderir.",
+        "Zorla göndermenin neyi silebileceğini açıklar."
+       ],
+       "onBilgi": [
+        "git.G04.fetch-ve-pull"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 4,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-push"
+        },
+        {
+         "kaynak": "github-docs",
+         "bolum": "get-started/using-git/dealing-with-non-fast-forward-errors"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G04.reddedilen-push.01",
+         "baslik": "Git neden reddeder?"
+        },
+        {
+         "id": "git.G04.reddedilen-push.02",
+         "baslik": "Çek, birleştir, gönder"
+        },
+        {
+         "id": "git.G04.reddedilen-push.03",
+         "baslik": "Reddin üç nedeni"
+        },
+        {
+         "id": "git.G04.reddedilen-push.04",
+         "baslik": "Neden --force değil?"
+        },
+        {
+         "id": "git.G04.reddedilen-push.05",
+         "baslik": "Yeni dalı ilk kez gönder"
+        }
+       ],
+       "uygulamaDersi": "git.g04-reddedilen-push"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "git.ileri",
+   "baslik": "İleri",
+   "sinir": "GitHub üzerinde ortak çalışma. Actions ve kuruluş yönetimi yok.",
+   "moduller": [
+    {
+     "id": "git.G05",
+     "kod": "G05",
+     "baslik": "Birlikte çalışma",
+     "amac": "Fork, pull request, ortak yazarlık ve gizli bilgi kurallarıyla birlikte çalışmak.",
+     "konular": [
+      {
+       "id": "git.G05.fork-ve-pull-request",
+       "baslik": "Fork ve pull request",
+       "hedefler": [
+        "Fork, clone ve dal kavramlarını ayırır.",
+        "Bir pull request'in adımlarını sıralar."
+       ],
+       "onBilgi": [
+        "git.G04.fetch-ve-pull"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "github-docs",
+         "bolum": "pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests"
+        },
+        {
+         "kaynak": "github-docs",
+         "bolum": "pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo"
+        },
+        {
+         "kaynak": "github-docs",
+         "bolum": "get-started/using-github/github-flow"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G05.fork-ve-pull-request.01",
+         "baslik": "Üç benzer sözcük"
+        },
+        {
+         "id": "git.G05.fork-ve-pull-request.02",
+         "baslik": "Pull request'e hazırlık"
+        },
+        {
+         "id": "git.G05.fork-ve-pull-request.03",
+         "baslik": "GitHub'daki kısım"
+        },
+        {
+         "id": "git.G05.fork-ve-pull-request.04",
+         "baslik": "Fork ile çalışırken"
+        },
+        {
+         "id": "git.G05.fork-ve-pull-request.05",
+         "baslik": "İyi bir PR açıklaması"
+        }
+       ],
+       "uygulamaDersi": "git.g05-fork-ve-pull-request"
+      },
+      {
+       "id": "git.G05.issue",
+       "baslik": "Issue ile iş takibi",
+       "hedefler": [
+        "Anlaşılır bir hata bildirimi yazar.",
+        "Bir pull request'i ilgili issue'ya bağlar."
+       ],
+       "onBilgi": [
+        "git.G05.fork-ve-pull-request"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "github-docs",
+         "bolum": "issues/tracking-your-work-with-issues/about-issues"
+        },
+        {
+         "kaynak": "github-docs",
+         "bolum": "issues/tracking-your-work-with-issues/linking-a-pull-request-to-an-issue"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G05.issue.01",
+         "baslik": "Issue nedir?"
+        },
+        {
+         "id": "git.G05.issue.02",
+         "baslik": "İyi bir hata bildirimi"
+        },
+        {
+         "id": "git.G05.issue.03",
+         "baslik": "İşe dalla başla"
+        },
+        {
+         "id": "git.G05.issue.04",
+         "baslik": "Kendiliğinden kapatma"
+        },
+        {
+         "id": "git.G05.issue.05",
+         "baslik": "Etiket ve sorumlu"
+        }
+       ],
+       "uygulamaDersi": "git.g05-issue"
+      },
+      {
+       "id": "git.G05.kod-inceleme",
+       "baslik": "Kod inceleme",
+       "hedefler": [
+        "Değişikliği kendi bilgisayarında dener.",
+        "Yapıcı ve somut bir inceleme yorumu yazar."
+       ],
+       "onBilgi": [
+        "git.G05.fork-ve-pull-request"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "github-docs",
+         "bolum": "pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G05.kod-inceleme.01",
+         "baslik": "Önce çalıştır, sonra yorum yap"
+        },
+        {
+         "id": "git.G05.kod-inceleme.02",
+         "baslik": "Dal main'e ne getiriyor?"
+        },
+        {
+         "id": "git.G05.kod-inceleme.03",
+         "baslik": "Yorum nasıl yazılır?"
+        },
+        {
+         "id": "git.G05.kod-inceleme.04",
+         "baslik": "Üç sonuç"
+        },
+        {
+         "id": "git.G05.kod-inceleme.05",
+         "baslik": "Gelen yorumu düzelt"
+        }
+       ],
+       "uygulamaDersi": "git.g05-kod-inceleme"
+      },
+      {
+       "id": "git.G05.ortak-calisma",
+       "baslik": "Ortak çalışma ve yazarlık",
+       "hedefler": [
+        "Günlük ortak çalışma düzenini uygular.",
+        "Commit'e ortak yazar satırı ekler."
+       ],
+       "onBilgi": [
+        "git.G05.fork-ve-pull-request",
+        "git.G03.cakisma"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "github-docs",
+         "bolum": "pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-merge"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-pull"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G05.ortak-calisma.01",
+         "baslik": "Bir çalışma gününün düzeni"
+        },
+        {
+         "id": "git.G05.ortak-calisma.02",
+         "baslik": "Arkadaşının işiyle birleştir"
+        },
+        {
+         "id": "git.G05.ortak-calisma.03",
+         "baslik": "Ortak yazarlık"
+        },
+        {
+         "id": "git.G05.ortak-calisma.04",
+         "baslik": "Ortak yazar satırını dürüst kullan"
+        },
+        {
+         "id": "git.G05.ortak-calisma.05",
+         "baslik": "Çakışmayı azaltan alışkanlıklar"
+        }
+       ],
+       "uygulamaDersi": "git.g05-ortak-calisma"
+      },
+      {
+       "id": "git.G05.sizan-bilgi",
+       "baslik": "Sızan gizli bilgi",
+       "hedefler": [
+        "Silinen dosyanın geçmişte kaldığını gösterir.",
+        "Sızan anahtar için doğru sırayı uygular."
+       ],
+       "onBilgi": [
+        "git.G01.yok-sayma",
+        "git.G02.commiti-geri-al"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "github-docs",
+         "bolum": "authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-rm"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/gitignore"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G05.sizan-bilgi.01",
+         "baslik": "Silmek yetmez"
+        },
+        {
+         "id": "git.G05.sizan-bilgi.02",
+         "baslik": "Doğru sıra"
+        },
+        {
+         "id": "git.G05.sizan-bilgi.03",
+         "baslik": "Henüz göndermediysen"
+        },
+        {
+         "id": "git.G05.sizan-bilgi.04",
+         "baslik": "Örnek dosya bırak"
+        },
+        {
+         "id": "git.G05.sizan-bilgi.05",
+         "baslik": "Depoyu özel yapmak yeter mi?"
+        }
+       ],
+       "uygulamaDersi": "git.g05-sizan-bilgi"
+      }
+     ]
+    },
+    {
+     "id": "git.G06",
+     "kod": "G06",
+     "baslik": "Yayın ve sunum",
+     "amac": "Projeyi sürüm, README ve lisansla yayına hazırlayıp sunmak.",
+     "konular": [
+      {
+       "id": "git.G06.etiket",
+       "baslik": "Sürüm etiketi",
+       "hedefler": [
+        "Bir commit'e açıklamalı etiket koyar.",
+        "Etiketi uzak depoya gönderir."
+       ],
+       "onBilgi": [
+        "git.G04.uzak-depo"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-tag"
+        },
+        {
+         "kaynak": "pro-git",
+         "bolum": "book/en/v2/Git-Basics-Tagging"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G06.etiket.01",
+         "baslik": "Commit'e kalıcı bir ad ver"
+        },
+        {
+         "id": "git.G06.etiket.02",
+         "baslik": "Dal ilerler, etiket kalır"
+        },
+        {
+         "id": "git.G06.etiket.03",
+         "baslik": "Etiketi gönder"
+        },
+        {
+         "id": "git.G06.etiket.04",
+         "baslik": "İki tür etiket"
+        },
+        {
+         "id": "git.G06.etiket.05",
+         "baslik": "Yanlış etiketi düzelt"
+        }
+       ],
+       "uygulamaDersi": "git.g06-etiket"
+      },
+      {
+       "id": "git.G06.surum-numarasi",
+       "baslik": "Sürüm numaraları",
+       "hedefler": [
+        "Ana, ara ve yama sayılarının anlamını söyler.",
+        "Bir değişikliğe uygun sonraki sürümü seçer."
+       ],
+       "onBilgi": [
+        "git.G06.etiket"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "github-docs",
+         "bolum": "https://semver.org/"
+        },
+        {
+         "kaynak": "git-docs",
+         "bolum": "docs/git-tag"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G06.surum-numarasi.01",
+         "baslik": "Üç sayı, üç söz"
+        },
+        {
+         "id": "git.G06.surum-numarasi.02",
+         "baslik": "Büyük sayı artınca sağdakiler sıfırlanır"
+        },
+        {
+         "id": "git.G06.surum-numarasi.03",
+         "baslik": "Numarayı etikete yaz"
+        },
+        {
+         "id": "git.G06.surum-numarasi.04",
+         "baslik": "0 ile başlayan sürümler"
+        },
+        {
+         "id": "git.G06.surum-numarasi.05",
+         "baslik": "Değişiklik günlüğü"
+        }
+       ],
+       "uygulamaDersi": "git.g06-surum-numarasi"
+      },
+      {
+       "id": "git.G06.release",
+       "baslik": "GitHub Release",
+       "hedefler": [
+        "Etiket ile release'in farkını söyler.",
+        "Bir sürümü hazırlamanın adımlarını sıralar."
+       ],
+       "onBilgi": [
+        "git.G06.surum-numarasi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "github-docs",
+         "bolum": "repositories/releasing-projects-on-github/about-releases"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G06.release.01",
+         "baslik": "Etiket ve release"
+        },
+        {
+         "id": "git.G06.release.02",
+         "baslik": "Sürümü hazırla"
+        },
+        {
+         "id": "git.G06.release.03",
+         "baslik": "İyi bir sürüm notu"
+        },
+        {
+         "id": "git.G06.release.04",
+         "baslik": "Dosya eklerken"
+        },
+        {
+         "id": "git.G06.release.05",
+         "baslik": "Yayından önce denetim listesi"
+        }
+       ],
+       "uygulamaDersi": "git.g06-release"
+      },
+      {
+       "id": "git.G06.readme",
+       "baslik": "README hazırlama",
+       "hedefler": [
+        "README'de bulunması gereken bölümleri sıralar.",
+        "Temel Markdown işaretlerini kullanır."
+       ],
+       "onBilgi": [
+        "git.G04.clone-ve-push"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "github-docs",
+         "bolum": "repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes"
+        },
+        {
+         "kaynak": "github-docs",
+         "bolum": "get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G06.readme.01",
+         "baslik": "Kısa ama yeterli bir README"
+        },
+        {
+         "id": "git.G06.readme.02",
+         "baslik": "Markdown işaretleri"
+        },
+        {
+         "id": "git.G06.readme.03",
+         "baslik": "Depoya ekle"
+        },
+        {
+         "id": "git.G06.readme.04",
+         "baslik": "Çalıştırma adımlarını dene"
+        },
+        {
+         "id": "git.G06.readme.05",
+         "baslik": "Neyi yazmamalı?"
+        }
+       ],
+       "uygulamaDersi": "git.g06-readme"
+      },
+      {
+       "id": "git.G06.lisans",
+       "baslik": "Lisans kavramı",
+       "hedefler": [
+        "Lisanssız kodun neden serbest olmadığını açıklar.",
+        "Yaygın lisansların temel farkını söyler."
+       ],
+       "onBilgi": [
+        "git.G06.readme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "github-docs",
+         "bolum": "repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository"
+        },
+        {
+         "kaynak": "github-docs",
+         "bolum": "https://choosealicense.com/"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G06.lisans.01",
+         "baslik": "Açık olması serbest olduğu anlamına gelmez"
+        },
+        {
+         "id": "git.G06.lisans.02",
+         "baslik": "Sık görülen üç lisans"
+        },
+        {
+         "id": "git.G06.lisans.03",
+         "baslik": "Lisansı ekle"
+        },
+        {
+         "id": "git.G06.lisans.04",
+         "baslik": "Başkasının kodunu kullanırken"
+        },
+        {
+         "id": "git.G06.lisans.05",
+         "baslik": "Okul ve iş"
+        }
+       ],
+       "uygulamaDersi": "git.g06-lisans"
+      },
+      {
+       "id": "git.G06.proje-sunumu",
+       "baslik": "Projeni sunma",
+       "hedefler": [
+        "Bir depoyu paylaşmadan önce denetler.",
+        "Projeni üç dakikada anlatacak bir sıra kurar."
+       ],
+       "onBilgi": [
+        "git.G06.readme",
+        "git.G06.lisans",
+        "git.G05.sizan-bilgi"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "github-docs",
+         "bolum": "account-and-profile/tutorials/personalize-your-profile"
+        },
+        {
+         "kaynak": "github-docs",
+         "bolum": "repositories/creating-and-managing-repositories/best-practices-for-repositories"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "git.G06.proje-sunumu.01",
+         "baslik": "Son denetim"
+        },
+        {
+         "id": "git.G06.proje-sunumu.02",
+         "baslik": "Bakan kişi neyi görür?"
+        },
+        {
+         "id": "git.G06.proje-sunumu.03",
+         "baslik": "Üç dakikalık anlatım"
+        },
+        {
+         "id": "git.G06.proje-sunumu.04",
+         "baslik": "Paylaşmadan önce güvenlik"
+        },
+        {
+         "id": "git.G06.proje-sunumu.05",
+         "baslik": "Takım projesinde payını göster"
+        }
+       ],
+       "uygulamaDersi": "git.g06-proje-sunumu"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "birlesikUygulamalar": [],
+ "projeler": [
+  {
+   "id": "git.gorev.ilk-commit",
+   "baslik": "İlk commit",
+   "duzey": "Temel",
+   "gorev": "Klasörde bir alışveriş listesi var. Onu bir depoya koy ve ilk kez kaydet.",
+   "kabul": "Deponun son hâli 3 koşulun hepsini sağlar.",
+   "gerekli": [
+    "git.G01.hazirla-ve-kaydet"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "git.gorev.secerek-kaydet",
+   "baslik": "Yalnız doğru dosya",
+   "duzey": "Temel",
+   "gorev": "Menüyü ve kişisel notunu değiştirdin. Yalnız menüyü kaydet; notun commit'e girmesin.",
+   "kabul": "Deponun son hâli 3 koşulun hepsini sağlar.",
+   "gerekli": [
+    "git.G01.hazirla-ve-kaydet"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "git.gorev.gizli-dosya",
+   "baslik": "Parolayı dışarıda tut",
+   "duzey": "Temel",
+   "gorev": "Klasörde parola içeren .env dosyası var. Git'in onu hiç görmemesini sağla ve kuralı kaydet.",
+   "kabul": "Deponun son hâli 3 koşulun hepsini sağlar.",
+   "gerekli": [
+    "git.G01.yok-sayma"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "git.gorev.bozulan-dosya",
+   "baslik": "Bozulan dosya",
+   "duzey": "Temel",
+   "gorev": "Menünün üstüne yanlışlıkla başka bir şey yazdın. Dosyayı son kaydedilen hâline döndür.",
+   "kabul": "Deponun son hâli 2 koşulun hepsini sağlar.",
+   "gerekli": [
+    "git.G02.degisikligi-geri-al"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "git.gorev.yayindaki-hata",
+   "baslik": "Yayındaki hatalı commit",
+   "duzey": "Orta",
+   "gorev": "Son commit fiyatları bozdu ve herkese gönderildi. Geçmişi silmeden etkisini geri al.",
+   "kabul": "Deponun son hâli 3 koşulun hepsini sağlar.",
+   "gerekli": [
+    "git.G02.commiti-geri-al"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "git.gorev.ayri-dal",
+   "baslik": "Kendi dalında çalış",
+   "duzey": "Orta",
+   "gorev": "Tatlı menüsünü main'i bozmadan hazırla: “tatli” adlı bir dal aç, tatli.txt dosyasını orada kaydet, sonra main'e al.",
+   "kabul": "Deponun son hâli 3 koşulun hepsini sağlar.",
+   "gerekli": [
+    "git.G03.birlestirme"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "git.gorev.cakisma",
+   "baslik": "İki farklı fiyat",
+   "duzey": "Orta",
+   "gorev": "main'de çay 25, zam dalında 30 lira. zam dalını birleştir, çakışmayı çözüp çayı 30 lira yap.",
+   "kabul": "Deponun son hâli 2 koşulun hepsini sağlar.",
+   "gerekli": [
+    "git.G03.cakisma"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "git.gorev.reddedilen-push",
+   "baslik": "Reddedilen push",
+   "duzey": "Orta",
+   "gorev": "Sen çalışırken Deniz de uzak depoya bir commit gönderdi. İkinizin işi de kaybolmadan kendi commit'ini gönder.",
+   "kabul": "Deponun son hâli 2 koşulun hepsini sağlar.",
+   "gerekli": [
+    "git.G04.fetch-ve-pull"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "git.gorev.yarim-is",
+   "baslik": "Yarım kalan iş",
+   "duzey": "Orta",
+   "gorev": "Çay listesini yazarken acil bir düzeltme istendi. Yarım işi kenara koy, fiyat.txt dosyasındaki sıfırı 45 yapıp kaydet, sonra yarım işine dön.",
+   "kabul": "Deponun son hâli 4 koşulun hepsini sağlar.",
+   "gerekli": [
+    "git.G02.stash"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "git.gorev.arkadas-katkisi",
+   "baslik": "Arkadaşının katkısını birleştir",
+   "duzey": "Orta",
+   "gorev": "Deniz tatlı listesini kendi dalında hazırlayıp gönderdi. Dalı getir, ne eklediğine bak, main'e birleştir ve sonucu uzak depoya gönder.",
+   "kabul": "Deponun son hâli 3 koşulun hepsini sağlar.",
+   "gerekli": [
+    "git.G05.kod-inceleme"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "git.gorev.surum-hazirla",
+   "baslik": "Sürüm hazırla",
+   "duzey": "Orta",
+   "gorev": "v1.0.0 sürümünden sonra yalnız bir hata düzeltildi. CHANGELOG.md dosyasına sürüm notu yaz, commit et, doğru sürüm numarasıyla etiketle ve hepsini gönder.",
+   "kabul": "Deponun son hâli 3 koşulun hepsini sağlar.",
+   "gerekli": [
+    "git.G06.surum-numarasi"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  },
+  {
+   "id": "git.gorev.temiz-gecmis",
+   "baslik": "Dalını güncelle",
+   "duzey": "Orta",
+   "gorev": "arama dalın yalnız sende. Bu sırada main ilerledi. Birleştirme commit'i oluşturmadan dalını main'in ucuna taşı.",
+   "kabul": "Deponun son hâli 2 koşulun hepsini sağlar.",
+   "gerekli": [
+    "git.G03.rebase"
+   ],
+   "durum": "hazir",
+   "laboratuvar": true
+  }
+ ],
+ "degisiklikler": [
+  {
+   "tarih": "2026-12-26",
+   "aciklama": "0.9.6: ilk müfredat; 17 ders."
+  },
+  {
+   "tarih": "2026-12-26",
+   "aciklama": "0.9.8: terminal mantığı, commit düzeni, reset kipleri, stash, rebase, issue, inceleme ve yayın konuları; toplam 35 ders."
+  }
+ ]
+}

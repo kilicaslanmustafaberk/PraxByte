@@ -230,3 +230,109 @@ test("veri yönergeleri 0200h başlangıcından segment sonunu aşamaz", () => {
   }
   assert.equal(check(["resb 65024"]), null);
 });
+
+test("tırnak içindeki boşluk, artı ve eksi karakter sabiti olarak okunur", () => {
+  for (const [yazim, deger] of [
+    ["' '", 0x20],
+    ['" "', 0x20],
+    ["'+'", 0x2b],
+    ["'-'", 0x2d],
+    ["'a'+1", 0x62],
+    ["'9' - '0'", 9],
+    ["'A'", 0x41],
+  ]) {
+    const r = run([`mov al, ${yazim}`, "hlt"], {});
+    assert.equal(r.error, null, yazim);
+    assert.equal(read(r.state, "al"), deger, yazim);
+  }
+});
+
+test("sabit ifadeler NASM önceliğiyle hesaplanır", () => {
+  for (const [yazim, deger] of [
+    ["2+3*4", 14],
+    ["(2+3)*4", 20],
+    ["20-5-3", 12],
+    ["17/5", 3],
+    ["17 % 5", 2],
+    ["1<<3|1", 9],
+    ["6 & 3 ^ 1", 3],
+    ["~1", 0xfffe],
+    ["-5+2", 0xfffd],
+    ["$0ff", 255],
+    ["BOY*2+1", 7],
+  ])
+    assert.equal(go(["BOY equ 3", `mov ax, ${yazim}`])("ax"), deger, yazim);
+});
+
+test("$ veri satırının ardında uzunluk verir, komutun ardında açıklanır", () => {
+  const veri = ["mov cx, uz", "mov bx, m", "hlt", "m db 'abc', 0"];
+  assert.equal(go([...veri, "uz equ $ - m"])("cx"), 4);
+  assert.equal(go(["mov cx, uz", "hlt", "m: db 'ab'", "uz: equ $-m"])("cx"), 2);
+  const r = run(["mov cx, uz", "hlt", "uz equ $ - 2"], {});
+  assert.equal(r.error?.kind, "unsupported");
+  assert.match(r.error.message, /boy equ \$ - metin/);
+});
+
+test("boyut sözcüğü bitişik yazılabilir ya da sabitin yanında durabilir", () => {
+  assert.equal(go(["mov byte[200h], 7", "mov al, [200h]"])("al"), 7);
+  assert.equal(go(["mov [200h], word 300", "mov ax, [200h]"])("ax"), 300);
+  assert.equal(run(["mov [200h], 5"], {}).error?.kind, "invalid");
+  assert.equal(
+    go(["mov bx, 1", "mov al, [bx + v + 2*1 - 1]", "hlt", "v: db 1, 2, 3"])(
+      "al",
+    ),
+    3,
+  );
+});
+
+test("modelde olmayan geçerli yazım ne yapılacağını söyler", () => {
+  for (const [satir, ileti] of [
+    ["%define X 5", /EQU/],
+    ["call ax", /etiket kullan/],
+    ["jmp word [200h]", /etiket kullan/],
+    ["retf", /RET kullan/],
+    ["int3", /adım adım/],
+    ["align 2", /silebilirsin/],
+  ]) {
+    const r = run([satir], {});
+    assert.equal(r.error?.kind, "unsupported", satir);
+    assert.match(r.error.message, ileti);
+  }
+  assert.match(
+    run(["mov al, v[bx]", "v: db 1"], {}).error.message,
+    /\[v\+bx\]/,
+  );
+});
+
+test("NASM'in kendine ayırdığı adlar etiket olamaz", () => {
+  for (const ad of [
+    "dil",
+    "sil",
+    "at",
+    "times",
+    "cl",
+    "FAR",
+    "k1",
+    "tr3",
+    "r8",
+  ]) {
+    const r = run(["mov ax, 1", "hlt", `${ad}: db 1`]);
+    assert.match(r.error?.message ?? "", /etiket olamaz/, ad);
+  }
+  for (const ad of [
+    "dil_no",
+    "silme",
+    "atla",
+    "cla",
+    "k8",
+    "r7",
+    "a1",
+    "bnd4",
+    "tr8",
+  ])
+    assert.equal(
+      run(["mov ax, 1", "hlt", `${ad}: db 1`]).error ?? null,
+      null,
+      ad,
+    );
+});

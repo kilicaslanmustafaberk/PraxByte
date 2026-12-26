@@ -1,3 +1,4 @@
+import { pencereBekle } from "./pencereBekle.ts";
 import type { WindowMode } from "./settings";
 
 /**
@@ -105,6 +106,20 @@ export async function exitApp(): Promise<void> {
 let currentClose: (() => void) | undefined;
 let closePending = false;
 let subscription: Promise<void> | undefined;
+/**
+ * İstek geldi ama ekranda hiçbir pencere açılmadıysa (0.9.8) istek bir kez daha uygulanır ve hangi aşamada
+ * kaldığı kaydedilir. Kayıtta yalnız ekranın teknik durumu bulunur; ad, kod ve dosya bilgisi yoktur.
+ */
+function kapanisAcilmadi() {
+  if (closePending && !currentClose) {
+    void call("close_request_problem", { asama: "dinleyici-yok" });
+    return;
+  }
+  void call("close_request_problem", {
+    asama: `pencere-yok gorunurluk=${document.visibilityState} odak=${document.hasFocus()} dinleyici=${!!currentClose}`,
+  });
+  currentClose?.();
+}
 export async function onCloseRequested(
   handler: () => void,
 ): Promise<() => void> {
@@ -115,6 +130,10 @@ export async function onCloseRequested(
       void call("close_request_seen");
       if (currentClose) currentClose();
       else closePending = true;
+      pencereBekle(
+        () => !!document.querySelector("dialog[open]"),
+        kapanisAcilmadi,
+      );
     });
   });
   if (closePending) {

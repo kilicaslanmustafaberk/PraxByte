@@ -68,6 +68,29 @@ const ESLER = [
   ["normallestirme", "normalization", "normalizasyon"],
   ["tarih", "date"],
   ["ortalama", "avg", "average"],
+  ["javascript", "js"],
+  // Öğrencinin gündelik sözcüğü ile derste geçen ad (0.9.5).
+  ["buton", "dugme", "button"],
+  ["font", "yazi tipi"],
+  ["renk", "arka plan", "color", "background"],
+  ["telefon", "mobil", "duyarli", "responsive"],
+  ["animasyon", "gecis", "hareket", "animation", "transition"],
+  ["resim", "gorsel", "image"],
+  ["menu", "nav", "gezinme"],
+  ["link", "baglanti", "url"],
+  ["ortala", "ortalamak", "flexbox", "margin auto"],
+  ["kullanicidan veri alma", "kullanicidan veri okuma", "klavye girisi", "cin"],
+  ["ekrana yazdirma", "ekrana yazma", "cout", "konsol"],
+  ["rastgele", "random", "sayi uretme"],
+  ["settimeout", "bekletme", "zamanlayici", "asenkron"],
+  ["internet", "fetch", "api istegi", "sunucudan veri"],
+  ["olay", "event", "tiklama", "click", "addeventlistener"],
+  ["mod alma", "mod", "bolumunden kalan", "kalan"],
+  ["sql injection", "sql enjeksiyonu", "enjeksiyon", "guvenli kod"],
+  ["performans", "hizlandirma", "karmasiklik", "yavas kod", "sorgu plani"],
+  ["split", "metin bolme", "metin islemleri"],
+  ["limit", "top", "ilk n satir", "sayfalama"],
+  ["donanim", "port", "led", "buzzer", "mikrodenetleyici", "arduino"],
 ];
 
 /** Sözcük başı çakışan ama farklı kavramlar: "dizi" araması "dizin"i (index) getirmesin. */
@@ -159,9 +182,14 @@ export function aramaDizini(
 export function dersAra(kayitlar: AramaKaydi[], sorgu: string): LessonMeta[] {
   const p = parcalar(sorgu);
   if (!p.length) return kayitlar.map((k) => k.ders);
+  // "c++ dizi" gibi eğitim adı taşıyan sorgu yalnız o eğitimde arar; başka dersin karşılaştırma cümlesi araya girmez.
+  const q = ` ${sade(sorgu)} `;
+  const egitim = kayitlar.find((k) =>
+    q.includes(` ${sade(k.ders.course.title)} `),
+  )?.ders.course.id;
   return kayitlar
     .map((k, i) => ({ k, i, puan: puanla(k.alanlar, p) }))
-    .filter((x) => x.puan > 0)
+    .filter((x) => x.puan > 0 && (!egitim || x.k.ders.course.id === egitim))
     .sort((a, b) => b.puan - a.puan || a.i - b.i)
     .map((x) => x.k.ders);
 }

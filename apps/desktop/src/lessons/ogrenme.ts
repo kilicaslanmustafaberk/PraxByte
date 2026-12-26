@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { IN_TAURI } from "../app/platform";
+import { cev } from "../dil/index.ts";
 import type { SessionKey } from "../profile/api";
 import { type LessonProgress, markProgress } from "./api";
 import {
@@ -71,7 +72,7 @@ export function useOgrenme(session: SessionKey | null): Ogrenme {
       () => {
         if (!canli) return;
         setDurum(BOS_DURUM);
-        setHata("Öğrenme kayıtları okunamadı.");
+        setHata(cev("Öğrenme kayıtları okunamadı."));
       },
     );
     return () => {
@@ -118,7 +119,7 @@ export function useOgrenme(session: SessionKey | null): Ogrenme {
           ...d,
           history: denemeIsle(d.history, attempt, new Date().toISOString()),
         }),
-        "Yanıt kaydedilemedi. Soru geçmişin bu yanıtı içermiyor.",
+        cev("Yanıt kaydedilemedi. Soru geçmişin bu yanıtı içermiyor."),
       );
     },
     [session, yaz],
@@ -135,7 +136,7 @@ export function useOgrenme(session: SessionKey | null): Ogrenme {
             section: section ?? a.section,
             seen: a.seen || seen,
           })),
-        "Ders konumu kaydedilemedi.",
+        cev("Ders konumu kaydedilemedi."),
       ),
     [session, yaz],
   );
@@ -145,7 +146,7 @@ export function useOgrenme(session: SessionKey | null): Ogrenme {
       yaz(
         () => cagir("lesson_bookmark", { session, lessonId, on }),
         (d) => etkinlikIsle(d, lessonId, (a) => ({ ...a, bookmark: on })),
-        "Yer imi kaydedilemedi.",
+        cev("Yer imi kaydedilemedi."),
       ),
     [session, yaz],
   );
@@ -168,7 +169,7 @@ export function useOgrenme(session: SessionKey | null): Ogrenme {
             ...d.progress.filter((x) => x.lessonId !== lessonId),
           ],
         }),
-        "İşaret kaydedilemedi. Yeniden dene.",
+        cev("İşaret kaydedilemedi. Yeniden dene."),
       );
     },
     [session, durum, yaz],

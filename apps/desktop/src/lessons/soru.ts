@@ -42,10 +42,17 @@ function cekirdek(ex: Exercise): unknown {
   ];
 }
 
+/** Çevrilmiş sorunun asıl hâli. Özet asıl sorudan alınır; dil değişince bekleyen tekrarlar kaybolmaz. */
+const asillar = new WeakMap<Exercise, Exercise>();
+export const asilinaBagla = (ceviri: Exercise, asil: Exercise): Exercise => {
+  asillar.set(ceviri, asil);
+  return ceviri;
+};
+
 /** Sorunun 8 haneli kısa özeti (FNV-1a). Güvenlik amacı taşımaz. */
 export function soruOzeti(ex: Exercise): string {
   let h = 0x811c9dc5;
-  for (const c of JSON.stringify(cekirdek(ex))) {
+  for (const c of JSON.stringify(cekirdek(asillar.get(ex) ?? ex))) {
     h ^= c.codePointAt(0) ?? 0;
     h = Math.imul(h, 0x01000193);
   }

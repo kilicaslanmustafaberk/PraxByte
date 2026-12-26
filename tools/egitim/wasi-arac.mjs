@@ -23,17 +23,18 @@ function liste(ad) {
 	);
 }
 export const WASI_FLAGS = liste("DERLEME");
+export const C_FLAGS = liste("DERLEME_C");
 export const WASI_LINK = liste("BAGLAMA");
 export const DENETIM = liste("DENETIM");
 
 const exec = promisify(execFile);
-/** `klasor/ad.cpp` dosyasını derler ve modülün yolunu döndürür; hata iletisi istisnayla gelir. */
-export async function wasiDerle(klasor, ad) {
+/** `klasor/ad.cpp` (ya da `uzanti` "c" ise `ad.c`) dosyasını derler ve modülün yolunu döndürür; hata iletisi istisnayla gelir. */
+export async function wasiDerle(klasor, ad, uzanti = "cpp") {
 	writeFileSync(join(klasor, "izinli.txt"), DENETIM.join("\n"));
 	const sec = { cwd: klasor, windowsHide: true, maxBuffer: 1 << 24 };
 	await exec(
 		`${WASI_DIR}/bin/clang.exe`,
-		[...WASI_FLAGS, `${ad}.cpp`, "-o", `${ad}.o`],
+		[...(uzanti === "c" ? C_FLAGS : WASI_FLAGS), `${ad}.${uzanti}`, "-o", `${ad}.o`],
 		sec,
 	);
 	await exec(

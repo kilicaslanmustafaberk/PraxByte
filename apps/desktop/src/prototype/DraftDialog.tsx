@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { cev } from "../dil";
 import { recoveryCopy } from "../profile/api";
 import { Dialog } from "../ui/Dialog";
 
@@ -39,27 +40,37 @@ export function DraftDialog({
         const written = await recoveryCopy(text);
         setNote(
           written
-            ? "Kurtarma kopyası oluşturuldu. Asıl kayıt hâlâ bekliyor."
-            : "Dosya seçimi iptal edildi.",
+            ? cev("Kurtarma kopyası oluşturuldu. Asıl kayıt hâlâ bekliyor.")
+            : cev("Dosya seçimi iptal edildi."),
         );
       } else {
         await navigator.clipboard.writeText(text);
         setNote(
-          `${isNote ? "Not" : "Kod"} panoya kopyalandı. Asıl kayıt hâlâ bekliyor.`,
+          cev(
+            "{0} panoya kopyalandı. Asıl kayıt hâlâ bekliyor.",
+            isNote ? cev("Not") : cev("Kod"),
+          ),
         );
       }
     } catch {
       setNote(
         disk
-          ? "Kopya oluşturulamadı. Yazılabilir bir klasörde yeni bir .txt adı seç."
-          : `Panoya kopyalanamadı. ${isNote ? "Notu ekrandan" : "Kodu editörden"} elle kopyalayabilirsin.`,
+          ? cev(
+              "Kopya oluşturulamadı. Yazılabilir bir klasörde yeni bir .txt adı seç.",
+            )
+          : cev(
+              "Panoya kopyalanamadı. {0} elle kopyalayabilirsin.",
+              isNote ? cev("Notu ekrandan") : cev("Kodu editörden"),
+            ),
       );
     } finally {
       setBusy(false);
     }
   };
   const label = (kind: LeaveKind) =>
-    kind === "exit" ? "Kaydetmeden çık" : "Kaydetmeden profil değiştir";
+    kind === "exit"
+      ? cev("Kaydetmeden çık")
+      : cev("Kaydetmeden profil değiştir");
   return (
     <Dialog
       key={confirm ?? "ask"}
@@ -69,24 +80,30 @@ export function DraftDialog({
     >
       <h2 id="pb-draft-title">
         {restore
-          ? "Orijinal örneğe dönülsün mü?"
+          ? cev("Orijinal örneğe dönülsün mü?")
           : confirm
-            ? "Kaydedilmemiş değişiklikler silinecek"
-            : "Kaydedilemedi"}
+            ? cev("Kaydedilmemiş değişiklikler silinecek")
+            : cev("Kaydedilemedi")}
       </h2>
       <p className="pb-dialog-text">
         <strong>{confirm ? lostFiles.join(", ") : file}</strong>{" "}
         {restore
-          ? "için yaptığın değişiklikler silinecek."
+          ? cev("için yaptığın değişiklikler silinecek.")
           : confirm
-            ? "için son başarılı kayıttan sonraki değişiklikler kaybolacak. Bu işlem geri alınamaz."
-            : `kaydedilemedi. ${isNote ? "Notun ekranda" : "Kodun editörde"} duruyor. Boş alanı ve yazma izinlerini kontrol edip yeniden deneyebilirsin.`}
+            ? cev(
+                "için son başarılı kayıttan sonraki değişiklikler kaybolacak. Bu işlem geri alınamaz.",
+              )
+            : cev(
+                "kaydedilemedi. {0} duruyor. Boş alanı ve yazma izinlerini kontrol edip yeniden deneyebilirsin.",
+                isNote ? cev("Notun ekranda") : cev("Kodun editörde"),
+              )}
       </p>
       {!restore && !confirm && (
         <>
           <p className="pb-dialog-text">
-            Farklı kaydet, yeni bir .txt kopyası oluşturur. Pano ve kopya profil
-            dışında okunabilir.
+            {cev(
+              "Farklı kaydet, yeni bir .txt kopyası oluşturur. Pano ve kopya profil dışında okunabilir.",
+            )}
           </p>
           <p role="status">{note}</p>
         </>
@@ -98,7 +115,7 @@ export function DraftDialog({
           data-autofocus
           onClick={onCancel}
         >
-          Vazgeç
+          {cev("Vazgeç")}
         </button>
         {restore || confirm ? (
           <button
@@ -109,7 +126,7 @@ export function DraftDialog({
             }}
             onClick={() => (confirm ? onDiscard(confirm) : onRetry())}
           >
-            {confirm ? label(confirm) : "Geri yükle"}
+            {confirm ? label(confirm) : cev("Geri yükle")}
           </button>
         ) : (
           <>
@@ -119,7 +136,7 @@ export function DraftDialog({
               disabled={busy}
               onClick={onRetry}
             >
-              Yeniden dene
+              {cev("Yeniden dene")}
             </button>
             <button
               type="button"
@@ -127,7 +144,7 @@ export function DraftDialog({
               disabled={busy}
               onClick={() => void copy(false)}
             >
-              {isNote ? "Notu panoya kopyala" : "Kodu panoya kopyala"}
+              {isNote ? cev("Notu panoya kopyala") : cev("Kodu panoya kopyala")}
             </button>
             <button
               type="button"
@@ -135,7 +152,7 @@ export function DraftDialog({
               disabled={busy}
               onClick={() => void copy(true)}
             >
-              Farklı kaydet
+              {cev("Farklı kaydet")}
             </button>
             {(["exit", "profile"] as const)
               .filter(

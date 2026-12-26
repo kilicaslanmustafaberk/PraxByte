@@ -1,3 +1,4 @@
+import { cev } from "../dil/index.ts";
 /**
  * Hibrit 8086 laboratuvarı arayüzünün saf yardımcıları (0.6C.14H): sayı biçimleri, yazmaç ve
  * bayrak tanımları, düğme kullanılabilirliği, durum metinleri ve "Son işlem" açıklaması.
@@ -68,82 +69,90 @@ export const ISARETCI: Yazmac16[] = ["sp", "bp", "si", "di"];
 export const SEGMENT: Yazmac16[] = ["cs", "ds", "es", "ss"];
 
 export const YAZMAC_ACIKLAMA: Record<Yazmac16, string> = {
-  ax: "Akümülatör (Accumulator)",
+  ax: cev("Akümülatör (Accumulator)"),
   bx: "Taban (Base)",
-  cx: "Sayaç (Count)",
+  cx: cev("Sayaç (Count)"),
   dx: "Veri (Data)",
-  sp: "Yığın işaretçisi (Stack Pointer)",
-  bp: "Taban işaretçisi (Base Pointer)",
+  sp: cev("Yığın işaretçisi (Stack Pointer)"),
+  bp: cev("Taban işaretçisi (Base Pointer)"),
   si: "Kaynak indisi (Source Index)",
   di: "Hedef indisi (Destination Index)",
   cs: "Kod kesimi (Code Segment)",
   ds: "Veri kesimi (Data Segment)",
   es: "Ek kesim (Extra Segment)",
-  ss: "Yığın kesimi (Stack Segment)",
-  ip: "Komut işaretçisi (Instruction Pointer)",
+  ss: cev("Yığın kesimi (Stack Segment)"),
+  ip: cev("Komut işaretçisi (Instruction Pointer)"),
 };
 
 /** 0.6C.14H.1: yazmaçların kısa teknik açıklaması (İngilizce adı ve görevi). */
 export const YAZMAC_BILGI: Record<Yazmac16, { ing: string; metin: string }> = {
   ax: {
     ing: "Accumulator",
-    metin:
+    metin: cev(
       "Akümülatör yazmacı. Aritmetik işlemlerde, MUL/DIV ve IN/OUT komutlarında öncelikli kullanılır.",
+    ),
   },
   bx: {
     ing: "Base",
-    metin:
+    metin: cev(
       "Taban yazmacı. Bellek adreslemede taban olarak kullanılabilir ([BX]).",
+    ),
   },
   cx: {
     ing: "Count",
-    metin:
+    metin: cev(
       "Sayaç yazmacı. LOOP ve REP önekli dizi komutları sayaç olarak CX'i kullanır.",
+    ),
   },
   dx: {
     ing: "Data",
-    metin:
+    metin: cev(
       "Veri yazmacı. 16 bit MUL/DIV'de AX ile birlikte kullanılır; IN/OUT'ta port numarasını tutabilir.",
+    ),
   },
   sp: {
     ing: "Stack Pointer",
-    metin:
+    metin: cev(
       "Yığının tepesinin SS içindeki ofseti. PUSH 2 azaltır, POP 2 artırır.",
+    ),
   },
   bp: {
     ing: "Base Pointer",
-    metin:
+    metin: cev(
       "Yığındaki verilere erişim için taban. [BP] varsayılan olarak SS kesimini kullanır.",
+    ),
   },
   si: {
     ing: "Source Index",
-    metin: "Kaynak indisi. Dizi komutlarında kaynak adresi DS:SI'dır.",
+    metin: cev("Kaynak indisi. Dizi komutlarında kaynak adresi DS:SI'dır."),
   },
   di: {
     ing: "Destination Index",
-    metin: "Hedef indisi. Dizi komutlarında hedef adresi ES:DI'dır.",
+    metin: cev("Hedef indisi. Dizi komutlarında hedef adresi ES:DI'dır."),
   },
   cs: {
     ing: "Code Segment",
-    metin:
+    metin: cev(
       "Kod kesimi. CS:IP yürütülecek komutun adresidir. Bu laboratuvarda CS = DS = ES = SS.",
+    ),
   },
   ds: {
     ing: "Data Segment",
-    metin: "Veri kesimi. Çoğu bellek erişiminin varsayılan kesimidir.",
+    metin: cev("Veri kesimi. Çoğu bellek erişiminin varsayılan kesimidir."),
   },
   es: {
     ing: "Extra Segment",
-    metin: "Ek kesim. Dizi komutlarında hedef kesimidir (ES:DI).",
+    metin: cev("Ek kesim. Dizi komutlarında hedef kesimidir (ES:DI)."),
   },
   ss: {
     ing: "Stack Segment",
-    metin: "Yığın kesimi. SS:SP yığının tepesini gösterir.",
+    metin: cev("Yığın kesimi. SS:SP yığının tepesini gösterir."),
   },
   ip: {
     ing: "Instruction Pointer",
-    metin:
+    metin: cev(
       "Komut işaretçisi. CS içinde sıradaki komutun ofsetidir; MOV ile doğrudan yazılamaz.",
+    ),
   },
 };
 
@@ -163,24 +172,24 @@ export interface BayrakTanimi {
 
 export const BAYRAKLAR: BayrakTanimi[] = [
   { ad: "CF", bit: 0, turkce: "Elde", ingilizce: "Carry Flag" },
-  { ad: "PF", bit: 2, turkce: "Eşlik", ingilizce: "Parity Flag" },
+  { ad: "PF", bit: 2, turkce: cev("Eşlik"), ingilizce: "Parity Flag" },
   {
     ad: "AF",
     bit: 4,
-    turkce: "Yardımcı elde",
+    turkce: cev("Yardımcı elde"),
     ingilizce: "Auxiliary Carry Flag",
   },
-  { ad: "ZF", bit: 6, turkce: "Sıfır", ingilizce: "Zero Flag" },
-  { ad: "SF", bit: 7, turkce: "İşaret", ingilizce: "Sign Flag" },
-  { ad: "TF", bit: 8, turkce: "Tek adım (tuzak)", ingilizce: "Trap Flag" },
+  { ad: "ZF", bit: 6, turkce: cev("Sıfır"), ingilizce: "Zero Flag" },
+  { ad: "SF", bit: 7, turkce: cev("İşaret"), ingilizce: "Sign Flag" },
+  { ad: "TF", bit: 8, turkce: cev("Tek adım (tuzak)"), ingilizce: "Trap Flag" },
   {
     ad: "IF",
     bit: 9,
     turkce: "Kesme izni",
     ingilizce: "Interrupt Enable Flag",
   },
-  { ad: "DF", bit: 10, turkce: "Yön", ingilizce: "Direction Flag" },
-  { ad: "OF", bit: 11, turkce: "Taşma", ingilizce: "Overflow Flag" },
+  { ad: "DF", bit: 10, turkce: cev("Yön"), ingilizce: "Direction Flag" },
+  { ad: "OF", bit: 11, turkce: cev("Taşma"), ingilizce: cev("Overflow Flag") },
 ];
 
 export const bayrak = (flags: number, b: BayrakTanimi) => (flags >> b.bit) & 1;
@@ -208,10 +217,10 @@ export function bayrakDegisimi(
 export function portMetni(p: PortIslemi): string {
   const bit = p.genislik ?? 8;
   const deger = sayi(p.deger, bit === 16 ? 16 : 8, "hex");
-  const gen = p.genislik ? `${p.genislik} bit` : "genişlik bilinmiyor";
+  const gen = p.genislik ? `${p.genislik} bit` : cev("genişlik bilinmiyor");
   return p.yon === "cikis"
     ? `OUT ${hex(p.port)}h ← ${deger} (${gen})`
-    : `IN ${hex(p.port)}h → ${deger} (${gen}${p.tanimli ? "" : ", kuyruk boştu"})`;
+    : `IN ${hex(p.port)}h → ${deger} (${gen}${p.tanimli ? "" : cev(", kuyruk boştu")})`;
 }
 
 /** Bir geçmiş adımının gerçek önce/sonra farkları (IP ve FLAGS ayrı tutulur). */
@@ -227,7 +236,7 @@ export function gecmisFarki(k: GecmisAdimi): {
     (b) => bayrak(k.once.flags, b) !== bayrak(k.sonra.flags, b),
   ).map((b) =>
     k.tanimsizBayraklar?.includes(b.ad)
-      ? `${b.ad} tanımsız`
+      ? cev("{0} tanımsız", b.ad)
       : `${b.ad} ${bayrak(k.once.flags, b)}→${bayrak(k.sonra.flags, b)}`,
   );
   const bellek = k.bellek.map(
@@ -291,17 +300,19 @@ export function dugmeler(b: Baglam): Record<Islem, DugmeDurumu> {
       sifirla: d,
     }) satisfies Record<Islem, DugmeDurumu>;
   if (a === null)
-    return hepsi(kapali(b.kullanilamaz ?? "Laboratuvar açılıyor."));
+    return hepsi(kapali(b.kullanilamaz ?? cev("Laboratuvar açılıyor.")));
   if (a === "hata")
     return hepsi(
       kapali(
-        "Laboratuvar oturumu bir hatayla durdu; ekrandan çıkıp yeniden gir.",
+        cev(
+          "Laboratuvar oturumu bir hatayla durdu; ekrandan çıkıp yeniden gir.",
+        ),
       ),
     );
   const yuklu = a === "hazir" || a === "duraklatildi";
-  const eski = "Kaynak değişti; önce derle (F7).";
-  const program = "Önce programı derle (F7).";
-  const calisiyor = "Program çalışıyor; önce duraklatın (F6).";
+  const eski = cev("Kaynak değişti; önce derle (F7).");
+  const program = cev("Önce programı derle (F7).");
+  const calisiyor = cev("Program çalışıyor; önce duraklatın (F6).");
   // Kaynak eskiyse eski makine kodu hiçbir yolla yürütülmez; neden her zaman "derle"dir.
   const yurut = (izin: boolean, neden: string): DugmeDurumu =>
     b.eskimis && a !== "calisiyor"
@@ -309,48 +320,48 @@ export function dugmeler(b: Baglam): Record<Islem, DugmeDurumu> {
       : !izin
         ? kapali(neden)
         : b.bekliyor
-          ? kapali("Önceki işlem sürüyor.")
+          ? kapali(cev("Önceki işlem sürüyor."))
           : acik;
   const neden = (): string =>
     a === "calisiyor"
       ? calisiyor
       : a === "derleniyor"
-        ? "Derleme sürüyor."
+        ? cev("Derleme sürüyor.")
         : a === "bitti"
-          ? "Program bitti; Sıfırla ya da Geri adım kullan."
+          ? cev("Program bitti; Sıfırla ya da Geri adım kullan.")
           : program;
   return {
     derle:
       a === "calisiyor"
         ? kapali(calisiyor)
         : a === "derleniyor" || b.bekliyor
-          ? kapali("Derleme sürüyor.")
+          ? kapali(cev("Derleme sürüyor."))
           : acik,
     calistir:
       a === "duraklatildi"
-        ? kapali("Program duraklatıldı; Devam et (F5) kullan.")
+        ? kapali(cev("Program duraklatıldı; Devam et (F5) kullan."))
         : yurut(a === "hazir", neden()),
-    duraklat: a === "calisiyor" ? acik : kapali("Program çalışmıyor."),
+    duraklat: a === "calisiyor" ? acik : kapali(cev("Program çalışmıyor.")),
     devam: yurut(
       a === "duraklatildi",
-      a === "hazir" ? "Program başlamadı; Çalıştır (F5) kullan." : neden(),
+      a === "hazir" ? cev("Program başlamadı; Çalıştır (F5) kullan.") : neden(),
     ),
     durdur:
       a === "calisiyor" || a === "duraklatildi" || a === "bitti"
         ? acik
-        : kapali("Durdurulacak çalışma yok."),
+        : kapali(cev("Durdurulacak çalışma yok.")),
     adim: yurut(yuklu, neden()),
     uzerinden: yurut(yuklu, neden()),
     geri: yurut(
       (a === "duraklatildi" || a === "bitti") && b.geriVar,
       a === "duraklatildi" || a === "bitti"
-        ? "Geri alınacak adım yok."
+        ? cev("Geri alınacak adım yok.")
         : a === "calisiyor"
           ? calisiyor
-          : "Geri adım için önce en az bir adım yürütün.",
+          : cev("Geri adım için önce en az bir adım yürütün."),
     ),
     imlec: !b.imlecKomutta
-      ? kapali("İmleç bir komut satırında değil.")
+      ? kapali(cev("İmleç bir komut satırında değil."))
       : yurut(yuklu, neden()),
     sifirla: yurut(
       a === "hazir" || a === "duraklatildi" || a === "bitti",
@@ -381,30 +392,33 @@ export function durumMetni(
     case "derleniyor":
       return { tur: "derleniyor", metin: "Derleniyor…" };
     case "hazir":
-      return { tur: "hazir", metin: "Hazır" };
+      return { tur: "hazir", metin: cev("Hazır") };
     case "calisiyor":
-      return { tur: "calisiyor", metin: "Çalışıyor" };
+      return { tur: "calisiyor", metin: cev("Çalışıyor") };
     case "duraklatildi":
       return neden?.tur === "kesmeNoktasi"
         ? {
             tur: "kesmeNoktasi",
-            metin: `Kesme noktasında${neden.satir ? ` (${neden.satir}. satır)` : ""}`,
+            metin: cev(
+              "Kesme noktasında{0}",
+              neden.satir ? cev(" ({0}. satır)", neden.satir) : "",
+            ),
           }
-        : { tur: "duraklatildi", metin: "Duraklatıldı" };
+        : { tur: "duraklatildi", metin: cev("Duraklatıldı") };
     case "bitti":
       if (neden?.durum === "durdu")
-        return { tur: "islemciDurdu", metin: "İşlemci durdu (HLT)" };
+        return { tur: "islemciDurdu", metin: cev("İşlemci durdu (HLT)") };
       if (neden?.tur === "bosKesme" || neden?.tur === "adimSiniri")
         return { tur: "islemciDurdu", metin: neden.aciklama };
-      return { tur: "tamamlandi", metin: "Program tamamlandı" };
+      return { tur: "tamamlandi", metin: cev("Program tamamlandı") };
     case "hata":
-      return { tur: "hata", metin: "Hata: laboratuvar oturumu durdu" };
+      return { tur: "hata", metin: cev("Hata: laboratuvar oturumu durdu") };
     case "bos":
       return derlemeHatasi
-        ? { tur: "hata", metin: "Derleme hatası" }
+        ? { tur: "hata", metin: cev("Derleme hatası") }
         : { tur: "derlenmedi", metin: "Derlenmedi" };
     default:
-      return { tur: "derlenmedi", metin: "Laboratuvar kapalı" };
+      return { tur: "derlenmedi", metin: cev("Laboratuvar kapalı") };
   }
 }
 
@@ -633,7 +647,13 @@ export function sonIslem(
           if (w && w.yeni !== v) break;
           return yaz(
             [
-              `${ek(b.ad, "bulunma")} ${okunur(v, 16)} değeri belleğe (${hucre}, fiziksel ${hex(fz, 5)}h) yazıldı.`,
+              cev(
+                "{0} {1} değeri belleğe ({2}, fiziksel {3}h) yazıldı.",
+                ek(b.ad, "bulunma"),
+                okunur(v, 16),
+                hucre,
+                hex(fz, 5),
+              ),
             ],
             {
               ust: [{ ad: b.ad, bit: 16, deger: v }],
@@ -643,7 +663,7 @@ export function sonIslem(
                   ? { ad: hucre, bit: 16, deger: v }
                   : { ad: hucre, bit: 16, deger: v, eski },
               ],
-              notlar: [`${b.ad} değişmedi.`],
+              notlar: [cev("{0} değişmedi.", b.ad)],
             },
           );
         }
@@ -651,7 +671,13 @@ export function sonIslem(
         if (d && d.yeni !== v) break;
         return yaz(
           [
-            `${ek(b.ad, "bulunma")} ${okunur(v, 8)} değeri belleğe (${hucre}, fiziksel ${hex(fz, 5)}h) yazıldı.`,
+            cev(
+              "{0} {1} değeri belleğe ({2}, fiziksel {3}h) yazıldı.",
+              ek(b.ad, "bulunma"),
+              okunur(v, 8),
+              hucre,
+              hex(fz, 5),
+            ),
           ],
           {
             ust: [{ ad: b.ad, bit: 8, deger: v }],
@@ -661,7 +687,7 @@ export function sonIslem(
                 ? { ad: hucre, bit: 8, deger: v, eski: d.eski }
                 : { ad: hucre, bit: 8, deger: v },
             ],
-            notlar: [`${b.ad} değişmedi.`],
+            notlar: [cev("{0} değişmedi.", b.ad)],
           },
         );
       }
@@ -674,19 +700,25 @@ export function sonIslem(
         const hucre = `[${ad.seg.toUpperCase()}:${sayi(ad.ofset, 16, "hex")}]`;
         return yaz(
           [
-            `Bellekten (${hucre}, fiziksel ${hex(fiziksel(once[ad.seg], ad.ofset), 5)}h) ${okunur(v, a.bit)} okundu ve ${ek(a.ad, "yonelme")} yazıldı.`,
+            cev(
+              "Bellekten ({0}, fiziksel {1}h) {2} okundu ve {3} yazıldı.",
+              hucre,
+              hex(fiziksel(once[ad.seg], ad.ofset), 5),
+              okunur(v, a.bit),
+              ek(a.ad, "yonelme"),
+            ),
           ],
           {
             ust: [{ ad: hucre, bit: a.bit, deger: v }],
             islec: null,
             alt: [yk(a.ad, a.bit)],
-            notlar: ["Bellek değişmedi."],
+            notlar: [cev("Bellek değişmedi.")],
           },
         );
       }
       const kaynak = deger(b, once);
       if (kaynak === null || oku(sonra, a.ad) !== (kaynak & maske)) break;
-      const kaynakAd = b?.tur === "yazmac" ? b.ad : "sabit değer";
+      const kaynakAd = b?.tur === "yazmac" ? b.ad : cev("sabit değer");
       const akis: Akis = {
         ust: [
           b?.tur === "yazmac"
@@ -696,15 +728,27 @@ export function sonIslem(
         islec: null,
         alt: [yk(a.ad, bit)],
         notlar:
-          b?.tur === "yazmac" && b.ad !== a.ad ? [`${b.ad} değişmedi.`] : [],
+          b?.tur === "yazmac" && b.ad !== a.ad
+            ? [cev("{0} değişmedi.", b.ad)]
+            : [],
       };
       return yaz(
         [
           `Kaynak: ${kaynakAd}`,
           `Hedef: ${a.ad}`,
           b?.tur === "yazmac"
-            ? `${ek(b.ad, "bulunma")} ${okunur(kaynak, bit)} değeri ${ek(a.ad, "yonelme")} kopyalandı. ${b.ad} değişmedi.`
-            : `${okunur(kaynak, bit)} değeri ${ek(a.ad, "yonelme")} yazıldı.`,
+            ? cev(
+                "{0} {1} değeri {2} kopyalandı. {3} değişmedi.",
+                ek(b.ad, "bulunma"),
+                okunur(kaynak, bit),
+                ek(a.ad, "yonelme"),
+                b.ad,
+              )
+            : cev(
+                "{0} değeri {1} yazıldı.",
+                okunur(kaynak, bit),
+                ek(a.ad, "yonelme"),
+              ),
         ],
         akis,
       );
@@ -749,14 +793,24 @@ export function sonIslem(
         if (yeni !== x) break;
         return yaz(
           [
-            `${a.ad} ile ${b?.tur === "yazmac" ? b.ad : okunur(y, bit)} karşılaştırıldı.`,
-            `İşlem: ${okunur(x, bit)} ${isaret} ${okunur(y, bit)} = ${okunur(beklenen, bit)} (sonuç saklanmaz, yalnız bayraklar ayarlanır)`,
+            cev(
+              "{0} ile {1} karşılaştırıldı.",
+              a.ad,
+              b?.tur === "yazmac" ? b.ad : okunur(y, bit),
+            ),
+            cev(
+              "İşlem: {0} {1} {2} = {3} (sonuç saklanmaz, yalnız bayraklar ayarlanır)",
+              okunur(x, bit),
+              isaret,
+              okunur(y, bit),
+              okunur(beklenen, bit),
+            ),
           ],
           {
             ust: ustKutular,
             islec: "−",
-            alt: [{ ad: "Sonuç (saklanmaz)", bit, deger: beklenen }],
-            notlar: [`${a.ad} değişmedi; yalnız bayraklar ayarlandı.`],
+            alt: [{ ad: cev("Sonuç (saklanmaz)"), bit, deger: beklenen }],
+            notlar: [cev("{0} değişmedi; yalnız bayraklar ayarlandı.", a.ad)],
           },
         );
       }
@@ -766,21 +820,27 @@ export function sonIslem(
         ...(b?.tur === "yazmac" && b.ad !== a.ad
           ? [
               oku(sonra, b.ad) === y
-                ? `${b.ad}: ${okunur(y, bit)} (değişmedi)`
+                ? cev("{0}: {1} (değişmedi)", b.ad, okunur(y, bit))
                 : `${b.ad}: ${okunur(y, bit)} → ${okunur(oku(sonra, b.ad), b.bit)}`,
             ]
           : []),
-        `İşlem: ${okunur(x, bit)} ${isaret} ${okunur(y, bit)} = ${okunur(beklenen, bit)}`,
+        cev(
+          "İşlem: {0} {1} {2} = {3}",
+          okunur(x, bit),
+          isaret,
+          okunur(y, bit),
+          okunur(beklenen, bit),
+        ),
       ];
       if (ham !== beklenen && (k.komut === "ADD" || k.komut === "SUB"))
         satirlar.push(
-          `Sonuç ${bit} bite sığmadı; yalnız alt ${bit} bit saklandı.`,
+          cev("Sonuç {0} bite sığmadı; yalnız alt {1} bit saklandı.", bit, bit),
         );
       const notlar = [
         `${okunur(x, bit)} ${isaret} ${okunur(y, bit)} = ${okunur(beklenen, bit)}`,
       ];
       if (b?.tur === "yazmac" && b.ad !== a.ad && oku(sonra, b.ad) === y)
-        notlar.push(`${b.ad} değişmedi.`);
+        notlar.push(cev("{0} değişmedi.", b.ad));
       return yaz(satirlar, {
         ust: ustKutular,
         islec: isaret === "-" ? "−" : isaret,
@@ -797,13 +857,18 @@ export function sonIslem(
       return yaz(
         [
           `${a.ad}: ${okunur(x, bit)} → ${okunur(beklenen, bit)}`,
-          `İşlem: ${okunur(x, bit)} ${k.komut === "INC" ? "+" : "-"} 1 = ${okunur(beklenen, bit)} (CF değişmez)`,
+          cev(
+            "İşlem: {0} {1} 1 = {2} (CF değişmez)",
+            okunur(x, bit),
+            k.komut === "INC" ? "+" : "-",
+            okunur(beklenen, bit),
+          ),
         ],
         {
           ust: [{ ad: a.ad, bit, deger: x }],
           islec: k.komut === "INC" ? "+ 1" : "− 1",
           alt: [yk(a.ad, bit)],
-          notlar: ["CF değişmez."],
+          notlar: [cev("CF değişmez.")],
         },
       );
     }
@@ -814,8 +879,16 @@ export function sonIslem(
       const w = bellekSozcugu(bellek, fiziksel(once.ss, sonra.sp));
       return yaz(
         [
-          `${ek(a.ad, "bulunma")} ${okunur(v, 16)} değeri yığına yazıldı.`,
-          `SP: ${sayi(once.sp, 16, "hex")} → ${sayi(sonra.sp, 16, "hex")} (2 azaldı)`,
+          cev(
+            "{0} {1} değeri yığına yazıldı.",
+            ek(a.ad, "bulunma"),
+            okunur(v, 16),
+          ),
+          cev(
+            "SP: {0} → {1} (2 azaldı)",
+            sayi(once.sp, 16, "hex"),
+            sayi(sonra.sp, 16, "hex"),
+          ),
         ],
         {
           ust: [{ ad: a.ad, bit: 16, deger: v }],
@@ -826,7 +899,7 @@ export function sonIslem(
               : { ad: yiginAdi(sonra.sp), bit: 16, deger: v },
             spKutu(),
           ],
-          notlar: [`${a.ad} değişmedi; yığın aşağı doğru büyür.`],
+          notlar: [cev("{0} değişmedi; yığın aşağı doğru büyür.", a.ad)],
         },
       );
     }
@@ -835,14 +908,22 @@ export function sonIslem(
       if (sonra.sp !== ((once.sp + 2) & 0xffff)) break;
       return yaz(
         [
-          `Yığının tepesindeki ${okunur(oku(sonra, a.ad), 16)} değeri ${ek(a.ad, "yonelme")} alındı.`,
-          `SP: ${sayi(once.sp, 16, "hex")} → ${sayi(sonra.sp, 16, "hex")} (2 arttı)`,
+          cev(
+            "Yığının tepesindeki {0} değeri {1} alındı.",
+            okunur(oku(sonra, a.ad), 16),
+            ek(a.ad, "yonelme"),
+          ),
+          cev(
+            "SP: {0} → {1} (2 arttı)",
+            sayi(once.sp, 16, "hex"),
+            sayi(sonra.sp, 16, "hex"),
+          ),
         ],
         {
           ust: [{ ad: yiginAdi(once.sp), bit: 16, deger: oku(sonra, a.ad) }],
           islec: null,
           alt: [yk(a.ad, 16), spKutu()],
-          notlar: ["Bellekteki değer silinmez; yalnız SP yukarı kayar."],
+          notlar: [cev("Bellekteki değer silinmez; yalnız SP yukarı kayar.")],
         },
       );
     }
@@ -855,15 +936,17 @@ export function sonIslem(
         [
           `CX: ${okunur(once.cx, 16)} → ${okunur(cx, 16)}`,
           atladi
-            ? "CX sıfır olmadığı için etikete dönüldü."
-            : "CX sıfır oldu; döngüden çıkıldı.",
+            ? cev("CX sıfır olmadığı için etikete dönüldü.")
+            : cev("CX sıfır oldu; döngüden çıkıldı."),
         ],
         {
           ust: [{ ad: "CX", bit: 16, deger: once.cx }],
           islec: "− 1",
           alt: [yk("CX", 16), kutu("IP", 16, once.ip, sonra.ip)],
           notlar: [
-            atladi ? "CX ≠ 0: etikete dönüldü." : "CX = 0: döngü bitti.",
+            atladi
+              ? cev("CX ≠ 0: etikete dönüldü.")
+              : cev("CX = 0: döngü bitti."),
           ],
         },
       );
@@ -876,11 +959,19 @@ export function sonIslem(
       if (w && w.yeni !== donus) break;
       return yaz(
         [
-          `Dönüş adresi ${sayi(donus, 16, "hex")} yığına yazıldı; IP alt yordama (${sayi(sonra.ip, 16, "hex")}) geçti.`,
-          `SP: ${sayi(once.sp, 16, "hex")} → ${sayi(sonra.sp, 16, "hex")} (2 azaldı)`,
+          cev(
+            "Dönüş adresi {0} yığına yazıldı; IP alt yordama ({1}) geçti.",
+            sayi(donus, 16, "hex"),
+            sayi(sonra.ip, 16, "hex"),
+          ),
+          cev(
+            "SP: {0} → {1} (2 azaldı)",
+            sayi(once.sp, 16, "hex"),
+            sayi(sonra.sp, 16, "hex"),
+          ),
         ],
         {
-          ust: [{ ad: "Dönüş adresi", bit: 16, deger: donus }],
+          ust: [{ ad: cev("Dönüş adresi"), bit: 16, deger: donus }],
           islec: null,
           alt: [
             w
@@ -889,7 +980,7 @@ export function sonIslem(
             spKutu(),
             kutu("IP", 16, once.ip, sonra.ip),
           ],
-          notlar: ["Yığındaki bu değer değişmezse RET bu adrese döner."],
+          notlar: [cev("Yığındaki bu değer değişmezse RET bu adrese döner.")],
         },
       );
     }
@@ -898,8 +989,15 @@ export function sonIslem(
         break;
       return yaz(
         [
-          `Yığından ${sayi(sonra.ip, 16, "hex")} dönüş adresi alındı; IP oraya döndü.`,
-          `SP: ${sayi(once.sp, 16, "hex")} → ${sayi(sonra.sp, 16, "hex")} (2 arttı)`,
+          cev(
+            "Yığından {0} dönüş adresi alındı; IP oraya döndü.",
+            sayi(sonra.ip, 16, "hex"),
+          ),
+          cev(
+            "SP: {0} → {1} (2 arttı)",
+            sayi(once.sp, 16, "hex"),
+            sayi(sonra.sp, 16, "hex"),
+          ),
         ],
         {
           ust: [{ ad: yiginAdi(once.sp), bit: 16, deger: sonra.ip }],
@@ -915,31 +1013,43 @@ export function sonIslem(
       if (!p0 || portlar.length !== 1 || p0.genislik === null) break;
       const yaz16 = p0.genislik === 16;
       const yad = yaz16 ? "AX" : "AL";
-      const pad = `Port ${sayi(p0.port, 16, "hex")}`;
+      const pad = cev("Port {0}", sayi(p0.port, 16, "hex"));
       if (k.komut === "OUT") {
         if (p0.yon !== "cikis" || oku(once, yad) !== p0.deger) break;
         return yaz(
           [
-            `${ek(yad, "bulunma")} ${okunur(p0.deger, p0.genislik)} değeri ${pad} sanal portuna yazıldı (${p0.genislik} bit).`,
+            cev(
+              "{0} {1} değeri {2} sanal portuna yazıldı ({3} bit).",
+              ek(yad, "bulunma"),
+              okunur(p0.deger, p0.genislik),
+              pad,
+              p0.genislik,
+            ),
           ],
           {
             ust: [{ ad: yad, bit: p0.genislik, deger: p0.deger }],
             islec: null,
             alt: [{ ad: pad, bit: p0.genislik, deger: p0.deger }],
-            notlar: [`${yad} değişmedi. Gerçek donanıma erişilmez.`],
+            notlar: [cev("{0} değişmedi. Gerçek donanıma erişilmez.", yad)],
           },
         );
       }
       if (p0.yon !== "giris" || oku(sonra, yad) !== p0.deger) break;
       return yaz(
         [
-          `${pad} sanal portundan ${okunur(p0.deger, p0.genislik)} okundu ve ${ek(yad, "yonelme")} yazıldı (${p0.genislik} bit).`,
+          cev(
+            "{0} sanal portundan {1} okundu ve {2} yazıldı ({3} bit).",
+            pad,
+            okunur(p0.deger, p0.genislik),
+            ek(yad, "yonelme"),
+            p0.genislik,
+          ),
         ],
         {
           ust: [{ ad: pad, bit: p0.genislik, deger: p0.deger }],
           islec: null,
           alt: [yk(yad, p0.genislik)],
-          notlar: p0.tanimli ? [] : ["Giriş kuyruğu boştu; FFh okundu."],
+          notlar: p0.tanimli ? [] : [cev("Giriş kuyruğu boştu; FFh okundu.")],
         },
       );
     }
@@ -948,8 +1058,12 @@ export function sonIslem(
         const sirali = (once.ip + komutUzunlugu) & 0xffff;
         return yaz([
           sonra.ip === sirali
-            ? "Koşul sağlanmadı; atlanmadı, sıradaki komuta geçildi."
-            : `Atlandı: IP ${sayi(once.ip, 16, "hex")} → ${sayi(sonra.ip, 16, "hex")}`,
+            ? cev("Koşul sağlanmadı; atlanmadı, sıradaki komuta geçildi.")
+            : cev(
+                "Atlandı: IP {0} → {1}",
+                sayi(once.ip, 16, "hex"),
+                sayi(sonra.ip, 16, "hex"),
+              ),
         ]);
       }
     }

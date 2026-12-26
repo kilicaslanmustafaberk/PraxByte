@@ -13,8 +13,11 @@ import type { Source } from "../lessons/types.ts";
  * çalıştırma güvenlik doğrulaması tamamlanana kadar otomatik değerlendirme yoktur.
  * `tsql` projelerinde (0.8.5) sorgu çalıştırılmaz; öğrenci sonucunu beklenen sonuçla kendisi
  * karşılaştırır. Beklenen sonuçlar `evaluation` içindedir (sql/tanim.ts).
+ * `javascript` projeleri (0.9.5) yalıtılmış motorda kendiliğinden değerlendirilir (js/degerlendir.ts).
+ * `python`, `c` ve `arduino` projeleri (0.9.8) gerçekten çalıştırılarak denetlenir (kosu/).
  */
-export type ProjectLanguage = "asm8086" | "cpp" | "tsql";
+export type ProjectLanguage =
+  "asm8086" | "cpp" | "tsql" | "javascript" | "python" | "c" | "arduino";
 export type ProjectLevel = "Kolay" | "Orta" | "Zor";
 
 /** Katalogda duran hafif bilgi; içerik yalnız proje açılınca yüklenir. */
@@ -81,6 +84,10 @@ export interface ProjectContent {
   layout: TableSpec;
   /** Yerleşim tablosunun başlığı; verilmezse "Bellek ve portlar". */
   layoutTitle?: string;
+  /** Yaklaşık çalışma süresi: "60–90 dakika". */
+  duration?: string;
+  /** Sık yapılan hatalar ve nedenleri. */
+  mistakes?: { wrong: string; why: string }[];
   /** C++: örnek çözümün güvenilir sabit örnek listesindeki adı. */
   sampleName?: string;
   /** İzin verilen değişiklikler (örneğin "Yalnız sayaç baytı ve AX değişebilir"). */

@@ -1,6 +1,6 @@
 [package]
 name = "praxbyte"
-version = "0.9.2-aday"
+version = "0.9.8-aday"
 edition = "2024"
 rust-version = "1.92"
 publish = false
@@ -18,7 +18,7 @@ tokio = { version = "=1.54.2", default-features = false, features = ["rt-multi-t
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
 # Yerel profil veritabanı (Aşama 0.6C.1). SQLite kaynakla birlikte derlenir; sistemde SQLite gerekmez.
-rusqlite = { version = "=0.44.0", default-features = false, features = ["bundled"] }
+rusqlite = { version = "=0.44.0", default-features = false, features = ["bundled", "hooks", "limits"] }
 # Gerçek 8086 laboratuvarı (0.6C.14G, K46): MartyPC çekirdeği, kısıtlı ve yalıtılmış NASM, geri adım.
 # Hata enjeksiyonu yalnız sınamalarda açılır (aşağıdaki özellik); ürün derlemesi bunu reddeder.
 # Varsayılan özellik (geliştirme NASM yolu) kapalı: NASM kaynak klasöründen verilir.
@@ -26,11 +26,20 @@ praxbyte-lab8086 = { path = "../../../crates/lab8086", default-features = false 
 # C++ laboratuvarı arka ucu (0.7.3A): LLVM-MinGW dil paketi, AppContainer + iş nesnesi yalıtımı.
 # Dış bağımlılığı yok. Kontrol koşusu (yalıtımsız karşılaştırma) özelliği açılmaz.
 praxbyte-cpplab = { path = "../../../crates/cpplab" }
+# Motor ve model dosyalarının özet denetimi (derleme bağımlılığında zaten var; yeni paket eklemez).
+sha2 = "=0.11.3"
+# MySQL oturum açma özeti (yalnız yerel sunucu).
+sha1_smol = "=1.0.1"
 
 [features]
+default = ["ogrenci-kodu"]
 # Öğrenci kodunun derlendiği sınama derlemesi (0.7.10B). Yalnız `tauri build --debug` ve
 # `cargo test` için; release derlemesinde derleme hatası verir, üründe açılamaz.
 ogrenci-sinama = []
+# Öğrenci kodunu ürün derlemesinde açar. 0.9.6'da varsayılan oldu: paket gerçek Program Files
+# klasörüne yönetici onayıyla kurulup sınandı. Paket yoksa ya da değiştirilebiliyorsa çalışma
+# anında yine reddedilir (crates/cpplab/src/koruma.rs).
+ogrenci-kodu = []
 # Yalnız `cargo test --features lab-hata-enjeksiyonu` için. Release derlemesinde derleme hatası verir.
 lab-hata-enjeksiyonu = ["praxbyte-lab8086/hata-enjeksiyonu"]
 
@@ -46,4 +55,18 @@ marty_core = { path = "../../../crates/lab8086/ext/martypc/crates/lib/marty_core
 marty_common = { path = "../../../crates/lab8086/ext/martypc/crates/lib/marty_common" }
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "=0.61.2", features = ["Win32_UI_Controls_Dialogs"] }
+windows-sys = { version = "=0.61.2", features = [
+    "Win32_UI_Controls_Dialogs",
+    # Yerel yapay zekâ süreci: iş nesnesi ve bağlantı anahtarı (0.9.6).
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+    # Model indirmeden önce boş yer ve donanım okunur (0.9.7).
+    "Win32_Storage_FileSystem",
+    "Win32_System_Registry",
+    # SQL Server LocalDB bağlantısı Windows'un ODBC katmanıyla kurulur.
+    "Win32_System_Search",
+    "Win32_System_SystemInformation",
+] }

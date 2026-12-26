@@ -2261,7 +2261,8 @@ export const L_HIZMET: LessonContent = {
     {
       tr: "BIOS",
       en: "Basic Input/Output System",
-      meaning: "PC'nin açılışta yüklenen donanım hizmetleri.",
+      meaning:
+        "PC'nin anakartındaki ROM bellekte hazır duran temel donanım hizmetleri.",
     },
     {
       tr: "Dağıtıcı",

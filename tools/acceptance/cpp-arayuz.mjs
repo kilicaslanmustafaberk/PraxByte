@@ -310,12 +310,26 @@ async function serbestYazma(t) {
 	await t.tus("Escape");
 	assert.ok(await t.d(`!${t.q(".cm-search")} && !!${t.q(".cpp-ekran")}`));
 	gecti("geri al, yinele, bul ve değiştir düğmeleri; Esc yalnız aramayı kapatır");
+	// Biçimlendirme tek adımda geri alınır; geri alınınca sonraki adımların kodu değişmemiş olur.
+	const onceki = await t.d(kod);
+	await t.d(`document.querySelector(".cm-content").focus()`);
+	await t.yaz("if (a) {\nb();\n");
+	const bozuk = await t.d(kod);
+	await t.tikla(t.q("[aria-label='Biçimlendir']"));
+	await t.bekle(`(${kod}) !== ${JSON.stringify(bozuk)}`);
+	await t.tikla(t.q("[aria-label='Geri al']"));
+	assert.equal(await t.d(kod), bozuk);
+	await t.tikla(t.q("[aria-label='Geri al']"));
+	assert.equal(await t.d(kod), onceki);
+	gecti("biçimlendirme girintiyi düzeltir ve geri alınır");
 	await t.tus("F7");
 	await t.bekle(t.q(".cpp-sorun"));
 	await t.tus("F8");
 	await t.bekle(`document.body.innerText.includes("Satır 1, Sütun 21")`);
 	gecti("F8 sıradaki soruna gider");
 	assert.match(await t.d(`${t.q(".cpp-sorun")}.innerText`), /Tanımlanmamış ad\.[\s\S]*use of undeclared identifier/);
+	// Hata sayacı yalnız madde adını ve sayıyı tutar; kod ve ileti kayda girmez.
+	assert.match(await t.d(`localStorage.getItem("hata-sayac-p1/cpp")`), /^\{"[a-z0-9-]+":\d+\}$/);
 	await t.d(`${t.q(".cpp-hata-ayrinti")}.open = true`);
 	assert.match(await t.d(`${t.q(".cpp-hata-ayrinti")}.innerText`), /Olası neden:[\s\S]*Hatalı örnek[\s\S]*Düzeltilmiş örnek/);
 	await t.d(`${t.q(".cpp-hata-ayrinti")}.scrollIntoView()`);
@@ -354,6 +368,19 @@ async function ortam(t) {
 	await t.tikla(t.metin("3. satıra git"));
 	assert.match(await t.d("document.body.innerText"), /Satır 3, Sütun/);
 	gecti("durma nedeni Türkçe, satır editörde işaretli ve satıra gidiliyor");
+	// 0.9.3: bitmeyen döngüde neden, hatırlatma, satır ve ders birlikte; satır işaretlenip kesinlik iddia edilmez.
+	await akis(t).yeniDosya("dongu");
+	await t.bekle(`${acikDosya} === "dongu.cpp"`);
+	await t.d(`document.querySelector(".cm-content").focus()`);
+	await t.yaz("int main() {\nfor (;;) {\n}\n}\n");
+	await t.tus("F5");
+	await t.bekle(t.q(".cpp-yardim"));
+	assert.match(await t.d(`${t.q(".cpp-yardim")}.innerText`), /Hatırla:[\s\S]*2\. satıra git[\s\S]*Derse git/);
+	await t.d(`${t.q(".cpp-yardim")}.scrollIntoView({ block: "center" })`);
+	await t.cek(join(ekran, "lab-yardim.png"));
+	await t.tikla(t.metin("2. satıra git"));
+	assert.match(await t.d("document.body.innerText"), /Satır 2, Sütun/);
+	gecti("bitmeyen döngüde kural tabanlı yardım: hatırlatma, satır ve ders bağlantısı");
 }
 
 /** 0.7.10B: öğrenci paketi yokken yalnız öğrenci dosyası çalışmaz. */

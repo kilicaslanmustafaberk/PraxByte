@@ -12,6 +12,7 @@
     "windows": [
       {
         "label": "main",
+        "create": false,
         "title": "PraxByte",
         "width": 1280,
         "height": 800,
@@ -20,7 +21,7 @@
         "resizable": true,
         "center": false,
         "theme": "Dark",
-        "backgroundColor": "#101211",
+        "backgroundColor": "#141c30",
         "devtools": false,
         "visible": false
       }
@@ -31,9 +32,7 @@
       "capabilities": [
         {
           "identifier": "desktop-main",
-          "windows": [
-            "main"
-          ],
+          "windows": ["main"],
           "permissions": [
             "core:app:allow-version",
             "core:event:allow-listen",
@@ -49,6 +48,7 @@
             "allow-window-minimize",
             "allow-window-set-zoom",
             "allow-close-request-seen",
+            "allow-close-request-problem",
             "allow-app-exit",
             "allow-profile-list",
             "allow-profile-create",
@@ -74,6 +74,33 @@
             "allow-exercise-review-list",
             "allow-learning-state",
             "allow-exercise-attempt",
+            "allow-sql-ac",
+            "allow-sql-calistir",
+            "allow-sql-iptal",
+            "allow-sql-kapat",
+            "allow-sql-degerlendir",
+            "allow-sql-motorlar",
+            "allow-motor-durum",
+            "allow-motor-ac",
+            "allow-motor-calistir",
+            "allow-motor-iptal",
+            "allow-motor-kapat",
+            "allow-motor-indir",
+            "allow-motor-indirme-durdur",
+            "allow-motor-kaldir",
+            "allow-yz-durum",
+            "allow-yz-ac",
+            "allow-yz-sor",
+            "allow-yz-durdur",
+            "allow-yz-kapat",
+            "allow-yz-indir",
+            "allow-yz-indirme-durdur",
+            "allow-yz-dogrula",
+            "allow-yz-kaldir",
+            "allow-yz-donanim",
+            "allow-yz-klasor-ac",
+            "allow-records-load",
+            "allow-records-save",
             "allow-practice-load",
             "allow-practice-save",
             "allow-lesson-visit",
@@ -99,6 +126,8 @@
             "allow-cpp-ac",
             "allow-cpp-derle",
             "allow-cpp-dosya-derle",
+            "allow-c-derle",
+            "allow-arduino-derle",
             "allow-cpp-calistir",
             "allow-cpp-iptal",
             "allow-cpp-girdi",
@@ -110,10 +139,7 @@
   },
   "bundle": {
     "active": false,
-    "icon": [
-      "icons/icon.ico",
-      "icons/icon.png"
-    ],
+    "icon": ["icons/icon.ico", "icons/icon.png"],
     "resources": {
       "../../../crates/lab8086/ext/nasm/acik/nasm-3.02/nasm.exe": "nasm/nasm.exe",
       "../../../crates/lab8086/ext/nasm/acik/nasm-3.02/LICENSE": "nasm/LICENSE.txt",

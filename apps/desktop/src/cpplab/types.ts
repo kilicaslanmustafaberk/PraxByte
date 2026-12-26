@@ -30,6 +30,8 @@ export type CppHataTuru =
   | "wasiYok"
   | "wasiSurum"
   | "wasiBozuk"
+  /** Paket klasörü bu hesapça değiştirilebiliyor ya da uygulama yönetici olarak açık (0.9.5). */
+  | "wasiKorumasiz"
   | "wasiEksik"
   /** Boş alan az ya da eski geçici klasörler silinemedi (0.7.14C). */
   | "diskDolu";
@@ -89,7 +91,7 @@ export interface Tuzak {
 export interface CalismaSonucu {
   oturum: number;
   istek: number;
-  /** Bitti, ZamanAsimi, CpuSiniri, BellekSiniri, CiktiSiniri, DiskSiniri, Iptal ... */
+  /** bitti, zamanAsimi, cpuSiniri, bellekSiniri, ciktiSiniri, diskSiniri, iptal ... */
   durum: string;
   cikis: number;
   stdout: string;
@@ -97,6 +99,8 @@ export interface CalismaSonucu {
   sureMs: number;
   tepeBellek: number;
   tuzak: Tuzak | null;
+  /** Python: yakalanmamış hatanın Türkçe açıklaması ve özgün iletisi (0.9.8). */
+  ileti?: string;
 }
 
 /** Rust'taki izinli sabit örnek (0.7.3B). `kaynak` derlemeye birebir gönderilir. */

@@ -5,11 +5,14 @@ import type { LanguageId } from "../editor/types";
  * dil veya ürün logosu kullanılmaz (lisans güvenli). Renkler DESIGN_SYSTEM dil vurgularıdır.
  */
 const BADGE: Record<LanguageId, { text: string; color: string }> = {
+  c: { text: "C", color: "#A8B9CC" },
   cpp: { text: "C++", color: "#78B7FF" },
   javascript: { text: "JS", color: "#E8D36F" },
   python: { text: "PY", color: "#9CC8F0" },
   sql: { text: "SQL", color: "#6FC3F0" },
   asm8086: { text: "ASM", color: "#4FD8D0" },
+  html: { text: "HTML", color: "#F0A080" },
+  css: { text: "CSS", color: "#9FB4FF" },
 };
 
 export function FileIcon({

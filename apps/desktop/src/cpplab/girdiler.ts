@@ -3,6 +3,7 @@
  * girdisi ayrıdır; örnek değişince öncekinin girdisi taşınmaz, geri dönülünce yazılan metin
  * yerindedir. Profil başına ayrı anahtarla yerel depoda durur; programların sonucu saklanmaz.
  */
+import { kayitDeposu } from "../profile/ogrenciKaydi.ts";
 
 interface Kayit {
   metin: string;
@@ -24,7 +25,7 @@ export class GirdiDefteri {
 
   constructor(
     profilId: string | null,
-    depo: Depo | null = globalThis.localStorage ?? null,
+    depo: Depo | null = globalThis.localStorage ? kayitDeposu : null,
   ) {
     this.anahtar = profilId ? girdiAnahtari(profilId) : null;
     this.depo = depo;

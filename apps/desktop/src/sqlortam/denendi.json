@@ -1,0 +1,36 @@
+{
+  "mysql": {
+    "surum": "MySQL 8.4.11",
+    "konular": [
+      "ilk-satirlar",
+      "sayfalama",
+      "otomatik-numara",
+      "son-numara",
+      "simdi",
+      "tarih-ekle",
+      "tarih-fark",
+      "bos-deger",
+      "metin-turu",
+      "birlestirme",
+      "uzunluk",
+      "islem",
+      "yordam",
+      "tetikleyici",
+      "hata",
+      "para",
+      "mantik",
+      "dizin",
+      "gecici-tablo",
+      "gorunum",
+      "cte",
+      "pencere",
+      "null-siralama",
+      "guncelle-birlestir",
+      "varsa-guncelle",
+      "veritabani-olustur",
+      "yabanci-anahtar",
+      "birlestir-grupla",
+      "alt-sorgu"
+    ]
+  }
+}

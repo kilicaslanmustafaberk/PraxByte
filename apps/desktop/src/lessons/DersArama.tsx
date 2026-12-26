@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { cev, cevAd } from "../dil";
+import { konusmaDersi, YARDIM_DILLERI } from "../ogretmen/konusma";
 import { aramaDizini, dersAra, terimAra } from "./arama";
 import { CATALOG, type LessonMeta } from "./catalog";
 import { DersRozetleri } from "./DersRozetleri";
@@ -17,12 +19,12 @@ export const aramaVar = (a: AramaSecimi) =>
   !!(a.sorgu.trim() || a.dil || a.durum);
 
 const DURUMLAR: [string, string][] = [
-  ["", "Tüm dersler"],
-  ["tamam", "Tamamlananlar"],
-  ["eksik", "Tamamlanmayanlar"],
-  ["tekrar", "Tekrar gerekenler"],
-  ["yerimi", "Yer imlerim"],
-  ["notlu", "Notu olanlar"],
+  ["", cev("Tüm dersler")],
+  ["tamam", cev("Tamamlananlar")],
+  ["eksik", cev("Tamamlanmayanlar")],
+  ["tekrar", cev("Tekrar gerekenler")],
+  ["yerimi", cev("Yer imlerim")],
+  ["notlu", cev("Notu olanlar")],
 ];
 
 /**
@@ -49,10 +51,16 @@ export function DersArama(props: {
     [dizin, terimler],
   );
   const etkin = aramaVar(props.secim);
-  const sonuc = useMemo(
-    () => (etkin ? dersAra(kayitlar, secim.sorgu) : []),
-    [etkin, kayitlar, secim.sorgu],
-  ).filter((l) => {
+  const sonuc = useMemo(() => {
+    if (!etkin) return [];
+    const l = dersAra(kayitlar, secim.sorgu);
+    if (l.length) return l;
+    // "Div nasıl ortalanır" gibi, dersin adını bilmeden yazılan aramalar.
+    const konusma = new Set(
+      YARDIM_DILLERI.map((d) => konusmaDersi(d, secim.sorgu)),
+    );
+    return CATALOG.filter((x) => konusma.has(x.id));
+  }, [etkin, kayitlar, secim.sorgu]).filter((l) => {
     const o = ozetler.get(l.id);
     if (secim.dil && l.course.id !== secim.dil) return false;
     if (secim.durum === "tamam") return o?.durum === "Tamamlandı";
@@ -75,11 +83,11 @@ export function DersArama(props: {
     <>
       <search className="pb-filtreler">
         <label className="pb-secim pb-arama">
-          <span>{egitim ? "Ders ara" : "Eğitim veya ders ara"}</span>
+          <span>{egitim ? cev("Ders ara") : cev("Eğitim veya ders ara")}</span>
           <input
             type="search"
             value={secim.sorgu}
-            placeholder="Konu, terim ya da ders adı"
+            placeholder={cev("Konu, terim ya da ders adı")}
             onChange={(e) =>
               setSecim({ ...props.secim, sorgu: e.target.value })
             }
@@ -93,7 +101,7 @@ export function DersArama(props: {
         )}
         {(egitim || etkin) && (
           <Secim
-            ad="Durum"
+            ad={cev("Durum")}
             deger={secim.durum}
             secenekler={DURUMLAR}
             degistir={(durum) => setSecim({ ...props.secim, durum })}
@@ -101,8 +109,8 @@ export function DersArama(props: {
         )}
       </search>
       {!etkin && son.length > 0 && (
-        <section aria-label="Son açtığın dersler">
-          <h2>Son açtığın dersler</h2>
+        <section aria-label={cev("Son açtığın dersler")}>
+          <h2>{cev("Son açtığın dersler")}</h2>
           <div className="pb-actions">
             {son.map((l) => (
               <button
@@ -118,19 +126,19 @@ export function DersArama(props: {
         </section>
       )}
       {etkin && (
-        <section aria-label="Arama sonuçları">
+        <section aria-label={cev("Arama sonuçları")}>
           <p className="pb-lesson-summary pb-kalinan">
             <span role="status">
               {sonuc.length
-                ? `${sonuc.length} ders bulundu`
-                : "Bu seçime uyan ders yok."}
+                ? cev("{0} ders bulundu", sonuc.length)
+                : cev("Bu seçime uyan ders yok.")}
             </span>
             <button
               type="button"
               className="pb-button"
               onClick={() => setSecim(BOS_ARAMA)}
             >
-              Aramayı temizle
+              {cev("Aramayı temizle")}
             </button>
           </p>
           {terim.length > 0 && (
@@ -143,7 +151,7 @@ export function DersArama(props: {
                       className="pb-metin-dugme"
                       onClick={() => props.onTerim(t.en)}
                     >
-                      {`Sözlükte: ${terimAdi(t)}`}
+                      {cev("Sözlükte: {0}", terimAdi(t))}
                     </button>
                   </dt>
                   <dd>{t.anlam}</dd>
@@ -159,7 +167,7 @@ export function DersArama(props: {
                   className="pb-lesson-card"
                   onClick={() => props.onDers(l)}
                 >
-                  <span className="pb-lesson-num">{`${l.course.title} · ${l.module.title} · ${l.level}`}</span>
+                  <span className="pb-lesson-num">{`${l.course.title} · ${l.module.title} · ${cevAd(l.level)}`}</span>
                   <strong>{l.title}</strong>
                   <span className="pb-lesson-summary">{l.summary}</span>
                   <DersRozetleri

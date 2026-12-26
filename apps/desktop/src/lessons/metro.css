@@ -1,0 +1,95 @@
+/* Hat haritası (0.9.7). Renk eğitimi, çizgi türü ve işaret durumu anlatır. */
+.pb-metro {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pb-metro-yol {
+  fill: none;
+  stroke: color-mix(in srgb, var(--dil) 36%, var(--bg));
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pb-metro-yol[data-gidilen] {
+  stroke: var(--dil);
+}
+.pb-metro [data-soluk] {
+  opacity: 0.18;
+}
+.pb-metro-benzer {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 3;
+  stroke-dasharray: 3 9;
+  stroke-linecap: round;
+}
+.pb-metro-durak {
+  cursor: pointer;
+  outline: none;
+}
+.pb-metro-hedef {
+  fill: transparent;
+}
+.pb-metro-daire {
+  fill: var(--bg);
+  stroke: var(--dil);
+  stroke-width: 5;
+}
+.pb-metro-durak[data-aktarma] .pb-metro-daire {
+  stroke: var(--text);
+}
+.pb-metro-durak path {
+  fill: none;
+  stroke: var(--dil);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pb-metro-durak[data-aktarma] path {
+  stroke: var(--text);
+}
+.pb-metro-ic {
+  fill: var(--dil);
+}
+.pb-metro-durak[data-durum="tamam"] .pb-metro-daire,
+.pb-metro-durak[data-durum="burada"] .pb-metro-daire {
+  fill: var(--dil);
+}
+.pb-metro-durak[data-durum="tamam"] path {
+  stroke: var(--bg);
+}
+.pb-metro-durak .pb-metro-ok {
+  fill: var(--bg);
+  stroke: var(--bg);
+}
+.pb-metro-halka {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 5;
+}
+.pb-metro-durak[aria-pressed="true"] .pb-metro-halka {
+  stroke-dasharray: none;
+}
+.pb-metro text {
+  font: 600 19px var(--baslik);
+  fill: var(--text);
+  text-anchor: middle;
+  stroke: var(--bg);
+  stroke-width: 6;
+  paint-order: stroke;
+}
+.pb-metro-durak[data-durum="burada"] text {
+  font-size: 22px;
+}
+.pb-metro .pb-metro-hatadi {
+  text-anchor: start;
+}
+.pb-metro-durak:hover .pb-metro-daire {
+  stroke-width: 8;
+}
+.pb-metro-durak:focus-visible .pb-metro-hedef {
+  stroke: var(--text);
+  stroke-width: 3;
+}

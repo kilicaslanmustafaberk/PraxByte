@@ -1,3 +1,4 @@
+import { cev } from "../dil/index.ts";
 import type { CppHata, DosyaDerlemeSonucu } from "./types.ts";
 
 /**
@@ -60,26 +61,27 @@ export async function dosyayiDerle(
   if (belge === null)
     throw {
       tur: "dosyaYok",
-      mesaj: "Derlenecek çalışma dosyası açık değil.",
+      mesaj: cev("Derlenecek çalışma dosyası açık değil."),
     } satisfies CppHata;
   const kaydedildi = await a.kaydet();
   if (!a.takip.guncel(damga))
     throw {
       tur: "eskiSurum",
-      mesaj: "Kaydedilirken kod değişti; eski metin derlenmedi.",
+      mesaj: cev("Kaydedilirken kod değişti; eski metin derlenmedi."),
     } satisfies CppHata;
   const revizyon = a.surum();
   if (!kaydedildi || revizyon === null)
     throw {
       tur: "kayit",
-      mesaj:
+      mesaj: cev(
         "Dosya kaydedilemediği için derlenmedi. Yazdığın kod editörde duruyor.",
+      ),
     } satisfies CppHata;
   const sonuc = await a.derle(belge, revizyon);
   if (sonuc.belge !== belge || sonuc.revizyon !== revizyon)
     throw {
       tur: "eskiSonuc",
-      mesaj: "Yanıt başka bir dosya sürümüne ait; atıldı.",
+      mesaj: cev("Yanıt başka bir dosya sürümüne ait; atıldı."),
     } satisfies CppHata;
   return { sonuc, damga };
 }

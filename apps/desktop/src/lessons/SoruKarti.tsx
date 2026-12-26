@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { cev } from "../dil";
 import { CATALOG } from "./catalog";
 import { ExerciseCard, type YanitKaydi } from "./Exercises";
+import { kodDili } from "./kodRengi";
 import type { PratikSorusu } from "./pratikPlani";
 import { soruOzeti } from "./soru";
 import type { ExerciseGenerator } from "./types";
@@ -59,13 +61,13 @@ export default function SoruKarti(props: {
   if (durum.tur === "yukleniyor")
     return (
       <p className="pb-lesson-summary pb-bekle" role="status">
-        Soru hazırlanıyor…
+        {cev("Soru hazırlanıyor…")}
       </p>
     );
   if (durum.tur === "hata")
     return (
       <p className="pb-notice pb-notice-warn" role="alert">
-        Ders içeriği yüklenemedi.
+        {cev("Ders içeriği yüklenemedi.")}
       </p>
     );
   const kart = (gen: ExerciseGenerator, ilkTohum: number, tekrar: boolean) => (
@@ -74,6 +76,7 @@ export default function SoruKarti(props: {
       initialSeed={ilkTohum}
       fromReview={tekrar}
       sabit={props.sabit}
+      dil={kodDili(ders)}
       yanitlandi={props.yanitlandi}
       onAttempt={(y) =>
         props.onAttempt({ ders, soru, surum: gen.version, seed: y.seed }, y)
@@ -84,9 +87,10 @@ export default function SoruKarti(props: {
     return (
       <>
         <p className="pb-notice" role="note">
-          Bu sorunun içeriği güncellendi; yanlış yaptığın eski hâli artık
-          gösterilemiyor.
-          {durum.gen && " Aşağıda aynı konunun güncel sorusu var."}
+          {cev(
+            "Bu sorunun içeriği güncellendi; yanlış yaptığın eski hâli artık gösterilemiyor.",
+          )}
+          {durum.gen && cev(" Aşağıda aynı konunun güncel sorusu var.")}
         </p>
         {durum.gen && kart(durum.gen, 0, false)}
       </>

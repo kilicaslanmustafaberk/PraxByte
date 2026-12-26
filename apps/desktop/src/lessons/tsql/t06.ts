@@ -2027,7 +2027,7 @@ const LISTE: LessonContent[] = [
       {
         h: "Önce topla, sonra birleştir",
         p: [
-          "Her tabloyu önce ürün bazında gruplarsan ürün başına tek satır kalır; birleştirme artık çoğaltmaz. Bunu alt sorgu ya da CTE ile yaparsın.",
+          "Her tabloyu önce ürün bazında gruplarsan ürün başına tek satır kalır; birleştirme artık çoğaltmaz. Bunu alt sorgu ya da CTE ile yaparsın. Aşağıdaki WITH … AS (…) satırları, sorgunun ara sonucuna geçici bir ad verir; buna CTE denir ve sonraki modülde ayrıntılı işlenir.",
         ],
         kod: [
           "WITH Satis AS (",

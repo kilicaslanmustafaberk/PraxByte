@@ -33,6 +33,11 @@ export const DERS_ORNEKLERI: Readonly<Record<string, readonly string[]>> =
       "cpp.c13-soyut-sinif": ["kalitim-sekiller"],
       "cpp.c19-akilli-pointerlar": ["dinamik-bellek"],
       "cpp.c20-structured-binding": ["kelime-sayaci"],
+      // 0.9.4: konusu bu örneklerde açıkça görünen dersler.
+      "cpp.c09-const-dogrulugu": ["ogrenci-kaydi"],
+      "cpp.c10-bellek-bolgeleri": ["kapsam"],
+      "cpp.c20-auto": ["ranges-suzme"],
+      "cpp.c23-tanimsiz-davranis": ["dizi-siniri", "tasma-denetimi"],
     };
     for (const [ad, b] of Object.entries(ORNEK_BILGI)) {
       if (!b.ders) continue;

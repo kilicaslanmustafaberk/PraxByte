@@ -29,6 +29,56 @@ export function modulBaglari(e: Egitim, m: Modul, on: OnBilgi) {
   };
 }
 
+/**
+ * Dersin kendi bağları: önce bakılması yararlı dersler ve bu konuyu kullanan dersler, öğretim
+ * sırasıyla. Sonrakiler çok olabildiği için ilk birkaçı verilir.
+ */
+export function dersBaglari<T extends { id: string }>(
+  dersler: T[],
+  id: string,
+  on: OnBilgi,
+  enCok = 4,
+) {
+  const gerekli = new Set(on[id] ?? []);
+  return {
+    once: dersler.filter((l) => gerekli.has(l.id)),
+    sonra: dersler
+      .filter((l) => l.id !== id && (on[l.id] ?? []).includes(id))
+      .slice(0, enCok),
+  };
+}
+
+/** Modülün dayandığı, başka modüldeki tamamlanmamış dersler; öğretim sırasıyla. Hiçbiri zorunlu değildir. */
+export function eksikOnDersler<T extends { id: string }>(
+  butun: T[],
+  modulDersleri: { id: string }[],
+  on: OnBilgi,
+  biten: ReadonlySet<string>,
+  enCok = 4,
+): T[] {
+  const kendi = new Set(modulDersleri.map((l) => l.id));
+  const gerekli = new Set(modulDersleri.flatMap((l) => on[l.id] ?? []));
+  return butun
+    .filter((l) => gerekli.has(l.id) && !kendi.has(l.id) && !biten.has(l.id))
+    .slice(0, enCok);
+}
+
+/** Verilen dersleri kullanan çalışma ya da projeler; en çok ortak dersi olan önce gelir. */
+export function kullananlar<T extends { dersler: string[] }>(
+  l: T[],
+  modulDersleri: { id: string }[],
+  enCok = 3,
+): T[] {
+  const kendi = new Set(modulDersleri.map((x) => x.id));
+  const ortak = (x: T) => x.dersler.filter((i) => kendi.has(i)).length;
+  return l
+    .map((x) => ({ x, n: ortak(x) }))
+    .filter((y) => y.n)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, enCok)
+    .map((y) => y.x);
+}
+
 export const SEVIYELER = ["Temel", "Orta", "İleri"] as const;
 export const OLCU = { boy: 72, ara: 32, satirAra: 28, serit: 36, enAz: 216 };
 
@@ -109,4 +159,32 @@ export function komsuModul(
     (a, b) => Math.abs(a.sutun - su.sutun) - Math.abs(b.sutun - su.sutun),
   );
   return satir[0]?.modul ?? null;
+}
+
+/**
+ * Art arda gelen iki modülü birleştiren çizginin ortasındaki yön okları. Kutular eş boyutlu ve komşu olduğu
+ * için orta nokta her zaman aradaki boşluğa düşer.
+ */
+export function oklar(
+  yerler: { modul: { kod: string }; x: number; y: number }[],
+  en: number,
+  boy: number,
+): { kod: string; x: number; y: number; aci: number }[] {
+  return yerler.slice(1).map((b, i) => {
+    const a = yerler[i] as (typeof yerler)[number];
+    const orta = (p: { x: number; y: number }) => ({
+      x: p.x + en / 2,
+      y: p.y + boy / 2,
+    });
+    const [p, q] = [orta(a), orta(b)];
+    const [dx, dy] = [q.x - p.x, q.y - p.y];
+    // Yeni seviyenin ilk modülü komşu değildir: ok, hedef kutunun hemen üstünde aşağıyı gösterir.
+    if (dx && dy) return { kod: b.modul.kod, x: q.x, y: b.y - 12, aci: 90 };
+    return {
+      kod: b.modul.kod,
+      x: p.x + dx / 2,
+      y: p.y + dy / 2,
+      aci: Math.round((Math.atan2(dy, dx) * 180) / Math.PI),
+    };
+  });
 }

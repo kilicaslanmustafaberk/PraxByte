@@ -1,32 +1,80 @@
-import { lazy, type ReactNode, Suspense, useMemo, useState } from "react";
+import {
+  lazy,
+  type ReactNode,
+  Suspense,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ornekAdi } from "../cpplab/bicim.ts";
 import { DERS_ORNEKLERI } from "../cpplab/dersBagi.ts";
+import { alistirmasiCevrili, cev, cevAd, dersCevirisi, metinler } from "../dil";
+import { dersiCevir } from "../dil/dersCeviri.ts";
+import { adimMetni } from "../gitdepo/depo.ts";
+import { ASM_DERS_ORNEKLERI, ASM_ORNEK_ADLARI } from "../lab/dersBagi.ts";
+import { SQL_DERS_ORNEKLERI } from "../sqlgorsel/dersBagi.ts";
 import { Icon } from "../ui/icons";
 import type { LessonMeta } from "./catalog";
+import { DersBaglari } from "./DersBaglari";
+import { DersCalismalari } from "./DersCalismalari";
+import { DersIciArama } from "./DersIciArama";
 import type { SoruGecmisi } from "./durum";
 import { Code, ExerciseCard, formatValue, type YanitKaydi } from "./Exercises";
 import { ETKILESIMLI } from "./etkilesim/dersler";
 import { dersKarsilastirmalari } from "./karsilastirmalar";
-import type { KodDili } from "./kodRengi";
+import { type KodDili, kodDili } from "./kodRengi";
 import type { Ornek } from "./ornekler";
 import { soruOzeti } from "./soru";
-import { BetikOzeti, SorguVeSonuc, SqlBolumu } from "./tsql/Gorunum";
+import {
+  BetikOzeti,
+  SorguMetni,
+  SorguVeSonuc,
+  SqlBolumu,
+} from "./tsql/Gorunum";
 import type { LessonContent } from "./types";
 import { demoSteps, keyLabel } from "./types";
 import { UYGULAMALAR } from "./useKonum";
 
 // Yalnız etkileşimli anlatımı olan derslerde yüklenir.
 const Etkilesim = lazy(() => import("./etkilesim/Etkilesim"));
+// Yalnız JavaScript derslerinde yüklenir (0.9.5).
+const JsOrnek = lazy(() => import("../jslab/JsOrnek"));
+const WebOrnek = lazy(() => import("../weblab/WebOrnek"));
+const GitOrnek = lazy(() => import("../gitdepo/GitOrnek"));
+const PyOrnek = lazy(() => import("./python/PyOrnek"));
+const WebGorsel = lazy(() => import("../weblab/WebGorsel"));
+const BellekAnlatimi = lazy(() => import("../bellek/BellekAnlatimi"));
+const DersDevresi = lazy(() => import("../devre/DersDevresi"));
+const COrnek = lazy(() => import("./c/COrnek"));
 
 function SectionView({
   s,
   level = 2,
   dil,
+  sql,
+  js,
+  onWeb,
+  onGit,
+  onKod,
+  onDers,
+  baslik,
   onIzle,
 }: {
   s: LessonContent["intro"][number];
   level?: 2 | 3;
   dil?: KodDili;
+  sql?: boolean;
+  /** JavaScript örneği yerinde çalışır; `ac` laboratuvara taşır. */
+  js?: { ad: string; ac?: () => void };
+  /** Web laboratuvarını açar. */
+  onWeb?: () => void;
+  /** Git laboratuvarını açar. */
+  onGit?: () => void;
+  /** Python ve C laboratuvarını açar; örnek önceden bırakılır. */
+  onKod?: () => void;
+  onDers: (id: string) => void;
+  /** Dersin adı; laboratuvara taşınan sayfaya verilir. */
+  baslik?: string;
   /** Bu bölümün kodunu çalışma panelinde gösterir; panel kapalıysa yok. */
   onIzle?: () => void;
 }) {
@@ -34,35 +82,105 @@ function SectionView({
   return (
     <section
       className="pb-lesson-section"
-      data-bolum={level === 2 ? s.heading : undefined}
+      data-bolum={level === 2 ? (s.asil ?? s.heading) : undefined}
     >
       <H>{s.heading}</H>
       {s.paragraphs.map((t) => (
         <p key={t}>{t}</p>
       ))}
-      {s.code && <Code lines={s.code} dil={dil} />}
-      {s.input && (
+      {s.web && (
+        <Suspense fallback={<Code lines={s.web.html.split("\n")} dil="web" />}>
+          <WebOrnek
+            s={s}
+            ad={baslik ? `${baslik}: ${s.heading}` : s.heading}
+            onLab={onWeb}
+          />
+        </Suspense>
+      )}
+      {s.git && (
+        <Suspense
+          fallback={<Code lines={s.git.komutlar.map(adimMetni)} dil="git" />}
+        >
+          <GitOrnek s={s} onLab={onGit} />
+        </Suspense>
+      )}
+      {s.code && js && (
+        <Suspense fallback={<Code lines={s.code} dil="js" />}>
+          <JsOrnek s={s} ad={`${js.ad}: ${s.heading}`} onLab={js.ac} />
+        </Suspense>
+      )}
+      {s.code && s.py && (
+        <Suspense fallback={<Code lines={s.code} dil="py" />}>
+          <PyOrnek
+            s={s}
+            ad={baslik ?? s.heading}
+            onLab={onKod}
+            onDers={onDers}
+          />
+        </Suspense>
+      )}
+      {s.code && s.c && (
+        <Suspense fallback={<Code lines={s.code} dil="cpp" />}>
+          <COrnek
+            s={s}
+            ad={baslik ?? s.heading}
+            onLab={onKod}
+            onDers={onDers}
+          />
+        </Suspense>
+      )}
+      {s.code &&
+        !js &&
+        !s.py &&
+        !s.c &&
+        (sql ? (
+          <SorguMetni satirlar={s.code} />
+        ) : (
+          <Code lines={s.code} dil={dil} />
+        ))}
+      {s.input && !js && !s.py && !s.c && (
         <div className="pb-io-block">
-          <span>Klavyeden girilenler</span>
+          <span>{cev("Klavyeden girilenler")}</span>
           <pre className="pb-io">{s.input.join("\n")}</pre>
         </div>
       )}
-      {s.output && (
+      {s.output && !js && !s.py && !s.c && (
         <div className="pb-io-block">
-          <span>Ekran çıktısı</span>
+          <span>
+            {sql
+              ? cev("İletiler")
+              : s.devre
+                ? cev("Seri monitör")
+                : cev("Ekran çıktısı")}
+          </span>
           <pre className="pb-io">{s.output.join("\n")}</pre>
         </div>
+      )}
+      {s.devre && !s.compileError && (
+        <Suspense>
+          <DersDevresi
+            sahneId={s.devre.sahne}
+            kod={s.code?.join("\n")}
+            sade={
+              s.devre.sahne === "led-yak" &&
+              !!s.devre.arduino &&
+              !s.devre.arduino.bacak
+            }
+            onLab={onKod}
+            onDers={onDers}
+          />
+        </Suspense>
       )}
       {onIzle && (
         <button type="button" className="pb-metin-dugme" onClick={onIzle}>
           {s.izleme
-            ? "Bu örneği yanda adım adım izle"
-            : "Bu örneği yandaki panelde göster"}
+            ? cev("Bu örneği yanda adım adım izle")
+            : cev("Bu örneği yandaki panelde göster")}
         </button>
       )}
       {s.compileError && (
         <p className="pb-demo-note">
-          Bu kod bilerek hatalıdır; derleyici bu programı derlemez.
+          {cev("Bu kod bilerek hatalıdır; derleyici bu programı derlemez.")}
         </p>
       )}
       {s.table && (
@@ -77,8 +195,10 @@ function SectionView({
             </tr>
           </thead>
           <tbody>
-            {s.table.rows.map((row) => (
-              <tr key={row.join("|")}>
+            {s.table.rows.map((row, i) => (
+              // Sorgu sonuçlarında birebir aynı satırlar olabilir; satırlar yer değiştirmez.
+              // biome-ignore lint/suspicious/noArrayIndexKey: sıra sabittir
+              <tr key={i}>
                 {row.map((c, i) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: sütun sırası sabit
                   <td key={i}>{c}</td>
@@ -116,19 +236,23 @@ function IzlenenOrnek({ o }: { o: Ornek }) {
   const demo = o.demo && demoSteps(o.demo).steps.at(-1);
   return (
     <section className="pb-lesson-section" aria-labelledby="pb-izlenen">
-      <h2 id="pb-izlenen">{`İzlenen örnek: ${o.ad}`}</h2>
-      <p>Bu örneğin her adımını yandaki “Adım adım izle” panelinde görürsün.</p>
+      <h2 id="pb-izlenen">{cev("İzlenen örnek: {0}", o.ad)}</h2>
+      <p>
+        {cev(
+          "Bu örneğin her adımını yandaki “Adım adım izle” panelinde görürsün.",
+        )}
+      </p>
       {o.iz && (
         <>
           <Code lines={o.iz.code} dil="cpp" />
           {o.iz.input && (
             <div className="pb-io-block">
-              <span>Klavyeden girilenler</span>
+              <span>{cev("Klavyeden girilenler")}</span>
               <pre className="pb-io">{o.iz.input.join("\n")}</pre>
             </div>
           )}
           <div className="pb-io-block">
-            <span>Beklenen çıktı</span>
+            <span>{cev("Beklenen çıktı")}</span>
             <pre className="pb-io">{o.iz.steps.at(-1)?.out.join("\n")}</pre>
           </div>
         </>
@@ -137,7 +261,7 @@ function IzlenenOrnek({ o }: { o: Ornek }) {
         <>
           <Code lines={o.demo.code} dil="asm" />
           <div className="pb-io-block">
-            <span>Beklenen sonuç</span>
+            <span>{cev("Beklenen sonuç")}</span>
             <pre className="pb-io">
               {o.demo.show
                 .map(
@@ -177,37 +301,85 @@ export function LessonView(props: {
   altCubuk?: ReactNode;
   /** C++ laboratuvarında hazır örneği açar (profil açıkken). */
   onOpenCpp?: (ornek: string) => void;
+  /** Assembly laboratuvarında hazır örneği açar. */
+  onOpenAsm?: (ornek: string) => void;
+  /** JavaScript laboratuvarını açar; örnek önceden bırakılır. */
+  onOpenJs?: () => void;
+  /** Web laboratuvarını açar; sayfa önceden bırakılır. */
+  onOpenWeb?: () => void;
+  onOpenGit?: () => void;
+  /** Python ya da C laboratuvarını açar (0.9.7). */
+  onOpenKod?: () => void;
+  /** Görsel SQL ortamında hazır örneği açar. */
+  onOpenGorsel?: (vt: string, ornek: string) => void;
+  /** Dersin konusundaki hata bulma ve tahmin soruları (0.9.4). */
+  onSorular?: () => void;
+  /** Bir uygulamalı çalışmayı açar; önizlemede verilmez. */
+  onCalisma?: (id: string) => void;
   /** Dersin konusunu diğer dillerle karşılaştırır. */
   onKarsilastir?: (id: string) => void;
+  /** Eğitimin dersleri; bağlantılı derslerin adları buradan alınır. */
+  dersler: LessonMeta[];
+  onDers: (l: LessonMeta) => void;
 }) {
-  const { lesson: l, meta: m, ornek } = props;
+  const { meta: asil, ornek } = props;
+  const t = metinler().dersMetni;
+  // Çeviri yalnız dil denemesinde bulunur; Türkçede asıl ders olduğu gibi gösterilir.
+  const c = dersCevirisi(asil.id);
+  const l = useMemo(
+    () => (c ? dersiCevir(props.lesson, c) : props.lesson),
+    [c, props.lesson],
+  );
+  const m = c ? { ...asil, title: c.baslik, summary: c.ozet } : asil;
   const etkilesim = ETKILESIMLI[m.id];
   const cppOrnekleri = DERS_ORNEKLERI[m.id] ?? [];
+  const asmOrnekleri = ASM_DERS_ORNEKLERI[m.id] ?? [];
+  const sqlOrnekleri = SQL_DERS_ORNEKLERI[m.id] ?? [];
   // C++ derslerinde sıra: anlatım, izleme, teknik ayrıntı, gerçek kullanım, uygulama, hatalar.
   const cpp = m.course.id === "cpp";
   const tsql = m.course.id === "tsql";
-  const dil = cpp ? "cpp" : m.course.id === "asm8086" ? "asm" : undefined;
+  const js =
+    m.course.id === "javascript"
+      ? { ad: m.title, ac: props.onOpenJs }
+      : undefined;
+  const dil = kodDili(m.id);
+  const dersAc = (id: string) => {
+    const x = props.dersler.find((y) => y.id === id);
+    if (x) props.onDers(x);
+  };
   const hatalar = l.mistakes.length > 0 && (
     <details className="pb-lesson-details">
-      <summary>Sık yapılan hatalar</summary>
+      <summary>{t.hatalar}</summary>
       {l.mistakes.map((x) => (
         <section key={x.mistake} className="pb-lesson-mistake">
           <h3>{x.mistake}</h3>
-          <p>{`Neden olur? ${x.why}`}</p>
-          <p>{`Nasıl düzeltilir? ${x.fix}`}</p>
+          <p>{`${t.nedenOlur} ${x.why}`}</p>
+          <p>{`${t.nasilDuzelir} ${x.fix}`}</p>
         </section>
       ))}
     </details>
   );
   const ayrintilar = l.details.length > 0 && (
     <details className="pb-lesson-details">
-      <summary>Ayrıntılar</summary>
+      <summary>{t.ayrintilar}</summary>
       {l.details.map((s) => (
-        <SectionView key={s.heading} s={s} level={3} dil={dil} />
+        <SectionView
+          key={s.heading}
+          s={s}
+          level={3}
+          dil={dil}
+          sql={tsql}
+          js={js}
+          onWeb={props.onOpenWeb}
+          onGit={props.onOpenGit}
+          onKod={props.onOpenKod}
+          onDers={dersAc}
+          baslik={m.title}
+        />
       ))}
     </details>
   );
-  const bolumler = [...l.intro.map((s) => s.heading), UYGULAMALAR];
+  const bolumler = [...l.intro.map((s) => s.asil ?? s.heading), UYGULAMALAR];
   const kalinan = bolumler.indexOf(props.kalinan ?? "") > 0;
   // Kartlar açılıştaki geçmişe göre kurulur; soru çözülürken yeniden kurulmaz.
   const [ilkGecmis, setIlkGecmis] = useState(props.gecmis);
@@ -216,13 +388,17 @@ export function LessonView(props: {
     () => bekleyenSorular(l, ilkGecmis ?? []),
     [l, ilkGecmis],
   );
+  const yazi = useRef<HTMLElement>(null);
   return (
     <article
+      ref={yazi}
       className="pb-lesson-page"
       data-etkilesimli={etkilesim ? "" : undefined}
       aria-labelledby="pb-lesson-title"
     >
-      <p className="pb-ust-not">{`${m.module.title} · ${m.level} seviye`}</p>
+      <p className="pb-ust-not">
+        {cev("{0} · {1} seviye", m.module.title, cevAd(m.level))}
+      </p>
       <div className="pb-ders-bas">
         <h1 id="pb-lesson-title">{m.title}</h1>
         {props.yerImi !== null && (
@@ -233,56 +409,85 @@ export function LessonView(props: {
             onClick={() => props.onYerImi(!props.yerImi)}
           >
             <Icon name="bookmark" size={16} />
-            Yer imi
+            {cev("Yer imi")}
           </button>
         )}
       </div>
       <p className="pb-ders-ozet">{m.summary}</p>
+      <DersIciArama alan={yazi} />
       {kalinan && props.kalinan && (
         <p className="pb-kalinan">
-          <span>{`Son kaldığın bölüm: ${props.kalinan}`}</span>
+          <span>
+            {cev(
+              "Son kaldığın bölüm: {0}",
+              l.intro.find((s) => s.asil === props.kalinan)?.heading ??
+                (props.kalinan === UYGULAMALAR
+                  ? cev("Uygulamalar")
+                  : props.kalinan),
+            )}
+          </span>
           <button
             type="button"
             className="pb-button"
             onClick={() => props.kalinan && props.onBolum(props.kalinan)}
           >
-            Bölüme git
+            {cev("Bölüme git")}
           </button>
         </p>
       )}
       {props.yazida?.not}
-      <section className="pb-lesson-why" aria-label="Neden ve nerede">
-        <p>{`Neden öğreniyoruz? ${l.why}`}</p>
-        <p>{`Nerede kullanılır? ${l.use}`}</p>
+      <section className="pb-lesson-why" aria-label={cev("Neden ve nerede")}>
+        <p>{`${t.neden} ${l.why}`}</p>
+        <p>{`${t.nerede} ${l.use}`}</p>
       </section>
       {etkilesim && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<span hidden data-yukleniyor />}>
           <Etkilesim
             konu={etkilesim.konu}
             baslangic={etkilesim.baslangic}
-            dil={cpp ? "cpp" : tsql ? "tsql" : "asm"}
+            dil={cpp ? "cpp" : tsql ? "tsql" : js ? "js" : "asm"}
           />
         </Suspense>
       )}
-      {l.intro.map((s) => (
+      {l.intro.map((s, i) => (
         <SectionView
           key={s.heading}
           s={s}
           dil={dil}
+          sql={tsql}
+          js={js}
+          onWeb={props.onOpenWeb}
+          onGit={props.onOpenGit}
+          onKod={props.onOpenKod}
+          onDers={dersAc}
+          baslik={m.title}
           onIzle={
             s.code && !s.compileError && props.onIzle
-              ? () => props.onIzle?.(s.heading)
+              ? () =>
+                  props.onIzle?.(props.lesson.intro[i]?.heading ?? s.heading)
               : undefined
           }
         />
       ))}
+      {m.course.id === "web" && (
+        <Suspense>
+          <WebGorsel ders={m.id} />
+        </Suspense>
+      )}
+      {(m.course.id === "python" || m.course.id === "c") && (
+        <Suspense>
+          <BellekAnlatimi ders={m.id} />
+        </Suspense>
+      )}
       {props.yazida ? (
         etkilesim && ornek && props.yazida.izleme ? (
           <details
             className="pb-lesson-details pb-diger-izleme"
             open={props.yazida.izlemeAcik}
           >
-            <summary>{`Başka bir örneği adım adım izle: ${ornek.ad}`}</summary>
+            <summary>
+              {cev("Başka bir örneği adım adım izle: {0}", ornek.ad)}
+            </summary>
             {props.yazida.izleme}
           </details>
         ) : (
@@ -293,35 +498,34 @@ export function LessonView(props: {
       )}
       {l.terms.length > 0 && (
         <details className="pb-lesson-details">
-          <summary>Terimler</summary>
+          <summary>{t.terimler}</summary>
           <dl className="pb-lesson-terms">
-            {l.terms.map((t) => (
-              <div key={t.tr}>
-                <dt>{`${t.tr} (${t.en})`}</dt>
-                <dd>{t.meaning}</dd>
+            {l.terms.map((x) => (
+              <div key={x.tr}>
+                <dt>{c ? x.en : `${x.tr} (${x.en})`}</dt>
+                <dd>{x.meaning}</dd>
               </div>
             ))}
           </dl>
         </details>
       )}
-      {cpp || tsql ? ayrintilar : hatalar}
+      {cpp || tsql || js ? ayrintilar : hatalar}
       {l.realWorld.length > 0 && (
         <details className="pb-lesson-details">
-          <summary>Gerçek hayatta</summary>
+          <summary>{t.gercek}</summary>
           {l.realWorld.map((t) => (
             <p key={t}>{t}</p>
           ))}
         </details>
       )}
-      {!cpp && !tsql && ayrintilar}
+      {!cpp && !tsql && !js && ayrintilar}
       {cppOrnekleri.length > 0 && (
         <section className="pb-demo pb-cpp-bag" aria-labelledby="pb-cpp-bag">
-          <h2 id="pb-cpp-bag">C++ laboratuvarında incele</h2>
+          <h2 id="pb-cpp-bag">{cev("C++ laboratuvarında incele")}</h2>
           <p className="pb-demo-note">
-            Bu konuyu işleyen hazır örneği gerçek derleyiciyle derleyip
-            çalıştırabilirsin. Örnek salt okunur açılır; değiştirmek için
-            laboratuvarda “Kopyala ve düzenle” ile kendi dosyana al. Derse
-            dönünce kaldığın yer korunur.
+            {cev(
+              "Bu konuyu işleyen hazır örneği gerçek derleyiciyle derleyip çalıştırabilirsin. Örnek salt okunur açılır; değiştirmek için laboratuvarda “Kopyala ve düzenle” ile kendi dosyana al. Derse dönünce kaldığın yer korunur.",
+            )}
           </p>
           {props.onOpenCpp ? (
             <div className="pb-cpp-bag-liste">
@@ -333,43 +537,91 @@ export function LessonView(props: {
                   data-cpp-ornek={o}
                   onClick={() => props.onOpenCpp?.(o)}
                 >
-                  {`Laboratuvarda aç: ${ornekAdi(o)}`}
+                  {cev("Laboratuvarda aç: {0}", ornekAdi(o))}
                 </button>
               ))}
             </div>
           ) : (
             <p className="pb-demo-note">
-              Laboratuvar için bir profille giriş yapmalısın.
+              {cev("Laboratuvar için bir profille giriş yapmalısın.")}
             </p>
           )}
         </section>
       )}
-      <h2 data-bolum={UYGULAMALAR}>{UYGULAMALAR}</h2>
+      {props.onOpenAsm && asmOrnekleri.length > 0 && (
+        <section className="pb-demo pb-cpp-bag" aria-labelledby="pb-asm-bag">
+          <h2 id="pb-asm-bag">{t.asmLab}</h2>
+          <p className="pb-demo-note">{t.asmLabNot}</p>
+          <div className="pb-cpp-bag-liste">
+            {asmOrnekleri.map((o) => (
+              <button
+                key={o}
+                type="button"
+                className="pb-button"
+                data-asm-ornek={o}
+                onClick={() => props.onOpenAsm?.(o)}
+              >
+                {t.asmLabAc(ASM_ORNEK_ADLARI[o] ?? o)}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {props.onOpenGorsel && sqlOrnekleri.length > 0 && (
+        <section className="pb-demo pb-cpp-bag" aria-labelledby="pb-sql-bag">
+          <h2 id="pb-sql-bag">{t.sqlLab}</h2>
+          <p className="pb-demo-note">{t.sqlLabNot}</p>
+          <div className="pb-cpp-bag-liste">
+            {sqlOrnekleri.map((o) => (
+              <button
+                key={o.ornek}
+                type="button"
+                className="pb-button"
+                data-sql-ornek={o.ornek}
+                onClick={() => props.onOpenGorsel?.(o.vt, o.ornek)}
+              >
+                {t.sqlLabAc(o.ad)}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      <h2 data-bolum={UYGULAMALAR}>{cev("Uygulamalar")}</h2>
       {m.course.id === "cpp" && (
         <p className="pb-demo-note">
-          Bu derslerin uygulamalarında kod çalıştırılmaz. Çıktı ve değer
-          soruları yazarın hazırladığı ve derleyiciyle sınanmış cevaplarla,
-          eksik kod soruları bilinen doğru yazımlarla karşılaştırılır. C++
-          laboratuvarında şimdilik yalnız hazır örnekler çalışır; kendi yazdığın
-          programların çalıştırılması güvenlik doğrulamasından sonra açılacak.
+          {cev(
+            "Bu derslerin uygulamalarında kod çalıştırılmaz. Çıktı ve değer soruları yazarın hazırladığı ve derleyiciyle sınanmış cevaplarla, eksik kod soruları bilinen doğru yazımlarla karşılaştırılır. C++ laboratuvarında şimdilik yalnız hazır örnekler çalışır; kendi yazdığın programların çalıştırılması güvenlik doğrulamasından sonra açılacak.",
+          )}
         </p>
       )}
       {tsql && (
         <p className="pb-demo-note">
-          Bu derslerde sorgu çalıştırılmaz. Tablolar ve sonuçlar ders için
-          hazırlandı, kurallar Microsoft belgeleriyle karşılaştırıldı; gerçek
-          SQL Server’da henüz denenmedi. Kendi sorgunu çalıştıracağın
-          laboratuvar daha sonra eklenecek.
+          {cev(
+            "Bu derslerde sorgu çalıştırılmaz. Tablolar ve sonuçlar ders için hazırlandı, kurallar Microsoft belgeleriyle karşılaştırıldı; gerçek SQL Server’da henüz denenmedi. Uygulama kendi yazdığın sorguyu çalıştırmaz; kendi sorgunu SQL çalışma alanında deneyebilir, hazır sorguların nasıl işlediğini orada adım adım izleyebilirsin.",
+          )}
         </p>
+      )}
+      {js && (
+        <p className="pb-demo-note">
+          {cev(
+            "Bu derslerdeki örnekler ve sorular iki ayrı JavaScript motorunda çalıştırılıp denetlendi. Boşluk soruları bilinen doğru yazımlarla karşılaştırılır; farklı bir yazım kullandıysan kodu laboratuvarda deneyebilirsin.",
+          )}
+        </p>
+      )}
+      {c && !alistirmasiCevrili(m.course.id) && (
+        <p className="pb-demo-note">{t.soruTurkce}</p>
       )}
       {pending.length > 0 && (
         <p className="pb-ex-review" role="note">
-          {`Tekrar bekleyen örnek: ${pending.length}. Yanlış yanıtladığın örnekler aşağıda yeniden açıldı.`}
+          {cev(
+            "Tekrar bekleyen örnek: {0}. Yanlış yanıtladığın örnekler aşağıda yeniden açıldı.",
+            pending.length,
+          )}
         </p>
       )}
       {!ilkGecmis ? (
         <p className="pb-lesson-summary pb-bekle" role="status">
-          Uygulamalar hazırlanıyor…
+          {cev("Uygulamalar hazırlanıyor…")}
         </p>
       ) : (
         l.exercises.map((g) => {
@@ -380,30 +632,40 @@ export function LessonView(props: {
               gen={g}
               initialSeed={saved?.seed ?? 0}
               fromReview={!!saved}
+              dil={dil}
               onAttempt={(y) => props.onAttempt(g.id, g.version, y)}
             />
           );
         })
       )}
+      {props.onSorular && (
+        <section className="pb-demo" aria-labelledby="pb-ders-sorular">
+          <h2 id="pb-ders-sorular">{t.sorular}</h2>
+          <p className="pb-demo-note">{t.sorularNot}</p>
+          <button type="button" className="pb-button" onClick={props.onSorular}>
+            {t.sorularAc}
+          </button>
+        </section>
+      )}
       {(cpp || tsql) && hatalar}
       {l.labLater && l.labLater.length > 0 && (
         <details className="pb-lesson-details">
-          <summary>Laboratuvar için bekleyen uygulamalar</summary>
+          <summary>{cev("Kendi derleyicinle deneyebileceğin işler")}</summary>
           <p className="pb-lesson-summary">
-            Bunlar gerçek derleyici ve çalıştırma ortamı gerektirir. C++
-            laboratuvarı eklendiğinde burada açılacak; şimdilik kâğıt üzerinde
-            planlayabilirsin.
+            {cev(
+              "Bu işler kendi yazdığın programı derlemeyi gerektirir. C++ laboratuvarı şimdilik yalnız hazır örnekleri çalıştırır. Bilgisayarında bir C++ derleyicisi varsa orada dene; yoksa ne olacağını önce kâğıt üzerinde tahmin et.",
+            )}
           </p>
           <ul>
             {l.labLater.map((t) => (
-              <li key={t}>{t}</li>
+              <li key={t}>{cevAd(t)}</li>
             ))}
           </ul>
         </details>
       )}
       {props.onKarsilastir && dersKarsilastirmalari(m.id).length > 0 && (
         <section aria-labelledby="pb-diger-diller">
-          <h2 id="pb-diger-diller">Diğer dillerde nasıl?</h2>
+          <h2 id="pb-diger-diller">{cev("Diğer dillerde nasıl?")}</h2>
           <div className="pb-actions">
             {dersKarsilastirmalari(m.id).map((k) => (
               <button
@@ -418,20 +680,30 @@ export function LessonView(props: {
           </div>
         </section>
       )}
+      {props.onCalisma && (
+        <DersCalismalari
+          egitim={m.course.id}
+          dersler={props.dersler}
+          ders={m.id}
+          onCalisma={props.onCalisma}
+        />
+      )}
+      <DersBaglari dersler={props.dersler} ders={m.id} onDers={props.onDers} />
       <details className="pb-lesson-sources">
-        <summary>Kaynaklar</summary>
+        <summary>{t.kaynaklar}</summary>
         <ul>
           {l.sources.map((s) => (
             <li key={`${s.url} ${s.where}`}>
-              <strong>{s.title}</strong>. {s.where}
+              <strong>{cevAd(s.title)}</strong>. {cevAd(s.where)}
               <br />
               <span className="pb-lesson-url">{s.url}</span>
             </li>
           ))}
         </ul>
         <p className="pb-lesson-summary">
-          Açıklamalar bu belgelere dayanarak özgün Türkçe yazıldı. Bağlantılar
-          çevrimdışı kullanımda açılmaz; yalnız bilgi içindir.
+          {cev(
+            "Açıklamalar bu belgelere dayanarak özgün Türkçe yazıldı. Bağlantılar çevrimdışı kullanımda açılmaz; yalnız bilgi içindir.",
+          )}
         </p>
       </details>
       {props.altCubuk}

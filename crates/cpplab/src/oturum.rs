@@ -22,7 +22,7 @@ use crate::kum::{self, Calisma, Durum, KumHata, Sinir, Yetenek};
 use crate::paket::{self, Derinlik, PaketHata};
 use crate::sabit;
 use crate::tani::{self, Tani};
-use crate::wasi::{self, Tuzak, WasiArac, WasiHat, Yetenekler};
+use crate::wasi::{self, Dil, Tuzak, WasiArac, WasiHat, Yetenekler};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
@@ -91,6 +91,9 @@ pub struct WasiAyar {
     pub paket: PathBuf,
     pub bildirim_ozeti: String,
     pub surum: String,
+    /// Paketin bu klasör altında ve yazmaya kapalı olması istenir. Yalnız geliştirme
+    /// derlemesinde, paket yolu ortam değişkeniyle verildiğinde `None` olur.
+    pub korumali_ust: Option<PathBuf>,
 }
 
 /// Silinemeyen iş klasörü ve profil sayısı buna ulaşınca yeni derleme yapılmaz.
@@ -119,6 +122,7 @@ impl Ayar {
                 paket: crate::konum::wasi_yolu()?,
                 bildirim_ozeti: paket::WASI_BILDIRIM_OZETI.into(),
                 surum: paket::WASI_SURUM.into(),
+                korumali_ust: crate::konum::wasi_korumasi()?,
             },
             paket: crate::konum::paket_yolu()?,
             bildirim_ozeti: paket::BILDIRIM_OZETI.into(),
@@ -344,9 +348,29 @@ impl CppLab {
     /// derlemesinde yapılır.
     pub fn ogrenci_paketi_sorunu(&self) -> Option<CppHata> {
         let a = &self.ayar.wasi;
-        paket::dogrula(&a.paket, &a.bildirim_ozeti, &a.surum, Derinlik::Hizli)
-            .err()
-            .map(|e| wasi_hatasi(&e))
+        match paket::dogrula(&a.paket, &a.bildirim_ozeti, &a.surum, Derinlik::Hizli) {
+            Ok(d) => self.wasi_korumasi(&d).err(),
+            Err(e) => Some(wasi_hatasi(&e)),
+        }
+    }
+
+    /// Paketi kullanan hesabın değiştiremediğini doğrular ([`crate::koruma`]).
+    fn wasi_korumasi(&self, d: &paket::Dogrulama) -> Result<(), CppHata> {
+        let Some(ust) = &self.ayar.wasi.korumali_ust else {
+            return Ok(());
+        };
+        let dosyalar =
+            std::iter::once(paket::BILDIRIM).chain(d.bildirim.dosyalar.iter().map(|f| f.yol.as_str()));
+        crate::koruma::denetle(&d.kok, ust, dosyalar).map_err(|e| {
+            CppHata::yeni(
+                "wasiKorumasiz",
+                format!(
+                    "Kendi kodunu çalıştırma paketi korunmuyor ({e}). Güvenlik için kod \
+                     derlenmedi. PraxByte'ı yönetici olarak açtıysan kapatıp olağan biçimde aç; \
+                     sorun sürerse paketi yeniden kur."
+                ),
+            )
+        })
     }
 
     /// Etkin oturum kimliği.
@@ -628,7 +652,7 @@ impl CppLab {
         kaynak: &str,
         olay: &dyn Fn(Olay),
     ) -> Result<DerlemeSonucu, CppHata> {
-        self.derle_ic(oturum, profil, kaynak, false, olay)
+        self.derle_ic(oturum, profil, kaynak, None, olay)
     }
 
     /// Öğrenci dosyasını (değiştirilmemiş örnek kopyası dahil) WebAssembly'ye derler.
@@ -639,7 +663,18 @@ impl CppLab {
         kaynak: &str,
         olay: &dyn Fn(Olay),
     ) -> Result<DerlemeSonucu, CppHata> {
-        self.derle_ic(oturum, profil, kaynak, true, olay)
+        self.derle_ic(oturum, profil, kaynak, Some(Dil::Cpp), olay)
+    }
+
+    /// Öğrencinin C programını WebAssembly'ye derler (0.9.7). Yalıtım C++ ile aynıdır.
+    pub fn derle_c(
+        &self,
+        oturum: u64,
+        profil: &ProfilBagi,
+        kaynak: &str,
+        olay: &dyn Fn(Olay),
+    ) -> Result<DerlemeSonucu, CppHata> {
+        self.derle_ic(oturum, profil, kaynak, Some(Dil::C), olay)
     }
 
     /// Oturumun WASI ortamı; ilk kullanımda paket kilitlenir ve tam doğrulanır.
@@ -667,6 +702,7 @@ impl CppLab {
                 ),
             ));
         }
+        self.wasi_korumasi(&liste)?;
         let kilit = paket::kilitle(&liste).map_err(|e| wasi_hatasi(&e))?;
         let d = dogrula(Derinlik::Tam)?;
         let w = Arc::new(WasiOrtam {
@@ -694,7 +730,7 @@ impl CppLab {
         oturum: u64,
         profil: &ProfilBagi,
         kaynak: &str,
-        ogrenci: bool,
+        ogrenci: Option<Dil>,
         olay: &dyn Fn(Olay),
     ) -> Result<DerlemeSonucu, CppHata> {
         if kaynak.len() > KAYNAK_EN_COK {
@@ -703,7 +739,7 @@ impl CppLab {
                 format!("Kaynak {} KiB'tan büyük olamaz.", KAYNAK_EN_COK / 1024),
             ));
         }
-        if !ogrenci && !sabit::izinli(kaynak) {
+        if ogrenci.is_none() && !sabit::izinli(kaynak) {
             return Err(CppHata::yeni(
                 "guvenilmeyen",
                 "Yerel derleyici yalnız PraxByte'ın sabit örneklerini derler. Kod derlenmedi.",
@@ -721,12 +757,12 @@ impl CppLab {
             Calisma::yeni(&self.ayar.gecici_kok)
                 .map_err(|e| CppHata::yeni("sistem", format!("iş klasörü: {e}")))
         };
-        let (cikti, durum, tani) = if ogrenci {
+        let (cikti, durum, tani) = if let Some(dil) = ogrenci {
             let w = self.wasi_ortami(&b)?;
             // Paket doğrulanırken oturum kapanmış ya da istek geçilmiş olabilir.
             self.gecerli(&b)?;
             let is = is_ac()?;
-            let d = wasi::derle(&self.wasi_hat(&w), &is, kaynak.as_bytes(), &b.iptal)?;
+            let d = wasi::derle(&self.wasi_hat(&w), &is, dil, kaynak.as_bytes(), &b.iptal)?;
             let durum = d.bagla.as_ref().unwrap_or(&d.derle).durum;
             (d.wasm.map(|m| Cikti::Wasi(Arc::new(m))), durum, d.tani)
         } else {
@@ -759,7 +795,7 @@ impl CppLab {
             tanilar: tani::ayristir(&tani, kaynak),
             ham_tani: ham,
             sure_ms: t0.elapsed().as_millis() as u64,
-            ortam: if ogrenci { "wasi" } else { "yerel" },
+            ortam: if ogrenci.is_some() { "wasi" } else { "yerel" },
         };
         {
             let mut ic = self.kilit();

@@ -1,0 +1,2798 @@
+{
+  "bicim": 1,
+  "dil": {
+    "id": "python",
+    "baslik": "Python",
+    "oncelikGrubu": 7
+  },
+  "kapsam": "Hiç program yazmamış kişiyi kendi araçlarını yazabilecek düzeye getiren Türkçe Python eğitimi. Ağ programlama, eşzamanlılık ve üçüncü taraf paketler kapsam dışıdır.",
+  "standart": {
+    "ana": "Python 3.13 ve üstü",
+    "ek": "Örnekler yalnız standart kitaplığı kullanır; ek paket gerekmez",
+    "derleyiciNotu": "Örnekler gerçek CPython ile sınanır. Uygulamadaki Python laboratuvarı Pyodide ile gelen CPython'u kullanır; ders adımları kaydedilmiş izdir, laboratuvardaki adımlar gerçek yürütmedir."
+  },
+  "zorlukOlcegi": {
+    "1": "Giriş",
+    "2": "Kolay",
+    "3": "Orta",
+    "4": "Zor",
+    "5": "İleri"
+  },
+  "uygulamaTurleri": {
+    "kavram": "Kavram sorusu",
+    "olcu": "Çıktıyı bulma",
+    "eksik-kod": "Eksik kodu tamamlama"
+  },
+  "seviyeler": [
+    {
+      "id": "python.temel",
+      "baslik": "Temel",
+      "sinir": "Tek dosyalık programlar. Modül, dosya işlemi ve sınıf yok.",
+      "moduller": [
+        {
+          "id": "python.P00",
+          "kod": "P00",
+          "baslik": "Başlangıç",
+          "amac": "Python'un ne olduğunu, bir programın nasıl çalıştığını ve hata iletisinin nasıl okunduğunu öğrenmek.",
+          "konular": [
+            {
+              "id": "python.P00.python-nedir",
+              "baslik": "Python nedir?",
+              "hedefler": [
+                "Yorumlayıcının ne yaptığını açıklar.",
+                "Bir Python programının satır satır nasıl çalıştığını izler."
+              ],
+              "onBilgi": [],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 20,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/interpreter.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/introduction.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P00.python-nedir.01",
+                  "baslik": "Program ve yorumlayıcı"
+                },
+                {
+                  "id": "python.P00.python-nedir.02",
+                  "baslik": "Sıra önemlidir"
+                },
+                {
+                  "id": "python.P00.python-nedir.03",
+                  "baslik": "Derlenen dillerle farkı"
+                },
+                {
+                  "id": "python.P00.python-nedir.04",
+                  "baslik": "Python'u kendi bilgisayarında kullanmak"
+                },
+                {
+                  "id": "python.P00.python-nedir.05",
+                  "baslik": "Hangi sürüm?"
+                }
+              ],
+              "uygulamaDersi": "python.p00-python-nedir"
+            },
+            {
+              "id": "python.P00.ilk-program",
+              "baslik": "İlk program",
+              "hedefler": [
+                "print ile birden çok değeri tek satırda yazar.",
+                "sep, end ve yorum satırını kullanır."
+              ],
+              "onBilgi": [
+                "python.P00.python-nedir"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/functions.html#print"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/introduction.html#text"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P00.ilk-program.01",
+                  "baslik": "print ve metin"
+                },
+                {
+                  "id": "python.P00.ilk-program.02",
+                  "baslik": "Yorum satırı"
+                },
+                {
+                  "id": "python.P00.ilk-program.03",
+                  "baslik": "Araya ve sona ne yazılsın?"
+                },
+                {
+                  "id": "python.P00.ilk-program.04",
+                  "baslik": "Tırnak ve satır başı"
+                },
+                {
+                  "id": "python.P00.ilk-program.05",
+                  "baslik": "Tırnak kapanmazsa"
+                }
+              ],
+              "uygulamaDersi": "python.p00-ilk-program"
+            },
+            {
+              "id": "python.P00.hata-okuma",
+              "baslik": "Hata iletisini okuma",
+              "hedefler": [
+                "Hata iletisinde satır numarasını, türü ve açıklamayı bulur.",
+                "Yazım hatası ile çalışma hatasını ayırır."
+              ],
+              "onBilgi": [
+                "python.P00.ilk-program"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/errors.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/exceptions.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P00.hata-okuma.01",
+                  "baslik": "İletiyi sondan oku"
+                },
+                {
+                  "id": "python.P00.hata-okuma.02",
+                  "baslik": "Hatadan önceki satırlar çalışır"
+                },
+                {
+                  "id": "python.P00.hata-okuma.03",
+                  "baslik": "Yazım hatası hiçbir satırı çalıştırmaz"
+                },
+                {
+                  "id": "python.P00.hata-okuma.04",
+                  "baslik": "Sık görülen türler"
+                },
+                {
+                  "id": "python.P00.hata-okuma.05",
+                  "baslik": "Gösterilen satır her zaman suçlu değildir"
+                }
+              ],
+              "uygulamaDersi": "python.p00-hata-okuma"
+            }
+          ]
+        },
+        {
+          "id": "python.P01",
+          "kod": "P01",
+          "baslik": "Değerler",
+          "amac": "Sayı ve metinle çalışmak, kullanıcıdan alınan değeri doğru türe çevirmek.",
+          "konular": [
+            {
+              "id": "python.P01.degiskenler",
+              "baslik": "Değişkenler",
+              "hedefler": [
+                "Değişken oluşturur ve değerini günceller.",
+                "Atamanın kopyalama değil ad verme olduğunu açıklar."
+              ],
+              "onBilgi": [
+                "python.P00.hata-okuma"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/introduction.html#using-python-as-a-calculator"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/functions.html#type"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P01.degiskenler.01",
+                  "baslik": "Değere ad vermek"
+                },
+                {
+                  "id": "python.P01.degiskenler.02",
+                  "baslik": "Kendi değerini kullanarak güncelleme"
+                },
+                {
+                  "id": "python.P01.degiskenler.03",
+                  "baslik": "Değerin türü"
+                },
+                {
+                  "id": "python.P01.degiskenler.04",
+                  "baslik": "Ad kuralları"
+                },
+                {
+                  "id": "python.P01.degiskenler.05",
+                  "baslik": "Değerleri değiş tokuş etmek"
+                }
+              ],
+              "uygulamaDersi": "python.p01-degiskenler"
+            },
+            {
+              "id": "python.P01.sayilar",
+              "baslik": "Sayılar",
+              "hedefler": [
+                "Aritmetik işleçleri ve önceliği kullanır.",
+                "/ , // ve % farkını açıklar.",
+                "Ondalıklı sayının neden tam olmayabildiğini söyler."
+              ],
+              "onBilgi": [
+                "python.P01.degiskenler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/introduction.html#numbers"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/floatingpoint.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/stdtypes.html#numeric-types-int-float-complex"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P01.sayilar.01",
+                  "baslik": "İki bölme, bir kalan"
+                },
+                {
+                  "id": "python.P01.sayilar.02",
+                  "baslik": "Öncelik ve üs"
+                },
+                {
+                  "id": "python.P01.sayilar.03",
+                  "baslik": "Süreyi parçalara ayırmak"
+                },
+                {
+                  "id": "python.P01.sayilar.04",
+                  "baslik": "Ondalıklı sayılar ve yuvarlama"
+                },
+                {
+                  "id": "python.P01.sayilar.05",
+                  "baslik": "Eksi sayılarda bölme"
+                }
+              ],
+              "uygulamaDersi": "python.p01-sayilar"
+            },
+            {
+              "id": "python.P01.metinler",
+              "baslik": "Metinler",
+              "hedefler": [
+                "f-string ile değerleri metne yerleştirir.",
+                "Sıra numarasıyla harfe ulaşır, sık metotları kullanır."
+              ],
+              "onBilgi": [
+                "python.P01.sayilar"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/introduction.html#text"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/inputoutput.html#formatted-string-literals"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/stdtypes.html#string-methods"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P01.metinler.01",
+                  "baslik": "f-string: metnin içine değer"
+                },
+                {
+                  "id": "python.P01.metinler.02",
+                  "baslik": "Harfe sıra numarasıyla ulaşmak"
+                },
+                {
+                  "id": "python.P01.metinler.03",
+                  "baslik": "Metotlar yeni metin verir"
+                },
+                {
+                  "id": "python.P01.metinler.04",
+                  "baslik": "Parçalamak ve birleştirmek"
+                },
+                {
+                  "id": "python.P01.metinler.05",
+                  "baslik": "Büyük harf ve Türkçe"
+                }
+              ],
+              "uygulamaDersi": "python.p01-metinler"
+            },
+            {
+              "id": "python.P01.girdi-ve-donusum",
+              "baslik": "Girdi ve dönüşüm",
+              "hedefler": [
+                "input ile kullanıcıdan değer alır.",
+                "int, float ve str ile tür dönüştürür."
+              ],
+              "onBilgi": [
+                "python.P01.metinler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 25,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/functions.html#input"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/functions.html#int"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/stdtypes.html#truth-value-testing"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P01.girdi-ve-donusum.01",
+                  "baslik": "Kullanıcıya sormak"
+                },
+                {
+                  "id": "python.P01.girdi-ve-donusum.02",
+                  "baslik": "Gelen değer hep metindir"
+                },
+                {
+                  "id": "python.P01.girdi-ve-donusum.03",
+                  "baslik": "Çevrilemeyen değer"
+                },
+                {
+                  "id": "python.P01.girdi-ve-donusum.04",
+                  "baslik": "int yuvarlamaz, keser"
+                },
+                {
+                  "id": "python.P01.girdi-ve-donusum.05",
+                  "baslik": "Boş giriş ve bool"
+                }
+              ],
+              "uygulamaDersi": "python.p01-girdi-ve-donusum"
+            }
+          ]
+        },
+        {
+          "id": "python.P02",
+          "kod": "P02",
+          "baslik": "Karar ve döngü",
+          "amac": "Koşulla karar vermek ve döngüyle tekrar etmek.",
+          "konular": [
+            {
+              "id": "python.P02.if-elif-else",
+              "baslik": "Karar vermek: if",
+              "hedefler": [
+                "if, elif ve else ile sıralı karar yazar.",
+                "Girintinin bloğu nasıl kurduğunu açıklar.",
+                "and, or ve not ile koşul birleştirir."
+              ],
+              "onBilgi": [
+                "python.P01.girdi-ve-donusum"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 1,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/controlflow.html#if-statements"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/stdtypes.html#boolean-operations-and-or-not"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P02.if-elif-else.01",
+                  "baslik": "Koşul ve girinti"
+                },
+                {
+                  "id": "python.P02.if-elif-else.02",
+                  "baslik": "Sıralı koşullar"
+                },
+                {
+                  "id": "python.P02.if-elif-else.03",
+                  "baslik": "Girinti yanlış olursa"
+                },
+                {
+                  "id": "python.P02.if-elif-else.04",
+                  "baslik": "Koşulları birleştirmek"
+                },
+                {
+                  "id": "python.P02.if-elif-else.05",
+                  "baslik": "Boş değerler yanlış sayılır"
+                }
+              ],
+              "uygulamaDersi": "python.p02-if-elif-else"
+            },
+            {
+              "id": "python.P02.while",
+              "baslik": "while döngüsü",
+              "hedefler": [
+                "while döngüsünü üç parçasıyla kurar: başlangıç, koşul, ilerleme.",
+                "break ve continue kullanır."
+              ],
+              "onBilgi": [
+                "python.P02.if-elif-else"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/introduction.html#first-steps-towards-programming"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "reference/compound_stmts.html#while"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P02.while.01",
+                  "baslik": "Koşul doğru oldukça"
+                },
+                {
+                  "id": "python.P02.while.02",
+                  "baslik": "Doğru yanıt gelene kadar sormak"
+                },
+                {
+                  "id": "python.P02.while.03",
+                  "baslik": "Toplayıcı kalıbı"
+                },
+                {
+                  "id": "python.P02.while.04",
+                  "baslik": "continue: bu turu atla"
+                },
+                {
+                  "id": "python.P02.while.05",
+                  "baslik": "Bitmeyen döngü"
+                }
+              ],
+              "uygulamaDersi": "python.p02-while"
+            },
+            {
+              "id": "python.P02.for-ve-range",
+              "baslik": "for ve range",
+              "hedefler": [
+                "for ile metin ve range üzerinde dolaşır.",
+                "range sınırlarını doğru seçer.",
+                "İç içe döngünün sırasını izler."
+              ],
+              "onBilgi": [
+                "python.P02.while"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/controlflow.html#for-statements"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/stdtypes.html#ranges"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P02.for-ve-range.01",
+                  "baslik": "Sırayla dolaşmak"
+                },
+                {
+                  "id": "python.P02.for-ve-range.02",
+                  "baslik": "range'in üç biçimi"
+                },
+                {
+                  "id": "python.P02.for-ve-range.03",
+                  "baslik": "Toplamak ve saymak"
+                },
+                {
+                  "id": "python.P02.for-ve-range.04",
+                  "baslik": "İç içe döngü"
+                },
+                {
+                  "id": "python.P02.for-ve-range.05",
+                  "baslik": "Döngü erken bitmezse: else"
+                }
+              ],
+              "uygulamaDersi": "python.p02-for-ve-range"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "python.orta",
+      "baslik": "Orta",
+      "sinir": "Veri yapıları, fonksiyonlar, modüller, dosyalar ve hata yönetimi. Yalnız standart kitaplık kullanılır.",
+      "moduller": [
+        {
+          "id": "python.P03",
+          "kod": "P03",
+          "baslik": "Veri yapıları",
+          "amac": "Liste, demet, küme ve sözlük arasında doğru seçimi yapmak.",
+          "konular": [
+            {
+              "id": "python.P03.listeler",
+              "baslik": "Listeler",
+              "hedefler": [
+                "Liste oluşturur, öğe ekler, değiştirir ve çıkarır.",
+                "İki adın aynı listeyi gösterebileceğini açıklar."
+              ],
+              "onBilgi": [
+                "python.P02.for-ve-range"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/introduction.html#lists"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/datastructures.html#more-on-lists"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P03.listeler.01",
+                  "baslik": "Sıralı ve değiştirilebilir"
+                },
+                {
+                  "id": "python.P03.listeler.02",
+                  "baslik": "Çıkarmak ve sormak"
+                },
+                {
+                  "id": "python.P03.listeler.03",
+                  "baslik": "İki ad, tek liste"
+                },
+                {
+                  "id": "python.P03.listeler.04",
+                  "baslik": "Sıralamak"
+                },
+                {
+                  "id": "python.P03.listeler.05",
+                  "baslik": "Olmayan sıra"
+                }
+              ],
+              "uygulamaDersi": "python.p03-listeler"
+            },
+            {
+              "id": "python.P03.dilim-ve-gezme",
+              "baslik": "Dilim ve süzme",
+              "hedefler": [
+                "Dilimle liste ve metinden parça alır.",
+                "enumerate ve liste üretecini kullanır."
+              ],
+              "onBilgi": [
+                "python.P03.listeler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/datastructures.html#list-comprehensions"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/functions.html#enumerate"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P03.dilim-ve-gezme.01",
+                  "baslik": "Dilim almak"
+                },
+                {
+                  "id": "python.P03.dilim-ve-gezme.02",
+                  "baslik": "Süzmek ve biriktirmek"
+                },
+                {
+                  "id": "python.P03.dilim-ve-gezme.03",
+                  "baslik": "Aynı işi tek satırda: liste üreteci"
+                },
+                {
+                  "id": "python.P03.dilim-ve-gezme.04",
+                  "baslik": "Sırayı da istiyorsan: enumerate"
+                },
+                {
+                  "id": "python.P03.dilim-ve-gezme.05",
+                  "baslik": "Atlayarak almak"
+                }
+              ],
+              "uygulamaDersi": "python.p03-dilim-ve-gezme"
+            },
+            {
+              "id": "python.P03.demet-ve-kume",
+              "baslik": "Demet ve küme",
+              "hedefler": [
+                "Demeti ayrı değişkenlere açar.",
+                "Küme ile tekrarları atar ve iki topluluğu karşılaştırır."
+              ],
+              "onBilgi": [
+                "python.P03.dilim-ve-gezme"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/datastructures.html#tuples-and-sequences"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/datastructures.html#sets"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P03.demet-ve-kume.01",
+                  "baslik": "Demet: birlikte duran, değişmeyen değerler"
+                },
+                {
+                  "id": "python.P03.demet-ve-kume.02",
+                  "baslik": "Küme: her değer bir kez"
+                },
+                {
+                  "id": "python.P03.demet-ve-kume.03",
+                  "baslik": "Demet değiştirilemez"
+                },
+                {
+                  "id": "python.P03.demet-ve-kume.04",
+                  "baslik": "Kümeleri karşılaştırmak"
+                },
+                {
+                  "id": "python.P03.demet-ve-kume.05",
+                  "baslik": "Hangisini seçmeli?"
+                }
+              ],
+              "uygulamaDersi": "python.p03-demet-ve-kume"
+            },
+            {
+              "id": "python.P03.sozlukler",
+              "baslik": "Sözlükler",
+              "hedefler": [
+                "Anahtarla değer okur, ekler ve siler.",
+                "Olmayan anahtarı get ile güvenle sorar.",
+                "items ile sözlükte dolaşır."
+              ],
+              "onBilgi": [
+                "python.P03.demet-ve-kume"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/datastructures.html#dictionaries"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/stdtypes.html#mapping-types-dict"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P03.sozlukler.01",
+                  "baslik": "Anahtar ve değer"
+                },
+                {
+                  "id": "python.P03.sozlukler.02",
+                  "baslik": "Saymak: en kullanışlı kalıp"
+                },
+                {
+                  "id": "python.P03.sozlukler.03",
+                  "baslik": "Olmayan anahtar"
+                },
+                {
+                  "id": "python.P03.sozlukler.04",
+                  "baslik": "Sözlükte dolaşmak"
+                },
+                {
+                  "id": "python.P03.sozlukler.05",
+                  "baslik": "İç içe veri"
+                }
+              ],
+              "uygulamaDersi": "python.p03-sozlukler"
+            }
+          ]
+        },
+        {
+          "id": "python.P04",
+          "kod": "P04",
+          "baslik": "Fonksiyonlar",
+          "amac": "Kodu fonksiyonlara bölmek ve beklenen hataları karşılamak.",
+          "konular": [
+            {
+              "id": "python.P04.def-ve-return",
+              "baslik": "Fonksiyon tanımlama",
+              "hedefler": [
+                "def ile fonksiyon tanımlar ve çağırır.",
+                "return ile print farkını açıklar.",
+                "Yerel değişkenin nerede yaşadığını bilir."
+              ],
+              "onBilgi": [
+                "python.P03.sozlukler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/controlflow.html#defining-functions"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P04.def-ve-return.01",
+                  "baslik": "Tanımla, sonra çağır"
+                },
+                {
+                  "id": "python.P04.def-ve-return.02",
+                  "baslik": "return ile print aynı şey değil"
+                },
+                {
+                  "id": "python.P04.def-ve-return.03",
+                  "baslik": "return fonksiyonu bitirir"
+                },
+                {
+                  "id": "python.P04.def-ve-return.04",
+                  "baslik": "Yerel değişkenler"
+                },
+                {
+                  "id": "python.P04.def-ve-return.05",
+                  "baslik": "Birden çok değer döndürmek"
+                }
+              ],
+              "uygulamaDersi": "python.p04-def-ve-return"
+            },
+            {
+              "id": "python.P04.parametreler",
+              "baslik": "Parametreler",
+              "hedefler": [
+                "Varsayılan değerli parametre yazar.",
+                "Değerleri adla verir.",
+                "Değiştirilebilir varsayılan değer tuzağını tanır."
+              ],
+              "onBilgi": [
+                "python.P04.def-ve-return"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/controlflow.html#more-on-defining-functions"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P04.parametreler.01",
+                  "baslik": "Varsayılan değer"
+                },
+                {
+                  "id": "python.P04.parametreler.02",
+                  "baslik": "Adıyla vermek"
+                },
+                {
+                  "id": "python.P04.parametreler.03",
+                  "baslik": "Varsayılan liste tuzağı"
+                },
+                {
+                  "id": "python.P04.parametreler.04",
+                  "baslik": "Tuzağın çözümü"
+                },
+                {
+                  "id": "python.P04.parametreler.05",
+                  "baslik": "Belirsiz sayıda değer"
+                }
+              ],
+              "uygulamaDersi": "python.p04-parametreler"
+            },
+            {
+              "id": "python.P04.hata-yakalama",
+              "baslik": "Hata yakalama",
+              "hedefler": [
+                "try ve except ile belirli hatayı yakalar.",
+                "raise ile kendi hatasını bildirir.",
+                "Her hatayı susturmanın zararını açıklar."
+              ],
+              "onBilgi": [
+                "python.P04.parametreler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/errors.html#handling-exceptions"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/exceptions.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P04.hata-yakalama.01",
+                  "baslik": "Dene ve yakala"
+                },
+                {
+                  "id": "python.P04.hata-yakalama.02",
+                  "baslik": "Doğru değer gelene kadar sormak"
+                },
+                {
+                  "id": "python.P04.hata-yakalama.03",
+                  "baslik": "Hatanın açıklamasını almak"
+                },
+                {
+                  "id": "python.P04.hata-yakalama.04",
+                  "baslik": "Kendi hatanı bildirmek"
+                },
+                {
+                  "id": "python.P04.hata-yakalama.05",
+                  "baslik": "Her şeyi susturma"
+                }
+              ],
+              "uygulamaDersi": "python.p04-hata-yakalama"
+            }
+          ]
+        },
+        {
+          "id": "python.P05",
+          "kod": "P05",
+          "baslik": "Metin ve liste işleme",
+          "amac": "Metni ve listeyi kısa, okunur kodla işlemek; veriyi istenen ölçüte göre sıralamak.",
+          "konular": [
+            {
+              "id": "python.P05.metin-yontemleri",
+              "baslik": "Metni temizlemek ve bölmek",
+              "hedefler": [
+                "strip, split, join ve replace ile metni temizler ve böler.",
+                "Metin yöntemlerinin yeni metin ürettiğini, eskisini değiştirmediğini açıklar.",
+                "find ile in arasındaki farkı bilerek arama yapar."
+              ],
+              "onBilgi": [
+                "python.P04.hata-yakalama",
+                "python.P01.metinler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/stdtypes.html#string-methods"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/introduction.html#text"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P05.metin-yontemleri.01",
+                  "baslik": "Temizle, böl, birleştir"
+                },
+                {
+                  "id": "python.P05.metin-yontemleri.02",
+                  "baslik": "Metin yerinde değişmez"
+                },
+                {
+                  "id": "python.P05.metin-yontemleri.03",
+                  "baslik": "Aramak: in, find, startswith"
+                },
+                {
+                  "id": "python.P05.metin-yontemleri.04",
+                  "baslik": "Ayraçsız split"
+                },
+                {
+                  "id": "python.P05.metin-yontemleri.05",
+                  "baslik": "Türkçe büyük ve küçük harf"
+                }
+              ],
+              "uygulamaDersi": "python.p05-metin-yontemleri"
+            },
+            {
+              "id": "python.P05.bicimli-yazma",
+              "baslik": "Biçimli yazma",
+              "hedefler": [
+                "f-string içinde basamak, genişlik ve hizalama verir.",
+                "Biçimin yalnız görünümü değiştirdiğini, değeri değiştirmediğini açıklar.",
+                "Hizalı küçük bir tablo yazdırır."
+              ],
+              "onBilgi": [
+                "python.P05.metin-yontemleri"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 30,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/string.html#format-specification-mini-language"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/inputoutput.html#formatted-string-literals"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P05.bicimli-yazma.01",
+                  "baslik": "İki noktadan sonrası biçimdir"
+                },
+                {
+                  "id": "python.P05.bicimli-yazma.02",
+                  "baslik": "Genişlik ve hizalama"
+                },
+                {
+                  "id": "python.P05.bicimli-yazma.03",
+                  "baslik": "Görünüm değişir, değer değişmez"
+                },
+                {
+                  "id": "python.P05.bicimli-yazma.04",
+                  "baslik": "Yüzde ve sıfırla doldurma"
+                },
+                {
+                  "id": "python.P05.bicimli-yazma.05",
+                  "baslik": "Hata ararken = kısayolu"
+                }
+              ],
+              "uygulamaDersi": "python.p05-bicimli-yazma"
+            },
+            {
+              "id": "python.P05.uretimle-topluluk",
+              "baslik": "Üretimle yeni liste",
+              "hedefler": [
+                "Döngüyle kurulan listeyi üretim yazımına çevirir.",
+                "Süzme koşulu ile dönüştürme koşulunu doğru yere koyar.",
+                "Sözlük ve küme üretimini kullanır; ne zaman döngüye döneceğini bilir."
+              ],
+              "onBilgi": [
+                "python.P05.metin-yontemleri",
+                "python.P03.dilim-ve-gezme"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 40,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/datastructures.html#list-comprehensions"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/functions.html#zip"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P05.uretimle-topluluk.01",
+                  "baslik": "Döngüden üretime"
+                },
+                {
+                  "id": "python.P05.uretimle-topluluk.02",
+                  "baslik": "Süzmek ile seçmek ayrı şeydir"
+                },
+                {
+                  "id": "python.P05.uretimle-topluluk.03",
+                  "baslik": "Sözlük ve küme üretmek"
+                },
+                {
+                  "id": "python.P05.uretimle-topluluk.04",
+                  "baslik": "enumerate ve zip ile"
+                },
+                {
+                  "id": "python.P05.uretimle-topluluk.05",
+                  "baslik": "Ne zaman döngü daha iyidir?"
+                }
+              ],
+              "uygulamaDersi": "python.p05-uretimle-topluluk"
+            },
+            {
+              "id": "python.P05.siralama-ve-lambda",
+              "baslik": "Sıralama ve lambda",
+              "hedefler": [
+                "sort ile sorted arasındaki farkı bilerek seçer.",
+                "key ile sıralama ölçütü verir; kısa ölçütü lambda ile yazar.",
+                "İki ölçüte göre sıralar."
+              ],
+              "onBilgi": [
+                "python.P05.uretimle-topluluk",
+                "python.P04.parametreler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 40,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "howto/sorting.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/controlflow.html#lambda-expressions"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P05.siralama-ve-lambda.01",
+                  "baslik": "sort ve sorted"
+                },
+                {
+                  "id": "python.P05.siralama-ve-lambda.02",
+                  "baslik": "Neye göre? key"
+                },
+                {
+                  "id": "python.P05.siralama-ve-lambda.03",
+                  "baslik": "İki ölçüt"
+                },
+                {
+                  "id": "python.P05.siralama-ve-lambda.04",
+                  "baslik": "min ve max de key alır"
+                },
+                {
+                  "id": "python.P05.siralama-ve-lambda.05",
+                  "baslik": "Türkçe harflerin sırası"
+                }
+              ],
+              "uygulamaDersi": "python.p05-siralama-ve-lambda"
+            },
+            {
+              "id": "python.P05.ic-ice-veri",
+              "baslik": "İç içe veri",
+              "hedefler": [
+                "Listeli sözlük ve sözlüklü liste içinde adım adım ilerler.",
+                "Eksik anahtarda program durmadan varsayılan değer alır.",
+                "Sığ kopya ile derin kopya farkını açıklar."
+              ],
+              "onBilgi": [
+                "python.P05.siralama-ve-lambda",
+                "python.P03.sozlukler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 40,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/datastructures.html#nested-list-comprehensions"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/copy.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P05.ic-ice-veri.01",
+                  "baslik": "Her adımda bir kat"
+                },
+                {
+                  "id": "python.P05.ic-ice-veri.02",
+                  "baslik": "Eksik anahtar"
+                },
+                {
+                  "id": "python.P05.ic-ice-veri.03",
+                  "baslik": "Satır ve sütunlu tablo"
+                },
+                {
+                  "id": "python.P05.ic-ice-veri.04",
+                  "baslik": "Aynı listeyi üç kez koymak"
+                },
+                {
+                  "id": "python.P05.ic-ice-veri.05",
+                  "baslik": "Sığ ve derin kopya"
+                }
+              ],
+              "uygulamaDersi": "python.p05-ic-ice-veri"
+            }
+          ]
+        },
+        {
+          "id": "python.P06",
+          "kod": "P06",
+          "baslik": "Modüller ve hata yönetimi",
+          "amac": "Programı modüllere ayırmak, standart kitaplığı kullanmak ve hataları anlamlı biçimde yönetmek.",
+          "konular": [
+            {
+              "id": "python.P06.kapsam",
+              "baslik": "Kapsam ve kapanış",
+              "hedefler": [
+                "Adın sırayla nerede arandığını açıklar.",
+                "UnboundLocalError iletisinin nedenini bulur.",
+                "global yerine değer döndürmeyi seçer; iç fonksiyonda nonlocal kullanır."
+              ],
+              "onBilgi": [
+                "python.P05.ic-ice-veri",
+                "python.P04.def-ve-return"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/classes.html#python-scopes-and-namespaces"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/controlflow.html#defining-functions"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P06.kapsam.01",
+                  "baslik": "Ad önce içeride aranır"
+                },
+                {
+                  "id": "python.P06.kapsam.02",
+                  "baslik": "Atama adı yerel yapar"
+                },
+                {
+                  "id": "python.P06.kapsam.03",
+                  "baslik": "Önerilen çözüm: al ve döndür"
+                },
+                {
+                  "id": "python.P06.kapsam.04",
+                  "baslik": "global ne zaman?"
+                },
+                {
+                  "id": "python.P06.kapsam.05",
+                  "baslik": "Değerini hatırlayan fonksiyon"
+                }
+              ],
+              "uygulamaDersi": "python.p06-kapsam"
+            },
+            {
+              "id": "python.P06.modul-ve-import",
+              "baslik": "Modül ve import",
+              "hedefler": [
+                "import biçimlerini okur ve uygun olanı seçer.",
+                "Kendi modülünü yazar ve __name__ denetiminin nedenini açıklar.",
+                "ModuleNotFoundError ile AttributeError'ı ayırır."
+              ],
+              "onBilgi": [
+                "python.P06.kapsam"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/modules.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/math.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P06.modul-ve-import.01",
+                  "baslik": "Üç import biçimi"
+                },
+                {
+                  "id": "python.P06.modul-ve-import.02",
+                  "baslik": "Her Python dosyası bir modüldür"
+                },
+                {
+                  "id": "python.P06.modul-ve-import.03",
+                  "baslik": "Doğrudan mı çalıştı, içe mi alındı?"
+                },
+                {
+                  "id": "python.P06.modul-ve-import.04",
+                  "baslik": "Modülde neler var?"
+                },
+                {
+                  "id": "python.P06.modul-ve-import.05",
+                  "baslik": "İki ayrı hata"
+                }
+              ],
+              "uygulamaDersi": "python.p06-modul-ve-import"
+            },
+            {
+              "id": "python.P06.standart-kitaplik",
+              "baslik": "Standart kitaplık",
+              "hedefler": [
+                "datetime ile tarih hesaplar ve biçimler.",
+                "random'ı yinelenebilir biçimde kullanır; parola için neden kullanılmadığını bilir.",
+                "Counter ve defaultdict ile sayma ve gruplama yapar."
+              ],
+              "onBilgi": [
+                "python.P06.modul-ve-import"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 40,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/stdlib.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/collections.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/datetime.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P06.standart-kitaplik.01",
+                  "baslik": "Tarih hesaplamak"
+                },
+                {
+                  "id": "python.P06.standart-kitaplik.02",
+                  "baslik": "Saymak: Counter"
+                },
+                {
+                  "id": "python.P06.standart-kitaplik.03",
+                  "baslik": "Gruplamak: defaultdict"
+                },
+                {
+                  "id": "python.P06.standart-kitaplik.04",
+                  "baslik": "Rastgelelik ve tohum"
+                },
+                {
+                  "id": "python.P06.standart-kitaplik.05",
+                  "baslik": "Para için Decimal"
+                }
+              ],
+              "uygulamaDersi": "python.p06-standart-kitaplik"
+            },
+            {
+              "id": "python.P06.hata-turleri-ve-finally",
+              "baslik": "Hata türleri ve finally",
+              "hedefler": [
+                "Birden çok hata türünü ayrı ayrı ele alır.",
+                "else ve finally bölümlerinin ne zaman çalıştığını bilir.",
+                "Çıplak except'in zararını açıklar."
+              ],
+              "onBilgi": [
+                "python.P06.standart-kitaplik",
+                "python.P04.hata-yakalama"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/errors.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/exceptions.html#exception-hierarchy"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P06.hata-turleri-ve-finally.01",
+                  "baslik": "Her hataya kendi yanıtı"
+                },
+                {
+                  "id": "python.P06.hata-turleri-ve-finally.02",
+                  "baslik": "else ve finally"
+                },
+                {
+                  "id": "python.P06.hata-turleri-ve-finally.03",
+                  "baslik": "Hataların aile ağacı"
+                },
+                {
+                  "id": "python.P06.hata-turleri-ve-finally.04",
+                  "baslik": "try bölümü kısa olsun"
+                },
+                {
+                  "id": "python.P06.hata-turleri-ve-finally.05",
+                  "baslik": "Sık görülen türler"
+                }
+              ],
+              "uygulamaDersi": "python.p06-hata-turleri-ve-finally"
+            },
+            {
+              "id": "python.P06.kendi-hatan",
+              "baslik": "Kendi hatanı bildir",
+              "hedefler": [
+                "raise ile anlaşılır iletili hata çıkarır.",
+                "Kendi hata türünü tanımlar ve yakalar.",
+                "Hatayı uygun katta ele alır; özgün nedeni from ile korur."
+              ],
+              "onBilgi": [
+                "python.P06.hata-turleri-ve-finally"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/errors.html#raising-exceptions"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/errors.html#user-defined-exceptions"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P06.kendi-hatan.01",
+                  "baslik": "Kuralı bozan değeri reddet"
+                },
+                {
+                  "id": "python.P06.kendi-hatan.02",
+                  "baslik": "Kendi türünü tanımla"
+                },
+                {
+                  "id": "python.P06.kendi-hatan.03",
+                  "baslik": "Hata yukarı doğru taşınır"
+                },
+                {
+                  "id": "python.P06.kendi-hatan.04",
+                  "baslik": "Özgün nedeni kaybetme"
+                },
+                {
+                  "id": "python.P06.kendi-hatan.05",
+                  "baslik": "Hata mı, None mu?"
+                }
+              ],
+              "uygulamaDersi": "python.p06-kendi-hatan"
+            }
+          ]
+        },
+        {
+          "id": "python.P07",
+          "kod": "P07",
+          "baslik": "Dosyalar ve veri",
+          "amac": "Veriyi metin, CSV ve JSON dosyalarında saklayıp geri okumak.",
+          "konular": [
+            {
+              "id": "python.P07.dosya-okuma-yazma",
+              "baslik": "Dosya okuma ve yazma",
+              "hedefler": [
+                "with ile dosyayı güvenle açar ve kapatır.",
+                "Okuma, yazma ve ekleme kiplerini karıştırmaz.",
+                "Kodlamayı belirtir ve büyük dosyayı satır satır okur."
+              ],
+              "onBilgi": [
+                "python.P06.hata-turleri-ve-finally"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 2,
+              "sureDk": 40,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/inputoutput.html#reading-and-writing-files"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/functions.html#open"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P07.dosya-okuma-yazma.01",
+                  "baslik": "Yaz, sonra oku"
+                },
+                {
+                  "id": "python.P07.dosya-okuma-yazma.02",
+                  "baslik": "Satır satır gezmek"
+                },
+                {
+                  "id": "python.P07.dosya-okuma-yazma.03",
+                  "baslik": "Kipler"
+                },
+                {
+                  "id": "python.P07.dosya-okuma-yazma.04",
+                  "baslik": "Eklemek ile ezmek"
+                },
+                {
+                  "id": "python.P07.dosya-okuma-yazma.05",
+                  "baslik": "Dosya yoksa"
+                }
+              ],
+              "uygulamaDersi": "python.p07-dosya-okuma-yazma"
+            },
+            {
+              "id": "python.P07.klasor-ve-yol",
+              "baslik": "Klasör ve yol",
+              "hedefler": [
+                "Path ile yolu birleştirir, parçalarına ayırır.",
+                "Klasördeki dosyaları süzerek gezer.",
+                "Silme ve taşıma öncesinde güvenli denemeyi yapar."
+              ],
+              "onBilgi": [
+                "python.P07.dosya-okuma-yazma"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/pathlib.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/shutil.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P07.klasor-ve-yol.01",
+                  "baslik": "Yol bir nesnedir"
+                },
+                {
+                  "id": "python.P07.klasor-ve-yol.02",
+                  "baslik": "Klasör oluştur, yaz, gez"
+                },
+                {
+                  "id": "python.P07.klasor-ve-yol.03",
+                  "baslik": "Var mı, dosya mı, klasör mü?"
+                },
+                {
+                  "id": "python.P07.klasor-ve-yol.04",
+                  "baslik": "Önce göster, sonra yap"
+                },
+                {
+                  "id": "python.P07.klasor-ve-yol.05",
+                  "baslik": "Windows yolu ve ters bölü"
+                }
+              ],
+              "uygulamaDersi": "python.p07-klasor-ve-yol"
+            },
+            {
+              "id": "python.P07.csv",
+              "baslik": "CSV dosyaları",
+              "hedefler": [
+                "csv modülüyle okur ve yazar.",
+                "DictReader ile sütunları adıyla kullanır, sayıya çevirir.",
+                "Bozuk satırı ayırıp raporlar."
+              ],
+              "onBilgi": [
+                "python.P07.klasor-ve-yol"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 40,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/csv.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "howto/unicode.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P07.csv.01",
+                  "baslik": "Sütunları adıyla oku"
+                },
+                {
+                  "id": "python.P07.csv.02",
+                  "baslik": "Neden split yetmez?"
+                },
+                {
+                  "id": "python.P07.csv.03",
+                  "baslik": "Yazmak"
+                },
+                {
+                  "id": "python.P07.csv.04",
+                  "baslik": "Bozuk satırı atlamak yetmez, söyle"
+                },
+                {
+                  "id": "python.P07.csv.05",
+                  "baslik": "Ondalık virgülü"
+                }
+              ],
+              "uygulamaDersi": "python.p07-csv"
+            },
+            {
+              "id": "python.P07.json",
+              "baslik": "JSON",
+              "hedefler": [
+                "dumps/loads ile dump/load farkını bilir.",
+                "Hangi Python değerlerinin JSON'a çevrilemediğini ve dönüşte ne değiştiğini açıklar.",
+                "Bozuk JSON'u ele alır."
+              ],
+              "onBilgi": [
+                "python.P07.csv",
+                "python.P05.ic-ice-veri"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 40,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/json.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/inputoutput.html#saving-structured-data-with-json"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P07.json.01",
+                  "baslik": "Nesneden metne, metinden nesneye"
+                },
+                {
+                  "id": "python.P07.json.02",
+                  "baslik": "Dosyaya kaydet"
+                },
+                {
+                  "id": "python.P07.json.03",
+                  "baslik": "Gidip gelince değişenler"
+                },
+                {
+                  "id": "python.P07.json.04",
+                  "baslik": "Çevrilemeyen değerler"
+                },
+                {
+                  "id": "python.P07.json.05",
+                  "baslik": "Bozuk JSON"
+                }
+              ],
+              "uygulamaDersi": "python.p07-json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "python.ileri",
+      "baslik": "İleri",
+      "sinir": "Sınıflar, üreteçler, testler ve temel algoritmalar. Ağ, eşzamanlılık ve üçüncü taraf paketler yok.",
+      "moduller": [
+        {
+          "id": "python.P08",
+          "kod": "P08",
+          "baslik": "Sınıflar",
+          "amac": "Veriyi ve davranışı sınıflarda toplamak; kalıtımı ve birleştirmeyi yerinde kullanmak.",
+          "konular": [
+            {
+              "id": "python.P08.sinif-ve-nesne",
+              "baslik": "Sınıf ve nesne",
+              "hedefler": [
+                "Sınıf yazar, ondan birden çok nesne oluşturur.",
+                "self'in ne olduğunu ve neden gerektiğini açıklar.",
+                "__init__ ile nesneyi geçerli başlatır."
+              ],
+              "onBilgi": [
+                "python.P07.json",
+                "python.P04.def-ve-return"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 45,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/classes.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "reference/datamodel.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P08.sinif-ve-nesne.01",
+                  "baslik": "Kalıp ve ondan çıkan nesneler"
+                },
+                {
+                  "id": "python.P08.sinif-ve-nesne.02",
+                  "baslik": "Yöntem ve self"
+                },
+                {
+                  "id": "python.P08.sinif-ve-nesne.03",
+                  "baslik": "Yerel ad ile nesne alanı ayrıdır"
+                },
+                {
+                  "id": "python.P08.sinif-ve-nesne.04",
+                  "baslik": "self unutulursa"
+                },
+                {
+                  "id": "python.P08.sinif-ve-nesne.05",
+                  "baslik": "Ne zaman sınıf yazılır?"
+                }
+              ],
+              "uygulamaDersi": "python.p08-sinif-ve-nesne"
+            },
+            {
+              "id": "python.P08.sinif-duzeyi",
+              "baslik": "Ortak alanlar",
+              "hedefler": [
+                "Sınıf alanı ile nesne alanını ayırır.",
+                "Değişebilir sınıf alanı tuzağını tanır.",
+                "classmethod ve staticmethod'u yerinde kullanır."
+              ],
+              "onBilgi": [
+                "python.P08.sinif-ve-nesne"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/classes.html#class-and-instance-variables"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/functions.html#classmethod"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P08.sinif-duzeyi.01",
+                  "baslik": "Ortak alan"
+                },
+                {
+                  "id": "python.P08.sinif-duzeyi.02",
+                  "baslik": "Paylaşılan liste tuzağı"
+                },
+                {
+                  "id": "python.P08.sinif-duzeyi.03",
+                  "baslik": "classmethod: başka yoldan oluşturmak"
+                },
+                {
+                  "id": "python.P08.sinif-duzeyi.04",
+                  "baslik": "staticmethod: yalnız yakın durduğu için"
+                }
+              ],
+              "uygulamaDersi": "python.p08-sinif-duzeyi"
+            },
+            {
+              "id": "python.P08.ozel-yontemler",
+              "baslik": "Özel yöntemler",
+              "hedefler": [
+                "__str__ ve __repr__ yazar, farklarını açıklar.",
+                "__eq__ ile değerce eşitliği tanımlar.",
+                "__len__, __add__ ve __contains__ ile hazır işlemleri destekler."
+              ],
+              "onBilgi": [
+                "python.P08.sinif-duzeyi"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 40,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "reference/datamodel.html#special-method-names"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P08.ozel-yontemler.01",
+                  "baslik": "Nesnenin yazıya dönüşmesi"
+                },
+                {
+                  "id": "python.P08.ozel-yontemler.02",
+                  "baslik": "Eşit olmak ne demek?"
+                },
+                {
+                  "id": "python.P08.ozel-yontemler.03",
+                  "baslik": "İşlem işaretlerini desteklemek"
+                },
+                {
+                  "id": "python.P08.ozel-yontemler.04",
+                  "baslik": "Topluluk gibi davranmak"
+                },
+                {
+                  "id": "python.P08.ozel-yontemler.05",
+                  "baslik": "Dikkat: eşitlik ve küme"
+                }
+              ],
+              "uygulamaDersi": "python.p08-ozel-yontemler"
+            },
+            {
+              "id": "python.P08.kapsulleme",
+              "baslik": "Kapsülleme",
+              "hedefler": [
+                "Alt çizginin anlamını ve sınırını bilir.",
+                "@property ile hesaplanan ve denetlenen alan yazar.",
+                "Python'da neden her alana get/set yazılmadığını açıklar."
+              ],
+              "onBilgi": [
+                "python.P08.ozel-yontemler"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/functions.html#property"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/classes.html#private-variables"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P08.kapsulleme.01",
+                  "baslik": "Alt çizgi: “bu iç iştir”"
+                },
+                {
+                  "id": "python.P08.kapsulleme.02",
+                  "baslik": "property: alan gibi okunan yöntem"
+                },
+                {
+                  "id": "python.P08.kapsulleme.03",
+                  "baslik": "Atamayı denetlemek"
+                },
+                {
+                  "id": "python.P08.kapsulleme.04",
+                  "baslik": "Yalnız okunan alan"
+                },
+                {
+                  "id": "python.P08.kapsulleme.05",
+                  "baslik": "Önce düz alan yaz"
+                }
+              ],
+              "uygulamaDersi": "python.p08-kapsulleme"
+            },
+            {
+              "id": "python.P08.kalitim",
+              "baslik": "Kalıtım ve bileşim",
+              "hedefler": [
+                "Alt sınıf yazar, super ile üst sınıfı başlatır.",
+                "Aynı çağrının nesneye göre farklı çalışmasını kullanır.",
+                "Kalıtım ile bileşim arasında seçim yapar."
+              ],
+              "onBilgi": [
+                "python.P08.kapsulleme"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 40,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/classes.html#inheritance"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/functions.html#super"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P08.kalitim.01",
+                  "baslik": "Ortak olanı devral, farkı yaz"
+                },
+                {
+                  "id": "python.P08.kalitim.02",
+                  "baslik": "super ile üsttekini çağır"
+                },
+                {
+                  "id": "python.P08.kalitim.03",
+                  "baslik": "Çok biçimlilik"
+                },
+                {
+                  "id": "python.P08.kalitim.04",
+                  "baslik": "Bu türden mi?"
+                },
+                {
+                  "id": "python.P08.kalitim.05",
+                  "baslik": "“Bir … dır” mı, “…sı var” mı?"
+                }
+              ],
+              "uygulamaDersi": "python.p08-kalitim"
+            },
+            {
+              "id": "python.P08.veri-sinifi",
+              "baslik": "Veri sınıfı",
+              "hedefler": [
+                "@dataclass ile kısa ve okunur tür tanımlar.",
+                "Liste alanı için field(default_factory=...) kullanır.",
+                "Sınıfları birlikte kullanarak küçük bir uygulama kurar."
+              ],
+              "onBilgi": [
+                "python.P08.kalitim",
+                "python.P07.json"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 45,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/dataclasses.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/typing.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P08.veri-sinifi.01",
+                  "baslik": "Alanları yaz, gerisi gelsin"
+                },
+                {
+                  "id": "python.P08.veri-sinifi.02",
+                  "baslik": "Liste alanı"
+                },
+                {
+                  "id": "python.P08.veri-sinifi.03",
+                  "baslik": "Yöntem ve denetim eklemek"
+                },
+                {
+                  "id": "python.P08.veri-sinifi.04",
+                  "baslik": "Değişmeyen kayıt"
+                },
+                {
+                  "id": "python.P08.veri-sinifi.05",
+                  "baslik": "JSON'a kaydet, geri kur"
+                }
+              ],
+              "uygulamaDersi": "python.p08-veri-sinifi"
+            }
+          ]
+        },
+        {
+          "id": "python.P09",
+          "kod": "P09",
+          "baslik": "Yineleyiciler ve üreteçler",
+          "amac": "Yineleyici ve üreteçle büyük veriyi parça parça işlemek.",
+          "konular": [
+            {
+              "id": "python.P09.yineleyici",
+              "baslik": "Yineleyiciler",
+              "hedefler": [
+                "Yinelenebilir ile yineleyiciyi ayırır.",
+                "iter ve next ile döngünün arkasını izler.",
+                "Tükenen yineleyici tuzağını tanır."
+              ],
+              "onBilgi": [
+                "python.P08.veri-sinifi"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/classes.html#iterators"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/stdtypes.html#iterator-types"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P09.yineleyici.01",
+                  "baslik": "for arkada ne yapar?"
+                },
+                {
+                  "id": "python.P09.yineleyici.02",
+                  "baslik": "Bir kez gezilenler"
+                },
+                {
+                  "id": "python.P09.yineleyici.03",
+                  "baslik": "Kendi yineleyicin"
+                },
+                {
+                  "id": "python.P09.yineleyici.04",
+                  "baslik": "Gezerken listeyi değiştirme"
+                }
+              ],
+              "uygulamaDersi": "python.p09-yineleyici"
+            },
+            {
+              "id": "python.P09.uretec",
+              "baslik": "Üreteçler",
+              "hedefler": [
+                "yield ile üreteç yazar, çalışma sırasını izler.",
+                "Üreteç ifadesi ile listeyi karşılaştırır.",
+                "Adımları birbirine bağlayıp yalnız gerekeni işler."
+              ],
+              "onBilgi": [
+                "python.P09.yineleyici"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 40,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "tutorial/classes.html#generators"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "howto/functional.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P09.uretec.01",
+                  "baslik": "yield duraklatır"
+                },
+                {
+                  "id": "python.P09.uretec.02",
+                  "baslik": "Üreteç ifadesi"
+                },
+                {
+                  "id": "python.P09.uretec.03",
+                  "baslik": "Tembel hesap: yalnız gereken kadar"
+                },
+                {
+                  "id": "python.P09.uretec.04",
+                  "baslik": "Boru hattı kurmak"
+                },
+                {
+                  "id": "python.P09.uretec.05",
+                  "baslik": "Sonsuz dizi ve islice"
+                }
+              ],
+              "uygulamaDersi": "python.p09-uretec"
+            },
+            {
+              "id": "python.P09.itertools-ve-with",
+              "baslik": "Hazır araçlar ve bezeyici",
+              "hedefler": [
+                "chain, groupby, pairwise ve accumulate'i yerinde kullanır.",
+                "groupby'dan önce neden sıralandığını açıklar.",
+                "contextmanager ile kendi with bloğunu yazar."
+              ],
+              "onBilgi": [
+                "python.P09.uretec"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 40,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/itertools.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/contextlib.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/functools.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P09.itertools-ve-with.01",
+                  "baslik": "Art arda gelenler"
+                },
+                {
+                  "id": "python.P09.itertools-ve-with.02",
+                  "baslik": "groupby yalnız komşuları gruplar"
+                },
+                {
+                  "id": "python.P09.itertools-ve-with.03",
+                  "baslik": "Zincirlemek ve birleşimler"
+                },
+                {
+                  "id": "python.P09.itertools-ve-with.04",
+                  "baslik": "Kendi with bloğun"
+                },
+                {
+                  "id": "python.P09.itertools-ve-with.05",
+                  "baslik": "Bezeyici yazmak"
+                }
+              ],
+              "uygulamaDersi": "python.p09-itertools-ve-with"
+            }
+          ]
+        },
+        {
+          "id": "python.P10",
+          "kod": "P10",
+          "baslik": "Test ve hata ayıklama",
+          "amac": "Programı test etmek, hatayı sistemli biçimde bulmak ve kodu okunur yazmak.",
+          "konular": [
+            {
+              "id": "python.P10.assert-ile-test",
+              "baslik": "assert ile test",
+              "hedefler": [
+                "assert ile küçük testler yazar.",
+                "Sınır değerlerini ve hatalı girdiyi seçer.",
+                "Hatayı önce testle yakalayıp sonra düzeltir."
+              ],
+              "onBilgi": [
+                "python.P09.itertools-ve-with"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 40,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "reference/simple_stmts.html#the-assert-statement"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/math.html#math.isclose"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P10.assert-ile-test.01",
+                  "baslik": "Beklediğini yaz"
+                },
+                {
+                  "id": "python.P10.assert-ile-test.02",
+                  "baslik": "Test hatayı gösterir"
+                },
+                {
+                  "id": "python.P10.assert-ile-test.03",
+                  "baslik": "Hangi değerleri denemeli?"
+                },
+                {
+                  "id": "python.P10.assert-ile-test.04",
+                  "baslik": "Hata çıkmasını beklemek"
+                },
+                {
+                  "id": "python.P10.assert-ile-test.05",
+                  "baslik": "Ondalık sonuçları karşılaştırmak"
+                },
+                {
+                  "id": "python.P10.assert-ile-test.06",
+                  "baslik": "Hata düzeltme sırası"
+                }
+              ],
+              "uygulamaDersi": "python.p10-assert-ile-test"
+            },
+            {
+              "id": "python.P10.unittest",
+              "baslik": "unittest",
+              "hedefler": [
+                "TestCase sınıfı yazar ve sonucu okur.",
+                "setUp ile ortak hazırlığı tek yere koyar.",
+                "Dış bağımlılığı parametreyle verip testte yerine geçeni kullanır."
+              ],
+              "onBilgi": [
+                "python.P10.assert-ile-test",
+                "python.P08.kalitim"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 40,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/unittest.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P10.unittest.01",
+                  "baslik": "TestCase"
+                },
+                {
+                  "id": "python.P10.unittest.02",
+                  "baslik": "Hangi denetim?"
+                },
+                {
+                  "id": "python.P10.unittest.03",
+                  "baslik": "setUp: her testten önce"
+                },
+                {
+                  "id": "python.P10.unittest.04",
+                  "baslik": "Kalan testi okumak"
+                },
+                {
+                  "id": "python.P10.unittest.05",
+                  "baslik": "Saate ve rastgeleliğe bağlı kod"
+                }
+              ],
+              "uygulamaDersi": "python.p10-unittest"
+            },
+            {
+              "id": "python.P10.hata-ayiklama",
+              "baslik": "Hata ayıklama",
+              "hedefler": [
+                "Hatayı küçük bir örnekle yeniden üretir.",
+                "Ara değerleri denetleyerek yanlışın başladığı yeri bulur.",
+                "Hata dökümünü alttan üste okur; logging'i print'ten ayırır."
+              ],
+              "onBilgi": [
+                "python.P10.unittest"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 40,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/pdb.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "howto/logging.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P10.hata-ayiklama.01",
+                  "baslik": "Beş adım"
+                },
+                {
+                  "id": "python.P10.hata-ayiklama.02",
+                  "baslik": "Dökümü alttan oku"
+                },
+                {
+                  "id": "python.P10.hata-ayiklama.03",
+                  "baslik": "Yarıya bölerek ara"
+                },
+                {
+                  "id": "python.P10.hata-ayiklama.04",
+                  "baslik": "logging: kapatılabilen kayıt"
+                },
+                {
+                  "id": "python.P10.hata-ayiklama.05",
+                  "baslik": "Hata ayıklayıcı"
+                }
+              ],
+              "uygulamaDersi": "python.p10-hata-ayiklama"
+            },
+            {
+              "id": "python.P10.okunur-kod",
+              "baslik": "Okunur kod",
+              "hedefler": [
+                "Ad, girinti ve boşlukta PEP 8 alışkanlıklarını uygular.",
+                "Tür notu ve belge metni yazar.",
+                "Davranışı değiştirmeden kodu sadeleştirir."
+              ],
+              "onBilgi": [
+                "python.P10.hata-ayiklama"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 3,
+              "sureDk": 35,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "PEP 8"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "PEP 257"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/typing.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P10.okunur-kod.01",
+                  "baslik": "Aynı iş, iki okunuş"
+                },
+                {
+                  "id": "python.P10.okunur-kod.02",
+                  "baslik": "Tür notu ve belge metni"
+                },
+                {
+                  "id": "python.P10.okunur-kod.03",
+                  "baslik": "Yazım alışkanlıkları"
+                },
+                {
+                  "id": "python.P10.okunur-kod.04",
+                  "baslik": "Yorum: neden, ne değil"
+                },
+                {
+                  "id": "python.P10.okunur-kod.05",
+                  "baslik": "Yeniden düzenleme"
+                }
+              ],
+              "uygulamaDersi": "python.p10-okunur-kod"
+            }
+          ]
+        },
+        {
+          "id": "python.P11",
+          "kod": "P11",
+          "baslik": "Algoritma ve otomasyon",
+          "amac": "Arama, sıralama ve sayma problemlerini uygun yöntemle çözmek, tekrarlanan işi otomatikleştirmek.",
+          "konular": [
+            {
+              "id": "python.P11.arama-ve-hiz",
+              "baslik": "Arama ve hız",
+              "hedefler": [
+                "Doğrusal ve ikili aramayı yazar, adımlarını sayar.",
+                "Büyüme hızını O(n), O(log n), O(n²) ile anlatır.",
+                "Tekrarlanan arama için küme ya da sözlük seçer."
+              ],
+              "onBilgi": [
+                "python.P10.okunur-kod"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 45,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/bisect.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "TimeComplexity"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P11.arama-ve-hiz.01",
+                  "baslik": "Baştan sona ve yarıya bölerek"
+                },
+                {
+                  "id": "python.P11.arama-ve-hiz.02",
+                  "baslik": "Büyümeyi karşılaştırmak"
+                },
+                {
+                  "id": "python.P11.arama-ve-hiz.03",
+                  "baslik": "Liste yerine küme"
+                },
+                {
+                  "id": "python.P11.arama-ve-hiz.04",
+                  "baslik": "İç içe döngüyü sözlükle açmak"
+                },
+                {
+                  "id": "python.P11.arama-ve-hiz.05",
+                  "baslik": "Önce ölç"
+                }
+              ],
+              "uygulamaDersi": "python.p11-arama-ve-hiz"
+            },
+            {
+              "id": "python.P11.siralama-algoritmalari",
+              "baslik": "Sıralama algoritmaları",
+              "hedefler": [
+                "Kabarcık ve seçmeli sıralamayı adım adım izler.",
+                "Birleştirmeli sıralamanın neden hızlı olduğunu açıklar.",
+                "Kendi sıralamasını sorted ile sınar."
+              ],
+              "onBilgi": [
+                "python.P11.arama-ve-hiz"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 45,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "howto/sorting.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/heapq.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P11.siralama-algoritmalari.01",
+                  "baslik": "Kabarcık sıralama"
+                },
+                {
+                  "id": "python.P11.siralama-algoritmalari.02",
+                  "baslik": "Seçmeli sıralama"
+                },
+                {
+                  "id": "python.P11.siralama-algoritmalari.03",
+                  "baslik": "Birleştirmeli sıralama"
+                },
+                {
+                  "id": "python.P11.siralama-algoritmalari.04",
+                  "baslik": "Rastgele veriyle sına"
+                },
+                {
+                  "id": "python.P11.siralama-algoritmalari.05",
+                  "baslik": "Hangisini kullanmalı?"
+                }
+              ],
+              "uygulamaDersi": "python.p11-siralama-algoritmalari"
+            },
+            {
+              "id": "python.P11.ozyineleme",
+              "baslik": "Özyineleme",
+              "hedefler": [
+                "Durma koşulu ve küçülen adımı ayırt eder.",
+                "Çağrı yığınını adım adım izler.",
+                "Tekrarlanan hesabı önbellekle azaltır; döngünün daha uygun olduğu yeri bilir."
+              ],
+              "onBilgi": [
+                "python.P11.siralama-algoritmalari"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 5,
+              "sureDk": 45,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/functools.html#functools.lru_cache"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/exceptions.html#RecursionError"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P11.ozyineleme.01",
+                  "baslik": "Durma koşulu ve küçülen sorun"
+                },
+                {
+                  "id": "python.P11.ozyineleme.02",
+                  "baslik": "Derinliği bilinmeyen liste"
+                },
+                {
+                  "id": "python.P11.ozyineleme.03",
+                  "baslik": "Durma koşulu yoksa"
+                },
+                {
+                  "id": "python.P11.ozyineleme.04",
+                  "baslik": "Aynı hesabı yinelememek"
+                },
+                {
+                  "id": "python.P11.ozyineleme.05",
+                  "baslik": "Ağacı gezmek"
+                }
+              ],
+              "uygulamaDersi": "python.p11-ozyineleme"
+            },
+            {
+              "id": "python.P11.duzenli-ifadeler",
+              "baslik": "Düzenli ifadeler",
+              "hedefler": [
+                "Rakam, tekrar ve grup içeren desen yazar.",
+                "search, findall ve sub arasından seçim yapar.",
+                "Açgözlü eşleşmeyi tanır; ne zaman metin yöntemine döneceğini bilir."
+              ],
+              "onBilgi": [
+                "python.P11.ozyineleme",
+                "python.P05.metin-yontemleri"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 4,
+              "sureDk": 45,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/re.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "howto/regex.html"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P11.duzenli-ifadeler.01",
+                  "baslik": "Deseni tarif et"
+                },
+                {
+                  "id": "python.P11.duzenli-ifadeler.02",
+                  "baslik": "Gruplarla parça almak"
+                },
+                {
+                  "id": "python.P11.duzenli-ifadeler.03",
+                  "baslik": "Sık kullanılan işaretler"
+                },
+                {
+                  "id": "python.P11.duzenli-ifadeler.04",
+                  "baslik": "Açgözlü eşleşme"
+                },
+                {
+                  "id": "python.P11.duzenli-ifadeler.05",
+                  "baslik": "Değiştirmek ve denetlemek"
+                }
+              ],
+              "uygulamaDersi": "python.p11-duzenli-ifadeler"
+            },
+            {
+              "id": "python.P11.otomasyon-betigi",
+              "baslik": "Otomasyon betiği",
+              "hedefler": [
+                "İşi oku, işle, yaz adımlarına ayırır.",
+                "Komut satırı değerlerini argparse ile alır.",
+                "Betiği güvenle yeniden çalıştırılabilir yapar ve test eder."
+              ],
+              "onBilgi": [
+                "python.P11.duzenli-ifadeler",
+                "python.P07.csv"
+              ],
+              "ilgiliOnceki": [],
+              "zorluk": 5,
+              "sureDk": 50,
+              "uygulamaTurleri": [
+                "kavram",
+                "olcu",
+                "eksik-kod"
+              ],
+              "kaynaklar": [
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/argparse.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/venv.html"
+                },
+                {
+                  "kaynak": "python-docs",
+                  "bolum": "library/sys.html#sys.exit"
+                }
+              ],
+              "altBasliklar": [
+                {
+                  "id": "python.P11.otomasyon-betigi.01",
+                  "baslik": "Oku, işle, yaz"
+                },
+                {
+                  "id": "python.P11.otomasyon-betigi.02",
+                  "baslik": "Komut satırından değer almak"
+                },
+                {
+                  "id": "python.P11.otomasyon-betigi.03",
+                  "baslik": "Yeniden çalıştırılabilir olmak"
+                },
+                {
+                  "id": "python.P11.otomasyon-betigi.04",
+                  "baslik": "Çıkış kodu"
+                },
+                {
+                  "id": "python.P11.otomasyon-betigi.05",
+                  "baslik": "Bitirme listesi"
+                }
+              ],
+              "uygulamaDersi": "python.p11-otomasyon-betigi"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "birlesikUygulamalar": [],
+  "projeler": [
+    {
+      "id": "python.proje.not-sistemi",
+      "baslik": "Öğrenci not takip sistemi",
+      "duzey": "Kolay",
+      "gorev": "Vize ve final notlarını oku, harf notunu ve sınıf özetini yaz; hatalı satırlar listeyi bozmasın.",
+      "kabul": "Örnek çözüm, projenin bütün durumlarından geçer; başlangıç kodu ve bilerek bozulan çözümler geçmez.",
+      "gerekli": [
+        "python.P02.while",
+        "python.P04.def-ve-return",
+        "python.P04.hata-yakalama"
+      ],
+      "durum": "hazir"
+    },
+    {
+      "id": "python.proje.stok",
+      "baslik": "CSV ve JSON ile stok yönetimi",
+      "duzey": "Orta",
+      "gorev": "Stok dosyasını oku, giriş ve çıkışları işle, raporla ve sonucu JSON olarak kaydet.",
+      "kabul": "Örnek çözüm, projenin bütün durumlarından geçer; başlangıç kodu ve bilerek bozulan çözümler geçmez.",
+      "gerekli": [
+        "python.P03.sozlukler",
+        "python.P07.csv",
+        "python.P07.json"
+      ],
+      "durum": "hazir"
+    },
+    {
+      "id": "python.proje.satis-raporu",
+      "baslik": "Satış verisi analizi ve raporu",
+      "duzey": "Zor",
+      "gorev": "Şube satışlarını temizle, grupla, aykırı satışları bul ve güvenilir bir rapor dosyası üret.",
+      "kabul": "Örnek çözüm, projenin bütün durumlarından geçer; başlangıç kodu ve bilerek bozulan çözümler geçmez.",
+      "gerekli": [
+        "python.P07.csv",
+        "python.P08.veri-sinifi",
+        "python.P06.standart-kitaplik"
+      ],
+      "durum": "hazir"
+    }
+  ],
+  "degisiklikler": [
+    {
+      "tarih": "2026-12-26",
+      "aciklama": "0.9.7: 49 ders."
+    }
+  ]
+}

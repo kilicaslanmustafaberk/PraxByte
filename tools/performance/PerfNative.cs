@@ -34,6 +34,7 @@ namespace PraxPerf
         public string Device;
         public int Width;
         public int Height;
+        public int Left, Top, Right, Bottom;
         public int Dpi;
         public bool Primary;
     }
@@ -377,6 +378,7 @@ namespace PraxPerf
                     m.Device = mi.szDevice;
                     m.Width = mi.rcMonitor.Right - mi.rcMonitor.Left;
                     m.Height = mi.rcMonitor.Bottom - mi.rcMonitor.Top;
+                    m.Left = mi.rcMonitor.Left; m.Top = mi.rcMonitor.Top; m.Right = mi.rcMonitor.Right; m.Bottom = mi.rcMonitor.Bottom;
                     m.Dpi = (int)dx;
                     m.Primary = (mi.dwFlags & 1) != 0;
                     list.Add(m);
@@ -412,6 +414,7 @@ namespace PraxPerf
         public static bool SendUnicodeChar(IntPtr hwnd, char c)
         {
             if (GetForegroundWindow() != hwnd) return false;
+            OdagiDuzelt();
             var inputs = new[] { Key(0, c, KEYEVENTF_UNICODE), Key(0, c, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP) };
             return SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(INPUT))) == inputs.Length;
         }
@@ -435,9 +438,33 @@ namespace PraxPerf
             return GetForegroundWindow() == hwnd;
         }
 
+        [StructLayout(LayoutKind.Sequential)]
+        struct OdakBilgisi { public int size, flags; public IntPtr active, focus, capture, menu, move, caret; public int l, t, r, b; }
+        [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint tid, ref OdakBilgisi g);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetClassNameW")] static extern int OdakSinifi(IntPtr h, System.Text.StringBuilder s, int n);
+        [DllImport("user32.dll", EntryPoint = "GetParent")] static extern IntPtr OdakUstu(IntPtr h);
+        [DllImport("user32.dll", EntryPoint = "SetFocus")] static extern IntPtr OdakVer(IntPtr h);
+
+        // UI Otomasyonu bir düğmeye bastığında WebView2 bazen klavye odağını, erişilebilirlik için tuttuğu
+        // Chrome_RenderWidgetHostHWND penceresine verir ve tuşlar sayfaya ulaşmaz (0124 ölçümü). Klavye ya da
+        // mouse kullanan kişide bu olmaz: odak üst penceredir. Tuş göndermeden önce aynı duruma dönülür.
+        static void OdagiDuzelt()
+        {
+            var g = new OdakBilgisi(); g.size = Marshal.SizeOf(typeof(OdakBilgisi));
+            if (!GetGUIThreadInfo(0, ref g) || g.focus == IntPtr.Zero) return;
+            var ad = new System.Text.StringBuilder(64);
+            OdakSinifi(g.focus, ad, 64);
+            if (ad.ToString() != "Chrome_RenderWidgetHostHWND") return;
+            uint pid, sahip = GetWindowThreadProcessId(g.focus, out pid), ben = GetCurrentThreadId();
+            if (!AttachThreadInput(ben, sahip, true)) return;
+            try { OdakVer(OdakUstu(g.focus)); } finally { AttachThreadInput(ben, sahip, false); }
+            System.Threading.Thread.Sleep(60);
+        }
+
         public static bool SendKey(IntPtr hwnd, ushort[] modifiers, ushort vk)
         {
             if (GetForegroundWindow() != hwnd) return false;
+            OdagiDuzelt();
             var list = new List<INPUT>();
             foreach (var m in modifiers) list.Add(Key(m, 0, 0));
             list.Add(Key(vk, 0, 0));

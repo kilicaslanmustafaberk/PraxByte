@@ -1,6 +1,6 @@
-// 0.7.10B: öğrenci dosyasının gerçek masaüstünde uçtan uca kabulü. Yalnız `ogrenci-sinama`
-// özelliğiyle yapılmış hata ayıklama derlemesiyle çalışır (ürün derlemesinde bu yol kapalıdır):
-//   node tools/test/calistir.mjs gizli --yalniz=cpp-ogrenci --ogrenci=apps/desktop/src-tauri/target/debug/praxbyte.exe
+// 0.7.10B: öğrenci dosyasının gerçek masaüstünde uçtan uca kabulü. 0.9.6 ile
+// ürün EXE'sinde, Program Files'a kurulu paketle çalışır:
+//   node tools/test/calistir.mjs gizli --yalniz=cpp-ogrenci --exe=<praxbyte.exe>
 // Bütün programlar bu depodaki sabit metinlerdir; profil ve geçici klasör sınamaya özeldir.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -82,7 +82,8 @@ try {
 	await tikla(q('.pb-home [data-lab="cpp"]'));
 	await bekle(q(".pb-guide"));
 	await tikla(dugme("Öğreticiyi geç"));
-	await bekle(hazir);
+	// Paketin ilk denetimi soğuk diskte yirmi saniyeyi aşabilir.
+	await bekle(hazir, 90000);
 	const paket = (await a.inv("cpp_durum")).ok;
 	assert.equal(paket.kullaniciKodu, true, "bu EXE ogrenci-sinama özelliğiyle derlenmemiş");
 	assert.equal(paket.ogrenciHata, null);
@@ -96,8 +97,10 @@ try {
 	console.log("yerel ", await sure());
 	assert.match(await d(`${q(".lab-kimlik")}.innerText`), /Yerel derleyici/);
 	await tikla(dugme("Kopyala ve düzenle"));
-	await bekle(hazir);
+	// Eski örneğin Çalıştır düğmesi de etkin olabilir. Dosya geçişini doğrula.
+	await bekle(`${q(".cpp-dosya[aria-current=true]")} && ${q(".lab-kimlik")}?.innerText.includes("WebAssembly") && !${q(".cpp-stdout")} && ${hazir}`);
 	await d(ONCEDEN);
+	await bekle(`${q("input[value=onceden]")}?.checked && ${hazir}`);
 	await tus("F5");
 	await bekle(q(".cpp-stdout"));
 	assert.equal(await d(`${q(".cpp-stdout")}.innerText`), yerel);
@@ -197,6 +200,53 @@ try {
 	await cek("ogrenci-canli");
 	gecti("çalışırken yazılan girdi satır satır işlenir");
 	await tikla(q("input[value=onceden]"));
+
+	// 0.9.5: boş ve uzun dosya, ad kuralı, mantık hatası, art arda çalıştırma ve derlerken iptal.
+	await yeniDosya("bos", " ");
+	await tus("F7");
+	await bekle(q(".cpp-sorun"));
+	assert.match(await d(`${q(".cpp-sorun")}.innerText`), /main fonksiyonu yok/);
+	gecti("boş dosya çökmez; main eksikliği söylenir");
+
+	await tikla(dugme("Yeni dosya"));
+	await deger("#cpp-ad", "iki kelime");
+	await d(`${dugme("Oluştur")}.click()`);
+	await bekle(`document.body.innerText.includes("boşluk ve nokta kullanılamaz")`);
+	await deger("#cpp-ad", "uzun_ğüş-1");
+	await tikla(dugme("Oluştur"));
+	await bekle(`${q(".cpp-dosya[aria-current=true]")}?.innerText === "uzun_ğüş-1.cpp"`);
+	gecti("adında boşluk olan dosya açıklamayla reddedilir; Türkçe harf, tire ve alt çizgi kabul edilir");
+	const satirlar = Array.from({ length: 1200 }, (_, i) => i % 7);
+	await d(`${q(".cm-content")}.focus()`);
+	await yaz(program(`  int t = 0;\n${satirlar.map((x) => `  t += ${x};`).join("\n")}\n  std::cout << "uzun " << t << "\\n";`));
+	await bekle(hazir);
+	await d(ONCEDEN);
+	await tus("F5");
+	await bekle(`${q(".cpp-stdout")}?.innerText.includes("uzun ${satirlar.reduce((x, y) => x + y, 0)}")`, 60000);
+	gecti(`1200 satırlık dosya çalışır (${await sure()})`);
+
+	await yeniDosya("mantık", program("  int en = 8, boy = 3;\n  std::cout << \"Alan: \" << en + boy << \"\\n\";"));
+	await d(ONCEDEN);
+	for (let i = 0; i < 5; i++) {
+		await tus("F5");
+		await sleep(150);
+		await bekle(hazir, 30000);
+		assert.match(await d(`${q(".cpp-stdout")}?.innerText`), /^Alan: 11\s*$/, `${i + 1}. çalıştırma`);
+	}
+	assert.equal(await d(`!!${q(".cpp-sorun")}`), false, "mantık hatası derleme hatası gibi gösterilmez");
+	gecti("mantık hatalı program derlenir ve yazıldığı gibi çalışır; art arda beş çalıştırma aynı çıktıyı verir");
+
+	await d(`${q(".cm-content")}.focus()`);
+	await yaz("// değişti\n");
+	await bekle(hazir);
+	await tus("F5");
+	await tus("F5", 8);
+	await bekle(hazir, 30000);
+	await sleep(500);
+	assert.deepEqual(surec(), []);
+	await tus("F5");
+	await bekle(`${q(".cpp-stdout")}?.innerText.includes("Alan: 11")`, 30000);
+	gecti("derlerken iptal süreç bırakmaz; ardından program yeniden çalışır");
 
 	// Bitirme projeleri: gerçek değerlendirme, gerçek derleyici.
 	const oku = (ad) => readFileSync(join(import.meta.dirname, `../../crates/cpplab/ornekler/${ad}.cpp`), "utf8").replace(/\r\n/g, "\n");

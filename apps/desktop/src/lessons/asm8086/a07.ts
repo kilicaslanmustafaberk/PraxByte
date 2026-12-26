@@ -441,13 +441,13 @@ export const L_DEC: LessonContent = {
     },
     {
       mistake: "DEC sonrası CF'yi ödünç sanmak",
-      why: "SUB ile aynı sanılır.",
-      fix: "DEC CF'ye dokunmaz.",
+      why: "0'dan 1 çıkaran SUB, CF'yi 1 yapar; DEC'in de aynısını yapacağı düşünülür.",
+      fix: "DEC, CF'ye dokunmaz; bayrakta önceki komutun değeri kalır. Ödünç bilgisi gerekiyorsa SUB CX, 1 yaz.",
     },
     {
       mistake: "DEC CX, 1 yazmak",
       why: "SUB CX, 1 biçimine benzetilir.",
-      fix: "DEC tek işlenen alır.",
+      fix: "DEC tek işlenen alır ve hep 1 azaltır: DEC CX. Başka bir sayı çıkaracaksan SUB kullan.",
     },
   ],
   realWorld: [

@@ -8,8 +8,15 @@ mod placement;
 #[cfg(windows)]
 mod recovery;
 mod settings;
+// Öğrencinin kendi sorgusu için bellekteki SQLite ortamı (0.9.5); profil veritabanından ayrıdır.
+mod sqlmotor;
+mod sqlortam;
 mod storage;
 mod window;
+// Yerel yapay zekâ öğretmeninin çalışma ortamı (0.9.6); model isteğe bağlıdır.
+#[cfg(windows)]
+mod yapayzeka;
+mod yapayzeka_indir;
 
 use cpplab::{CalismaDto, CppHataDto, CppState, DerlemeDto, PaketDurumuDto};
 use lab::{HataDto, KomutDto, LabAcildi, LabState, YanitDto};
@@ -63,6 +70,17 @@ struct AppState {
 #[derive(Serialize)]
 struct AppFlags {
     measurement: bool,
+}
+
+/// Python laboratuvarının işçisi (0.9.7) pencerenin kuralını devralmaz; kendi yanıtındaki kural
+/// geçerlidir. WebAssembly derleyebilir ve yalnız uygulamanın kendi dosyalarını okuyabilir:
+/// internete ve Rust komutlarına (ipc) ulaşamaz, metinden JavaScript üretemez.
+/// Geliştirme sunucusunda aynı kural `vite.config.ts` içindedir.
+const PYTHON_CSP: &str =
+    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'";
+
+fn python_iscisi(yol: &str) -> bool {
+    yol.starts_with("/assets/pythonIsci-") && yol.ends_with(".js")
 }
 
 #[tauri::command]
@@ -389,6 +407,26 @@ async fn exercise_attempt(
         .map_err(|e| e.to_string())
 }
 
+/// Soru bankası, sınav ve uygulamalı çalışma gibi öğrenci kayıtları (0.9.5).
+#[tauri::command]
+async fn records_load(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+) -> Result<Vec<storage::StudentRecord>, String> {
+    profiles.records_load(&session).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn records_save(
+    profiles: State<'_, Profiles>,
+    session: storage::SessionKey,
+    records: Vec<storage::StudentRecord>,
+) -> Result<(), String> {
+    profiles
+        .records_save(&session, &records)
+        .map_err(|e| e.to_string())
+}
+
 /// Yarım kalan pratik oturumu (0.8.9D).
 #[tauri::command]
 async fn practice_load(
@@ -710,6 +748,53 @@ async fn cpp_dosya_derle(
     })
 }
 
+/// C laboratuvarı (0.9.7): programı C17 olarak derler. Metin ekrandan gelir; C dosyaları ayrı
+/// bir kayıt türüdür. Güvenlik sınırı kaynağın yeri değil, derleyicinin ve programın C++
+/// hattıyla aynı yalıtımda çalışmasıdır. Çalıştırma `cpp_calistir` iledir.
+#[tauri::command]
+async fn c_derle(
+    app: AppHandle,
+    cpp: State<'_, CppState>,
+    session: storage::SessionKey,
+    oturum: u64,
+    kaynak: String,
+) -> Result<cpplab::DerlemeDto, CppHataDto> {
+    cpplab::ogrenci_izni()?;
+    let lab = cpp.lab()?.clone();
+    let key = (session.profile_id, session.epoch);
+    tauri::async_runtime::spawn_blocking(move || {
+        let yay = cpplab::pencereye(app, lab.clone());
+        lab.derle_c(oturum, &key, &kaynak, &yay)
+    })
+    .await
+    .map_err(cpp_havuz_hatasi)?
+    .map(Into::into)
+    .map_err(Into::into)
+}
+
+/// Arduino taslağı (0.9.7): ekranın küçük Arduino kitaplığıyla birleştirdiği metni öğrenci programı olarak derler.
+/// Yalıtım, sınırlar ve çalıştırma C++ ve C ile aynıdır; gerçek karta ya da seri porta erişim yoktur.
+#[tauri::command]
+async fn arduino_derle(
+    app: AppHandle,
+    cpp: State<'_, CppState>,
+    session: storage::SessionKey,
+    oturum: u64,
+    kaynak: String,
+) -> Result<cpplab::DerlemeDto, CppHataDto> {
+    cpplab::ogrenci_izni()?;
+    let lab = cpp.lab()?.clone();
+    let key = (session.profile_id, session.epoch);
+    tauri::async_runtime::spawn_blocking(move || {
+        let yay = cpplab::pencereye(app, lab.clone());
+        lab.derle_ogrenci(oturum, &key, &kaynak, &yay)
+    })
+    .await
+    .map_err(cpp_havuz_hatasi)?
+    .map(Into::into)
+    .map_err(Into::into)
+}
+
 #[tauri::command]
 async fn cpp_calistir(
     app: AppHandle,
@@ -869,6 +954,34 @@ fn close_request_seen(state: State<AppState>) {
     state.close_seen.store(true, Ordering::Relaxed);
 }
 
+/// Kapanışın aksadığı an ayar klasöründeki `kapanis-tanisi.txt` dosyasına yazılır (0.9.8). Yalnız saat,
+/// aşama ve ekran adı tutulur; dosya adı, kod ya da profil bilgisi yazılmaz. Son 40 satır saklanır.
+fn kapanis_tanisi(klasor: Option<&std::path::Path>, asama: &str) {
+    let Some(k) = klasor else { return };
+    let yol = k.join("kapanis-tanisi.txt");
+    let eski = std::fs::read_to_string(&yol).unwrap_or_default();
+    let an = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let mut l: Vec<&str> = eski.lines().collect();
+    let yeni = format!("{an} {asama}");
+    l.push(&yeni);
+    let bas = l.len().saturating_sub(40);
+    let _ = std::fs::create_dir_all(k);
+    let _ = std::fs::write(&yol, l[bas..].join("\n") + "\n");
+}
+
+/// Arayüz, çıkış penceresini ilk istekte gösteremediğini bildirir.
+#[tauri::command]
+fn close_request_problem(asama: String, state: State<AppState>) {
+    let temiz: String = asama
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '-' | '=' | '#' | '.'))
+        .take(160)
+        .collect();
+    kapanis_tanisi(state.settings_dir.as_deref(), &temiz);
+}
+
 /// Kullanıcı çıkışı onayladı. Bayrak yeniden onay döngüsünü önler.
 #[tauri::command]
 fn app_exit(app: tauri::AppHandle, state: State<AppState>) {
@@ -892,6 +1005,21 @@ fn should_prevent_close(state: &AppState) -> bool {
     *requested = Some(Instant::now());
     state.close_seen.store(false, Ordering::Relaxed);
     true
+}
+
+/// Arayüz isteği bir buçuk saniyede görmediyse istek bir kez daha gönderilir: tek bir kayıp olay
+/// kullanıcıyı ikinci kez Alt+F4'e basmak zorunda bırakmaz (0.9.8).
+fn kapatmayi_izle(webview: tauri::WebviewWindow) {
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(1500));
+        let state = webview.state::<AppState>();
+        if state.close_seen.load(Ordering::Relaxed) || state.exit_confirmed.load(Ordering::Relaxed)
+        {
+            return;
+        }
+        kapanis_tanisi(state.settings_dir.as_deref(), "gorulmedi yinelendi");
+        let _ = webview.emit(CLOSE_EVENT, ());
+    });
 }
 
 fn main() {
@@ -927,7 +1055,16 @@ fn main() {
                 app.path().resource_dir().ok().as_deref(),
             )));
             // C++ laboratuvarı boş başlar: iş parçacığı ve süreç cpp_ac/cpp_derle ile oluşur.
+            app.manage(sqlortam::SqlState::default());
+            // Gerçek MySQL ve SQL Server yalnız öğrenci isteyince açılır.
+            app.manage(sqlmotor::Motorlar::yeni(sqlmotor::klasor_coz(
+                app.path().app_local_data_dir().ok(),
+            )));
             app.manage(CppState::urun());
+            // Yapay zekâ boş başlar: süreç yalnız öğrenci isteyince yz_ac ile açılır.
+            app.manage(yapayzeka::YapayZeka::yeni(yapayzeka::klasor_coz(
+                app.path().app_local_data_dir().ok(),
+            )));
             app.manage(Profiles::new(storage::resolve_root(
                 app.path().app_data_dir().ok(),
             )));
@@ -940,6 +1077,18 @@ fn main() {
                 close_seen: AtomicBool::new(false),
                 measurement: std::env::var(MEASUREMENT_ENV).is_ok_and(|v| v == "1"),
             });
+            // Pencere burada kurulur, çünkü Python işçisinin yanıtına güvenlik başlığı eklenir.
+            let ayar = app.config().app.windows[0].clone();
+            tauri::WebviewWindowBuilder::from_config(app.handle(), &ayar)?
+                .on_web_resource_request(|istek, yanit| {
+                    if python_iscisi(istek.uri().path()) {
+                        yanit.headers_mut().insert(
+                            "Content-Security-Policy",
+                            tauri::http::HeaderValue::from_static(PYTHON_CSP),
+                        );
+                    }
+                })
+                .build()?;
             if let Some(main) = app.get_webview_window("main") {
                 window::apply_start(&main, &prefs);
             }
@@ -954,7 +1103,13 @@ fn main() {
                 WindowEvent::CloseRequested { api, .. } => {
                     if should_prevent_close(&state) {
                         api.prevent_close();
-                        let _ = webview.emit(CLOSE_EVENT, ());
+                        if let Err(e) = webview.emit(CLOSE_EVENT, ()) {
+                            kapanis_tanisi(
+                                state.settings_dir.as_deref(),
+                                &format!("gonderilemedi {e}"),
+                            );
+                        }
+                        kapatmayi_izle(webview.clone());
                     }
                 }
                 WindowEvent::Moved(_)
@@ -977,6 +1132,7 @@ fn main() {
             window_minimize,
             window_set_zoom,
             close_request_seen,
+            close_request_problem,
             app_exit,
             profile_list,
             profile_create,
@@ -1002,6 +1158,33 @@ fn main() {
             exercise_review_list,
             learning_state,
             exercise_attempt,
+            sqlortam::sql_ac,
+            sqlortam::sql_calistir,
+            sqlortam::sql_iptal,
+            sqlortam::sql_kapat,
+            sqlortam::sql_degerlendir,
+            sqlortam::sql_motorlar,
+            sqlmotor::motor_durum,
+            sqlmotor::motor_ac,
+            sqlmotor::motor_calistir,
+            sqlmotor::motor_iptal,
+            sqlmotor::motor_kapat,
+            sqlmotor::motor_indir,
+            sqlmotor::motor_indirme_durdur,
+            sqlmotor::motor_kaldir,
+            yapayzeka::yz_durum,
+            yapayzeka::yz_ac,
+            yapayzeka::yz_sor,
+            yapayzeka::yz_durdur,
+            yapayzeka::yz_kapat,
+            yapayzeka_indir::yz_indir,
+            yapayzeka_indir::yz_indirme_durdur,
+            yapayzeka_indir::yz_dogrula,
+            yapayzeka_indir::yz_kaldir,
+            yapayzeka_indir::yz_donanim,
+            yapayzeka_indir::yz_klasor_ac,
+            records_load,
+            records_save,
             practice_load,
             practice_save,
             lesson_visit,
@@ -1026,6 +1209,8 @@ fn main() {
             cpp_ac,
             cpp_derle,
             cpp_dosya_derle,
+            c_derle,
+            arduino_derle,
             cpp_calistir,
             cpp_iptal,
             cpp_girdi,
@@ -1040,6 +1225,8 @@ fn main() {
                 app.state::<LabState>().kapanis();
                 // C++: süren derleme ya da program durdurulur, iş klasörü silinir.
                 app.state::<CppState>().kapanis();
+                yapayzeka::kapanis(app);
+                sqlmotor::kapanis(app);
             }
         });
 }
@@ -1064,6 +1251,14 @@ mod tests {
     }
 
     #[test]
+    fn python_guvenlik_basligi_yalniz_isciye_eklenir() {
+        assert!(python_iscisi("/assets/pythonIsci-B3x_a9.js"));
+        assert!(!python_iscisi("/index.html"));
+        assert!(!python_iscisi("/assets/index-B3x_a9.js"));
+        assert!(!PYTHON_CSP.contains("ipc"));
+    }
+
+    #[test]
     fn response_matches_frontend_contract() {
         assert_eq!(super::system_check(), "praxbyte:ok");
     }
@@ -1077,6 +1272,18 @@ mod tests {
         assert!(should_prevent_close(&s));
         s.exit_confirmed.store(true, Ordering::Relaxed);
         assert!(!should_prevent_close(&s));
+    }
+
+    #[test]
+    fn close_diagnostics_stay_short() {
+        let k = std::env::temp_dir().join(format!("praxbyte-kapanis-{}", std::process::id()));
+        for n in 0..60 {
+            kapanis_tanisi(Some(&k), &format!("deneme {n}"));
+        }
+        let s = std::fs::read_to_string(k.join("kapanis-tanisi.txt")).unwrap();
+        assert_eq!(s.lines().count(), 40);
+        assert!(s.trim_end().ends_with("deneme 59"));
+        std::fs::remove_dir_all(&k).unwrap();
     }
 
     #[test]

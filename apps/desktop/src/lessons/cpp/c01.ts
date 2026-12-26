@@ -222,7 +222,7 @@ const ilkProgram: LessonContent = {
     },
     {
       mistake: "Deyimin sonundaki noktalı virgülü unutmak",
-      why: "Derleyici deyimin nerede bittiğini anlayamaz ve çoğu zaman bir sonraki satırda hata bildirir.",
+      why: "Derleyici deyimin nerede bittiğini anlayamaz. Clang (PraxByte’taki derleyici) o satırın sonunu, MSVC bir sonraki satırı gösterir.",
       fix: "Her deyimi noktalı virgülle bitir. #include satırına ve } işaretinden sonra noktalı virgül konmaz.",
     },
     {
@@ -1237,7 +1237,7 @@ const calismaSirasi: LessonContent = {
     },
   ],
   realWorld: [
-    "Ekipler kodu ortak okur; işlevi açıklayan kısa yorumlar ve tutarlı girinti, başkasının yazdığı programı anlamayı hızlandırır.",
+    "Ekipler kodu ortak okur; fonksiyonu açıklayan kısa yorumlar ve tutarlı girinti, başkasının yazdığı programı anlamayı hızlandırır.",
     "Bir hata ararken şüpheli satırı geçici olarak yorum içine almak, sorunun o satırdan gelip gelmediğini anlamanın hızlı bir yoludur.",
   ],
   exercises: [

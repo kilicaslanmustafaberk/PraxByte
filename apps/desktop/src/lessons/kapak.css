@@ -1,12 +1,30 @@
 /* Eğitim kapakları (0.9.1). Dilin rengi yalnız o dilin görselinde ve sahnesinde kullanılır. */
 [data-egitim="asm8086"] {
-  --dil: var(--accent);
+  --dil: var(--hat-asm);
 }
 [data-egitim="cpp"] {
-  --dil: var(--blue);
+  --dil: var(--hat-cpp);
 }
 [data-egitim="tsql"] {
-  --dil: var(--teal);
+  --dil: var(--hat-sql);
+}
+[data-egitim="javascript"] {
+  --dil: var(--hat-js);
+}
+[data-egitim="web"] {
+  --dil: var(--hat-web);
+}
+[data-egitim="git"] {
+  --dil: var(--hat-git);
+}
+[data-egitim="python"] {
+  --dil: var(--hat-py);
+}
+[data-egitim="c"] {
+  --dil: var(--hat-c);
+}
+[data-egitim="elektronik"] {
+  --dil: var(--hat-elk);
 }
 .pb-kapak {
   position: relative;

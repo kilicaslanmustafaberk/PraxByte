@@ -3,7 +3,7 @@
 Yeniden üretilebilen derleme artıklarını bulur. Varsayılan olarak yalnız listeler; silmek için -Uygula gerekir.
 
 .DESCRIPTION
-Yalnız aşağıdaki sabit yollara bakar; başka klasör kabul etmez. Kaynak koda, profillere, raporlara, günlük kuruluma,
+Yalnız aşağıdaki sabit yollara bakar; korunan-adaylar.txt içindeki doğrulama adaylarını silmez; başka klasör kabul etmez. Kaynak koda, profillere, raporlara, günlük kuruluma,
 derleyici paketlerine ve ölçüm kayıtlarına dokunmaz. Derleme sürüyorsa, yolda bağlantı (junction ya da symlink) varsa
 veya klasörde Git'in izlediği dosya varsa o öğeyi silmez.
 
@@ -33,8 +33,11 @@ foreach ($tur in 'debug', 'release') {
     }
 }
 if (Test-Path -LiteralPath $hedef) {
-    # Yalnız en yeni doğrulama adayı kalır. Günlük kurulum bu klasörden bağımsızdır.
-    Get-ChildItem -LiteralPath $hedef -Directory -Filter 'aday-*' | Sort-Object LastWriteTime -Descending | Select-Object -Skip 1 |
+    # En yeni doğrulama adayı ile korunan-adaylar.txt içindekiler kalır. Günlük kurulum bu klasörden bağımsızdır.
+    # Liste okunamıyorsa hiçbir aday silinmez; korunması istenen bir sürüm yanlışlıkla gitmesin.
+    $liste = Join-Path $PSScriptRoot 'korunan-adaylar.txt'
+    $korunan = if (Test-Path -LiteralPath $liste) { @(Get-Content -LiteralPath $liste -Encoding UTF8 | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') }) } else { @('*') }
+    Get-ChildItem -LiteralPath $hedef -Directory -Filter 'aday-*' | Sort-Object LastWriteTime -Descending | Select-Object -Skip 1 | Where-Object { $ad = $_.Name; -not ($korunan | Where-Object { $ad -like $_ }) } |
         ForEach-Object { Add-Aday $_.FullName 'Eski doğrulama adayı' }
 }
 foreach ($y in 'crates\wasi-kosucu', 'crates\lab8086', 'research\cpp-lab\wasi\kosucu', 'research\cpu-fizibilite\marty-prototip') {

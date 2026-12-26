@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { cev, cevAd } from "../dil";
 import { type KodDili, kodParcalari } from "./kodRengi";
 import { bin, hex2, hex4 } from "./sim8086";
 import { soruOzeti } from "./soru.ts";
@@ -35,7 +36,7 @@ export function formatValue(
   v: number | null,
   format: "dec" | "hex" | "bin" = "dec",
 ): string {
-  if (v === null) return "tanımsız";
+  if (v === null) return cev("tanımsız");
   if (FLAG_KEY.test(key.toUpperCase())) return String(v);
   const byte = BYTE_KEY.test(key);
   const h = byte ? hex2(v) : hex4(v);
@@ -47,7 +48,7 @@ export function formatValue(
 const label = (k: string) => {
   const m = /^([bw]):(.+)$/i.exec(k);
   if (!m) return k;
-  return `${m[1]?.toLowerCase() === "b" ? "bayt" : "sözcük"} [${m[2]}]`;
+  return `${m[1]?.toLowerCase() === "b" ? "bayt" : cev("sözcük")} [${m[2]}]`;
 };
 
 /** Bir yanıt denetiminin kaydı; öğrencinin yanıtı kayda girmez (K35). */
@@ -74,6 +75,7 @@ export function ExerciseCard(props: {
   sabit?: boolean;
   /** Soru önceki açılışta yanıtlandıysa “Kontrol et” öne çıkmaz. */
   yanitlandi?: boolean;
+  dil?: KodDili;
 }) {
   const { gen } = props;
   const [seed, setSeed] = useState(props.initialSeed);
@@ -91,6 +93,7 @@ export function ExerciseCard(props: {
       fromReview={pending === seed}
       sabit={props.sabit}
       yanitlandi={props.yanitlandi}
+      dil={props.dil}
       onRetry={() => setRound((r) => r + 1)}
       onNew={
         props.sabit ? undefined : () => setSeed(nextSeed(gen, seed, drawSeed))
@@ -112,6 +115,54 @@ export function ExerciseCard(props: {
   );
 }
 
+/** Sorunun metni, başlangıç değerleri ve tabloları. */
+export function SoruVerisi({ ex }: { ex: Exercise }) {
+  return (
+    <>
+      <p>{ex.prompt}</p>
+      {ex.init && Object.keys(ex.init).length > 0 && (
+        <p className="pb-ex-init">
+          {cev(
+            "Başlangıç: {0}",
+            Object.entries(ex.init)
+              .map(([k, v]) => `${label(k)} = ${formatValue(k, v ?? 0)}`)
+              .join(", "),
+          )}
+        </p>
+      )}
+      {ex.tablo && ex.kind !== "rows" && (
+        <TabloGorunumu
+          ad={ex.tablo.ad}
+          sutunlar={ex.tablo.sutunlar}
+          satirlar={ex.tablo.satirlar}
+        />
+      )}
+      {ex.tablolar && (
+        <div className="pb-sql-ikili">
+          {ex.tablolar.map((t) => (
+            <TabloGorunumu
+              key={t.ad}
+              ad={t.ad}
+              sutunlar={t.sutunlar}
+              satirlar={t.satirlar}
+            />
+          ))}
+        </div>
+      )}
+      {ex.sonuc && (
+        <TabloGorunumu
+          ad={cev("İstenen sonuç · {0} satır", ex.sonuc.satirlar.length)}
+          sutunlar={ex.sonuc.sutunlar.map((s) => ({
+            ...s,
+            anahtar: undefined,
+          }))}
+          satirlar={ex.sonuc.satirlar}
+        />
+      )}
+    </>
+  );
+}
+
 function ExerciseBody(props: {
   ex: Exercise;
   fromReview: boolean;
@@ -120,6 +171,7 @@ function ExerciseBody(props: {
   /** Sonraki soruya kart dışındaki düğmeyle geçilir; yanıttan sonra asıl işlem odur. */
   sabit?: boolean;
   yanitlandi?: boolean;
+  dil?: KodDili;
   onSolution: () => void;
   onCheck: (v: Verdict) => void;
 }) {
@@ -165,7 +217,11 @@ function ExerciseBody(props: {
       setWrong((w) => w + 1);
       setResult({
         status: "wrong",
-        message: `Henüz değil. ${v.message}${hint ? ` İpucu: ${hint}` : ""}`,
+        message: cev(
+          "Henüz değil. {0}{1}",
+          v.message,
+          hint ? cev(" İpucu: {0}", hint) : "",
+        ),
       });
     } else setResult(v);
   };
@@ -174,52 +230,17 @@ function ExerciseBody(props: {
   return (
     <section className="pb-ex" aria-labelledby={titleId}>
       <header className="pb-ex-head">
-        <span className="pb-ex-level">{ex.level}</span>
+        <span className="pb-ex-level">{cevAd(ex.level)}</span>
         <h3 id={titleId}>{ex.title}</h3>
       </header>
       {props.fromReview && (
         <p className="pb-ex-review" role="note">
-          Daha önce yanlış yanıtladığın örnek. Doğru çözünce tekrar listesinden
-          çıkar.
+          {cev(
+            "Daha önce yanlış yanıtladığın örnek. Doğru çözünce tekrar listesinden çıkar.",
+          )}
         </p>
       )}
-      <p>{ex.prompt}</p>
-      {ex.init && Object.keys(ex.init).length > 0 && (
-        <p className="pb-ex-init">
-          {`Başlangıç: ${Object.entries(ex.init)
-            .map(([k, v]) => `${label(k)} = ${formatValue(k, v ?? 0)}`)
-            .join(", ")}`}
-        </p>
-      )}
-      {ex.tablo && ex.kind !== "rows" && (
-        <TabloGorunumu
-          ad={ex.tablo.ad}
-          sutunlar={ex.tablo.sutunlar}
-          satirlar={ex.tablo.satirlar}
-        />
-      )}
-      {ex.tablolar && (
-        <div className="pb-sql-ikili">
-          {ex.tablolar.map((t) => (
-            <TabloGorunumu
-              key={t.ad}
-              ad={t.ad}
-              sutunlar={t.sutunlar}
-              satirlar={t.satirlar}
-            />
-          ))}
-        </div>
-      )}
-      {ex.sonuc && (
-        <TabloGorunumu
-          ad={`İstenen sonuç · ${ex.sonuc.satirlar.length} satır`}
-          sutunlar={ex.sonuc.sutunlar.map((s) => ({
-            ...s,
-            anahtar: undefined,
-          }))}
-          satirlar={ex.sonuc.satirlar}
-        />
-      )}
+      <SoruVerisi ex={ex} />
       {ex.kind === "write" ? (
         <WriteInput ex={ex} value={lines} onChange={setLines} onEnter={check} />
       ) : ex.kind === "fill" ? (
@@ -229,13 +250,13 @@ function ExerciseBody(props: {
         (ex.tablo || ex.tablolar ? (
           <SorguMetni satirlar={ex.code} />
         ) : (
-          <Code lines={ex.code} />
+          <Code lines={ex.code} dil={props.dil} />
         ))
       )}
       {ex.kind === "rows" && (
         <>
           <TabloGorunumu
-            ad={`${ex.tablo.ad} · dönecek satırları işaretle`}
+            ad={cev("{0} · dönecek satırları işaretle", ex.tablo.ad)}
             sutunlar={ex.tablo.sutunlar}
             satirlar={ex.tablo.satirlar}
             secim={{
@@ -257,23 +278,27 @@ function ExerciseBody(props: {
                 setSatirlar(new Set());
               }}
             />
-            Hiçbir satır dönmez
+            {cev("Hiçbir satır dönmez")}
           </label>
         </>
       )}
       {ex.input && ex.input.length > 0 && (
         <div className="pb-ex-init">
-          <span>Klavyeden girilenler (her satırın sonunda Enter):</span>
+          <span>
+            {cev("Klavyeden girilenler (her satırın sonunda Enter):")}
+          </span>
           <pre className="pb-io">{ex.input.join("\n")}</pre>
         </div>
       )}
       {ex.kind === "output" && (
         <label className="pb-ex-output">
           {ex.input?.length
-            ? "Ekran çıktısı (her satırı ayrı satıra yaz; klavyeden girilenleri yazma, yalnız programın yazdıkları)"
-            : "Ekran çıktısı (her satırı ayrı satıra yaz)"}
+            ? cev(
+                "Ekran çıktısı (her satırı ayrı satıra yaz; klavyeden girilenleri yazma, yalnız programın yazdıkları)",
+              )
+            : cev("Ekran çıktısı (her satırı ayrı satıra yaz)")}
           <textarea
-            aria-label="Tahmin ettiğin çıktı"
+            aria-label={cev("Tahmin ettiğin çıktı")}
             spellCheck={false}
             rows={Math.max(2, ex.expected.length + 1)}
             value={outText}
@@ -284,10 +309,15 @@ function ExerciseBody(props: {
       {ex.kind === "fill" && (
         <p className="pb-demo-note">
           {ex.sql
-            ? "Yazdığın parça burada çalıştırılmaz. Doğru yazımlarla ve onların eşdeğerleriyle karşılaştırılır."
-            : "Yazdığın kod burada derlenmez. Doğru yazımlarla ve onların eşdeğerleriyle karşılaştırılır."}{" "}
-          Doğru olduğundan emin olduğun farklı bir yazım reddedilirse açıklamalı
-          çözüme bak.
+            ? cev(
+                "Yazdığın parça burada çalıştırılmaz. Doğru yazımlarla ve onların eşdeğerleriyle karşılaştırılır.",
+              )
+            : cev(
+                "Yazdığın kod burada derlenmez. Doğru yazımlarla ve onların eşdeğerleriyle karşılaştırılır.",
+              )}{" "}
+          {cev(
+            "Doğru olduğundan emin olduğun farklı bir yazım reddedilirse açıklamalı çözüme bak.",
+          )}
         </p>
       )}
       {ex.kind === "choice" && (
@@ -307,7 +337,7 @@ function ExerciseBody(props: {
           }
           onClick={check}
         >
-          Kontrol et
+          {cev("Kontrol et")}
         </button>
         <button
           type="button"
@@ -317,14 +347,14 @@ function ExerciseBody(props: {
             setShowSolution(true);
           }}
         >
-          Çözümü göster
+          {cev("Çözümü göster")}
         </button>
         <button
           type="button"
           className="pb-button pb-button-sade"
           onClick={props.onRetry}
         >
-          Aynı soruyu tekrar çöz
+          {cev("Aynı soruyu tekrar çöz")}
         </button>
         {props.onNew && (
           <button
@@ -332,7 +362,7 @@ function ExerciseBody(props: {
             className="pb-button pb-button-sade"
             onClick={props.onNew}
           >
-            Soruyu değiştir
+            {cev("Soruyu değiştir")}
           </button>
         )}
       </div>
@@ -349,10 +379,14 @@ function ExerciseBody(props: {
         </p>
       )}
       {showSolution && (
-        <section className="pb-ex-solution" aria-label="Açıklamalı çözüm">
-          <strong>Açıklamalı çözüm</strong>
-          {ex.solution.map((s) => (
-            <p key={s}>{s}</p>
+        <section
+          className="pb-ex-solution"
+          aria-label={cev("Açıklamalı çözüm")}
+        >
+          <strong>{cev("Açıklamalı çözüm")}</strong>
+          {ex.solution.map((s, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: aynı cümle birden çok adımda geçebilir
+            <p key={i}>{s}</p>
           ))}
         </section>
       )}
@@ -372,7 +406,7 @@ export function Code({
   dil?: KodDili;
 }) {
   return (
-    <ol className="pb-code" aria-label="Kod">
+    <ol className="pb-code" aria-label={cev("Kod")}>
       {lines.map((l, i) => (
         <li
           // biome-ignore lint/suspicious/noArrayIndexKey: satırlar sabit sırada
@@ -399,7 +433,7 @@ export function Code({
   );
 }
 
-function ChoiceInputs(props: {
+export function ChoiceInputs(props: {
   ex: ChoiceExercise;
   value: Record<string, string>;
   onChange: (v: Record<string, string>) => void;
@@ -407,7 +441,12 @@ function ChoiceInputs(props: {
   return (
     <div className="pb-ex-fields">
       {props.ex.questions.map((q) => (
-        <fieldset key={q.id} className="pb-ex-choice">
+        <fieldset
+          key={q.id}
+          className="pb-ex-choice"
+          // Uzun seçenekler yan yana sıkışmasın; her biri kendi satırında okunur.
+          data-uzun={q.options.some((o) => o.length > 24) || undefined}
+        >
           <legend>{q.label}</legend>
           {q.options.map((o) => (
             <label key={o}>
@@ -436,9 +475,9 @@ function PredictInputs(props: {
     <div className="pb-ex-fields">
       {props.ex.fields.map((f) => (
         <label key={f.key} className="pb-ex-reg">
-          {`${f.label}${f.format === "hex" ? " (onaltılık)" : f.format === "bin" ? " (ikilik)" : f.format === "real" ? " (ondalıklı olabilir)" : ""} =`}
+          {`${f.label}${f.format === "hex" ? cev(" (onaltılık)") : f.format === "bin" ? cev(" (ikilik)") : f.format === "real" ? cev(" (ondalıklı olabilir)") : ""} =`}
           <input
-            aria-label={`${f.label} değeri`}
+            aria-label={cev("{0} değeri", f.label)}
             spellCheck={false}
             maxLength={f.format === "flag" ? 1 : 24}
             value={props.value[f.key] ?? ""}
@@ -452,14 +491,14 @@ function PredictInputs(props: {
   );
 }
 
-function WriteInput(props: {
+export function WriteInput(props: {
   ex: WriteExercise;
   value: string[];
   onChange: (v: string[]) => void;
   onEnter: () => void;
 }) {
   return (
-    <ol className="pb-code" aria-label="Tamamlanacak kod">
+    <ol className="pb-code" aria-label={cev("Tamamlanacak kod")}>
       {props.ex.code.map((l, i) => {
         const k = props.ex.blanks.indexOf(i);
         return (
@@ -470,10 +509,10 @@ function WriteInput(props: {
                 className="pb-code-blank"
                 aria-label={
                   props.ex.blanks.length > 1
-                    ? `Eksik satır ${k + 1}`
-                    : "Eksik satır"
+                    ? cev("Eksik satır {0}", k + 1)
+                    : cev("Eksik satır")
                 }
-                placeholder="komutu yaz"
+                placeholder={cev("komutu yaz")}
                 spellCheck={false}
                 maxLength={60}
                 value={props.value[k] ?? ""}
@@ -497,7 +536,7 @@ function WriteInput(props: {
 }
 
 /** Eksik kod: koddaki her `___` yerine bir giriş kutusu açılır. */
-function FillInput(props: {
+export function FillInput(props: {
   ex: FillExercise;
   value: string[];
   onChange: (v: string[]) => void;
@@ -506,7 +545,7 @@ function FillInput(props: {
   let k = 0;
   const total = props.ex.accept.length;
   return (
-    <ol className="pb-code" aria-label="Tamamlanacak kod">
+    <ol className="pb-code" aria-label={cev("Tamamlanacak kod")}>
       {props.ex.code.map((l, i) => {
         const parts = l.split("___");
         return (
@@ -524,7 +563,9 @@ function FillInput(props: {
                 <span key={j}>
                   <input
                     className="pb-code-blank pb-code-inline"
-                    aria-label={total > 1 ? `Boşluk ${n + 1}` : "Boşluk"}
+                    aria-label={
+                      total > 1 ? cev("Boşluk {0}", n + 1) : cev("Boşluk")
+                    }
                     spellCheck={false}
                     maxLength={80}
                     // Kutu yazdıkça genişler; cevabın başı görünür kalır.

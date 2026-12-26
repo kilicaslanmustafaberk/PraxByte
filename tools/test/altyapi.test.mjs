@@ -79,3 +79,16 @@ test("her koşunun kendi sonuç klasörü vardır; yalnız eski ve bitmiş koşu
 		rmSync(ust, { recursive: true, force: true });
 	}
 });
+
+test("eksik, başka grupta veya yanlış yazılmış test sessizce atlanmaz", () => {
+	for (const secim of ["--yalniz=kalite,olmayan-test", "--yalniz=kalite,daily", "--yalniz", "--yalniz="]) {
+		const r = spawnSync("node", [join(import.meta.dirname, "calistir.mjs"), "arka", secim], { encoding: "utf8", windowsHide: true });
+		assert.equal(r.status, 2, secim);
+	}
+});
+
+test("açıkça seçilen özel sınama EXE olmadan başarı bildirmez", () => {
+	const r = spawnSync("node", [join(import.meta.dirname, "calistir.mjs"), "gizli", "--yalniz=cpp-ogrenci-sinama"], { encoding: "utf8", windowsHide: true });
+	assert.equal(r.status, 1);
+	assert.match(r.stdout, /ÇALIŞMADI/);
+});

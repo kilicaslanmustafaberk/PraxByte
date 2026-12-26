@@ -126,9 +126,24 @@ try {
 		await t.tikla(menu("Home"));
 		await t.bekle(`${q("h1")}?.innerText.startsWith("Hello, ")`);
 		await t.bekle(q(".pb-hero button"));
-		assert.match(await t.d(`${q(".pb-rail")}.innerText.replace(/\\s+/g, " ")`), /Home Courses Labs Code editor My notes Help Settings/);
+		assert.match(await t.d(`${q(".pb-rail")}.innerText.replace(/\\s+/g, " ")`), /Home Courses Map Labs Code editor My notes Help Settings/);
 		assert.equal(await t.d("document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight"), true);
 		await cek("dil-denemesi");
+		// Üç eğitimden birer ders: dil değişince anlatım İngilizce, kod ve alıştırmalar aynı kalır.
+		for (const [id, ad] of [["cpp.c02-degiskenler", "Variables"], ["asm8086.a02-isaretci-indis", "Pointer and index registers"], ["tsql.t02-where", "WHERE and comparison operators"]]) {
+			await t.git({ screen: "lessons", lesson: id });
+			await t.bekle(q(".pb-yerimi"));
+			const soru = `document.querySelectorAll(".pb-ex").length`;
+			await t.bekle(q(".pb-ex"));
+			const once = await t.d(soru);
+			await t.d(`import("/src/dil/index.ts").then((m) => m.dilDene())`);
+			await t.tikla(q(".pb-yerimi"));
+			await t.bekle(`${q("h1")}?.innerText === ${JSON.stringify(ad)}`);
+			assert.match(await t.d(`${q(".pb-lesson-page")}.innerText`), /Why learn this\?/);
+			assert.equal(await t.d(soru), once);
+			assert.equal(await t.d("document.documentElement.scrollWidth <= innerWidth"), true);
+			await cek(`dil-ders-${id.split(".")[0]}`);
+		}
 		await t.git({ screen: "start" });
 		await t.tikla(menu("Ayarlar"));
 		assert.equal(await t.d(`/English|İngilizce/.test(${q(".pb-settings")}.innerText)`), false);

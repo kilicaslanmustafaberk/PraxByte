@@ -1,6 +1,7 @@
 // Sözlük ve eğitim araması (0.8.8). Gerçek katalog, dizin ve terim verisiyle çalışır.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import {
   aramaDizini,
@@ -9,8 +10,16 @@ import {
   terimAra,
 } from "../../src/lessons/arama.ts";
 import { CATALOG } from "../../src/lessons/catalog.ts";
+import { parseNumber, read, run } from "../../src/lessons/sim8086.ts";
+import { ASM_TERIMLERI } from "../../src/lessons/terimAsm.ts";
 import { AYRINTILAR } from "../../src/lessons/terimAyrintilari.ts";
+import { CPP_TERIMLERI } from "../../src/lessons/terimCpp.ts";
+import { TERIM_EKLERI } from "../../src/lessons/terimEkleri.ts";
+import { JS_TERIMLERI } from "../../src/lessons/terimJs.ts";
 import { EKLER, sozluk } from "../../src/lessons/terimler.ts";
+import { SQL_TERIMLERI } from "../../src/lessons/terimSql.ts";
+import { WEB_TERIMLERI } from "../../src/lessons/terimWeb.ts";
+import { TABLOLAR } from "../../src/lessons/tsql/veri.ts";
 
 const DIZIN = JSON.parse(
   readFileSync(
@@ -31,6 +40,7 @@ test("sözlük ekleri ve karıştırılan terimler var olan kayıtları gösteri
   for (const [anahtar, ek] of [
     ...Object.entries(EKLER),
     ...Object.entries(AYRINTILAR),
+    ...Object.entries(TERIM_EKLERI),
   ]) {
     assert.ok(ADLAR.has(anahtar), anahtar);
     for (const [hedef, fark] of ek.karisan ?? []) {
@@ -131,4 +141,157 @@ test("sözlük alfabetik sıralanır ve dile göre süzülür", () => {
   assert.ok(terimler("", "tsql").every((k) => k.startsWith("tsql|")));
   assert.equal(terimler("index")[0], "tsql|index");
   assert.equal(terimler("pointer", "cpp")[0], "cpp|pointer");
+});
+
+test("0.9.4 terim ekleri tam; Assembly ve SQL örnekleri yazıldığı gibi çalışır", () => {
+  const l = Object.entries(TERIM_EKLERI);
+  assert.ok(l.length >= 75);
+  const db = new DatabaseSync(":memory:");
+  for (const t of TABLOLAR) {
+    db.exec(`CREATE TABLE ${t.ad} (${t.sutunlar.map((s) => s.ad).join(", ")})`);
+    const e = db.prepare(
+      `INSERT INTO ${t.ad} VALUES (${t.sutunlar.map(() => "?").join(",")})`,
+    );
+    for (const r of t.satirlar) e.run(...r);
+  }
+  for (const [k, t] of l) {
+    assert.ok(!EKLER[k] && !AYRINTILAR[k], `${k} zaten ayrıntılı`);
+    for (const x of [t.neden, t.hata]) assert.match(x, /[.]$/, k);
+    if (k.startsWith("asm8086|"))
+      assert.equal(
+        run(t.ornek.split("\n"), {}, { trace: false }).error,
+        null,
+        k,
+      );
+    // DECLARE, SET, TOP ve DATEDIFF yalnız SQL Server'da vardır.
+    if (
+      k.startsWith("tsql|") &&
+      !/DECLARE|SET TRANS|TOP|DATEDIFF/.test(t.ornek)
+    )
+      assert.doesNotThrow(() => db.exec(t.ornek.replaceAll("N'", "'")), k);
+  }
+  db.close();
+});
+
+test("0.9.5: her JavaScript teriminin örneği var ve yorumda yazan çıktıyı verir", async () => {
+  const js = TERIMLER.filter((t) => t.dil === "javascript");
+  assert.equal(Object.keys(JS_TERIMLERI).length, js.length);
+  const Calistir = (async () => {}).constructor;
+  let calisan = 0;
+  for (const t of js) {
+    assert.ok(t.ornek && t.neden && t.hata, `${t.anahtar}: eksik alan`);
+    for (const [k] of t.karisan ?? [])
+      assert.ok(ADLAR.has(k), `${t.anahtar}: ${k} yok`);
+    // import ve export yalnız modülde geçerlidir; yazımı ad satırları ayıklanarak denetlenir.
+    const kod = t.ornek.replace(/^import .*$/gm, "").replace(/^export /gm, "");
+    // Katı kip: örnekler modüldeki gibi davranır.
+    const f = new Calistir("console", `"use strict";\n${kod}`);
+    const beklenen = [
+      ...t.ornek.matchAll(/console\.log\(.*\)[;)]* \/\/ (.+)$/gm),
+    ].map((m) => m[1]);
+    if (!beklenen.length) continue;
+    const cikti = [];
+    await f({ log: (...a) => cikti.push(a.map(String).join(" ")) });
+    await new Promise((r) => setTimeout(r, 5));
+    // Asenkron örneklerde yazılma sırası satır sırasından farklıdır.
+    assert.deepEqual(cikti.sort(), beklenen.sort(), t.anahtar);
+    calisan++;
+  }
+  assert.ok(calisan >= 95, `yalnız ${calisan} örnek çalıştı`);
+});
+
+test("0.9.5: her SQL teriminin örneği var; standart SQL olanlar ders tablolarında çalışır", () => {
+  const l = TERIMLER.filter((t) => t.dil === "tsql");
+  for (const t of l) {
+    assert.ok(t.ornek, `${t.anahtar}: örnek yok`);
+    for (const [k] of t.karisan ?? [])
+      assert.ok(ADLAR.has(k), `${t.anahtar}: ${k} yok`);
+  }
+  // Yalnız SQL Server'da bulunan yazımlar burada çalıştırılamaz.
+  const yalnizTsql =
+    /DECLARE|\bSET (TRANS|XACT|STAT|SHOW)|TOP \(|DATE(ADD|DIFF|PART)|CONVERT|ISNULL|IDENTITY|OUTPUT|TRUNCATE|BEGIN|#|CREATE (PROC|FUNC|TRIG)|^GO$|@@|THROW|STATISTICS|tempdb|XACT_|\bLEN\(|FETCH NEXT|CONCAT/m;
+  const db = new DatabaseSync(":memory:");
+  for (const t of TABLOLAR) {
+    db.exec(`CREATE TABLE ${t.ad} (${t.sutunlar.map((s) => s.ad).join(", ")})`);
+    const e = db.prepare(
+      `INSERT INTO ${t.ad} VALUES (${t.sutunlar.map(() => "?").join(",")})`,
+    );
+    for (const r of t.satirlar) e.run(...r);
+  }
+  let calisan = 0;
+  for (const [k, t] of Object.entries(SQL_TERIMLERI)) {
+    if (yalnizTsql.test(t.ornek)) continue;
+    db.exec("SAVEPOINT d");
+    assert.doesNotThrow(() => db.exec(t.ornek.replaceAll("N'", "'")), k);
+    db.exec("ROLLBACK TO d");
+    calisan++;
+  }
+  db.close();
+  assert.ok(calisan >= 60, `yalnız ${calisan} örnek çalıştı`);
+});
+
+test("0.9.5: Assembly terim örnekleri çalışır ve yazılan sonucu verir", () => {
+  const hatalar = [];
+  let sonuclu = 0;
+  for (const [k, t] of Object.entries(ASM_TERIMLERI)) {
+    if (!ADLAR.has(k)) hatalar.push(`${k}: terim yok`);
+    // Yoklama örneği aygıtı bekler; benzetimde aygıt olmadığı için bitmez.
+    if (k === "asm8086|polling") continue;
+    const s = run(t.ornek.split("\n"), {}, { trace: false });
+    if (s.error) {
+      hatalar.push(`${k}: ${JSON.stringify(s.error)}`);
+      continue;
+    }
+    for (const [, ad, d] of (
+      /^; Sonuç: (.*)$/m.exec(t.ornek)?.[1] ?? ""
+    ).matchAll(/(\w+) = ('.'|\w+)/g)) {
+      const beklenen = d[0] === "'" ? d.charCodeAt(1) : parseNumber(d);
+      const deger = read(s.state, ad);
+      if (deger !== beklenen)
+        hatalar.push(`${k}: ${ad} = ${deger}, beklenen ${d}`);
+      sonuclu++;
+    }
+  }
+  assert.deepEqual(hatalar, []);
+  assert.ok(sonuclu >= 120);
+});
+
+test("0.9.5: sözlükteki bütün terimlerin örneği vardır", () => {
+  for (const [k, t] of Object.entries({
+    ...CPP_TERIMLERI,
+    ...ASM_TERIMLERI,
+    ...WEB_TERIMLERI,
+  })) {
+    assert.ok(ADLAR.has(k), `${k}: terim yok`);
+    for (const x of [t.neden, t.hata]) assert.match(x, /[.!]$/, k);
+    for (const [b] of t.karisan ?? [])
+      assert.ok(ADLAR.has(b), `${k}: ${b} yok`);
+  }
+  assert.deepEqual(
+    TERIMLER.filter((t) => !t.ornek),
+    [],
+  );
+});
+
+test("gündelik sözcükler ilgili dersi ilk üçte getirir; anlatılmayan konu boş döner", () => {
+  for (const [q, ders] of [
+    ["buton", "web.w12-dugme-ve-gonderme"],
+    ["arka plan", "web.w03-renk-ve-yazi"],
+    ["font", "web.w03-renk-ve-yazi"],
+    ["telefon", "web.w06-duyarli-tasarim"],
+    ["animasyon", "web.w06-gecis-ve-hareket"],
+    ["görsel", "web.w00-baglantilar-ve-resimler"],
+    ["kullanıcıdan veri alma", "cpp.c02-cin"],
+    ["ekrana yazdırma", "cpp.c01-cout"],
+    ["setTimeout", "javascript.j09-asenkron"],
+    ["internet", "javascript.j09-fetch"],
+    ["click", "javascript.j08-olaylar"],
+    ["mod alma", "cpp.c03-aritmetik"],
+    ["sql injection", "javascript.j11-guvenli-kod"],
+    ["performans", "cpp.c22-karmasiklik"],
+    ["limit", "tsql.t03-top"],
+    ["arduino", "elektronik.e05-karti-taniyalim"],
+  ])
+    assert.ok(dersler(q).slice(0, 3).includes(ders), `${q}: ${dersler(q)}`);
+  assert.deepEqual(dersler("pivot"), []);
 });

@@ -1,28 +1,39 @@
+import { cev } from "../dil";
 import { Dialog } from "../ui/Dialog";
 import { Icon } from "../ui/icons";
 
 const SHORTCUTS: Array<[string, string]> = [
-  ["F11", "Tam ekran ile pencere modu arasında geç"],
+  ["F5 / Shift+F5", cev("Laboratuvarda programı çalıştır / durdur")],
+  ["F11", cev("Tam ekran ile pencere modu arasında geç")],
   [
     "Esc",
-    "Açık pencereyi veya menüyü kapat; editör dışında geri git; ana sayfada çıkış paneli",
+    cev(
+      "Açık pencereyi veya menüyü kapat; editör dışında geri git; ana sayfada çıkış paneli",
+    ),
   ],
   [
-    "Alt+Sol / Alt+Sağ",
-    "Önceki ya da sonraki sayfa; mouse yan tuşları da aynı işi yapar (kod editöründeyken editörün kısayoludur)",
+    cev("Alt+Sol / Alt+Sağ"),
+    cev(
+      "Önceki ya da sonraki sayfa; mouse yan tuşları da aynı işi yapar (kod editöründeyken editörün kısayoludur)",
+    ),
   ],
-  ["Esc, sonra Tab", "CodeMirror'dan klavyeyle çık"],
-  ["Ctrl+M", "Monaco'da Tab tuşunu odak geçişine çevir"],
-  ["Ctrl+Boşluk", "Öneri listesini aç (tamamlama açıksa)"],
+  [cev("Esc, sonra Tab"), cev("CodeMirror'dan klavyeyle çık")],
+  ["Ctrl+M", cev("Monaco'da Tab tuşunu odak geçişine çevir")],
+  [cev("Ctrl+Boşluk"), cev("Öneri listesini aç (tamamlama açıksa)")],
   [
     "Ctrl+S",
-    "Bekleyen taslağı hemen kaydet (kalıcı kayıt için profil gerekir)",
+    cev(
+      "Son yazdığını hemen kaydet; laboratuvarlar ve kod editörü zaten kendiliğinden de kaydeder",
+    ),
   ],
-  ["Ctrl+F", "Bul"],
-  ["Ctrl+H", "Değiştir (Monaco); CodeMirror'da bul panelindeki değiştir alanı"],
-  ["Ctrl+Z / Ctrl+Y", "Geri al / yinele"],
-  ["Ctrl+Alt+H", "Editörden ana sayfaya dön"],
-  ["Ok tuşları", "Odaklı panel ayırıcıyı taşı (Shift ile daha hızlı)"],
+  ["Ctrl+F", cev("Bul")],
+  ["Ctrl+H", cev("Bul ve değiştir")],
+  ["Ctrl+Z / Ctrl+Y", cev("Geri al / yinele")],
+  ["Ctrl+Alt+H", cev("Editörden ana sayfaya dön")],
+  [
+    cev("Ok tuşları"),
+    cev("Odaklı panel ayırıcıyı taşı (Shift ile daha hızlı)"),
+  ],
 ];
 
 export function HelpDialog({
@@ -37,11 +48,11 @@ export function HelpDialog({
   return (
     <Dialog titleId="pb-help-title" className="pb-help" onClose={onClose}>
       <div className="pb-dialog-head">
-        <h2 id="pb-help-title">Yardım ve klavye kısayolları</h2>
+        <h2 id="pb-help-title">{cev("Yardım ve klavye kısayolları")}</h2>
         <button
           type="button"
           className="pb-icon-button"
-          aria-label="Kapat"
+          aria-label={cev("Kapat")}
           data-autofocus
           onClick={onClose}
         >
@@ -58,7 +69,7 @@ export function HelpDialog({
               onTour();
             }}
           >
-            Uygulama turunu yeniden başlat
+            {cev("Uygulama turunu yeniden başlat")}
           </button>
           <button
             type="button"
@@ -69,23 +80,24 @@ export function HelpDialog({
               onLab();
             }}
           >
-            Assembly laboratuvarı öğreticisi
+            {cev("Assembly laboratuvarı öğreticisi")}
           </button>
         </div>
       ) : (
-        <p>Öğreticileri ana sayfadaki Yardım menüsünden açabilirsin.</p>
+        <p>
+          {cev("Öğreticileri ana sayfadaki Yardım menüsünden açabilirsin.")}
+        </p>
       )}
       <details>
-        <summary>Temel kullanım ve sık karşılaşılan sorunlar</summary>
+        <summary>{cev("Temel kullanım ve sık karşılaşılan sorunlar")}</summary>
         <p>
-          Eğitimler’den bir ders seç. Kodunu Assembly laboratuvarında F7 ile
-          derle, F8 ile ilerle. Derleme başarısızsa belirtilen satırı ve NASM
-          yazımını kontrol et. Kod değiştiyse yeniden derle. Kalıcı kayıt için
-          profil aç.
+          {cev(
+            "Eğitimler’den bir ders seç. Kodunu Assembly laboratuvarında F7 ile derle, F8 ile ilerle. Derleme başarısızsa belirtilen satırı ve NASM yazımını kontrol et. Kod değiştiyse yeniden derle. Kalıcı kayıt için profil aç.",
+          )}
         </p>
       </details>
       <table className="pb-shortcuts">
-        <caption className="pb-sr">Klavye kısayolları</caption>
+        <caption className="pb-sr">{cev("Klavye kısayolları")}</caption>
         <tbody>
           {SHORTCUTS.map(([key, text]) => (
             <tr key={key}>
@@ -97,12 +109,11 @@ export function HelpDialog({
           ))}
         </tbody>
       </table>
-      <h3>Satır açıklamaları</h3>
+      <h3>{cev("Satır açıklamaları")}</h3>
       <p className="pb-dialog-text">
-        Bir satırın üzerine gelince kısa açıklama, satıra tıklayınca sağ panelde
-        ayrıntılı açıklama görünür. Açıklamalar satırın içeriğine göre
-        hazırlanır; program çalıştırılmaz ve bir emülatör kullanılmaz. Önce ve
-        sonra değerleri yalnız doğrulanmış örneklerde gösterilir.
+        {cev(
+          "Bir satırın üzerine gelince kısa açıklama, satıra tıklayınca sağ panelde ayrıntılı açıklama görünür. Açıklamalar satırın içeriğine göre hazırlanır; program çalıştırılmaz ve bir emülatör kullanılmaz. Önce ve sonra değerleri yalnız doğrulanmış örneklerde gösterilir.",
+        )}
       </p>
     </Dialog>
   );
