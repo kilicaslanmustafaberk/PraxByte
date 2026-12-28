@@ -8,7 +8,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 - Son güncelleme: 28.12.2026
 - En son çalışma: 0134
-- Kullanılabilen günlük sürüm: 0.9.9-gelistirme7
+- Kullanılabilen günlük sürüm: 0.9.9-gelistirme8
 - En güncel aday: 0.9.9-gelistirme8
 
 ## Kritik sorunlar
@@ -1218,7 +1218,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 - Durum: ✅ Tamamlandı ve doğrulandı
 - Öncelik: Yüksek
-- Açıklama: Günlük sürüm 28.12.2026'da 0.9.6'dan 0.9.9-gelistirme7'ye geçti; 0.9.6 geri dönüş için duruyor. Sonraki geçişler çalışma sonunda kendiliğinden yapılır (K86).
+- Açıklama: Günlük sürüm 28.12.2026'da 0.9.6'dan 0.9.9-gelistirme8'e geçti; 0.9.6 geri dönüş için duruyor. Sonraki geçişler çalışma sonunda kendiliğinden yapılır (K86).
 - Bağımlılık: P01
 - Kabul: Profil yedeği, geri okuma ve geri dönüş provası
 - Doğrulama: Gerçek EXE'de doğrulandı
