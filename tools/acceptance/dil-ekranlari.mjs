@@ -67,7 +67,7 @@ const GRUPLAR = [
 ].map((g) => g.filter(([ad]) => !yalniz || ad.startsWith(yalniz))).filter((g) => g.length);
 
 /** İki dilde aynı yazılan adlar, kısaltmalar ve komutlar. */
-const AYNI_KALIR = /^(?:[^A-Za-z]*|[A-Z0-9 .:,;()+/*=<>_-]+|.*\b(?:Assembly|C\+\+|SQL|JavaScript|Python|Git|GitHub|PraxByte|SQLite|CodeMirror|Monaco)\b.*|.{1,2}|(?:Ctrl|Esc|Shift|F\d+ \/ Shift).*|[0-9a-f:]+h?(?:[0-9a-f:]+h)?|[a-z][\w-]*|MDN: .*|https?:.*|[A-Z][a-z]+(?:_[\w.()-]+)+|(?:const|let|var) .*;?|puan == 0;|Flexbox|Grid|Promise|LocalStorage|Segment|Normal|English \(test\)|Dil \/ Language|Courier New|Consolas|Cascadia Mono)$/;
+const AYNI_KALIR = /^(?:[^A-Za-z]*|[A-Z0-9 .:,;()+/*=<>_-]+|.*\b(?:Assembly|C\+\+|SQL|JavaScript|Python|Git|GitHub|PraxByte|SQLite|CodeMirror|Monaco)\b.*|.{1,2}|(?:Ctrl|Esc|Shift|F\d+ \/ Shift).*|[0-9a-f:]+h?(?:[0-9a-f:]+h)?|[a-z][\w-]*|MDN: .*|https?:.*|[A-Z][a-z]+(?:_[\w.()-]+)+|(?:const|let|var) .*;?|puan == 0;|MySQL|Flexbox|Grid|Promise|LocalStorage|Segment|Normal|English \(test\)|Dil \/ Language|Courier New|Consolas|Cascadia Mono)$/;
 /** Ekrandaki bütün arayüz metinleri; iki dilin karşılaştırması için. */
 function metinler(icerik) {
 	const l = new Map();
