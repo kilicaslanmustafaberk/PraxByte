@@ -101,7 +101,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Kritik
-- Açıklama: Betikli 21 görünür testten 16'sı son EXE'de geçti. `Accept-Drafts` üç denemede Windows kaydetme penceresinde takıldı, son tam denemede geçti; takılmanın nedeni bilinmiyor. Kaynak ölçümü bir önceki derlemede geçti; üç performans ölçümü ve taşınabilirlik denemesi çalıştırılmadı.
+- Açıklama: Betikli 21 görünür testten 17'si son EXE'de geçti. `Accept-Drafts` üç denemede Windows kaydetme penceresinde takıldı, son tam denemede geçti; takılmanın nedeni bilinmiyor. Üç performans ölçümü ve taşınabilirlik denemesi çalıştırılmadı.
 - Bağımlılık: A09
 - Kabul: Görünür testlerin hepsi en güncel adayda geçsin; önceki sürümün sonucu sayılmaz
 - Doğrulama: Özellik geliştirildi · Gerçek EXE testi · Görünür masaüstü testi
