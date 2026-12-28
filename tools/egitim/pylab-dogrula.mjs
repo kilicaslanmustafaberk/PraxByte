@@ -73,6 +73,11 @@ bekle("dosya yazma", "open('a.txt', 'w').write('merhaba')", (r) => r.dosyalar["a
 bekle("sonsuz özyineleme", "def f():\n    return f()\nf()", (r) => r.hata?.ad === "RecursionError");
 bekle("izleme sınırı", "while True:\n    x = 1", (r) => r.bitis === "adim", { izle: true });
 
+// 0.9.9: koşul sonucu, programın o satırdan sonra nereye geçtiğinden okunur.
+bekle("izlemede koşul sonuçları", "def cift(n):\n    return n % 2 == 0\nt = 0\nfor i in range(2):\n    if cift(i):\n        t += 1\n    elif t > 5:\n        t = 0\nwhile t < 1:\n    t += 1\nprint(t)", (r) => {
+	const k = r.adimlar.filter((a) => a.k).map((a) => `${a.s}${a.k[0][0]}${a.k[1] ? 1 : 0}`).join(" ");
+	return k === "4f1 5k1 4f1 5k0 7k0 4f0 9k0";
+}, { izle: true });
 // 0.9.8: ayrıntılı izleme, hata anı ve sanal klasörler.
 bekle("tür ve içerik", "l = [1, 'a']\nprint(l)", (r) => {
 	const v = r.adimlar.at(-1).y[0][1][0];

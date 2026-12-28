@@ -75,6 +75,7 @@ export const dilAdi: Record<YardimDili, string> = {
   cpp: "C++",
   c: "C",
   elektronik: "Arduino (C++) ve temel elektronik",
+  donanim: "Bilgisayar donanımı",
   asm8086: "Assembly",
   tsql: "SQL",
   javascript: "JavaScript",
@@ -586,7 +587,7 @@ function degerlendir(i: Istek): Yanit {
   if (i.dil === "python")
     return yok(
       cev(
-        "PraxByte Python kodunu çalıştırmaz. Kodunu bilgisayarındaki Python ile dene; hata çıkarsa iletinin son satırını buraya yapıştır, birlikte okuyalım.",
+        "Kodunun sonucunu görmek için Python laboratuvarında “Çalıştır” düğmesini kullan; Python uygulamanın içindedir. Beklediğin çıktıyla karşılaştır. Farklıysa “Adım adım izle” ile değişkenlerin değerine bak. Hata çıkarsa iletinin son satırını buraya yapıştır.",
       ),
     );
   if (i.dil !== "cpp")

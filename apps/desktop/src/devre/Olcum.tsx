@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { getSettings } from "../app/settingsStore";
 import { cev } from "../dil";
+import { El3B } from "./El3B";
 import { KART_BILGISI } from "./kartBilgisi";
 import { akimYaz, buyukSayi, COKLU_LED, PARCALAR, sayiYaz } from "./parcalar";
 import type { Bacaklar, Cozum, Parca } from "./tip";
@@ -62,11 +64,19 @@ export function ParcaOlcumu(p: { p: Parca; cozum: Cozum | null }) {
               ? cev(
                   "Basitleştirilmiş model: eşik 0,7 V, transistör kazancı 100 kabul edilir. Gerçek parçada ikisi de akımla ve sıcaklıkla değişir.",
                 )
-              : x.tur === "pil"
-                ? cev("Pilin iç direnci 0,5 Ω kabul edilir; pil tükenmez.")
-                : cev(
-                    "Değerler benzetimin hesabıdır, gerçek bir ölçüm değildir.",
-                  )}
+              : x.tur === "motor"
+                ? cev(
+                    "Basitleştirilmiş model: motor 30 Ω’luk sabit bir yüktür ve hızı gerilimle orantılıdır. Gerçek motor kalkışta daha çok akım çeker, yüke göre yavaşlar.",
+                  )
+                : x.tur === "role"
+                  ? cev(
+                      "Basitleştirilmiş model: bobin 70 Ω’dur ve 3,5 V’un üstünde çeker. Çekme süresi ve kontak sıçraması yoktur.",
+                    )
+                  : x.tur === "pil"
+                    ? cev("Pilin iç direnci 0,5 Ω kabul edilir; pil tükenmez.")
+                    : cev(
+                        "Değerler benzetimin hesabıdır, gerçek bir ölçüm değildir.",
+                      )}
       </p>
     </>
   );
@@ -257,12 +267,34 @@ export function ZamanCizelgesi(p: { d: ArduinoDurumu }) {
   );
 }
 
-const PARMAKLAR = [
-  { x: 74, boy: 74 },
-  { x: 100, boy: 84 },
-  { x: 126, boy: 78 },
-  { x: 150, boy: 62 },
-];
+/** Kapanma oranlarına en yakın tutuş; hareket sürerken ad verilmez. */
+export function tutusAdi(bas: number, parmak: number): string | null {
+  const l: [string, number, number][] = [
+    [cev("açık el"), 0, 0],
+    [cev("yumruk"), 1, 1],
+    [cev("kıskaç: başparmak ile parmaklar buluşur"), 0.53, 0.5],
+    [cev("işaret: başparmak yukarıda"), 0, 1],
+    [cev("başparmak kapalı, parmaklar açık"), 1, 0],
+  ];
+  return (
+    l.find(
+      ([, b, p]) => Math.abs(b - bas) < 0.08 && Math.abs(p - parmak) < 0.08,
+    )?.[0] ?? null
+  );
+}
+/** Servonun açısı, kapanma çubuğu ve sayısı. */
+function AciCubugu(p: { ad: string; aci: number | null; kapanma: number }) {
+  return (
+    <div className="pb-dv-aci">
+      <span>{p.ad}</span>
+      <span className="pb-dv-aci-cubuk" aria-hidden="true">
+        <span style={{ width: `${Math.round(p.kapanma * 100)}%` }} />
+      </span>
+      <span>{p.aci === null ? "–" : `${Math.round(p.aci)}°`}</span>
+    </div>
+  );
+}
+
 /**
  * İki servolu robot el (0.9.8): ilk servo başparmağı, ikincisi öteki dört parmağı çeker. Eğitim amaçlı mekanik
  * benzetimdir; açı ile kapanma arasında doğrusal ilişki varsayılır.
@@ -274,50 +306,52 @@ export function RobotEl(p: {
   basTers: boolean;
 }) {
   const [ters, setTers] = useState(p.basTers);
-  const [bas = null, dort = null] = p.acilar;
+  // Hafif düzeyde çizim yalnız istenince başlar; açı çubukları ve tutuş adı her düzeyde görünür.
+  const [goster, setGoster] = useState(
+    () => getSettings().accessibility.duzey !== "hafif",
+  );
+  /** Elle kumanda: program çalışmadan da servo açıları denenir; programın verdiği açıyı değiştirmez. */
+  const [elle, setElle] = useState<[number, number] | null>(null);
+  const [bas = null, dort = null] = elle ?? p.acilar;
   const oran = (a: number | null) => Math.min(1, Math.max(0, (a ?? 0) / 180));
+  const kapanma = (l: readonly [number, number]): [number, number] => [
+    ters ? 1 - oran(l[0]) : oran(l[0]),
+    oran(l[1]),
+  ];
   const b = bas === null ? 0 : ters ? 1 - oran(bas) : oran(bas);
   const d = oran(dort);
+  const acilar: [number, number] = [bas ?? (ters ? 180 : 0), dort ?? 0];
+  const tutus = (x: number, y: number) =>
+    setElle([Math.round(ters ? 180 - x : x), y]);
   return (
     <figure className="pb-dv-el">
-      <svg viewBox="0 0 220 230" role="img" aria-label={cev("Robot el")}>
-        <rect x={66} y={110} width={98} height={84} rx={16} />
-        <rect x={86} y={190} width={58} height={36} rx={6} />
-        {PARMAKLAR.map((f) => {
-          // Parmak üç boğumludur; her boğum toplam kapanmanın üçte birini alır.
-          const k = f.boy / 3;
-          return (
-            <g key={f.x} transform={`translate(${f.x} 114)`}>
-              {[0, 1, 2].map((i) => {
-                const kisalma = Math.cos((d * 80 * (i + 1) * Math.PI) / 180);
-                const y0 = [0, 1, 2]
-                  .slice(0, i)
-                  .reduce(
-                    (t, j) =>
-                      t - k * Math.cos((d * 80 * (j + 1) * Math.PI) / 180),
-                    0,
-                  );
-                const y1 = y0 - k * kisalma;
-                return (
-                  <line key={i} x1={0} x2={0} y1={y0} y2={y1} data-bogum={i} />
-                );
-              })}
-            </g>
-          );
-        })}
-        <g transform={`translate(70 164) rotate(${-55 + b * 100})`}>
-          <line x1={0} x2={0} y1={0} y2={-34} />
-          <line
-            x1={0}
-            x2={0}
-            y1={0}
-            y2={-28}
-            transform={`translate(0 -34) rotate(${b * 45})`}
-            data-bogum={2}
-          />
-        </g>
-      </svg>
+      {goster ? (
+        <El3B
+          acilar={acilar}
+          kapanma={kapanma}
+          ad={cev(
+            "Üç boyutlu robot el: başparmak %{0}, dört parmak %{1} kapalı. Ok tuşlarıyla döndür, artı ve eksiyle yaklaştır.",
+            Math.round(b * 100),
+            Math.round(d * 100),
+          )}
+        />
+      ) : (
+        <button
+          type="button"
+          className="pb-button"
+          onClick={() => setGoster(true)}
+        >
+          {cev("Üç boyutlu eli göster")}
+        </button>
+      )}
       <figcaption>
+        <AciCubugu ad={cev("Başparmak")} aci={bas} kapanma={b} />
+        <AciCubugu ad={cev("Dört parmak")} aci={dort} kapanma={d} />
+        <p role="status">
+          {bas !== null && dort !== null && tutusAdi(b, d)
+            ? cev("Tutuş: {0}", tutusAdi(b, d) ?? "")
+            : ""}
+        </p>
         <p>
           {cev(
             "{0}: başparmak, açı {1}, kapanma %{2}",
@@ -334,6 +368,61 @@ export function RobotEl(p: {
             Math.round(d * 100),
           )}
         </p>
+        <div className="pb-el3b-elle">
+          <label>
+            <input
+              type="checkbox"
+              checked={!!elle}
+              onChange={(e) => setElle(e.target.checked ? acilar : null)}
+            />
+            {cev("Servoları elle dene (programdan bağımsız)")}
+          </label>
+          {elle &&
+            (
+              [cev("Başparmak servosu"), cev("Dört parmak servosu")] as const
+            ).map((ad, i) => (
+              <label key={ad}>
+                {ad}: {elle[i]}°
+                <input
+                  type="range"
+                  min={0}
+                  max={180}
+                  value={elle[i]}
+                  onChange={(e) => {
+                    const y: [number, number] = [...elle];
+                    y[i as 0 | 1] = Number(e.target.value);
+                    setElle(y);
+                  }}
+                />
+              </label>
+            ))}
+          <div>
+            {(
+              [
+                [cev("Açık el"), 0, 0],
+                [cev("Yumruk"), 180, 180],
+                [cev("Kıskaç"), 100, 90],
+                [cev("Bardak"), 110, 130],
+                [cev("Başparmak yukarı"), 0, 180],
+              ] as const
+            ).map(([ad, x, y]) => (
+              <button
+                key={ad}
+                type="button"
+                className="pb-button"
+                onClick={() => tutus(x, y)}
+              >
+                {ad}
+              </button>
+            ))}
+          </div>
+          {elle && (
+            <p>
+              {cev("Aynı duruş için program:")}{" "}
+              <code>{`basparmak.write(${elle[0]}); parmaklar.write(${elle[1]});`}</code>
+            </p>
+          )}
+        </div>
         <label>
           <input
             type="checkbox"
@@ -344,7 +433,7 @@ export function RobotEl(p: {
         </label>
         <p className="pb-dv-varsayim">
           {cev(
-            "Eğitim amaçlı mekanik benzetim: 0° açık, 180° kapalı sayılır. Sürtünme, ip esnemesi ve yük yoktur.",
+            "Eğitim amaçlı, temsilî bir modeldir; ölçüler gerçek bir elden ya da protezden alınmadı. Turuncu ip başparmağı, yeşil ip dört parmağı birlikte çeker: iki servo beş parmağı ayrı ayrı oynatamaz. 0° açık, 180° kapalı sayılır; sürtünme, ip esnemesi, yük ve parmakların birbirine çarpması hesaplanmaz.",
           )}
         </p>
       </figcaption>

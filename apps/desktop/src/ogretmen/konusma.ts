@@ -11,6 +11,7 @@ type Kalip = [RegExp, string];
 
 const KALIPLAR: Record<YardimDili, Kalip[]> = {
   c: [
+    [/scanf\w* .*(neden|niye|isaret|adres|ister)/, "k02-scanf"],
     [/web sitesi|internet sitesi|mobil uygulama|oyun yap/, ""],
     [/ekran\w* .*(yaz|goster)/, "k01-ilk-program"],
     [/bicim belirte\w*|printf\w* .*ic/, "k01-bicim-belirtecleri"],
@@ -56,7 +57,20 @@ const KALIPLAR: Record<YardimDili, Kalip[]> = {
     ],
     [/kendini cagir/, "k04-ozyineleme"],
   ],
+  donanim: [
+    [/(^| )priz\w* .*(tamir|ac|degis)|guc kaynagi\w* .*(icini|sok)/, ""],
+    [
+      /(acilmiyor|calismiyor|goruntu (yok|gelmiyor)|ekran\w* .*(bos|siyah|gelmiyor)|bootable|uefi|bios)/,
+      "d05-acilis",
+    ],
+    [/(uyar mi|uyumlu|soket|anakart|kac watt|guc kaynagi)/, "d04-uyum"],
+    [/(ssd|nvme|m\.?2|sata|hdd|sabit disk|yedek|depolama)/, "d03-depolama"],
+    [/(ram|bellek|ddr[345]|sekme\w* .*(yavas|kasiyor))/, "d02-bellek"],
+    [/(cekirdek|ghz|saat hizi|onbellek|islemci|cpu)/, "d01-islemci"],
+    [/(ekran karti|gpu|parca|donanim|surucu)/, "d00-parcalar"],
+  ],
   elektronik: [
+    [/(^| )a[0-5] .*(volt|oku|deger)|analog giris/, "e05-analog-giris"],
     [/kalp pili|nabiz cihaz|tibbi|sebeke gerilimi|priz|2[23]0 v(olt)?\b/, ""],
     [
       /led\w* .*(yanm\w*|bozul|yan(di|ar)\b|ters)|led\w* .*direnc/,
@@ -83,6 +97,9 @@ const KALIPLAR: Record<YardimDili, Kalip[]> = {
     [/parlaklik|kisik|yavas yavas (yan|son)/, "e05-pwm"],
   ],
   python: [
+    [/(^| )is ile|is (operator|not)/, "p10-okunur-kod"],
+    [/liste \d*:\d*|dilim/, "p03-dilim-ve-gezme"],
+    [/negatif indis|sondan (say|kac)|eksi bir\w* indis/, "p03-listeler"],
     [/ekran\w* .*(yaz|goster)/, "p00-ilk-program"],
     [
       /(kirmizi|hata)\w* .*(yazi|ileti|mesaj|oku|anla)|traceback/,
@@ -242,6 +259,7 @@ const KALIPLAR: Record<YardimDili, Kalip[]> = {
     [/fark\w* .*(mov|lea)|\blea\b/, "a11-lea"],
   ],
   tsql: [
+    [/null = null|null\w* .*(esit|karsilastir)/, "t02-is-null"],
     [
       /ortak olmayan|(join|birlestir)\w* .*(kaybol|eksik|gelmiyor|cikmiyor|gorunmuyor)/,
       "t06-left-join",
@@ -458,6 +476,11 @@ const KALIPLAR: Record<YardimDili, Kalip[]> = {
     ],
   ],
   web: [
+    [/z index|(ustune|onune|arkasina) (gec|cik|dus)/, "w05-konumlandirma"],
+    [
+      /semantik|anlamli etiket|(header|main|section|article|nav) .*(ne|fark)/,
+      "w01-anlamli-yapi",
+    ],
     [/arka plan\w* .*(resim|foto|gorsel)|video/, ""],
     [
       /(yazi|metin|icerik|kutu)\w* .*(tasiyor|disina|sigmiyor)/,

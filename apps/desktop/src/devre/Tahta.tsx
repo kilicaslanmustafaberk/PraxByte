@@ -7,6 +7,14 @@ import {
 } from "react";
 import { cev } from "../dil";
 import { parcaAdi } from "./bulgular";
+import {
+  disCizgi,
+  kabloAdi,
+  kabloEni,
+  kabloTuru,
+  turRengi,
+  yeniKablo,
+} from "./kablo";
 import { PARCALAR, sayiYaz } from "./parcalar";
 import { Govde, parcaDurumu, Rakam, rgbRengi } from "./Sema";
 import type { Bacaklar, Cozum, Devre, Parca } from "./tip";
@@ -277,7 +285,13 @@ function Takili(p: {
               ? `${sayiYaz(x.deger)}°`
               : x.tur === "transistor"
                 ? "NPN"
-                : "+"}
+                : x.tur === "pir"
+                  ? x.deger
+                    ? "PIR ●"
+                    : "PIR"
+                  : x.tur === "mesafe"
+                    ? `${x.deger} cm`
+                    : "+"}
           </text>
         </>
       );
@@ -298,8 +312,9 @@ export function Tahta(p: {
   onBasili: (id: string, basili: boolean) => void;
   olcu: string[] | null;
   onOlcu?: ((uc: string) => void) | undefined;
-  seciliKablo: number | null;
-  onKablo: (i: number | null) => void;
+  seciliKablolar: readonly number[];
+  onKablo: (i: number | null, ekle?: boolean) => void;
+  yeniRenk?: string;
   ad: string;
 }) {
   const { devre, cozum } = p;
@@ -357,7 +372,7 @@ export function Tahta(p: {
       return setNot(cev("Bu iki uç zaten bağlı."));
     p.onDegis({
       ...devre,
-      kablolar: [...devre.kablolar, { a: bas.uc, b: uc }],
+      kablolar: [...devre.kablolar, yeniKablo(bas.uc, uc, p.yeniRenk)],
     });
     setNot(cev("{0} ile {1} bağlandı.", ad(bas.uc), ad(uc)));
   };
@@ -511,8 +526,11 @@ export function Tahta(p: {
         : cev("bu şerit boş");
     return `${nerede}. ${kim}${v === undefined ? "" : `, ${sayiYaz(v)} V`}.`;
   };
-  const kabloRengi = (k: TahtaKablosu, i: number) =>
-    devre.kablolar[k.i]?.renk ?? (k.tur || `r${i % 6}`);
+  // Şemayla aynı kural; besleme köprüsü verideki bir kablo değildir, rengini hattından alır.
+  const kabloRengi = (k: TahtaKablosu) => {
+    const v = devre.kablolar[k.i];
+    return v ? kabloTuru(devre, v, k.i) : k.tur;
+  };
 
   return (
     <div className="pb-tb">
@@ -520,6 +538,7 @@ export function Tahta(p: {
       <svg
         ref={svg}
         className="pb-dv-sema pb-tb-svg"
+        data-kablo-secili={p.seciliKablolar.length > 0 || undefined}
         viewBox={`0 -14 ${y.en} ${y.boy + 14}`}
         role="group"
         aria-label={cev(
@@ -806,14 +825,47 @@ export function Tahta(p: {
         {kablolar.map((k, i) => {
           const v = devre.kablolar[k.i];
           const d = yol(k, i, kenarlar);
+          const tur = kabloRengi(k);
+          const renk = turRengi(tur);
+          const secili = p.seciliKablolar.includes(k.i) || undefined;
+          const en = (v ? kabloEni(v) : 3) + (secili ? 2 : 0);
           return (
             <g
               key={v ? `${v.a}-${v.b}` : `besleme-${i}`}
-              className="pb-tb-kablo"
-              data-secili={(k.i >= 0 && p.seciliKablo === k.i) || undefined}
+              className="pb-tb-kablo pb-dv-hat"
+              data-secili={secili}
             >
-              <path className="pb-dv-kablo pb-tb-dis" data-tur="dis" d={d} />
-              <path className="pb-dv-kablo" data-tur={kabloRengi(k, i)} d={d} />
+              <path
+                className="pb-dv-kablo-dis"
+                style={{ stroke: disCizgi(renk), strokeWidth: en + 3 }}
+                d={d}
+              />
+              <path
+                className="pb-dv-kablo"
+                data-tur={tur}
+                style={{ stroke: renk, strokeWidth: en }}
+                d={d}
+              />
+              {secili &&
+                [k.a, k.b].map((n) => (
+                  <circle
+                    key={`${n.x}-${n.y}`}
+                    className="pb-dv-uc-halka"
+                    cx={n.x}
+                    cy={n.y}
+                    r={9}
+                  />
+                ))}
+              {v && kabloAdi(v) && (
+                <text
+                  className="pb-dv-kablo-ad"
+                  data-secili={secili}
+                  x={(k.a.x + k.b.x) / 2}
+                  y={(k.a.y + k.b.y) / 2 - 8}
+                >
+                  {kabloAdi(v)}
+                </text>
+              )}
               {/* Klavyeyle kablo seçimi ve silme soldaki Kablolar listesindedir. */}
               {v && !p.onOlcu && !bas && (
                 // biome-ignore lint/a11y/noStaticElementInteractions: klavye karşılığı Kablolar listesidir
@@ -829,10 +881,10 @@ export function Tahta(p: {
                     if (u) return;
                     e.stopPropagation();
                     p.onSec(null);
-                    p.onKablo(k.i);
+                    p.onKablo(k.i, e.shiftKey || e.ctrlKey);
                   }}
                 >
-                  <title>{`${ad(v.a)} – ${ad(v.b)}`}</title>
+                  <title>{`${kabloAdi(v) ? `${kabloAdi(v)}: ` : ""}${ad(v.a)} – ${ad(v.b)}`}</title>
                 </path>
               )}
             </g>

@@ -5,6 +5,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { cCalistir, cHazir } from "./c-arac.mjs";
 
+/** Hatanın başka satırda görünmesi sorunun konusudur; açıklamalarında da söylenir. */
+const BASKA_SATIR = new Set([
+	"c.hata.baslik-korumasi-ters",
+	"c.hata.govdesiz-bildirim",
+]);
 if (!cHazir()) {
 	console.log("C derleyicisi bulunamadı; doğrulama yapılmadı.");
 	process.exit(3);
@@ -154,7 +159,11 @@ if (!YALNIZ) {
 					hatalar.push(
 						`${q.id}: tür “${q.tur}” ama derlenme durumu ${r.derlendi}`,
 					);
-				if (q.tur === "derleme" && !r.tanilar.some((t) => t.satir === q.satir))
+				if (
+					q.tur === "derleme" &&
+					!BASKA_SATIR.has(q.id) &&
+					!r.tanilar.some((t) => t.satir === q.satir)
+				)
 					hatalar.push(
 						`${q.id}: derleyici ${q.satir}. satırı göstermiyor (${r.tanilar.map((t) => t.satir)})`,
 					);

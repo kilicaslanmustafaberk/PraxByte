@@ -480,6 +480,7 @@ export const LESSONS = dersler(
         o: [
           ["p > strong > em", "metin", "dokuzda"],
           ["strong", "metin", "saat dokuzda"],
+          ["html", "yazim", 0],
         ],
         n: "Son açılan em önce kapanır, sonra strong kapanır.",
         i: "En son hangi etiketi açtın?",

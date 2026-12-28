@@ -629,4 +629,5 @@ export const DEGERLER: Record<SoruDili, DegerSorusu[]> = {
   web: durumKur("web", WEB_DURUM),
   git: durumKur("git", GIT_DURUM),
   elektronik: durumKur("elektronik", ELEKTRONIK_DURUM),
+  donanim: [],
 };

@@ -328,9 +328,10 @@ function commitYaz(
   mesaj: string,
   yazar: Kisi,
   yazma = d.saat,
+  // Başkasının commit'i yeniden yazılırken yazar korunur, kaydeden sen olursun.
+  kaydeden: Kisi = yazar === DENIZ ? DENIZ : kimlikAl(d),
 ): Commit {
   const kisi = (k: Kisi, t: number) => `${k.ad} <${k.eposta}> ${t} +0300`;
-  const kaydeden = yazar === DENIZ ? DENIZ : kimlikAl(d);
   const kimlik = commitKimligi(
     [
       `tree ${agacKimligi(agac)}`,
@@ -640,6 +641,9 @@ function kaydet(d: Depo, a: string[]): string[] {
     } else if (x === "-a") hepsi = true;
     else if (x === "--amend") duzelt = true;
     else if (x === "--no-edit") sessiz = true;
+    else if (!x.startsWith("-") && d.hazirlik[x] === undefined)
+      // Tırnaksız iletinin ikinci sözcüğü buraya düşer; Git onu dosya adı sanır.
+      bilinmiyor(x);
     else
       destekYok(
         cev(
@@ -681,7 +685,7 @@ function kaydet(d: Depo, a: string[]): string[] {
   if (metin === null || (duzelt && !sessiz && !mesaj.length))
     return destekYok(
       cev(
-        "Gerçek Git burada ileti yazman için bir düzenleyici açar. Burada iletiyi -m ile ver: git commit -m “Ne yaptın”.",
+        'Gerçek Git burada ileti yazman için bir düzenleyici açar. Burada iletiyi -m ile ver: git commit -m "Ne yaptın".',
       ),
     );
   if (metin === "") dur("Aborting commit due to empty commit message.");
@@ -865,7 +869,7 @@ function etiket(d: Depo, a: string[]): string[] {
   if (aciklamali && mesaj === null)
     destekYok(
       cev(
-        "Gerçek Git burada açıklama yazman için bir düzenleyici açar. Burada açıklamayı -m ile ver: git tag -a v1.0.0 -m “İlk sürüm”.",
+        'Gerçek Git burada açıklama yazman için bir düzenleyici açar. Burada açıklamayı -m ile ver: git tag -a v1.0.0 -m "İlk sürüm".',
       ),
     );
   const commit = cozumle(d, kalan[1] ?? "HEAD");
@@ -1006,6 +1010,21 @@ function zula(d: Depo, a: string[]): string[] {
   return alt === "pop" ? [...l, birak()] : l;
 }
 
+/** Yeniden tabanlamadan önce klasör temiz olmalıdır; değilse Git başlamadan durur. */
+function temizMi(d: Depo, is: "rebase" | "pull with rebase") {
+  const s = durum(d);
+  if (s.degisen.length || s.hazir.length)
+    dur([
+      s.degisen.length
+        ? `error: cannot ${is}: You have unstaged changes.`
+        : `error: cannot ${is}: Your index contains uncommitted changes.`,
+      ...(s.degisen.length && s.hazir.length
+        ? ["error: additionally, your index contains uncommitted changes."]
+        : []),
+      "error: Please commit or stash them.",
+    ]);
+}
+
 /** Çakışmasız, düz bir dalın commit'lerini başka bir tabanın üstüne yeniden yazar. */
 function yenidenTabanla(d: Depo, a: string[]): string[] {
   const [ad] = a;
@@ -1025,17 +1044,7 @@ function yenidenTabanla(d: Depo, a: string[]): string[] {
   } catch {
     return dur(`fatal: invalid upstream '${ad}'`);
   }
-  const s = durum(d);
-  if (s.degisen.length || s.hazir.length)
-    dur([
-      s.degisen.length
-        ? "error: cannot rebase: You have unstaged changes."
-        : "error: cannot rebase: Your index contains uncommitted changes.",
-      ...(s.degisen.length && s.hazir.length
-        ? ["error: additionally, your index contains uncommitted changes."]
-        : []),
-      "error: Please commit or stash them.",
-    ]);
+  temizMi(d, "rebase");
   const benim = atalar(d, bas);
   if (benim.has(k)) return [`Current branch ${bu} is up to date.`];
   const onlar = atalar(d, k);
@@ -1065,6 +1074,14 @@ function yenidenTabanla(d: Depo, a: string[]): string[] {
           "Bu rebase çakışıyor. Gerçek Git burada durur; dosyayı düzeltip git rebase --continue ya da git rebase --abort yazarsın. Sanal depo hiçbir şeyi değiştirmedi; aynı işi git merge ile dene.",
         ),
       );
+    // Gerçek Git, içeriği hedefte zaten bulunan commit'i atlar; sanal depo bunu taklit etmez.
+    if (agacKimligi(m.sonuc) === agacKimligi(agacAl(y, basCommit(y))))
+      destekYok(
+        cev(
+          "“{0}” commit'inin getirdiği değişiklik hedef dalda zaten var. Gerçek Git bu commit'i atlar. Sanal depo atlamayı göstermez ve hiçbir şeyi değiştirmedi.",
+          c.mesaj.split("\n")[0] ?? "",
+        ),
+      );
     agacaGec(y, m.sonuc);
     y.saat = saat;
     const yeni = commitYaz(
@@ -1074,6 +1091,7 @@ function yenidenTabanla(d: Depo, a: string[]): string[] {
       c.mesaj,
       c.yazar,
       c.yazma,
+      kimlikAl(y),
     );
     y.bas = { commit: yeni.kimlik };
   }
@@ -1658,6 +1676,77 @@ function geriAl(d: Depo, a: string[]): string[] {
   ];
 }
 
+/** Tek bir commit'in değişikliğini bulunduğun dala yeni bir commit olarak uygular. */
+function sec(d: Depo, a: string[]): string[] {
+  const [ad] = a;
+  if (!ad || a.length > 1 || ad.startsWith("-"))
+    return destekYok(
+      cev("Burada git cherry-pick tek bir commit alır: git cherry-pick kimlik"),
+    );
+  if (d.birlesme)
+    destekYok(
+      cev("Birleştirme sürerken cherry-pick yapılmaz; önce onu bitir."),
+    );
+  let k: string;
+  try {
+    k = cozumle(d, ad);
+  } catch {
+    return dur(`fatal: bad revision '${ad}'`);
+  }
+  const c = d.commitler[k] as Commit;
+  const bas = basCommit(d);
+  if (!bas) return destekYok(cev("Önce bu dalda bir commit oluştur."));
+  if (c.ebeveyn.length > 1)
+    dur([
+      `error: commit ${k} is a merge but no -m option was given.`,
+      "fatal: cherry-pick failed",
+    ]);
+  const eski = agacAl(d, bas);
+  if (birlesim(eski, d.hazirlik).some((y) => eski[y] !== d.hazirlik[y]))
+    dur([
+      "error: your local changes would be overwritten by cherry-pick.",
+      "hint: commit your changes or stash them to proceed.",
+      "fatal: cherry-pick failed",
+    ]);
+  const konu = c.mesaj.split("\n")[0] ?? "";
+  const m = agacBirlestir(d, agacAl(d, c.ebeveyn[0] ?? null), c.agac, [
+    "HEAD",
+    `${kisa(k)} (${konu})`,
+  ]);
+  if (Object.keys(m.acik).length)
+    destekYok(
+      cev(
+        "Bu commit bulunduğun daldaki satırlarla çakışıyor. Gerçek Git burada durur; dosyayı düzeltip git cherry-pick --continue ya da --abort yazarsın. Sanal depo hiçbir şeyi değiştirmedi.",
+      ),
+    );
+  if (agacKimligi(m.sonuc) === agacKimligi(eski))
+    destekYok(
+      cev(
+        "Bu commit'in getirdiği değişiklik bulunduğun dalda zaten var; eklenecek bir şey yok. Sanal depo hiçbir şeyi değiştirmedi.",
+      ),
+    );
+  try {
+    engelVarsaDur(d, m.sonuc, "merge");
+  } catch (e) {
+    if (e instanceof GitHatasi)
+      dur([...e.satirlar, "fatal: cherry-pick failed"]);
+    throw e;
+  }
+  agacaGec(d, m.sonuc);
+  const ben = kimlikAl(d);
+  const y = commitYaz(d, m.sonuc, [bas], c.mesaj, c.yazar, c.yazma, ben);
+  basTasi(d, y.kimlik);
+  return [
+    ...m.iletiler,
+    `[${basDali(d) ?? "detached HEAD"} ${kisa(y.kimlik)}] ${konu}`,
+    ...(c.yazar.ad !== ben.ad || c.yazar.eposta !== ben.eposta
+      ? [` Author: ${c.yazar.ad} <${c.yazar.eposta}>`]
+      : []),
+    ` Date: ${tarih(y.yazma)}`,
+    ...ozet(eski, m.sonuc),
+  ];
+}
+
 const uzakYok = () =>
   dur([
     "fatal: 'origin' does not appear to be a git repository",
@@ -1811,17 +1900,25 @@ function gonder(d: Depo, a: string[]): string[] {
 function getir(d: Depo, a: string[]): string[] {
   const birlesik = a.includes("--no-rebase");
   const yalnizIleri = a.includes("--ff-only");
+  const tabanla = a.includes("--rebase") || a.includes("-r");
+  const secenek = a.filter((x) => x.startsWith("-"));
   if (
-    a.some(
-      (x) => x.startsWith("-") && !["--no-rebase", "--ff-only"].includes(x),
+    secenek.length > 1 ||
+    secenek.some(
+      (x) => !["--no-rebase", "--ff-only", "--rebase", "-r"].includes(x),
     )
   )
-    destekYok(cev("Sanal depo git pull için --no-rebase ve --ff-only tanır."));
+    destekYok(
+      cev(
+        "Sanal depo git pull için --rebase, --no-rebase ve --ff-only tanır; birini seç.",
+      ),
+    );
   const bu = basDali(d);
   const kalan = a.filter((x) => !x.startsWith("-"));
   if (!d.origin) uzakYok();
   // Süren birleştirme varken Git uzak depoya hiç bakmaz.
   if (d.birlesme) birlestir(d, ["HEAD"], d.sunucu?.adres ?? "origin");
+  if (tabanla) temizMi(d, "pull with rebase");
   const l = cek(d);
   const u = kalan[1] ? `origin/${kalan[1]}` : bu ? d.izlenen[bu] : undefined;
   if (!u || !bu)
@@ -1854,6 +1951,9 @@ function getir(d: Depo, a: string[]): string[] {
       'hint: Disable this message with "git config set advice.diverging false"',
       "fatal: Not possible to fast-forward, aborting.",
     ]);
+  // Yalnız yeni commit varsa Git, --rebase yazılsa da dalı ileri sarar.
+  if (tabanla && bas && !atalar(d, uzak).has(bas))
+    return [...l, ...yenidenTabanla(d, [u])];
   if (ayrisik && !birlesik)
     dur([
       ...l,
@@ -2030,6 +2130,7 @@ const GIT: Record<string, Islem> = {
   restore: geriYukle,
   reset: sifirla,
   revert: geriAl,
+  "cherry-pick": sec,
   show: goster,
   tag: etiket,
   stash: zula,
@@ -2052,12 +2153,24 @@ export const KABUK_KOMUTLARI = [
   "cat",
   "echo",
   "touch",
+  "cp",
+  "mv",
   "rm",
   "cd",
 ];
 
+/** Uzun yazılan seçenekler; ikisi de aynı işi yapar. */
+const UZUN_SECENEK: Record<string, Record<string, string>> = {
+  switch: { "--create": "-c" },
+  branch: { "--delete": "-d", "--move": "-m", "--all": "-a" },
+  remote: { "--verbose": "-v" },
+  tag: { "--annotate": "-a", "--message": "-m", "--delete": "-d" },
+  commit: { "--message": "-m", "--all": "-a" },
+};
+
 function git(d: Depo, a: string[]): string[] {
-  const [alt = "", ...kalan] = a;
+  const [alt = "", ...uzun] = a;
+  const kalan = uzun.map((x) => UZUN_SECENEK[alt]?.[x] ?? x);
   if (alt === "--version") return ["git version 2.56.1.windows.1"];
   if (alt === "config") return ayar(d, kalan);
   if (alt === "clone") return kopyala(d, kalan);
@@ -2138,6 +2251,37 @@ export function calistir(depo: Depo, satir: string): Sonuc {
         : [m.trimEnd()];
     } else if (komut === "touch") {
       for (const x of a) yaz(x, d.dosyalar[x] ?? "");
+      l = [];
+    } else if (komut === "cp" || komut === "mv") {
+      const [kaynak = "", hedef = ""] = a;
+      if (a.length !== 2 || a.some((x) => x.startsWith("-") || x === "."))
+        destekYok(
+          cev("Burada {0} iki dosya adı alır: {0} eski.txt yeni.txt", komut),
+        );
+      const v = d.dosyalar[kaynak];
+      if (v === undefined) {
+        if (Object.keys(d.dosyalar).some((x) => x.startsWith(`${kaynak}/`)))
+          destekYok(cev("Burada {0} klasörle değil, dosyayla çalışır.", komut));
+        dur(`${komut}: cannot stat '${kaynak}': No such file or directory`);
+      }
+      // Hedef var olan bir klasörse dosya adıyla onun içine konur.
+      const klasor = hedef.replace(/\/$/, "");
+      const yeni = Object.keys(d.dosyalar).some((x) =>
+        x.startsWith(`${klasor}/`),
+      )
+        ? `${klasor}/${kaynak.split("/").at(-1)}`
+        : hedef;
+      if (yeni.endsWith("/"))
+        destekYok(cev("Burada hedef olarak bir dosya adı yaz."));
+      if (yeni === kaynak)
+        dur(
+          komut === "cp"
+            ? `cp: '${kaynak}' and '${yeni}' are the same file`
+            : `mv: '${kaynak}' and '${yeni}' are the same file`,
+        );
+      const c: Record<string, string> = { ...d.dosyalar, [yeni]: v as string };
+      if (komut === "mv") delete c[kaynak];
+      d.dosyalar = c;
       l = [];
     } else if (komut === "rm") {
       const c: Record<string, string> = { ...d.dosyalar };

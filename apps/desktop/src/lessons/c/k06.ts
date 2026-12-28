@@ -30,7 +30,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Hiçbir yeri göstermemek: NULL",
-        "Gösterecek yeri olmayan işaretçiye NULL verilir. NULL üzerinden değer okumak programı durdurur. Kullanmadan önce denetle.",
+        "Gösterecek yeri olmayan işaretçiye NULL verilir. NULL üzerinden değer okumak tanımsızdır: laboratuvar programı durdurup satırı gösterir, başka bir ortamda program çökebilir ya da yanlış değerle sürebilir. Kullanmadan önce denetle.",
         r`
         #include <stdio.h>
 

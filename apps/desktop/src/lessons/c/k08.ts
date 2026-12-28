@@ -104,7 +104,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Kendi bilgisayarında denetlemek",
-        "GCC ve Clang’ın -fsanitize=address seçeneği sızıntıyı, taşmayı ve geç kullanımı satırıyla bildirir. Geliştirirken açık tut. Laboratuvardaki denetim dizi sınırı ve boş işaretçi gibi hataları yakalar ama her öbek hatasını yakalamaz.",
+        "Linux’ta GCC ve Clang’ın -fsanitize=address seçeneği sızıntıyı, taşmayı ve geç kullanımı satırıyla bildirir. Windows’ta Visual Studio’nun /fsanitize=address seçeneği taşmayı ve geç kullanımı yakalar ama sızıntıyı bildirmez; MinGW ile gelen GCC bu seçeneği desteklemez. Laboratuvardaki denetim dizi sınırı ve boş işaretçi gibi hataları yakalar ama her öbek hatasını yakalamaz.",
       ),
     ],
     terimler: [

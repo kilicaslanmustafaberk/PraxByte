@@ -130,6 +130,9 @@ for (const q of TAHMINLER) {
 	)
 		h(q.id, `ilk seçenek ölçülen değer değil: ${q.secenekler[0]}`);
 }
+// --yalniz=ad,ad: yalnız adı bunlardan biriyle başlayan programlar çalışır.
+const yalniz = process.argv.find((a) => a.startsWith("--yalniz="))?.slice(9).split(",");
+if (yalniz) isler.splice(0, isler.length, ...isler.filter((x) => yalniz.some((y) => x.ad.startsWith(y))));
 const t = Date.now();
 const r = await arduinoCalistir(isler);
 for (const [i, x] of isler.entries()) {

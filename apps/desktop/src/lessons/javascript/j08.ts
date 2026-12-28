@@ -67,7 +67,7 @@ export const LESSONS = dersler(
     ayrinti: [
       bolum(
         "textContent mi, innerHTML mi?",
-        "innerHTML verilen metni HTML olarak yorumlar. Kullanıcının yazdığı metni innerHTML ile koyarsan, içindeki etiketler çalışır ve sayfaya zararlı kod girebilir. Kullanıcı metni için her zaman textContent kullan.",
+        "innerHTML verilen metni HTML olarak yorumlar. Kullanıcının yazdığı metni innerHTML ile koyarsan, içindeki etiketler sayfanın parçası olur; onerror gibi bir niteliğe yazılmış zararlı kod çalışabilir. Kullanıcı metni için her zaman textContent kullan.",
         `
         const yorum = '<b>Merhaba</b>';
         document.querySelector('#a').textContent = yorum;

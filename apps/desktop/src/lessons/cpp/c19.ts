@@ -275,7 +275,7 @@ const lessons = [
       "move semantics",
       "Kopya kurucusu genellikle const T& alır. Taşıma kurucusu T&& alarak kaynağın içindeki varlıkları devralabilir.",
     ],
-    "Adlı değişken ifadesi bir lvalue, yani kimliği olan bir ifadeyken std::move onu xvalue olarak sunar. Bu dönüşüm tek başına aktarım yapmaz. Uygun aşırı yüklemeyi çağrı seçer. const kaynaktan normal T&& bağlanamadığı için kopya seçilebilir. Taşınmış standart kütüphane nesnesi aksi belirtilmedikçe geçerli ama değeri belirtilmemiş durumdadır. Örneğin vector boş varsayılamaz. unique_ptr için aktarım sonrası boşluk garantisi vardır.",
+    "Adlı değişken ifadesi bir lvalue, yani kimliği olan bir ifadeyken std::move onu xvalue olarak sunar. Bu dönüşüm tek başına aktarım yapmaz. Uygun aşırı yüklemeyi çağrı seçer. const kaynaktan normal T&& bağlanamadığı için kopya seçilebilir. Taşınmış standart kütüphane nesnesi aksi belirtilmedikçe geçerli ama değeri belirtilmemiş durumdadır. Örneğin taşınmış bir string’in boş kaldığı varsayılamaz. Taşıma kurucusuyla başka bir vector’e aktarılan vector ile taşınan unique_ptr için boşluk garantisi vardır.",
     ["utility", "vector", "memory"],
     [],
     [

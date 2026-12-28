@@ -6,15 +6,21 @@ import {
   useRef,
   useState,
 } from "react";
+import { uygulamadanCik } from "../app/cikis";
+import { CikisSirasi } from "../app/cikisSirasi.ts";
 import { modalOpen } from "../app/escape";
 import { sonrakiGecis, useEkranKaydi, useGecmisState } from "../app/gecmis";
 import { hataMetni } from "../app/hataMetni";
 import { istenenOrnek, ornekIstegiSil } from "../app/labOrnek";
 import { navigate, viewFor } from "../app/navigation";
-import { exitApp } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
 import { editorViewOptions } from "../app/settings";
-import { flushSettings, getSettings, useSettings } from "../app/settingsStore";
+import { getSettings, useSettings } from "../app/settingsStore";
+import { CIzPaneli, type CIzSonucu, izlenemezMetni } from "../bellek/CIzPaneli";
+import { IzlenemezC, type IzNedeni } from "../bellek/cIzle";
+import { cppIzCoz } from "../bellek/cppIzCoz";
+import { izliCpp } from "../bellek/cppIzle";
+import { GorevKarti, GorevListesi } from "../bellek/GorevKarti";
 import { cev } from "../dil";
 import { loadEditorModule } from "../editor/loadEditor";
 import {
@@ -89,13 +95,14 @@ import "./cpplab.css";
  * hata ayıklayıcı aşamasında eklenecek; şimdilik boş panel gösterilmez.
  */
 
-type Sekme = "konsol" | "sorunlar" | "derleme";
+type Sekme = "konsol" | "sorunlar" | "derleme" | "adim";
 type Islem = "derle" | "calistir" | "durdur";
 
 const SEKMELER: { id: Sekme; ad: string }[] = [
   { id: "konsol", ad: cev("Konsol") },
   { id: "sorunlar", ad: cev("Sorunlar") },
   { id: "derleme", ad: cev("Derleme çıktısı") },
+  { id: "adim", ad: cev("Adımlar") },
 ];
 
 const DUGMELER: {
@@ -205,6 +212,12 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const [bekliyor, setBekliyor] = useState(false);
   const cozucu = useRef<{ cikti: TextDecoder; hata: TextDecoder } | null>(null);
   const [hata, setHata] = useState<CppHata | null>(null);
+  /** Adım adım izlemenin sonucu ya da neden izlenemediği (0.9.9). */
+  const [iz, setIz] = useState<
+    | { no: number; kaynak: string; sonuc: CIzSonucu }
+    | { neden: IzNedeni | "derleme"; satir: number | null }
+    | null
+  >(null);
   const [durdurulabilir, setDurdurulabilir] = useState(false);
   /** Etkin iş çalıştırmadır ve kimliği bellidir; canlı girdi ancak o zaman gönderilebilir. */
   const [calisanIs, setCalisanIs] = useState(false);
@@ -255,7 +268,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const [eskidi, setEskidi] = useState(false);
   /** Son çalışan programın metni; çalışma yardımı olası nedeni burada arar. */
   const [calisanKaynak, setCalisanKaynak] = useState("");
-  const gecis = useRef(false);
+  const cikis = useRef(new CikisSirasi<() => Promise<void>>());
 
   const liste = Array.isArray(ornekler) ? ornekler : [];
   const ornek = dosya ? null : (liste.find((o) => o.ad === secili) ?? null);
@@ -512,6 +525,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     setEskidi(false);
     setCanli(null);
     setBekliyor(false);
+    setIz(null);
   }, []);
 
   /** Canlı dökümün sonuna metin ekler; aynı türden ardışık parçalar birleşir. */
@@ -699,6 +713,73 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     canliEkle,
   ]);
 
+  const izle = useCallback(async () => {
+    if (oturum !== "acik" || !derlenebilir || mesgul) return;
+    const no = ++isNo.current;
+    gonderilen.current = no;
+    const kaynak = editorRef.current?.getValue() ?? "";
+    temizle();
+    try {
+      // Önce öğrencinin kendi metni derlenir; hata varsa Sorunlar sekmesi açılır.
+      if (!(await derleAdim(no, ornek)) || no !== isNo.current) return;
+      // Son derlenen artık kayıtlı kaynaktır; "Çalıştır" asıl metni yeniden derler.
+      derlenen.current = null;
+      let y: DerlemeSonucu;
+      try {
+        y = await servis.izlemeDerle(izliCpp(kaynak));
+      } catch (e) {
+        if (!(e instanceof IzlenemezC)) throw e;
+        setIz({ neden: e.message as IzNedeni, satir: e.satir });
+        return setAsama("basarili");
+      }
+      if (no !== isNo.current) return;
+      if (!y.basarili) {
+        setIz({ neden: "derleme", satir: null });
+        return setAsama("basarili");
+      }
+      setAsama("calisiyor");
+      setDurum(cev("Çalışıyor…"));
+      const c = await servis.calistir(okumaz ? "" : girdi);
+      if (no !== isNo.current) return;
+      const r = cppIzCoz(c.stdout.replaceAll("\r\n", "\n"), true);
+      setCalisanKaynak(kaynak);
+      setCalisma({ ...c, stdout: r.cikti });
+      setIz({
+        no,
+        kaynak,
+        sonuc: {
+          ...r,
+          dil: "cpp",
+          durus: c.tuzak && {
+            ad: tuzakBasligi(c.tuzak, c.stderr),
+            satir: c.tuzak.satir,
+          },
+        },
+      });
+      const cm = calismaDurumu(c);
+      setAsama(cm.asama);
+      setDurum(cm.metin);
+    } catch (e) {
+      hataGoster(no, e);
+      setSekme("konsol");
+    }
+  }, [
+    oturum,
+    derlenebilir,
+    mesgul,
+    temizle,
+    derleAdim,
+    ornek,
+    servis,
+    girdi,
+    okumaz,
+    hataGoster,
+  ]);
+  const satirVurgula = useCallback(
+    (n: number | null) => editorRef.current?.highlightLine(n),
+    [],
+  );
+
   const durdur = useCallback(() => {
     const istek = etkinIstek.current;
     if (istek === null) return;
@@ -714,15 +795,6 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     setSecili(ad);
     temizle();
     setAsama("bos");
-    setDurum(
-      ad
-        ? yerelHata
-          ? cev("Örnek · derleme kapalı")
-          : cev("Hazır")
-        : paket?.kullaniciKodu && !paket.ogrenciHata
-          ? cev("Hazır")
-          : cev("Düzenleme · çalıştırma kapalı"),
-    );
     setDurdurulabilir(false);
     etkinIstek.current = null;
     setSekme("konsol");
@@ -738,6 +810,20 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     const id = `cpp-${ad.trim()}`;
     void belgeler.sec(id, () => secim(null, id), kod);
   }
+  /** Bellek görevi yeni dosya olarak açılır; aynı adlı dosya varsa üzerine yazılmaz. */
+  const bellekGoreviAc = (kod: string, istenen: string) => {
+    sonaDondu.current = true;
+    const id = `cpp-${kopyaAdi(istenen, belgeler.isimler)}`;
+    void belgeler.sec(
+      id,
+      () => {
+        secim(null, id);
+        // Görev izlenerek yapılır; dosya açılınca aynı sekmede kalınır.
+        setSekme("adim");
+      },
+      kod,
+    );
+  };
   /** Hazır örneğin düzenlenebilir kopyasını açar; adını sonradan değiştirmek serbesttir. */
   function ornegiKopyala(o: SabitOrnek) {
     const ad = kopyaAdi(o.ad, belgeler.isimler);
@@ -807,7 +893,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
     durdur: mesgul && durdurulabilir,
   };
   const islemYap = (i: Islem) => {
-    if (!etkin[i] || gecis.current) return;
+    if (!etkin[i] || cikis.current.mesgul) return;
     if (i === "derle") void derle();
     else if (i === "calistir") void calistir();
     else durdur();
@@ -852,15 +938,19 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   }, []);
 
   // ------------------------------------------------------------ Gezinme
-  const ayril = (is: () => Promise<void>) =>
-    belgeler.gec(async () => {
-      if (gecis.current) return false;
-      gecis.current = true;
-      isNo.current += 1;
-      await servis.kapat().catch(() => {});
-      await is();
-      return true;
-    });
+  const ayril = (is: () => Promise<void>, kesin = false) =>
+    cikis.current
+      .iste(is, kesin ? "kesin" : "ayrilis", {
+        hazirla: async () => {
+          await belgeler.ayrilmayaHazirla();
+          isNo.current += 1;
+          await servis.kapat().catch(() => {});
+        },
+        calistir: (x) => x(),
+        // Nedenini belge kaydı kendi iletisinde yazar.
+        kaydedilemedi: () => {},
+      })
+      .catch(() => belgeler.ayrilmadi());
   const derseGit = (lesson: string) =>
     void ayril(() => navigate({ screen: "lessons", lesson }));
   // Dersten gelinen örnek, örnek listesi ve editör hazır olunca bir kez seçilir.
@@ -913,10 +1003,20 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   // Çalıştırılamayan dosyada boş bir konsol yer kaplamaz; alan editöre kalır.
   const altVar = derlenebilir || !dosya;
   const altGorunur = altAcik && altVar;
+  // Paket ve örnek bilgisi dosyadan sonra gelebilir; bu yüzden boştaki yazı saklanmaz, hesaplanır.
+  const bosDurum = dosya
+    ? paket && !derlenebilir
+      ? cev("Düzenleme · çalıştırma kapalı")
+      : cev("Hazır")
+    : yerelHata
+      ? cev("Örnek · derleme kapalı")
+      : cev("Hazır");
   const durumMetni =
     asama === "calisiyor" && bekliyor
       ? cev("Çalışıyor · girdi bekliyor olabilir")
-      : durum;
+      : asama === "bos"
+        ? bosDurum
+        : durum;
   const altGercek = Math.min(Math.max(altBoy, ALT_EN_AZ), altEnCok);
   const derleyici = dosya
     ? ortam.ad
@@ -932,9 +1032,8 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       onLeave={(k) =>
         void ayril(async () => {
           if (k !== "exit") return leaveProfile();
-          await flushSettings();
-          await exitApp();
-        })
+          await uygulamadanCik();
+        }, true)
       }
       onGecis={(run) => void ayril(run)}
       onBack={() => git("home")}
@@ -1443,7 +1542,6 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                             setHata(null);
                             setCanli(null);
                             setAsama("bos");
-                            setDurum(cev("Hazır"));
                           }}
                         />
                       )}
@@ -1504,6 +1602,62 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                       )}
                       {derlenebilir && sekme === "derleme" && (
                         <DerlemeCiktisi d={derleme} />
+                      )}
+                      {sekme === "adim" && (
+                        <GorevListesi dil="cpp" onAc={bellekGoreviAc} />
+                      )}
+                      {derlenebilir && sekme === "adim" && (
+                        <>
+                          <GorevKarti
+                            oku={() => editorRef.current?.getValue() ?? ""}
+                            izlendi={!!iz && "sonuc" in iz}
+                            onDers={(lesson) =>
+                              navigate({ screen: "lessons", lesson })
+                            }
+                          />
+                          {!okumaz && (
+                            <details className="cpp-iz-girdi">
+                              <summary>
+                                {cev("Programın okuyacağı girdi")}
+                              </summary>
+                              <textarea
+                                aria-label={cev("Programın okuyacağı girdi")}
+                                rows={2}
+                                spellCheck={false}
+                                value={girdi}
+                                onChange={(e) => girdiDegistir(e.target.value)}
+                              />
+                            </details>
+                          )}
+                          <button
+                            type="button"
+                            className="pb-button cpp-iz-dugme"
+                            disabled={mesgul || oturum !== "acik"}
+                            onClick={() => void izle()}
+                          >
+                            {cev("Adım adım izle")}
+                          </button>
+                          {iz && "sonuc" in iz && iz.sonuc.adimlar.length ? (
+                            <CIzPaneli
+                              key={iz.no}
+                              iz={iz.sonuc}
+                              kaynak={iz.kaynak}
+                              onSatir={satirVurgula}
+                            />
+                          ) : iz && "neden" in iz ? (
+                            <p className="pb-notice" role="status">
+                              {izlenemezMetni(iz.neden, iz.satir)}
+                            </p>
+                          ) : (
+                            <p role="status">
+                              {mesgul
+                                ? durumMetni
+                                : cev(
+                                    "Programın gerçekten çalışır; her satırdan önce değişkenlerin, nesnelerin ve işaretçilerin durumu kaydedilir ve burada ileri geri gezilir.",
+                                  )}
+                            </p>
+                          )}
+                        </>
                       )}
                     </div>
                   </div>

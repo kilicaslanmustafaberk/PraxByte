@@ -1,4 +1,7 @@
+import { eslesir, sadelestir } from "../app/metinAra.ts";
 import { ORNEK_BILGI } from "./bicim.ts";
+
+export { eslesir, sadelestir };
 
 /** Sol paneldeki arama ve adlandırmanın saf yardımcıları (0.7.8A). */
 
@@ -10,23 +13,6 @@ int main() {
     return 0;
 }
 `;
-
-/** Aramada büyük-küçük harf, ı/i ve şapka-nokta farkı aranmaz: "sicaklik" → "Sıcaklık". */
-export function sadelestir(s: string): string {
-  return s
-    .replace(/[İIı]/g, "i")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "");
-}
-
-/** Aranan her sözcük metinde geçmelidir; boş arama her şeyi gösterir. */
-export function eslesir(metin: string, arama: string): boolean {
-  const m = sadelestir(metin);
-  return sadelestir(arama)
-    .split(/\s+/)
-    .every((s) => m.includes(s));
-}
 
 export function ornekEslesir(ad: string, arama: string): boolean {
   const b = ORNEK_BILGI[ad];

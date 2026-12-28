@@ -202,6 +202,36 @@
    "not": "Bağlantıların açıldığı denetlendi. Devre değerleri ayrıca elle ve çözücüyle hesaplandı."
   },
   {
+   "id": "intel-pc-rehberi",
+   "tur": "ikincil",
+   "baslik": "Intel: işlemci saat hızı ve güç kaynağı seçimi rehberleri",
+   "surum": "çevrimiçi",
+   "baglanti": "https://www.intel.com/content/www/us/en/gaming/resources/cpu-clock-speed.html",
+   "dogrulamaTarihi": "2026-12-28",
+   "durum": "kismen-dogrulandi",
+   "not": "Sayfanın varlığı ve anlatılan ölçütler arama sonucundan doğrulandı; sayfa otomatik erişimi kapattığı için tam metni açılmadı."
+  },
+  {
+   "id": "kingston-pc-rehberi",
+   "tur": "ikincil",
+   "baslik": "Kingston: DDR4 ve DDR5, NVMe ve SATA, M.2 karşılaştırmaları",
+   "surum": "çevrimiçi",
+   "baglanti": "https://www.kingston.com/en/blog/pc-performance/nvme-vs-sata",
+   "dogrulamaTarihi": "2026-12-28",
+   "durum": "kismen-dogrulandi",
+   "not": "Sayfaların varlığı ve kullanılan değerler arama sonucundan doğrulandı; sayfa otomatik erişimi kapattığı için tam metni açılmadı."
+  },
+  {
+   "id": "microsoft-acilis",
+   "tur": "birincil",
+   "baslik": "Microsoft Learn: Windows açılış evreleri ve Güvenli Önyükleme",
+   "surum": "çevrimiçi",
+   "baglanti": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/windows-boot-issues-troubleshooting",
+   "dogrulamaTarihi": "2026-12-28",
+   "durum": "kismen-dogrulandi",
+   "not": "Bağlantıların açıldığı denetlendi; evreler ders sırasıyla karşılaştırıldı."
+  },
+  {
    "id": "cppreference-c",
    "tur": "ikincil",
    "baslik": "cppreference, C bölümü",

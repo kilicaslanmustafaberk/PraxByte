@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CevrimdisiNotu } from "../app/CevrimdisiNotu";
 import { cev, yerel } from "../dil";
 import {
   gb,
@@ -114,6 +115,7 @@ export function ModelYonetimi(p: {
             kaynak,
           )}
         </p>
+        <CevrimdisiNotu />
         <button
           type="button"
           className="pb-button pb-button-primary"
@@ -160,6 +162,14 @@ export function ModelYonetimi(p: {
               : cev("Kurulu değil")}
           {" · "}
           {cev("Dosya: {0}", gb(x.boyut, yerel()))}
+          {" · "}
+          {cev("Diskte {0}", gb((x.var ? x.boyut : 0) + x.yarim, yerel()))}
+          {" · "}
+          {acik
+            ? cev("Çalışıyor")
+            : d.model === x.kimlik && d.durum === "yukleniyor"
+              ? cev("Yükleniyor…")
+              : cev("Bellekte değil")}
           {" · "}
           {x.olculdu
             ? cev(
@@ -212,7 +222,7 @@ export function ModelYonetimi(p: {
                   className="pb-button"
                   onClick={() => setOnay({ is: "kaldir", kimlik: x.kimlik })}
                 >
-                  {cev("Kaldır…")}
+                  {cev("Modeli kaldır…")}
                 </button>
               </>
             ) : (
@@ -230,7 +240,7 @@ export function ModelYonetimi(p: {
                     className="pb-button"
                     onClick={() => setOnay({ is: "kaldir", kimlik: x.kimlik })}
                   >
-                    {cev("Yarım dosyayı sil…")}
+                    {cev("Yarım indirmeyi temizle…")}
                   </button>
                 )}
               </>
@@ -242,9 +252,9 @@ export function ModelYonetimi(p: {
           <fieldset className="pb-yz-onay" aria-label={cev("Kaldırma onayı")}>
             <p>
               {cev(
-                "{0} dosyası bu bilgisayardan kalıcı olarak silinecek ve {1} yer açılacak. Yeniden kullanmak için baştan indirmen gerekir. Derslerin ve kayıtların etkilenmez.",
+                "{0} dosyası diskten silinecek ve {1} yer açılacak. Bu dosya tüm profillerde ortaktır. Yeniden kullanmak için tekrar indirmen gerekir. Sohbet geçmişi ve ders kayıtları korunur.",
                 x.ad,
-                gb(x.var ? x.boyut : x.yarim, yerel()),
+                gb((x.var ? x.boyut : 0) + x.yarim, yerel()),
               )}
             </p>
             <button
@@ -271,7 +281,7 @@ export function ModelYonetimi(p: {
 
   return (
     <>
-      <h4>{cev("Modeller")}</h4>
+      <h4>{cev("Model yönetimi")}</h4>
       {donanim && (
         <p>
           {cev(

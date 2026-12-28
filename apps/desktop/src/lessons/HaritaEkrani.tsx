@@ -175,7 +175,8 @@ export default function HaritaEkrani(props: {
     if (!s.oldu && Math.hypot(dx, dy) < 6) return;
     if (!s.oldu) el.setPointerCapture(e.pointerId);
     s.oldu = true;
-    const oran = s.k.en / el.clientWidth;
+    // Alan haritadan geniş ya da yüksek olabilir; çizim küçük kalan kenara göre ölçeklenir.
+    const oran = Math.max(s.k.en / el.clientWidth, s.k.boy / el.clientHeight);
     setKutu(sinirla({ ...s.k, x: s.k.x - dx * oran, y: s.k.y - dy * oran }));
   };
   const birak = () => {
@@ -201,6 +202,15 @@ export default function HaritaEkrani(props: {
           : [];
       }).slice(0, 8)
     : [];
+  /** Aramadan seçilen durak ortalanır ve odağı alır; ok tuşlarıyla oradan sürdürülür. */
+  const aramadanGit = (d: Durak) => {
+    git(d, true);
+    setAra("");
+    if (!liste)
+      alan.current
+        ?.querySelector<SVGGElement>(`[data-durak="${d.id}"]`)
+        ?.focus({ preventScroll: true });
+  };
   const uyar = (d: Durak) =>
     suzgeceUyar(goster, h.durak.get(d.id) ?? "yok", durakSayisi(d, h, sure));
   const suz = (id: string) =>
@@ -233,21 +243,14 @@ export default function HaritaEkrani(props: {
               onKeyDown={(e) => {
                 const ilk = bulunan[0];
                 if (e.key !== "Enter" || !ilk) return;
-                git(ilk.d, true);
-                setAra("");
+                aramadanGit(ilk.d);
               }}
             />
             {aranan && (
               <ul>
                 {bulunan.map(({ d, ders }) => (
                   <li key={d.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        git(d, true);
-                        setAra("");
-                      }}
-                    >
+                    <button type="button" onClick={() => aramadanGit(d)}>
                       {d.ad}
                       <small>
                         {ders ?? d.icerik.map((i) => i.egitim.ad).join(", ")}
@@ -407,6 +410,15 @@ export default function HaritaEkrani(props: {
                 >
                   {cev("Ekrana sığdır")}
                 </button>
+                {secili && secili !== h.burada && (
+                  <button
+                    type="button"
+                    className="pb-button"
+                    onClick={() => git(secili, true)}
+                  >
+                    {cev("Seçili durağı ortala")}
+                  </button>
+                )}
                 {h.burada && (
                   <button
                     type="button"

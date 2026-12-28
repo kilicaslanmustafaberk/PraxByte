@@ -190,7 +190,34 @@ export function istekKur(
   };
 }
 
-/** Modeli çağırır ve yanıtı denetler. Geçersiz yanıt öğrenciye gösterilmez. */
+/** Yanıtın metni boş mu? Bozuk biçim boş sayılmaz; onu yanıt denetimi açıklar. */
+function bosMu(ham: string): boolean {
+  if (!ham.trim()) return true;
+  try {
+    const m = (JSON.parse(ham) as { metin?: unknown } | null)?.metin;
+    return typeof m === "string" && !m.trim();
+  } catch {
+    return false;
+  }
+}
+
+/** Modelin neden yanıt vermediği; öğrenciye gösterilir. */
+function hataNedeni(h: unknown): string {
+  const kod = (h as { kod?: unknown } | null)?.kod;
+  if (kod === "kapali") return cev("Model kapalı.");
+  if (kod === "mesgul") return cev("Model önceki soruyu henüz bırakmadı.");
+  if (kod === "istek") return cev("Soru ve eklenen kod modele sığmadı.");
+  if (kod === "baglanti") return cev("Modelle bağlantı kesildi.");
+  if (h instanceof Error && h.message === "süre")
+    return cev("Model zamanında yanıt vermedi.");
+  return cev("Model yanıt vermedi.");
+}
+
+/**
+ * Modeli çağırır ve yanıtı denetler. Geçersiz yanıt öğrenciye gösterilmez. Ekrana hiçbir şey yazılmadan boş yanıt
+ * ya da bağlantı hatası gelirse soru bir kez daha, önceki konuşma eklenmeden sorulur: durdurulmuş yarım yanıt ya da
+ * bağlama sığmayan konuşma yeni soruyu engellemesin (Y05).
+ */
 export async function modelYaniti(
   s: Saglayici,
   soru: string,
@@ -218,17 +245,29 @@ export async function modelYaniti(
   sec.iptal?.addEventListener("abort", birak);
   if (sec.iptal?.aborted) birak();
   let zaman: ReturnType<typeof setTimeout> | undefined;
+  let yazildi = false;
+  const cagir = (ek?: IstekEki) =>
+    s.yanitla(istekKur(soru, kaynaklar, baglam, ek), iptal.signal, (ham) => {
+      if (iptal.signal.aborted) return;
+      const metin = kismiMetin(ham, kaynaklar, sec.kaynaksiz);
+      if (!metin) return;
+      yazildi = true;
+      sec.kismi?.(metin);
+    });
+  const sorulan = async () => {
+    try {
+      const ham = await cagir(sec.ek);
+      if (yazildi || !bosMu(ham)) return ham;
+    } catch (h) {
+      const kod = (h as { kod?: unknown } | null)?.kod;
+      if (yazildi || (kod !== "baglanti" && kod !== "mesgul")) throw h;
+    }
+    if (iptal.signal.aborted) return "";
+    return cagir({ ...sec.ek, onceki: undefined });
+  };
   try {
     const ham = await Promise.race([
-      s.yanitla(
-        istekKur(soru, kaynaklar, baglam, sec.ek),
-        iptal.signal,
-        (ham) => {
-          if (iptal.signal.aborted) return;
-          const metin = kismiMetin(ham, kaynaklar, sec.kaynaksiz);
-          if (metin) sec.kismi?.(metin);
-        },
-      ),
+      sorulan(),
       new Promise<never>((_, r) => {
         zaman = setTimeout(() => r(new Error("süre")), sec.sureMs ?? 60_000);
         const dur = () => r(new Error("durduruldu"));
@@ -237,9 +276,9 @@ export async function modelYaniti(
       }),
     ]);
     return yanitDenetle(ham, kaynaklar, sec.kaynaksiz);
-  } catch {
+  } catch (h) {
     iptal.abort();
-    return red(cev("Model yanıt vermedi."));
+    return red(hataNedeni(h));
   } finally {
     sec.iptal?.removeEventListener("abort", birak);
     clearTimeout(zaman);

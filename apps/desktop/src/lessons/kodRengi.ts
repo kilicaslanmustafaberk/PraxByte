@@ -8,11 +8,13 @@ export const egitimRengi = (egitim: string): KodDili =>
     ? "cpp"
     : egitim === "cpp" || egitim === "web" || egitim === "git"
       ? egitim
-      : egitim === "javascript"
-        ? "js"
-        : egitim === "python"
-          ? "py"
-          : "asm";
+      : egitim === "donanim"
+        ? "git" // Parça listesi kod değildir; bu kural onu renksiz bırakır.
+        : egitim === "javascript"
+          ? "js"
+          : egitim === "python"
+            ? "py"
+            : "asm";
 /** Ders kimliğinden dil; SQL kendi renklendiricisini kullanır (tsql/Gorunum). */
 export const kodDili = (dersId: string): KodDili | undefined =>
   dersId.startsWith("cpp.") ||

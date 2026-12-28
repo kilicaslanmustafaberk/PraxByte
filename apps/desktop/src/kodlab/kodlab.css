@@ -187,3 +187,32 @@
 .pb-veri-tablo tr[data-eksik] {
   background: var(--secili);
 }
+.pb-izle-ic tr[data-degisti] {
+  background: var(--secili);
+}
+.pb-izle-not {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pb-izle-cikti-c {
+  max-height: 180px;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.pb-izle-kumanda select {
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 5px 8px;
+}
+.pb-ornek-iz {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.pb-ornek-satir {
+  margin: 0 0 8px;
+}

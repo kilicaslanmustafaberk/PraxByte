@@ -30,7 +30,7 @@ export async function gitSonuc(kodlar, q) {
 				let o = "";
 				p.stdout.setEncoding("utf8").on("data", (x) => { o += x; });
 				p.stderr.resume();
-				const kodu = await new Promise((r, red) => { p.on("error", red); p.on("close", r); });
+				const kodu = await new Promise((r, red) => { p.on("error", red); p.on("close", (c, sinyal) => sinyal ? red(Error(`${q?.id ?? "git"}: 30 saniyede bitmedi; bilgisayar yoğun olabilir`)) : r(c)); });
 				son[i] = kodu !== 0 ? null : o.replaceAll("\r", "").trimEnd();
 			} finally {
 				rmSync(kok, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

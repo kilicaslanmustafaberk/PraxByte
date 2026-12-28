@@ -2,7 +2,7 @@ import { useState } from "react";
 import { cev } from "../dil";
 import type { SayfaDugumu } from "../jslab/motor/motor";
 import type { Oge } from "./belge";
-import type { KutuOlcusu } from "./Onizleme";
+import type { KutuOlcusu, Yerlesim } from "./Onizleme";
 
 const adi = (o: Oge) =>
   `${o.e}${o.o.id ? `#${o.o.id}` : ""}${(o.o.class ?? "")
@@ -54,6 +54,50 @@ export function OgeAgaci(p: {
   return (
     <section className="pb-web-agac" aria-label={cev("Öğe ağacı")}>
       {ciz(p.agac)}
+    </section>
+  );
+}
+
+/** Flexbox ya da Grid kabının çocukları, tarayıcının yerleştirdiği hâliyle ve sırasıyla küçültülmüş çizilir (0.9.9). */
+function YerlesimCizimi({ y }: { y: Yerlesim }) {
+  const yatay = !/column/.test(y.ayar[0] ?? "");
+  return (
+    <section className="pb-yerlesim" aria-label={cev("Çocukların yerleşimi")}>
+      <p>
+        {y.tur === "flex"
+          ? yatay
+            ? cev("Flexbox kabı: çocuklar satır boyunca dizilir.")
+            : cev("Flexbox kabı: çocuklar sütun boyunca dizilir.")
+          : cev("Grid kabı: çocuklar satır ve sütunlara yerleşir.")}{" "}
+        {cev("Boşluk (satır / sütun): {0} piksel.", y.bosluk)}
+      </p>
+      <svg
+        viewBox={`-1 -1 ${y.en + 2} ${y.boy + 2}`}
+        role="img"
+        aria-label={cev("{0} çocuğun kap içindeki yeri", y.cocuklar.length)}
+      >
+        <rect width={y.en} height={y.boy} data-kap="" />
+        {y.cocuklar.map((c, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: sıra numarası çocuğun kimliğidir
+          <g key={i}>
+            <rect x={c.x} y={c.y} width={c.en} height={c.boy} />
+            <text
+              x={c.x + c.en / 2}
+              y={c.y + c.boy / 2}
+              fontSize={Math.min(Math.max(y.en / 22, 11), c.boy * 0.8)}
+            >
+              {i + 1}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <ul>
+        {y.ayar.map((a) => (
+          <li key={a}>
+            <code>{a}</code>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -121,6 +165,7 @@ export function KutuModeli({ o }: { o: KutuOlcusu }) {
             )}
           </p>
         )}
+      {o.yerlesim && <YerlesimCizimi y={o.yerlesim} />}
       <button
         type="button"
         className="pb-metin-dugme"

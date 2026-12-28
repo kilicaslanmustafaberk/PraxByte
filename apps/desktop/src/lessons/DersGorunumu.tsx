@@ -43,6 +43,7 @@ const WebOrnek = lazy(() => import("../weblab/WebOrnek"));
 const GitOrnek = lazy(() => import("../gitdepo/GitOrnek"));
 const PyOrnek = lazy(() => import("./python/PyOrnek"));
 const WebGorsel = lazy(() => import("../weblab/WebGorsel"));
+const SurecGorseli = lazy(() => import("./SurecGorseli"));
 const BellekAnlatimi = lazy(() => import("../bellek/BellekAnlatimi"));
 const DersDevresi = lazy(() => import("../devre/DersDevresi"));
 const COrnek = lazy(() => import("./c/COrnek"));
@@ -479,6 +480,11 @@ export function LessonView(props: {
           <BellekAnlatimi ders={m.id} />
         </Suspense>
       )}
+      {["python", "c", "elektronik"].includes(m.course.id) && (
+        <Suspense>
+          <SurecGorseli key={m.id} ders={m.id} />
+        </Suspense>
+      )}
       {props.yazida ? (
         etkilesim && ornek && props.yazida.izleme ? (
           <details
@@ -583,6 +589,25 @@ export function LessonView(props: {
                 {t.sqlLabAc(o.ad)}
               </button>
             ))}
+          </div>
+        </section>
+      )}
+      {m.course.id === "donanim" && props.onOpenKod && (
+        <section className="pb-demo pb-cpp-bag" aria-labelledby="pb-don-bag">
+          <h2 id="pb-don-bag">{cev("Donanım laboratuvarında dene")}</h2>
+          <p className="pb-demo-note">
+            {cev(
+              "Parça seç, uyumu ve açılış sırasını gör, dört hazır arızanın nedenini bul. Seçimlerin profiline kaydedilir.",
+            )}
+          </p>
+          <div className="pb-cpp-bag-liste">
+            <button
+              type="button"
+              className="pb-button"
+              onClick={props.onOpenKod}
+            >
+              {cev("Laboratuvarı aç")}
+            </button>
           </div>
         </section>
       )}

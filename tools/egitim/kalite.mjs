@@ -184,6 +184,7 @@ export function checkLessons(catalog, contents, topics, api, seeds = 50) {
       "python",
       "c",
       "elektronik",
+      "donanim",
     ].includes(meta.course?.id);
     const topic = byLesson.get(meta.id);
     if (!topic) err(`Müfredatta karşılığı olmayan ders: ${meta.id}`);

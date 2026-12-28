@@ -3,7 +3,11 @@
  * ile gerçek derleyicide, bu devreye bağlı olarak çalıştırılır; `dene` o koşunun olaylarını ve beklenen sonucunu yazar.
  */
 import { cev } from "../dil/index.ts";
-import type { Devre, LedRengi, Parca, ParcaTuru } from "./tip.ts";
+import { KART, kod, kur } from "./sahneKur.ts";
+import { EK_SAHNELER } from "./sahneler-ek.ts";
+import type { Devre } from "./tip.ts";
+
+export { kur };
 
 export interface Olay {
   ms: number;
@@ -22,6 +26,8 @@ export interface Sahne {
   devre: Devre;
   kod?: string;
   ders?: string;
+  /** Uygulama yönergesi (0.9.9): neyin tamam sayıldığı, ipuçları ve beklenen davranış. */
+  uygulama?: { olcut: string[]; ipuclari: string[]; beklenen: string };
   dene?: {
     sure: number;
     olaylar?: Olay[];
@@ -36,35 +42,6 @@ export interface Sahne {
     ][];
   };
 }
-
-/** "r1 direnc 240 100 470" biçimindeki satırlardan ve "p1.a-r1.a" kablolarından devre kurar. */
-export function kur(parcalar: string, kablolar: string): Devre {
-  return {
-    parcalar: parcalar
-      .trim()
-      .split("\n")
-      .map((s): Parca => {
-        const [id = "", tur, x, y, deger = "0", renk] = s.trim().split(/\s+/);
-        return {
-          id,
-          tur: tur as ParcaTuru,
-          x: Number(x),
-          y: Number(y),
-          deger: Number(deger),
-          ...(renk ? { renk: renk as LedRengi } : {}),
-        };
-      }),
-    kablolar: kablolar
-      .trim()
-      .split(/\s+/)
-      .map((k) => {
-        const [a = "", b = ""] = k.split("-");
-        return { a, b };
-      }),
-  };
-}
-const KART = "u1 arduino 180 220";
-const kod = (s: string) => `${s.trim()}\n`;
 
 export const SAHNELER: Sahne[] = [
   {
@@ -1302,5 +1279,6 @@ void loop() {
       ],
     },
   },
+  ...EK_SAHNELER,
 ];
 export const sahne = (id: string) => SAHNELER.find((s) => s.id === id);

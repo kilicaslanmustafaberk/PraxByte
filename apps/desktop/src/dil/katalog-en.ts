@@ -1557,4 +1557,28 @@ export const KATALOG_EN: Record<string, string> = {
   "Projeni sunma": "Presenting your project",
   "Depoyu denetle, üç dakikada anlat.":
     "Check the repository and explain it in three minutes.",
+  "Bilgisayarın içi": "Inside the computer",
+  "Bilgisayarın parçaları": "The parts of a computer",
+  "Yedi parçayı ve bir program açılırken aralarındaki yolu tanı.":
+    "Meet the seven parts and the path between them when a program opens.",
+  İşlemci: "Processor",
+  "Çekirdek, saat ve önbellek": "Cores, clock and cache",
+  "İşlemci kutusundaki sayıların neyi anlattığını öğren.":
+    "Learn what the numbers on a processor box mean.",
+  Bellek: "Memory",
+  "Bellek neden dolar?": "Why does memory fill up?",
+  "Geçici belleği, sayfalamayı ve doğru modülü seçmeyi öğren.":
+    "Learn about volatile memory, paging and choosing the right module.",
+  Depolama: "Storage",
+  "SSD, sabit disk ve yedek": "SSDs, hard disks and backups",
+  "M.2, SATA ve NVMe’yi ayır; kopyalama süresini hesapla.":
+    "Tell M.2, SATA and NVMe apart and work out copying times.",
+  "Anakart ve güç": "Motherboard and power",
+  "Parçalar birbirine uyar mı?": "Do the parts fit together?",
+  "Altı denetimle uyumlu parça listesi hazırla.":
+    "Use six checks to put together a compatible parts list.",
+  "Açılış ve arıza": "Startup and faults",
+  "Düğmeden masaüstüne": "From the power button to the desktop",
+  "Açılış adımlarını izle, belirtiden arızalı adımı bul.":
+    "Follow the startup steps and use the symptom to find the faulty one.",
 };

@@ -6,6 +6,7 @@ import { availableParallelism } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { bashVar, karsilastir } from "./git-karsilastir.mjs";
+import { adimIsle, bosDepo } from "../../apps/desktop/src/gitdepo/depo.ts";
 import { GOREVLER } from "../../apps/desktop/src/gitdepo/gorevler.ts";
 import { HATALAR, TAHMINLER } from "../../apps/desktop/src/sorular/git.ts";
 import { duzelt } from "../../apps/desktop/src/sorular/tip.ts";
@@ -50,6 +51,14 @@ const dene = (once, komutlar, ad) => {
 	gorulen.add(k);
 	if (gorulen.size % parca[1] !== parca[0]) return;
 	betik++;
+	// Hata bulma bankası bilerek yasak komut da önerir (ör. push --force); yalnız orada aranmaz.
+	// Ders ve soru, sanal deponun tanımadığı komuta dayanamaz: komut çalışmaz, yanıt yanlış hesaplanır.
+	let d = bosDepo();
+	for (const a of l) {
+		const s = adimIsle(d, a);
+		if (s.bilgi && !/^(git\.hata|senaryo|rastgele)/.test(ad)) hatalar.push(`${ad}: sanal depo desteklemiyor: ${a}\n  ${s.cikti.join(" ")}`);
+		d = s.depo;
+	}
 	hatalar.push(...karsilastir(l, { ad }).fark);
 };
 const TOHUM = 6;

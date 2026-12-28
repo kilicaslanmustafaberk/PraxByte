@@ -91,7 +91,7 @@ const DIL_NOTU: Partial<Record<string, string>> = {
     "Kartın bacakları 0 ya da 5 V verir. PWM yalnız 3, 5, 6, 9, 10 ve 11 numaralı bacaklardadır. INPUT_PULLUP ile basılı düğme LOW okunur. delay() sırasında kart başka iş yapmaz; aynı anda iki iş için millis() ile geçen süre karşılaştırılır. Direnç hesabı: (kaynak gerilimi - LED gerilimi) / akım, akım amper olarak.",
   Assembly:
     "Yalnız 16 bitlik 8086 anlatılır: eax gibi 32 bitlik yazmaç yoktur, push SP değerini 2 azaltır. AH, AX değerinin üst baytıdır: AH=05h ve AL=00h ise AX=0500h olur. CMP çıkarma yapar ama sonucu saklamaz, yalnız bayrakları değiştirir; koşullu atlama (JE, JNE, JL) bu bayraklara bakar, JMP bakmaz. Sayıyı hesaplayamıyorsan sonucu yazma.",
-  SQL: "Sözdizimi SQL Server (T-SQL) içindir: ilk satırlar TOP ile alınır. NULL bilinmeyen değerdir; = ile karşılaştırmanın sonucu UNKNOWN olur. WHERE satırları gruplamadan önce, HAVING grupları gruplamadan sonra süzer.",
+  SQL: "Sözdizimi SQL Server (T-SQL) içindir: ilk satırlar TOP ile alınır. NULL bilinmeyen değerdir; = ile karşılaştırmanın sonucu UNKNOWN olur ve satır gelmez; NULL aramak için IS NULL, dolu değer için IS NOT NULL yazılır. WHERE satırları gruplamadan önce, HAVING grupları gruplamadan sonra süzer.",
 };
 const satirNumarala = (kod: string, bas = 1) =>
   kod
@@ -222,6 +222,9 @@ export function mesajlariKur(i: ModelIstegi): Mesaj[] {
 }
 
 const KAYNAK_SATIRI = /^\s*\**KAYNAK(?:LAR)?\**\s*:\**\s*([^\n]*)(?:\n|$)/i;
+/** Model yanıta aynı satırda başlarsa: "KAYNAK: 1, 2. Dizi, aynı türden…". Yalnız numaralar kaynak sayılır (Y05). */
+const KAYNAK_VE_YANIT =
+  /^\s*\**KAYNAK(?:LAR)?\**\s*:\**\s*(yok|\[?\d+\]?(?:\s*(?:,|ve)\s*\[?\d+\]?)*)\**[ \t]*(?:[.;:–—-][ \t]*)?(?=[^\s\d,.;\]])/iu;
 
 /**
  * Modelin düz metnini sağlayıcı sözleşmesine çevirir: `{"kaynaklar": [...], "metin": "..."}`.
@@ -232,13 +235,17 @@ export function sozlesmeyeCevir(
   kaynaklar: ModelIstegi["kaynaklar"],
   bitti: boolean,
 ): string | null {
-  const k = KAYNAK_SATIRI.exec(ham);
+  let k = KAYNAK_SATIRI.exec(ham);
+  // Satırda numara ve ayraç dışında sözcük varsa yanıt aynı satırda başlamış olabilir.
+  if (k && /\p{L}/u.test((k[1] ?? "").replace(/\b(?:yok|ve)\b/gi, "")))
+    k = KAYNAK_VE_YANIT.exec(ham) ?? k;
   if (!k) {
     // Kaynak satırı hiç yazılmadıysa yanıt dayanaksız sayılır; yazılmaya başlandıysa beklenir.
     if (!bitti && ham.length < 40) return null;
     return JSON.stringify({ kaynaklar: [], metin: ham.trim() });
   }
-  if (!bitti && !ham.includes("\n")) return null;
+  if (!bitti && !ham.includes("\n") && ham.length - k[0].length < 20)
+    return null;
   const nolar = [...(k[1] ?? "").matchAll(/\d+/g)]
     .map((x) => kaynaklar[Number(x[0]) - 1]?.kimlik)
     .filter((x) => x !== undefined);

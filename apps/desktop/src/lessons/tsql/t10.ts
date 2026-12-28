@@ -1362,8 +1362,8 @@ const LISTE: LessonContent[] = [
       ),
       bSirala(
         "Güvenli geçiş",
-        "Dolu tabloya zorunlu bir sütun eklemenin adımları nedir?",
-        "Kuralı en son koy.",
+        "Aşağıdaki yapı değişikliği hangi sırayla güvenle yapılır?",
+        "Son adımı engelleyecek durumu önce gider.",
         (r) =>
           pick(r, [
             [

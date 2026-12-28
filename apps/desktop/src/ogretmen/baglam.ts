@@ -14,7 +14,8 @@ export type YardimDili =
   | "git"
   | "python"
   | "c"
-  | "elektronik";
+  | "elektronik"
+  | "donanim";
 export interface Baglam {
   /** Panelde görünen yer adı. */
   yer: string;

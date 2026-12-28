@@ -197,6 +197,58 @@ export const bayrak = (flags: number, b: BayrakTanimi) => (flags >> b.bit) & 1;
 export type BayrakDegisimi =
   "degisti" | "belirlendi" | "tanimsiz" | "etkilenmedi" | null;
 
+/**
+ * Son komutun belirlediği bayrak neden bu değeri aldı (0.9.9). Yalnız kuralı kesin olan aritmetik, mantık ve
+ * kaydırma komutlarında açıklar; diğerlerinde null döner.
+ */
+export function bayrakNedeni(
+  ad: BayrakAdi,
+  deger: number,
+  komut: string,
+): string | null {
+  const k = /^\s*(?:\w+:\s*)?(\w+)/.exec(komut)?.[1]?.toUpperCase() ?? "";
+  const aritmetik = /^(ADD|ADC|SUB|SBB|CMP|NEG|INC|DEC)$/.test(k);
+  const mantik = /^(AND|OR|XOR|TEST)$/.test(k);
+  const kaydirma = /^(SHL|SAL|SHR|SAR)$/.test(k);
+  if (!aritmetik && !mantik && !kaydirma) return null;
+  const v = deger === 1;
+  if (ad === "ZF") return v ? cev("Sonuç 0 çıktı.") : cev("Sonuç 0 değil.");
+  if (ad === "SF")
+    return v
+      ? cev("Sonucun en soldaki biti 1; işaretli okununca sonuç negatiftir.")
+      : cev(
+          "Sonucun en soldaki biti 0; işaretli okununca sonuç negatif değildir.",
+        );
+  if (ad === "PF")
+    return v
+      ? cev("Sonucun alt baytında 1 olan bitlerin sayısı çift.")
+      : cev("Sonucun alt baytında 1 olan bitlerin sayısı tek.");
+  if (mantik && (ad === "CF" || ad === "OF"))
+    return cev("{0} bir mantık komutudur; bu bayrağı her zaman 0 yapar.", k);
+  if (kaydirma)
+    return ad === "CF" ? cev("Dışarı kayan son bit {0} idi.", deger) : null;
+  const cikarma = /^(SUB|SBB|CMP|NEG|DEC)$/.test(k);
+  if (ad === "CF")
+    return cikarma
+      ? v
+        ? cev(
+            "Çıkarmada ödünç alındı; işaretsiz okununca ilk sayı küçük kaldı.",
+          )
+        : cev("Çıkarmada ödünç alınmadı.")
+      : v
+        ? cev("Toplam bu genişliğe sığmadı; bir elde oluştu.")
+        : cev("Toplam bu genişliğe sığdı; elde oluşmadı.");
+  if (ad === "OF")
+    return v
+      ? cev("İşaretli sonuç bu genişliğe sığmadı; işareti yanlış görünür.")
+      : cev("İşaretli sonuç bu genişliğe sığdı.");
+  if (ad === "AF")
+    return v
+      ? cev("Alt dört bitten üst dört bite elde ya da ödünç geçti.")
+      : cev("Alt dört bitten üst dört bite elde ya da ödünç geçmedi.");
+  return null;
+}
+
 /** Son komutun bu bayrağa etkisi: önce Intel tablosu (sonEtki), sonra gerçek değer farkı. */
 export function bayrakDegisimi(
   b: BayrakTanimi,
@@ -416,7 +468,7 @@ export function durumMetni(
     case "bos":
       return derlemeHatasi
         ? { tur: "hata", metin: cev("Derleme hatası") }
-        : { tur: "derlenmedi", metin: "Derlenmedi" };
+        : { tur: "derlenmedi", metin: cev("Derlenmedi") };
     default:
       return { tur: "derlenmedi", metin: cev("Laboratuvar kapalı") };
   }

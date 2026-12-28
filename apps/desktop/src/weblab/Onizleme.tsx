@@ -37,6 +37,17 @@ export interface KutuOlcusu {
   kenar: number[];
   dis: number[];
   stil: [string, string][];
+  /** Flexbox ya da Grid kabıysa çocuklarının kap içindeki yerleri (0.9.9). */
+  yerlesim?: Yerlesim;
+}
+export interface Yerlesim {
+  tur: "flex" | "grid";
+  /** flex-direction ile flex-wrap ya da hesaplanan sütun ve satırlar. */
+  ayar: string[];
+  bosluk: string;
+  en: number;
+  boy: number;
+  cocuklar: { ad: string; x: number; y: number; en: number; boy: number }[];
 }
 const BOS_BELGE =
   '<!doctype html><html lang="tr"><head><meta charset="utf-8"></head><body></body></html>';
@@ -49,6 +60,48 @@ const GOSTER = [
   "background-color",
 ];
 const px = (s: string) => Math.round(Number.parseFloat(s) * 10) / 10 || 0;
+
+function yerlesimOlc(e: Element, s: CSSStyleDeclaration): Yerlesim | undefined {
+  const tur = /flex/.test(s.display)
+    ? "flex"
+    : /grid/.test(s.display)
+      ? "grid"
+      : null;
+  const r = e.getBoundingClientRect();
+  if (!tur || !r.width || !r.height) return undefined;
+  return {
+    tur,
+    ayar:
+      tur === "flex"
+        ? [
+            `flex-direction: ${s.flexDirection}`,
+            `flex-wrap: ${s.flexWrap}`,
+            `justify-content: ${s.justifyContent}`,
+            `align-items: ${s.alignItems}`,
+          ]
+        : [
+            `grid-template-columns: ${s.gridTemplateColumns}`,
+            `grid-template-rows: ${s.gridTemplateRows}`,
+          ],
+    bosluk: `${px(s.rowGap)} / ${px(s.columnGap)}`,
+    en: r.width,
+    boy: r.height,
+    cocuklar: [...e.children].slice(0, 40).flatMap((c) => {
+      const k = c.getBoundingClientRect();
+      return k.width && k.height
+        ? [
+            {
+              ad: c.localName,
+              x: k.left - r.left,
+              y: k.top - r.top,
+              en: k.width,
+              boy: k.height,
+            },
+          ]
+        : [];
+    }),
+  };
+}
 
 /** Öğenin tarayıcının hesapladığı ölçüleri. */
 export function olc(e: Element): KutuOlcusu {
@@ -70,6 +123,7 @@ export function olc(e: Element): KutuOlcusu {
     kenar,
     dis: dort("margin"),
     stil: GOSTER.map((k) => [k, s.getPropertyValue(k)]),
+    yerlesim: yerlesimOlc(e, s),
   };
 }
 

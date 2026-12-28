@@ -485,5 +485,10 @@
 "elektronik.e06-gece-lambasi":["elektronik.e06-sicaklik","elektronik.e02-gerilim-bolucu"],
 "elektronik.e06-millis":["elektronik.e06-buton-sayaci"],
 "elektronik.e06-servo":["elektronik.e05-pwm","elektronik.e05-analog-giris"],
-"elektronik.e06-robot-el":["elektronik.e06-servo","elektronik.e06-millis"]
+"elektronik.e06-robot-el":["elektronik.e06-servo","elektronik.e06-millis"],
+"donanim.d01-islemci":["donanim.d00-parcalar"],
+"donanim.d02-bellek":["donanim.d00-parcalar"],
+"donanim.d03-depolama":["donanim.d02-bellek"],
+"donanim.d04-uyum":["donanim.d01-islemci","donanim.d02-bellek","donanim.d03-depolama"],
+"donanim.d05-acilis":["donanim.d04-uyum"]
 }

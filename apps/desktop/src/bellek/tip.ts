@@ -7,6 +7,12 @@ export interface Deger {
   deger: string;
   /** Ok çizilecek hedefin kimliği. */
   ok?: string;
+  /** Yalnız öğrencinin kendi programı izlenirken (0128): çalışan programdan okunan gerçek adres, boy ve baytlar. */
+  adres?: number;
+  boy?: number;
+  /** Baytlar, bellekteki sırasıyla onaltılık. C++ kaydında yoktur. */
+  ham?: string;
+  tip?: string;
 }
 export interface Degisken extends Deger {
   tur: string;
@@ -29,6 +35,8 @@ export interface Kutu {
   kalan?: number;
   /** free ile bırakılmış blok. */
   bos?: boolean;
+  adres?: number;
+  boy?: number;
 }
 export interface Goruntu {
   /** Çalışmak üzere olan satır; program bittiyse null. */
@@ -41,6 +49,8 @@ export interface Goruntu {
   d?: string;
   /** Programı durduran hata. */
   h?: string;
+  /** C: bir bellek hatası ve ilgili heap kutusunun numarası (0.9.9). */
+  uyari?: ["ciftFree" | "bosaYazma", number];
 }
 export interface BellekGorseli {
   id: string;

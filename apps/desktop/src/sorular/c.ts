@@ -541,6 +541,137 @@ printf("%d\n", (a - b) < 0);`,
     ],
     "İşaretsiz çıkarma çok büyük bir sayıya döner. Eksi çıkabilecek farkta int kullan.",
   ),
+  // 9. modül (0.9.9): dosya, önişlemci, başlık ve bağlama.
+  h(
+    "kapatmadan-okuma",
+    "k09-dosya",
+    "Zor",
+    "mantik",
+    "Dosyaya yazılan 7 geri okunsun.",
+    r`
+#include <stdio.h>
+
+int main(void) {
+    int n = 0;
+    FILE *f = fopen("s.txt", "w");
+    if (!f) return 1;
+    fputs("7", f);
+    FILE *g = fopen("s.txt", "r");
+    if (!g) return 1;
+    fscanf(g, "%d", &n);
+    fclose(g);
+    printf("%d\n", n);
+    return 0;
+}`,
+    7,
+    "7",
+    [
+      `    fputs("7", f); fclose(f);`,
+      `    fputs("7\\n", f);`,
+      `    fputs("7", f); n = 1;`,
+    ],
+    [
+      "Yazılan karakter hâlâ bellekteki tampondadır; dosya boş okunur.",
+      "fputs sayı yazamaz; fprintf gerekir.",
+      "Aynı dosya bir programda iki kez açılamaz.",
+    ],
+    "Yazma önce tampona gider. fclose (ya da fflush) tamponu dosyaya boşaltır; okumadan önce bu yapılmalıdır.",
+  ),
+  h(
+    "feof-dongusu",
+    "k09-dosya",
+    "Orta",
+    "mantik",
+    "Dosyadaki iki satır sayılsın.",
+    r`
+#include <stdio.h>
+
+int main(void) {
+    char s[16];
+    int n = 0;
+    FILE *f = fopen("l.txt", "w+");
+    if (!f) return 1;
+    fputs("ada\ncan\n", f);
+    rewind(f);
+    while (!feof(f)) { fgets(s, sizeof s, f); n++; }
+    fclose(f);
+    printf("%d\n", n);
+    return 0;
+}`,
+    10,
+    "2",
+    [
+      "    while (fgets(s, sizeof s, f)) { n++; }",
+      "    while (!feof(f)) { n++; fgets(s, sizeof s, f); }",
+      "    while (feof(f)) { fgets(s, sizeof s, f); n++; }",
+    ],
+    [
+      "feof ancak okuma başarısız olduktan sonra doğru olur; döngü bir kez fazla döner.",
+      "rewind dosyayı siler.",
+      "fgets iki satırı birden okur.",
+    ],
+    "feof ileriye bakmaz; son okumanın dosya sonuna çarpıp çarpmadığını söyler. Döngüyü okuma işleminin kendi sonucu yönetmelidir.",
+  ),
+  h(
+    "baslik-korumasi-ters",
+    "k09-onislemci",
+    "Kolay",
+    "derleme",
+    "Başlık bir kez eklensin, 9600 yazılsın.",
+    r`
+#ifdef AYAR_H
+#define AYAR_H
+enum { HIZ = 9600 };
+#endif
+#include <stdio.h>
+
+int main(void) {
+    printf("%d\n", HIZ);
+    return 0;
+}`,
+    1,
+    "9600",
+    ["#ifndef AYAR_H", "#undef AYAR_H", "#if defined AYAR_H"],
+    [
+      "#ifdef, ad tanımlıysa girer; ad henüz tanımlı olmadığı için içerik hep atlanır.",
+      "enum bir başlık dosyasında yazılamaz.",
+      "AYAR_H adının sonunda nokta olmalı.",
+    ],
+    "Koruma, ad tanımlı değilse içeriği alır ve adı tanımlar. İkinci eklemede ad tanımlı olduğu için içerik atlanır. Derleyici hatayı HIZ’ın kullanıldığı satırda gösterir; neden ise ilk satırdadır.",
+  ),
+  h(
+    "govdesiz-bildirim",
+    "k09-cok-dosya",
+    "Orta",
+    "derleme",
+    "Ekrana 7 yazılsın.",
+    r`
+#include <stdio.h>
+/* ---- hesap.h ---- */
+int topla(int a, int b);
+/* ---- main.c ---- */
+int main(void) {
+    printf("%d\n", topla(3, 4));
+    return 0;
+}
+/* ---- hesap.c ---- */
+int Topla(int a, int b) {
+    return a + b;
+}`,
+    10,
+    "7",
+    [
+      "int topla(int a, int b) {",
+      "static int Topla(int a, int b) {",
+      "int topla(int a, int b);{",
+    ],
+    [
+      "Bildirilen topla ile yazılan Topla farklı adlardır; bağlayıcı topla’nın gövdesini bulamaz.",
+      "Fonksiyon main’den sonra yazılamaz.",
+      "Bildirimde parametre adı bulunamaz.",
+    ],
+    "Derleyici bildirimi görüp çağrıyı kabul eder. Bağlayıcı aynı adı taşıyan gövdeyi arar; büyük harf farkı yüzünden undefined symbol hatası verir. Bağlama hatasında satır numarası yazmaz; adı kaynakta sen ararsın.",
+  ),
 ];
 
 export const TAHMINLER: TahminSorusu[] = [
@@ -831,5 +962,230 @@ int main(void) {
 }`,
     ["ayrıntı\n2", "ayrıntı\nyok", "2", "yok\n2"],
     "Koşulu tutmayan satırlar derleyiciye hiç ulaşmaz. SEVIYE tanımlı ve 1’den büyük olduğu için ilk ve son printf kalır.",
+  ),
+  t(
+    "ekleme-sonu",
+    "k09-dosya",
+    "Kolay",
+    r`
+char s[16] = "";
+FILE *f = fopen("m.txt", "w");
+if (!f) return 1;
+fputs("abc", f);
+fclose(f);
+f = fopen("m.txt", "a+");
+if (!f) return 1;
+fputs("d", f);
+rewind(f);
+fgets(s, sizeof s, f);
+fclose(f);
+printf("%s\n", s);`,
+    ["abcd", "d", "dabc", "abc"],
+    "a+ kipi eski içeriği korur, her yazmayı dosyanın sonuna yapar. rewind okuma yerini başa alır.",
+    undefined,
+    {
+      yanlisNeden: {
+        d: "Eski içeriği silen kip w’dir; a siler gibi davranmaz.",
+        dabc: "a kipi başa değil sona yazar.",
+        abc: "rewind bekleyen yazmayı da dosyaya boşaltır; d kaybolmaz.",
+      },
+    },
+  ),
+  t(
+    "okuma-yeri",
+    "k09-dosya",
+    "Orta",
+    r`
+int a = 0, b = 0, c = 0;
+FILE *f = fopen("s.txt", "w+");
+if (!f) return 1;
+fputs("10 20 30", f);
+rewind(f);
+fscanf(f, "%d %d", &a, &b);
+rewind(f);
+fscanf(f, "%d", &c);
+fclose(f);
+printf("%d %d\n", a + b, c);`,
+    ["30 10", "30 30", "30 20", "10 10"],
+    "Dosyanın bir okuma yeri vardır; her okuma onu ilerletir. rewind yeri başa aldığı için üçüncü sayı yine 10 olur.",
+    undefined,
+    {
+      yanlisNeden: {
+        "30 30": "rewind olmasaydı sıradaki sayı 30 olurdu.",
+        "30 20": "rewind bir sayı geri değil, dosyanın başına döner.",
+        "10 10": "İlk fscanf iki sayı okur; toplamları 30’dur.",
+      },
+    },
+  ),
+  t(
+    "dosya-boyu",
+    "k09-dosya",
+    "Orta",
+    r`
+FILE *f = fopen("b.bin", "wb+");
+if (!f) return 1;
+fputs("elma\n", f);
+fseek(f, 0, SEEK_END);
+long boy = ftell(f);
+fseek(f, 1, SEEK_SET);
+int k = fgetc(f);
+fclose(f);
+printf("%ld %c\n", boy, k);`,
+    ["5 l", "4 l", "6 e", "5 e"],
+    "Satır sonu da bir bayttır: dört harfle birlikte 5. SEEK_SET ile 1, baştan bir bayt sonrası, yani ikinci harftir. Metnin sonundaki sıfır dosyaya yazılmaz.",
+    undefined,
+    {
+      yanlisNeden: {
+        "4 l": "\\n de bir bayt kaplar.",
+        "6 e":
+          "fputs, metnin sonundaki sıfırı dosyaya yazmaz; uzaklık da 0’dan sayılır.",
+        "5 e": "Uzaklık 1 ikinci bayttır; ilk harf 0’dadır.",
+      },
+    },
+  ),
+  t(
+    "tanimli-ama-sifir",
+    "k09-onislemci",
+    "Orta",
+    r`
+#include <stdio.h>
+#define KAYIT 0
+
+int main(void) {
+#ifdef KAYIT
+    printf("A\n");
+#endif
+#if KAYIT
+    printf("B\n");
+#endif
+    return 0;
+}`,
+    ["A", "B", "A\nB", "(hiçbir şey)"],
+    "#ifdef yalnız adın tanımlı olup olmadığına bakar; değeri 0 olsa da girer. #if ise değere bakar.",
+    undefined,
+    {
+      yanlisNeden: {
+        B: "#if 0 satırları atlar.",
+        "A\nB": "KAYIT 0 olduğu için #if bölümü derlenmez.",
+        "(hiçbir şey)": "0 değeri verilmiş ad yine tanımlıdır.",
+      },
+    },
+  ),
+  t(
+    "makro-iki-kez",
+    "k09-onislemci",
+    "Zor",
+    r`
+#include <stdio.h>
+#define BUYUK(a, b) ((a) > (b) ? (a) : (b))
+
+int main(void) {
+    int x = 5;
+    int y = BUYUK(x++, 3);
+    printf("%d %d\n", y, x);
+    return 0;
+}`,
+    ["6 7", "5 6", "6 6", "5 7"],
+    "Makro metni yerleştirir: ((x++) > (3) ? (x++) : (3)). Karşılaştırmada x 6 olur; seçilen ikinci x++ 6 verir ve x 7 kalır.",
+    undefined,
+    {
+      yanlisNeden: {
+        "5 6":
+          "BUYUK bir fonksiyon olsaydı böyle olurdu; makroda x++ iki kez yazılır.",
+        "6 6": "İkinci x++ da x’i artırır.",
+        "5 7": "Seçilen değer ikinci x++’tan gelir; o sırada x 6’dır.",
+      },
+    },
+  ),
+  t(
+    "makroyu-kaldir",
+    "k09-onislemci",
+    "Orta",
+    r`
+#include <stdio.h>
+#define N 3
+int ilk = N;
+#undef N
+#define N 5
+
+int main(void) {
+    printf("%d %d\n", ilk, N);
+    return 0;
+}`,
+    ["3 5", "5 5", "3 3", "5 3"],
+    "Önişlemci yukarıdan aşağı ilerler. ilk satırında N o an 3’tür; sonraki tanım geride kalan satırları değiştirmez.",
+    undefined,
+    {
+      yanlisNeden: {
+        "5 5":
+          "Makro değişken değildir; sonraki tanım önceki satırlara işlemez.",
+        "3 3": "#undef eski tanımı kaldırdı, yenisi 5 oldu.",
+        "5 3": "Sıra ters: önce 3, sonra 5 tanımlıdır.",
+      },
+    },
+  ),
+  t(
+    "iki-kez-eklenen-baslik",
+    "k09-cok-dosya",
+    "Orta",
+    r`
+#include <stdio.h>
+/* a.h içinden gelen ayar.h */
+#ifndef AYAR_H
+#define AYAR_H
+enum { SINIR = 10 };
+#endif
+/* b.h içinden gelen ayar.h */
+#ifndef AYAR_H
+#define AYAR_H
+enum { SINIR = 10 };
+#endif
+
+int main(void) {
+#ifdef AYAR_H
+    printf("%d\n", SINIR);
+#else
+    printf("yok\n");
+#endif
+    return 0;
+}`,
+    ["10", "yok", "20", "Derlenmez: SINIR iki kez tanımlı"],
+    "İlk eklemede AYAR_H tanımlanır. İkincide #ifndef tutmaz ve içerik atlanır; SINIR tek kez tanımlanmış olur.",
+    undefined,
+    {
+      yanlisNeden: {
+        yok: "Koruma adı ilk eklemede tanımlandı ve tanımlı kalır.",
+        "20": "Aynı başlık iki kez eklense de değerler toplanmaz.",
+        "Derlenmez: SINIR iki kez tanımlı": "Koruma olmasaydı böyle olurdu.",
+      },
+    },
+  ),
+  t(
+    "static-dosya-degiskeni",
+    "k09-cok-dosya",
+    "Zor",
+    r`
+#include <stdio.h>
+/* ---- sayac.c ---- */
+static int sayi = 0;
+int sayac_artir(void) { return ++sayi; }
+/* ---- main.c ---- */
+int main(void) {
+    int sayi = 100;
+    sayac_artir();
+    sayac_artir();
+    printf("%d %d\n", sayi, sayac_artir());
+    return 0;
+}`,
+    ["100 3", "103 3", "3 3", "100 1"],
+    "main içindeki sayi ayrı bir yerel değişkendir ve dosya düzeyindeki sayi’yi örter. Fonksiyon hep dosya düzeyindekini artırır.",
+    undefined,
+    {
+      yanlisNeden: {
+        "103 3": "Fonksiyon main’in yerel değişkenini görmez.",
+        "3 3": "main’de yazdırılan sayi yerel olandır.",
+        "100 1": "Dosya düzeyindeki değişken çağrılar arasında değerini korur.",
+      },
+    },
   ),
 ];

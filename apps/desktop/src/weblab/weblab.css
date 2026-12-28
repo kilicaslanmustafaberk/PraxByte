@@ -502,3 +502,31 @@
   padding: 8px;
   background: var(--panel-2);
 }
+/* Flexbox ve Grid kabının çocukları (0.9.9). */
+.pb-yerlesim svg {
+  display: block;
+  width: 100%;
+  max-height: 200px;
+}
+.pb-yerlesim rect {
+  fill: var(--secili);
+  stroke: var(--accent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.pb-yerlesim rect[data-kap] {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 4 3;
+}
+.pb-yerlesim text {
+  fill: var(--text);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.pb-yerlesim ul {
+  margin: 8px 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+  list-style: none;
+}

@@ -89,6 +89,10 @@ export default function Ilerleme(props: {
         profil={props.profil}
         durum={durum}
         projeler={props.projeler}
+        onDers={(id) => {
+          const l = CATALOG.find((x) => x.id === id);
+          if (l) props.onDers(l);
+        }}
       />
       <div className="pb-diller">
         {diller.map((d) => (

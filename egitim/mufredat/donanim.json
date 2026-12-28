@@ -1,0 +1,478 @@
+{
+ "bicim": 1,
+ "dil": {
+  "id": "donanim",
+  "baslik": "Bilgisayar Donanımı",
+  "oncelikGrubu": 10
+ },
+ "kapsam": "Bilgisayarın içini hiç görmemiş kişiye parçaları, uyumu ve arıza aramayı öğreten Türkçe eğitim. Ağ, çevre birimi ve sunucu donanımı ileride ele alınacaktır.",
+ "standart": {
+  "ana": "Masaüstü x64 bilgisayar",
+  "ek": "DDR4 ve DDR5 bellek, SATA ve NVMe depolama, UEFI",
+  "derleyiciNotu": "Bu eğitimde derlenen program yoktur."
+ },
+ "zorlukOlcegi": {
+  "1": "Giriş",
+  "2": "Kolay",
+  "3": "Orta",
+  "4": "Zor",
+  "5": "İleri"
+ },
+ "uygulamaTurleri": {
+  "kavram": "Kavram sorusu",
+  "olcu": "Çıktıyı bulma",
+  "eksik-kod": "Eksik kodu tamamlama"
+ },
+ "seviyeler": [
+  {
+   "id": "donanim.temel",
+   "baslik": "Temel",
+   "sinir": "Parçaların görevi ve temel ölçüleri. Hız aşırtma ve sunucu donanımı yok.",
+   "moduller": [
+    {
+     "id": "donanim.D00",
+     "kod": "D00",
+     "baslik": "Bilgisayarın içi",
+     "amac": "Yedi parçanın görevini ve bir program açılırken verinin izlediği yolu tanımak.",
+     "konular": [
+      {
+       "id": "donanim.D00.parcalar",
+       "baslik": "Bilgisayarın parçaları",
+       "hedefler": [
+        "Yedi temel parçayı ve görevini tanımak",
+        "Bir program açılırken verinin izlediği yolu anlatmak",
+        "Geçici bellek ile kalıcı depolamayı ayırmak"
+       ],
+       "onBilgi": [],
+       "ilgiliOnceki": [],
+       "zorluk": 1,
+       "sureDk": 20,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-pc-rehberi",
+         "bolum": "cpu-clock-speed"
+        },
+        {
+         "kaynak": "microsoft-acilis",
+         "bolum": "Boot phases"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "donanim.D00.parcalar.01",
+         "baslik": "Bilgisayar yedi parçanın iş bölümüdür"
+        },
+        {
+         "id": "donanim.D00.parcalar.02",
+         "baslik": "Hangi parça ne yapar?"
+        },
+        {
+         "id": "donanim.D00.parcalar.03",
+         "baslik": "Bir program açılırken ne olur?"
+        },
+        {
+         "id": "donanim.D00.parcalar.04",
+         "baslik": "Mutfak benzetmesi ve sınırı"
+        },
+        {
+         "id": "donanim.D00.parcalar.05",
+         "baslik": "Donanım, yazılım ve sürücü"
+        },
+        {
+         "id": "donanim.D00.parcalar.06",
+         "baslik": "Ekran kartı her bilgisayarda ayrı mıdır?"
+        }
+       ],
+       "uygulamaDersi": "donanim.d00-parcalar"
+      }
+     ]
+    },
+    {
+     "id": "donanim.D01",
+     "kod": "D01",
+     "baslik": "İşlemci",
+     "amac": "Çekirdek, iş parçacığı, saat hızı ve önbelleği ayırmak.",
+     "konular": [
+      {
+       "id": "donanim.D01.islemci",
+       "baslik": "Çekirdek, saat ve önbellek",
+       "hedefler": [
+        "Çekirdek, iş parçacığı ve saat hızını ayırmak",
+        "Saat hızından saniyedeki çevrim sayısını bulmak",
+        "Çekirdek artınca her programın hızlanmadığını açıklamak"
+       ],
+       "onBilgi": [
+        "donanim.D00.parcalar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-pc-rehberi",
+         "bolum": "cpu-clock-speed"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "donanim.D01.islemci.01",
+         "baslik": "İşlemci tek bir döngüyü durmadan yineler"
+        },
+        {
+         "id": "donanim.D01.islemci.02",
+         "baslik": "Üç sayı, üç ayrı anlam"
+        },
+        {
+         "id": "donanim.D01.islemci.03",
+         "baslik": "Çevrim ile komut aynı şey değildir"
+        },
+        {
+         "id": "donanim.D01.islemci.04",
+         "baslik": "Çekirdek iki katına çıkınca hız da çıkar mı?"
+        },
+        {
+         "id": "donanim.D01.islemci.05",
+         "baslik": "Önbellek: işlemcinin cebi"
+        },
+        {
+         "id": "donanim.D01.islemci.06",
+         "baslik": "Isı neden hızı düşürür?"
+        }
+       ],
+       "uygulamaDersi": "donanim.d01-islemci"
+      }
+     ]
+    },
+    {
+     "id": "donanim.D02",
+     "kod": "D02",
+     "baslik": "Bellek",
+     "amac": "Belleğin neden geçici olduğunu, dolunca ne olduğunu ve hangi modülün uyduğunu bilmek.",
+     "konular": [
+      {
+       "id": "donanim.D02.bellek",
+       "baslik": "Bellek neden dolar?",
+       "hedefler": [
+        "Belleğin neden geçici olduğunu açıklamak",
+        "Bellek dolunca neden yavaşlandığını anlatmak",
+        "Anakarta uygun bellek türünü seçmek"
+       ],
+       "onBilgi": [
+        "donanim.D00.parcalar"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "kingston-pc-rehberi",
+         "bolum": "ddr-memory-generation-differences"
+        },
+        {
+         "kaynak": "intel-pc-rehberi",
+         "bolum": "cpu-clock-speed"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "donanim.D02.bellek.01",
+         "baslik": "İşlemcinin çalışma masası"
+        },
+        {
+         "id": "donanim.D02.bellek.02",
+         "baslik": "Hız büyüdükçe yer küçülür"
+        },
+        {
+         "id": "donanim.D02.bellek.03",
+         "baslik": "Bellek dolunca ne olur?"
+        },
+        {
+         "id": "donanim.D02.bellek.04",
+         "baslik": "DDR4 ile DDR5 birbirinin yerine geçmez"
+        },
+        {
+         "id": "donanim.D02.bellek.05",
+         "baslik": "Bir büyük mü, iki küçük mü?"
+        },
+        {
+         "id": "donanim.D02.bellek.06",
+         "baslik": "Boş bellek israf mıdır?"
+        }
+       ],
+       "uygulamaDersi": "donanim.d02-bellek"
+      }
+     ]
+    },
+    {
+     "id": "donanim.D03",
+     "kod": "D03",
+     "baslik": "Depolama",
+     "amac": "Depolama türlerini ve bağlantılarını ayırmak, gerçek yedeği tanımak.",
+     "konular": [
+      {
+       "id": "donanim.D03.depolama",
+       "baslik": "SSD, sabit disk ve yedek",
+       "hedefler": [
+        "SSD ile sabit diski çalışma biçiminden ayırmak",
+        "M.2, SATA ve NVMe sözcüklerinin neyi anlattığını bilmek",
+        "Boyut ve hızdan kopyalama süresini bulmak"
+       ],
+       "onBilgi": [
+        "donanim.D02.bellek"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "kingston-pc-rehberi",
+         "bolum": "nvme-vs-sata"
+        },
+        {
+         "kaynak": "kingston-pc-rehberi",
+         "bolum": "two-types-m2-vs-ssd"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "donanim.D03.depolama.01",
+         "baslik": "Elektrik olmadan saklamanın iki yolu"
+        },
+        {
+         "id": "donanim.D03.depolama.02",
+         "baslik": "Üç sözcük, üç ayrı soru"
+        },
+        {
+         "id": "donanim.D03.depolama.03",
+         "baslik": "M.2 tek başına hız demek değildir"
+        },
+        {
+         "id": "donanim.D03.depolama.04",
+         "baslik": "1 TB neden 931 GB görünür?"
+        },
+        {
+         "id": "donanim.D03.depolama.05",
+         "baslik": "Silinen dosya gerçekten gider mi?"
+        },
+        {
+         "id": "donanim.D03.depolama.06",
+         "baslik": "Disk bozulur, yedek kalır"
+        }
+       ],
+       "uygulamaDersi": "donanim.d03-depolama"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "donanim.orta",
+   "baslik": "Orta",
+   "sinir": "Uyum, güç hesabı, açılış ve arıza arama. Güç kaynağı içi onarım ve lehim yok.",
+   "moduller": [
+    {
+     "id": "donanim.D04",
+     "kod": "D04",
+     "baslik": "Anakart ve güç",
+     "amac": "Uyumlu parça listesi hazırlamak ve güç payını hesaplamak.",
+     "konular": [
+      {
+       "id": "donanim.D04.uyum",
+       "baslik": "Parçalar birbirine uyar mı?",
+       "hedefler": [
+        "Parça listesinde altı uyum denetimini sırayla yapmak",
+        "Güç gereksinimini toplayıp pay bırakmak",
+        "Uyumsuzluğun belirtisini önceden söylemek"
+       ],
+       "onBilgi": [
+        "donanim.D01.islemci",
+        "donanim.D02.bellek",
+        "donanim.D03.depolama"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "intel-pc-rehberi",
+         "bolum": "power-supply"
+        },
+        {
+         "kaynak": "kingston-pc-rehberi",
+         "bolum": "ddr-memory-generation-differences"
+        },
+        {
+         "kaynak": "kingston-pc-rehberi",
+         "bolum": "two-types-m2-vs-ssd"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "donanim.D04.uyum.01",
+         "baslik": "Anakart kuralları koyar"
+        },
+        {
+         "id": "donanim.D04.uyum.02",
+         "baslik": "Altı denetim"
+        },
+        {
+         "id": "donanim.D04.uyum.03",
+         "baslik": "Gücü topla, üstüne pay bırak"
+        },
+        {
+         "id": "donanim.D04.uyum.04",
+         "baslik": "Watt yeter, ya uçlar?"
+        },
+        {
+         "id": "donanim.D04.uyum.05",
+         "baslik": "Darboğaz ne demektir?"
+        },
+        {
+         "id": "donanim.D04.uyum.06",
+         "baslik": "Laboratuvarda dene"
+        }
+       ],
+       "uygulamaDersi": "donanim.d04-uyum"
+      }
+     ]
+    },
+    {
+     "id": "donanim.D05",
+     "kod": "D05",
+     "baslik": "Açılış ve arıza",
+     "amac": "Açılış adımlarını izleyip belirtiden arızalı adımı bulmak.",
+     "konular": [
+      {
+       "id": "donanim.D05.acilis",
+       "baslik": "Düğmeden masaüstüne",
+       "hedefler": [
+        "Düğmeden masaüstüne kadar olan adımları sıralamak",
+        "Belirtiden, açılışın hangi adımda durduğunu çıkarmak",
+        "Arıza ararken tek seferde tek şey değiştirmek"
+       ],
+       "onBilgi": [
+        "donanim.D04.uyum"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "kavram",
+        "olcu",
+        "eksik-kod"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "microsoft-acilis",
+         "bolum": "Boot phases"
+        },
+        {
+         "kaynak": "microsoft-acilis",
+         "bolum": "Secure Boot"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "donanim.D05.acilis.01",
+         "baslik": "Düğmeye bastın: ilk komutu kim verir?"
+        },
+        {
+         "id": "donanim.D05.acilis.02",
+         "baslik": "Altı adım"
+        },
+        {
+         "id": "donanim.D05.acilis.03",
+         "baslik": "Belirtiyi tersten oku"
+        },
+        {
+         "id": "donanim.D05.acilis.04",
+         "baslik": "Arıza ararken dört kural"
+        },
+        {
+         "id": "donanim.D05.acilis.05",
+         "baslik": "Kasayı açmadan önce"
+        },
+        {
+         "id": "donanim.D05.acilis.06",
+         "baslik": "Güvenli önyükleme"
+        },
+        {
+         "id": "donanim.D05.acilis.07",
+         "baslik": "Laboratuvarda dört arıza"
+        }
+       ],
+       "uygulamaDersi": "donanim.d05-acilis"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "birlesikUygulamalar": [],
+ "projeler": [
+  {
+   "id": "donanim.proje.parca-listesi",
+   "baslik": "Üç bütçeye üç bilgisayar",
+   "duzey": "Orta",
+   "gorev": "Ders çalışma, oyun ve video işleme için uyumlu üç parça listesi hazırla; güç payını hesapla.",
+   "kabul": "Her seçim dersteki bir denetime ya da hesaba dayandırılır ve laboratuvarda uyumsuzluk çıkmaz.",
+   "gerekli": [
+    "donanim.D04.uyum"
+   ],
+   "durum": "planlandi"
+  },
+  {
+   "id": "donanim.proje.ariza-gunlugu",
+   "baslik": "Arıza günlüğü",
+   "duzey": "Orta",
+   "gorev": "Dört arızada belirtiyi, denemeleri ve nedeni sırayla yaz.",
+   "kabul": "Her seçim dersteki bir denetime ya da hesaba dayandırılır ve laboratuvarda uyumsuzluk çıkmaz.",
+   "gerekli": [
+    "donanim.D05.acilis"
+   ],
+   "durum": "planlandi"
+  },
+  {
+   "id": "donanim.proje.yedek-plani",
+   "baslik": "Ailenin yedek planı",
+   "duzey": "Temel",
+   "gorev": "Hangi dosyanın nerede, ne sıklıkla kopyalanacağını ve geri yüklemenin nasıl deneneceğini yaz.",
+   "kabul": "Her seçim dersteki bir denetime ya da hesaba dayandırılır ve laboratuvarda uyumsuzluk çıkmaz.",
+   "gerekli": [
+    "donanim.D03.depolama"
+   ],
+   "durum": "planlandi"
+  }
+ ],
+ "degisiklikler": [
+  {
+   "tarih": "2026-12-28",
+   "aciklama": "0133: 6 ders."
+  }
+ ]
+}

@@ -462,7 +462,7 @@
   "c.k06-const-isaretci": 9,
   "c.k07-struct": 12,
   "c.k07-enum-ve-typedef": 10,
-  "c.k07-bitler": 9,
+  "c.k07-bitler": 10,
   "c.k08-malloc-ve-free": 11,
   "c.k08-buyuyen-dizi": 11,
   "c.k08-bagli-liste": 12,
@@ -500,5 +500,11 @@
   "elektronik.e06-gece-lambasi": 9,
   "elektronik.e06-millis": 10,
   "elektronik.e06-servo": 9,
-  "elektronik.e06-robot-el": 11
+  "elektronik.e06-robot-el": 11,
+  "donanim.d00-parcalar": 8,
+  "donanim.d01-islemci": 8,
+  "donanim.d02-bellek": 8,
+  "donanim.d03-depolama": 8,
+  "donanim.d04-uyum": 8,
+  "donanim.d05-acilis": 8
 }

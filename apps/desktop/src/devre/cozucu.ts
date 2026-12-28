@@ -3,7 +3,16 @@
  * dirençle yazıldığından yalnız iletkenlik matrisi gerekir. LED, diyot ve transistör parça parça doğrusaldır;
  * hangi bölgede oldukları değişmeyene kadar yeniden çözülür.
  */
-import { COKLU_LED, LED_RENKLERI, ldrDirenci, PARCALAR } from "./parcalar.ts";
+import {
+  COKLU_LED,
+  LED_RENKLERI,
+  ldrDirenci,
+  MOTOR_DIRENCI,
+  PARCALAR,
+  ROLE_BOBINI,
+  ROLE_ESIGI,
+  yankiSuresi,
+} from "./parcalar.ts";
 import type { Bacaklar, Cozum, Devre, Parca, ParcaSonucu } from "./tip.ts";
 
 const SIZINTI = 1e-9;
@@ -154,6 +163,33 @@ function anlikCoz(
         case "zil":
           ikiUc(p, 1000);
           break;
+        case "motor":
+          ikiUc(p, MOTOR_DIRENCI);
+          break;
+        case "role": {
+          ikiUc(p, ROLE_BOBINI);
+          // Kontak bobinden ayrıdır; ortak uç ya normalde kapalı ya normalde açık uca değer.
+          ekle(N(p, "o"), N(p, bolge[p.id] ? "no" : "nk"), 1 / KAPALI);
+          break;
+        }
+        case "pir":
+        case "mesafe": {
+          const [a, b] = [N(p, "a"), N(p, "b")];
+          ekle(a, b, 1 / 1000);
+          if (bolge[p.id])
+            kaynakEkle(
+              N(p, p.tur === "pir" ? "o" : "e"),
+              b,
+              p.tur === "pir" && p.deger ? 3.3 : 0,
+              100,
+            );
+          if (p.tur === "mesafe") ekle(N(p, "t"), b, 1 / 100_000);
+          akimlar[p.id] = (x) => {
+            const u = (x[a] as number) - (x[b] as number);
+            return { gerilim: u, akim: u / 1000 };
+          };
+          break;
+        }
         case "anahtar":
         case "buton":
           if (p.basili) ikiUc(p, KAPALI);
@@ -317,6 +353,12 @@ function anlikCoz(
         else if (ib <= 0) ayarla(p.id, 0);
         else if (z === 1 && k - e < 0.2) ayarla(p.id, 2);
         else if (z === 2 && k - e - 0.2 > BETA * ib) ayarla(p.id, 1);
+      } else if (p.tur === "role") {
+        const u = (v[N(p, "a")] as number) - (v[N(p, "b")] as number);
+        ayarla(p.id, Math.abs(u) > ROLE_ESIGI ? 1 : 0);
+      } else if (p.tur === "pir" || p.tur === "mesafe") {
+        const u = (v[N(p, "a")] as number) - (v[N(p, "b")] as number);
+        ayarla(p.id, u > 4.4 ? 1 : 0);
       } else if (p.tur === "sicaklik") {
         const u = (v[N(p, "a")] as number) - (v[N(p, "b")] as number);
         ayarla(p.id, u > 2.6 ? 1 : 0);
@@ -392,6 +434,57 @@ export function coz(d: Devre, s: CozumSecenegi = {}): Cozum {
   return top as Cozum;
 }
 
+/** Mesafe sensörlerinin yankı bacağı → "tetik bacağı ve süre"; beslenmeyen ya da eksik bağlı sensör yazılmaz. */
+export function yankilar(
+  d: Devre,
+  kart: string,
+  c: Cozum,
+): Record<number, number> {
+  const l: Record<number, number> = {};
+  const sensorler = d.parcalar.filter((p) => p.tur === "mesafe");
+  if (!sensorler.length) return l;
+  const dugum = dugumler(d);
+  const bacak = (uc: string) => {
+    const n = dugum.get(uc);
+    for (let i = 0; i < 20; i++)
+      if (dugum.get(`${kart}.${i > 13 ? `A${i - 14}` : i}`) === n) return i;
+    return -1;
+  };
+  for (const p of sensorler) {
+    const [t, e] = [bacak(`${p.id}.t`), bacak(`${p.id}.e`)];
+    if (t < 0 || e < 0 || (c.parcalar[p.id]?.gerilim ?? 0) < 4.4) continue;
+    l[e] = t * 100_000 + yankiSuresi(p.deger);
+  }
+  return l;
+}
+
+/**
+ * Ampermetre: iki uç arasındaki kablonun yerine 0,01 Ω’luk aleti koyar ve geçen akımı verir. Uçlar doğrudan kabloyla
+ * bağlı değilse null döner; ampermetre yolu keserek araya girer, iki noktaya dışarıdan değdirilmez.
+ */
+export function akimOlc(
+  d: Devre,
+  a: string,
+  b: string,
+  bacaklar?: Bacaklar,
+): number | null {
+  const kalan = d.kablolar.filter(
+    (k) => !((k.a === a && k.b === b) || (k.a === b && k.b === a)),
+  );
+  if (kalan.length === d.kablolar.length) return null;
+  const c = coz(
+    {
+      parcalar: [
+        ...d.parcalar,
+        { id: "olcum", tur: "direnc", x: 0, y: 0, deger: KAPALI },
+      ],
+      kablolar: [...kalan, { a: "olcum.a", b: a }, { a: "olcum.b", b }],
+    },
+    { bacaklar },
+  );
+  return c.parcalar.olcum?.akim ?? 0;
+}
+
 /** Kondansatörlü devrede zamanı ilerletir; yeni yükleri döndürür. */
 export function ilerlet(
   d: Devre,
@@ -415,7 +508,7 @@ export function ilerlet(
  */
 export function direncOlc(d: Devre, a: string, b: string): number {
   const pasif = d.parcalar.filter(
-    (p) => p.tur !== "pil" && p.tur !== "arduino" && p.tur !== "servo",
+    (p) => !["pil", "arduino", "servo", "pir", "mesafe"].includes(p.tur),
   );
   const dugum = dugumler(d);
   if (dugum.get(a) === dugum.get(b)) return 0;

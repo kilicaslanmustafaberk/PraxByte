@@ -637,7 +637,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "İşaretsiz tür kullan",
-        "Eksi sayıların bitlerini kaydırmak şaşırtır; türün bit sayısı kadar ya da fazla kaydırmak tanımsızdır. Bit işlerinde unsigned kullan. Karşılaştırmayla birlikte ayraç koy: & işleci == ’den sonra yapılır.",
+        "Eksi bir sayıyı sola kaydırmak tanımsızdır; sağa kaydırınca boşalan bitlere ne geleceğini derleyici belirler. Bit sayısı kadar ya da daha fazla kaydırmak da tanımsızdır: unsigned burada 32 bittir, en çok 31 kaydırılır. char ve short, işlemden önce int’e çevrildiği için sınırları onların kendi bit sayısı değildir. Bit işlerinde unsigned kullan. Karşılaştırmayla birlikte ayraç koy: & işleci == ’den sonra yapılır.",
         r`
         #include <stdio.h>
 

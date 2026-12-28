@@ -15,7 +15,8 @@ export type SoruDili =
   | "git"
   | "python"
   | "c"
-  | "elektronik";
+  | "elektronik"
+  | "donanim";
 /** derleme: program hiç çalışmaz. mantik: çalışır, sonuç yanlıştır. calisma: çalışırken bozulur ya da ne yapacağı belirsizdir. */
 export type HataTuru = "derleme" | "mantik" | "calisma";
 
@@ -99,7 +100,7 @@ export const tahminKur =
     secenekler: [string, string, string, string],
     aciklama: string,
     soru = varsayilanSoru,
-    ek: Pick<TahminSorusu, "devre" | "olc"> = {},
+    ek: Pick<TahminSorusu, "devre" | "olc" | "yanlisNeden"> = {},
   ): TahminSorusu => ({
     id: `${onek}.tahmin.${ad}`,
     ders: `${onek}.${ders}`,

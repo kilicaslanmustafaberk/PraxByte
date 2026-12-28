@@ -177,6 +177,27 @@ class _Iz:
         return self
 
 
+def _kosullar(adimlar, kaynaklar):
+    """if, while ve for satırlarının sonucu. Koşul yeniden hesaplanmaz; programın o satırdan sonra nereye geçtiğine bakılır."""
+    govde = {}
+    for kod in kaynaklar:
+        for d in ast.walk(ast.parse(kod)):
+            if isinstance(d, (ast.If, ast.While, ast.For)) and d.body[0].lineno > d.lineno:
+                govde[d.lineno] = (d.body[0].lineno, d.body[-1].end_lineno, "for" if isinstance(d, ast.For) else "kosul")
+    bekleyen = {}
+    for a in adimlar:
+        derin = len(a["y"])
+        for x in [x for x in bekleyen if x > derin]:
+            del bekleyen[x]
+        # Aynı fonksiyonun sonraki satırı: gövdenin içindeyse koşul doğruydu. Koşulun içinden çağrılan fonksiyon daha derindedir.
+        once = bekleyen.pop(derin, None)
+        if once is not None and "h" not in a:
+            ilk, son, tur = govde[once["s"]]
+            once["k"] = [tur, a["s"] is not None and ilk <= a["s"] <= son and "d" not in a]
+        if "d" not in a and "h" not in a and a["s"] in govde:
+            bekleyen[derin] = a
+
+
 def _coz(dugum, yerel):
     """Yalnız ad, sabit ve bunların + - işlemleri okunur; öğrencinin kodu yeniden çalıştırılmaz."""
     if isinstance(dugum, ast.Constant):
@@ -364,5 +385,11 @@ def calistir(istek, yaz, sor, bekle):
             iz.adimlar.append({"s": sonuc["hataAni"][-1][2], "y": sonuc["hataAni"], "o": cikti.boy, "h": f'{sonuc["hata"]["ad"]}: {sonuc["hata"]["ileti"]}', "g": _nesneler(son_alanlar, iz.kimlik)})
         elif sonuc["bitis"] not in ("adim", "izboyu"):
             iz.adimlar.append({"s": None, "y": [["", _degiskenler(alan.__dict__), 0]], "o": cikti.boy, "g": _nesneler([alan.__dict__], iz.kimlik)})
+        # Modül satırları ana programınkilerle karışır; koşul sonucu yalnız tek dosyalı programda yazılır.
+        if not i["moduller"] or not any(m.endswith(".py") and m[:-3] in sys.modules for m in i["moduller"]):
+            try:
+                _kosullar(iz.adimlar, [i["kod"]])
+            except Exception:  # yardımcı bilgi; bulunamazsa izleme yine gösterilir
+                pass
         sonuc["adimlar"] = iz.adimlar
     return json.dumps(sonuc)

@@ -398,7 +398,7 @@ const moduller = [
 const bolumler = arg("--ders")
   ? [arg("--ders")]
   : [...moduller, "terim", "soru", "proje"];
-const sonuc = { say: {}, hatalar: [], uyarilar: [] };
+const sonuc = { say: {}, hatalar: [], uyarilar: [], kasitli: [] };
 const denetle = (bolum) =>
   t.uzun(`(async () => {
 	const SECENEKLER = ${JSON.stringify(SECENEKLER)};
@@ -412,7 +412,9 @@ const denetle = (bolum) =>
 	const suzgec = ${JSON.stringify(bolum)};
 	const tohum = ${Number(arg("--tohum") ?? 24)};
 	const HO = ${JSON.stringify(HATA_OLCUSU)}, TO = ${JSON.stringify(TAHMIN_OLCUSU)};
-	const hatalar = [], uyarilar = [];
+	const hatalar = [], uyarilar = [], kasitli = [];
+	// Dersin konusu olduğu için bilerek yanlış yazılmış örnekler.
+	const KASITLI = ["web.w20-css-ekleme-yollari / Açıklama ve yanlış satır", "web.w07-sayfayi-denetlemek / Neden uygulanmadı?"];
 	const say = { ornek: 0, olcum: 0, soru: 0, bosluk: 0, banka: 0, gorev: 0 };
 	const oku = (d, [s, o]) => {
 		if (o === "say") return d.say(s);
@@ -423,14 +425,29 @@ const denetle = (bolum) =>
 		// Çizim alanında bir noktanın rengi: "piksel 20 10".
 		if (o.startsWith("piksel ")) { const [, x, y] = o.split(" "); return [...d.belge.querySelector(s).getContext("2d").getImageData(+x, +y, 1, 1).data].join(" "); }
 		if ("xygh".includes(o) && o.length === 1) return Math.round(d.kutu(s)[o] * 100) / 100;
+		const bir = () => d.belge.querySelector(s), pen = d.belge.defaultView;
+		// Davranış ölçütleri (0.9.9): yalnız doğru yanıtta tutan sonuçlar.
+		if (o === "tasma") return bir().scrollWidth > bir().clientWidth ? "var" : "yok";
+		if (o.startsWith("nokta ")) { const [, x, y] = o.split(" "); return d.belge.elementFromPoint(+x, +y)?.tagName; }
+		if (o.startsWith("kok ")) { const k = d.belge.documentElement; k.style.fontSize = o.slice(4) + "px"; const v = d.stil(s, "font-size"); k.style.fontSize = ""; return v; }
+		if (o === "buyuyen") { const e = bir(), b = d.kutu(s).h; e.style.lineHeight = "90px"; const v = d.kutu(s).h > b ? "evet" : "hayir"; e.style.lineHeight = ""; return v; }
+		if (o === "canlandirma") return bir().getAnimations().length;
+		// Tarayıcının tanımadığı medya sorgusu ne kendisi ne tersi olarak eşleşir.
+		if (o === "sorgu") {
+			const l = [...d.belge.styleSheets, ...(d.belge.adoptedStyleSheets ?? [])].flatMap((t) => [...t.cssRules]).filter((k) => k.media).map((k) => k.media.mediaText);
+			if (!l.length) throw new Error("medya kuralı yok");
+			return l.every((q) => pen.matchMedia(q + " or (not " + q + ")").matches) ? "tanindi" : "taninmadi: " + l;
+		}
+		if (o.startsWith("odak ")) { bir().focus(); const v = d.stil(s, o.slice(5)); bir().blur(); return v; }
 		return d.stil(s, o);
 	};
 	const ayni = (v, b) => typeof b === "number" ? Math.abs(parseFloat(v) - b) < 0.02 : v === b;
+	// "kaynak": önizleme güvenlik için kaldırdığı nitelikleri (form yolu, dış adres) yazılan HTML'de arar.
 	const olc = async (nerede, kaynak, denetim, olaylar, sessiz) => {
 		let tamam = true;
 		for (const g of new Set(denetim.map((x) => x[3] ?? 600))) {
 			const l = denetim.filter((x) => (x[3] ?? 600) === g);
-			const r = await S.sina({ html: "", css: "", js: "", ...kaynak }, { genislik: g, olaylar }, (d) => l.map((x) => { try { return oku(d, x); } catch (e) { return "HATA " + e.message; } }));
+			const r = await S.sina({ html: "", css: "", js: "", ...kaynak }, { genislik: g, olaylar }, (d) => l.map((x) => { try { if (x[1] === "kaynak") return new DOMParser().parseFromString(kaynak.html, "text/html").querySelectorAll(x[0]).length; return x[1] === "yazim" ? htmlDenetle(kaynak.html).length + cssDenetle(kaynak.css ?? "", tarayiciDestegi).length : oku(d, x); } catch (e) { return "HATA " + e.message; } }));
 			if (r.hata) { tamam = false; if (!sessiz) hatalar.push(nerede + ": " + r.hata); }
 			l.forEach((x, i) => {
 				say.olcum++;
@@ -447,7 +464,7 @@ const denetle = (bolum) =>
 			say.ornek++;
 			await olc(m.id + " / " + s.heading, s.web, s.web.denetim, s.web.olaylar ?? (s.web.js ? [] : undefined));
 			for (const b of [...htmlDenetle(s.web.html), ...cssDenetle(s.web.css ?? "", tarayiciDestegi)])
-				uyarilar.push(m.id + " / " + s.heading + ": " + b.dil + " " + b.satir + " " + b.metin);
+				(KASITLI.includes(m.id + " / " + s.heading) ? kasitli : uyarilar).push(m.id + " / " + s.heading + ": " + b.dil + " " + b.satir + " " + b.metin);
 		}
 		for (const g of c.exercises) {
 			const gorulen = new Set();
@@ -465,7 +482,7 @@ const denetle = (bolum) =>
 					for (const x of e.traps ?? []) for (const y of x.values) {
 						const v = [...e.answer]; v[x.blank] = y;
 						if (checkFill(e, v).status === "ok") hatalar.push(yer + ": tuzak kabul edildi " + y);
-						if (await olc(yer, doldur(v), e.web.denetim, undefined, true)) uyarilar.push(yer + ": tuzak ölçümü geçiyor: " + y);
+						if (await olc(yer, doldur(v), e.web.denetim, undefined, true)) hatalar.push(yer + ": tuzak ölçümü geçiyor: " + y);
 					}
 				}
 			}
@@ -513,7 +530,7 @@ const denetle = (bolum) =>
 		const bsk = await S.sina(baska, g, (d) => { try { return g.sart(d); } catch { return false; } });
 		if (!bsk.sonuc) hatalar.push(p.id + " görev " + (i + 1) + ": farklı ama doğru çözüm reddediliyor: " + g.metin + " " + (bsk.hata ?? ""));
 	}
-	return { say, hatalar, uyarilar };
+	return { say, hatalar, uyarilar, kasitli };
 })()`);
 try {
   for (const b of bolumler) {
@@ -522,6 +539,7 @@ try {
       sonuc.say[k] = (sonuc.say[k] ?? 0) + n;
     sonuc.hatalar.push(...r.hatalar);
     sonuc.uyarilar.push(...r.uyarilar);
+    sonuc.kasitli.push(...r.kasitli);
   }
 } finally {
   await t.kapat();
@@ -557,9 +575,12 @@ if (!secim || secim === "proje")
   }
 for (const h of sonuc.hatalar) console.error(`HATA ${h}`);
 if (process.argv.includes("--ayrinti"))
+{
   for (const u of sonuc.uyarilar) console.log(`uyarı ${u}`);
+  for (const u of sonuc.kasitli) console.log(`kasıtlı ${u}`);
+}
 const { ornek, olcum, soru, bosluk, banka, gorev } = sonuc.say;
 console.log(
-  `${ornek} ders örneği, ${soru} ölçü sorusu, ${bosluk} boşluk yanıtı, ${banka} soru bankası sorusu, ${gorev} proje görevi, ${sonuc.say.terim ?? 0} terim örneği; ${olcum} ölçüm. ${sonuc.hatalar.length} hata, ${sonuc.uyarilar.length} uyarı.`,
+  `${ornek} ders örneği, ${soru} ölçü sorusu, ${bosluk} boşluk yanıtı, ${banka} soru bankası sorusu, ${gorev} proje görevi, ${sonuc.say.terim ?? 0} terim örneği; ${olcum} ölçüm. ${sonuc.hatalar.length} hata, ${sonuc.uyarilar.length} uyarı, ${sonuc.kasitli.length} kasıtlı yanlış örnek.`,
 );
 process.exitCode = sonuc.hatalar.length ? 1 : 0;

@@ -26,6 +26,7 @@ const GIT = { id: "git", title: "Git ve GitHub" };
 const PYTHON = { id: "python", title: "Python" };
 const C = { id: "c", title: "C" };
 const ELEKTRONIK = { id: "elektronik", title: "Elektronik ve Arduino" };
+const DONANIM = { id: "donanim", title: "Bilgisayar Donanımı" };
 
 const MODULES: Record<string, () => Promise<ModuleFile>> = {
   G00: () => import("./git/g00.ts"),
@@ -54,6 +55,12 @@ const MODULES: Record<string, () => Promise<ModuleFile>> = {
   E04: () => import("./elektronik/e04.ts"),
   E05: () => import("./elektronik/e05.ts"),
   E06: () => import("./elektronik/e06.ts"),
+  D00: () => import("./donanim/d00.ts"),
+  D01: () => import("./donanim/d01.ts"),
+  D02: () => import("./donanim/d02.ts"),
+  D03: () => import("./donanim/d03.ts"),
+  D04: () => import("./donanim/d04.ts"),
+  D05: () => import("./donanim/d05.ts"),
   K00: () => import("./c/k00.ts"),
   K01: () => import("./c/k01.ts"),
   K02: () => import("./c/k02.ts"),
@@ -1786,6 +1793,70 @@ const ELEKTRONIK_DERSLERI: LessonMeta[] = (
       ozet,
       ELEKTRONIK,
     ),
+  ),
+);
+
+/** Bilgisayar donanımı dersleri (0133). Dosyalar src/lessons/donanim altındadır; kimlikler `donanim.dNN-ad`. */
+const DONANIM_DERSLERI: LessonMeta[] = (
+  [
+    [
+      "Temel",
+      "D00",
+      "Bilgisayarın içi",
+      "parcalar",
+      "Bilgisayarın parçaları",
+      "Yedi parçayı ve bir program açılırken aralarındaki yolu tanı.",
+    ],
+    [
+      "Temel",
+      "D01",
+      "İşlemci",
+      "islemci",
+      "Çekirdek, saat ve önbellek",
+      "İşlemci kutusundaki sayıların neyi anlattığını öğren.",
+    ],
+    [
+      "Temel",
+      "D02",
+      "Bellek",
+      "bellek",
+      "Bellek neden dolar?",
+      "Geçici belleği, sayfalamayı ve doğru modülü seçmeyi öğren.",
+    ],
+    [
+      "Temel",
+      "D03",
+      "Depolama",
+      "depolama",
+      "SSD, sabit disk ve yedek",
+      "M.2, SATA ve NVMe’yi ayır; kopyalama süresini hesapla.",
+    ],
+    [
+      "Orta",
+      "D04",
+      "Anakart ve güç",
+      "uyum",
+      "Parçalar birbirine uyar mı?",
+      "Altı denetimle uyumlu parça listesi hazırla.",
+    ],
+    [
+      "Orta",
+      "D05",
+      "Açılış ve arıza",
+      "acilis",
+      "Düğmeden masaüstüne",
+      "Açılış adımlarını izle, belirtiden arızalı adımı bul.",
+    ],
+  ] as [LessonMeta["level"], string, string, string, string, string][]
+).map(([seviye, kod, modul, ad, baslik, ozet]) =>
+  lesson(
+    seviye,
+    kod,
+    modul,
+    `donanim.${kod.toLowerCase()}-${ad}`,
+    baslik,
+    ozet,
+    DONANIM,
   ),
 );
 
@@ -3899,6 +3970,7 @@ export const CATALOG: LessonMeta[] = [
   ...PYTHON_DERSLERI,
   ...C_DERSLERI,
   ...ELEKTRONIK_DERSLERI,
+  ...DONANIM_DERSLERI,
 ];
 
 /**

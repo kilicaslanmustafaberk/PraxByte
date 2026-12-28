@@ -8,6 +8,7 @@ import { ASM_TERIMLERI } from "./terimAsm.ts";
 import { AYRINTILAR } from "./terimAyrintilari.ts";
 import { C_TERIMLERI } from "./terimC.ts";
 import { CPP_TERIMLERI } from "./terimCpp.ts";
+import { DONANIM_TERIMLERI } from "./terimDonanim.ts";
 import { TERIM_EKLERI } from "./terimEkleri.ts";
 import { ELEKTRONIK_TERIMLERI } from "./terimElektronik.ts";
 import { GIT_TERIMLERI } from "./terimGit.ts";
@@ -15,6 +16,7 @@ import { JS_TERIMLERI } from "./terimJs.ts";
 import { PYTHON_TERIMLERI } from "./terimPython.ts";
 import { SQL_TERIMLERI } from "./terimSql.ts";
 import { TERIM_TAMAM } from "./terimTamam.ts";
+import { TEKNIK } from "./terimTeknik.ts";
 import { WEB_TERIMLERI } from "./terimWeb.ts";
 
 export interface TerimEki {
@@ -716,7 +718,9 @@ export const sozluk = (dizin: Dizin): Terim[] =>
     ...PYTHON_TERIMLERI[t.anahtar],
     ...C_TERIMLERI[t.anahtar],
     ...ELEKTRONIK_TERIMLERI[t.anahtar],
+    ...DONANIM_TERIMLERI[t.anahtar],
     ...TERIM_EKLERI[t.anahtar],
     ...EKLER[t.anahtar],
     ...AYRINTILAR[t.anahtar],
+    ...(TEKNIK[t.anahtar] ? { ayrinti: TEKNIK[t.anahtar] } : {}),
   }));

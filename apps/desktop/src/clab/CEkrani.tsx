@@ -1,5 +1,8 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Screen } from "../app/Shell";
+import { CIzPaneli, izlenemezMetni } from "../bellek/CIzPaneli";
+import { GorevKarti } from "../bellek/GorevKarti";
+import { BELLEK_GOREVLERI } from "../bellek/gorevler";
 import { tuzakAciklamasi, tuzakBasligi } from "../cpplab/tuzak";
 import { cev } from "../dil";
 import type { Diagnostic } from "../editor/types";
@@ -27,7 +30,6 @@ int main(void) {
     return 0;
 }
 `;
-const SEKME = { no: 0, kimlik: "cikti" };
 
 /** C laboratuvarı (0.9.7): program gerçek bir C derleyicisiyle, C17 standardıyla derlenir. */
 export default function CEkrani(props: {
@@ -38,6 +40,11 @@ export default function CEkrani(props: {
   const kosu = useCKosu();
   const { d } = kosu;
   const { derleme } = d;
+  const [sekme, setSekme] = useState({ no: 0, kimlik: "cikti" });
+  const izVar = d.iz !== null;
+  useEffect(() => {
+    if (izVar) setSekme((s) => ({ no: s.no + 1, kimlik: "adim" }));
+  }, [izVar]);
   useEffect(() => {
     if (derleme && !derleme.basarili)
       hataSay(
@@ -77,6 +84,13 @@ export default function CEkrani(props: {
       {
         ad: cev("Küçük programlar"),
         ogeler: C_ORNEKLERI.map((o) => ({ ad: o.ad, ac: () => o })),
+      },
+      {
+        ad: cev("Bellek görevleri: tahmin et, izle, değiştir"),
+        ogeler: BELLEK_GOREVLERI.filter((g) => g.dil === "c").map((g) => ({
+          ad: g.ad,
+          ac: () => ({ ad: g.ad, kod: g.kod, girdi: "" }),
+        })),
       },
       ...modullereAyir(dersler).map((m) => ({
         ad: m.ad,
@@ -119,7 +133,8 @@ export default function CEkrani(props: {
       onCalistir={kosu.baslat}
       onDurdur={kosu.durdur}
       onTemizle={kosu.temizle}
-      istenenSekme={SEKME}
+      izlenebilir
+      istenenSekme={sekme}
       tanilar={tanilar}
       hataIletisi={
         ilkHata?.ileti ??
@@ -145,6 +160,34 @@ export default function CEkrani(props: {
           cev("Çıktı"),
           (b) => (
             <CKonsol kosu={kosu} onSatir={b.satiraGit} onDers={b.dersAc} />
+          ),
+        ],
+        [
+          "adim",
+          cev("Adımlar"),
+          (b) => (
+            <>
+              <GorevKarti
+                oku={b.kod}
+                izlendi={!!d.iz && "adimlar" in d.iz}
+                onDers={b.dersAc}
+              />
+              {d.iz && "adimlar" in d.iz && d.iz.adimlar.length ? (
+                <CIzPaneli iz={d.iz} kaynak={d.kod} onSatir={b.satirVurgula} />
+              ) : d.iz && "neden" in d.iz ? (
+                <p className="pb-notice">
+                  {izlenemezMetni(d.iz.neden, d.iz.satir)}
+                </p>
+              ) : (
+                <p>
+                  {kosu.calisiyor
+                    ? cev("Program çalışıyor…")
+                    : cev(
+                        "“Adım adım izle” düğmesine bas. Programın gerçekten çalışır; her satırdan önce değişkenlerin, dizilerin ve ayrılan belleğin durumu kaydedilir. Klavyeden okuyan programda önce “Hazır yanıtlar” bölümünü doldur.",
+                      )}
+                </p>
+              )}
+            </>
           ),
         ],
       ]}

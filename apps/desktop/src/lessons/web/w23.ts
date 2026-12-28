@@ -428,17 +428,11 @@ export const LESSONS = dersler(
         "Sığmayan öğeler alt satıra insin.",
         '<div class="k"><b>1</b><b>2</b><b class="u">3</b></div>',
         ".k {\n  display: flex;\n  flex-___: wrap;\n  width: 250px;\n}\nb {\n  flex: none;\n  width: 100px;\n  height: 30px;\n}",
-        [["wrap"]],
+        // flex-flow: wrap da aynı sonucu verir; yanlış sayılmaz.
+        [["wrap", "flow"]],
         [[".u", "y", 38]],
-        "flex-wrap: wrap satır kırmaya izin verir.",
+        "flex-wrap: wrap satır kırmaya izin verir. flex-flow, yön ile sarmayı birlikte yazan kısa biçimdir; flex-flow: wrap da aynı işi görür.",
         "“Sarmak” sözcüğünün İngilizcesi.",
-        [
-          [
-            0,
-            ["flow"],
-            "flex-flow hem yönü hem sarmayı kapsar; burada istenen özel ad wrap'tır.",
-          ],
-        ],
       ),
       bc(
         "Uzun metinli öğe içeriğinden küçük olabilsin.",

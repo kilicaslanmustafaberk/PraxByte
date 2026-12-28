@@ -6,9 +6,24 @@ import { Icon } from "../ui/icons";
 import type { PyAdimi, PyCercevesi, PyDegiskeni } from "./tip";
 
 /** Listenin, sözlüğün ya da nesnenin içi; istenince açılır. */
-function Icerik({ v }: { v: PyDegiskeni }) {
+function Icerik({
+  v,
+  eski,
+}: {
+  v: PyDegiskeni;
+  eski?: PyDegiskeni | undefined;
+}) {
   const [ad, , , icerik, uzunluk = 0] = v;
   if (!icerik) return null;
+  // Kümede öğenin yeri yoktur; değerin eskiden bulunup bulunmadığına bakılır.
+  const onceki = eski?.[3];
+  const yeniMi = (k: string, d: string, i: number) =>
+    !!onceki &&
+    (k
+      ? onceki.find((x) => x[0] === k)?.[1] !== d
+      : v[2] === "set" || v[2] === "frozenset"
+        ? !onceki.some((x) => x[1] === d)
+        : onceki[i]?.[1] !== d);
   return (
     <details className="pb-izle-ic">
       <summary>{cev("{0} içindekiler ({1})", ad, uzunluk)}</summary>
@@ -16,7 +31,7 @@ function Icerik({ v }: { v: PyDegiskeni }) {
         <tbody>
           {icerik.map(([k, d, t], i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: öğelerin sırası anlamlıdır
-            <tr key={i}>
+            <tr key={i} data-degisti={yeniMi(k, d, i) || undefined}>
               {k && <th scope="row">{k}</th>}
               <td>{d}</td>
               <td>{t}</td>
@@ -35,9 +50,7 @@ function Icerik({ v }: { v: PyDegiskeni }) {
 function Yigin({ y, once }: { y: PyCercevesi[]; once: PyCercevesi[] | null }) {
   return y.map(([ad, l, satir], i) => {
     const eski =
-      once?.[i]?.[0] === ad
-        ? new Map(once[i][1].map((x) => [x[0], x[1]]))
-        : null;
+      once?.[i]?.[0] === ad ? new Map(once[i][1].map((x) => [x[0], x])) : null;
     return (
       <section
         // biome-ignore lint/suspicious/noArrayIndexKey: çağrı sırası anlamlıdır
@@ -55,7 +68,7 @@ function Yigin({ y, once }: { y: PyCercevesi[]; once: PyCercevesi[] | null }) {
           <dl>
             {l.map((v) => {
               const [k, d, tur] = v;
-              const e = eski?.get(k);
+              const e = eski?.get(k)?.[1];
               const degisti = once !== null && e !== d;
               return (
                 <div key={k} data-degisti={degisti || undefined}>
@@ -69,7 +82,7 @@ function Yigin({ y, once }: { y: PyCercevesi[]; once: PyCercevesi[] | null }) {
                         {e === undefined ? cev("yeni") : cev("önceki: {0}", e)}
                       </small>
                     )}
-                    <Icerik v={v} />
+                    <Icerik v={v} eski={eski?.get(k)} />
                   </dd>
                 </div>
               );
@@ -111,6 +124,7 @@ export function IzPaneli(p: {
   const [oynuyor, setOynuyor] = useState(false);
   const [duraklar, setDuraklar] = useState<number[]>([]);
   const [cizim, setCizim] = useState(false);
+  const [hiz, setHiz] = useState(700);
   const son = adimlar.length - 1;
   const a = adimlar[Math.min(no, son)];
   const satir = a?.s ?? null;
@@ -125,9 +139,9 @@ export function IzPaneli(p: {
   useEffect(() => {
     if (!oynuyor) return;
     if (no >= son) return setOynuyor(false);
-    const z = setTimeout(() => setNo((n) => n + 1), 700);
+    const z = setTimeout(() => setNo((n) => n + 1), hiz);
     return () => clearTimeout(z);
-  }, [oynuyor, no, son]);
+  }, [oynuyor, no, son, hiz]);
   // Oynatma durak satırına gelince bekler.
   useEffect(() => {
     if (buDurak) setOynuyor(false);
@@ -200,6 +214,18 @@ export function IzPaneli(p: {
           />
         </label>
         <span>{cev("/ {0}", son + 1)}</span>
+        <label>
+          {cev("Hız")}{" "}
+          <select
+            className="pb-input"
+            value={hiz}
+            onChange={(e) => setHiz(Number(e.target.value))}
+          >
+            <option value={1500}>{cev("Yavaş")}</option>
+            <option value={700}>{cev("Normal")}</option>
+            <option value={250}>{cev("Hızlı")}</option>
+          </select>
+        </label>
       </div>
       <p className="pb-izle-yer" role="status">
         {a.h
@@ -210,6 +236,16 @@ export function IzPaneli(p: {
               ? cev("Şimdi {0}. satır çalışacak.", satir)
               : cev("Program bitti.")}
         {(a.n ?? 0) > 1 && ` ${cev("Bu satır {0}. kez çalışıyor.", a.n ?? 0)}`}
+        {a.k &&
+          ` ${
+            a.k[0] === "for"
+              ? a.k[1]
+                ? cev("Döngüde sıradaki öğe var; gövde çalışacak.")
+                : cev("Öğeler bitti; döngüden çıkılıyor.")
+              : a.k[1]
+                ? cev("Koşul doğru (True); içindeki satırlar çalışacak.")
+                : cev("Koşul yanlış (False); içindeki satırlar atlanıyor.")
+          }`}
         {!a.h &&
           sonraki?.s &&
           sonraki.s !== satir &&
@@ -282,6 +318,11 @@ export function IzPaneli(p: {
       ) : (
         <p>{cev("Henüz bir şey yazılmadı.")}</p>
       )}
+      <p className="pb-izle-not">
+        {cev(
+          "Program çoktan çalıştı; burada kaydı izliyorsun. Geri gitmek programı geri almaz, o andaki görüntüsünü gösterir.",
+        )}
+      </p>
       <details className="pb-izle-gecmis">
         <summary>{cev("Adım geçmişi")}</summary>
         <ol start={Math.max(0, no - 19) + 1}>

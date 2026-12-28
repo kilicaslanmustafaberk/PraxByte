@@ -1,7 +1,7 @@
 // Derslerin görsel anlatım kapsaması (0.9.8). Çalıştırma: node tools/egitim/gorsel-envanteri.mjs [--eksik] [--md]
 // Her ders, bir türden kaç görseli olursa olsun o türde bir kez sayılır. Türler:
 //   etkileşimli  öğrencinin değerini değiştirip adımladığı hazır anlatım (etkilesim, web görseli)
-//   sahne        önceden hazırlanmış adımlar; değer değiştirilmez (demo, sorgu sahnesi, C++ izleme tablosu)
+//   sahne        önceden hazırlanmış adımlar; değer değiştirilmez (demo, sorgu sahnesi, C++ izleme tablosu, süreç görseli)
 //   iz           gerçek ortamda bir kez çalıştırılıp kaydedilmiş yürütme (Python ve C bellek görselleri)
 //   simülasyon   sonucu uygulamanın hesapladığı devre ya da depo benzetimi
 //   önizleme     sayfanın canlı görünümü
@@ -10,6 +10,7 @@
 import { BELLEK_GORSELLERI } from "../../apps/desktop/src/bellek/konular.ts";
 import { CATALOG } from "../../apps/desktop/src/lessons/catalog.ts";
 import { ETKILESIMLI } from "../../apps/desktop/src/lessons/etkilesim/dersler.ts";
+import { SURECLER } from "../../apps/desktop/src/lessons/surecler.ts";
 import { WEB_GORSELLERI } from "../../apps/desktop/src/weblab/gorseller.ts";
 
 const TUR = [
@@ -21,6 +22,7 @@ const TUR = [
   "çalıştırma",
 ];
 const bellek = new Set(BELLEK_GORSELLERI.map((g) => g.ders));
+const surec = new Set(SURECLER.map((s) => s.ders));
 const web = new Set(WEB_GORSELLERI.map((g) => g.ders));
 const dersler = await Promise.all(
   CATALOG.map(async (m) => [m, await m.load()]),
@@ -37,7 +39,8 @@ for (const [m, d] of dersler) {
       d.sahne ||
       d.betik ||
       d.trace ||
-      b.some((s) => s.trace)
+      b.some((s) => s.trace) ||
+      surec.has(m.id)
     ),
     iz: bellek.has(m.id),
     simülasyon: b.some((s) => s.devre || s.git),

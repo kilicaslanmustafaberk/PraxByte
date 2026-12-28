@@ -277,6 +277,7 @@ export const ADLAR_EN: Record<string, string> = {
   "HTML ve CSS": "HTML and CSS",
   "Git ve GitHub": "Git and GitHub",
   "Elektronik ve Arduino": "Electronics and Arduino",
+  "Bilgisayar Donanımı": "Computer Hardware",
   "HTML, CSS ve JavaScript": "HTML, CSS and JavaScript",
   "Mahalle kitaplığının sayfası": "Neighborhood library page",
   "Telefonda da çalışan ürün listesi": "Product list that also works on phones",

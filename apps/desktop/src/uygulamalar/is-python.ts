@@ -177,6 +177,354 @@ else:
     ],
   },
   {
+    id: "python.uygulama.is-iade-esleme",
+    ad: "Eşleşmeyen iadeler",
+    sure: "40–60 dakika",
+    senaryo:
+      "Kayıp satışları düzelttikten sonra raporlama ekibi seni yeniden aradı. Artık bütün satışlar raporda, ama iadeler de satış gibi toplanıyor. Üstelik bazı iadelerin satışı hiç yok.",
+    is: {
+      rol: "Junior veri analisti",
+      yer: "Yıldız Market · Raporlama ekibi",
+      kimden: "Raporlama sorumlusu",
+      ileti:
+        "Düzeltmen işe yaradı, eline sağlık. Şimdi başka bir şey gördük: geri alınan ürünler ciroyu büyütüyor. İade satırında hangi fişin iadesi olduğu yazıyor. Onu satıştan düşer misin? Olmayan fişe yapılan ya da satıştan büyük iadeleri de düşme, bana listele; kasada bir sorun olabilir.",
+      kabul: [
+        "Satış satırı S;fiş;şube;tutar, iade satırı I;fiş;tutar biçimindedir; tutarlar noktalı yazılır.",
+        "Geçerli iade, fişin satıldığı şubeden düşülür.",
+        "Bir fiş parça parça iade edilebilir; toplam iade satış tutarını geçemez.",
+        "Geçersiz iadenin fiş numarası geliş sırasıyla en sonda yazılır ve toplamı değiştirmez.",
+      ],
+      teslim:
+        "İadeler artık kendi fişini bulup o şubeden düşülüyor. Her fişte iade edilebilecek tutarı ayrıca tutuyorum; aynı fişe ikinci iade gelince de sınır aşılmıyor. Eşleşmeyen iadeler listede duruyor. Bu satırların nedenini program bilemez, kasadan sorulması gerekir.",
+    },
+    hedefler: [
+      "İki kayıt türünü ortak bir anahtarla eşlemek",
+      "Her kayıt için kalan tutarı izlemek",
+      "Kurala uymayan kaydı toplama katmadan bildirmek",
+    ],
+    dersler: [
+      ["python.p03-sozlukler", "Sözlükler"],
+      ["python.p03-listeler", "Listeler"],
+      ["python.p02-while", "while döngüsü"],
+      ["python.p05-bicimli-yazma", "Biçimli yazma"],
+    ],
+    ornekler: [
+      {
+        ad: "Bir geçerli, iki geçersiz iade",
+        giris:
+          "S;F1;Kadıköy;100.00\nS;F2;Moda;40.00\nI;F1;30.00\nI;F9;10.00\nI;F2;50.00\nson",
+        cikis: "Kadıköy: 70.00 TL\nModa: 40.00 TL\nGeçersiz iade: F9, F2",
+      },
+      {
+        ad: "İki parçada iade",
+        giris: "S;F1;Moda;50.00\nI;F1;20.00\nI;F1;30.00\nson",
+        cikis: "Moda: 0.00 TL\nGeçersiz iade yok",
+      },
+    ],
+    uclar: [
+      ["son", "Geçersiz iade yok"],
+      [
+        "S;F1;Moda;50.00\nI;F1;30.00\nI;F1;30.00\nson",
+        "Moda: 20.00 TL\nGeçersiz iade: F1",
+      ],
+      ["I;F1;5.00\nS;F1;Moda;50.00\nson", "Moda: 50.00 TL\nGeçersiz iade: F1"],
+      [
+        "S;F1;Moda;0.30\nI;F1;0.10\nI;F1;0.10\nI;F1;0.10\nson",
+        "Moda: 0.00 TL\nGeçersiz iade yok",
+      ],
+    ],
+    adimlar: [
+      {
+        ad: "Fişi sakla",
+        gorev:
+          "İade geldiğinde hangi şubeden düşeceğini bilmek için her satışta neyi saklaman gerekir?",
+        ipuclari: [
+          "Fiş numarasını anahtar, şubeyi değer yapan bir sözlük yeter.",
+          "Kalan tutarı da aynı fişin yanında tut.",
+        ],
+      },
+      {
+        ad: "İadeyi denetle",
+        gorev:
+          "Fiş yoksa ya da iade kalan tutardan büyükse kaydı geçersiz listesine ekle.",
+        ipuclari: [
+          "Önce fişin sözlükte olup olmadığına bak; yoksa kalan tutarı okumak KeyError verir.",
+          "Karşılaştırmayı ilk satış tutarıyla değil, kalan tutarla yap.",
+        ],
+      },
+      {
+        ad: "Kuruşa çevir",
+        gorev:
+          "0.30 liralık satışa üç kez 0.10 iade yap. Ondalıklı sayılarla son iade neden reddedilebilir?",
+        ipuclari: [
+          "0.1 ikilik düzende tam yazılamaz; farklar birikir.",
+          "round(float(tutar) * 100) ile tam sayı kuruşa geç, yazarken 100’e böl.",
+        ],
+      },
+    ],
+    baslangic: kod(`
+toplamlar = {}
+
+while True:
+    satir = input()
+    if satir == "son":
+        break
+    alanlar = satir.split(";")
+    if alanlar[0] == "S":
+        _, fis, sube, tutar = alanlar
+        toplamlar[sube] = toplamlar.get(sube, 0) + float(tutar)
+    else:
+        # İade: hangi şubeden düşülecek?
+        _, fis, tutar = alanlar
+
+for sube, toplam in toplamlar.items():
+    print(f"{sube}: {toplam:.2f} TL")
+print("Geçersiz iade yok")`),
+    hatalar: [
+      {
+        hata: "İadeyi ilk satış tutarıyla karşılaştırmak",
+        neden:
+          "Aynı fişe 30’ar liralık iki iade ayrı ayrı 50’den küçüktür ama toplamı 60 eder. Kalan tutar izlenmelidir.",
+      },
+      {
+        hata: "Geçersiz iadeyi sessizce atlamak",
+        neden:
+          "Toplam doğru görünür, kasadaki sorun ise kimsenin haberi olmadan sürer.",
+      },
+      {
+        hata: "Parayı ondalıklı sayıyla karşılaştırmak",
+        neden:
+          "0.30 − 0.10 − 0.10 sonucu 0.10’dan çok az küçük çıkar; son geçerli iade reddedilir.",
+      },
+    ],
+    sinirlar: [
+      "Hiç kayıt yok",
+      "Satışından önce gelen iade",
+      "Aynı fişe birden çok iade",
+      "Kuruşlu tutarlar",
+    ],
+    yanlis: ["kalan[fis] -= kurus", "pass"],
+    cozum: kod(`
+sube_bul = {}
+kalan = {}
+toplamlar = {}
+gecersiz = []
+
+while True:
+    satir = input()
+    if satir == "son":
+        break
+    tur, fis, *gerisi = satir.split(";")
+    kurus = round(float(gerisi[-1]) * 100)
+    if tur == "S":
+        sube = gerisi[0]
+        sube_bul[fis] = sube
+        kalan[fis] = kurus
+        toplamlar[sube] = toplamlar.get(sube, 0) + kurus
+    elif fis not in kalan or kurus > kalan[fis]:
+        gecersiz.append(fis)
+    else:
+        kalan[fis] -= kurus
+        toplamlar[sube_bul[fis]] -= kurus
+
+for sube, kurus in toplamlar.items():
+    print(f"{sube}: {kurus / 100:.2f} TL")
+if gecersiz:
+    print("Geçersiz iade:", ", ".join(gecersiz))
+else:
+    print("Geçersiz iade yok")`),
+    alternatif: {
+      ad: "Önce fişleri, en sonda şubeleri toplamak",
+      kod: kod(`
+fisler = {}
+gecersiz = []
+
+for satir in iter(input, "son"):
+    tur, fis, *gerisi = satir.split(";")
+    kurus = round(float(gerisi[-1]) * 100)
+    if tur == "S":
+        fisler[fis] = [gerisi[0], kurus]
+    elif fisler.get(fis, ["", 0])[1] >= kurus:
+        fisler[fis][1] -= kurus
+    else:
+        gecersiz.append(fis)
+
+toplamlar = {}
+for sube, kurus in fisler.values():
+    toplamlar[sube] = toplamlar.get(sube, 0) + kurus
+for sube, kurus in toplamlar.items():
+    print(f"{sube}: {kurus / 100:.2f} TL")
+print("Geçersiz iade: " + ", ".join(gecersiz) if gecersiz else "Geçersiz iade yok")`),
+      fark: "Tek sözlük kullanır; şube toplamı en sonda kalan tutarlardan çıkar. Fiş ayrıntısı elde kaldığı için sonradan fiş dökümü de yazılabilir.",
+    },
+    oz: [
+      "İki kaydı eşlemek için ortak anahtarı sözlükte tut.",
+      "Sınırı ilk değere göre değil, kalan değere göre denetle.",
+      "Para karşılaştırması tam sayı kuruşla güvenlidir.",
+    ],
+  },
+  {
+    id: "python.uygulama.is-ay-karsilastirma",
+    ad: "İki ayın karşılaştırması",
+    sure: "35–50 dakika",
+    senaryo:
+      "Satış ve iade raporu artık güvenilir. Yönetim iki ayı yan yana görmek istiyor. Bazı şubeler yeni açılmış, biri de kapanmış; elle hazırlanan tabloda bu şubeler unutulmuş.",
+    is: {
+      rol: "Junior veri analisti",
+      yer: "Yıldız Market · Raporlama ekibi",
+      kimden: "Bölge müdürü",
+      ileti:
+        "Raporların sonunda tutuyor, teşekkürler. Şimdi ekim ile kasımı karşılaştıran kısa bir liste istiyorum. Yüzde kaç değişmiş, yazsın. Yeni açılan ve kapanan şubeler de görünsün; geçen sefer Moda’yı listede bulamayınca kapandı sandım.",
+      kabul: [
+        "Her satır ay;şube;tutar biçimindedir; ay 10 ya da 11’dir, tutar tam liradır.",
+        "Şubeler ada göre sıralanır.",
+        "Değişim, işaretiyle ve bir basamakla yüzde olarak yazılır.",
+        "Ekimde cirosu olmayan şube “yeni”, kasımda cirosu olmayan şube “satış yok” diye yazılır.",
+      ],
+      teslim:
+        "Liste iki ayda geçen bütün şubeleri kapsıyor. Ekim cirosu sıfır olan şubede yüzde hesaplanamaz; bu yüzden “yeni” yazıyor. Kasımda satışı olmayan şubeye “kapandı” demedim, çünkü veri yalnız satış olmadığını gösteriyor. Nedenini bölge bilir.",
+    },
+    hedefler: [
+      "İki kaynağın birleşimini almak",
+      "Sıfıra bölmeyi anlamlı bir sonuçla karşılamak",
+      "Verinin söylemediğini rapora yazmamak",
+    ],
+    dersler: [
+      ["python.p03-sozlukler", "Sözlükler"],
+      ["python.p04-def-ve-return", "def ve return"],
+      ["python.p05-bicimli-yazma", "Biçimli yazma"],
+    ],
+    ornekler: [
+      {
+        ad: "Artan, yeni ve satışı olmayan",
+        giris:
+          "10;Kadıköy;2000\n10;Moda;800\n11;Kadıköy;2500\n11;Beşiktaş;900\nson",
+        cikis: "Beşiktaş: yeni\nKadıköy: +25.0%\nModa: satış yok",
+      },
+      {
+        ad: "Parçalı kayıt",
+        giris: "10;Moda;100\n10;Moda;100\n11;Moda;150\nson",
+        cikis: "Moda: -25.0%",
+      },
+    ],
+    uclar: [
+      ["son", "Kayıt yok"],
+      ["10;Moda;300\n11;Moda;300\nson", "Moda: +0.0%"],
+      ["10;Moda;0\n11;Moda;50\nson", "Moda: yeni"],
+      ["10;Moda;3\n11;Moda;4\nson", "Moda: +33.3%"],
+    ],
+    adimlar: [
+      {
+        ad: "İki ayı ayır",
+        gorev: "Her ay için şube toplamlarını ayrı tut.",
+        ipuclari: [
+          "Aynı şube aynı ayda birkaç satırda gelebilir; yazma, ekle.",
+        ],
+      },
+      {
+        ad: "Bütün şubeleri bul",
+        gorev: "Yalnız bir ayda görünen şubeleri de listeye al.",
+        ipuclari: [
+          "set(ekim) | set(kasim) iki sözlüğün anahtarlarını birleştirir.",
+          "sorted sonucu ada göre dizer.",
+        ],
+      },
+      {
+        ad: "Durumu yaz",
+        gorev: "Önce özel durumları ayır, sonra yüzdeyi hesapla.",
+        ipuclari: [
+          "Yüzde değişim = (yeni − eski) / eski × 100. eski 0 ise bölme yapılamaz.",
+          'f"{deger:+.1f}" artı işaretini de yazar.',
+        ],
+      },
+    ],
+    baslangic: kod(`
+ekim = {}
+kasim = {}
+
+while True:
+    satir = input()
+    if satir == "son":
+        break
+    ay, sube, tutar = satir.split(";")
+    if ay == "10":
+        ekim[sube] = int(tutar)
+    else:
+        kasim[sube] = int(tutar)
+
+for sube in ekim:
+    degisim = (kasim[sube] - ekim[sube]) / ekim[sube] * 100
+    print(f"{sube}: {degisim:.1f}%")`),
+    hatalar: [
+      {
+        hata: "Yalnız ekim şubelerini gezmek",
+        neden:
+          "Kasımda açılan şube listede hiç görünmez, kapanan şubede ise KeyError çıkar.",
+      },
+      {
+        hata: "Toplamak yerine üzerine yazmak",
+        neden: "Aynı şubenin ikinci satırı ilkini siler; ciro eksik çıkar.",
+      },
+      {
+        hata: "Yeni şubeye %100 yazmak",
+        neden:
+          "Sıfırdan artışın yüzdesi tanımsızdır. %100, cironun ikiye katlandığını söyler; bu doğru değildir.",
+      },
+    ],
+    sinirlar: ["Hiç kayıt yok", "Değişmeyen ciro", "Ekim cirosu sıfır"],
+    yanlis: ["set(ekim) | set(kasim)", "set(ekim)"],
+    cozum: kod(`
+def durum(eski, yeni):
+    if eski == 0:
+        return "yeni"
+    if yeni == 0:
+        return "satış yok"
+    return f"{(yeni - eski) / eski * 100:+.1f}%"
+
+ekim = {}
+kasim = {}
+
+while True:
+    satir = input()
+    if satir == "son":
+        break
+    ay, sube, tutar = satir.split(";")
+    hedef = ekim if ay == "10" else kasim
+    hedef[sube] = hedef.get(sube, 0) + int(tutar)
+
+subeler = sorted(set(ekim) | set(kasim))
+for sube in subeler:
+    print(f"{sube}: {durum(ekim.get(sube, 0), kasim.get(sube, 0))}")
+if not subeler:
+    print("Kayıt yok")`),
+    alternatif: {
+      ad: "Tek sözlükte iki sayı",
+      kod: kod(`
+ciro = {}
+
+for satir in iter(input, "son"):
+    ay, sube, tutar = satir.split(";")
+    ciro.setdefault(sube, [0, 0])[int(ay) - 10] += int(tutar)
+
+for sube, (eski, yeni) in sorted(ciro.items()):
+    if not eski:
+        sonuc = "yeni"
+    elif not yeni:
+        sonuc = "satış yok"
+    else:
+        sonuc = f"{(yeni / eski - 1) * 100:+.1f}%"
+    print(f"{sube}: {sonuc}")
+if not ciro:
+    print("Kayıt yok")`),
+      fark: "Şube başına iki sayılık liste tutar; birleşim almaya gerek kalmaz. Üçüncü ay eklenirse listenin boyu değişmelidir.",
+    },
+    oz: [
+      "İki kaynağı karşılaştırırken önce bütün anahtarları topla.",
+      "Bölmeden önce bölenin sıfır olabileceği durumu adlandır.",
+      "Rapor yalnız verinin gösterdiğini söylemelidir.",
+    ],
+  },
+  {
     id: "python.uygulama.is-tekrar-kayit",
     ad: "İki kez giden bülten",
     sure: "25–40 dakika",

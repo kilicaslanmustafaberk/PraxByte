@@ -17,6 +17,7 @@ import {
   type UygulamaKaydi,
   yaz,
 } from "../uygulamalar/kayit";
+import { sonrakiIs } from "../uygulamalar/meslekler";
 import {
   type Denetim,
   type IsTalebi,
@@ -167,6 +168,8 @@ export default function Uygulamalar(props: {
           </h2>
         }
         onGeri={() => ac(null)}
+        sonraki={liste.find((x) => x.id === sonrakiIs(u.id))}
+        onSonraki={ac}
       />
     );
   const m = metinler().uygulama;
@@ -296,6 +299,9 @@ function Ayrinti(props: {
   onDers: (l: LessonMeta) => void;
   onLab?: () => void;
   onGeri: () => void;
+  /** Bağlı işlerde bu teslimin ardından gelen istek (0128). */
+  sonraki?: Uygulama | undefined;
+  onSonraki: (id: string) => void;
 }) {
   const { u, egitim: e } = props;
   const m = metinler().uygulama;
@@ -577,6 +583,24 @@ function Ayrinti(props: {
         onDegis={(x) => degistir({ oz: cevir(k.oz, x) })}
       />
       {u.is && <Teslim u={u} is={u.is} kayit={kayit} />}
+      {props.sonraki?.is && k.gecti === true && (
+        <section className="pb-is" aria-label={cev("Sıradaki istek")}>
+          <div>
+            <p className="pb-ust-not">
+              {cev("Teslimin ulaştı. Aynı ekipten yeni istek var.")}
+            </p>
+            <h3>{props.sonraki.ad}</h3>
+            <blockquote>{props.sonraki.is.ileti}</blockquote>
+            <button
+              type="button"
+              className="pb-button pb-button-primary"
+              onClick={() => props.sonraki && props.onSonraki(props.sonraki.id)}
+            >
+              {cev("İsteği aç")}
+            </button>
+          </div>
+        </section>
+      )}
       <Sifirla kayit={kayit} />
     </article>
   );

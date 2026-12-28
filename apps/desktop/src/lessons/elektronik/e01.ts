@@ -284,11 +284,11 @@ export const LESSONS = dersler(
         ),
       ),
       bolum("Pil ne kadar dayanır?", [
-        "Pilin üstündeki mAh, saatte kaç miliamper verebileceğini anlatır. 2000 mAh pil, 100 mA çeken devreyi yaklaşık 2000 / 100 = 20 saat çalıştırır.",
+        "Pilin üstündeki mAh, akım ile sürenin çarpımıdır: kaç miliamperi kaç saat verebileceğini anlatır. 2000 mAh pil, 100 mA çeken devreyi yaklaşık 2000 / 100 = 20 saat çalıştırır.",
         "Bu en iyi durumdur. Soğukta, eski pilde ve büyük akımda süre kısalır; hesabı üst sınır say.",
       ]),
       bolum("Adaptör seçimi", [
-        "Gerilim aynı olmalıdır: 5 voltluk karta 12 voltluk adaptör takılmaz. Akım ise en az cihazın istediği kadar olmalıdır.",
+        "Gerilim aynı olmalıdır: 5 volt isteyen girişe 12 voltluk adaptör takılmaz. (Uno’nun yuvarlak güç girişi bir istisnadır; kendi düzenleyicisi olduğu için 7–12 volt ister. Aynı kartın 5V bacağına 12 volt verilirse kart bozulur.) Akım ise en az cihazın istediği kadar olmalıdır.",
         "Adaptörde “2 A” yazması cihaza zorla 2 amper vereceği anlamına gelmez. Akımı cihaz çeker; yazan sayı adaptörün en çok verebileceğidir.",
       ]),
     ],

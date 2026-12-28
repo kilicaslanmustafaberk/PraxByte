@@ -20,7 +20,7 @@ import { CATALOG, type LessonMeta } from "../lessons/catalog";
 import { modullereAyir } from "../lessons/egitimler";
 import { hataSay } from "../lessons/hataSayaci";
 import { useYardimBaglami } from "../ogretmen/baglam";
-import { useSonYazim } from "../profile/sonYazim";
+import { dosyaMetni, useSonYazim } from "../profile/sonYazim";
 import { useProfileState } from "../profile/store";
 import { EditorHost } from "../prototype/EditorHost";
 import { readSession, writeSession } from "../session";
@@ -125,8 +125,9 @@ export default function JsEkrani(props: {
 
   const bekleyenDosyalar = useRef(new Map<string, K.JsDosyasi>());
   const sakla = useCallback(
-    (yeni: K.JsDosyasi) => {
-      const y = { ...yeni, zaman: Date.now() };
+    (yeni: K.JsDosyasi, damga = true) => {
+      // Yeniden denemede zaman değişmez; profil dosyasının onayladığı metinle aynı kalmalıdır.
+      const y = damga ? { ...yeni, zaman: Date.now() } : yeni;
       setListe((l) =>
         l.some((x) => x.id === y.id)
           ? l.map((x) => (x.id === y.id ? y : x))
@@ -157,14 +158,23 @@ export default function JsEkrani(props: {
     sakla(y);
     return y;
   }, [sakla]);
-  useSonYazim(() => {
-    // Bellekteki metin editörle aynı olsa bile başarısız yazımı yeniden dene.
-    const onceki = [...bekleyenDosyalar.current.values()];
-    yazdir();
-    for (const dosya of onceki)
-      if (bekleyenDosyalar.current.get(dosya.id) === dosya) sakla(dosya);
-    return bekleyenDosyalar.current.size === 0;
-  });
+  useSonYazim(
+    () => {
+      // Bellekteki metin editörle aynı olsa bile başarısız yazımı yeniden dene.
+      const onceki = [...bekleyenDosyalar.current.values()];
+      yazdir();
+      for (const dosya of onceki)
+        if (bekleyenDosyalar.current.get(dosya.id) === dosya)
+          sakla(dosya, false);
+      return bekleyenDosyalar.current.size === 0;
+    },
+    () =>
+      [...bekleyenDosyalar.current.values()].map((x) => ({
+        kimlik: `js-kayit-${profil}/${x.id}`,
+        ad: x.ad,
+        metin: dosyaMetni(x),
+      })),
+  );
 
   const kosuDosyasi = useRef("");
   // Programın localStorage kaydı dosyayla birlikte saklanır; sonraki çalıştırma onu görür.

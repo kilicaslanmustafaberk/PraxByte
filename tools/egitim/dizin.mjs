@@ -53,6 +53,7 @@ export function haritaMetni() {
 		"python",
 		"c",
 		"elektronik",
+		"donanim",
 	].flatMap((d) => {
 		const liste = [];
 		const gez = (x) => {
@@ -138,7 +139,10 @@ export async function dizinUret() {
 	);
 	const icerikler = [];
 	for (const m of CATALOG) icerikler.push([m, await m.load()]);
-	return Object.assign(dizinKur(icerikler), { sure: sureMetni(icerikler) });
+	return Object.assign(dizinKur(icerikler), {
+		// Biome ile aynı biçim: üretimden sonra dosya elle düzeltilmesin.
+		sure: `${JSON.stringify(JSON.parse(sureMetni(icerikler)), null, 2)}\n`,
+	});
 }
 
 if (

@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { uygulamadanCik } from "../app/cikis";
 import {
   kaydet,
   kaydirmaVer,
@@ -15,9 +16,9 @@ import {
 } from "../app/gecmis";
 import { ornekIste } from "../app/labOrnek";
 import { navigate } from "../app/navigation";
-import { exitApp, IN_TAURI } from "../app/platform";
+import { IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
-import { flushSettings, getSettings } from "../app/settingsStore";
+import { getSettings } from "../app/settingsStore";
 import { dersKaydirmasiAl, dersteAcmaKaydet } from "../cpplab/dersBagi.ts";
 import { cev, metinler } from "../dil";
 import { listNotes, type NoteSummary } from "../notes/api";
@@ -239,8 +240,7 @@ export default function Lessons(props: {
   };
   const ayril = async (kind: LeaveKind) => {
     if (kind === "exit") {
-      await flushSettings();
-      await exitApp();
+      await uygulamadanCik();
     } else await leaveProfile();
   };
   const ozetler = useMemo(
@@ -402,6 +402,7 @@ export default function Lessons(props: {
     py: () => props.onNavigate("pylab"),
     c: () => props.onNavigate("clab"),
     devre: () => props.onNavigate("devrelab"),
+    donanim: () => props.onNavigate("donanimlab"),
   };
   const aramaAlani = (e: Egitim | null) =>
     dizin && (
@@ -532,7 +533,7 @@ export default function Lessons(props: {
           }
           onOpenKod={
             props.preview ||
-            !["py", "c", "devre"].includes(egitim.lab?.tur ?? "")
+            !["py", "c", "devre", "donanim"].includes(egitim.lab?.tur ?? "")
               ? undefined
               : () =>
                   void gec(() =>
@@ -541,7 +542,9 @@ export default function Lessons(props: {
                         ? "clab"
                         : egitim.lab?.tur === "devre"
                           ? "devrelab"
-                          : "pylab",
+                          : egitim.lab?.tur === "donanim"
+                            ? "donanimlab"
+                            : "pylab",
                     ),
                   )
           }
@@ -688,6 +691,7 @@ export default function Lessons(props: {
                 )}
                 {bolum === "sozluk" && (
                   <Sozluk
+                    profil={session?.profileId ?? "onizleme"}
                     dizin={dizin}
                     durum={sozlukDurumu}
                     setDurum={setSozlukDurumu}

@@ -1091,6 +1091,23 @@ export const LESSONS = dersler(
         i: "Hangi dosya seçilmedi?",
         t: [[0, "sayfa.txt için git add yazılmadı."]],
       },
+      {
+        s: "Unuttuğun dosyayı son commit'e eklemek için amend kullandın. Geçmişte toplam kaç commit olur?",
+        once: [...ILK],
+        b: [
+          "echo 'mavi' > stil.css",
+          "git add stil.css",
+          "git commit -m 'Stil ekle'",
+          "echo '/* renk */' >> stil.css",
+          "git add stil.css",
+          "git commit --amend -m 'Stil dosyasını ekle'",
+        ],
+        a: "Commit",
+        o: "commit",
+        n: "amend yeni bir commit eklemez, sonuncunun yerine geçer: İlk sayfa ve Stil dosyasını ekle, 2.",
+        i: "Son komut geçmişi uzatıyor mu, son kaydı mı değiştiriyor?",
+        t: [[3, "amend sonuncu commit'in yerine geçer; onu ayrı sayma."]],
+      },
     ],
     bosluk: [
       {
@@ -1273,6 +1290,25 @@ export const LESSONS = dersler(
         n: "Değişen, silinen ve yeni dosya: 3.",
         i: "Silmek de bir değişikliktir.",
         t: [[2, "Silinen iki.txt de farkta görünür."]],
+      },
+      {
+        s: "Dosyayı hazırladıktan sonra bir satır daha yazdın. Düz git diff çıktısında kaç dosya görünür?",
+        once: [...ILK],
+        b: [
+          "echo 'ikinci' >> sayfa.txt",
+          "git add sayfa.txt",
+          "echo 'üçüncü' >> sayfa.txt",
+        ],
+        a: "Farkı görünen dosya",
+        o: "degisen",
+        n: "Hazırlık alanında ikinci satır var, üçüncü yalnız çalışma klasöründe. Aynı dosya iki farkta da görünür: 1.",
+        i: "git diff çalışma klasörünü hangi alanla karşılaştırır?",
+        t: [
+          [
+            0,
+            "git add yalnız o andaki içeriği hazırlar; sonradan yazılan satır hazırlanmadı.",
+          ],
+        ],
       },
     ],
     bosluk: [

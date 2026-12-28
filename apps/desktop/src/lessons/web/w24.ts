@@ -215,7 +215,10 @@ export const LESSONS = dersler(
         "<button>Ara</button>",
         "button {\n  ___: 44px;\n}",
         [["min-height"]],
-        [["button", "h", 44]],
+        [
+          ["button", "h", 44],
+          ["button", "buyuyen", "evet"],
+        ],
         "min-height, yazı büyürse düğmenin de büyümesine izin verir.",
         "“En az yükseklik”.",
         [[0, ["height"], "height sabittir; büyüyen yazı taşar."]],

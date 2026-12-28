@@ -187,21 +187,15 @@ export const HESAPLANAN_OLCULER = ders("w06-hesaplanan-olculer", {
       s: "İçerik, 150 piksellik menüden kalan yeri alsın.",
       alan: "css",
       yan: '<div class="i">İçerik</div>',
-      k: "body {\n  margin: 0;\n}\n.i {\n  width: ___(100% - 150px);\n}",
-      a: [["calc"]],
+      k: "body {\n  margin: 0;\n}\n.i {\n  width: calc(100% ___ 150px);\n}",
+      a: [["-"]],
       o: [
         [".i", "g", 450, 600],
         [".i", "g", 225, 375],
       ],
-      n: "calc, farklı birimlerle işlem yapar.",
-      i: "“Hesapla” anlamına gelen calculate sözcüğünün kısaltması.",
-      t: [
-        [
-          0,
-          ["min", "max"],
-          "min ve max seçim yapar; burada çıkarma gerekiyor.",
-        ],
-      ],
+      n: "calc, farklı birimlerle işlem yapar: bütün genişlikten menünün 150 pikseli çıkar. İşaretin iki yanında boşluk bırakılır.",
+      i: "Kalan yer hangi işlemle bulunur?",
+      t: [[0, ["+"], "Toplama, kutuyu pencereden 150 piksel geniş yapar."]],
     },
     {
       s: "Başlık 20 pikselden küçük, 36 pikselden büyük olmasın.",

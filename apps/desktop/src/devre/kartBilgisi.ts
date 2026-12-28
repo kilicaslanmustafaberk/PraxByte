@@ -156,6 +156,54 @@ export const KART_BILGISI: Record<
     ],
     ders: "elektronik.e06-trafik-lambasi",
   },
+  motor: {
+    gorev: cev(
+      "Elektriği dönme hareketine çevirir. Akımı kart bacağının verebileceğinden büyüktür; transistör ya da röle üzerinden sürülür.",
+    ),
+    hatalar: [
+      cev("Motoru doğrudan kart bacağına bağlamak: bacak zorlanır."),
+      cev(
+        "Uçlarına ters diyot koymamak: motor durunca oluşan gerilim transistörü bozar.",
+      ),
+    ],
+    ders: "elektronik.e03-transistor",
+  },
+  role: {
+    gorev: cev(
+      "Bobin çekince ortak uç, normalde kapalı uçtan ayrılıp normalde açık uca geçer. Bobin ile anahtar arasında elektrik bağlantısı yoktur.",
+    ),
+    hatalar: [
+      cev(
+        "Bobini doğrudan kart bacağına bağlamak: yaklaşık 70 mA ister, bacak 40 mA’den fazlasını taşımaz.",
+      ),
+      cev("Yükü bobin uçlarına bağlamak; yük kontak uçlarından geçer."),
+      cev(
+        "Yükü yanlış kontağa bağlamak: normalde kapalı uç, röle çalışmazken akım geçirir.",
+      ),
+    ],
+    ders: "elektronik.e03-transistor",
+  },
+  pir: {
+    gorev: cev(
+      "Hareket görünce çıkışını 3,3 V yapar; kart bunu HIGH okur. Gerçek modül hareket bittikten sonra çıkışını birkaç saniye daha HIGH tutar; benzetimde çıkış hemen düşer.",
+    ),
+    hatalar: [
+      cev("Çıkışı analog değer sanmak: yalnız iki durumu vardır."),
+      cev("Besleme ucunu bağlamamak; çıkış hiç değişmez."),
+    ],
+    ders: "elektronik.e05-dijital-giris",
+  },
+  mesafe: {
+    gorev: cev(
+      "Tetik ucuna en az 10 µs HIGH verilince ses gönderir. pulseIn ile ölçülen süre 58’e bölününce uzaklık santimetre olarak çıkar.",
+    ),
+    hatalar: [
+      cev("Tetik darbesi vermeden pulseIn çağırmak: sonuç 0 olur."),
+      cev("Tetik ile yankı uçlarını karıştırmak."),
+      cev("Dönen 0’ı “engel çok yakın” sanmak; 0, yankı gelmedi demektir."),
+    ],
+    ders: "elektronik.e03-sensorler",
+  },
   arduino: {
     gorev: cev(
       "Programı çalıştırır: girişleri okur, çıkışları HIGH ya da LOW yapar. 5V ve GND uçları devreyi besler.",

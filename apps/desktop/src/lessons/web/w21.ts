@@ -1064,11 +1064,12 @@ export const LESSONS = dersler(
         "Bağlantının altı çizili olmasın.",
         '<a href="#">Bağlantı</a>',
         "a {\n  text-decoration: ___;\n}",
-        [["none"]],
+        // text-decoration: 0 da çizgiyi kaldırır: kısa yazım, yazılmayan çizgi türünü none yapar.
+        [["none", "0"]],
         [["a", "text-decoration-line", "none"]],
         "none süslemeyi kaldırır. Metin içindeki bağlantıda çizgiyi bırakmak daha anlaşılırdır.",
         "“Hiçbiri” sözcüğünün İngilizcesi.",
-        [[0, ["0", "hidden"], "Süslemeyi kaldıran değer none'dır."]],
+        [[0, ["hidden"], "Süslemeyi kaldıran değer none'dır."]],
       ),
       bc(
         "Uzun metin tek satırda kalsın.",

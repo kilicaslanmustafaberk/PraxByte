@@ -246,6 +246,26 @@ export default function LabMerkezi(props: {
             </li>
           ))}
         </ul>
+        <section className="pb-lab-ilk" aria-labelledby="pb-lab-donanim">
+          <h2 id="pb-lab-donanim">{cev("Donanım laboratuvarı (ilk sürüm)")}</h2>
+          <p>
+            {cev(
+              "Bilgisayarın parçalarını seç, birbirine uyup uymadığını gör, açılış sırasını izle ve dört arızayı deneyerek bul.",
+            )}
+          </p>
+          <p className="pb-lab-sinir">
+            {cev(
+              "Bir benzetimdir ve henüz kendi eğitimi yoktur. Bilgisayarının donanımını okumaz.",
+            )}
+          </p>
+          <button
+            type="button"
+            className="pb-button"
+            onClick={() => props.onNavigate("donanimlab")}
+          >
+            {cev("Donanım laboratuvarını aç")}
+          </button>
+        </section>
         <details className="pb-lab-fark">
           <summary>
             {cev("Laboratuvar ile kod editörü arasındaki fark")}
@@ -257,7 +277,7 @@ export default function LabMerkezi(props: {
           </p>
           <p>
             {cev(
-              "Kod editörü okumak içindir: beş dilde örnek dosya açar ve satırları açıklar, kodu çalıştırmaz.",
+              "Kod editörü okumak içindir: beş dilde örnek dosya açar ve satırları açıklar, kodu çalıştırmaz. Oradaki örneği ilgili laboratuvarda yeni çalışma olarak açabilirsin.",
             )}
           </p>
           <button

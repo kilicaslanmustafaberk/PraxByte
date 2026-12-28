@@ -16,7 +16,12 @@ import {
   SQLSERVER_KURULUMU,
 } from "../../apps/desktop/src/sqlortam/motorFarklari.ts";
 
+import { sinamaMi } from "../test/koruma.mjs";
+
 const motor = process.argv[2];
+// Öğrencinin kurduğu MySQL kullanılmaz; ayrı bir sınama klasörü gerekir (tools/test/koruma.mjs).
+if (motor === "mysql" && !sinamaMi(process.env.PRAXBYTE_SQL_KLASORU || "."))
+  throw Error("PRAXBYTE_SQL_KLASORU bir sınama alanı olmalı.");
 if (!["mysql", "sqlserver"].includes(motor))
   throw Error("Motor: mysql ya da sqlserver");
 const kok = fileURLToPath(new URL("../../apps/desktop/", import.meta.url));
@@ -47,9 +52,6 @@ const c = spawnSync(
       ...process.env,
       PRAXBYTE_SQL_DENE: is,
       PRAXBYTE_SQL_MOTOR: motor,
-      PRAXBYTE_SQL_KLASORU:
-        process.env.PRAXBYTE_SQL_KLASORU ??
-        join(process.env.LOCALAPPDATA, "app.praxbyte.desktop/sql"),
     },
   },
 );

@@ -743,7 +743,11 @@ export const LESSONS = dersler(
         yan: "<h1>Büyük</h1>",
         k: "h1 {\n  font-size: ___;\n}",
         a: [["2rem"]],
-        o: [["h1", "font-size", "32px"]],
+        o: [
+          ["h1", "font-size", "32px"],
+          // Kullanıcı kök yazı boyutunu 20 piksele çıkarırsa başlık da büyür.
+          ["h1", "kok 20", "40px"],
+        ],
         n: "2 × 16 = 32 piksel.",
         i: "Köke bağlı birimle, 32 ÷ 16.",
         t: [

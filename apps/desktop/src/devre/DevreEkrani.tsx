@@ -19,7 +19,11 @@ import { readSession, readUnsaved, writeSession } from "../session";
 import { Icon } from "../ui/icons";
 import { Ayar, BulguListesi } from "./Ayar";
 import { bulgular, parcaAdi } from "./bulgular";
-import { direncOlc } from "./cozucu";
+import { yankilar } from "./cozucu";
+import { BOY, cogalt, EN, topluSil } from "./duzen";
+import { KabloAyari, KabloEtiketi, RenkSecici } from "./KabloAyari";
+import { ayniHat, kabloGorunumu, kabloTuru, yeniKablo } from "./kablo";
+import { OlcuAleti } from "./OlcuAleti";
 import {
   BilesenKarti,
   ParcaOlcumu,
@@ -27,19 +31,15 @@ import {
   RobotEl,
   ZamanCizelgesi,
 } from "./Olcum";
-import { buyukSayi, LED_RENKLERI, PARCALAR, sayiYaz } from "./parcalar";
-import { BOY, EN, parcaDurumu, Sema } from "./Sema";
+import { Osiloskop } from "./Osiloskop";
+import { LED_RENKLERI, PARCA_GRUPLARI, PARCALAR, sayiYaz } from "./parcalar";
+import { parcaDurumu, Sema } from "./Sema";
+import { SeriCizici } from "./SeriCizici";
 import { SAHNELER, sahne } from "./sahneler";
+import { devreCoz, kayipDevre, kopyaEkle, tanimadigi } from "./surum";
 import { Tahta } from "./Tahta";
 import { tasinanDevre } from "./tasi";
-import type {
-  Bacaklar,
-  Devre,
-  KabloRengi,
-  LedRengi,
-  Parca,
-  ParcaTuru,
-} from "./tip";
+import type { Bacaklar, Devre, LedRengi, Parca, ParcaTuru } from "./tip";
 import { useArduino } from "./useArduino";
 import { useDevreCozumu } from "./useDevre";
 import "../prototype/prototype.css";
@@ -48,15 +48,6 @@ import "../jslab/jslab.css";
 const AILE = "devre-kayit" as const;
 const YOK: Bacaklar = {};
 const GORUNUM = "praxbyte.devrelab-gorunum";
-const KABLO_RENKLERI: [KabloRengi, string][] = [
-  ["kirmizi", cev("kırmızı")],
-  ["siyah", cev("siyah")],
-  ["mavi", cev("mavi")],
-  ["yesil", cev("yeşil")],
-  ["sari", cev("sarı")],
-  ["mor", cev("mor")],
-  ["turuncu", cev("turuncu")],
-];
 const BOS_TASLAK = `void setup() {
   // Bir kez çalışır.
 }
@@ -65,33 +56,9 @@ void loop() {
   // Durmadan yinelenir.
 }
 `;
-const devreMi = (x: unknown): x is Devre => {
-  const d = x as Devre | null;
-  return (
-    !!d &&
-    Array.isArray(d.parcalar) &&
-    Array.isArray(d.kablolar) &&
-    d.parcalar.every(
-      (p) =>
-        p.tur in PARCALAR &&
-        /^[a-z]\d{1,3}$/.test(p.id) &&
-        [p.x, p.y, p.deger].every(Number.isFinite) &&
-        (!p.tahta ||
-          (Number.isInteger(p.tahta.s) &&
-            (p.tahta.yari === "ust" || p.tahta.yari === "alt"))),
-    ) &&
-    d.kablolar.every((k) => typeof k.a === "string" && typeof k.b === "string")
-  );
-};
-const devreOku = (d: K.JsDosyasi): Devre => {
-  try {
-    const x = JSON.parse(d.html);
-    if (devreMi(x)) return x;
-  } catch {
-    // Bozuk kayıt hazır devreyle ya da boş alanla açılır.
-  }
-  return sahne(d.girdi)?.devre ?? { parcalar: [], kablolar: [] };
-};
+const devreOku = (d: K.JsDosyasi): Devre =>
+  // Bozuk kayıt hazır devreyle ya da boş alanla açılır; özgün metnin korunması için bkz. surum.ts.
+  devreCoz(d.html) ?? sahne(d.girdi)?.devre ?? { parcalar: [], kablolar: [] };
 
 function Tanilar(p: {
   l: Tani[];
@@ -157,10 +124,46 @@ function Tanilar(p: {
     });
 }
 
-const direncMetni = (r: number) =>
-  Number.isFinite(r)
-    ? cev("İki uç arasındaki direnç: {0}Ω", buyukSayi(Math.round(r)))
-    : cev("İki uç arasında kesintisiz bir yol yok (açık devre).");
+const aramaMetni = (s: string) =>
+  s
+    .toLocaleLowerCase("tr-TR")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replaceAll("ı", "i");
+
+/** Uygulamanın ölçütleri, isteyince açılan ipuçları ve beklenen davranış. */
+function Uygulama(p: { u: NonNullable<ReturnType<typeof sahne>>["uygulama"] }) {
+  const [ipucu, setIpucu] = useState(0);
+  if (!p.u) return null;
+  return (
+    <details className="pb-dv-uygulama">
+      <summary>{cev("Ne zaman tamam sayılır?")}</summary>
+      <ul>
+        {p.u.olcut.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
+      <p>
+        <b>{cev("Beklenen davranış:")}</b> {p.u.beklenen}
+      </p>
+      {p.u.ipuclari.slice(0, ipucu).map((x) => (
+        <p key={x} className="pb-dv-varsayim">
+          {x}
+        </p>
+      ))}
+      {ipucu < p.u.ipuclari.length && (
+        <button
+          type="button"
+          className="pb-button"
+          onClick={() => setIpucu(ipucu + 1)}
+        >
+          <Icon name="lightbulb" size={15} />
+          {ipucu ? cev("Bir ipucu daha") : cev("İpucu")}
+        </button>
+      )}
+    </details>
+  );
+}
 
 /** Devre ve Arduino laboratuvarı (0.9.7). Devreyi benzetim çözer, taslağı gerçek derleyici derler. */
 export default function DevreEkrani(props: {
@@ -176,6 +179,7 @@ export default function DevreEkrani(props: {
     ad,
     kod,
     html: JSON.stringify(devre),
+    ...kopyaEkle(JSON.stringify(devre)),
     girdi: sahneId,
     yerel: {},
     zaman: Date.now(),
@@ -199,14 +203,12 @@ export default function DevreEkrani(props: {
         s.devre,
         kod,
       );
-      sakla(d);
-      return { liste: [d, ...liste], acik: d };
+      return { liste: [d, ...liste], acik: d, hata: !sakla(d) };
     }
     if (liste[0]) return { liste, acik: liste[0] };
     const b = SAHNELER[0] as (typeof SAHNELER)[0];
     const d = yeni(b.ad, b.id, b.devre, b.kod ?? "");
-    sakla(d);
-    return { liste: [d], acik: d };
+    return { liste: [d], acik: d, hata: !sakla(d) };
   });
   const [liste, setListe] = useState(ilk.liste);
   const [dosya, setDosya] = useState(ilk.acik);
@@ -217,11 +219,26 @@ export default function DevreEkrani(props: {
     readSession(GORUNUM) === "tahta" ? "tahta" : "sema",
   );
   const [olcek, setOlcek] = useState(1);
-  const [seciliKablo, setSeciliKablo] = useState<number | null>(null);
-  const [direncKipi, setDirencKipi] = useState(false);
+  /** Seçili kabloların sırası; sonuncusu güzergâhı düzenlenen kablodur. */
+  const [kabloSecim, setKabloSecim] = useState<number[]>([]);
+  const [yeniRenk, setYeniRenk] = useState("");
+  const kabloSec = (i: number | null, ekle = false) =>
+    setKabloSecim((l) =>
+      i === null
+        ? []
+        : !ekle
+          ? [i]
+          : l.includes(i)
+            ? l.filter((x) => x !== i)
+            : [...l, i],
+    );
+  const [aranan, setAranan] = useState("");
+  const [cizici, setCizici] = useState(false);
+  const [osilo, setOsilo] = useState(false);
   const [satirIzle, setSatirIzle] = useState(true);
   const [acik, setAcik] = useState(false);
   const [secili, setSecili] = useState<string | null>(null);
+  const [grup, setGrup] = useState<string[]>([]);
   const [olcu, setOlcu] = useState<string[] | null>(null);
   const [kabloA, setKabloA] = useState("");
   const [kabloB, setKabloB] = useState("");
@@ -234,8 +251,12 @@ export default function DevreEkrani(props: {
 
   const kart = devre.parcalar.find((p) => p.tur === "arduino")?.id ?? null;
   const [bacaklar, setBacaklar] = useState<Bacaklar>(YOK);
+  const devreRef = useRef(devre);
+  devreRef.current = devre;
   const { cozum, anlik } = useDevreCozumu(devre, acik, bacaklar);
-  const ino = useArduino(anlik, kart);
+  const ino = useArduino(anlik, kart, (c) =>
+    yankilar(devreRef.current, kart ?? "", c),
+  );
   const { d: a } = ino;
   useEffect(() => setBacaklar(a.bacaklar), [a.bacaklar]);
   // Program bitince ya da derlenmeyince devre de durur.
@@ -255,30 +276,42 @@ export default function DevreEkrani(props: {
 
   const dosyaRef = useRef(dosya);
   dosyaRef.current = dosya;
+  const yazildi = useRef(!ilk.hata);
+  const [yazilamadi, setYazilamadi] = useState(!!ilk.hata);
   const yaz = useCallback(
-    (d: Devre, kod: string) => {
+    (d: Devre, kod: string, damga = true) => {
+      const once = dosyaRef.current;
+      // Daha yeni bir sürümün devresi okunamıyorsa özgün metni aynen kalır; yalnız kod kaydedilir.
+      const html = tanimadigi(once.html).length ? once.html : JSON.stringify(d);
       const n = {
-        ...dosyaRef.current,
+        ...once,
         kod,
-        html: JSON.stringify(d),
-        zaman: Date.now(),
+        html,
+        // Geri getirilebilecek kopya, kullanıcı karar verene kadar yerinde kalır.
+        ...(kayipDevre(once) ? {} : kopyaEkle(html, once.sayfalar)),
+        zaman: damga ? Date.now() : dosyaRef.current.zaman,
       };
       dosyaRef.current = n;
       setDosya(n);
       setListe((l) => l.map((x) => (x.id === n.id ? n : x)));
-      K.sakla(profil, n, undefined, AILE);
+      yazildi.current = K.sakla(profil, n, undefined, AILE);
+      setYazilamadi(!yazildi.current);
+      return yazildi.current;
     },
     [profil],
   );
-  const devreRef = useRef(devre);
-  devreRef.current = devre;
+  const yabanci = tanimadigi(dosya.html);
+  const kayip = kayipDevre(dosya);
+  const sonGorunum = useRef<string | null>(null);
   const degis = (d: Devre, geri = true) => {
+    sonGorunum.current = null;
+    if (tanimadigi(dosyaRef.current.html).length) return;
     if (geri) {
       const once = devreRef.current;
       setGecmis((g) => [...g.slice(-29), once]);
       setIleri([]);
     }
-    setSeciliKablo(null);
+    setKabloSecim([]);
     devreRef.current = d;
     setDevre(d);
     yaz(d, kodRef.current);
@@ -301,13 +334,25 @@ export default function DevreEkrani(props: {
   const koduYaz = () => {
     window.clearTimeout(kodZamani.current);
     const kod = editor.current?.getValue();
-    if (kod === undefined || kod === kodRef.current) return;
+    // Metin aynı olsa bile başarısız kalan yazım yeniden denenir.
+    if (kod === undefined || kod === kodRef.current)
+      return yazildi.current || yaz(devreRef.current, kodRef.current, false);
     kodRef.current = kod;
-    yaz(devreRef.current, kod);
+    return yaz(devreRef.current, kod);
   };
   const koduYazRef = useRef(koduYaz);
   koduYazRef.current = koduYaz;
-  useSonYazim(koduYaz);
+  useSonYazim(koduYaz, () =>
+    yazildi.current
+      ? []
+      : [
+          {
+            kimlik: `${AILE}-${profil}/${dosyaRef.current.id}`,
+            ad: dosyaRef.current.ad,
+            metin: `${dosyaRef.current.kod}\n\n/* Devre kaydı:\n${dosyaRef.current.html}\n*/`,
+          },
+        ],
+  );
   const parca = (id: string, y: Partial<Parca>) =>
     degis(
       {
@@ -327,14 +372,15 @@ export default function DevreEkrani(props: {
     setAcik(false);
     setBacaklar(YOK);
     setSecili(null);
+    setGrup([]);
     setOlcu(null);
   };
   const ac = (d: K.JsDosyasi) => {
-    koduYaz();
+    window.clearTimeout(kodZamani.current);
     temizle();
     setGecmis([]);
     setIleri([]);
-    setSeciliKablo(null);
+    setKabloSecim([]);
     dosyaRef.current = d;
     kodRef.current = d.kod;
     setDosya(d);
@@ -342,7 +388,20 @@ export default function DevreEkrani(props: {
     devreRef.current = x;
     setDevre(x);
     editor.current?.setValue(d.kod);
-    sakla(d);
+    yazildi.current = sakla(d);
+    setYazilamadi(!yazildi.current);
+  };
+  /** Eski sürümün bozduğu devrede karar: kopya geri gelir ya da şimdiki devre kalır ve kopya bırakılır. */
+  const surumKarari = (kopya: string | null) => {
+    const html = kopya ?? dosyaRef.current.html;
+    if (!koduYaz()) return;
+    const d = {
+      ...dosyaRef.current,
+      html,
+      ...kopyaEkle(html, dosyaRef.current.sayfalar),
+    };
+    setListe((l) => l.map((x) => (x.id === d.id ? d : x)));
+    ac(d);
   };
   const sahneAc = (id: string) => {
     const s = sahne(id);
@@ -354,6 +413,7 @@ export default function DevreEkrani(props: {
     ac(d);
   };
   const bosAc = () => {
+    if (!koduYaz()) return;
     const d = yeni(
       K.bosAd(
         cev("Devrem"),
@@ -514,7 +574,21 @@ export default function DevreEkrani(props: {
   const servolar = devre.parcalar
     .filter((x) => x.tur === "servo")
     .sort((x, y) => bacakNo(y.id) - bacakNo(x.id));
-  const kablo = seciliKablo === null ? null : devre.kablolar[seciliKablo];
+  const kablo = devre.kablolar[kabloSecim.at(-1) ?? -1];
+  // Görünüm değişince seçim kalır; bağlantı değişince (degis) kalkar.
+  const kabloGorunumunuDegistir = (g: Parameters<typeof kabloGorunumu>[2]) => {
+    // Ad yazarken ve renk sürüklenirken her ara değer ayrı bir "geri al" adımı olmaz.
+    const is =
+      g.ad !== undefined || g.renk?.startsWith("#")
+        ? `${g.ad === undefined ? "renk" : "ad"}:${kabloSecim}`
+        : null;
+    degis(
+      kabloGorunumu(devre, kabloSecim, g),
+      !is || is !== sonGorunum.current,
+    );
+    sonGorunum.current = is;
+    setKabloSecim(kabloSecim);
+  };
   const secenekler = useCallback(
     (): EditorOptions => ({
       value: kodRef.current,
@@ -537,13 +611,53 @@ export default function DevreEkrani(props: {
       unsavedFiles={readUnsaved}
       onNavigate={props.onNavigate}
       status={
-        <span>
-          {cev(
-            "Eğitim amaçlı benzetim: değerler hesaplanır, gerçek karta ve seri porta bağlanılmaz.",
-          )}
+        <span role={yazilamadi ? "alert" : undefined}>
+          {yazilamadi
+            ? cev("Devre kaydedilemedi. Ctrl+S ile yeniden dene.")
+            : cev(
+                "Eğitim amaçlı benzetim: değerler hesaplanır, gerçek karta ve seri porta bağlanılmaz.",
+              )}
         </span>
       }
     >
+      {(yabanci.length > 0 || kayip) && (
+        <div className="pb-dv-surum" role="alert">
+          {kayip ? (
+            <>
+              <p>
+                <b>{cev("Bu devre eski bir sürümde değişmiş.")}</b>{" "}
+                {cev(
+                  "Eski sürüm yeni parçaları tanımadığı için devreyi eksik kaydetmiş. Özgün devrenin kopyası duruyor.",
+                )}
+              </p>
+              <button
+                type="button"
+                className="pb-button"
+                onClick={() => surumKarari(kayip)}
+              >
+                {cev("Özgün devreyi geri getir")}
+              </button>
+              <button
+                type="button"
+                className="pb-metin-dugme"
+                onClick={() => surumKarari(null)}
+              >
+                {cev("Şimdikini kullan")}
+              </button>
+            </>
+          ) : (
+            <p>
+              <b>
+                {cev("Bu devre daha yeni bir PraxByte sürümünde kurulmuş.")}
+              </b>{" "}
+              {cev(
+                "Tanınmayan parçalar: {0}. Devren silinmedi; burada yalnız kodu değiştirebilirsin.",
+                yabanci.join(", "),
+              )}
+            </p>
+          )}
+        </div>
+      )}
       <div className="pb-dv" data-kart={kart ? "" : undefined}>
         <aside className="pb-dv-sol">
           <h1>{cev("Devre laboratuvarı")}</h1>
@@ -553,6 +667,7 @@ export default function DevreEkrani(props: {
               className="pb-input"
               value={s && s.ad === dosya.ad ? `s:${s.id}` : `d:${dosya.id}`}
               onChange={(e) => {
+                if (!koduYaz()) return;
                 const [t, id = ""] = e.target.value.split(":");
                 if (t === "s") sahneAc(id);
                 else {
@@ -599,20 +714,49 @@ export default function DevreEkrani(props: {
             )}
           </div>
           <h2>{cev("Parça ekle")}</h2>
-          <ul className="pb-dv-palet">
-            {(Object.keys(PARCALAR) as ParcaTuru[]).map((t) => (
-              <li key={t}>
-                <button
-                  type="button"
-                  title={PARCALAR[t].ne}
-                  disabled={t === "arduino" && !!kart}
-                  onClick={() => ekle(t)}
-                >
-                  {PARCALAR[t].ad}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <input
+            type="search"
+            className="pb-input pb-dv-ara"
+            aria-label={cev("Parça ara")}
+            placeholder={cev("Parça ara")}
+            value={aranan}
+            onChange={(e) => setAranan(e.target.value)}
+          />
+          {PARCA_GRUPLARI.map(([grup, turler]) => {
+            const l = turler.filter((t) =>
+              aramaMetni(`${PARCALAR[t].ad} ${PARCALAR[t].ne}`).includes(
+                aramaMetni(aranan.trim()),
+              ),
+            );
+            return l.length ? (
+              <div key={grup}>
+                <h3 className="pb-dv-grup">{grup}</h3>
+                <ul className="pb-dv-palet">
+                  {l.map((t) => (
+                    <li key={t}>
+                      <button
+                        type="button"
+                        title={PARCALAR[t].ne}
+                        disabled={t === "arduino" && !!kart}
+                        onClick={() => ekle(t)}
+                      >
+                        {PARCALAR[t].ad}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null;
+          })}
+          {aranan.trim() &&
+            !Object.values(PARCALAR).some((b) =>
+              aramaMetni(`${b.ad} ${b.ne}`).includes(aramaMetni(aranan.trim())),
+            ) && <p role="status">{cev("Bu adla bir parça yok.")}</p>}
+          <RenkSecici
+            ad={cev("Yeni kablonun rengi")}
+            renk={yeniRenk}
+            onRenk={setYeniRenk}
+          />
           <details className="pb-dv-kablo-ekle">
             <summary>{cev("Kablolar ({0})", devre.kablolar.length)}</summary>
             <label>
@@ -652,7 +796,10 @@ export default function DevreEkrani(props: {
               onClick={() => {
                 degis({
                   ...devre,
-                  kablolar: [...devre.kablolar, { a: kabloA, b: kabloB }],
+                  kablolar: [
+                    ...devre.kablolar,
+                    yeniKablo(kabloA, kabloB, yeniRenk),
+                  ],
                 });
                 setKabloA("");
                 setKabloB("");
@@ -661,9 +808,25 @@ export default function DevreEkrani(props: {
               {cev("Kabloyu bağla")}
             </button>
             <ul>
-              {devre.kablolar.map((k) => (
+              {devre.kablolar.map((k, i) => (
                 <li key={`${k.a}-${k.b}`}>
-                  <span>{`${k.a} – ${k.b}`}</span>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={kabloSecim.includes(i)}
+                      aria-label={cev(
+                        "{0} ile {1} arasındaki kabloyu seç",
+                        ucAdi(k.a),
+                        ucAdi(k.b),
+                      )}
+                      onChange={() => {
+                        setSecili(null);
+                        setGrup([]);
+                        kabloSec(i, true);
+                      }}
+                    />
+                    <KabloEtiketi k={k} tur={kabloTuru(devre, k, i)} />
+                  </label>
                   <button
                     type="button"
                     className="pb-metin-dugme"
@@ -757,6 +920,16 @@ export default function DevreEkrani(props: {
             >
               {cev("Ölçü aleti")}
             </button>
+            {kart && (
+              <button
+                type="button"
+                className="pb-button"
+                aria-pressed={osilo}
+                onClick={() => setOsilo(!osilo)}
+              >
+                {cev("Osiloskop")}
+              </button>
+            )}
             <button
               type="button"
               className="pb-button"
@@ -788,9 +961,16 @@ export default function DevreEkrani(props: {
                 value={olcek}
                 onChange={(e) => setOlcek(Number(e.target.value))}
               >
-                {[1, 1.25, 1.5, 2, 3].map((n) => (
+                {(gorunum === "sema"
+                  ? [0, 1, 1.25, 1.5, 2, 3]
+                  : [1, 1.25, 1.5, 2, 3]
+                ).map((n) => (
                   <option key={n} value={n}>
-                    {n === 1 ? cev("Sığdır") : `%${n * 100}`}
+                    {n === 0
+                      ? cev("Devreye yaklaş")
+                      : n === 1
+                        ? cev("Bütün alan")
+                        : `%${n * 100}`}
                   </option>
                 ))}
               </select>
@@ -808,9 +988,10 @@ export default function DevreEkrani(props: {
             </span>
           </div>
           {s && <p className="pb-dv-gorev">{s.gorev}</p>}
+          {s?.uygulama && <Uygulama key={s.id} u={s.uygulama} />}
           <div className="pb-dv-kaydir" data-olcekli={olcek > 1 || undefined}>
             {gorunum === "tahta" ? (
-              <div style={{ width: `${olcek * 100}%` }}>
+              <div style={{ width: `${(olcek || 1) * 100}%` }}>
                 <Tahta
                   key={dosya.id}
                   ad={cev("Devre: {0}", dosya.ad)}
@@ -823,12 +1004,13 @@ export default function DevreEkrani(props: {
                   onBasili={(id, basili) => parca(id, { basili })}
                   olcu={olcu}
                   onOlcu={olcu ? olcuSec : undefined}
-                  seciliKablo={seciliKablo}
-                  onKablo={setSeciliKablo}
+                  seciliKablolar={kabloSecim}
+                  onKablo={kabloSec}
+                  yeniRenk={yeniRenk}
                 />
               </div>
             ) : (
-              <div style={{ width: `${olcek * 100}%` }}>
+              <div style={{ width: `${(olcek || 1) * 100}%` }}>
                 <Sema
                   ad={cev("Devre: {0}", dosya.ad)}
                   devre={devre}
@@ -840,108 +1022,144 @@ export default function DevreEkrani(props: {
                   onBasili={(id, basili) => parca(id, { basili })}
                   olcu={olcu}
                   {...(olcu ? { onOlcu: olcuSec } : {})}
+                  grup={grup}
+                  onGrup={setGrup}
+                  seciliKablolar={kabloSecim}
+                  onKablo={kabloSec}
+                  yeniRenk={yeniRenk}
+                  sigdir={olcek === 0}
                 />
               </div>
             )}
           </div>
           <div className="pb-dv-alt">
-            {olcu && (
-              <div className="pb-dv-olcu">
-                <label>
-                  {cev("Ölç")}{" "}
-                  <select
-                    className="pb-input"
-                    value={direncKipi ? "direnc" : "gerilim"}
-                    onChange={(e) => setDirencKipi(e.target.value === "direnc")}
-                  >
-                    <option value="gerilim">{cev("Gerilim (V)")}</option>
-                    <option value="direnc">{cev("Direnç (Ω)")}</option>
-                  </select>
-                </label>
-                <p role="status">
-                  {olcu.length < 2
-                    ? olcu.length
-                      ? cev(
-                          "İlk uç: {0}. Şimdi ikinci uca bas.",
-                          ucAdi(olcu[0] as string),
-                        )
-                      : cev("Ölçmek istediğin iki uca sırayla bas.")
-                    : direncKipi
-                      ? direncMetni(
-                          direncOlc(
-                            devre,
-                            olcu[0] as string,
-                            olcu[1] as string,
-                          ),
-                        )
-                      : cozum
-                        ? cev(
-                            "{0} ile {1} arasında {2} V var.",
-                            ucAdi(olcu[0] as string),
-                            ucAdi(olcu[1] as string),
-                            sayiYaz(
-                              (cozum.uclar[olcu[0] as string] ?? 0) -
-                                (cozum.uclar[olcu[1] as string] ?? 0),
-                            ),
-                          )
-                        : cev("Gerilimi ölçmek için önce devreyi çalıştır.")}
-                </p>
-                {direncKipi && (
-                  <p className="pb-dv-varsayim">
-                    {cev(
-                      "Direnç, kaynaklar çıkarılmış gibi ve 0,2 V ile hesaplanır; bu gerilimde LED ve diyot akım geçirmez.",
-                    )}
-                  </p>
-                )}
-              </div>
+            {osilo && kart && (
+              <Osiloskop
+                key={`osiloskop-${dosya.id}`}
+                iz={a.iz}
+                bacaklar={a.bacaklar}
+                calisiyor={a.durum === "calisiyor"}
+              />
             )}
-            {kablo && seciliKablo !== null && (
+            {olcu && (
+              <OlcuAleti
+                devre={devre}
+                cozum={cozum}
+                bacaklar={bacaklar}
+                olcu={olcu}
+                ucAdi={ucAdi}
+              />
+            )}
+            {kablo && (
               <div className="pb-dv-secili">
-                <h2>{cev("Kablo")}</h2>
-                <p>{`${ucAdi(kablo.a)} – ${ucAdi(kablo.b)}`}</p>
+                <h2>
+                  {kabloSecim.length > 1
+                    ? cev("{0} kablo seçili", kabloSecim.length)
+                    : cev("Kablo")}
+                </h2>
+                <p>
+                  {kabloSecim.length > 1
+                    ? cev(
+                        "Renk ve kalınlık seçili kabloların hepsine uygulanır.",
+                      )
+                    : `${ucAdi(kablo.a)} – ${ucAdi(kablo.b)}`}
+                </p>
+                <KabloAyari
+                  kablolar={kabloSecim.flatMap((i) => devre.kablolar[i] ?? [])}
+                  onDegis={kabloGorunumunuDegistir}
+                />
                 <div className="pb-dv-ayarlar">
-                  <label className="pb-dv-ayar">
-                    {cev("Renk")}
-                    <select
-                      className="pb-input"
-                      value={kablo.renk ?? ""}
-                      onChange={(e) => {
-                        const renk = e.target.value as KabloRengi | "";
-                        const { renk: _, ...k } = kablo;
+                  {ayniHat(devre, kabloSecim.at(-1) ?? -1).length >
+                    kabloSecim.length && (
+                    <button
+                      type="button"
+                      className="pb-button"
+                      onClick={() =>
+                        setKabloSecim([
+                          ...ayniHat(devre, kabloSecim.at(-1) ?? -1).filter(
+                            (i) => i !== kabloSecim.at(-1),
+                          ),
+                          ...kabloSecim.slice(-1),
+                        ])
+                      }
+                    >
+                      {cev("Aynı hattaki kabloları seç")}
+                    </button>
+                  )}
+                  {kabloSecim.length === 1 && kablo.orta && (
+                    <button
+                      type="button"
+                      className="pb-button"
+                      onClick={() => {
+                        const { orta: _, ...k } = kablo;
                         degis({
                           ...devre,
                           kablolar: devre.kablolar.map((x) =>
-                            x === kablo ? (renk ? { ...k, renk } : k) : x,
+                            x === kablo ? k : x,
                           ),
                         });
-                        setSeciliKablo(seciliKablo);
+                        setKabloSecim(kabloSecim);
                       }}
                     >
-                      <option value="">{cev("kendiliğinden")}</option>
-                      {KABLO_RENKLERI.map(([k, ad]) => (
-                        <option key={k} value={k}>
-                          {ad}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button
-                    type="button"
-                    className="pb-button"
-                    onClick={() =>
-                      degis({
-                        ...devre,
-                        kablolar: devre.kablolar.filter((x) => x !== kablo),
-                      })
-                    }
-                  >
-                    <Icon name="trash" size={15} />
-                    {cev("Kabloyu sök")}
-                  </button>
+                      {cev("Güzergâhı kendiliğinden çiz")}
+                    </button>
+                  )}
+                  {kabloSecim.length === 1 && (
+                    <button
+                      type="button"
+                      className="pb-button"
+                      onClick={() =>
+                        degis({
+                          ...devre,
+                          kablolar: devre.kablolar.filter((x) => x !== kablo),
+                        })
+                      }
+                    >
+                      <Icon name="trash" size={15} />
+                      {cev("Kabloyu sök")}
+                    </button>
+                  )}
                 </div>
               </div>
             )}
-            {secilen ? (
+            {grup.length > 1 ? (
+              <div className="pb-dv-secili">
+                <h2>{cev("{0} parça seçili", grup.length)}</h2>
+                <p>
+                  {cev(
+                    "Birini sürüklersen hepsi birlikte taşınır; kablolar bağlı kalır. Shift ile basarak seçime ekle ya da çıkar.",
+                  )}
+                </p>
+                <div className="pb-dv-ayarlar">
+                  <button
+                    type="button"
+                    className="pb-button"
+                    onClick={() => {
+                      const c = cogalt(devre, grup);
+                      if (!c.yeni.length) return;
+                      degis(c.devre);
+                      setGrup(c.yeni);
+                      setSecili(c.yeni[0] ?? null);
+                    }}
+                  >
+                    <Icon name="plus" size={15} />
+                    {cev("Çoğalt")}
+                  </button>
+                  <button
+                    type="button"
+                    className="pb-button"
+                    onClick={() => {
+                      degis(topluSil(devre, grup));
+                      setGrup([]);
+                      setSecili(null);
+                    }}
+                  >
+                    <Icon name="trash" size={15} />
+                    {cev("Seçilenleri kaldır")}
+                  </button>
+                </div>
+              </div>
+            ) : secilen ? (
               <div className="pb-dv-secili">
                 <h2>{parcaAdi(secilen)}</h2>
                 <p>{PARCALAR[secilen.tur].ne}</p>
@@ -970,20 +1188,27 @@ export default function DevreEkrani(props: {
                       </select>
                     </label>
                   )}
+                  {secilen.tur !== "arduino" && (
+                    <button
+                      type="button"
+                      className="pb-button"
+                      onClick={() => {
+                        const c = cogalt(devre, [secilen.id]);
+                        degis(c.devre);
+                        setGrup(c.yeni);
+                        setSecili(c.yeni[0] ?? null);
+                      }}
+                    >
+                      <Icon name="plus" size={15} />
+                      {cev("Çoğalt")}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="pb-button"
                     onClick={() => {
-                      degis({
-                        parcalar: devre.parcalar.filter(
-                          (x) => x.id !== secilen.id,
-                        ),
-                        kablolar: devre.kablolar.filter(
-                          (k) =>
-                            k.a.split(".")[0] !== secilen.id &&
-                            k.b.split(".")[0] !== secilen.id,
-                        ),
-                      });
+                      degis(topluSil(devre, [secilen.id]));
+                      setGrup([]);
                       setSecili(null);
                     }}
                   >
@@ -1069,7 +1294,18 @@ export default function DevreEkrani(props: {
               )}
             </div>
             <div className="pb-dv-seri">
-              {paketHatasi && <p role="alert">{paketHatasi.mesaj}</p>}
+              {paketHatasi && (
+                <div role="alert">
+                  <p>{paketHatasi.mesaj}</p>
+                  {/^(paket|wasi)/.test(paketHatasi.tur) && (
+                    <p>
+                      {cev(
+                        "Devre kurma ve ölçme bu paket olmadan da çalışır; yalnız Arduino kodun derlenemez. Paket PraxByte kurulumuyla gelmez ve uygulama içinden henüz kurulamaz.",
+                      )}
+                    </p>
+                  )}
+                </div>
+              )}
               {a.derleme && (
                 <Tanilar
                   l={a.derleme.tanilar}
@@ -1115,7 +1351,18 @@ export default function DevreEkrani(props: {
                   {cev("Çalışan satırı editörde göster")}
                 </label>
               )}
-              <h2>{cev("Seri monitör")}</h2>
+              <div className="pb-dv-seri-bas">
+                <h2>{cev("Seri monitör")}</h2>
+                <button
+                  type="button"
+                  className="pb-button"
+                  aria-pressed={cizici}
+                  onClick={() => setCizici(!cizici)}
+                >
+                  {cev("Sayıları çiz")}
+                </button>
+              </div>
+              {cizici && <SeriCizici metin={a.seri} />}
               <pre
                 ref={seriKutu}
                 className="pb-term"

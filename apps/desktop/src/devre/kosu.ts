@@ -3,7 +3,7 @@
  * tools/egitim/arduino-arac.mjs aynı sınıfı kullanır. Zaman beklenmez: program her eşitlemede hemen yanıt alır.
  */
 import { IletiCozucu, yanit } from "./arduinoKaynak.ts";
-import { coz } from "./cozucu.ts";
+import { coz, yankilar } from "./cozucu.ts";
 import type { Olay } from "./sahneler.ts";
 import type { Bacaklar, Cozum, Devre } from "./tip.ts";
 
@@ -68,7 +68,15 @@ export class DevreKosusu {
           return;
         }
         this.gonder(
-          yanit(this.kart, i.bacaklar, c.uclar, c.bosta, this.onceki, yazi),
+          yanit(
+            this.kart,
+            i.bacaklar,
+            c.uclar,
+            c.bosta,
+            this.onceki,
+            yazi,
+            yankilar(this.d, this.kart, c),
+          ),
         );
       },
     );

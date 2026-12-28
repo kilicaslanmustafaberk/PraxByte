@@ -14,7 +14,7 @@ import { NeGercek } from "../jslab/NeGercek";
 import { CATALOG, type LessonMeta } from "../lessons/catalog";
 import { modullereAyir } from "../lessons/egitimler";
 import { useYardimBaglami } from "../ogretmen/baglam";
-import { useSonYazim } from "../profile/sonYazim";
+import { dosyaMetni, useSonYazim } from "../profile/sonYazim";
 import { useProfileState } from "../profile/store";
 import { EditorHost } from "../prototype/EditorHost";
 import { Splitter } from "../prototype/Splitter";
@@ -209,7 +209,7 @@ export default function WebEkrani(props: {
   const tutamac = useRef<OnizlemeTutamaci | null>(null);
   const zaman = useRef(0);
   const kosu = useJsKosu();
-  const { d } = kosu;
+  const { d, temizle } = kosu;
   const acikRef = useRef(acik);
   acikRef.current = acik;
   const dilRef = useRef(dil);
@@ -232,8 +232,9 @@ export default function WebEkrani(props: {
 
   const bekleyenDosyalar = useRef(new Map<string, K.JsDosyasi>());
   const sakla = useCallback(
-    (yeni: K.JsDosyasi) => {
-      const y = { ...yeni, zaman: Date.now() };
+    (yeni: K.JsDosyasi, damga = true) => {
+      // Yeniden denemede zaman değişmez; profil dosyasının onayladığı metinle aynı kalmalıdır.
+      const y = damga ? { ...yeni, zaman: Date.now() } : yeni;
       setListe((l) =>
         l.some((x) => x.id === y.id)
           ? l.map((x) => (x.id === y.id ? y : x))
@@ -272,16 +273,28 @@ export default function WebEkrani(props: {
         : { ...a, [dilRef.current === "js" ? "kod" : "css"]: m };
     acikRef.current = y;
     sakla(y);
+    // HTML ya da kod değişince eski çalışma geçersizdir. Burada temizlenir: sekme değiştirmek bekleyen yazımı
+    // hemen yapar ve zamanlayıcıyı iptal eder; temizlik yalnız orada olsaydı önizleme eski sayfada kalırdı.
+    if (dilRef.current !== "css") temizle();
     return y;
-  }, [sakla]);
-  useSonYazim(() => {
-    // Bellekteki metin editörle aynı olsa bile başarısız yazımı yeniden dene.
-    const onceki = [...bekleyenDosyalar.current.values()];
-    yazdir();
-    for (const dosya of onceki)
-      if (bekleyenDosyalar.current.get(dosya.id) === dosya) sakla(dosya);
-    return bekleyenDosyalar.current.size === 0;
-  });
+  }, [sakla, temizle]);
+  useSonYazim(
+    () => {
+      // Bellekteki metin editörle aynı olsa bile başarısız yazımı yeniden dene.
+      const onceki = [...bekleyenDosyalar.current.values()];
+      yazdir();
+      for (const dosya of onceki)
+        if (bekleyenDosyalar.current.get(dosya.id) === dosya)
+          sakla(dosya, false);
+      return bekleyenDosyalar.current.size === 0;
+    },
+    () =>
+      [...bekleyenDosyalar.current.values()].map((x) => ({
+        kimlik: `web-kayit-${profil}/${x.id}`,
+        ad: x.ad,
+        metin: dosyaMetni(x),
+      })),
+  );
 
   const kosuDosyasi = useRef("");
   useEffect(() => {

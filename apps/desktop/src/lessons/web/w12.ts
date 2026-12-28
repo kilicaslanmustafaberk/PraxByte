@@ -814,7 +814,7 @@ export const LESSONS = dersler(
         "Kayıt formu veriyi isteğin gövdesinde taşısın.",
         '<form class="k" method="___">\n  <label>Ad <input name="ad"></label>\n</form>',
         [["post"]],
-        [[".k input", "say", 1]],
+        [['form[method="post"] input', "kaynak", 1]],
         "post veriyi adrese yazmaz.",
         "get dışındaki yol.",
         [[0, ["get"], "get veriyi adrese ekler."]],

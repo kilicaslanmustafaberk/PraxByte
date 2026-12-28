@@ -1,0 +1,282 @@
+{
+ "aciklama": "Ayrıntılı ders incelemesi. Listede olmayan ders yalnız otomatik denetimden geçmiştir. Model incelemesi insan incelemesinin yerini tutmaz. Durumu tools/egitim/inceleme.mjs gösterir.",
+ "durumlar": {
+  "otomatik": "Yalnız otomatik kontrol edildi",
+  "model": "Ayrıntılı model incelemesi yapıldı",
+  "duzeltilecek": "Düzeltilmesi gerekiyor",
+  "duzenlendi": "Düzenlendi",
+  "teknik": "Teknik testten geçti",
+  "insan-bekliyor": "İnsan incelemesi bekliyor"
+ },
+ "dersler": {
+  "asm8086.a08-atlamalar": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "asm8086.a08-cmp-test": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "asm8086.a14-yigin": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+  },
+  "asm8086.a16-kesme": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+  },
+  "c.k02-tamsayi-turleri": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "c.k06-isaretci-ve-dizi": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "c.k08-malloc-ve-free": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+  },
+  "c.k09-onislemci": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+  },
+  "c.k10-guvenli-metin": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "cpp.c10-bellek-bolgeleri": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+  },
+  "cpp.c10-bellek-hatalari": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+  },
+  "cpp.c10-dinamik-bellek": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+  },
+  "cpp.c15-dosya-islemleri": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+  },
+  "cpp.c17-iterator": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "duzenlendi",
+    "insan-bekliyor"
+   ],
+   "not": "0128: push_back sonrası bütün iterator'ların geçersiz kalabileceği eklendi."
+  },
+  "cpp.c19-akilli-pointerlar": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+  },
+  "cpp.c19-tasima": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "duzenlendi",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; taşınmış vector için yanlış genelleme düzeltildi. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "cpp.c20-span-string-view": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "cpp.c23-tanimsiz-davranis": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "elektronik.e01-guc": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+  },
+  "elektronik.e02-gerilim-bolucu": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "elektronik.e03-kondansator-ve-diyot": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "elektronik.e05-pwm": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+  },
+  "git.g02-reset-kipleri": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "duzenlendi",
+    "insan-bekliyor"
+   ],
+   "not": "0128: reset --hard'ın hiç eklenmemiş dosyalara dokunmadığı açıklandı."
+  },
+  "javascript.j02-esitlik": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "duzenlendi",
+    "insan-bekliyor"
+   ],
+   "not": "0128: === kuralının NaN istisnası eklendi."
+  },
+  "javascript.j09-olay-dongusu": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "python.p03-listeler": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "python.p04-parametreler": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "python.p07-dosya-okuma-yazma": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+  },
+  "tsql.t05-ozet-fonksiyonlarinda-null": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Son hata açıklaması okunmadı. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "tsql.t07-exists-ve-not-exists": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "tsql.t11-begin-commit-ve-rollback": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+  },
+  "tsql.t11-kilitlenme-deadlock": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+  },
+  "tsql.t11-yalitim-duzeyleri": {
+   "tarih": "2026-12-27",
+   "durum": [
+    "model",
+    "duzenlendi",
+    "insan-bekliyor"
+   ],
+   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; SNAPSHOT ile SERIALIZABLE farkı eklendi. Alıştırmaların metni ayrıca okunmadı."
+  }
+ }
+}

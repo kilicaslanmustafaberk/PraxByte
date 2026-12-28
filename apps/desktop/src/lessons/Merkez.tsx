@@ -52,13 +52,14 @@ const WEB_SEKMELERI = HEPSI.filter((s) => s !== "uygulamalar");
 /** Git'in uygulamalı işleri laboratuvardaki görevlerdir. */
 const GIT_SEKMELERI = WEB_SEKMELERI.filter((s) => s !== "projeler");
 const PROJESIZ = HEPSI.filter((s) => s !== "projeler");
-/** Python, C ve elektronikte bitirme projesi yoktur; boş sekme gösterilmez. */
+/** Python, C, elektronik ve donanımda bitirme projesi yoktur; boş sekme gösterilmez. */
 const SEKME_LISTESI: Record<string, typeof HEPSI> = {
   web: WEB_SEKMELERI,
   git: GIT_SEKMELERI,
   python: PROJESIZ,
   c: PROJESIZ,
   elektronik: GIT_SEKMELERI,
+  donanim: GIT_SEKMELERI,
 };
 /** Genel bakışta gösterilen modül sayısı; kaldığın modülün çevresi seçilir. */
 const GENEL_MODUL = 8;

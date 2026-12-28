@@ -183,4 +183,28 @@ export const KAPAKLAR: Record<string, KapakBilgisi> = {
       },
     ],
   },
+  donanim: {
+    buyuk: new URL("./donanim.webp", import.meta.url).href,
+    kucuk: new URL("./donanim-800.webp", import.meta.url).href,
+    anlatim:
+      "Anakart çizimi. Ortada soketinde işlemci, sağında dört bellek yuvası, altında SSD ve ekran kartı yuvası.",
+    etiketler: [
+      {
+        metin: "Komutları yürütür",
+        nokta: [640, 452],
+        yer: [90, 120],
+      },
+      {
+        metin: "Çalışan verileri tutar",
+        nokta: [1090, 300],
+        yer: [1540, 120],
+        sola: true,
+      },
+      {
+        metin: "Kapanınca da saklar",
+        nokta: [640, 616],
+        yer: [90, 820],
+      },
+    ],
+  },
 };

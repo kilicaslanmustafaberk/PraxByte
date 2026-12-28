@@ -6,24 +6,20 @@ import {
   useRef,
   useState,
 } from "react";
+import { uygulamadanCik } from "../app/cikis";
+import { CikisSirasi } from "../app/cikisSirasi.ts";
 import { modalOpen } from "../app/escape";
 import { useEkranKaydi } from "../app/gecmis";
 import { hataMetni } from "../app/hataMetni";
 import { istenenOrnek, ornekIstegiSil } from "../app/labOrnek";
 import { navigate, viewFor } from "../app/navigation";
-import { exitApp } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
 import {
   DEFAULT_LAB_LAYOUT,
   editorViewOptions,
   type LabBottomTab,
 } from "../app/settings";
-import {
-  flushSettings,
-  getSettings,
-  updateSettings,
-  useSettings,
-} from "../app/settingsStore";
+import { getSettings, updateSettings, useSettings } from "../app/settingsStore";
 import { cev } from "../dil";
 import { loadEditorModule } from "../editor/loadEditor";
 import {
@@ -182,7 +178,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
   const yukleniyor = useRef(false);
   const [imlec, setImlec] = useState(1);
   const [pencere, setPencere] = useState<Pencere>(null);
-  const gecis = useRef(false);
+  const cikis = useRef(new CikisSirasi<() => Promise<void>>());
 
   // ------------------------------------------------------------ Laboratuvar durumu
   const [oturum, setOturum] = useState<"aciliyor" | "acik" | Mesaj>("aciliyor");
@@ -906,7 +902,7 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
         e.preventDefault();
         return;
       }
-      if (modalOpen() || gecis.current) {
+      if (modalOpen() || cikis.current.mesgul) {
         if (e.key === "F5") e.preventDefault();
         return;
       }
@@ -1144,24 +1140,30 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
 
   // ------------------------------------------------------------ Çıkış ve gezinme
   const ayril = useCallback(
-    async (is: () => Promise<void>) => {
-      if (gecis.current) return;
-      gecis.current = true;
-      try {
-        await autosave.flush();
-      } catch {
-        gecis.current = false;
-        setMesaj({
-          tur: "hata",
-          metin: cev(
-            "Dosya kaydedilemedi; laboratuvardan çıkılmadı. Kodun editörde duruyor.",
-          ),
-        });
-        return;
-      }
-      await servis.kapat().catch(() => {});
-      await is();
-    },
+    (is: () => Promise<void>, kesin = false) =>
+      cikis.current
+        .iste(is, kesin ? "kesin" : "ayrilis", {
+          hazirla: async () => {
+            await autosave.flush();
+            await servis.kapat().catch(() => {});
+            // Motor kapanırken yazılan son harfler de kaydedilir.
+            await autosave.flush();
+          },
+          calistir: (x) => x(),
+          kaydedilemedi: () =>
+            setMesaj({
+              tur: "hata",
+              metin: cev(
+                "Dosya kaydedilemedi; laboratuvardan çıkılmadı. Kodun editörde duruyor.",
+              ),
+            }),
+        })
+        .catch(() =>
+          setMesaj({
+            tur: "hata",
+            metin: cev("İşlem tamamlanamadı. Yeniden dene."),
+          }),
+        ),
     [autosave, servis],
   );
   const git = useCallback(
@@ -1227,9 +1229,8 @@ export default function LabEkrani({ editor: kind }: { editor: EditorKind }) {
       onLeave={(k) =>
         void ayril(async () => {
           if (k !== "exit") return leaveProfile();
-          await flushSettings();
-          await exitApp();
-        })
+          await uygulamadanCik();
+        }, true)
       }
       onGecis={(run) => void ayril(run)}
       onBack={() => git("home")}

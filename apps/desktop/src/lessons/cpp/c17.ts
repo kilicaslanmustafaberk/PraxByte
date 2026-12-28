@@ -115,7 +115,7 @@ const iterator: LessonContent = {
     {
       heading: "Geçersizleşme",
       paragraphs: [
-        "vector'den eleman silinince silinen ve sonraki konumları gösteren iterator'lar geçersiz kalır. Döngü içinde v.erase(it) yapıp sonra ++it yazmak tanımsız davranıştır (parça çalıştırılmaz). Doğru yol, erase'in döndürdüğü yeni iterator'ı kullanmaktır.",
+        "vector'den eleman silinince silinen ve sonraki konumları gösteren iterator'lar geçersiz kalır. Eleman eklemek de tehlikelidir: push_back daha büyük bir yer ayırırsa vector'ün bütün iterator'ları geçersiz kalır. Döngü içinde v.erase(it) yapıp sonra ++it yazmak tanımsız davranıştır (parça çalıştırılmaz). Doğru yol, erase'in döndürdüğü yeni iterator'ı kullanmaktır.",
       ],
       code: [
         "for (auto it = v.begin(); it != v.end(); ++it)",
@@ -240,7 +240,7 @@ const iterator: LessonContent = {
     },
     {
       mistake: "Farklı kapsayıcıların iterator'larını karşılaştırmak",
-      why: "a.begin() != b.end() hiçbir zaman doğru durmayabilir; tanımsız davranıştır.",
+      why: "İki iterator farklı kapsayıcılara ait olduğunda karşılaştırma tanımsız davranıştır. a.begin() ile başlayıp b.end() bekleyen döngü yanlış yerde durabilir ya da hiç durmayabilir.",
       fix: "Aralığın iki ucu aynı kapsayıcıdan gelmeli.",
     },
   ],

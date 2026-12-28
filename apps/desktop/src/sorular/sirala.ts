@@ -632,4 +632,5 @@ std::cout << n;`,
   python: coz("python", PYTHON_SIRA),
   c: coz("c", C_SIRA),
   elektronik: coz("elektronik", ELEKTRONIK_SIRA),
+  donanim: [],
 };

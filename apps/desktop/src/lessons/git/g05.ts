@@ -929,6 +929,27 @@ export const LESSONS = dersler(
         i: "main'i de say.",
         t: [[2, "main de bir daldır."]],
       },
+      {
+        s: "Kabul edilen iş dalını main'e birleştirip gönderdin. Uzaktaki main'de kaç commit vardır?",
+        once: [...BAGLI],
+        b: [
+          "git switch -c 21-bos-ad",
+          "echo 'boş ad kabul edilmez' > kural.txt",
+          "git add .",
+          "git commit -m 'Boş adı reddet (#21)'",
+          "git switch main",
+          "git merge 21-bos-ad",
+          "git push",
+        ],
+        a: "main'deki commit",
+        o: "uzak",
+        n: "main hiç ayrılmadığı için ileri sarıldı, birleştirme commit'i oluşmadı: İlk sayfa ve Boş adı reddet, 2.",
+        i: "main ile iş dalı ayrı yönlere mi ilerledi, yoksa main yalnız geride mi kaldı?",
+        t: [
+          [3, "İleri sarma yeni commit oluşturmaz."],
+          [1, "Bu kez main de gönderildi."],
+        ],
+      },
     ],
     bosluk: [
       {
@@ -1134,6 +1155,26 @@ export const LESSONS = dersler(
         n: "İlk sayfa, Arama ekle ve düzeltme: 3.",
         i: "Dal, main'in commit'ini de içerir.",
         t: [[2, "Dalın başladığı ilk commit'i de say."]],
+      },
+      {
+        s: "İnceleme notu gelen commit'i geçmişi silmeden geri aldın. Dalda toplam kaç commit vardır?",
+        once: [
+          ...BAGLI,
+          "git switch -c renk",
+          "echo 'kırmızı' > renk.txt",
+          "git add .",
+          "git commit -m 'Rengi değiştir'",
+          "git push -u origin renk",
+        ],
+        b: ["git revert HEAD --no-edit", "git push"],
+        a: "Commit",
+        o: "commit",
+        n: "revert ters değişikliği yeni bir commit olarak ekler: İlk sayfa, Rengi değiştir, Revert, 3.",
+        i: "revert eski commit'i siliyor mu, yoksa üstüne yenisini mi yazıyor?",
+        t: [
+          [1, "revert commit silmez."],
+          [2, "Geri alan commit de sayılır."],
+        ],
       },
     ],
     bosluk: [

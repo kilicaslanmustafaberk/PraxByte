@@ -2002,3 +2002,98 @@ button.pb-komsu-ders:hover {
   padding-inline: 0;
   text-align: left;
 }
+
+/* Teknik İngilizce (0128) */
+.pb-kelime {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+.pb-kelime p {
+  margin: 0;
+}
+.pb-kelime-yon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pb-kelime-kart {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 640px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.pb-kelime-kart h2 {
+  margin: 0;
+  font-size: 28px;
+}
+.pb-kelime-kart pre {
+  max-width: 100%;
+  margin: 0;
+}
+.pb-kelime-yanit {
+  font-size: 20px;
+  font-weight: 600;
+}
+.pb-kelime dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.pb-kelime dt {
+  font-weight: 600;
+}
+.pb-kelime dd {
+  margin: 0;
+}
+.pb-kelime-sayi {
+  color: var(--muted);
+}
+.pb-kelime-liste {
+  display: grid;
+  gap: 4px;
+}
+.pb-kelime-ileti {
+  display: grid;
+  gap: 10px;
+  max-width: 720px;
+}
+.pb-kelime-ileti label,
+.pb-kelime-kart label {
+  display: grid;
+  gap: 4px;
+}
+.pb-kelime-ileti dl > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 180px) 1fr;
+  gap: 12px;
+}
+.pb-kelime-ozgun {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--mono, monospace);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pb-kelime-ozgun [data-tur="kelime"] {
+  border-bottom: 2px solid var(--accent);
+}
+.pb-kelime-ozgun [data-tur="ad"] {
+  font-weight: 700;
+}
+.pb-lesson-page .pb-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 -3px var(--accent);
+}
+.pb-kelime select {
+  height: auto;
+  padding-block: 7px;
+}

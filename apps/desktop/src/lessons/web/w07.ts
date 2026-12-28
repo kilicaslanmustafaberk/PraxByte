@@ -451,7 +451,7 @@ export const LESSONS = dersler(
         yan: "<button>Tamam</button>",
         k: "button:___ {\n  outline: 3px solid blue;\n}",
         a: [["focus-visible", "focus"]],
-        o: [["button", "say", 1]],
+        o: [["button", "odak outline-style", "solid"]],
         n: ":focus-visible klavyeyle odaklanınca uygulanır.",
         i: "“Odak” ve “görünür” sözcükleri.",
         t: [[0, ["hover"], "hover işaretçi içindir; klavyeyi kapsamaz."]],

@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { CIzSonucu } from "../bellek/CIzPaneli";
+import { cIzCoz } from "../bellek/cIzCoz";
+import { IzlenemezC, type IzNedeni, izliC } from "../bellek/cIzle";
 import { type CppAkis, CppServisi } from "../cpplab/api";
 import {
   calismaDurumu,
@@ -8,6 +11,7 @@ import {
   hataBasligi,
   hataya,
 } from "../cpplab/bicim";
+import { tuzakBasligi } from "../cpplab/tuzak";
 import type { CalismaSonucu, CppHata, DerlemeSonucu } from "../cpplab/types";
 import { cev } from "../dil";
 import type { KodIstegi } from "../kodlab/KodLab";
@@ -23,6 +27,8 @@ export interface CDurumu {
   hata: CppHata | null;
   /** Derlenen metin; hata anlatımı editördeki yeni metne değil buna bakar. */
   kod: string;
+  /** Adım adım izleme istendiyse sonucu ya da neden izlenemediği (0.9.9). */
+  iz: CIzSonucu | { neden: IzNedeni | "derleme"; satir: number | null } | null;
 }
 const BOS: CDurumu = {
   durum: "yok",
@@ -32,6 +38,7 @@ const BOS: CDurumu = {
   calisma: null,
   hata: null,
   kod: "",
+  iz: null,
 };
 
 /** C programını derler ve C++ laboratuvarıyla aynı yalıtılmış ortamda çalıştırır. */
@@ -92,6 +99,47 @@ export function useCKosu() {
           durum: x.basarili ? "calisiyor" : "bitti",
         }));
         if (!x.basarili) return;
+        if (i.izle) {
+          // Önce öğrencinin kendi metni derlendi; tanılar onundur. İzleme için kayıtlı kaynak ayrıca derlenir.
+          let kaynak: string;
+          try {
+            kaynak = izliC(i.kod);
+          } catch (h) {
+            if (!(h instanceof IzlenemezC)) throw h;
+            const iz = { neden: h.message as IzNedeni, satir: h.satir };
+            return yaz((e) => ({ ...e, durum: "bitti", iz }));
+          }
+          const y = await servis.cDerle(kaynak);
+          if (n !== no.current) return;
+          if (!y.basarili)
+            return yaz((e) => ({
+              ...e,
+              durum: "bitti",
+              iz: { neden: "derleme", satir: null },
+            }));
+          // İzlenen program klavyeden canlı okumaz; hazır yanıtlar kullanılır.
+          const c = await servis.calistir(
+            i.girdi.length ? `${i.girdi.join("\n")}\n` : "",
+          );
+          const iz = cIzCoz(c.stdout.replaceAll("\r\n", "\n"), true);
+          return yaz((e) => ({
+            ...e,
+            calisma: { ...c, stdout: iz.cikti },
+            parcalar: iz.cikti ? [["log", iz.cikti]] : [],
+            durum: "bitti",
+            metin: iz.sinir
+              ? cev("Kayıt sınırına gelindi; program orada durduruldu.")
+              : calismaDurumu(c).metin,
+            iz: {
+              ...iz,
+              dil: "c",
+              durus: c.tuzak && {
+                ad: tuzakBasligi(c.tuzak, c.stderr),
+                satir: c.tuzak.satir,
+              },
+            },
+          }));
+        }
         const cozucu = { cikti: new TextDecoder(), hata: new TextDecoder() };
         const alinan = { cikti: "", hata: "" };
         const isle = (tur: "cikti" | "hata", metin: string) => {

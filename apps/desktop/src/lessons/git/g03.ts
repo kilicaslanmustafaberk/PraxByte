@@ -724,7 +724,7 @@ export const LESSONS = dersler(
   }),
   ders("g03-dal-duzeni", {
     neden:
-      "Her işe ayrı dal açarsan main her zaman çalışır durumda kalır ve bir iş ötekini bekletmez.",
+      "Her işe ayrı dal açarsan yarım iş main’e karışmaz ve bir iş ötekini bekletmez. Dalı birleştirmeden önce denersen main de çalışır kalır.",
     nerede: "Tek başına ya da takımla yürüyen bütün projelerde.",
     hedefler: [
       "Bir iş için dal açar, bitirir, birleştirir ve siler.",
@@ -897,6 +897,23 @@ export const LESSONS = dersler(
         n: "arama main'den açıldı; sepet.txt orada yok: 1.",
         i: "Son komutun sonundaki main ne anlama geliyor?",
         t: [[2, "Dal sepet'ten değil main'den açıldı."]],
+      },
+      {
+        s: "Deneme dalındaki iş beğenilmedi ve dal zorla silindi. main'de kaç commit vardır?",
+        once: [...ILK],
+        b: [
+          "git switch -c deneme",
+          "echo 'taslak' > taslak.txt",
+          "git add .",
+          "git commit -m 'Taslak'",
+          "git switch main",
+          "git branch -D deneme",
+        ],
+        a: "main'deki commit",
+        o: "commit",
+        n: "Taslak commit'i main'e hiç birleştirilmedi. Dal silinince main'in geçmişi değişmez: 1.",
+        i: "Taslak commit'i main'in geçmişine hangi komutla girebilirdi?",
+        t: [[2, "Dal silmek işi main'e taşımaz; birleştirme yapılmadı."]],
       },
     ],
     bosluk: [
@@ -1144,6 +1161,34 @@ export const LESSONS = dersler(
         n: "Birleştirmeden vazgeçildi: 0.",
         i: "Son komut birleştirmeyi ne yaptı?",
         t: [[1, "--abort çakışmayı da kaldırır."]],
+      },
+      {
+        s: "Çakışmayı elle çözüp birleştirmeyi tamamladın. Son commit'in kaç ebeveyni vardır?",
+        once: [
+          ...ILK,
+          "git switch -c saat",
+          "echo 'Açılış 09.00' > sayfa.txt",
+          "git commit -am 'Saati değiştir'",
+          "git switch main",
+          "echo 'Pazar kapalı' > sayfa.txt",
+          "git commit -am 'Günü değiştir'",
+        ],
+        b: [
+          "git merge saat",
+          "echo 'Açılış 09.00, pazar kapalı' > sayfa.txt",
+          "git add sayfa.txt",
+          "git commit -m 'Saat ve gün bilgisini birleştir'",
+        ],
+        a: "Ebeveyn",
+        o: "ebeveyn",
+        n: "Birleştirme commit'i iki geçmişi bağlar: main'in ucu ve saat dalının ucu, 2.",
+        i: "Bu commit hangi iki dalın ucunu birbirine bağladı?",
+        t: [
+          [
+            1,
+            "Sıradan commit'in bir, birleştirme commit'inin iki ebeveyni olur.",
+          ],
+        ],
       },
     ],
     bosluk: [
@@ -1399,6 +1444,27 @@ export const LESSONS = dersler(
         n: "İlk sayfa, Sepet, Stil ve birleştirme commit'i: 4.",
         i: "İki kolu bağlayan yeni commit'i de say.",
         t: [[3, "Birleştirme commit'ini saymadın."]],
+      },
+      {
+        s: "main hiç ilerlemedi, sen yine de rebase yaptın. Sepet dalında toplam kaç commit olur?",
+        once: [
+          ...ILK,
+          "git switch -c sepet",
+          "echo 's' > sepet.txt",
+          "git add .",
+          "git commit -m 'Sepet'",
+          "echo 'toplam' >> sepet.txt",
+          "git commit -am 'Toplamı göster'",
+        ],
+        b: ["git rebase main"],
+        a: "Commit",
+        o: "commit",
+        n: "Dal zaten main'in ucundan başlıyor; taşınacak bir şey yok. İlk sayfa, Sepet, Toplamı göster: 3.",
+        i: "Dalın başladığı yer main'in ucundan farklı mı?",
+        t: [
+          [4, "Rebase kendi başına commit eklemez."],
+          [5, "Rebase eski commit'leri iki kez saymaz."],
+        ],
       },
     ],
     bosluk: [

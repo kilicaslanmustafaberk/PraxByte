@@ -3385,8 +3385,8 @@ export const ALISTIRMA_EN_JS: Record<string, string> = {
   "Hangi fonksiyonu sınamak daha kolaydır?":
     "Which function is easier to test?",
   "Sonuç neye bağlı?": "What does the result depend on?",
-  "Girdisi parametreden gelen fonksiyon her zaman aynı sonucu verir.":
-    "A function whose input comes from its parameters always gives the same result.",
+  "Yalnız parametresini kullanan fonksiyon aynı girdide aynı sonucu verir; sınamak için saati değiştirmek gerekmez.":
+    "A function that only uses its parameter returns the same result for the same input; you do not have to change the clock to test it.",
   "Sayfaya yazan selam()": "selam(), which writes to the page",
   "Saati kendi okuyan selam()": "selam(), which reads the time itself",
   "Sonuç günün saatine göre değişir.":

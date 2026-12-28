@@ -75,6 +75,17 @@ export const AYAKLAR: Partial<Record<ParcaTuru, Ayak[]>> = {
     ["a", 0],
     ["b", 2],
   ],
+  pir: [
+    ["a", 0],
+    ["o", 1],
+    ["b", 2],
+  ],
+  mesafe: [
+    ["a", 0],
+    ["t", 1],
+    ["e", 2],
+    ["b", 3],
+  ],
 };
 export const genislik = (t: ParcaTuru) =>
   Math.max(...(AYAKLAR[t] ?? []).map((a) => a[1]), 0) + 1;

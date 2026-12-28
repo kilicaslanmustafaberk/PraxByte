@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { bildirimAc } from "../bildirim/bildirim";
 import { cev, cevAd } from "../dil";
 import { type KodDili, kodParcalari } from "./kodRengi";
 import { bin, hex2, hex4 } from "./sim8086";
@@ -76,6 +77,8 @@ export function ExerciseCard(props: {
   /** Soru önceki açılışta yanıtlandıysa “Kontrol et” öne çıkmaz. */
   yanitlandi?: boolean;
   dil?: KodDili;
+  /** Soru dersinin dışında gösteriliyorsa ait olduğu ders. */
+  ders?: string;
 }) {
   const { gen } = props;
   const [seed, setSeed] = useState(props.initialSeed);
@@ -94,6 +97,15 @@ export function ExerciseCard(props: {
       sabit={props.sabit}
       yanitlandi={props.yanitlandi}
       dil={props.dil}
+      onBildir={() =>
+        bildirimAc({
+          kategori: "soru",
+          yer: {
+            ...(props.ders && { ders: props.ders }),
+            soru: { id: gen.id, surum: gen.version, kurgu: seed },
+          },
+        })
+      }
       onRetry={() => setRound((r) => r + 1)}
       onNew={
         props.sabit ? undefined : () => setSeed(nextSeed(gen, seed, drawSeed))
@@ -173,6 +185,7 @@ function ExerciseBody(props: {
   yanitlandi?: boolean;
   dil?: KodDili;
   onSolution: () => void;
+  onBildir: () => void;
   onCheck: (v: Verdict) => void;
 }) {
   const { ex } = props;
@@ -365,6 +378,13 @@ function ExerciseBody(props: {
             {cev("Soruyu değiştir")}
           </button>
         )}
+        <button
+          type="button"
+          className="pb-button pb-button-sade"
+          onClick={props.onBildir}
+        >
+          {cev("Hata bildir")}
+        </button>
       </div>
       {result && (
         <p

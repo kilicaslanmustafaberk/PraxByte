@@ -6,7 +6,7 @@ import type { Bacaklar, Bulgu, Cozum, Devre, Parca } from "./tip.ts";
 
 /** Bir parçanın ekrandaki adı: "LED d1". */
 export const parcaAdi = (p: Parca) =>
-  `${p.tur === "sicaklik" ? cev("Sıcaklık sensörü") : p.tur === "ldr" ? cev("Işık sensörü") : PARCALAR[p.tur].ad} ${p.id}`;
+  `${p.tur === "sicaklik" ? cev("Sıcaklık sensörü") : p.tur === "ldr" ? cev("Işık sensörü") : p.tur === "pir" ? cev("Hareket sensörü") : p.tur === "mesafe" ? cev("Mesafe sensörü") : p.tur === "role" ? cev("Röle") : PARCALAR[p.tur].ad} ${p.id}`;
 
 export function bulgular(d: Devre, c: Cozum, bacaklar: Bacaklar = {}): Bulgu[] {
   const l: Bulgu[] = [];
@@ -147,6 +147,48 @@ export function bulgular(d: Devre, c: Cozum, bacaklar: Bacaklar = {}): Bulgu[] {
         oneri: cev("Besleme ucunu 5 V’a, toprak ucunu GND’ye bağla."),
         ders: "elektronik.e03-sensorler",
       });
+    if ((p.tur === "pir" || p.tur === "mesafe") && r.gerilim < 4.4)
+      l.push({
+        id: `sensor-${p.id}`,
+        tur: "uyari",
+        parca: p.id,
+        ad: cev("{0} beslenmiyor", ad),
+        neden: cev(
+          "Besleme ile toprak ucu arasında {0} V var.",
+          sayiYaz(r.gerilim),
+        ),
+        oneri: cev("Besleme ucunu 5 V’a, toprak ucunu GND’ye bağla."),
+        ders: "elektronik.e03-sensorler",
+      });
+    if (p.tur === "motor" || p.tur === "role") {
+      const [na, nb] = [dugum.get(`${p.id}.a`), dugum.get(`${p.id}.b`)];
+      const surucu = d.parcalar.find(
+        (x) =>
+          x.tur === "transistor" &&
+          [na, nb].includes(dugum.get(`${x.id}.k`) as number),
+      );
+      const koruma = d.parcalar.some(
+        (x) =>
+          x.tur === "diyot" &&
+          [na, nb].includes(dugum.get(`${x.id}.a`) as number) &&
+          [na, nb].includes(dugum.get(`${x.id}.b`) as number),
+      );
+      if (surucu && !koruma)
+        l.push({
+          id: `koruma-${p.id}`,
+          tur: "uyari",
+          parca: p.id,
+          ad: cev("{0} için koruma diyodu yok", ad),
+          neden: cev(
+            "Motor ve röle bobini, akım kesildiği anda ters yönde yüksek bir gerilim üretir. Benzetim bu darbeyi hesaplamaz; gerçekte {0} bozulabilir.",
+            parcaAdi(surucu),
+          ),
+          oneri: cev(
+            "İki ucuna ters bir diyot bağla: çizgili uç artı yana, öteki uç transistörün kolektörüne.",
+          ),
+          ders: "elektronik.e03-transistor",
+        });
+    }
     if (p.tur === "servo" && r.gerilim < 4.5)
       l.push({
         id: `servo-${p.id}`,
@@ -230,6 +272,11 @@ export function bulgular(d: Devre, c: Cozum, bacaklar: Bacaklar = {}): Bulgu[] {
       p.tur !== "arduino" &&
       // Çok uçlu göstergede yalnız kullanılan parçalar bağlanır.
       !(COKLU_LED[p.tur] && bagli.has(`${p.id}.k`)) &&
+      // Rölenin yalnız bir kontağı kullanılabilir.
+      !(
+        p.tur === "role" &&
+        ["a", "b", "o"].every((x) => bagli.has(`${p.id}.${x}`))
+      ) &&
       PARCALAR[p.tur].uclar.some((u) => !bagli.has(`${p.id}.${u.ad}`)),
   );
   if (eksik.length && d.kablolar.length)

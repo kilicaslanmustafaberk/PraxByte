@@ -7,14 +7,33 @@ import {
 } from "react";
 import { cev } from "../dil";
 import { parcaAdi } from "./bulgular";
-import { akimYaz, buyukSayi, PARCALAR, sayiYaz } from "./parcalar";
-import type { Bacaklar, Cozum, Devre, Parca } from "./tip";
+import {
+  alandakiler,
+  BOY,
+  cogalt,
+  EN,
+  IZGARA,
+  topluSil,
+  topluTasi,
+} from "./duzen";
+import {
+  disCizgi,
+  kabloAdi,
+  kabloEni,
+  kabloTuru,
+  turRengi,
+  yeniKablo,
+} from "./kablo";
+import {
+  akimYaz,
+  buyukSayi,
+  motorHizi,
+  PARCALAR,
+  ROLE_ESIGI,
+  sayiYaz,
+} from "./parcalar";
+import type { Bacaklar, Cozum, Devre, Kablo, Parca } from "./tip";
 import "./devre.css";
-
-export const EN = 780;
-export const BOY = 560;
-const IZGARA = 20;
-const KABLO_RENGI = 6;
 
 /** Ucun devredeki yeri ve kablonun parçadan çıkış yönü. */
 function ucYeri(d: Devre, uc: string) {
@@ -50,8 +69,8 @@ function yolBedeli(d: Devre, l: Nokta[]): number {
   return bedel;
 }
 /** Kabloyu dik köşelerle, parçaların üzerinden geçmeden çizer. `no` paralel kabloları birbirinden ayırır. */
-function kabloYolu(d: Devre, a: string, b: string, no: number): string {
-  const [p, q] = [ucYeri(d, a), ucYeri(d, b)];
+function kabloYolu(d: Devre, k: Kablo, no: number): string {
+  const [p, q] = [ucYeri(d, k.a), ucYeri(d, k.b)];
   if (!p || !q) return "";
   const pay = (n: number) => 10 + ((n * 2) % 5) * 4;
   const [m, n] = [pay(no), pay(no + 1)];
@@ -61,6 +80,11 @@ function kabloYolu(d: Devre, a: string, b: string, no: number): string {
     [p.x, p.y],
     [q.x, q.y],
   ] as const;
+  if (k.orta) {
+    const [x, y] = k.orta;
+    const l = [bas, p1, [x, p1[1]], [x, y], [q1[0], y], q1, son] as Nokta[];
+    return `M${l.map((n) => n.join(" ")).join("L")}`;
+  }
   const xler = [p1[0], q1[0], (p1[0] + q1[0]) / 2];
   const yler = [p1[1], q1[1], (p1[1] + q1[1]) / 2];
   for (const x of d.parcalar) {
@@ -87,29 +111,6 @@ function kabloYolu(d: Devre, a: string, b: string, no: number): string {
   }
   return `M${iyi.map((x) => x.join(" ")).join("L")}`;
 }
-/** Artı hattı kırmızı, toprak koyu, ötekiler sırayla renklenir. */
-function kabloTuru(
-  d: Devre,
-  a: string,
-  b: string,
-  i: number,
-  secilen?: string,
-): string {
-  const tur = (u: string) => {
-    const [id, ad = ""] = u.split(".");
-    const p = d.parcalar.find((x) => x.id === id);
-    if (p?.tur === "pil") return ad === "a" ? "arti" : "eksi";
-    if (p?.tur === "arduino")
-      return ad === "5v" || ad === "33"
-        ? "arti"
-        : ad.startsWith("gnd")
-          ? "eksi"
-          : "";
-    return "";
-  };
-  return secilen || tur(a) || tur(b) || `r${i % KABLO_RENGI}`;
-}
-
 /** Yedi parçanın çizimi; 40 × 70 alan. */
 export const PARCA_YOLU: Record<string, string> = {
   a: "M8 4H32L28 10H12Z",
@@ -387,6 +388,105 @@ export function Govde(p: {
         </>
       );
     }
+    case "motor": {
+      const hiz = motorHizi(s?.gerilim ?? 0);
+      return (
+        <>
+          <path className="pb-dv-tel" d={`M0 30H14M66 30H${w}`} />
+          <circle className="pb-dv-kutu" cx={40} cy={30} r={26} />
+          <g
+            className="pb-dv-pervane"
+            data-doner={hiz !== 0 || undefined}
+            style={
+              hiz
+                ? {
+                    animationDuration: `${Math.min(4, 60 / Math.abs(hiz))}s`,
+                    animationDirection: hiz < 0 ? "reverse" : "normal",
+                  }
+                : undefined
+            }
+          >
+            <path className="pb-dv-kol" d="M40 12V48M22 30H58" />
+          </g>
+          <text x={40} y={35} className="pb-dv-etiket">
+            M
+          </text>
+        </>
+      );
+    }
+    case "role": {
+      const cekti = Math.abs(s?.gerilim ?? 0) > ROLE_ESIGI;
+      return (
+        <>
+          <rect
+            className="pb-dv-kutu"
+            x={4}
+            y={8}
+            width={w - 8}
+            height={64}
+            rx={5}
+          />
+          <path
+            className="pb-dv-tel"
+            d="M20 0V22M60 0V40M100 0V22M20 80V60M100 80V60"
+          />
+          <path
+            className="pb-dv-bant"
+            d="M20 60h12a6 6 0 0 1 14 0a6 6 0 0 1 14 0a6 6 0 0 1 14 0a6 6 0 0 1 14 0H100"
+          />
+          <circle className="pb-dv-nokta" cx={20} cy={24} r={3} />
+          <circle className="pb-dv-nokta" cx={100} cy={24} r={3} />
+          <circle className="pb-dv-nokta" cx={60} cy={42} r={3} />
+          <path
+            className="pb-dv-kol"
+            d={cekti ? "M60 42L98 25" : "M60 42L22 25"}
+          />
+        </>
+      );
+    }
+    case "pir":
+      return (
+        <>
+          <path className="pb-dv-tel" d="M20 44V60M40 44V60M60 44V60" />
+          <rect
+            className="pb-dv-kutu"
+            x={6}
+            y={24}
+            width={68}
+            height={22}
+            rx={3}
+          />
+          <path className="pb-dv-pir" d="M16 25a24 22 0 0 1 48 0z" />
+          {x.deger > 0 && (
+            <path
+              className="pb-dv-kol"
+              d="M4 14Q-4 22 4 30M76 14Q84 22 76 30"
+            />
+          )}
+        </>
+      );
+    case "mesafe":
+      return (
+        <>
+          <path
+            className="pb-dv-tel"
+            d="M20 46V60M40 46V60M60 46V60M80 46V60"
+          />
+          <rect
+            className="pb-dv-servo"
+            x={2}
+            y={4}
+            width={w - 4}
+            height={44}
+            rx={4}
+          />
+          <circle className="pb-dv-siyah" cx={26} cy={24} r={15} />
+          <circle className="pb-dv-siyah" cx={74} cy={24} r={15} />
+          <text x={50} y={42} className="pb-dv-acik-yazi">
+            T E
+          </text>
+        </>
+      );
     case "rgb": {
       const renk = rgbRengi(x.id, cozum);
       return (
@@ -521,10 +621,20 @@ function etiket(x: Parca, c: Cozum | null): string {
         ? `${x.deger} µF`
         : x.tur === "pot" || x.tur === "ldr"
           ? `%${x.deger}`
-          : "";
+          : x.tur === "mesafe"
+            ? `${x.deger} cm`
+            : "";
   if (!s || x.tur === "arduino") return kendi;
   if (x.tur === "led" || x.tur === "direnc" || x.tur === "transistor")
     return [kendi, akimYaz(s.akim)].filter(Boolean).join(", ");
+  if (x.tur === "motor") {
+    const hiz = motorHizi(s.gerilim);
+    return hiz
+      ? cev("hız %{0}, {1}", Math.abs(hiz), hiz > 0 ? "↻" : "↺")
+      : cev("duruyor");
+  }
+  if (x.tur === "role")
+    return Math.abs(s.gerilim) > ROLE_ESIGI ? cev("çekti") : cev("bıraktı");
   if (x.tur === "kondansator") return `${kendi}, ${sayiYaz(s.gerilim)} V`;
   return kendi;
 }
@@ -534,6 +644,11 @@ export function parcaDurumu(x: Parca, c: Cozum | null): string {
   if (x.tur === "anahtar")
     return x.basili ? cev("kapalı, akım geçirir") : cev("açık, akım geçirmez");
   if (x.tur === "buton") return x.basili ? cev("basılı") : cev("basılı değil");
+  if (x.tur === "pir") return x.deger ? cev("hareket var") : cev("hareket yok");
+  if (s && x.tur === "role")
+    return Math.abs(s.gerilim) > ROLE_ESIGI
+      ? cev("çekti: ortak uç normalde açık uca bağlı")
+      : cev("bıraktı: ortak uç normalde kapalı uca bağlı");
   if (!s) return etiket(x, null);
   if (x.tur === "led")
     return s.akim > 0.03
@@ -551,8 +666,18 @@ export function Sema(p: {
   secili?: string | null;
   onSec?: (id: string | null) => void;
   /** Verilirse parçalar taşınır, silinir ve kablo çekilir. */
-  onDegis?: (d: Devre) => void;
+  onDegis?: (d: Devre, geri?: boolean) => void;
   onBasili: (id: string, basili: boolean) => void;
+  /** Birlikte seçilen parçalar; ilk seçilen `secili` ile aynıdır. */
+  grup?: readonly string[];
+  onGrup?: (ids: string[]) => void;
+  /** Seçili kablolar; sonuncusunun güzergâhı düzenlenir. */
+  seciliKablolar?: readonly number[];
+  onKablo?: (i: number | null, ekle?: boolean) => void;
+  /** Çekilecek kablonun rengi; boşsa kendiliğinden. */
+  yeniRenk?: string;
+  /** Görünüm devrenin kapladığı alana yaklaşır. */
+  sigdir?: boolean;
   /** Ölçü aracının iki ucu. */
   olcu?: string[] | null;
   onOlcu?: (uc: string) => void;
@@ -563,12 +688,21 @@ export function Sema(p: {
   const svg = useRef<SVGSVGElement>(null);
   const [baslangic, setBaslangic] = useState<string | null>(null);
   const [imlec, setImlec] = useState<[number, number] | null>(null);
+  const grup = p.grup ?? (p.secili ? [p.secili] : []);
+  const [alan, setAlan] = useState<{
+    a: [number, number];
+    b: [number, number];
+  } | null>(null);
+  /** Sürükleme başındaki devre; her harekette buradan hesaplanır, böylece yuvarlama birikmez. */
   const tasi = useRef<{
     id: string;
-    dx: number;
-    dy: number;
+    ids: readonly string[];
+    ilk: Devre;
+    bas: [number, number];
     oynadi: boolean;
+    kaydi: boolean;
   } | null>(null);
+  const cek = useRef<{ i: number; kaydi: boolean } | null>(null);
   useEffect(() => {
     if (!baslangic) return;
     const f = (e: globalThis.KeyboardEvent) => {
@@ -585,30 +719,32 @@ export function Sema(p: {
     const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m);
     return [q.x, q.y];
   };
-  const yerlestir = (id: string, x: number, y: number) => {
-    const kisit = (n: number, en: number) =>
-      Math.max(20, Math.min(en, Math.round(n / IZGARA) * IZGARA));
-    onDegis?.({
-      ...devre,
-      parcalar: devre.parcalar.map((q) => {
-        if (q.id !== id) return q;
-        const b = PARCALAR[q.tur];
-        return {
-          ...q,
-          x: kisit(x, EN - b.w - 20),
-          y: kisit(y, BOY - b.h - 20),
-        };
-      }),
-    });
-  };
-  const sil = (id: string) => {
-    onDegis?.({
-      parcalar: devre.parcalar.filter((q) => q.id !== id),
-      kablolar: devre.kablolar.filter(
-        (k) => !k.a.startsWith(`${id}.`) && !k.b.startsWith(`${id}.`),
-      ),
-    });
+  const sil = (ids: readonly string[]) => {
+    onDegis?.(topluSil(devre, ids));
     p.onSec?.(null);
+    p.onGrup?.([]);
+  };
+  const kabloOrta = (i: number, n: [number, number], geri: boolean) => {
+    const yuvarla = (x: number, en: number) =>
+      Math.max(10, Math.min(en - 10, Math.round(x / 10) * 10));
+    onDegis?.(
+      {
+        ...devre,
+        kablolar: devre.kablolar.map((k, y) =>
+          y === i ? { ...k, orta: [yuvarla(n[0], EN), yuvarla(n[1], BOY)] } : k,
+        ),
+      },
+      geri,
+    );
+    // Devre değişince kablo seçimi düşer; güzergâh sürerken seçim korunur.
+    p.onKablo?.(i);
+  };
+  /** Güzergâh tutamağının yeri: elle verilen nokta ya da iki ucun ortası. */
+  const seciliKablolar = p.seciliKablolar ?? [];
+  const tutamak = (k: Kablo): [number, number] | null => {
+    if (k.orta) return k.orta;
+    const [a, b] = [ucYeri(devre, k.a), ucYeri(devre, k.b)];
+    return a && b ? [(a.x + b.x) / 2, (a.y + b.y) / 2] : null;
   };
   const ucaBas = (uc: string) => {
     if (p.onOlcu) return p.onOlcu(uc);
@@ -624,7 +760,7 @@ export function Sema(p: {
     )
       onDegis({
         ...devre,
-        kablolar: [...devre.kablolar, { a: baslangic, b: uc }],
+        kablolar: [...devre.kablolar, yeniKablo(baslangic, uc, p.yeniRenk)],
       });
     setBaslangic(null);
   };
@@ -644,57 +780,104 @@ export function Sema(p: {
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],
     }[e.key];
+    const ids = grup.includes(x.id) ? grup : [x.id];
     if (y) {
       e.preventDefault();
-      yerlestir(
-        x.id,
-        x.x + (y[0] as number) * IZGARA,
-        x.y + (y[1] as number) * IZGARA,
+      onDegis(
+        topluTasi(
+          devre,
+          ids,
+          (y[0] as number) * IZGARA,
+          (y[1] as number) * IZGARA,
+        ),
       );
     } else if (e.key === "Delete") {
       e.preventDefault();
-      sil(x.id);
+      sil(ids);
+    } else if (e.key.toLowerCase() === "d" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      const c = cogalt(devre, ids);
+      if (!c.yeni.length) return;
+      onDegis(c.devre);
+      p.onGrup?.(c.yeni);
+      p.onSec?.(c.yeni[0] ?? null);
+    } else if (e.key.toLowerCase() === "a" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      p.onGrup?.(devre.parcalar.map((q) => q.id));
     }
   };
   // Yalnız gösterilen devre içeriğine kadar kırpılır.
-  const kutu = onDegis
-    ? `0 0 ${EN} ${BOY}`
-    : (() => {
-        const xs = devre.parcalar.flatMap((q) => [
-          q.x,
-          q.x + PARCALAR[q.tur].w,
-        ]);
-        const ys = devre.parcalar.flatMap((q) => [
-          q.y,
-          q.y + PARCALAR[q.tur].h,
-        ]);
-        const [a, b] = [Math.min(...xs) - 50, Math.min(...ys) - 40];
-        return `${a} ${b} ${Math.max(...xs) + 50 - a} ${Math.max(...ys) + 44 - b}`;
-      })();
+  const kutu =
+    onDegis && !(p.sigdir && devre.parcalar.length)
+      ? `0 0 ${EN} ${BOY}`
+      : (() => {
+          const xs = devre.parcalar.flatMap((q) => [
+            q.x,
+            q.x + PARCALAR[q.tur].w,
+          ]);
+          const ys = devre.parcalar.flatMap((q) => [
+            q.y,
+            q.y + PARCALAR[q.tur].h,
+          ]);
+          const [a, b] = [Math.min(...xs) - 50, Math.min(...ys) - 40];
+          return `${a} ${b} ${Math.max(...xs) + 50 - a} ${Math.max(...ys) + 44 - b}`;
+        })();
+  // Sürükleme sürerken görünüm sabit kalır; yoksa çizim imlecin altından kayar.
+  const sonKutu = useRef(kutu);
+  if (!tasi.current && !cek.current && !alan) sonKutu.current = kutu;
   const bas = baslangic ? ucYeri(devre, baslangic) : null;
   return (
     // biome-ignore lint/a11y/useSemanticElements: SVG içinde fieldset kullanılamaz
     <svg
       ref={svg}
       className="pb-dv-sema"
-      viewBox={kutu}
+      viewBox={sonKutu.current}
       role="group"
       aria-label={p.ad}
       data-duzen={onDegis ? "" : undefined}
+      data-kablo-secili={seciliKablolar.length > 0 || undefined}
       onPointerMove={(e) => {
         const n = nokta(e);
         if (baslangic) setImlec(n);
+        if (alan) return setAlan({ a: alan.a, b: n });
+        if (cek.current) {
+          kabloOrta(cek.current.i, n, !cek.current.kaydi);
+          cek.current.kaydi = true;
+          return;
+        }
         const t = tasi.current;
         if (!t || !onDegis) return;
         const x = devre.parcalar.find((q) => q.id === t.id);
         if (!x) return;
-        if (!t.oynadi && Math.hypot(n[0] - t.dx - x.x, n[1] - t.dy - x.y) < 12)
-          return;
+        const [dx, dy] = [n[0] - t.bas[0], n[1] - t.bas[1]];
+        if (!t.oynadi && Math.hypot(dx, dy) < 12) return;
         if (!t.oynadi && x.tur === "buton" && x.basili) p.onBasili(x.id, false);
         t.oynadi = true;
-        yerlestir(t.id, n[0] - t.dx, n[1] - t.dy);
+        const y = topluTasi(t.ilk, t.ids, dx, dy);
+        const yeni = y.parcalar.find((q) => q.id === t.id);
+        if (!yeni || (yeni.x === x.x && yeni.y === x.y)) return;
+        // Bütün sürükleme tek geri alma adımıdır.
+        onDegis(
+          {
+            parcalar: devre.parcalar.map((q) => {
+              const k = y.parcalar.find((w) => w.id === q.id);
+              return k ? { ...q, x: k.x, y: k.y } : q;
+            }),
+            kablolar: y.kablolar,
+          },
+          !t.kaydi,
+        );
+        t.kaydi = true;
       }}
       onPointerUp={() => {
+        cek.current = null;
+        if (alan) {
+          const l = alandakiler(devre, alan.a, alan.b);
+          setAlan(null);
+          p.onGrup?.(l);
+          p.onSec?.(l[0] ?? null);
+          return;
+        }
         const t = tasi.current;
         tasi.current = null;
         const x = t && devre.parcalar.find((q) => q.id === t.id);
@@ -703,6 +886,8 @@ export function Sema(p: {
         if (x.tur === "anahtar" && !t.oynadi) p.onBasili(x.id, !x.basili);
       }}
       onPointerLeave={() => {
+        cek.current = null;
+        setAlan(null);
         const t = tasi.current;
         tasi.current = null;
         const x = t && devre.parcalar.find((q) => q.id === t.id);
@@ -711,6 +896,12 @@ export function Sema(p: {
       onPointerDown={(e) => {
         if (e.target === svg.current) {
           p.onSec?.(null);
+          p.onGrup?.([]);
+          p.onKablo?.(null);
+          if (!baslangic && p.onGrup && !e.button) {
+            const n = nokta(e);
+            setAlan({ a: n, b: n });
+          }
           setBaslangic(null);
         }
       }}
@@ -752,7 +943,7 @@ export function Sema(p: {
             className="pb-dv-parca"
             role="button"
             tabIndex={0}
-            data-secili={p.secili === x.id || undefined}
+            data-secili={p.secili === x.id || grup.includes(x.id) || undefined}
             aria-pressed={
               x.tur === "anahtar" || x.tur === "buton"
                 ? !!x.basili
@@ -760,13 +951,24 @@ export function Sema(p: {
             }
             onPointerDown={(ev) => {
               if (ev.button) return;
+              if (p.onGrup && (ev.shiftKey || ev.ctrlKey)) {
+                const l = grup.includes(x.id)
+                  ? grup.filter((y) => y !== x.id)
+                  : [...grup, x.id];
+                p.onGrup(l);
+                p.onSec?.(l[0] ?? null);
+                return;
+              }
+              const ids = grup.includes(x.id) ? grup : [x.id];
+              if (!grup.includes(x.id)) p.onGrup?.([x.id]);
               p.onSec?.(x.id);
-              const n = nokta(ev);
               tasi.current = {
                 id: x.id,
-                dx: n[0] - x.x,
-                dy: n[1] - x.y,
+                ids,
+                ilk: devre,
+                bas: nokta(ev),
                 oynadi: false,
+                kaydi: false,
               };
               if (x.tur === "buton") p.onBasili(x.id, true);
             }}
@@ -798,14 +1000,87 @@ export function Sema(p: {
           </g>
         );
       })}
-      {devre.kablolar.map((k, i) => (
-        <path
-          key={`${k.a}-${k.b}`}
-          className="pb-dv-kablo"
-          data-tur={kabloTuru(devre, k.a, k.b, i, k.renk)}
-          d={kabloYolu(devre, k.a, k.b, i)}
+      {devre.kablolar.map((k, i) => {
+        const d = kabloYolu(devre, k, i);
+        const tur = kabloTuru(devre, k, i);
+        const renk = turRengi(tur);
+        const secili = seciliKablolar.includes(i) || undefined;
+        const en = kabloEni(k) + (secili ? 2 : 0);
+        return (
+          <g key={`${k.a}-${k.b}`} className="pb-dv-hat" data-secili={secili}>
+            <path
+              className="pb-dv-kablo-dis"
+              style={{ stroke: disCizgi(renk), strokeWidth: en + 2 }}
+              d={d}
+            />
+            <path
+              className="pb-dv-kablo"
+              data-tur={tur}
+              data-secili={secili}
+              style={{ stroke: renk, strokeWidth: en }}
+              d={d}
+            />
+            {p.onKablo && onDegis && (
+              // Klavyeyle kablo yandaki listeden seçilir.
+              // biome-ignore lint/a11y/noStaticElementInteractions: klavye karşılığı kablo listesindedir
+              <path
+                className="pb-dv-kablo-alan"
+                d={d}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  p.onSec?.(null);
+                  p.onGrup?.([]);
+                  p.onKablo?.(i, e.shiftKey || e.ctrlKey);
+                }}
+              >
+                <title>{`${kabloAdi(k) ? `${kabloAdi(k)}: ` : ""}${k.a} – ${k.b}`}</title>
+              </path>
+            )}
+          </g>
+        );
+      })}
+      {devre.kablolar.map((k, i) => {
+        const n = kabloAdi(k) && tutamak(k);
+        return (
+          n && (
+            <text
+              key={`ad-${k.a}-${k.b}`}
+              className="pb-dv-kablo-ad"
+              data-secili={seciliKablolar.includes(i) || undefined}
+              x={n[0]}
+              y={n[1] - 12}
+            >
+              {kabloAdi(k)}
+            </text>
+          )
+        );
+      })}
+      {seciliKablolar.flatMap((i) => {
+        const k = devre.kablolar[i];
+        return [k?.a, k?.b].flatMap((u) => {
+          const n = u && ucYeri(devre, u);
+          return n
+            ? [
+                <circle
+                  key={`halka-${i}-${u}`}
+                  className="pb-dv-uc-halka"
+                  cx={n.x}
+                  cy={n.y}
+                  r={11}
+                />,
+              ]
+            : [];
+        });
+      })}
+      {alan && (
+        <rect
+          className="pb-dv-secim"
+          x={Math.min(alan.a[0], alan.b[0])}
+          y={Math.min(alan.a[1], alan.b[1])}
+          width={Math.abs(alan.a[0] - alan.b[0])}
+          height={Math.abs(alan.a[1] - alan.b[1])}
         />
-      ))}
+      )}
       {bas && imlec && (
         <path
           className="pb-dv-kablo"
@@ -839,6 +1114,43 @@ export function Sema(p: {
             );
           }),
         )}
+      {(() => {
+        const i = seciliKablolar.at(-1) ?? -1;
+        const k = devre.kablolar[i];
+        const n = onDegis && k && tutamak(k);
+        if (!n) return null;
+        return (
+          // biome-ignore lint/a11y/useSemanticElements: SVG içinde button öğesi yoktur
+          <g
+            className="pb-dv-tutamak"
+            role="button"
+            tabIndex={0}
+            aria-label={cev("Kablo güzergâhı; ok tuşlarıyla taşı")}
+            transform={`translate(${n[0]} ${n[1]})`}
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              cek.current = { i, kaydi: false };
+            }}
+            onKeyDown={(e) => {
+              const y = {
+                ArrowLeft: [-10, 0],
+                ArrowRight: [10, 0],
+                ArrowUp: [0, -10],
+                ArrowDown: [0, 10],
+              }[e.key];
+              if (!y) return;
+              e.preventDefault();
+              kabloOrta(
+                i,
+                [n[0] + (y[0] as number), n[1] + (y[1] as number)],
+                true,
+              );
+            }}
+          >
+            <circle r={9} />
+          </g>
+        );
+      })()}
     </svg>
   );
 }

@@ -592,7 +592,7 @@ export const LESSONS = dersler(
     giris: [
       bolum(
         "Metin gelen sayı",
-        "prompt her zaman metin verir. + işareti bir yanı metinse birleştirme yapar; -, * ve / ise iki yanı sayıya çevirmeye çalışır. Bu yüzden hata yalnız toplamada görünür.",
+        "prompt yazılanı metin olarak verir; kullanıcı vazgeçerse null döner. + işareti bir yanı metinse birleştirme yapar; -, * ve / ise iki yanı sayıya çevirmeye çalışır. Bu yüzden hata yalnız toplamada görünür.",
         `
         const yanit = prompt('Yaşın kaç?');
         console.log(typeof yanit);

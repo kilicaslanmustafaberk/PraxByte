@@ -158,7 +158,7 @@ export const DERSLER_EN_SQL9: Record<string, DersCevirisi> = {
       [
         "Update conflicts with SNAPSHOT",
         [
-          "If a SNAPSHOT transaction tries to update a row that someone else has changed since it was read, it gets error 3960 and is undone. The transaction must be tried again from the start.",
+          "If a SNAPSHOT transaction tries to update a row that someone else has changed since it was read, it gets error 3960 and is undone. The transaction must be tried again from the start. If two transactions look at the same snapshot and change different rows, this error does not occur; a rule that they break together may go unnoticed. Although it prevents the three problems in the table, SNAPSHOT is not the same as SERIALIZABLE.",
         ],
       ],
       [

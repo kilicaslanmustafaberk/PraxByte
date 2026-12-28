@@ -327,6 +327,7 @@ export const tr = {
         cpp: "Program çalışıyor ama sonucu yanlış.",
         asm8086: "Program çalışıyor ama sonucu yanlış.",
         tsql: "Sorgu çalışıyor ama sonucu yanlış.",
+        donanim: "Bir satır yanlış; bu yüzden istenen sonuç çıkmıyor.",
       },
       calisma: {
         cpp: "Program derleniyor ama çalışırken ne olacağı belli değil.",

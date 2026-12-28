@@ -303,7 +303,7 @@ export const LESSONS = dersler(
       [
         "koruma diyodu",
         "flyback diode",
-        "Bobinin akımı kesilince oluşan yüksek gerilime yol açan ters bağlı diyot.",
+        "Bobine ters bağlı diyot. Akım kesilince bobindeki akıma yol verir ve gerilimin yükselmesini önler.",
       ],
     ],
     hatalar: [
@@ -354,7 +354,7 @@ export const LESSONS = dersler(
       },
       {
         s: "Motorun uçlarına ters bağlanan diyot ne işe yarar?",
-        d: "Motor kapanırken oluşan ani gerilime yol açar",
+        d: "Motor kapanırken süren akıma yol verir, ani gerilim yükselmesini önler",
         y: {
           "Motoru hızlandırır": "Çalışırken diyottan akım geçmez.",
           "Motorun akımını ölçer": "Diyot ölçüm yapmaz.",

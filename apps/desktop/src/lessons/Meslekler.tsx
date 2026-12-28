@@ -103,12 +103,26 @@ export default function Meslekler(p: {
               {cev("Görevler açılamadı. Rolü yeniden seç.")}
             </p>
           )}
+          {m.vaka && (
+            <p className="pb-meslek-kutu" role="status">
+              {cev(
+                "Bağlı işler: {0}. {1} / {2} görev denetimden geçti.",
+                cevAd(m.vaka.ad),
+                m.vaka.gorevler.filter((id) => oku(profil, id).gecti === true)
+                  .length,
+                m.vaka.gorevler.length,
+              )}{" "}
+              {cev("Her teslimden sonra aynı işyerinden yeni bir istek gelir.")}
+            </p>
+          )}
           <ul className="pb-meslek-isler">
             {(liste?.rol === m.id ? liste.l : []).map((x) => {
               const k = m.egitim === "web" ? null : oku(profil, x.id);
               return (
                 <li key={x.id}>
                   <p className="pb-ust-not">
+                    {m.vaka?.gorevler.includes(x.id) &&
+                      `${cev("Bağlı iş: {0}, {1}. adım", cevAd(m.vaka.ad), m.vaka.gorevler.indexOf(x.id) + 1)} · `}
                     {x.ust}
                     {k?.gecti === true
                       ? ` · ${cev("Denetimden geçti")}`

@@ -25,6 +25,7 @@ export const YARDIM: [komut: string, anlam: string][] = [
   ["git branch [-d] ad", cev("Dalları listeler, açar, siler")],
   ["git switch [-c] ad", cev("Dala geçer; -c yeni dal açar")],
   ["git merge ad", cev("Dalı bulunduğun dala birleştirir")],
+  ["git cherry-pick commit", cev("Tek bir commit'i bu dala da ekler")],
   ["git rebase dal", cev("Commit'lerini dalın ucuna yeniden yazar")],
   ["git tag -a ad -m 'ileti'", cev("Commit'e sürüm etiketi koyar")],
   ["git remote -v", cev("Uzak depoları gösterir")],
@@ -33,7 +34,7 @@ export const YARDIM: [komut: string, anlam: string][] = [
   ["git pull", cev("Uzaktaki yenilikleri indirip birleştirir")],
   ["git rm --cached dosya", cev("Dosyayı izlemeden çıkarır")],
   [
-    "pwd, ls, cat, echo, touch, rm, clear",
+    "pwd, ls, cat, echo, touch, cp, mv, rm, clear",
     cev("Dosya komutları ve ekranı temizleme"),
   ],
 ];
@@ -71,6 +72,18 @@ const ACIKLAMALAR: Aciklama[] = [
     () =>
       "Kaydedilmemiş değişikliği kenara koyar ve dosyaları son commit'in hâline getirir. İzlenmeyen yeni dosyayı almaz.",
     "g02-stash",
+  ],
+  [
+    /^git cherry-pick (\S+)/,
+    (m) =>
+      `${m[1]} commit'inin değişikliğini bulunduğun dala yeni bir commit olarak ekler. Kaynak dal değişmez; yeni commit'in kimliği farklıdır.`,
+    "g03-rebase",
+  ],
+  [
+    /^git pull\b.*(?:--rebase|-r)\b/,
+    () =>
+      "Uzaktaki yenilikleri indirir, senin gönderilmemiş commit'lerini onların üstüne yeniden yazar. Birleştirme commit'i oluşmaz.",
+    "g04-reddedilen-push",
   ],
   [
     /^git rebase (\S+)/,

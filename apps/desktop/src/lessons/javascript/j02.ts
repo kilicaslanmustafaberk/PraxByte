@@ -321,7 +321,7 @@ export const LESSONS = dersler(
     giris: [
       bolum(
         "=== türü de sorar",
-        "=== iki değerin hem türü hem kendisi aynıysa true verir. == ise '5' metnini sayıya çevirip karşılaştırır. Karşıtları !== ve != işleçleridir.",
+        "=== iki değerin hem türü hem kendisi aynıysa true verir. Tek istisna NaN'dır: NaN === NaN false verir. == ise '5' metnini sayıya çevirip karşılaştırır. Karşıtları !== ve != işleçleridir.",
         `
         console.log(5 === 5);
         console.log(5 === '5');

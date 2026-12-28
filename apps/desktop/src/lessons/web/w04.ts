@@ -452,10 +452,13 @@ export const LESSONS = dersler(
       {
         s: "Bağlantı yan yana kalsın ama genişlik kabul etsin.",
         alan: "css",
-        yan: '<a href="#a">Aç</a>',
+        yan: '<a href="#a">Aç</a> <a href="#b" class="b">Kapat</a>',
         k: "a {\n  display: ___;\n  width: 150px;\n}",
         a: [["inline-block"]],
-        o: [["a", "g", 150]],
+        o: [
+          ["a", "g", 150],
+          [".b", "y", 8],
+        ],
         n: "inline-block yazı akışında kalır, boyut alır.",
         i: "İki gösterim biçiminin birleşimi.",
         t: [

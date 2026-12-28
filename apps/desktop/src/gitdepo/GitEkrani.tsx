@@ -15,7 +15,13 @@ import {
   isle,
   KABUK_KOMUTLARI,
 } from "./depo.ts";
-import { GitAlanlari, GitCizgesi } from "./GitGorunum";
+import { type Etki, etki } from "./etki.ts";
+import {
+  GitAlanlari,
+  GitCizgesi,
+  GitEtkisi,
+  ResetKarsilastirma,
+} from "./GitGorunum";
 import { TerminalSatiri } from "./GitOrnek";
 import { type GitGorevi, GOREVLER } from "./gorevler.ts";
 import { yardimMetni } from "./komutlar.ts";
@@ -118,6 +124,11 @@ export default function GitEkrani(props: {
   const [acik, setAcik] = useState<string | null>(null);
   const [taslak, setTaslak] = useState("");
   const [arkadasNo, setArkadasNo] = useState(1);
+  const [sonEtki, setSonEtki] = useState<{
+    komut: string;
+    etkiler: Etki[];
+  } | null>(null);
+  const [resetAcik, setResetAcik] = useState(false);
   const sayac = useRef(0);
   const pencere = useRef<HTMLDivElement>(null);
   const giris = useRef<HTMLInputElement>(null);
@@ -174,6 +185,7 @@ export default function GitEkrani(props: {
       return yaz({ komut: k, cikti: yardimMetni(), hata: false, bilgi: true });
     const s = calistir(depo, k);
     setDepo(s.depo);
+    setSonEtki(s.bilgi ? null : { komut: k, etkiler: etki(depo, s.depo) });
     setKomutlar((l) => [...l.filter((x) => x !== k), k].slice(-50));
     yaz({
       komut: k,
@@ -188,6 +200,7 @@ export default function GitEkrani(props: {
     setGorev(g?.id ?? null);
     setDepo(g ? isle(g.once) : bosDepo());
     setSatirlar([]);
+    setSonEtki(null);
     setIpucu(0);
     setOnay(null);
     setAcik(null);
@@ -275,6 +288,7 @@ export default function GitEkrani(props: {
                   setGorev(onceki.gorev);
                   setOnceki(undefined);
                   setSatirlar([]);
+                  setSonEtki(null);
                   setAcik(null);
                 }}
               >
@@ -447,8 +461,22 @@ export default function GitEkrani(props: {
               )}
             </p>
           </section>
+          {depo.kurulu && sonEtki && <GitEtkisi {...sonEtki} />}
           {depo.kurulu && <GitCizgesi depo={depo} />}
           {depo.kurulu && <GitAlanlari depo={depo} />}
+          {depo.kurulu && (
+            <section className="pb-git-reset-kutu">
+              <button
+                type="button"
+                className="pb-button"
+                aria-expanded={resetAcik}
+                onClick={() => setResetAcik(!resetAcik)}
+              >
+                {cev("git reset biçimlerini karşılaştır")}
+              </button>
+              {resetAcik && <ResetKarsilastirma depo={depo} />}
+            </section>
+          )}
         </div>
         <aside aria-label={cev("Dosyalar")}>
           <h2>{cev("Dosyalar")}</h2>

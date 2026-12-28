@@ -175,6 +175,71 @@
   color: var(--muted);
   font-size: 13px;
 }
+.pb-git-etki {
+  padding: 10px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+}
+.pb-git-etki h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.pb-git-etki ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-git-etki li {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.pb-git-etki li[data-degisti] {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--text);
+}
+.pb-git-reset-kutu {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.pb-git-reset {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.pb-git-reset p {
+  margin: 0 0 8px;
+}
+.pb-git-reset table {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.pb-git-reset :is(th, td) {
+  padding: 6px 10px;
+  border: 1px solid var(--border-soft);
+  text-align: left;
+  vertical-align: top;
+}
+.pb-git-reset td {
+  color: var(--muted);
+}
+.pb-git-reset td[data-degisti] {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--text);
+}
+.pb-git-reset .pb-git-kayip {
+  margin: 8px 0 0;
+  color: var(--error);
+}
 /* Laboratuvar */
 .pb-git-lab {
   display: grid;

@@ -177,6 +177,21 @@ export const LESSONS = dersler(
         i: "git tag yeni kayıt oluşturur mu?",
         t: [[4, "Etiketler commit değildir."]],
       },
+      {
+        s: "Etiketlediğin sürümden sonra bir commit'i geri aldın. Sonunda kaç etiket vardır?",
+        once: [...ILK],
+        b: [
+          "git tag v1.0.0",
+          "echo 'hatalı' >> sayfa.txt",
+          "git commit -am 'Hatalı satır'",
+          "git revert HEAD --no-edit",
+        ],
+        a: "Etiket",
+        o: "etiket",
+        n: "Etiket belirli bir commit'e bağlıdır; sonraki commit ve geri alma onu etkilemez: 1.",
+        i: "Etiket dalın ucuyla birlikte ilerler mi?",
+        t: [[0, "revert etikete dokunmaz."]],
+      },
     ],
     bosluk: [
       {
@@ -367,6 +382,24 @@ export const LESSONS = dersler(
         n: "İkinci komut hata verir: 1.",
         i: "Aynı adda iki etiket olabilir mi?",
         t: [[2, "“already exists” hatası çıkar."]],
+      },
+      {
+        s: "Yanlış commit'e konan etiketi silip doğru yerde yeniden koydun. Sonunda kaç etiket vardır?",
+        once: [...ILK, "git tag v2.0.0"],
+        b: [
+          "echo 'son' >> sayfa.txt",
+          "git commit -am 'Son düzeltme'",
+          "git tag -d v2.0.0",
+          "git tag v2.0.0",
+        ],
+        a: "Etiket",
+        o: "etiket",
+        n: "Eski etiket silindi, aynı ad son commit'e kondu: 1.",
+        i: "Silinen etiketin adı yeniden kullanılabilir mi?",
+        t: [
+          [2, "İlk v2.0.0 silindi."],
+          [0, "Son komut etiketi yeniden koydu."],
+        ],
       },
     ],
     bosluk: [
@@ -572,6 +605,24 @@ export const LESSONS = dersler(
         n: "Dal da etiket de gönderildi: 0.",
         i: "git push hangi commit'i götürdü?",
         t: [[1, "git push dalı gönderdi."]],
+      },
+      {
+        s: "Sürüm notunda yazım yanlışı buldun; push'tan önce amend yaptın. Uzaktaki main'de kaç commit vardır?",
+        once: [...BAGLI],
+        b: [
+          "echo '1.2.0 yenlikler' > CHANGELOG.md",
+          "git add .",
+          "git commit -m 'Sürüm notu'",
+          "echo '1.2.0 yenilikler' > CHANGELOG.md",
+          "git add .",
+          "git commit --amend -m 'Sürüm notu'",
+          "git push",
+        ],
+        a: "main'deki commit",
+        o: "uzak",
+        n: "amend eski kaydın yerine geçti, tek sürüm notu gönderildi: İlk sayfa ve Sürüm notu, 2.",
+        i: "Düzeltmeden önceki commit uzağa gitti mi?",
+        t: [[3, "Düzeltilen commit hiç gönderilmedi."]],
       },
     ],
     bosluk: [
@@ -780,6 +831,24 @@ export const LESSONS = dersler(
         i: "Gönderilen commit'i de say.",
         t: [[1, "git push yeni commit'i de götürdü."]],
       },
+      {
+        s: "README'yi hazırladın, sonra hazırlıktan çıkardın. Sonunda kaç hazır dosya vardır?",
+        once: [...ILK],
+        b: [
+          "echo '# Proje' > README.md",
+          "echo 'Kurulum' > KURULUM.md",
+          "git add .",
+          "git restore --staged README.md",
+        ],
+        a: "Hazır dosya",
+        o: "hazir",
+        n: "restore --staged dosyayı silmez, yalnız hazırlık alanından çıkarır. KURULUM.md hazır kalır: 1.",
+        i: "Son komut hangi alanı değiştirdi: çalışma klasörünü mü, hazırlık alanını mı?",
+        t: [
+          [2, "README.md hazırlıktan çıktı."],
+          [0, "Yalnız adı yazılan dosya çıktı."],
+        ],
+      },
     ],
     bosluk: [
       {
@@ -967,6 +1036,21 @@ export const LESSONS = dersler(
         n: "README.md bekliyor: 1.",
         i: "Git'e tanıtılmayan dosya hangisi?",
         t: [[0, "README.md hiç eklenmedi."]],
+      },
+      {
+        s: "Lisans dosyasını yanlışlıkla sildin, sonra geri getirdin. Sonunda klasörde kaç dosya vardır?",
+        once: [
+          ...ILK,
+          "echo 'MIT License' > LICENSE",
+          "git add .",
+          "git commit -m 'Lisans'",
+        ],
+        b: ["rm LICENSE", "git restore LICENSE"],
+        a: "Dosya",
+        o: "dosya",
+        n: "restore, dosyayı hazırlık alanındaki kayıtlı hâlinden geri getirir: sayfa.txt ve LICENSE, 2.",
+        i: "Dosya kaydedilmişti; restore onu nereden bulur?",
+        t: [[1, "LICENSE geri geldi."]],
       },
     ],
     bosluk: [
@@ -1161,6 +1245,26 @@ export const LESSONS = dersler(
         t: [
           [3, "cikti/ klasörü yok sayılıyor."],
           [1, ".gitignore da henüz izlenmiyor."],
+        ],
+      },
+      {
+        s: "Sunumdan önce son iki deneme commit'ini tek commit'te topladın. Gönderilmemiş kaç commit'in var?",
+        once: [
+          ...BAGLI,
+          "echo 'a' > giris.txt",
+          "git add .",
+          "git commit -m 'deneme'",
+          "echo 'b' >> giris.txt",
+          "git commit -am 'deneme 2'",
+        ],
+        b: ["git reset --soft HEAD~2", "git commit -m 'Giriş bölümünü ekle'"],
+        a: "Gönderilmemiş commit",
+        o: "ileri",
+        n: "reset --soft dalın ucunu iki geri aldı, içerik hazırlık alanında kaldı ve tek commit oldu: 1.",
+        i: "reset --soft sonrasında değişiklikler nerede bekler?",
+        t: [
+          [2, "İki deneme commit'inin yerine tek commit geldi."],
+          [0, "Yeni commit henüz gönderilmedi."],
         ],
       },
     ],

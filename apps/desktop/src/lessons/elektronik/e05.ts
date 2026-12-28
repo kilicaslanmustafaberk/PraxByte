@@ -1254,7 +1254,7 @@ void loop() {
     zorluk: 3,
     giris: [
       bolum("Çok hızlı yanıp sönmek", [
-        "Bir LED’i saniyede yüzlerce kez açıp kapatırsan göz titreme görmez, ortalama parlaklığı görür. Zamanın yarısında açıksa yarım parlak görünür.",
+        "Bir LED’i saniyede yüzlerce kez açıp kapatırsan göz titreme görmez, ortalama parlaklığı görür. Zamanın yarısında açıksa verdiği ışık yarıya iner; göz ışığı düz orantılı algılamadığı için yarıdan daha parlak görünür.",
         "Açık kalınan sürenin bütüne oranına doluluk oranı denir. Yönteme PWM (darbe genişliği modülasyonu) denir.",
       ]),
       bolum(

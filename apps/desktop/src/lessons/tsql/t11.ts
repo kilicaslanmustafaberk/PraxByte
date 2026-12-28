@@ -724,7 +724,7 @@ const LISTE: LessonContent[] = [
       {
         h: "SNAPSHOT’ta güncelleme çakışması",
         p: [
-          "SNAPSHOT işlemi, okuduğundan sonra başkasının değiştirdiği satırı güncellemeye kalkarsa 3960 hatası alır ve geri alınır. İşlem baştan denenmelidir.",
+          "SNAPSHOT işlemi, okuduğundan sonra başkasının değiştirdiği satırı güncellemeye kalkarsa 3960 hatası alır ve geri alınır. İşlem baştan denenmelidir. İki işlem aynı görüntüye bakıp farklı satırları değiştirirse bu hata oluşmaz; ikisinin birlikte bozduğu bir kural fark edilmeyebilir. Tablodaki üç sorunu engellese de SNAPSHOT, SERIALIZABLE ile aynı değildir.",
         ],
       },
       {

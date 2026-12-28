@@ -1,3 +1,4 @@
+import type React from "react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { cev } from "../dil";
 import type { Deger, Goruntu } from "./tip";
@@ -64,8 +65,30 @@ export function BellekCizimi(p: {
   g: Goruntu;
   once: Goruntu | null;
   dil: "python" | "c";
+  /** Verilirse her yer seçilebilir ve ayrıntısı ayrı bölümde gösterilir. */
+  secili?: string | null;
+  onSec?: (id: string) => void;
 }) {
-  const { g, once } = p;
+  const { g, once, onSec } = p;
+  /** Yerin adı: seçilebiliyorsa düğmedir; böylece klavyeyle de ulaşılır. */
+  const adYaz = (id: string, ad: string, ek?: React.ReactNode) =>
+    onSec ? (
+      <button
+        type="button"
+        className="pb-bellek-sec"
+        aria-pressed={p.secili === id}
+        aria-label={cev("{0}: ayrıntısını göster", hedefAdi(g, id))}
+        onClick={() => onSec(id)}
+      >
+        {ad || "•"}
+        {ek}
+      </button>
+    ) : (
+      <>
+        {ad}
+        {ek}
+      </>
+    );
   const kok = useRef<HTMLDivElement>(null);
   const [oklar, setOklar] = useState<Ok[]>([]);
   const eski = yerler(once);
@@ -118,8 +141,13 @@ export function BellekCizimi(p: {
   const hucreler = (l: Deger[], yatay: boolean) => (
     <ul className="pb-bellek-ic" data-yatay={yatay || undefined}>
       {l.map((d) => (
-        <li key={d.id} data-yer={d.id} data-degisti={degisti(d) || undefined}>
-          {d.ad && <small>{d.ad}</small>}
+        <li
+          key={d.id}
+          data-yer={d.id}
+          data-degisti={degisti(d) || undefined}
+          data-secili={(onSec && p.secili === d.id) || undefined}
+        >
+          {(d.ad || onSec) && <small>{adYaz(d.id, d.ad)}</small>}
           {icerik(d)}
         </li>
       ))}
@@ -136,7 +164,13 @@ export function BellekCizimi(p: {
             className="pb-bellek-cerceve"
             data-etkin={i === g.c.length - 1 || undefined}
           >
-            <h5>{c.ad ? `${c.ad}()` : cev("Ana program")}</h5>
+            <h5>
+              {c.ad
+                ? `${c.ad}()`
+                : p.dil === "c"
+                  ? cev("Genel değişkenler")
+                  : cev("Ana program")}
+            </h5>
             {c.l.length === 0 && <p>{cev("Henüz değişken yok.")}</p>}
             {c.l.map((v) => (
               <div
@@ -144,10 +178,9 @@ export function BellekCizimi(p: {
                 className="pb-bellek-satir"
                 data-yer={v.id}
                 data-degisti={(!v.ic && degisti(v)) || undefined}
+                data-secili={(onSec && p.secili === v.id) || undefined}
               >
-                <span>
-                  {v.ad} <small>{v.tur}</small>
-                </span>
+                <span>{adYaz(v.id, v.ad, <small> {v.tur}</small>)}</span>
                 {v.ic ? hucreler(v.ic, !!v.yatay) : icerik(v)}
                 {!v.ic &&
                   !v.ok &&
@@ -182,9 +215,7 @@ export function BellekCizimi(p: {
                   data-bos={k.bos || undefined}
                   data-degisti={(once !== null && !eski.has(k.id)) || undefined}
                 >
-                  <h5>
-                    {g.k.indexOf(k) + 1}. {k.ad}
-                  </h5>
+                  <h5>{adYaz(k.id, `${g.k.indexOf(k) + 1}. ${k.ad}`)}</h5>
                   {k.bos ? (
                     <p>
                       {cev("free ile bırakıldı; artık okunmaz ve yazılmaz.")}

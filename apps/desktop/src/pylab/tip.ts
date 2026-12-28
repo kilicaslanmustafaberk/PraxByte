@@ -37,6 +37,8 @@ export interface PyAdimi {
   n?: number;
   /** Fonksiyon bu değeri döndürüyor. */
   d?: string;
+  /** if ve while koşulunun ya da for döngüsünün sonucu; sonraki satırdan anlaşılır (0.9.9). */
+  k?: ["kosul" | "for", boolean];
   /** Program bu satırda bu hatayla durdu. */
   h?: string;
 }

@@ -656,3 +656,20 @@
     flex-basis: 100%;
   }
 }
+.cpp-iz-girdi {
+  max-width: 480px;
+  font-size: 13px;
+}
+.cpp-iz-girdi textarea {
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--mono);
+}
+.cpp-iz-dugme {
+  justify-self: start;
+}

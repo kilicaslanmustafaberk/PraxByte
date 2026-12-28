@@ -189,7 +189,10 @@ export const LESSONS = dersler(
         '<div class="k">Kutu</div>',
         ".k {\n  ___: 300px;\n}",
         [["max-width"]],
-        [[".k", "g", 300]],
+        [
+          [".k", "g", 300],
+          [".k", "g", 184, 200],
+        ],
         "max-width yalnız üst sınır koyar.",
         "“En çok genişlik”.",
         [[0, ["width"], "width sabittir; dar ekranda taşar."]],
@@ -609,7 +612,10 @@ export const LESSONS = dersler(
         '<p class="k">www.cokuzunbiradresornegi.com</p>',
         ".k {\n  width: 100px;\n  overflow-wrap: ___;\n}",
         [["anywhere", "break-word"]],
-        [[".k", "g", 100]],
+        [
+          [".k", "g", 100],
+          [".k", "tasma", "yok"],
+        ],
         "Sözcük gereken yerden bölünür.",
         "“Herhangi bir yerde”.",
         [[0, ["normal"], "normal uzun sözcüğü bölmez."]],
@@ -619,7 +625,11 @@ export const LESSONS = dersler(
         '<div class="k"><img src="dag.svg" alt="Dağ" width="160" height="100"></div>',
         ".k {\n  width: 160px;\n  border-radius: 20px;\n  overflow: ___;\n}",
         [["hidden", "clip"]],
-        [[".k", "g", 160]],
+        [
+          [".k", "g", 160],
+          // Yuvarlak köşenin dışında kalan nokta resme değil sayfaya aittir.
+          [".k", "nokta 9 9", "BODY"],
+        ],
         "hidden, kutunun yuvarlak köşesinin dışını da keser.",
         "“Gizli”.",
         [[0, ["visible"], "visible taşanı gösterir."]],

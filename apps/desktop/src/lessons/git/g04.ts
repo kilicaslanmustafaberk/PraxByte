@@ -662,6 +662,16 @@ export const LESSONS = dersler(
         i: "Son iki commit gönderildi mi?",
         t: [[3, "A ve B hâlâ yalnız bilgisayarında."]],
       },
+      {
+        s: "Arkadaşın yeni bir commit gönderdi, sen yalnız fetch yaptın. Uzak daldan kaç commit geridesin?",
+        once: [...BAGLI, { arkadas: ["deniz.txt", "Selam\n", "Deniz"] }],
+        b: ["git fetch"],
+        a: "Gerideki commit",
+        o: "geri",
+        n: "fetch yalnız origin/main bilgisini yeniler; kendi main dalın yerinde durur: 1.",
+        i: "fetch kendi dalını ilerletir mi, yoksa yalnız haber mi getirir?",
+        t: [[0, "Dalını ilerletmek için ayrıca merge ya da pull gerekir."]],
+      },
     ],
     bosluk: [
       {
@@ -877,6 +887,25 @@ export const LESSONS = dersler(
         n: "Gönderme reddedildi; uzakta İlk sayfa ve Deniz var: 2.",
         i: "Reddedilen push uzak depoyu değiştirir mi?",
         t: [[3, "Ada commit'i reddedildi, uzakta yok."]],
+      },
+      {
+        s: "Reddedilen gönderimi rebase ile çözdün. Uzaktaki main'de kaç commit vardır?",
+        once: [
+          ...BAGLI,
+          { arkadas: ["deniz.txt", "Selam\n", "Deniz"] },
+          "echo 'a' > ada.txt",
+          "git add .",
+          "git commit -m 'Ada'",
+        ],
+        b: ["git push", "git pull --rebase", "git push"],
+        a: "Uzaktaki commit",
+        o: "uzak",
+        n: "Ada commit'i Deniz'in üstüne taşındı, birleştirme commit'i oluşmadı: İlk sayfa, Deniz, Ada, 3.",
+        i: "pull --rebase geçmişe birleştirme commit'i ekler mi?",
+        t: [
+          [4, "Birleştirme commit'i yalnız merge yolunda oluşur."],
+          [2, "İkinci push kabul edildi; Ada da uzakta."],
+        ],
       },
     ],
     bosluk: [

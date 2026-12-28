@@ -333,6 +333,7 @@ export const en: Metinler = {
         cpp: "The program runs, but its result is wrong.",
         asm8086: "The program runs, but its result is wrong.",
         tsql: "The query runs, but its result is wrong.",
+        donanim: "One line is wrong, so the wanted result is not reached.",
       },
       calisma: {
         cpp: "The program compiles, but what it does when it runs is not defined.",

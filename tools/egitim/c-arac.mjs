@@ -14,7 +14,7 @@ import { cpus, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { C_FLAGS, DENETIM, KOSUCU, WASI_DIR, WASI_LINK } from "./wasi-arac.mjs";
+import { C_FLAGS, DENETIM, KOSUCU, WASI_DIR, WASI_FLAGS, WASI_LINK } from "./wasi-arac.mjs";
 
 const exec = promisify(execFile);
 const KOK = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -55,7 +55,7 @@ function calistir(wasm, cwd, girdi) {
 }
 
 /**
- * Programları derleyip çalıştırır. iş: { kod, girdi? } → { derlendi, tanilar: [{tur, satir, ileti}], cikti, kod, tuzak }
+ * Programları derleyip çalıştırır. iş: { kod, girdi?, dil?: "cpp" } → { derlendi, tanilar: [{tur, satir, ileti}], cikti, kod, tuzak }
  */
 export async function cCalistir(isler) {
 	const bellek = existsSync(BELLEK_YOLU)
@@ -63,7 +63,7 @@ export async function cCalistir(isler) {
 		: {};
 	const anahtar = (x) =>
 		createHash("sha256")
-			.update(JSON.stringify([AYAR, x.kod, x.girdi ?? ""]))
+			.update(JSON.stringify([AYAR, x.kod, x.girdi ?? "", ...(x.dil === "cpp" ? [WASI_FLAGS] : [])]))
 			.digest("hex")
 			.slice(0, 32);
 	const kuyruk = new Map();
@@ -85,7 +85,7 @@ export async function cCalistir(isler) {
 				tani += (
 					await exec(
 						`${WASI_DIR}/bin/clang.exe`,
-						[...C_FLAGS, "main.cpp", "-o", "main.o"],
+						[...(x.dil === "cpp" ? WASI_FLAGS : C_FLAGS), "main.cpp", "-o", "main.o"],
 						sec,
 					)
 				).stderr;

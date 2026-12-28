@@ -1401,7 +1401,7 @@ const LISTE: LessonContent[] = [
       ),
       bSirala(
         "Güvenli iskeleti sırala",
-        "Yordamdaki bölümler hangi sırayla yazılır?",
+        "Güvenli bir yordamda adımlar hangi sırayla gelir?",
         "Ayar en başta, COMMIT TRY’ın sonunda, THROW en sonda.",
         (r) =>
           pick(r, [

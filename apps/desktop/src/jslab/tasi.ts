@@ -1,4 +1,4 @@
-import { readSession, removeSession, writeSession } from "../session";
+import { readSession, removeSession, writeSession } from "../session.ts";
 
 export interface TasinanOrnek {
   ad: string;

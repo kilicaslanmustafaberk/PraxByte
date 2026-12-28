@@ -1670,7 +1670,9 @@ const bellekHatalari: LessonContent = {
                   "Yerel değişkene referans döndürmek sallanan referans üretir (C4172).",
               },
             ],
-            hints: ["Kopyayla döndürmek her zaman güvenlidir."],
+            hints: [
+              "int gibi bir değeri kopyayla döndürmek güvenlidir; yerel değişken yok olsa da kopya kalır.",
+            ],
             solution: [`int ile sonucun kopyası döner: ${a + b}.`],
           };
         },

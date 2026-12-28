@@ -7,7 +7,8 @@
  * İleti (program → ekran): "\x01MS anahtar…\n". Anahtarlar: 13O çıkış, 13I giriş, 13P çekmeli giriş, 13=1 değer,
  * 9~128 PWM, 9@90 servo, 8^440 ses, ! Serial.begin eksik, #12 çalışan satır, %3 loop turu (0 ise setup),
  * &900 delay içinde geçen toplam süre.
- * Yanıt (ekran → program): "2:1023 14:512 3:n|seri metin\n"; n boşta kalan giriştir.
+ * Yanıt (ekran → program): "2:1023 14:512 3:n|seri metin\n"; n boşta kalan giriştir. 40 ve üstü mesafe sensörünün
+ * yankısıdır: "47:603498", 7 numaralı bacakta, 6 numaralı tetikten 3498 µs.
  */
 import type { Bacaklar } from "./tip.ts";
 
@@ -39,6 +40,8 @@ typedef unsigned int word;
 const int A0 = 14, A1 = 15, A2 = 16, A3 = 17, A4 = 18, A5 = 19;
 namespace pb {
 inline int kip[20], cikis[20], pwm[20], servo[20], ses[20], giris[20], son[20];
+/* Mesafe sensörü: tetik darbesinin başı ve sonu, yankının süresi. */
+inline int yanki[20]; inline long long basla[20], tetik[20];
 inline int ykip[20], ycikis[20], ypwm[20], yservo[20], yses[20];
 inline long long us = 0, sonraki = 0, bekleme = 0, tur = 0;
 inline int satir = 0, ysatir = 0;
@@ -80,6 +83,7 @@ inline void esitle() {
     if (c == ':') { isaret = sayac; sayac = 0; continue; }
     if (c == 'n') { bos = true; continue; }
     if (isaret >= 0 && gecerli(isaret)) giris[isaret] = bos ? -1 : sayac;
+    if (isaret >= 40 && gecerli(isaret - 40)) yanki[isaret - 40] = bos ? 0 : sayac;
     isaret = -1; sayac = 0; bos = false;
     if (c == '|') { metin = true; continue; }
     if (c == '\n') break;
@@ -93,7 +97,7 @@ inline int oku(int p) {
   if (kirli) esitle();
   return giris[p];
 }
-struct Baslat { Baslat() { for (int i = 0; i < 20; i++) { pwm[i] = ypwm[i] = servo[i] = yservo[i] = -1; giris[i] = -1; } } };
+struct Baslat { Baslat() { for (int i = 0; i < 20; i++) { pwm[i] = ypwm[i] = servo[i] = yservo[i] = -1; giris[i] = -1; tetik[i] = -1; } } };
 inline Baslat baslat;
 }
 inline void pinMode(int p, int k, pb::Yer l = pb::Yer()) {
@@ -107,6 +111,7 @@ inline void digitalWrite(int p, int d, pb::Yer l = pb::Yer()) {
   if (!pb::gecerli(p)) return;
   d = d ? 1 : 0;
   if (pb::kip[p] != OUTPUT) { pinMode(p, d ? INPUT_PULLUP : INPUT, l); return; }
+  if (pb::cikis[p] != d) { if (d) pb::basla[p] = pb::us; else if (pb::us - pb::basla[p] >= 10) pb::tetik[p] = pb::us; }
   if (pb::cikis[p] != d || pb::pwm[p] >= 0) { pb::cikis[p] = d; pb::pwm[p] = -1; pb::kirli = true; }
   pb::harca(4);
 }
@@ -136,6 +141,20 @@ inline void analogWrite(int p, int d, pb::Yer l = pb::Yer()) {
   if (!var || d == 0 || d == 255) { digitalWrite(p, var ? d == 255 : d >= 128, l); return; }
   if (pb::pwm[p] != d) { pb::pwm[p] = d; pb::kirli = true; }
   pb::harca(4);
+}
+/* Yalnız mesafe sensörünün yankısı ölçülür. Tetik verilmediyse ya da geç kalındıysa gerçek kart gibi 0 döner. */
+inline unsigned long pulseIn(int p, int d, unsigned long sure = 1000000UL, pb::Yer l = pb::Yer()) {
+  pb::burada(l);
+  if (!pb::gecerli(p)) return 0;
+  if (pb::kirli) pb::esitle();
+  int y = pb::yanki[p], t = y / 100000, w = y % 100000;
+  if (d && y > 0 && pb::tetik[t] >= 0) {
+    long long gecen = pb::us - pb::tetik[t];
+    pb::tetik[t] = -1;
+    if (gecen < 450 && (unsigned long)(450 - gecen + w) <= sure) { pb::harca(450 - gecen + w); return (unsigned long)w; }
+  }
+  pb::harca((long long)sure);
+  return 0;
 }
 inline void analogReference(int) {}
 inline unsigned long millis() { pb::harca(2); return (unsigned long)(pb::us / 1000); }
@@ -406,6 +425,7 @@ export function yanit(
   bosta: Set<string>,
   onceki: Record<number, string>,
   seri = "",
+  yanki: Record<number, number> = {},
 ): string {
   const l: string[] = [];
   for (let i = 0; i < 20; i++) {
@@ -419,6 +439,11 @@ export function yanit(
             Math.min(1023, Math.round(((uclar[uc] ?? 0) / 5) * 1023)),
           ),
         );
+    if ((onceki[i] ?? "n") !== v) l.push(`${i}:${v}`);
+    onceki[i] = v;
+  }
+  for (let i = 40; i < 60; i++) {
+    const v = String(yanki[i - 40] ?? "n");
     if ((onceki[i] ?? "n") !== v) l.push(`${i}:${v}`);
     onceki[i] = v;
   }

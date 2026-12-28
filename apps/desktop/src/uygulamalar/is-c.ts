@@ -175,6 +175,256 @@ int main(void) {
     ],
   },
   {
+    id: "c.uygulama.is-silinen-cihaz",
+    ad: "Silinen cihazdan sonra çöken liste",
+    sure: "45–60 dakika",
+    senaryo:
+      "Bir binanın ağ geçidi, bağlı cihazları bağlı listede tutuyor. Cihaz silinince program bazen çöküyor, bazen de listenin başındaki cihaz silinmiyor. Hatanın bellek kullanımında olduğu düşünülüyor.",
+    is: {
+      rol: "Gömülü yazılım geliştiricisi",
+      yer: "Mavi Kule · Bina otomasyonu",
+      kimden: "Teknik servis",
+      ileti:
+        "Bir sensörü listeden çıkarınca kart bazen kendini yeniden başlatıyor. Masadaki kartta hiç olmadı, sahada haftada birkaç kez oluyor. İlk eklediğimiz cihazı ise hiç silemiyoruz. Nedenini bulup bize de anlatır mısın?",
+      kabul: [
+        "e N komutu cihazı listenin sonuna ekler, s N siler, y listeyi yazar, q bitirir.",
+        "Baştaki, ortadaki ve sondaki cihaz silinebilir.",
+        "Olmayan cihaz silinmek istenirse “yok” yazılır.",
+        "free edilen bloğa bir daha dokunulmaz; çıkarken bütün bloklar geri verilir.",
+      ],
+      teslim:
+        "Silme döngüsü bloğu geri verdikten sonra sıradaki adresi yine o bloktan okuyordu. Bu bellek başka işe verilmediyse program çalışır, verildiyse çöker; masada görünmemesinin nedeni budur. Artık bağlantı önce değiştiriliyor, blok en son geri veriliyor. Baştaki cihaz da siliniyor.",
+    },
+    hedefler: [
+      "Geri verilmiş belleği okuyan satırı bulmak",
+      "Bağlı listenin başını, ortasını ve sonunu aynı kuralla silmek",
+      "Programdan çıkarken belleği geri vermek",
+    ],
+    dersler: [
+      ["c.k08-bagli-liste", "Bağlı liste"],
+      ["c.k08-malloc-ve-free", "malloc ve free"],
+      ["c.k06-isaretci-parametre", "İşaretçi parametre"],
+    ],
+    ornekler: [
+      {
+        ad: "Baştaki ve ortadaki",
+        giris: "e 4 e 7 e 9 s 7 y s 4 y q",
+        cikis: "4 9\n9",
+      },
+      { ad: "Olmayan cihaz", giris: "e 4 s 5 y q", cikis: "yok\n4" },
+    ],
+    uclar: [
+      ["y q", "boş"],
+      ["s 1 q", "yok"],
+      ["e 1 s 1 y e 2 y q", "boş\n2"],
+      ["e 1 e 2 e 3 s 3 e 4 y q", "1 2 4"],
+    ],
+    adimlar: [
+      {
+        ad: "Kutuları çiz",
+        gorev:
+          "e 4 e 7 e 9 komutlarından sonra listeyi kâğıda çiz. s 7 çalışırken hangi blok geri veriliyor ve hemen ardından ne okunuyor?",
+        ipuclari: [
+          "free(d) satırından sonra d->sonraki yazılı mı?",
+          "Laboratuvarda C bellek görünümü blokları ve okları adım adım gösterir.",
+        ],
+      },
+      {
+        ad: "Sırayı düzelt",
+        gorev:
+          "Önceki kutunun okunu, silinen kutunun gösterdiği yere bağla; sonra bloğu geri ver.",
+        ipuclari: ["Gereken adresi free’den önce oku ya da kullan."],
+      },
+      {
+        ad: "Baştaki cihaz",
+        gorev:
+          "Baştaki cihazın önünde kutu yoktur. Bu durumda değişecek olan nedir?",
+        ipuclari: [
+          "Değişecek olan bas değişkeninin kendisidir.",
+          "Dugum **yer kullanırsan baş ve orta aynı kodla silinir: *yer, değişecek oktur.",
+        ],
+      },
+    ],
+    baslangic: kod(`
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Dugum {
+    int no;
+    struct Dugum *sonraki;
+} Dugum;
+
+int main(void) {
+    Dugum *bas = NULL;
+    char k;
+    int no;
+
+    while (scanf(" %c", &k) == 1 && k != 'q') {
+        if (k == 'e' && scanf("%d", &no) == 1) {
+            Dugum *y = malloc(sizeof *y);
+            if (!y) return 1;
+            y->no = no;
+            y->sonraki = NULL;
+            if (!bas) {
+                bas = y;
+            } else {
+                Dugum *d = bas;
+                while (d->sonraki) d = d->sonraki;
+                d->sonraki = y;
+            }
+        } else if (k == 's' && scanf("%d", &no) == 1) {
+            for (Dugum *o = bas; o && o->sonraki; o = o->sonraki) {
+                Dugum *d = o->sonraki;
+                if (d->no == no) {
+                    free(d);
+                    o->sonraki = d->sonraki;
+                    break;
+                }
+            }
+        } else if (k == 'y') {
+            for (Dugum *d = bas; d; d = d->sonraki) {
+                printf("%d%s", d->no, d->sonraki ? " " : "\\n");
+            }
+        }
+    }
+    return 0;
+}`),
+    hatalar: [
+      {
+        hata: "free satırını tümüyle kaldırmak",
+        neden:
+          "Çökme biter ama her silmede bir blok kaybolur. Haftalarca açık kalan kartın belleği sonunda dolar.",
+      },
+      {
+        hata: "free’den sonra d = NULL yazmayı yeterli sanmak",
+        neden:
+          "Bu yalnız d değişkenini temizler. Önceki kutunun oku hâlâ geri verilmiş bloğu gösterir.",
+      },
+      {
+        hata: "Baştaki cihazı silince bas’ı değiştirmemek",
+        neden:
+          "bas geri verilmiş bloğu göstermeyi sürdürür; sonraki y komutu onu okur.",
+      },
+    ],
+    sinirlar: ["Boş liste", "Tek cihazı silmek", "Sondakini silip eklemek"],
+    yanlis: ["*yer = d->sonraki;", ""],
+    cozum: kod(`
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Dugum {
+    int no;
+    struct Dugum *sonraki;
+} Dugum;
+
+static int ekle(Dugum **yer, int no) {
+    Dugum *y = malloc(sizeof *y);
+    if (!y) return 0;
+    y->no = no;
+    y->sonraki = NULL;
+    while (*yer) yer = &(*yer)->sonraki;
+    *yer = y;
+    return 1;
+}
+
+static int sil(Dugum **yer, int no) {
+    while (*yer && (*yer)->no != no) yer = &(*yer)->sonraki;
+    if (!*yer) return 0;
+    Dugum *d = *yer;
+    *yer = d->sonraki;
+    free(d);
+    return 1;
+}
+
+int main(void) {
+    Dugum *bas = NULL;
+    char k;
+    int no;
+
+    while (scanf(" %c", &k) == 1 && k != 'q') {
+        if (k == 'e' && scanf("%d", &no) == 1) {
+            if (!ekle(&bas, no)) return 1;
+        } else if (k == 's' && scanf("%d", &no) == 1) {
+            if (!sil(&bas, no)) printf("yok\\n");
+        } else if (k == 'y') {
+            if (!bas) printf("boş\\n");
+            for (Dugum *d = bas; d; d = d->sonraki) {
+                printf("%d%s", d->no, d->sonraki ? " " : "\\n");
+            }
+        }
+    }
+    while (bas) {
+        Dugum *d = bas;
+        bas = d->sonraki;
+        free(d);
+    }
+    return 0;
+}`),
+    alternatif: {
+      ad: "Önceki kutuyu tutmak",
+      kod: kod(`
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Dugum {
+    int no;
+    struct Dugum *sonraki;
+} Dugum;
+
+int main(void) {
+    Dugum *bas = NULL, *son = NULL;
+    char k;
+    int no;
+
+    while (scanf(" %c", &k) == 1 && k != 'q') {
+        if (k == 'y') {
+            if (!bas) printf("boş\\n");
+            for (Dugum *d = bas; d; d = d->sonraki) {
+                printf("%d%s", d->no, d->sonraki ? " " : "\\n");
+            }
+            continue;
+        }
+        if (scanf("%d", &no) != 1) break;
+        if (k == 'e') {
+            Dugum *y = malloc(sizeof *y);
+            if (!y) return 1;
+            y->no = no;
+            y->sonraki = NULL;
+            if (son) son->sonraki = y;
+            else bas = y;
+            son = y;
+        } else {
+            Dugum *once = NULL, *d = bas;
+            while (d && d->no != no) {
+                once = d;
+                d = d->sonraki;
+            }
+            if (!d) {
+                printf("yok\\n");
+                continue;
+            }
+            if (once) once->sonraki = d->sonraki;
+            else bas = d->sonraki;
+            if (son == d) son = once;
+            free(d);
+        }
+    }
+    while (bas) {
+        Dugum *d = bas;
+        bas = d->sonraki;
+        free(d);
+    }
+    return 0;
+}`),
+      fark: "Son kutunun adresini de tuttuğu için ekleme listeyi baştan gezmez. Karşılığında her silmede son değişkeninin de doğru kalması gerekir.",
+    },
+    oz: [
+      "free’den sonra o bloğu okumak tanımsız davranıştır; bazen çalışması kanıt değildir.",
+      "Silmede sıra: bağı değiştir, sonra geri ver.",
+      "Arada bir görünen hata, düzelmiş hata değildir; nedenini bulmadan kapatma.",
+    ],
+  },
+  {
     id: "c.uygulama.is-paket-denetimi",
     ad: "Sağlam paketi bozuk sayan kart",
     sure: "40–60 dakika",

@@ -1,12 +1,12 @@
 {
  "bicim": 1,
- "guncelleme": "2026-12-26",
+ "guncelleme": "2026-12-28",
  "aktifGorev": {
-  "asama": "0.9.6",
+  "asama": "0133",
   "durum": "test-ediliyor",
-  "dil": "git",
-  "konu": "git.G00-G06",
-  "aciklama": "Git ve GitHub eğitimi yazıldı: 35 ders ve Git laboratuvarında 12 görev. Bağımsız insan incelemesi bekliyor."
+  "dil": "donanim",
+  "konu": "donanim",
+  "aciklama": "Bilgisayar Donanımı eğitimi: 6 ders. Bağımsız insan incelemesi bekliyor."
  },
  "asamalar": {
   "planlandi": "Planlandı",
@@ -27,7 +27,8 @@
   "gercek-git-sinandi": "Örneklerin ve soruların komutları gerçek Git'te çalıştırılıp sonucu karşılaştırıldı; bağımsız insan incelemesi yok",
   "gercek-python-sinandi": "Örnekler ve sorular gerçek Python'da çalıştırılıp sonucu karşılaştırıldı; bağımsız insan incelemesi yok",
   "gercek-c-derleyicisinde-sinandi": "Örnekler ve sorular gerçek C derleyicisinde (Clang, C17) derlenip çalıştırıldı, sonucu karşılaştırıldı; bağımsız insan incelemesi yok",
-  "devre-ve-derleyicide-sinandi": "Taslaklar gerçek C++ derleyicisinde derlenip benzetimde çalıştırıldı, devre değerleri çözücüyle karşılaştırıldı; gerçek devrede ölçüm ve bağımsız insan incelemesi yok"
+  "devre-ve-derleyicide-sinandi": "Taslaklar gerçek C++ derleyicisinde derlenip benzetimde çalıştırıldı, devre değerleri çözücüyle karşılaştırıldı; gerçek devrede ölçüm ve bağımsız insan incelemesi yok",
+  "hesap-ve-kural-sinandi": "Sayısal yanıtlar ve uyum kuralları birim testinde ayrıca hesaplandı, temel bilgiler üretici belgeleriyle karşılaştırıldı; gerçek donanımda deneme ve bağımsız insan incelemesi yok"
  },
  "alistirmaDurumlari": {
   "yok": "Yok",
@@ -4055,6 +4056,59 @@
      "alistirma": "hazir",
      "uygulamaDersi": "elektronik.e06-robot-el",
      "sonDegisiklik": "2026-12-26"
+    }
+   }
+  },
+  "donanim": {
+   "mufredat": "egitim/mufredat/donanim.json",
+   "konular": {
+    "donanim.D00.parcalar": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "hesap-ve-kural-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "donanim.d00-parcalar",
+     "sonDegisiklik": "2026-12-28"
+    },
+    "donanim.D01.islemci": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "hesap-ve-kural-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "donanim.d01-islemci",
+     "sonDegisiklik": "2026-12-28"
+    },
+    "donanim.D02.bellek": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "hesap-ve-kural-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "donanim.d02-bellek",
+     "sonDegisiklik": "2026-12-28"
+    },
+    "donanim.D03.depolama": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "hesap-ve-kural-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "donanim.d03-depolama",
+     "sonDegisiklik": "2026-12-28"
+    },
+    "donanim.D04.uyum": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "hesap-ve-kural-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "donanim.d04-uyum",
+     "sonDegisiklik": "2026-12-28"
+    },
+    "donanim.D05.acilis": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "hesap-ve-kural-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "donanim.d05-acilis",
+     "sonDegisiklik": "2026-12-28"
     }
    }
   }

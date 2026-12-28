@@ -10,6 +10,7 @@ import {
   type BayrakTanimi,
   bayrak,
   bayrakDegisimi,
+  bayrakNedeni,
   GENEL,
   hex,
   ISARETCI,
@@ -309,6 +310,7 @@ export const LabIslemci = memo(function LabIslemci(p: Props) {
         ) : (
           <KompaktBayraklar durumlar={durumlar} flags={y.flags} />
         )}
+        <BayrakNedenleri durumlar={durumlar} flags={y.flags} a={p.aciklama} />
       </section>
     </div>
   );
@@ -471,6 +473,42 @@ function KompaktBayraklar(p: { durumlar: BayrakDurumu[]; flags: number }) {
         )}
       </p>
     </>
+  );
+}
+
+/** Son komutun belirlediği bayraklar neden bu değeri aldı (0.9.9). */
+function BayrakNedenleri(p: {
+  durumlar: BayrakDurumu[];
+  flags: number;
+  a: Aciklama | null;
+}) {
+  const komut =
+    p.a?.tur === "tek"
+      ? p.a.komut
+      : p.a?.tur === "toplam"
+        ? p.a.sonKomut?.komut
+        : undefined;
+  if (!komut) return null;
+  const l = p.durumlar.flatMap(({ b, d }) => {
+    if (d !== "degisti" && d !== "belirlendi") return [];
+    const n = bayrakNedeni(b.ad, bayrak(p.flags, b), komut);
+    return n ? [{ ad: b.ad, deger: bayrak(p.flags, b), n }] : [];
+  });
+  if (!l.length) return null;
+  return (
+    <details className="lab-bayrak-neden">
+      <summary>{cev("Bayraklar neden böyle?")}</summary>
+      <ul>
+        {l.map((x) => (
+          <li key={x.ad}>
+            <strong>
+              {x.ad} = {x.deger}:
+            </strong>{" "}
+            {x.n}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

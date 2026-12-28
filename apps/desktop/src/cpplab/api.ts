@@ -181,6 +181,11 @@ export class CppServisi {
   cDerle = (kaynak: string) => this.metinDerle("c_derle", kaynak);
   /** Arduino kitaplığıyla birleştirilmiş taslağı derler (0.9.7). */
   arduinoDerle = (kaynak: string) => this.metinDerle("arduino_derle", kaynak);
+  /**
+   * Kayıt çağrıları eklenmiş C++ metnini derler (0.9.9). Metin olarak öğrenci programı derleyen komut aynıdır;
+   * yalıtım ve sınırlar değişmez.
+   */
+  izlemeDerle = (kaynak: string) => this.metinDerle("arduino_derle", kaynak);
   private async metinDerle(
     komut: string,
     kaynak: string,

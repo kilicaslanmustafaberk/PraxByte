@@ -479,7 +479,7 @@ export const LESSONS = dersler(
         yan: '<div class="k">Kart</div>',
         k: ".k {\n  transition: transform 0.3s;\n}\n@media (prefers-reduced-motion: ___) {\n  .k {\n    transition: none;\n  }\n}",
         a: [["reduce"]],
-        o: [[".k", "say", 1]],
+        o: [["html", "sorgu", "tanindi"]],
         n: "reduce, hareketin azaltılmasının istendiğini söyler.",
         i: "“Azalt” fiilinin İngilizcesi.",
         t: [

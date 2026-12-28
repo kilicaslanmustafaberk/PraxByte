@@ -26,6 +26,9 @@
 [data-egitim="elektronik"] {
   --dil: var(--hat-elk);
 }
+[data-egitim="donanim"] {
+  --dil: var(--hat-don);
+}
 .pb-kapak {
   position: relative;
   display: block;

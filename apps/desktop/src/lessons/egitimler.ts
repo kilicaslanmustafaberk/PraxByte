@@ -9,7 +9,16 @@ import type { ProjectMeta } from "../projects/types.ts";
 import { CATALOG, type LessonMeta } from "./catalog.ts";
 
 export type Laboratuvar =
-  "asm" | "cpp" | "sql" | "js" | "web" | "git" | "py" | "c" | "devre";
+  | "asm"
+  | "cpp"
+  | "sql"
+  | "js"
+  | "web"
+  | "git"
+  | "py"
+  | "c"
+  | "devre"
+  | "donanim";
 
 interface EgitimTanimi {
   id: string;
@@ -84,6 +93,13 @@ const TANIMLAR: EgitimTanimi[] = [
       "Akımı, direnci ve LED’i tanı; sonra Arduino’ya yazdığın programla devreyi yönet.",
     ),
     lab: { tur: "devre", ad: cev("Devre ve Arduino laboratuvarı") },
+  },
+  {
+    id: "donanim",
+    tanim: cev(
+      "Bilgisayarın içindeki parçaları tanı, uyumlu parçalar seç, açılmayan bilgisayarda arızayı bul.",
+    ),
+    lab: { tur: "donanim", ad: cev("Donanım laboratuvarı") },
   },
 ];
 

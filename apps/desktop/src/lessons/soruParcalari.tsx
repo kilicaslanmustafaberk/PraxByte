@@ -19,6 +19,7 @@ export const SORULAR = {
   python: () => import("../sorular/python"),
   c: () => import("../sorular/c"),
   elektronik: () => import("../sorular/elektronik"),
+  donanim: () => import("../sorular/donanim"),
 } satisfies Record<SoruDili, unknown>;
 export const soruDili = (d: string): SoruDili =>
   d in SORULAR ? (d as SoruDili) : "cpp";

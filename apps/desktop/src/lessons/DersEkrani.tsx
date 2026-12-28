@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import { registerEscapeMenu } from "../app/escape";
 import type { DersPanelleri } from "../app/settings";
 import { updateSettings, useSettings } from "../app/settingsStore";
+import { bildirimAc } from "../bildirim/bildirim";
 import { cev, dersCevirisi } from "../dil";
 import { dersiCevir } from "../dil/dersCeviri.ts";
 import { Splitter } from "../prototype/Splitter";
@@ -522,6 +523,13 @@ function AltCubuk(props: {
           onClick={() => props.onMark({ review: !p.review })}
         >
           {p.review ? cev("✓ Tekrar çalışacağım") : cev("Tekrar çalışacağım")}
+        </button>
+        <button
+          type="button"
+          className="pb-button pb-button-sade"
+          onClick={() => bildirimAc({ kategori: "ders" })}
+        >
+          {cev("Hata bildir")}
         </button>
       </div>
       {komsu(e.dersler[i + 1], "sonraki")}

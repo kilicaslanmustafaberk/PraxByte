@@ -46,6 +46,9 @@ export function useCppDosyalari(
   const zaman = useRef<number | undefined>(undefined);
   const sira = useRef(Promise.resolve(true));
   const geciyor = useRef(false);
+  /** Ekrandan çıkılıyor; `geciyor` da açıktır. */
+  const ayriliyor = useRef(false);
+  const suren = useRef<Promise<void>>(Promise.resolve());
   const [cop, setCop] = useState<TrashedCppFile[]>([]);
   const [sonSilinen, setSonSilinen] = useState<string | null>(null);
   const sonAnahtar = profilId ? `cpp-son-${profilId}` : null;
@@ -167,8 +170,31 @@ export function useCppDosyalari(
     zaman.current = window.setTimeout(() => void kaydet(), 650);
     return true;
   }
-  async function gec(is: () => Promise<boolean>) {
-    if (geciyor.current) return;
+  /** Kayıt bitene kadar bekler ve editörü kilitler; kaydedilemezse editör açılır ve hata verir. */
+  async function ayrilmayaHazirla() {
+    // Dosya seçme, adlandırma ya da silme sürüyorsa önce o biter.
+    while (geciyor.current && !ayriliyor.current) await suren.current;
+    if (ayriliyor.current) return;
+    ayriliyor.current = true;
+    geciyor.current = true;
+    if (acik.current) editor.current?.setReadOnly(true);
+    if (!(await kaydet())) {
+      ayrilmadi();
+      throw new Error("kaydedilemedi");
+    }
+  }
+  function ayrilmadi() {
+    ayriliyor.current = false;
+    geciyor.current = false;
+    editor.current?.setReadOnly(!acik.current);
+  }
+  function gec(is: () => Promise<boolean>): Promise<void> {
+    if (geciyor.current) return Promise.resolve();
+    const p = gecIc(is);
+    suren.current = p.catch(() => {});
+    return p;
+  }
+  async function gecIc(is: () => Promise<boolean>) {
     geciyor.current = true;
     const ed = editor.current;
     if (acik.current) ed?.setReadOnly(true);
@@ -352,7 +378,8 @@ export function useCppDosyalari(
     surum: () => surum.current,
     degisti,
     kaydet,
-    gec,
+    ayrilmayaHazirla,
+    ayrilmadi,
     sec,
     isimler: [...belgeler.current.keys()].sort((a, b) =>
       a.localeCompare(b, "tr"),

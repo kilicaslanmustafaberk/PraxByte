@@ -4,12 +4,14 @@ import { cev, metinler } from "../dil";
 import { CATALOG, dersDili } from "../lessons/catalog";
 import { dizinYukle } from "../lessons/dizin";
 import { dersOzetleri, guncelSoru } from "../lessons/durum";
+import { egitimDurumu, sonEgitim } from "../lessons/egitimDurumu";
+import { EGITIMLER } from "../lessons/egitimler";
 import { haritaYukle } from "../lessons/harita";
 import { ogrenmeDurumu } from "../lessons/ogrenme";
 import { RenkliKod, SORULAR, soruDili } from "../lessons/soruParcalari";
 import type { LessonContent } from "../lessons/types";
 import { useProfileState } from "../profile/store";
-import { oku as soruKaydiOku } from "../sorular/kayit";
+import { bekleyenler, oku as soruKaydiOku } from "../sorular/kayit";
 import { tekrarOnerileri } from "../sorular/oneri";
 import { alanlar } from "../sorular/sinav";
 import type { TahminSorusu } from "../sorular/tip";
@@ -17,6 +19,7 @@ import { Icon } from "../ui/icons";
 import { type Baglam, useBaglam, type YardimDili, yardimAc } from "./baglam";
 import type { Kaynak } from "./cekirdek";
 import { dersKaynaklari, dogrulanamayanAdlar } from "./cekirdek";
+import { type KisiselSoru, kisiselNiyet, kisiselYanit } from "./kisisel";
 import { ModelKutusu } from "./ModelKutusu";
 import {
   type IstekEki,
@@ -128,7 +131,13 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
   const [kayitlar, setKayitlar] = useState<Kayit[]>(() =>
     saklanan.profil === active?.id ? saklanan.l : [],
   );
-  const [suren, setSuren] = useState(false);
+  const [suren, surenYaz] = useState(false);
+  /** Düğme yeniden çizilmeden ikinci kez basılırsa ikinci soru gönderilmez (Y05). */
+  const mesgul = useRef(false);
+  const setSuren = (v: boolean) => {
+    mesgul.current = v;
+    surenYaz(v);
+  };
   const [aranan, setAranan] = useState("");
   // Model yazarken görünen, kaynağı denetlenmiş bölüm; yanıt tamamlanınca listeye geçer.
   const [yazilan, setYazilan] = useState<string | null>(null);
@@ -142,6 +151,11 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
       tercihYaz(y);
       return y;
     });
+  /** Açık model soruyu yanıtlamadıysa nedeni; ardından gelen ders yanıtının başında yazılır (Y05). */
+  const gecis = useRef<string | null>(null);
+  /** Konuşma temizlenince ya da profil değişince artar; önceki konuşmanın süren işi yenisine yazamaz. */
+  const konusmaNo = useRef(0);
+  const buKonusma = konusmaNo.current;
   const yeniBasla = useRef(false);
   const [bolundu, setBolundu] = useState(false);
   // Seçim editörde yaşar; panel açıkken kısa aralıkla okunur, hiçbir yere yazılmaz.
@@ -190,6 +204,7 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
   useEffect(() => {
     if (profil.current === active?.id) return;
     profil.current = active?.id;
+    konusmaNo.current++;
     iptal.current?.abort();
     setKayitlar([]);
     setSecilen(null);
@@ -212,6 +227,24 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
     modelMetni?: string,
     istek?: ModelCagrisi,
   ) => {
+    if (konusmaNo.current !== buKonusma || profil.current !== active?.id)
+      return;
+    const neden = gecis.current;
+    gecis.current = null;
+    if (neden && yanit)
+      yanit = {
+        ...yanit,
+        parcalar: [
+          {
+            tur: "metin",
+            metin: cev(
+              "Bu yanıtı yapay zekâ yazmadı; hazır ders içeriğinden geldi. Neden: {0}",
+              neden,
+            ),
+          },
+          ...yanit.parcalar,
+        ],
+      };
     // Yanıta yer açılır; seçenekler tek tıkla geri gelir.
     setSecenekler(false);
     setAranan("");
@@ -239,7 +272,7 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
 
   /**
    * Açık modele sorar ve yanıtı listeye yazar. `false` dönerse çağıran, dersten gelen yanıtı gösterir:
-   * model yok, hazır değil ya da yanıtı denetimden geçmedi.
+   * model yok, hazır değil ya da yanıtı denetimden geçmedi. Model seçiliyken nedeni `gecis` taşır.
    */
   const modeleSor = async (
     baslik: string,
@@ -248,7 +281,16 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
     ek: IstekEki,
     b = baglam,
   ): Promise<boolean> => {
-    if (!model || (await modelDurumu(model)) !== "hazir") return false;
+    gecis.current = null;
+    if (!model) return false;
+    const hal = await modelDurumu(model, 5000);
+    if (hal !== "hazir") {
+      gecis.current =
+        hal === "yukleniyor"
+          ? cev("Model hâlâ yükleniyor.")
+          : cev("Model kapalı ya da yanıt vermiyor.");
+      return false;
+    }
     const denetim = new AbortController();
     iptal.current = denetim;
     let kismi = "";
@@ -273,7 +315,10 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
     });
     setYazilan(null);
     const durdu = denetim.signal.aborted;
-    if (!y.gecerli && !kismi) return durdu;
+    if (!y.gecerli && !kismi) {
+      if (!durdu) gecis.current = y.neden;
+      return durdu;
+    }
     const metni = y.gecerli ? y.metin : kismi;
     const dersler = y.gecerli
       ? [...new Set(y.kaynaklar.map((x) => x.dersId))]
@@ -307,11 +352,18 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
                 } as const,
               ]
             : []),
-          ...(durdu || !y.gecerli
+          ...(durdu || (y.gecerli && sonYanit?.son === "durduruldu")
             ? [{ tur: "metin", metin: m.durduruldu } as const]
-            : sonYanit?.son === "uzunluk"
-              ? [{ tur: "metin", metin: KESILDI() } as const]
-              : []),
+            : !y.gecerli
+              ? [
+                  {
+                    tur: "metin",
+                    metin: cev("Yanıt yarıda kaldı: {0}", y.neden),
+                  } as const,
+                ]
+              : sonYanit?.son === "uzunluk"
+                ? [{ tur: "metin", metin: KESILDI() } as const]
+                : []),
           ...(dersler.length
             ? []
             : [{ tur: "metin", metin: m.dayanaksiz } as const]),
@@ -324,6 +376,14 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
       [baslik, soru, kaynaklar, ek, b],
     );
     return true;
+  };
+
+  /** Yerine ders yanıtı konmayan durumda modelin neden yazmadığını söyler. */
+  const modelSustu = (baslik: string) => {
+    const neden = gecis.current;
+    gecis.current = null;
+    if (neden)
+      ekle(baslik, yokYanit(cev("Yapay zekâ yanıtlamadı: {0}", neden)));
   };
 
   /** Hazır seçeneğin model için kaynakları ve verisi. Kod gerekip de yoksa `null` döner. */
@@ -402,7 +462,7 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
 
   /** Editörde seçilen kod için soru. Dosyanın tamamı yalnız öğrenci işaretlediyse gider. */
   const secimSor = async (q: SecimSorusu) => {
-    if (suren || !dil || !baglam) return;
+    if (mesgul.current || !dil || !baglam) return;
     const tam = baglam.kod?.() ?? "";
     const s = secimBul(tam, secili, baglam.satir?.() ?? 1);
     if (!s) return;
@@ -434,7 +494,8 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
         },
         gorevli,
       );
-      if (!oldu && !olgu)
+      if (!oldu && olgu) modelSustu(m.modelAciklamasi);
+      else if (!oldu)
         ekle(
           baslik,
           yanitla(SECIM_YERINE[q], {
@@ -453,12 +514,13 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
   };
   /** Son yanıtın yerine aynı soruya yeni bir yanıt yazılır; olmazsa eski yanıt kalır. */
   const yenidenYanitla = async (k: Kayit) => {
-    if (suren || !k.istek) return;
+    if (mesgul.current || !k.istek) return;
     setSuren(true);
     try {
       const once = no.current;
       await modeleSor(...k.istek);
       if (no.current > once) setKayitlar((l) => l.filter((x) => x.no !== k.no));
+      else modelSustu(k.soru);
     } catch {
       ekle(k.soru, yokYanit(m.olmadi));
     } finally {
@@ -467,6 +529,7 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
     }
   };
   const yeniKonusma = () => {
+    konusmaNo.current++;
     iptal.current?.abort();
     yeniBasla.current = true;
     setBolundu(true);
@@ -474,6 +537,7 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
     kutu.current?.querySelector("textarea")?.focus();
   };
   const temizle = () => {
+    konusmaNo.current++;
     iptal.current?.abort();
     yeniBasla.current = false;
     setBolundu(false);
@@ -539,8 +603,38 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
     );
   };
 
+  /** Öğrencinin kendi çalışması; yalnız yerel kayıttan yanıtlanır, model kullanılmaz (0.9.9). */
+  const kisisel = async (s: KisiselSoru, soru: string) => {
+    if (mesgul.current) return;
+    if (!session || !active) return ekle(soru, yokYanit(m.profilYok));
+    setSuren(true);
+    try {
+      const durum = await ogrenmeDurumu(session);
+      const e = sonEgitim(EGITIMLER, durum) ?? EGITIMLER[0];
+      const d = e && egitimDurumu(e, durum);
+      const simdi = Date.now();
+      ekle(
+        soru,
+        kisiselYanit(s, {
+          durum,
+          dersler: CATALOG,
+          banka: EGITIMLER.map((x) => soruKaydiOku(active.id, x.id)),
+          siradaki: d && d.durum !== "tamam" ? d.siradaki : null,
+          vakti: e
+            ? bekleyenler(soruKaydiOku(active.id, e.id), simdi).length
+            : 0,
+          simdi,
+        }),
+      );
+    } catch {
+      ekle(soru, yokYanit(m.olmadi));
+    } finally {
+      setSuren(false);
+    }
+  };
+
   const sec = async (s: Secenek, yazilan = metin) => {
-    if (suren) return;
+    if (mesgul.current) return;
     const a = `${s}|${dersId}|${baglam?.uygulama?.id ?? ""}|${baglam?.ipuclari?.[0] ?? ""}`;
     const sira = sayac.current.get(a) ?? 0;
     sayac.current.set(a, sira + 1);
@@ -582,8 +676,10 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
       const olgu =
         s === "hata" && !yazilan.trim() ? olguYaniti(baglam, dil) : null;
       if (olgu) ekle(m.secenek[s], olgu);
-      if (!(await modelleSec(s, dayanak, hazir, yazilan, sira)) && !olgu)
-        ekle(m.secenek[s], hazir);
+      if (!(await modelleSec(s, dayanak, hazir, yazilan, sira))) {
+        if (olgu) modelSustu(m.modelAciklamasi);
+        else ekle(m.secenek[s], hazir);
+      }
     } catch {
       ekle(m.secenek[s], yokYanit(m.olmadi));
     } finally {
@@ -594,7 +690,12 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
   const sor = async (yazilan = metin, dugmeAdi = "") => {
     const soru = yazilan.trim();
     const baslik = dugmeAdi || soru;
-    if (!soru || suren) return;
+    if (!soru || mesgul.current) return;
+    const kendi = kisiselNiyet(soru);
+    if (kendi) {
+      setMetin("");
+      return kisisel(kendi, baslik);
+    }
     const istenen = niyet(soru);
     if (istenen) {
       setMetin("");
@@ -934,6 +1035,24 @@ export default function OgretmenPaneli(p: { onDers: (id: string) => void }) {
                 <summary>{m.diger}</summary>
                 <div>
                   {SECENEKLER.filter((s) => !SIK.includes(s)).map(dugme)}
+                  {/* Yerel kayıttan yanıtlanır; aynı soru kutuya da yazılabilir (0.9.9). */}
+                  {(
+                    [
+                      ["bugun", cev("Bugün ne çalışmalıyım?")],
+                      ["hafta", cev("Bu hafta ne yaptım?")],
+                      ["zayif", cev("Hangi konularda zorlanıyorum?")],
+                    ] as const
+                  ).map(([s, ad]) => (
+                    <button
+                      key={s}
+                      type="button"
+                      className="pb-button"
+                      disabled={suren}
+                      onClick={() => void kisisel(s, ad)}
+                    >
+                      {ad}
+                    </button>
+                  ))}
                 </div>
               </details>
             </div>

@@ -18,6 +18,8 @@ const metinleri = (x, l = []) => {
 	return l;
 };
 const dersler = await Promise.all(CATALOG.map(async (m) => [m, await m.load()]));
+const KISA = 170;
+const kisa = [], sorusuz = [];
 for (const [m, d] of dersler) {
 	const dil = m.course.id;
 	say[dil] ??= { ders: 0, neden: 0, gunluk: 0, terim: 0, yanlis: 0, kod: 0, sozcuk: 0 };
@@ -54,6 +56,10 @@ for (const [m, d] of dersler) {
 	if (ing) bak.push(`${m.id}: İngilizce sözcük olabilir (${ing[0]})`);
 	if (bolumler.some((b) => b.code)) s.kod++;
 	s.sozcuk += hepsi.split(/\s+/).length;
+	// 0.9.9: kısa anlatım ve sorusu olmayan ders. Bunlar hata değil, önce okunacak derslerin listesidir.
+	const n = hepsi.split(/\s+/).length;
+	if (n < KISA) kisa.push([n, m.id]);
+	if (!d.exercises.length) sorusuz.push(m.id);
 }
 for (const [t, l] of paragraf) if (l.length > 1) (new Set(l).size === 1 ? hata : bak).push(`yinelenen paragraf (${l.join(", ")}): ${t.slice(0, 80)}…`);
 for (const [, l] of ornek) if (l.length > 1) bak.push(`aynı kod örneği: ${l.join(", ")}`);
@@ -63,3 +69,6 @@ for (const x of hata) console.log("HATA", x);
 if (ayrinti) for (const x of bak) console.log("BAK ", x);
 console.log(`${dersler.length} ders, ${hata.length} hata, ${bak.length} elle bakılacak yer`);
 process.exitCode = hata.length ? 1 : 0;
+
+console.log(`kısa anlatım (${KISA} sözcükten az): ${kisa.length}; sorusuz ders: ${sorusuz.length}`);
+if (ayrinti) for (const l of [kisa.sort((a, b) => a[0] - b[0]).map(([n, id]) => `${id} (${n})`), sorusuz]) console.log(l.length ? `  ${l.join("\n  ")}\n` : "  yok\n");

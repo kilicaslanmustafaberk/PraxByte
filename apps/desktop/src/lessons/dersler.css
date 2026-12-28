@@ -30,3 +30,57 @@
 .pb-donem-gunler progress {
   width: 100%;
 }
+/* Süreç görseli (0.9.9): kutular yan yana, dar alanda alt alta. */
+.pb-surec {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+.pb-surec h3 {
+  margin-top: 0;
+}
+.pb-surec ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-surec li {
+  position: relative;
+  min-width: 0;
+  padding: 10px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.pb-surec li + li::before {
+  position: absolute;
+  top: 50%;
+  left: -23px;
+  color: var(--muted);
+  content: "→";
+  transform: translateY(-50%);
+}
+.pb-surec li[data-etkin] {
+  border-color: var(--secili-cizgi);
+}
+.pb-surec pre {
+  min-height: 3em;
+  margin: 6px 0 0;
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pb-surec p {
+  min-height: 3em;
+  margin: 12px 0;
+}
+.pb-surec .pb-izle-kumanda {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}

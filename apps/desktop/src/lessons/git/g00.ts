@@ -819,6 +819,23 @@ export const LESSONS = dersler(
         i: "Kaç farklı dosya adı var?",
         t: [[3, "bir.txt iki kez yazıldı ama tek dosyadır."]],
       },
+      {
+        s: "Yanlış adla açtığın dosyanın adını düzelttin, sonra yedeğini aldın. Sonunda klasörde kaç dosya vardır?",
+        b: [
+          "echo 'liste' > lsite.txt",
+          "mv lsite.txt liste.txt",
+          "cp liste.txt yedek.txt",
+          "rm yedek.txt",
+        ],
+        a: "Dosya",
+        o: "dosya",
+        n: "mv yeni dosya açmaz, adı değiştirir. Yedek de silindi: yalnız liste.txt kalır, 1.",
+        i: "mv ile cp arasındaki farkı düşün: hangisi eskisini yerinde bırakır?",
+        t: [
+          [2, "mv kopya bırakmaz; lsite.txt artık yok."],
+          [0, "Silinen yalnız yedek.txt."],
+        ],
+      },
     ],
     bosluk: [
       {

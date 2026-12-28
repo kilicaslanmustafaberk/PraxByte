@@ -1,5 +1,57 @@
 /** Ekran metinlerinin İngilizcesi (0.9.5). Anahtar, kaynaktaki Türkçe metindir. */
 export const ARAYUZ_EN: Record<string, string> = {
+  "Profilleri yönet": "Manage profiles",
+  "Adını, simgesini veya ilerlemesini yönetmek için bir profil seç.":
+    "Select a profile to manage its name, icon or progress.",
+  "{0} profilini yönet": "Manage the profile for {0}",
+  "Kaydedilmemiş çalışma var. Önce kaydı tamamla.":
+    "You have unsaved work. Finish saving first.",
+  "Profil açılamadı.": "Could not open the profile.",
+  "Yedek oluşturuldu ve doğrulandı.": "Backup created and verified.",
+  "Profil silindi.": "Profile deleted.",
+  "Profil güncellendi.": "Profile updated.",
+  "Yedek doğrulandı ve ilerleme sıfırlandı.":
+    "Backup verified and progress reset.",
+  "Profil bilgileri": "Profile details",
+  "Değişiklikleri kaydet": "Save changes",
+  "Profil yedeği oluştur": "Back up profile",
+  "İlerlemeyi yönet": "Manage progress",
+  "Bütün eğitimler": "All courses",
+  "Teknik İngilizce kartlarını da sıfırla":
+    "Also reset Technical English flashcards",
+  "İlerlemeyi sıfırla…": "Reset progress…",
+  "Profili sil…": "Delete profile…",
+  "{0} profili silinsin mi?": "Delete the profile for {0}?",
+  "{0} için ilerleme sıfırlansın mı?": "Reset progress for {0}?",
+  "Bu profilin ders kayıtları, notları, kodları, projeleri, devreleri, sohbetleri ve ayarları silinir. Diğer profiller ve ortak modeller etkilenmez.":
+    "This profile’s lessons, notes, code, projects, circuits, chats and settings will be deleted. Other profiles and shared models will be unaffected.",
+  "Önce doğrulanmış bir yedek oluştur": "Create a verified backup first",
+  "Onaylamak için profil adını yaz.": "Type the profile name to confirm.",
+  "Ders ilerlemesi, soru ve sınav geçmişi, tekrarlar, görev ve proje başarıları sıfırlanır.":
+    "This resets lesson progress, question and exam history, reviews, task and project results.",
+  "Notların, yer imlerin, kodların, taslakların, devrelerin, proje dosyaların, hedeflerin, sohbetlerin ve ayarların korunur.":
+    "Your notes, bookmarks, code, drafts, circuits, project files, goals, chats and settings will be kept.",
+  "Teknik İngilizce kartları da sıfırlanır.":
+    "Technical English flashcards will also be reset.",
+  "Teknik İngilizce kartların korunur.":
+    "Your Technical English flashcards will be kept.",
+  "Önce kalıcı bir yedek alınır. Doğrulanamazsa işlem durur. Geri dönmek için Ayarlar → Yedekler bölümünü kullan.":
+    "A permanent backup will be created first. If verification fails, the reset stops. To undo, use Settings → Backups.",
+  "Profili sil": "Delete profile",
+  "İlerlemeyi sıfırla": "Reset progress",
+  "Yapay zekâ isteğe bağlıdır. Temel dersler model olmadan da çalışır. Model diskte yer tutar ve açıkken bellek kullanır. Eski bilgisayarlarda kapalı tutabilirsin.":
+    "AI is optional. Core lessons work without a model. Models take up disk space and use memory while running. You can leave AI off on older computers.",
+  "“Yapay zekâyı kapat” ve “Bellekten çıkar” modeli durdurur. Dosya bilgisayarda kalır. “Modeli kaldır” dosyayı diskten siler.":
+    "“Turn off AI” and “Unload from memory” stop the model and keep the file. “Remove model” deletes the file from disk.",
+  "Diskte {0}": "{0} on disk",
+  "Yükleniyor…": "Loading…",
+  "Bellekte değil": "Not in memory",
+  "Modeli kaldır…": "Remove model…",
+  "Yarım indirmeyi temizle…": "Clear partial download…",
+  "{0} dosyası diskten silinecek ve {1} yer açılacak. Bu dosya tüm profillerde ortaktır. Yeniden kullanmak için tekrar indirmen gerekir. Sohbet geçmişi ve ders kayıtları korunur.":
+    "Removing {0} from disk frees {1}. All profiles share this file. You will need to download it again to use it. Chat history and lesson records are kept.",
+  "Model yönetimi": "Model management",
+  "Kaldır…": "Remove…",
   Bellek: "Memory",
   "Bit {0}": "Bit {0}",
   Anahtarlar: "Switches",
@@ -235,6 +287,18 @@ export const ARAYUZ_EN: Record<string, string> = {
   "Kurtarma kopyası oluşturuldu. Asıl kayıt hâlâ bekliyor.":
     "A recovery copy was created. The original save is still pending.",
   "Dosya seçimi iptal edildi.": "File selection was cancelled.",
+  "Windows kaydetme penceresi açılamadı. Metni panoya kopyalayabilirsin.":
+    "The Windows save window could not be opened. You can copy the text to the clipboard.",
+  "Bu konuma kaydedilemez. Bilgisayarındaki bir klasörü seç ve adı .txt ile bitir.":
+    "The copy cannot be saved to this location. Choose a folder on your computer and end the name with .txt.",
+  "Bu adda bir dosya var; üzerine yazılmadı. Yeni bir ad seç.":
+    "A file with this name exists; it was not overwritten. Choose a new name.",
+  "Bu klasöre yazma iznin yok. Başka bir klasör seç.":
+    "You do not have permission to write to this folder. Choose another folder.",
+  "Diskte yer kalmadığı için kopya oluşturulamadı. Başka bir disk seç.":
+    "The copy could not be created because the disk is full. Choose another disk.",
+  "Devre kaydedilemedi. Ctrl+S ile yeniden dene.":
+    "The circuit could not be saved. Press Ctrl+S to try again.",
   Not: "Note",
   Kod: "Code",
   "{0} panoya kopyalandı. Asıl kayıt hâlâ bekliyor.":
@@ -269,7 +333,6 @@ export const ARAYUZ_EN: Record<string, string> = {
   sağ: "right",
   "Eğitim modu": "Learning mode",
   "Sınav modu": "Exam mode",
-  "Kod laboratuvarı": "Code lab",
   "Taslaklar okunamadı. Kayıtlar değiştirilmedi.":
     "The drafts could not be read. The records were not changed.",
   "Taslaklar açılıyor…": "Opening the drafts…",
@@ -1223,8 +1286,8 @@ export const ARAYUZ_EN: Record<string, string> = {
     "The difference between a lab and the code editor",
   "Laboratuvar çalıştırıp gözlemlemek içindir: program çalışır ya da sorgu adım adım izlenir, değerlerin değiştiğini görürsün.":
     "A lab is for running and observing: a program runs or a query is followed step by step, and you see the values change.",
-  "Kod editörü okumak içindir: beş dilde örnek dosya açar ve satırları açıklar, kodu çalıştırmaz.":
-    "The code editor is for reading: it opens sample files in five languages and explains their lines; it does not run code.",
+  "Kod editörü okumak içindir: beş dilde örnek dosya açar ve satırları açıklar, kodu çalıştırmaz. Oradaki örneği ilgili laboratuvarda yeni çalışma olarak açabilirsin.":
+    "The code editor is for reading: it opens sample files in five languages and explains their lines; it does not run code. You can open a sample from there in its lab as new work.",
   "Kod editörünü aç": "Open the code editor",
   "Tur 1\nTur 2\nTur 3\n\nÇıkış kodu: 0": "Tur 1\nTur 2\nTur 3\n\nExit code: 0",
   "15\n\nProgram bitti.": "15\n\nThe program finished.",
@@ -3289,9 +3352,12 @@ export const ARAYUZ_EN: Record<string, string> = {
     "Off in this build. You can write and keep your own C++ files; the ready examples run.",
   "Kurulu ve doğrulandı.": "Installed and verified.",
   "Paketleri yeniden denetle": "Check the packages again",
-  "PraxByte’ı kapat.": "Close PraxByte.",
-  "C++ paketini kurulum paketindeki yönergeyle yeniden kur. Program Files klasörüne yazıldığı için Windows yönetici onayı ister.":
-    "Install the C++ package again with the instructions in the setup package. Windows asks for administrator approval because it writes to the Program Files folder.",
+  "Bu paket PraxByte kurulumuyla gelmez ve uygulama içinden henüz kurulamaz. Dersler, sorular ve kod editörü paket olmadan da çalışır; yalnız C, C++ ve Arduino programları çalıştırılamaz.":
+    "This package does not come with the PraxByte setup and cannot be installed from inside the app yet. Lessons, questions and the code editor work without it; only C, C++ and Arduino programs cannot run.",
+  "Paketi proje deposundan kuranlar için: PraxByte’ı kapat ve depodaki kurulum betiğini yeniden çalıştır. Betik Program Files klasörüne yazdığı için Windows yönetici onayı ister.":
+    "If you installed the package from the project repository: close PraxByte and run the install script in the repository again. Windows asks for administrator approval because the script writes to the Program Files folder.",
+  "Devre kurma ve ölçme bu paket olmadan da çalışır; yalnız Arduino kodun derlenemez. Paket PraxByte kurulumuyla gelmez ve uygulama içinden henüz kurulamaz.":
+    "You can still build and measure circuits without this package; only your Arduino code cannot be compiled. The package does not come with the PraxByte setup and cannot be installed from inside the app yet.",
   "PraxByte’ı olağan biçimde aç ve “Paketleri yeniden denetle” düğmesine bas.":
     "Open PraxByte normally and press “Check the packages again”.",
   "Dosyaları elle değiştirme ya da tek tek kopyalama; PraxByte değişmiş paketi güvenlik için kullanmaz.":
@@ -4738,8 +4804,8 @@ export const ARAYUZ_EN: Record<string, string> = {
     "Here git add takes only a file name, a dot or -A.",
   "Sanal depo git commit için -m, -am, --amend ve --no-edit seçeneklerini tanır.":
     "For git commit the practice repository knows -m, -am, --amend and --no-edit.",
-  "Gerçek Git burada ileti yazman için bir düzenleyici açar. Burada iletiyi -m ile ver: git commit -m “Ne yaptın”.":
-    "Real Git opens an editor for the message here. In this lab give the message with -m: git commit -m “What you did”.",
+  'Gerçek Git burada ileti yazman için bir düzenleyici açar. Burada iletiyi -m ile ver: git commit -m "Ne yaptın".':
+    'Real Git opens an editor for the message here. In this lab give the message with -m: git commit -m "What you did".',
   "Bu düzeltme son commit'i boş bırakır; Git de bunu geri çevirir. Commit'i tümüyle kaldırmak için: git reset HEAD~1":
     "This change would leave the last commit empty, and Git refuses that too. To remove the commit completely: git reset HEAD~1",
   "Commit çizgisi zaten ekranda duruyor. Metin listesi için git log --oneline yaz.":
@@ -4767,8 +4833,6 @@ export const ARAYUZ_EN: Record<string, string> = {
     "The same line was changed again after this commit, so the revert conflicts. The practice repository does not show revert conflicts. Revert the latest change first.",
   "Zorla gönderme (--force) arkadaşlarının commit'lerini silebilir. Sanal depo bunu yapmaz; önce git pull ile birleştir.":
     "A forced push (--force) can delete your teammates' commits. The practice repository does not do it; merge with git pull first.",
-  "Sanal depo git pull için --no-rebase ve --ff-only tanır.":
-    "For git pull the practice repository knows --no-rebase and --ff-only.",
   "Burada uzak deponun adı origin olmalı.":
     "Here the remote must be called origin.",
   "Burada git remote -v ve git remote add origin adres kullanılır.":
@@ -5081,8 +5145,6 @@ export const ARAYUZ_EN: Record<string, string> = {
     "Times are approximate; no timer runs.",
   "İki nokta (yerel:uzak) dalı uzakta başka bir adla gönderir. Sanal depo bunu yapmaz; dal adını tek başına yaz.":
     "A colon (local:remote) pushes the branch under another name. The virtual repository does not do this; write the branch name on its own.",
-  "PraxByte Python kodunu çalıştırmaz. Kodunu bilgisayarındaki Python ile dene; hata çıkarsa iletinin son satırını buraya yapıştır, birlikte okuyalım.":
-    "PraxByte does not run Python code. Try your code with Python on your computer; if an error appears, paste the last line of the message here and we will read it together.",
   "Okunaklı bir dille programlamaya başla, her adımı izle.":
     "Start programming in a readable language and watch every step.",
   "İki nokta eksik": "Missing colon",
@@ -5330,10 +5392,7 @@ export const ARAYUZ_EN: Record<string, string> = {
   "Motoru kapat": "Stop the engine",
   "Motor başlatılıyor. İlk açılışta veri klasörü hazırlandığı için on saniye kadar sürebilir.":
     "The engine is starting. The first start can take about ten seconds because the data folder is prepared.",
-  "{0} kurulu ve kapalı. Başlatınca örnek veritabanı kurulur.":
-    "{0} is installed and stopped. Starting it sets up the sample database.",
   "Motoru başlat": "Start the engine",
-  "Kaldır…": "Remove…",
   "Dosya denetleniyor ve açılıyor": "Checking and unpacking the file",
   "İniyor: {0} / {1}": "Downloading: {0} / {1}",
   "MySQL Community Server ücretsizdir ve isteğe bağlıdır. PraxByte onu kendi klasörüne açar; Windows hizmeti kurmaz, yönetici izni istemez.":
@@ -5351,8 +5410,6 @@ export const ARAYUZ_EN: Record<string, string> = {
   "Yeniden denetle": "Check again",
   "Oracle’ın sunucusundan {0} indirilecek ve dosyanın özeti denetlenecek. Açılınca diskte yaklaşık 260 MB yer tutar. MySQL, GPL sürüm 2 lisansıyla dağıtılır.":
     "{0} will be downloaded from Oracle’s server and the file’s checksum will be verified. Unpacked, it takes about 260 MB on disk. MySQL is distributed under the GPL version 2 licence.",
-  "MySQL ve içindeki örnek veritabanı silinecek. Derslerin, notların ve SQLite çalışmaların etkilenmez.":
-    "MySQL and its sample database will be deleted. Your lessons, notes and SQLite work are not affected.",
   İndir: "Download",
   "MySQL’i kaldır": "Remove MySQL",
   "Seçili metin varsa yalnız o bölüm çalışır.":
@@ -5362,8 +5419,6 @@ export const ARAYUZ_EN: Record<string, string> = {
   "{0}. satırdaki sorgu": "Query on line {0}",
   "çalıştı, {0} satır etkilendi": "done, {0} rows affected",
   "{0} ms sürdü.": "Took {0} ms.",
-  "Açık bir işlem var: COMMIT ile kaydet ya da ROLLBACK ile geri al.":
-    "A transaction is open: save it with COMMIT or undo it with ROLLBACK.",
   "Sorgunu yaz ve çalıştır; sonuç burada görünür.":
     "Write a query and run it; the result appears here.",
   "Önce motoru başlat.": "Start the engine first.",
@@ -5433,7 +5488,7 @@ export const ARAYUZ_EN: Record<string, string> = {
     "Your program runs on this computer in an area separate from the app. It cannot reach your files, your profile or the internet.",
   "Adımları göster": "Show the steps",
   "“Adım adım izle” düğmesine bas. Programın gerçekten çalışır; her satırda değişkenlerin değeri kaydedilir ve burada ileri geri gezilir.":
-    "Press “Step through”. Your program really runs; the values of the variables are recorded at every line and you can move back and forth here.",
+    "Press “Trace step by step”. Your program really runs; the values of the variables are recorded at every line and you can move back and forth here.",
   Tür: "Type",
   "Son değer": "Final value",
   "Program bittiğinde ana programdaki değişkenlerin türü ve son değeri burada görünür.":
@@ -5501,13 +5556,9 @@ export const ARAYUZ_EN: Record<string, string> = {
     "The file is intact: its checksum matches the published one.",
   "Dosyayı doğrula": "Verify the file",
   "İndir…": "Download…",
-  "Yarım dosyayı sil…": "Delete the partial file…",
   "Kaldırma onayı": "Removal confirmation",
-  "{0} dosyası bu bilgisayardan kalıcı olarak silinecek ve {1} yer açılacak. Yeniden kullanmak için baştan indirmen gerekir. Derslerin ve kayıtların etkilenmez.":
-    "The file {0} will be permanently deleted from this computer, freeing {1}. To use it again you must download it from scratch. Your lessons and records are not affected.",
   "Model kaldırıldı.": "Model removed.",
   "Evet, sil": "Yes, delete",
-  Modeller: "Models",
   "Bu bilgisayar: {0} RAM, {1}. Diskte {2} boş yer var.":
     "This computer: {0} RAM, {1}. {2} free on disk.",
   "ekran kartı belleği okunamadı": "graphics memory could not be read",
@@ -6082,8 +6133,8 @@ export const ARAYUZ_EN: Record<string, string> = {
     "Your program is compiled as C17 and runs in a closed environment on this computer; it cannot reach your files or the internet.",
   "Derleyici Clang’dir ve C17 standardını uygular; C++ yazımları hata verir. Standart kitaplık (stdio, stdlib, string, math, ctype, time, stdint gibi) kullanılabilir. Her program tek dosyadır. Programın açtığı dosyalar yalnız o çalıştırma sürerken bellekte durur. windows.h, system() ve iş parçacıkları yoktur; en çok 64 MB bellek kullanılır.":
     "The compiler is Clang and follows the C17 standard; C++ syntax gives an error. The standard library (such as stdio, stdlib, string, math, ctype, time, stdint) is available. Each program is a single file. Files the program opens stay in memory only while that run lasts. There is no windows.h, system() or threads; at most 64 MB of memory is used.",
-  "C programları, C++ laboratuvarının derleyici paketiyle çalışır. Paketi C++ laboratuvarındaki kurulum adımlarıyla kurabilirsin; dersler ve örnekler paket olmadan da okunur.":
-    "C programs run with the C++ lab’s compiler package. You can install the package with the setup steps in the C++ lab; lessons and examples can be read without it.",
+  "C programları, C++ laboratuvarının derleyici paketiyle çalışır. Paket PraxByte kurulumuyla gelmez ve uygulama içinden henüz kurulamaz; dersler ve örnekler paket olmadan da okunur.":
+    "C programs run with the compiler package of the C++ lab. The package does not come with the PraxByte setup and cannot be installed from inside the app yet; lessons and examples can be read without it.",
   "main fonksiyonu {0} döndürdü. 0 dışındaki değer, işin tamamlanmadığını bildirir.":
     "The main function returned {0}. A value other than 0 says the job was not completed.",
   "Derleyicinin uyarıları": "Compiler warnings",
@@ -6211,8 +6262,8 @@ export const ARAYUZ_EN: Record<string, string> = {
     "This is a merge commit. See its two parents with git log; ask for the difference with git diff.",
   "Sanal depo git tag için -a, -m, -l ve -d tanır.":
     "The virtual repository supports -a, -m, -l and -d for git tag.",
-  "Gerçek Git burada açıklama yazman için bir düzenleyici açar. Burada açıklamayı -m ile ver: git tag -a v1.0.0 -m “İlk sürüm”.":
-    "Real Git opens an editor here for the description. Here, give it with -m: git tag -a v1.0.0 -m “First release”.",
+  'Gerçek Git burada açıklama yazman için bir düzenleyici açar. Burada açıklamayı -m ile ver: git tag -a v1.0.0 -m "İlk sürüm".':
+    'Real Git opens an editor here for the description. Here, give it with -m: git tag -a v1.0.0 -m "First release".',
   "Sanal depo git stash push için yalnız -m tanır. Yeni dosyayı da kaldırmak için önce git add yaz.":
     "The virtual repository supports only -m for git stash push. To stash a new file as well, run git add first.",
   "Birleştirme sürerken stash kullanma; önce çakışmayı çöz.":
@@ -6435,7 +6486,6 @@ export const ARAYUZ_EN: Record<string, string> = {
   Şema: "Schematic",
   "Ölçü aleti": "Meter",
   Boyut: "Size",
-  Sığdır: "Fit",
   Ölç: "Measure",
   "Gerilim (V)": "Voltage (V)",
   "Direnç (Ω)": "Resistance (Ω)",
@@ -6482,14 +6532,11 @@ export const ARAYUZ_EN: Record<string, string> = {
   "{0} ({1} V)": "{0} ({1} V)",
   "delay sürerken program başka satıra geçmez; o sırada basılan düğme fark edilmez. millis ile yazılan programda loop durmadan döner ve bu pay sıfıra yaklaşır.":
     "While delay runs, the program does not move to another line; a button pressed meanwhile goes unnoticed. In a program written with millis, loop keeps turning and this share approaches zero.",
-  "Robot el": "Robot hand",
   "{0}: başparmak, açı {1}, kapanma %{2}": "{0}: thumb, angle {1}, closed {2}%",
   "{0}: dört parmak, açı {1}, kapanma %{2}":
     "{0}: four fingers, angle {1}, closed {2}%",
   "Başparmak servosu karşı yöne takılı (180° açık)":
     "The thumb servo is mounted the other way round (180° open)",
-  "Eğitim amaçlı mekanik benzetim: 0° açık, 180° kapalı sayılır. Sürtünme, ip esnemesi ve yük yoktur.":
-    "Mechanical simulation for learning: 0° counts as open and 180° as closed. There is no friction, string stretch or load.",
   "Kablo {0} ucundan başladı. İkinci deliğe bas.":
     "The wire started at {0}. Click the second hole.",
   "İki uç da aynı noktada; kablo eklenmedi.":
@@ -6655,4 +6702,1373 @@ export const ARAYUZ_EN: Record<string, string> = {
   "Kodun silinecek, yine de dön": "Your code will be deleted, go back anyway",
   "Buradaki çıktı modelin tahminidir ve yanlış olabilir. Kesin sonucu görmek için kodu laboratuvarda çalıştır.":
     "The output shown here is the model's prediction and may be wrong. Run the code in the lab to see the exact result.",
+  "“{0}” commit'inin getirdiği değişiklik hedef dalda zaten var. Gerçek Git bu commit'i atlar. Sanal depo atlamayı göstermez ve hiçbir şeyi değiştirmedi.":
+    "The change made by commit “{0}” is already on the target branch. Real Git skips this commit. The virtual repository does not show the skip and changed nothing.",
+  "Burada git cherry-pick tek bir commit alır: git cherry-pick kimlik":
+    "Here git cherry-pick takes a single commit: git cherry-pick id",
+  "Birleştirme sürerken cherry-pick yapılmaz; önce onu bitir.":
+    "You cannot cherry-pick during a merge; finish the merge first.",
+  "Önce bu dalda bir commit oluştur.": "Create a commit on this branch first.",
+  "Bu commit bulunduğun daldaki satırlarla çakışıyor. Gerçek Git burada durur; dosyayı düzeltip git cherry-pick --continue ya da --abort yazarsın. Sanal depo hiçbir şeyi değiştirmedi.":
+    "This commit conflicts with lines on your current branch. Real Git stops here; you fix the file and run git cherry-pick --continue or --abort. The virtual repository changed nothing.",
+  "Bu commit'in getirdiği değişiklik bulunduğun dalda zaten var; eklenecek bir şey yok. Sanal depo hiçbir şeyi değiştirmedi.":
+    "The change made by this commit is already on your current branch; there is nothing to add. The virtual repository changed nothing.",
+  "Sanal depo git pull için --rebase, --no-rebase ve --ff-only tanır; birini seç.":
+    "The virtual repository supports --rebase, --no-rebase and --ff-only for git pull; choose one.",
+  "Burada {0} iki dosya adı alır: {0} eski.txt yeni.txt":
+    "Here {0} takes two file names: {0} old.txt new.txt",
+  "Burada {0} klasörle değil, dosyayla çalışır.":
+    "Here {0} works with files, not folders.",
+  "Burada hedef olarak bir dosya adı yaz.":
+    "Type a file name as the target here.",
+  "HEAD (bulunduğun yer)": "HEAD (where you are)",
+  "Dallar, etiketler, stash": "Branches, tags, stash",
+  "commit yok": "no commit",
+  "Tek bir commit'i bu dala da ekler":
+    "Adds a single commit to this branch too",
+  "git reset biçimlerini karşılaştır": "Compare the forms of git reset",
+  "Son komutun etkisi": "Effect of the last command",
+  "Son komut neyi değiştirdi?": "What did the last command change?",
+  "Değişti: {0}": "Changed: {0}",
+  "Aynı kaldı": "Unchanged",
+  "Karşılaştırma için en az iki commit gerekir ve süren bir birleştirme olmamalıdır.":
+    "The comparison needs at least two commits and no merge in progress.",
+  "Üç komut deponun kopyasında denendi; senin depon değişmedi. Üçü de HEAD'i bir commit geri taşır, fark hazırlık alanı ve dosyalardadır.":
+    "The three commands were tried on a copy of your repository; yours did not change. All three move HEAD back by one commit. They differ in the staging area and the files.",
+  "--hard şu dosyalardaki işi klasöründen siler: {0}. Commit edilmemiş değişiklik geri gelmez.":
+    "--hard removes the work in these files from your folder: {0}. Uncommitted changes do not come back.",
+  "Hareket sensörü": "Motion sensor",
+  "Mesafe sensörü": "Distance sensor",
+  Röle: "Relay",
+  "{0} için koruma diyodu yok": "{0} has no protection diode",
+  "Motor ve röle bobini, akım kesildiği anda ters yönde yüksek bir gerilim üretir. Benzetim bu darbeyi hesaplamaz; gerçekte {0} bozulabilir.":
+    "A motor or relay coil produces a high reverse voltage the moment its current is cut. The simulation does not calculate this spike; in reality {0} may be damaged.",
+  "İki ucuna ters bir diyot bağla: çizgili uç artı yana, öteki uç transistörün kolektörüne.":
+    "Connect a reversed diode across its two ends: the striped end to the positive side, the other end to the transistor's collector.",
+  "Elektriği dönme hareketine çevirir. Akımı kart bacağının verebileceğinden büyüktür; transistör ya da röle üzerinden sürülür.":
+    "Turns electricity into rotation. It needs more current than a board pin can supply, so it is driven through a transistor or a relay.",
+  "Motoru doğrudan kart bacağına bağlamak: bacak zorlanır.":
+    "Connecting the motor straight to a board pin: the pin is overloaded.",
+  "Uçlarına ters diyot koymamak: motor durunca oluşan gerilim transistörü bozar.":
+    "Leaving out the reversed diode: the voltage produced when the motor stops damages the transistor.",
+  "Bobin çekince ortak uç, normalde kapalı uçtan ayrılıp normalde açık uca geçer. Bobin ile anahtar arasında elektrik bağlantısı yoktur.":
+    "When the coil pulls in, the common terminal leaves the normally closed contact and moves to the normally open one. There is no electrical connection between the coil and the switch.",
+  "Bobini doğrudan kart bacağına bağlamak: yaklaşık 70 mA ister, bacak 40 mA’den fazlasını taşımaz.":
+    "Connecting the coil straight to a board pin: it needs about 70 mA, and a pin cannot carry more than 40 mA.",
+  "Yükü bobin uçlarına bağlamak; yük kontak uçlarından geçer.":
+    "Connecting the load to the coil terminals; the load goes through the contact terminals.",
+  "Yükü yanlış kontağa bağlamak: normalde kapalı uç, röle çalışmazken akım geçirir.":
+    "Connecting the load to the wrong contact: the normally closed one conducts while the relay is off.",
+  "Hareket görünce çıkışını 3,3 V yapar; kart bunu HIGH okur. Gerçek modül hareket bittikten sonra çıkışını birkaç saniye daha HIGH tutar; benzetimde çıkış hemen düşer.":
+    "When it sees motion it sets its output to 3.3 V, which the board reads as HIGH. The real module keeps the output HIGH for a few more seconds after motion ends; in the simulation the output drops at once.",
+  "Çıkışı analog değer sanmak: yalnız iki durumu vardır.":
+    "Treating the output as an analog value: it has only two states.",
+  "Besleme ucunu bağlamamak; çıkış hiç değişmez.":
+    "Leaving the supply terminal unconnected; the output never changes.",
+  "Tetik ucuna en az 10 µs HIGH verilince ses gönderir. pulseIn ile ölçülen süre 58’e bölününce uzaklık santimetre olarak çıkar.":
+    "It sends a sound when the trigger terminal is held HIGH for at least 10 µs. Divide the time measured with pulseIn by 58 to get the distance in centimetres.",
+  "Tetik darbesi vermeden pulseIn çağırmak: sonuç 0 olur.":
+    "Calling pulseIn without a trigger pulse: the result is 0.",
+  "Tetik ile yankı uçlarını karıştırmak.":
+    "Mixing up the trigger and echo terminals.",
+  "Dönen 0’ı “engel çok yakın” sanmak; 0, yankı gelmedi demektir.":
+    "Reading a returned 0 as “the obstacle is very close”; 0 means no echo came back.",
+  "DC motor": "DC motor",
+  "Gerilim verilince döner; uçları yer değiştirince ters yöne döner. Burada 30 Ω’luk sabit bir yük sayılır.":
+    "Spins when given a voltage; swapping its ends reverses the direction. Here it is treated as a fixed 30 Ω load.",
+  "Röle (5 V)": "Relay (5 V)",
+  "bobin, birinci uç": "coil, first terminal",
+  "bobin, ikinci uç": "coil, second terminal",
+  "normalde kapalı uç (NC)": "normally closed terminal (NC)",
+  "ortak uç (COM)": "common terminal (COM)",
+  "normalde açık uç (NO)": "normally open terminal (NO)",
+  "Bobininden akım geçince içindeki anahtarı çeker. Küçük bir devre, ondan ayrı duran başka bir devreyi açıp kapatır.":
+    "Current through its coil pulls the switch inside. A small circuit turns a separate circuit on and off.",
+  "Hareket sensörü (PIR)": "Motion sensor (PIR)",
+  "hareket çıkışı": "motion output",
+  "Önünde hareket var": "Motion in front of it",
+  "Önünde sıcak bir cisim hareket edince çıkışını HIGH yapar.":
+    "Sets its output HIGH when something warm moves in front of it.",
+  "Mesafe sensörü (HC-SR04)": "Distance sensor (HC-SR04)",
+  "besleme (Vcc)": "supply (Vcc)",
+  "tetik (Trig)": "trigger (Trig)",
+  "yankı (Echo)": "echo (Echo)",
+  "toprak (Gnd)": "ground (Gnd)",
+  "Engelin uzaklığı": "Distance to the obstacle",
+  "Duyulmayan bir ses gönderir; sesin engelden dönmesi ne kadar sürdüyse yankı ucunu o kadar süre HIGH tutar.":
+    "Sends an inaudible sound and holds the echo terminal HIGH for as long as the sound took to come back from the obstacle.",
+  "Kaynak ve kart": "Supply and board",
+  "Temel parçalar": "Basic parts",
+  "Düğme ve sensör": "Buttons and sensors",
+  "Işık ve ses": "Light and sound",
+  "Hareket ve anahtarlama": "Motion and switching",
+  "Yaya geçidi (butonlu)": "Pedestrian crossing (with button)",
+  "Yaya butonuna bas. Araç ışığı sarıya, sonra kırmızıya geçer; ancak ondan sonra yayaya yeşil yanar.":
+    "Press the pedestrian button. The car light turns yellow, then red; only then does the pedestrian light turn green.",
+  "Araçlara yeşil yanarken yayaya kırmızı yanar; tersi de doğrudur.":
+    "While cars have green, pedestrians have red, and the other way round.",
+  "Butona basınca önce sarı, sonra kırmızı yanar.":
+    "Pressing the button lights yellow first, then red.",
+  "Yaya geçtikten sonra ışıklar kendiliğinden başa döner.":
+    "After the crossing time the lights return to the start on their own.",
+  "Işıkların birlikte aldığı her görünüme bir sayı ver: 0 araç geçer, 1 sarı, 2 yaya geçer.":
+    "Give a number to each combination of lights: 0 cars go, 1 yellow, 2 pedestrians go.",
+  "Duruma ne zaman girildiğini millis ile sakla; süre dolunca sıradakine geç.":
+    "Store when the state was entered using millis; move to the next one when the time is up.",
+  "Basıştan sonra 1 saniye sarı, ardından 4 saniye yaya yeşili görünür. O sırada yeniden basmak bir şeyi değiştirmez.":
+    "After the press you see 1 second of yellow, then 4 seconds of pedestrian green. Pressing again during that time changes nothing.",
+  "Park sensörü (HC-SR04)": "Parking sensor (HC-SR04)",
+  "Mesafe sensörünü seç ve engelin uzaklığını değiştir. Uzaklık seri monitörde yazar; 50 cm’nin altında uyarı sesi başlar.":
+    "Select the distance sensor and change how far the obstacle is. The distance is printed in the serial monitor; below 50 cm the warning sound starts.",
+  "Uzaklık santimetre olarak yazılır.":
+    "The distance is printed in centimetres.",
+  "50 cm’den uzakta ses yoktur; yaklaştıkça ses sıklaşır.":
+    "There is no sound beyond 50 cm; the beeps get faster as it comes closer.",
+  "Yankı gelmezse “engel yok” yazılır, 0 cm yazılmaz.":
+    "If no echo comes back, “engel yok” (no obstacle) is printed, not 0 cm.",
+  "Önce tetik ucuna 10 mikrosaniyelik bir HIGH ver, hemen ardından pulseIn ile yankıyı ölç.":
+    "First hold the trigger HIGH for 10 microseconds, then measure the echo right away with pulseIn.",
+  "Ses 1 cm’yi yaklaşık 29 mikrosaniyede alır; gidip geldiği için süreyi 58’e böl.":
+    "Sound travels 1 cm in about 29 microseconds; since it goes there and back, divide the time by 58.",
+  "120 cm’de sessizdir. 30 cm’de LED yanar ve kesik ses gelir. 10 cm’de ses belirgin biçimde sıklaşır. 400 cm’de sensör yankı duymaz.":
+    "It is silent at 120 cm. At 30 cm the LED lights and it beeps. At 10 cm the beeps are clearly faster. At 400 cm the sensor hears no echo.",
+  "Akıllı aydınlatma": "Smart lighting",
+  "Hareket sensörünü seçip hareketi aç, sonra ortam ışığını değiştir. Lamba yalnız karanlıkta ve hareket varken yanar.":
+    "Select the motion sensor and turn motion on, then change the ambient light. The lamp lights only in the dark and with motion.",
+  "Aydınlıkta hareket olsa da lamba yanmaz.":
+    "In bright light the lamp stays off even with motion.",
+  "Karanlıkta hareket görülünce yanar.":
+    "In the dark it lights when motion is seen.",
+  "Hareket bitince hemen değil, 2 saniye sonra söner.":
+    "It goes off 2 seconds after motion ends, not immediately.",
+  "İki koşul birden gerekir: && kullan.": "Both conditions are needed: use &&.",
+  "Son hareketin zamanını millis ile sakla ve geçen süreye bak.":
+    "Store the time of the last motion with millis and check how long ago it was.",
+  "Işık %20 iken hareket açılınca lamba yanar; kapatınca 2 saniye daha yanar. Işık %90 iken hiç yanmaz.":
+    "With light at 20%, turning motion on lights the lamp; after turning it off the lamp stays on for 2 more seconds. At 90% it never lights.",
+  "DC motor hız denetimi": "DC motor speed control",
+  "Potansiyometreyi çevir: motorun hızı değişir. Diyodu kaldır ve bulgular bölümünde ne yazdığını oku.":
+    "Turn the potentiometer: the motor's speed changes. Remove the diode and read what the findings section says.",
+  "Motor kart bacağından değil, transistör üzerinden beslenir.":
+    "The motor is powered through the transistor, not from a board pin.",
+  "Potansiyometre sıfırdayken motor durur, sondayken en hızlı döner.":
+    "With the potentiometer at zero the motor stops; at the end it spins fastest.",
+  "analogRead 0–1023, analogWrite 0–255 arasındadır; map ile çevir.":
+    "analogRead goes from 0 to 1023, analogWrite from 0 to 255; convert with map.",
+  "PWM yalnız 3, 5, 6, 9, 10 ve 11 numaralı bacaklarda vardır.":
+    "Only pins 3, 5, 6, 9, 10 and 11 have PWM.",
+  "Potansiyometre ortadayken motorun ortalama gerilimi 5 V’un yaklaşık yarısıdır; ölçü aletiyle motorun iki ucundan ölç.":
+    "With the potentiometer in the middle, the motor's average voltage is about half of 5 V; measure across the motor's two ends with the meter.",
+  "Röle ile ayrı bir devreyi açmak":
+    "Switching a separate circuit with a relay",
+  "9 voltluk lamba devresinin karta hiç kablosu yok. Butona bas: röle çeker ve lamba yanar.":
+    "The 9 V lamp circuit has no wire to the board. Press the button: the relay pulls in and the lamp lights.",
+  "Lamba devresi ile kart arasında kablo yoktur.":
+    "There is no wire between the lamp circuit and the board.",
+  "Buton basılıyken lamba yanar, bırakınca söner.":
+    "The lamp is on while the button is held and goes off when released.",
+  "Lambayı normalde kapalı uca (NC) taşırsan davranış tersine döner; dene.":
+    "If you move the lamp to the normally closed terminal (NC), the behaviour reverses; try it.",
+  "Bobin 70 mA kadar ister; kart bacağı bunu veremez, transistör verir.":
+    "The coil needs about 70 mA; a board pin cannot supply that, a transistor can.",
+  "Basınca röle “çekti” yazar, ortak uç normalde açık uca geçer ve LED’den yaklaşık 15 mA geçer.":
+    "When pressed, the relay shows “pulled in”, the common terminal moves to the normally open one, and about 15 mA flows through the LED.",
+  "Şifreli kapı": "Door with a passcode",
+  "Seri monitöre 2580 yazıp gönder. Doğru şifrede kapı açılır, 3 saniye sonra kapanır. Üç yanlışta sistem 5 saniye beklemeye geçer.":
+    "Type 2580 in the serial monitor and send it. The right code opens the door, which closes after 3 seconds. After three wrong codes the system waits 5 seconds.",
+  "Doğru şifre kapıyı açar; kapı süre dolunca kendiliğinden kapanır.":
+    "The right code opens the door; it closes on its own when the time is up.",
+  "Yanlış şifre kapıyı açmaz ve kalan hak yazılır.":
+    "A wrong code does not open the door, and the remaining tries are printed.",
+  "Üç yanlıştan sonra doğru şifre de bir süre kabul edilmez.":
+    "After three wrong codes even the right one is refused for a while.",
+  "Gelen satırı Serial.readStringUntil('\\n') ile oku ve trim ile temizle.":
+    "Read the incoming line with Serial.readStringUntil('\\n') and clean it with trim.",
+  "Beklemeyi delay ile değil millis ile say; yoksa bu sırada yazılanlar birikir.":
+    "Count the wait with millis, not delay; otherwise what is typed meanwhile piles up.",
+  "Servo kapalıyken 0°, açıkken 90° gösterir. Şifre programın içinde yazılıdır; gerçek bir kilitte bu yeterince güvenli değildir.":
+    "The servo shows 0° when closed and 90° when open. The code is written inside the program; that is not secure enough for a real lock.",
+  "Robot el: tutuş hareketleri": "Robot hand: grips",
+  "Seri monitörden bir harf gönder: a açık el, y yumruk, k kıskaç, i işaret (başparmak yukarı). İki servo birbirinden bağımsız gider.":
+    "Send a letter from the serial monitor: a open hand, y fist, k pinch, i sign (thumb up). The two servos move independently.",
+  "Her tutuşta başparmak ve parmaklar kendi açısına gider.":
+    "In every grip the thumb and the fingers go to their own angles.",
+  "El bir tutuştan ötekine birden değil, adım adım geçer.":
+    "The hand moves from one grip to another step by step, not all at once.",
+  "Bilinmeyen bir harf eli hareket ettirmez.":
+    "An unknown letter does not move the hand.",
+  "Her servo için bir hedef açı ve bir şimdiki açı sakla.":
+    "Keep a target angle and a current angle for each servo.",
+  "Yeni bir tutuş eklemek için hedefSec içine bir satır yaz: örneğin bardak tutuşu için 110 ve 130.":
+    "To add a new grip, write a branch in hedefSec: for example 110 and 130 for holding a glass.",
+  "y gönderince iki kapanma da %100’e yaklaşır; k gönderince başparmak ile parmaklar yarıda buluşur; i gönderince parmaklar kapanır, başparmak açık kalır.":
+    "Sending y brings both closures close to 100%; k makes the thumb and fingers meet halfway; i closes the fingers and leaves the thumb open.",
+  "Neden?": "Why?",
+  "Ne zaman tamam sayılır?": "When does it count as done?",
+  "Beklenen davranış:": "Expected behaviour:",
+  "Parça ara": "Search parts",
+  "Bu adla bir parça yok.": "No part with this name.",
+  "Sayıları çiz": "Plot the numbers",
+  "Akım (A), kablonun yerine girerek": "Current (A), in place of a wire",
+  "Süreklilik (kablo sağlam mı?)": "Continuity (is the wire sound?)",
+  "Mantık probu (HIGH / LOW)": "Logic probe (HIGH / LOW)",
+  "Mantık düzeyini görmek için devreyi çalıştır.":
+    "Run the circuit to see the logic level.",
+  "{0}: boşta. Hiçbir kaynağa bağlı değil; kart bu ucu rastgele okur.":
+    "{0}: floating. It is not connected to any source; the board reads it at random.",
+  "{0}: {1} V, {2}.": "{0}: {1} V, {2}.",
+  "HIGH okunur": "reads as HIGH",
+  "LOW okunur": "reads as LOW",
+  "belirsiz bölge: HIGH de LOW da okunabilir":
+    "undefined region: may read as HIGH or LOW",
+  "Akımı ölçmek için önce devreyi çalıştır.":
+    "Run the circuit first to measure current.",
+  "Bu iki uç arasında doğrudan kablo yok. Ampermetre bir kablonun yerine girer; aynı kablonun iki ucunu seç.":
+    "There is no direct wire between these terminals. An ammeter takes the place of a wire; pick the two ends of the same wire.",
+  "{0} ucundan {1} ucuna {2} geçiyor.": "{2} flows from {0} to {1}.",
+  "Bağlı: iki uç arasında kesintisiz yol var (gerçek alet öter).":
+    "Connected: there is an unbroken path between the terminals (a real meter beeps).",
+  "Ötmez: arada {0}Ω var. Süreklilik yalnız 50 Ω’un altında yol sayar.":
+    "No beep: there is {0}Ω in between. Continuity counts only paths below 50 Ω.",
+  "Kopuk: iki uç arasında yol yok.":
+    "Open: there is no path between the terminals.",
+  "Düzeyini görmek istediğin uca bas.":
+    "Press the terminal whose level you want to see.",
+  "Gerçek ampermetrenin iç direnci çok küçüktür. Pilin iki ucuna doğrudan değdirirsen kısa devre olur; burada alet yalnız kablonun yerine girer.":
+    "A real ammeter has a very small internal resistance. Touching it straight across a battery is a short circuit; here the meter only takes the place of a wire.",
+  "Basitleştirilmiş model: motor 30 Ω’luk sabit bir yüktür ve hızı gerilimle orantılıdır. Gerçek motor kalkışta daha çok akım çeker, yüke göre yavaşlar.":
+    "Simplified model: the motor is a fixed 30 Ω load and its speed is proportional to the voltage. A real motor draws more current when starting and slows down under load.",
+  "Basitleştirilmiş model: bobin 70 Ω’dur ve 3,5 V’un üstünde çeker. Çekme süresi ve kontak sıçraması yoktur.":
+    "Simplified model: the coil is 70 Ω and pulls in above 3.5 V. There is no pull-in time or contact bounce.",
+  "açık el": "open hand",
+  yumruk: "fist",
+  "kıskaç: başparmak ile parmaklar buluşur": "pinch: thumb and fingers meet",
+  "işaret: başparmak yukarıda": "sign: thumb up",
+  "başparmak kapalı, parmaklar açık": "thumb closed, fingers open",
+  Başparmak: "Thumb",
+  "Dört parmak": "Four fingers",
+  "Tutuş: {0}": "Grip: {0}",
+  "hız %{0}, {1}": "speed {0}%, {1}",
+  duruyor: "stopped",
+  çekti: "pulled in",
+  bıraktı: "released",
+  "hareket var": "motion",
+  "hareket yok": "no motion",
+  "çekti: ortak uç normalde açık uca bağlı":
+    "pulled in: common is connected to normally open",
+  "bıraktı: ortak uç normalde kapalı uca bağlı":
+    "released: common is connected to normally closed",
+  "Çizilecek sayı yok. Programında Serial.println(değer); yaz; her satır grafikte bir noktadır.":
+    "There are no numbers to plot. Write Serial.println(value); in your program; each line is one point on the graph.",
+  "{0}: son {1}, en az {2}, en çok {3}":
+    "{0}: last {1}, lowest {2}, highest {3}",
+  "{0}. sayı": "number {0}",
+  "Döngüde sıradaki öğe var; gövde çalışacak.":
+    "The loop has a next item; the body will run.",
+  "Öğeler bitti; döngüden çıkılıyor.": "No items left; leaving the loop.",
+  "Koşul doğru (True); içindeki satırlar çalışacak.":
+    "The condition is True; the lines inside will run.",
+  "Koşul yanlış (False); içindeki satırlar atlanıyor.":
+    "The condition is False; the lines inside are skipped.",
+  "Program çoktan çalıştı; burada kaydı izliyorsun. Geri gitmek programı geri almaz, o andaki görüntüsünü gösterir.":
+    "The program has already run; you are watching the recording. Going back does not undo the program, it shows how things looked at that moment.",
+  "Programın okuyacağı girdi": "Input the program will read",
+  "Programın gerçekten çalışır; her satırdan önce değişkenlerin, nesnelerin ve işaretçilerin durumu kaydedilir ve burada ileri geri gezilir.":
+    "Your program really runs; the state of variables, objects and pointers is recorded before every line, and you can move back and forth through it here.",
+  "Kayıt sınırına gelindi; program orada durduruldu.":
+    "The recording limit was reached; the program was stopped there.",
+  "“Adım adım izle” düğmesine bas. Programın gerçekten çalışır; her satırdan önce değişkenlerin, dizilerin ve ayrılan belleğin durumu kaydedilir. Klavyeden okuyan programda önce “Hazır yanıtlar” bölümünü doldur.":
+    "Press “Trace step by step”. Your program really runs; the state of variables, arrays and allocated memory is recorded before every line. If the program reads from the keyboard, fill in “Prepared answers” first.",
+  "Genel değişkenler": "Global variables",
+  "goto ve etiketli atlamalar adım adım izlenemez.":
+    "goto and labelled jumps cannot be traced step by step.",
+  "setjmp ve longjmp kullanan program adım adım izlenemez.":
+    "A program that uses setjmp and longjmp cannot be traced step by step.",
+  "Fonksiyonun içindeki #if, #ifdef gibi satırlar adım adım izlenemez.":
+    "Lines such as #if and #ifdef inside a function cannot be traced step by step.",
+  "Programda main fonksiyonu bulunamadı.":
+    "No main function was found in the program.",
+  "Ayraçların eşi bulunamadı; önce programı çalıştırıp hataları düzelt.":
+    "A bracket has no match; run the program first and fix the errors.",
+  "Bu programda izleyicinin desteklemediği bir yazım var. Program normal olarak çalıştırılabilir.":
+    "This program uses something the stepper does not support. It can still be run normally.",
+  "{0}. kutu ikinci kez free ile bırakıldı. Bu bir hatadır: C’de sonucu tanımsızdır.":
+    "Box {0} was released with free a second time. This is an error: its result is undefined in C.",
+  "free ile bırakılmış {0}. kutuya yazıldı. Bu bir hatadır: orası artık programın değildir.":
+    "Box {0} was written to after free. This is an error: that memory no longer belongs to the program.",
+  "Program burada durdu: {0}. Görünen değerler, hatadan hemen önceki değerlerdir.":
+    "The program stopped here: {0}. The values shown are from just before the error.",
+  "Kayıt sınırına gelindi; sonraki adımlar kaydedilmedi. Döngüyü daha az döndürerek yeniden izleyebilirsin.":
+    "The recording limit was reached; later steps were not recorded. Run the loop fewer times and step through again.",
+  "Program biterken {0} heap bloğu free ile bırakılmamış durumda.":
+    "When the program ends, {0} heap blocks have not been released with free.",
+  "Program bir kez gerçekten çalıştı; burada kaydı izliyorsun. Geri gitmek programı geri almaz. Değerler ve adresler programın kapalı ortamdaki gerçek belleğinden okunur; başka bir çalıştırmada adresler değişebilir. “?”, değer verilmemiş yerdir.":
+    "The program really ran once; you are watching the recording. Going back does not undo the program. Values and addresses are read from the program's real memory in its closed environment; addresses may differ in another run. “?” marks a place that was never given a value.",
+  "Şablon ve constexpr fonksiyonların içi tek adımda geçilir. Heap bölümünde yalnız görünen işaretçilerin gösterdiği yerler çizilir.":
+    "The inside of template and constexpr functions is passed in one step. The heap section shows only places that visible pointers point to.",
+  "Sonuç 0 çıktı.": "The result was 0.",
+  "Sonuç 0 değil.": "The result is not 0.",
+  "Sonucun en soldaki biti 1; işaretli okununca sonuç negatiftir.":
+    "The leftmost bit of the result is 1; read as signed, the result is negative.",
+  "Sonucun en soldaki biti 0; işaretli okununca sonuç negatif değildir.":
+    "The leftmost bit of the result is 0; read as signed, the result is not negative.",
+  "Sonucun alt baytında 1 olan bitlerin sayısı çift.":
+    "The low byte of the result has an even number of 1 bits.",
+  "Sonucun alt baytında 1 olan bitlerin sayısı tek.":
+    "The low byte of the result has an odd number of 1 bits.",
+  "{0} bir mantık komutudur; bu bayrağı her zaman 0 yapar.":
+    "{0} is a logic instruction; it always sets this flag to 0.",
+  "Dışarı kayan son bit {0} idi.": "The last bit shifted out was {0}.",
+  "Çıkarmada ödünç alındı; işaretsiz okununca ilk sayı küçük kaldı.":
+    "The subtraction needed a borrow; read as unsigned, the first number was smaller.",
+  "Çıkarmada ödünç alınmadı.": "The subtraction needed no borrow.",
+  "Toplam bu genişliğe sığmadı; bir elde oluştu.":
+    "The sum did not fit in this width; a carry was produced.",
+  "Toplam bu genişliğe sığdı; elde oluşmadı.":
+    "The sum fits in this width; no carry was produced.",
+  "İşaretli sonuç bu genişliğe sığmadı; işareti yanlış görünür.":
+    "The signed result did not fit in this width; its sign looks wrong.",
+  "İşaretli sonuç bu genişliğe sığdı.": "The signed result fits in this width.",
+  "Alt dört bitten üst dört bite elde ya da ödünç geçti.":
+    "A carry or borrow passed between the low four bits and the high four bits.",
+  "Alt dört bitten üst dört bite elde ya da ödünç geçmedi.":
+    "No carry or borrow passed between the low four bits and the high four bits.",
+  "Bayraklar neden böyle?": "Why are the flags like this?",
+  "Kodunun sonucunu görmek için Python laboratuvarında “Çalıştır” düğmesini kullan; Python uygulamanın içindedir. Beklediğin çıktıyla karşılaştır. Farklıysa “Adım adım izle” ile değişkenlerin değerine bak. Hata çıkarsa iletinin son satırını buraya yapıştır.":
+    "To see the result of your code, use the “Run” button in the Python lab; Python is built into the app. Compare it with the output you expect. If it differs, use “Trace step by step” to look at the values of the variables. If there is an error, paste the last line of the message here.",
+  "Son yanıtı yanlış kalan {0} sorun var. Kısa bir ısınma için önce onları yeniden çöz.":
+    "You have {0} questions whose last answer was wrong. Solve them again first as a short warm-up.",
+  "Yeniden çözme vakti gelen {0} soru var.":
+    "{0} questions are due to be solved again.",
+  "{0}: {1} dersinden önce geliyor ve tamamlanmamış.":
+    "{0}: it comes before the lesson {1} and is not completed.",
+  "{0}: {1} gündür açmadın.": "{0}: you have not opened it for {1} days.",
+  "{0}: yer imi koymuş, bitirmemişsin.":
+    "{0}: you bookmarked it but have not finished it.",
+  "Bu yanıt yalnız bu bilgisayardaki çalışma kaydından hazırlandı.":
+    "This answer was prepared only from the study record on this computer.",
+  "Henüz bir çalışma kaydın yok; bu yüzden kişisel bir şey söyleyemem. Bir ders açıp birkaç soru çözünce buna yanıt verebilirim.":
+    "You have no study record yet, so I cannot say anything personal. Once you open a lesson and solve a few questions, I can answer this.",
+  "Sıradaki dersin: {0}.": "Your next lesson: {0}.",
+  "Son çalıştığın eğitimin bütün derslerini tamamladın.":
+    "You have completed all the lessons of the course you last studied.",
+  "Süreni ana sayfadaki “Ne kadar vaktin var?” bölümünde seçersen sana sıralı bir plan çıkar.":
+    "If you pick your time under “How much time do you have?” on the home page, you get an ordered plan.",
+  "Son yedi günde kayıtlı bir çalışman yok.":
+    "There is no recorded study in the last seven days.",
+  "Son yedi günde {0} ders açtın; bunların {1} tanesi tamamlandı işaretli.":
+    "In the last seven days you opened {0} lessons; {1} of them are marked as completed.",
+  "{0} soru çözdün; {1} tanesinin son yanıtı doğru. {2} soruda önceki yanlışını düzelttin.":
+    "You solved {0} questions; the last answer to {1} of them is correct. In {2} questions you fixed an earlier mistake.",
+  "{0}: yanıtladığın {1} sorunun {2} tanesini en az bir kez yanlış yaptın; {3} tanesi hâlâ yanlış.":
+    "{0}: of the {1} questions you answered, you got {2} wrong at least once; {3} are still wrong.",
+  "Kaydında öne çıkan zayıf bir konu yok. Bunu söyleyebilmem için bir dersten en az üç soru yanıtlamış olman gerekir.":
+    "No weak topic stands out in your record. To say this I need at least three answered questions from a lesson.",
+  "Son açtığın ders kaydında görünmüyor.":
+    "Your last opened lesson is not in the record.",
+  "En son {0} dersini açtın.": "The last lesson you opened was {0}.",
+  "{0} dersten {1} tanesini tamamladın, {2} farklı soru yanıtladın.":
+    "Out of {0} lessons you have completed {1}, and answered {2} different questions.",
+  "Bugün ne çalışmalıyım?": "What should I study today?",
+  "Bu hafta ne yaptım?": "What did I do this week?",
+  "Hangi konularda zorlanıyorum?": "Which topics do I struggle with?",
+  "Zorlandığın konular": "Topics you struggle with",
+  "{0} soruda {1} yanlış, {2} tanesi açık":
+    "{1} wrong out of {0} questions, {2} still open",
+  "En az üç soru yanıtladığın ve bunların en az üçte birini bir kez olsun yanlış yaptığın dersler. Süre sınırı yoktur; bütün kaydına bakılır.":
+    "Lessons in which you answered at least three questions and got at least a third of them wrong at least once. There is no time limit; your whole record is used.",
+  "Dosyadan ekrana: yorumlayıcının yolu":
+    "From file to screen: the path of the interpreter",
+  "kahve.py dosyası": "kahve.py file",
+  Yorumlayıcı: "Interpreter",
+  "Program önce yalnız bir metindir. Kendi başına hiçbir şey yapmaz.":
+    "At first a program is only text. It does nothing by itself.",
+  "Yorumlayıcı dosyanın tamamını okur ve yazımını denetler. Yazım hatası varsa hiçbir satır çalışmaz.":
+    "The interpreter reads the whole file and checks its syntax. If there is a syntax error, no line runs.",
+  "yazım: doğru": "syntax: correct",
+  "Birinci satır çalışır ve sonucu ekrana gelir.":
+    "The first line runs and its result appears on the screen.",
+  "Sonra ikinci satıra geçilir. Sıra hep yukarıdan aşağıyadır.":
+    "Then the second line runs. The order is always from top to bottom.",
+  "Çalışacak satır kalmadı; program biter.":
+    "No lines are left to run; the program ends.",
+  bitti: "finished",
+  "Hata iletisi hangi sırayla okunur?":
+    "In what order do you read an error message?",
+  "Ekrandaki ileti": "Message on the screen",
+  "Buradan öğrendiğin": "What you learn from it",
+  Yapacağın: "What you do",
+  "Program üçüncü satırda durdu. İleti kalabalık görünür ama okunacak üç yer vardır.":
+    "The program stopped on line three. The message looks crowded, but there are only three places to read.",
+  "Önce en alttaki satırın başına bak: hatanın türü orada yazar.":
+    "First look at the start of the bottom line: it gives the error type.",
+  "NameError: bu adda bir şey yok": "NameError: nothing has this name",
+  "Aynı satırın devamı ayrıntıyı verir: bulunamayan ad toplm.":
+    "The rest of the same line gives the detail: the missing name is toplm.",
+  "aranan ad: toplm": "name looked for: toplm",
+  "Şimdi üstteki satıra bak: dosya ve satır numarası orada.":
+    "Now look further up: the file and line number are there.",
+  "main.py, 3. satır": "main.py, line 3",
+  "3. satıra git": "go to line 3",
+  "O satırdaki adı, değişkeni oluşturduğun satırla karşılaştır. Harf eksik.":
+    "Compare the name on that line with the line where you created the variable. A letter is missing.",
+  "import hesap yazınca ne olur?": "What happens when you write import hesap?",
+  "Bellekteki modül": "Module in memory",
+  "Programdaki adlar": "Names in the program",
+  "Program import satırına geldi. Henüz hesap diye bir ad yok.":
+    "The program reached the import line. There is no name hesap yet.",
+  "Python hesap.py dosyasını arar ve baştan sona bir kez çalıştırır.":
+    "Python looks for hesap.py and runs it once from top to bottom.",
+  "Sonra programda modülü gösteren tek bir ad oluşur. KDV doğrudan görünmez.":
+    "Then one name that refers to the module appears in the program. KDV is not directly visible.",
+  "Modülün içindekine nokta ile ulaşılır.":
+    "You reach what is inside the module with a dot.",
+  "Aynı modül ikinci kez import edilirse dosya yeniden çalışmaz; bellekteki kullanılır.":
+    "If the same module is imported again, the file does not run again; the one in memory is used.",
+  "Yol nesnesi ile dosyanın kendisi": "The path object and the file itself",
+  "Path nesnesi": "Path object",
+  "Diskteki klasör": "Folder on disk",
+  "Path yalnız bir adres tutar. Diskte henüz bir şey oluşmadı.":
+    "A Path only holds an address. Nothing has been created on disk yet.",
+  "(veri klasörü yok)": "(no veri folder)",
+  "mkdir klasörü gerçekten oluşturur.": "mkdir actually creates the folder.",
+  "/ işareti adresi uzatır; dosya yine oluşmaz.":
+    "The / sign extends the address; the file is still not created.",
+  "write_text dosyayı oluşturur ve içine yazar.":
+    "write_text creates the file and writes into it.",
+  "Adresin parçaları diske bakmadan okunur.":
+    "The parts of the address are read without looking at the disk.",
+  "groupby neden önce sıralama ister?": "Why does groupby need sorting first?",
+  "Gelen öğe": "Incoming item",
+  "Açık grup": "Open group",
+  "Biten gruplar": "Finished groups",
+  "Liste sıralı değil: 9A, 9B, 9A. İlk öğe yeni bir grup açar.":
+    "The list is not sorted: 9A, 9B, 9A. The first item opens a new group.",
+  "9B geldi; ölçüt değişti. 9A grubu kapanır, 9B grubu açılır.":
+    "9B arrived; the key changed. The 9A group closes and a 9B group opens.",
+  "Yeniden 9A geldi. groupby eski gruba dönmez, ikinci bir 9A grubu açar.":
+    "9A arrived again. groupby does not return to the old group; it opens a second 9A group.",
+  "Sonuçta üç grup çıkar; 9A ikiye bölünür.":
+    "The result has three groups; 9A is split in two.",
+  "Aynı listeyi önce sıralarsan 9A’lar yan yana gelir ve tek grupta kalır.":
+    "If you sort the same list first, the 9A items are adjacent and stay in one group.",
+  "Test çalıştırıcı sırayla ne yapar?":
+    "What does the test runner do, step by step?",
+  "Bulunan testler": "Tests found",
+  "Çalışan test": "Running test",
+  "Çalıştırıcı sınıfta adı test ile başlayan yöntemleri bulur ve ada göre sıralar.":
+    "The runner finds the methods in the class whose names start with test and sorts them by name.",
+  "0 çalıştı": "0 run",
+  "Her test için önce setUp çalışır, sonra testin kendisi. Testler birbirinin değişkenlerini görmez.":
+    "For each test, setUp runs first, then the test itself. Tests do not see each other's instance variables.",
+  "Denetim tuttu; test geçti sayılır.":
+    "The check held; the test counts as passed.",
+  "İkinci testte beklenen 160, gelen 150 olsun. Denetim tutmaz ve bu test orada durur.":
+    "Suppose the second test expects 160 and gets 150. The check fails and this test stops there.",
+  "Bir testin kalması ötekileri durdurmaz. Sonunda kaç testin çalıştığı ve kaçının kaldığı yazılır.":
+    "One failing test does not stop the others. At the end you see how many tests ran and how many failed.",
+  "Betiğin üç bölümü: oku, işle, yaz":
+    "The three parts of the script: read, process, write",
+  "oku dosyaya dokunan tek bölümdür. Her satırı bir sözlüğe çevirir.":
+    "oku is the only part that touches the file. It turns each row into a dictionary.",
+  "ozetle yalnız listeyi alır; dosyayı bilmez. İlk satırda market toplamı oluşur.":
+    "ozetle takes only the list; it knows nothing about the file. The first row starts the market total.",
+  "Sonraki satırlar eklenir. Aynı tür yeniden gelince toplamı büyür.":
+    "The next rows are added. When the same type comes again, its total grows.",
+  "rapor sözlüğü metne çevirir. Çıktının biçimi değişirse yalnız bu bölüm değişir.":
+    "rapor turns the dictionary into text. If the output format changes, only this part changes.",
+  "Test yazarken ozetle’ye elle yazılmış bir liste verirsin; dosya gerekmez.":
+    "When you write a test, you give ozetle a handwritten list; no file is needed.",
+  "(testte kullanılmaz)": "(not used in the test)",
+  "Aynı kaynak, farklı işlemciler": "Same source, different processors",
+  "merhaba.c (senin yazdığın)": "merhaba.c (what you write)",
+  Derleyici: "Compiler",
+  "C kaynağı işlemcinin anlamadığı düz bir metindir.":
+    "C source is plain text that the processor does not understand.",
+  "Derleyici, Intel ve AMD işlemciler için bu metni onların komutlarına çevirir.":
+    "For Intel and AMD processors, the compiler translates this text into their instructions.",
+  "hedef: x86-64": "target: x86-64",
+  "hedef: ARM64": "target: ARM64",
+  "hedef: WebAssembly": "target: WebAssembly",
+  "Telefon işlemcisi başka komutlar kullanır. Kaynak değişmez; yalnız yeniden derlenir.":
+    "A phone processor uses other instructions. The source does not change; it is only compiled again.",
+  "PraxByte laboratuvarı programı WebAssembly adlı kapalı bir makine için derler. Bu yüzden dosyalarına ulaşamaz.":
+    "The PraxByte lab compiles the program for a closed machine called WebAssembly. That is why it cannot reach your files.",
+  "Kaynak dosyadan çalışan programa": "From source file to running program",
+  "1. Önişlemci": "1. Preprocessor",
+  "2. Derleyici": "2. Compiler",
+  "3. Bağlayıcı": "3. Linker",
+  "4. Çalıştırma": "4. Run",
+  "Önişlemci # ile başlayan satırları uygular: #include yerine başlık dosyasının metni gelir.":
+    "The preprocessor applies the lines that start with #: the header file's text replaces #include.",
+  "Derleyici genişlemiş metni makine koduna çevirir. printf’in yalnız bildirimini görür, gövdesini değil.":
+    "The compiler translates the expanded text into machine code. It sees only the declaration of printf, not its body.",
+  "program.o\nmain: var\nprintf: eksik":
+    "program.o\nmain: present\nprintf: missing",
+  "Bağlayıcı eksik kalan printf’i kitaplıkta bulur ve parçaları tek programda birleştirir.":
+    "The linker finds the missing printf in the library and joins the pieces into one program.",
+  "program.o + libc\nprintf: bulundu": "program.o + libc\nprintf: found",
+  "Ancak şimdi program çalışır.": "Only now does the program run.",
+  "Noktalı virgül unutulsaydı ikinci adımda durulurdu. Bağlama ve çalıştırma hiç başlamazdı.":
+    "With a missing semicolon, everything would stop at the second step. Linking and running would never start.",
+  "Fonksiyon adı bildirilmiş ama gövdesi hiçbir yerde yoksa derleme geçer, bağlama durur.":
+    "If a function is declared but its body is nowhere, compiling succeeds and linking stops.",
+  "program.o\nhesapla: eksik": "program.o\nhesapla: missing",
+  "Derleyici iletisinin parçaları": "The parts of a compiler message",
+  İleti: "Message",
+  "Baktığın parça": "Part you look at",
+  "İleti hep aynı sırayla yazılır; parçalar iki nokta ile ayrılır.":
+    "The message is always in the same order; colons separate its parts.",
+  "Önce yer: hangi dosyanın hangi satırı ve sütunu.":
+    "First the place: which file, line and column.",
+  "4. satır, 19. sütun": "line 4, column 19",
+  "Sonra tür. error derlemeyi durdurur; warning durdurmaz ama çoğu zaman gerçek bir sorunu gösterir.":
+    "Then the type. error stops compilation; warning does not, but it often points to a real problem.",
+  "program oluşmadı": "no program was produced",
+  "Son olarak açıklama. Derleyici, eksik işareti satırın bittiği yerde fark eder.":
+    "Last, the description. The compiler notices the missing mark where the line ends.",
+  "4. satırın sonuna ; koy": "put ; at the end of line 4",
+  "Yazdığın veri diske ne zaman ulaşır?":
+    "When does the data you write reach the disk?",
+  "Bellekteki tampon": "Buffer in memory",
+  "fopen dosyayı açar. w kipi eski içeriği hemen siler.":
+    "fopen opens the file. Mode w deletes the old content at once.",
+  "fprintf metni önce bellekteki tampona koyar. Dosya hâlâ boş olabilir.":
+    "fprintf first puts the text into a buffer in memory. The file may still be empty.",
+  "İkinci yazma da tamponda birikir. Her satır için diske gitmek yavaş olurdu.":
+    "The second write also collects in the buffer. Going to the disk for every line would be slow.",
+  "fclose tamponu dosyaya boşaltır ve dosyayı kapatır.":
+    "fclose empties the buffer into the file and closes the file.",
+  "Program fclose’a gelmeden çökerse tampondakiler kaybolabilir.":
+    "If the program crashes before fclose, what is in the buffer may be lost.",
+  kaybolabilir: "may be lost",
+  "(eksik kalabilir)": "(may be incomplete)",
+  "İki kaynak dosya nasıl tek program olur?":
+    "How do two source files become one program?",
+  "Bağlayıcı → program": "Linker → program",
+  "Başlık dosyası yalnız söz verir: böyle bir fonksiyon var. Gövdesi burada değildir.":
+    "The header file only makes a promise: such a function exists. Its body is not here.",
+  "main.c derlenirken başlık metne eklenir. Derleyici çağrının türlerini denetler, gövdeyi görmez.":
+    "When main.c is compiled, the header is added to the text. The compiler checks the types in the call but does not see the body.",
+  "main: var\nstok_dus: eksik": "main: present\nstok_dus: missing",
+  "stok.c ayrı derlenir ve gövdeyi sağlar.":
+    "stok.c is compiled separately and provides the body.",
+  "stok_dus: var": "stok_dus: present",
+  "Bağlayıcı iki nesne dosyasını eşler; eksik kalan ad bulunur.":
+    "The linker matches the two object files; the missing name is found.",
+  "main + stok_dus\nprogram hazır": "main + stok_dus\nprogram ready",
+  "stok.c komuta yazılmazsa derleme geçer ama bağlama durur.":
+    "If stok.c is left out of the command, compiling succeeds but linking stops.",
+  "(verilmedi)": "(not given)",
+  "Gövdeyi başlığa yazarsan iki nesne dosyasında da oluşur ve bağlama yine durur.":
+    "If you write the body in the header, it ends up in both object files and linking stops again.",
+  "main: var\nstok_dus: var": "main: present\nstok_dus: present",
+  "Aynı taşma, üç farklı sonuç": "One overflow, three different results",
+  "Nasıl derlendi?": "How was it compiled?",
+  "Olabilecek sonuç": "Possible result",
+  "İki değer de int’e sığar ama toplamları sığmaz. C standardı bu durumda hiçbir sonuç söz vermez.":
+    "Both values fit in an int, but their sum does not. The C standard promises no result in this case.",
+  "söz verilmez": "nothing is promised",
+  "Denetimsiz derlemede çoğu bilgisayar başa sarar ve eksi bir sayı yazar. Hata görünmez.":
+    "In a build without checks, most computers wrap around and print a negative number. No error appears.",
+  "denetim yok": "no checks",
+  "Hızlandırılmış derlemede derleyici “taşma olmaz” varsayar. a + 1 < a denetimini hep yanlış sayıp silebilir.":
+    "In an optimized build, the compiler assumes that overflow never happens. It may treat the check a + 1 < a as always false and remove it.",
+  "denetim satırı yok olur": "the check disappears",
+  "Laboratuvar denetimli derler; taşma anında programı durdurur ve satırı söyler.":
+    "The lab compiles with checks; it stops the program at the overflow and names the line.",
+  "program bu satırda durur": "the program stops on this line",
+  "Doğrusu toplamadan önce sınırı denetlemektir. Bu denetim taşmaz ve her derlemede aynı çalışır.":
+    "The right way is to check the limit before adding. This check does not overflow and works the same in every build.",
+  hepsi: "any",
+  "aynı ve tanımlı": "same and defined",
+  "Tek çipin içinde: düğmeden LED’e":
+    "Inside a single chip: from button to LED",
+  "Program belleği (32 KB)": "Program memory (32 KB)",
+  "Veri belleği (2 KB)": "Data memory (2 KB)",
+  Bacaklar: "Pins",
+  "Karta yüklediğin program program belleğinde durur. Enerji kesilince silinmez.":
+    "The program you upload stays in program memory. It is not erased when the power goes off.",
+  "2: düğme\n13: LED sönük": "2: button\n13: LED off",
+  "Enerji gelince işlemci ilk komutu program belleğinden alır. İşletim sistemi beklenmez.":
+    "When power arrives, the processor takes the first instruction from program memory. There is no operating system to wait for.",
+  "Düğmeye basıldı. İşlemci bacağın gerilimini okur.":
+    "The button was pressed. The processor reads the voltage of the pin.",
+  "2: 5 V (HIGH)\n13: LED sönük": "2: 5 V (HIGH)\n13: LED off",
+  "Okunan değer veri belleğindeki değişkene yazılır. Enerji kesilirse bu değer kaybolur.":
+    "The value read is written to a variable in data memory. If the power goes off, this value is lost.",
+  "İşlemci değeri 13. bacağa verir ve LED yanar. Hepsi aynı çipin içinde oldu.":
+    "The processor sends the value to pin 13 and the LED lights up. Everything happened inside the same chip.",
+  "2: 5 V (HIGH)\n13: 5 V, LED yanık": "2: 5 V (HIGH)\n13: 5 V, LED on",
+  "Teknik açıklama": "Technical explanation",
+  "Bağlı iş: {0}, {1}. adım": "Linked job: {0}, step {1}",
+  "C dizisinin boyu sabittir ve sınırı denetlenmez; Python listesi büyür ve sınır aşılınca hata verir.":
+    "A C array has a fixed size and no bounds check; a Python list grows and raises an error when you pass its end.",
+  "Arduino taslağı C++’tır: setup ve loop birer fonksiyondur.":
+    "An Arduino sketch is C++: setup and loop are functions.",
+  "Dosya da tablo da veriyi program kapanınca saklar; aramayı ve kuralları veritabanı üstlenir.":
+    "Both a file and a table keep data after the program closes; the database takes care of searching and rules.",
+  "Seçili durağı ortala": "Center the selected stop",
+  "Çocukların yerleşimi": "Layout of the children",
+  "Flexbox kabı: çocuklar satır boyunca dizilir.":
+    "Flexbox container: children are placed along a row.",
+  "Flexbox kabı: çocuklar sütun boyunca dizilir.":
+    "Flexbox container: children are placed along a column.",
+  "Grid kabı: çocuklar satır ve sütunlara yerleşir.":
+    "Grid container: children are placed in rows and columns.",
+  "Boşluk (satır / sütun): {0} piksel.": "Gap (row / column): {0} pixels.",
+  "{0} çocuğun kap içindeki yeri":
+    "Positions of {0} children inside the container",
+  "Donanım laboratuvarı": "Hardware lab",
+  Bugün: "Today",
+  "Teknik İngilizce: listende {0} sözcük var, {1} tanesinin tekrar zamanı geldi, {2} tanesini en az dört kez üst üste bildin.":
+    "Technical English: your list has {0} words, {1} are due for review, and you got {2} right at least four times in a row.",
+  "İngilizceden Türkçeye": "English to Turkish",
+  "Türkçeden İngilizceye": "Turkish to English",
+  "İngilizce hata iletilerini ve belgeleri okumak için sık geçen sözcükler. Bildiğin kart giderek daha seyrek, bilmediğin kart hemen yeniden sorulur.":
+    "Words that appear often in English error messages and documentation. Cards you know come back less and less often; cards you do not know are asked again right away.",
+  "Kelime listen kaydedilemedi. Bu ekran kapanınca son yanıtların kaybolur.":
+    "Your word list could not be saved. Your latest answers will be lost when this screen closes.",
+  "Kelime kartı": "Word card",
+  "Sırada {0} kart var": "{0} cards due",
+  "İngilizcesini yaz": "Type it in English",
+  "Doğru yazdın.": "You spelled it correctly.",
+  "Sen “{0}” yazdın.": "You typed “{0}”.",
+  "Günlük anlamı": "Everyday meaning",
+  "Programlamadaki anlamı": "Meaning in programming",
+  Öğreniyorum: "Still learning",
+  Biliyorum: "I know it",
+  "Sözlükte aç": "Open in glossary",
+  "Listen boş. Temel sözcüklerle başla ya da sözlükte bir terimi açıp listene ekle.":
+    "Your list is empty. Start with the basic words, or open a term in the glossary and add it to your list.",
+  "Şimdilik tekrar edilecek kart yok. Sıradaki tekrar: {0}.":
+    "No cards to review right now. Next review: {0}.",
+  "Şimdilik tekrar edilecek kart yok.": "No cards to review right now.",
+  "Beş temel sözcük ekle ({0} sözcük kaldı)": "Add five basic words ({0} left)",
+  "Bu oturumda {0} karta baktın, {1} tanesini bildin.":
+    "In this session you looked at {0} cards and knew {1}.",
+  "Kelime listem ({0})": "My word list ({0})",
+  öğreniyorsun: "learning",
+  "{0} günde bir": "every {0} days",
+  "{0}: listeden çıkar": "{0}: remove from list",
+  Çıkar: "Remove",
+  "Hata iletisini parçala": "Break down an error message",
+  "Örnek ileti": "Sample message",
+  "Kendi iletim": "My own message",
+  "İngilizce ileti": "English message",
+  "Senin kodundaki ad ya da işaret; çevrilmez.":
+    "A name or symbol from your own code; it is not translated.",
+  "Bu bölüm sözcükleri tek tek açıklar, cümleyi çevirmez. Hatanın nedenini hata rehberinde ararsın.":
+    "This section explains words one by one; it does not translate the sentence. Look up the cause of the error in the error guide.",
+  "Bağlı işler: {0}. {1} / {2} görev denetimden geçti.":
+    "Linked jobs: {0}. {1} / {2} tasks passed the check.",
+  "Her teslimden sonra aynı işyerinden yeni bir istek gelir.":
+    "After each delivery, a new request arrives from the same workplace.",
+  Terimler: "Terms",
+  "Teknik İngilizce": "Technical English",
+  "Kelime listemden çıkar": "Remove from my word list",
+  "Kelime listeme ekle": "Add to my word list",
+  "Kelime listen kaydedilemedi.": "Your word list could not be saved.",
+  "Sıradaki istek": "Next request",
+  "Teslimin ulaştı. Aynı ekipten yeni istek var.":
+    "Your delivery arrived. The same team has a new request.",
+  "İsteği aç": "Open the request",
+  "Donanım laboratuvarı (ilk sürüm)": "Hardware lab (first version)",
+  "Bilgisayarın parçalarını seç, birbirine uyup uymadığını gör, açılış sırasını izle ve dört arızayı deneyerek bul.":
+    "Choose the parts of a computer, see whether they fit together, follow the startup sequence and find four faults by testing.",
+  "Bir benzetimdir ve henüz kendi eğitimi yoktur. Bilgisayarının donanımını okumaz.":
+    "This is a simulation and does not have its own course yet. It does not read your computer's hardware.",
+  "Donanım laboratuvarını aç": "Open the hardware lab",
+  "Saklandı. Laboratuvarda “{0}” adıyla da duruyor.":
+    "Saved. It is also in the lab under the name “{0}”.",
+  "Saklanamadı: laboratuvarda yer kalmamış olabilir. Kodun burada duruyor.":
+    "Could not save: the lab may be full. Your code is still here.",
+  "Denememi sakla": "Save my attempt",
+  "Sakladığım denemeyi aç": "Open my saved attempt",
+  Anakart: "Motherboard",
+  "Bütün parçaların takıldığı kart. Hangi işlemcinin ve belleğin takılabileceğini o belirler.":
+    "The board every part plugs into. It determines which processor and memory can be installed.",
+  "İşlemci (CPU)": "Processor (CPU)",
+  "Programların komutlarını yürütür. Anakarttaki soketle aynı tipte olmalıdır.":
+    "Executes program instructions. It must match the socket type on the motherboard.",
+  "Bellek (RAM)": "Memory (RAM)",
+  "Çalışan programların verisini tutar; elektrik kesilince boşalır. DDR4 ve DDR5’in çentiği farklı yerdedir, birbirinin yuvasına girmez.":
+    "Holds the data of running programs; it is cleared when power is lost. DDR4 and DDR5 have their notch in different places and do not fit each other's slots.",
+  Depolama: "Storage",
+  "Dosyaları ve işletim sistemini elektrik yokken de saklar. SSD’de hareketli parça yoktur, sabit diskte döner plaka vardır.":
+    "Keeps files and the operating system even without power. An SSD has no moving parts; a hard disk has spinning platters.",
+  "Ekran kartı (GPU)": "Graphics card (GPU)",
+  "Görüntüyü hesaplar. İşlemcide görüntü birimi varsa ayrı kart zorunlu değildir.":
+    "Computes the image. A separate card is not required if the processor has built-in graphics.",
+  "Güç kaynağı (PSU)": "Power supply (PSU)",
+  "Prizdeki gerilimi parçaların kullandığı düşük gerilimlere çevirir. Verebildiği güç watt ile yazılır.":
+    "Converts mains voltage to the low voltages the parts use. The power it can deliver is given in watts.",
+  Kasa: "Case",
+  "Parçaları taşır ve hava akışını sağlar. Anakartın boyuna ve ekran kartının uzunluğuna yetmelidir.":
+    "Holds the parts and provides airflow. It must be large enough for the motherboard and the graphics card.",
+  "İşlemci {0} soketine göre yapılmış, anakartın soketi {1}. İşlemci yerine oturmaz.":
+    "The processor is made for socket {0}, but the motherboard socket is {1}. The processor will not fit.",
+  "Bellek {0}, anakartın yuvaları {1}. Çentikleri farklıdır; zorlamak yuvayı kırar.":
+    "The memory is {0}, but the motherboard slots are {1}. Their notches differ; forcing them breaks the slot.",
+  "Bu SSD M.2 yuvasına takılır, anakartta M.2 yuvası yok. SATA kablolu bir disk seç.":
+    "This SSD goes into an M.2 slot, but the motherboard has none. Choose a drive with a SATA cable.",
+  "Anakart {0} boyunda, kasa en çok {1} alır. Vida delikleri denk gelmez.":
+    "The motherboard is {0} size, but the case takes at most {1}. The screw holes will not line up.",
+  "Ekran kartı {0} mm, kasada {1} mm yer var. Kart sığmaz.":
+    "The graphics card is {0} mm long, but the case has room for {1} mm. The card will not fit.",
+  "Ekran kartı {0} güç ucu istiyor, güç kaynağında {1} tane var.":
+    "The graphics card needs {0} power connectors; the power supply has {1}.",
+  "İşlemcide görüntü birimi yok, ayrı ekran kartı da seçilmedi. Bilgisayar açılsa bile ekrana görüntü gelmez.":
+    "The processor has no built-in graphics and no graphics card is selected. Even if the computer starts, there will be no picture.",
+  "Parçalar en çok {0} W isteyebilir, güç kaynağı {1} W verebiliyor. Yük altında bilgisayar kapanır.":
+    "The parts may need up to {0} W, but the power supply delivers {1} W. The computer will shut down under load.",
+  "Parçalar en çok {0} W isteyebilir; güç kaynağı {1} W. Yeter, ama ani yükler ve ileride eklenecek parça için pay azdır.":
+    "The parts may need up to {0} W; the power supply is {1} W. It is enough, but leaves little margin for sudden loads and future parts.",
+  "Güç kaynağı gerilimleri kararlı olunca anakarta “hazırım” işareti gönderir.":
+    "Once its voltages are stable, the power supply sends a “power good” signal to the motherboard.",
+  "İşlemci ilk komutlarını anakarttaki küçük bellekte duran UEFI yazılımından okur.":
+    "The processor reads its first instructions from the UEFI firmware stored in a small chip on the motherboard.",
+  "Bellek denetimi": "Memory check",
+  "UEFI belleği tanır ve ayarlar. Bu açılış sınamasına POST denir; bellek yoksa anakart ışık ya da bip ile bildirir.":
+    "UEFI detects and configures the memory. This startup test is called POST; if there is no memory, the motherboard reports it with a light or a beep.",
+  Görüntü: "Display",
+  "İşlemcideki ya da ayrı karttaki görüntü birimi başlatılır; ekranda ilk yazı belirir.":
+    "The graphics unit in the processor or on the separate card starts; the first text appears on the screen.",
+  Disk: "Drive",
+  "UEFI, önyükleme sırasındaki ilk uygun diskte işletim sisteminin başlatıcısını arar.":
+    "UEFI looks for the operating system's boot loader on the first suitable drive in the boot order.",
+  "İşletim sistemi": "Operating system",
+  "Başlatıcı çekirdeği belleğe yükler; bundan sonra denetim işletim sistemindedir.":
+    "The boot loader loads the kernel into memory; from then on the operating system is in control.",
+  "Fanlar dönüyor, ekran boş": "Fans spin, screen is blank",
+  "Bilgisayar taşındıktan sonra açılıyor gibi: fanlar dönüyor, ama ekrana hiçbir yazı gelmiyor. Anakartta “DRAM” yazılı ışık yanık.":
+    "After being moved, the computer seems to start: the fans spin, but nothing appears on the screen. The light labeled “DRAM” on the motherboard is on.",
+  "Ekran kablosunu ve ekranın kaynağını denetle":
+    "Check the display cable and the monitor's input",
+  "Kablo sağlam; ekran başka bilgisayarda çalışıyor.":
+    "The cable is fine; the monitor works with another computer.",
+  "Fişi çek, bellekleri çıkarıp yerine oturt":
+    "Unplug, then remove and reseat the memory",
+  "Bir modülün mandalı kapanmamıştı. Oturunca ekrana yazı geldi.":
+    "The latch of one module was not closed. Once reseated, text appeared on the screen.",
+  "Diski sök": "Remove the drive",
+  "Değişiklik yok; ışık hâlâ DRAM’da.":
+    "No change; the light still points to DRAM.",
+  "Bellek modülü yerinden çıkmış": "A memory module came loose",
+  "İşletim sistemi bozulmuş": "The operating system is corrupted",
+  "Güç kaynağı ölmüş": "The power supply is dead",
+  "Işık açılış sınamasının bellekte durduğunu söylüyordu. Fanlar döndüğü için güç vardı; ekrana hiç yazı gelmediği için sıra diske ve işletim sistemine gelmemişti.":
+    "The light said the startup test stopped at memory. The fans were spinning, so there was power; no text ever appeared, so the drive and the operating system had not been reached yet.",
+  "“No bootable device” yazısı": "“No bootable device” message",
+  "Bilgisayar açılıyor, üreticinin logosu görünüyor, sonra siyah ekranda “No bootable device found” yazıyor.":
+    "The computer starts, the manufacturer's logo appears, then a black screen says “No bootable device found”.",
+  "UEFI ekranında disk listesine bak": "Look at the drive list in UEFI",
+  "Listede hiç disk yok.": "There are no drives in the list.",
+  "Belleği tek modülle dene": "Try with a single memory module",
+  "Aynı yazı çıkıyor.": "The same message appears.",
+  "Fişi çek, diskin veri kablosuna bak":
+    "Unplug and check the drive's data cable",
+  "SATA veri kablosu diskten çıkmış.":
+    "The SATA data cable has come off the drive.",
+  "Ekran kartı arızalı": "The graphics card is faulty",
+  "Diskin bağlantısı kopmuş": "The drive is disconnected",
+  "Bellek yanlış türde": "The memory is the wrong type",
+  "Logo göründüğüne göre işlemci, bellek ve görüntü çalışıyor. İleti “başlatılabilir aygıt bulunamadı” demektir; UEFI diski hiç görmediği için sorun dosyalarda değil, bağlantıda ya da diskin kendisindedir.":
+    "Since the logo appeared, the processor, memory and graphics work. The message means no device to start from was found; UEFI does not see the drive at all, so the problem is not in the files but in the connection or the drive itself.",
+  "Oyunda on dakika sonra kapanıyor": "Shuts down after ten minutes of gaming",
+  "Bilgisayar masaüstünde saatlerce sorunsuz. Ağır bir program açılınca fanlar hızlanıyor ve yaklaşık on dakika sonra birden kapanıyor.":
+    "The computer runs for hours on the desktop without trouble. When a demanding program starts, the fans speed up and about ten minutes later it suddenly shuts down.",
+  "Sıcaklık izleme programıyla bak": "Check with a temperature monitor",
+  "İşlemci boşta 48 °C; yük altında 100 °C’ye çıkıp orada kapanıyor.":
+    "The processor idles at 48 °C; under load it reaches 100 °C and shuts down there.",
+  "Fişi çek, soğutucuya bak": "Unplug and check the cooler",
+  "Petek toz dolu, soğutucunun iki vidası gevşek.":
+    "The heatsink is full of dust and two of the cooler's screws are loose.",
+  "Diskte boş yer denetle": "Check free space on the drive",
+  "Yarısı boş; sorun değişmiyor.": "Half of it is free; the problem remains.",
+  "İşlemci soğutulamıyor": "The processor is not being cooled",
+  "Diskte yer kalmamış": "The drive is full",
+  "Klavye sürücüsü eski": "The keyboard driver is old",
+  "Kapanma yükle ve sıcaklıkla birlikte geliyor. İşlemci kendini korumak için sınır sıcaklıkta kapanır. Ani kapanmayı yetersiz güç kaynağı da yapabilir; onu burada ölçülen 100 °C eliyor.":
+    "The shutdown comes with load and heat. The processor shuts down at its limit temperature to protect itself. An inadequate power supply can also cause sudden shutdowns; the measured 100 °C rules that out here.",
+  "Düğmeye basınca hiçbir şey olmuyor":
+    "Nothing happens when the button is pressed",
+  "Ne ışık yanıyor ne fan dönüyor. Dün çalışıyordu.":
+    "No lights, no fans. It worked yesterday.",
+  "Prizi başka aygıtla dene": "Test the outlet with another device",
+  "Masa lambası aynı prizde yanıyor.": "A desk lamp works in the same outlet.",
+  "Güç kaynağının arkasındaki anahtara bak":
+    "Check the switch on the back of the power supply",
+  "Anahtar “O” konumunda. “I” yapınca bilgisayar açıldı.":
+    "The switch is at “O”. Setting it to “I” started the computer.",
+  "Belleği değiştir": "Replace the memory",
+  "Hâlâ hiçbir ışık yok.": "Still no lights at all.",
+  "Bellek arızalı": "The memory is faulty",
+  "Güç anakarta ulaşmıyor": "Power is not reaching the motherboard",
+  "Hiç ışık ve ses yoksa sıra ilk adımda, güçte durmuştur. Parça sökmeden önce priz, kablo ve anahtar denetlenir: en kolay ve en ucuz denemeler önce yapılır.":
+    "With no lights and no sound, the sequence stopped at the first step: power. Check the outlet, cable and switch before removing parts: the easiest and cheapest tests come first.",
+  "Burada durur": "Stops here",
+  "Sıra gelmedi": "Not reached",
+  "Parçaları seç, birbirine uyup uymadığını gör ve arızayı dene dene bul. Bu bir benzetimdir: kendi bilgisayarının donanımı okunmaz ve hiçbir ayarı değişmez.":
+    "Choose the parts, see whether they fit together, and find the fault by testing. This is a simulation: your computer's hardware is not read and none of its settings change.",
+  "Bilgisayar topla": "Build a computer",
+  "Arıza bul": "Find the fault",
+  Seçilmedi: "Not selected",
+  "Kasanın içi": "Inside the case",
+  "Kasanın içi: {0} parça takılı, {1} parçada uyumsuzluk var.":
+    "Inside the case: {0} parts installed, {1} parts with an incompatibility.",
+  Uyum: "Compatibility",
+  "Bu parçalar birlikte çalışmaz.": "These parts will not work together.",
+  "Seçtiğin parçalarda uyumsuzluk yok. Eksik: {0}.":
+    "The parts you chose are compatible. Missing: {0}.",
+  "Bütün parçalar birbirine uyuyor.": "All parts are compatible.",
+  "Uymuyor:": "Does not fit:",
+  "En yüksek güç tahmini: {0} W (anakart, fan ve USB için 50 W pay dahil).":
+    "Highest power estimate: {0} W (including a 50 W allowance for the motherboard, fans and USB).",
+  "Güç düğmesine basınca": "When you press the power button",
+  "Bu laboratuvar neyi hesaplamaz?": "What does this lab not calculate?",
+  "Parçalar gerçek ürün değildir. Hız, sıcaklık, ses ve fiyat hesaplanmaz. UEFI sürümünün işlemciyi tanıması, bellek hızı, soğutucunun yüksekliği ve 12V-2x6 gibi yeni güç uçları denetlenmez. Gerçek parça alırken anakart üreticisinin uyumluluk listesine bak.":
+    "The parts are not real products. Speed, temperature, noise and price are not calculated. Whether the UEFI version recognizes the processor, memory speed, cooler height and new power connectors such as 12V-2x6 are not checked. When buying real parts, check the motherboard maker's compatibility list.",
+  "Ne denersin?": "What would you try?",
+  "Neden ne?": "What is the cause?",
+  "Doğru.": "Correct.",
+  "Bunu kanıt görmeden seçtin. Gerçek bir onarımda parça değiştirmeden önce belirtiyi doğrulayan bir deneme yap.":
+    "You chose this without seeing evidence. In a real repair, run a test that confirms the symptom before replacing a part.",
+  "Bu belirtiyi açıklamıyor.": "That does not explain this symptom.",
+  "Açılışın hangi adıma kadar geldiğini düşün ve bir deneme daha yap.":
+    "Think about which step the startup reached, and try one more test.",
+  "Gerçek bilgisayarda kasayı açmadan önce fişi çek. Güç kaynağının içini hiçbir zaman açma; fişi çekiliyken de tehlikeli yük taşır.":
+    "On a real computer, unplug it before opening the case. Never open the power supply itself; it holds a dangerous charge even when unplugged.",
+  "Bu devre eski bir sürümde değişmiş.":
+    "This circuit was changed in an older version.",
+  "Eski sürüm yeni parçaları tanımadığı için devreyi eksik kaydetmiş. Özgün devrenin kopyası duruyor.":
+    "The older version did not recognize the new parts and saved the circuit incomplete. A copy of the original circuit is still here.",
+  "Özgün devreyi geri getir": "Restore the original circuit",
+  "Şimdikini kullan": "Use the current one",
+  "Bu devre daha yeni bir PraxByte sürümünde kurulmuş.":
+    "This circuit was built in a newer version of PraxByte.",
+  "Tanınmayan parçalar: {0}. Devren silinmedi; burada yalnız kodu değiştirebilirsin.":
+    "Unrecognized parts: {0}. Your circuit was not deleted; here you can only change the code.",
+  Osiloskop: "Oscilloscope",
+  "Devreye yaklaş": "Zoom to circuit",
+  "Bütün alan": "Whole area",
+  "Güzergâhı kendiliğinden çiz": "Route automatically",
+  "{0} parça seçili": "{0} parts selected",
+  "Birini sürüklersen hepsi birlikte taşınır; kablolar bağlı kalır. Shift ile basarak seçime ekle ya da çıkar.":
+    "Drag one and they all move together; wires stay connected. Shift-click to add to or remove from the selection.",
+  Çoğalt: "Duplicate",
+  "Seçilenleri kaldır": "Remove selected",
+  Avuç: "Palm",
+  Yan: "Side",
+  Arka: "Back",
+  Yaklaştır: "Zoom in",
+  "İlk görünüm": "Default view",
+  "Üç boyutlu robot el: başparmak %{0}, dört parmak %{1} kapalı. Ok tuşlarıyla döndür, artı ve eksiyle yaklaştır.":
+    "Three-dimensional robot hand: thumb {0}% closed, four fingers {1}% closed. Rotate with the arrow keys, zoom with plus and minus.",
+  "Servoları elle dene (programdan bağımsız)":
+    "Try the servos by hand (independent of the program)",
+  "Başparmak servosu": "Thumb servo",
+  "Dört parmak servosu": "Four-finger servo",
+  "Açık el": "Open hand",
+  Yumruk: "Fist",
+  Kıskaç: "Pinch",
+  Bardak: "Cup",
+  "Başparmak yukarı": "Thumbs up",
+  "Aynı duruş için program:": "Program for the same pose:",
+  "Eğitim amaçlı, temsilî bir modeldir; ölçüler gerçek bir elden ya da protezden alınmadı. Turuncu ip başparmağı, yeşil ip dört parmağı birlikte çeker: iki servo beş parmağı ayrı ayrı oynatamaz. 0° açık, 180° kapalı sayılır; sürtünme, ip esnemesi, yük ve parmakların birbirine çarpması hesaplanmaz.":
+    "An illustrative teaching model; its dimensions were not taken from a real hand or prosthesis. The orange string pulls the thumb and the green strings pull the four fingers together: two servos cannot move five fingers independently. 0° counts as open, 180° as closed; friction, string stretch, load and finger collisions are not calculated.",
+  "{0}: boşta, ölçülecek gerilim yok.": "{0}: floating, no voltage to measure.",
+  "en az {0} V, en çok {1} V, ortalama {2} V":
+    "min {0} V, max {1} V, average {2} V",
+  "{0} Hz sinyal bu zaman ölçeğinde ortalama düzey olarak görünür; yakından bakmak için 1 ms seç":
+    "the {0} Hz signal appears as an average level at this time scale; choose 1 ms to look closer",
+  "frekans {0} Hz, periyot {1}": "frequency {0} Hz, period {1}",
+  "görev döngüsü %{0}": "duty cycle {0}%",
+  "bacak seç": "choose a pin",
+  "1. kanal": "Channel 1",
+  "2. kanal": "Channel 2",
+  "Zaman / bölme": "Time / division",
+  "Gerilim / bölme": "Voltage / division",
+  "Ekranı dondur": "Freeze the screen",
+  "İlk ölçüm bekleniyor.": "Waiting for the first measurement.",
+  "Ölçüm için programı derleyip çalıştır.":
+    "Build and run the program to measure.",
+  "Uzun ölçeklerde benzetimin kaydettiği düzeyler çizilir. 5 ms ve altında PWM, servo ve ses sinyali, programın verdiği oran ile Uno’nun sabit frekansından (490 ya da 980 Hz, servo 50 Hz) çizilir; kenar eğimi, gürültü ve kablo etkisi hesaplanmaz.":
+    "At long scales, the levels recorded by the simulation are drawn. At 5 ms and below, PWM, servo and tone signals are drawn from the ratio set by the program and the Uno's fixed frequency (490 or 980 Hz, servo 50 Hz); edge slope, noise and wire effects are not calculated.",
+  "Kablo güzergâhı; ok tuşlarıyla taşı": "Wire route; move with the arrow keys",
+  "Bellek görevleri: tahmin et, izle, değiştir":
+    "Memory tasks: predict, trace, change",
+  "İki değişkenin değerini değiştirme": "Swapping two variables",
+  "Program ne yazar?": "What does the program print?",
+  "gecici, a’nın ilk değerini saklar. a’ya b’nin değeri yazıldıktan sonra eski değer yalnız gecici içindedir; b onu oradan alır.":
+    "gecici keeps the first value of a. After b's value is written to a, the old value exists only in gecici; b takes it from there.",
+  "Her atamadan sonra yalnız bir hücre değişir. gecici olmasa a’nın eski değeri nerede kalırdı?":
+    "Only one cell changes after each assignment. Without gecici, where would a's old value remain?",
+  "gecici satırını sil ve doğrudan a = b; b = a; yaz. İki hücrenin neden aynı olduğunu izle.":
+    "Delete the gecici line and write a = b; b = a; directly. Trace why the two cells become equal.",
+  "Fonksiyona değer gönderme": "Passing a value to a function",
+  "artir çağrıldıktan sonra main içindeki sayi kaçtır?":
+    "After artir is called, what is sayi in main?",
+  Bilinemez: "Cannot be known",
+  "Fonksiyona sayının kendisi değil, değerinin kopyası gider. artir kendi çerçevesindeki x’i değiştirir; main’deki sayi başka bir hücredir.":
+    "The function receives a copy of the value, not the variable itself. artir changes x in its own frame; sayi in main is a different cell.",
+  "artir çağrılınca stack’te ikinci bir çerçeve açılır. x ile sayi’nin adreslerini karşılaştır: farklıdır.":
+    "When artir is called, a second frame opens on the stack. Compare the addresses of x and sayi: they differ.",
+  "artir’a x’i döndürt ve main içinde sayi = artir(sayi); yaz. Bu kez hangi satır sayi’yi değiştirir?":
+    "Make artir return x and write sayi = artir(sayi); in main. Which line changes sayi this time?",
+  "Fonksiyona adres gönderme": "Passing an address to a function",
+  "Bu kez main içindeki sayi kaç olur?":
+    "What does sayi in main become this time?",
+  "Program derlenmez": "The program does not compile",
+  "&sayi, sayi’nin adresidir. p bu adresi tutar; *p yazmak doğrudan main’deki sayi’nin hücresine yazmaktır.":
+    "&sayi is the address of sayi. p holds that address; writing to *p writes directly into the cell of sayi in main.",
+  "artir çerçevesindeki p’den main’deki sayi’ye giden oku izle. Değişen hücre artir’ın değil, main’in çerçevesindedir.":
+    "Follow the arrow from p in artir's frame to sayi in main. The cell that changes is in main's frame, not artir's.",
+  "*p = *p + 1; yerine p = p + 1; yaz. Bu kez ok yer değiştirir ama sayi değişmez.":
+    "Write p = p + 1; instead of *p = *p + 1;. This time the arrow moves but sayi does not change.",
+  "İşaretçiyle değişkeni değiştirme": "Changing a variable through a pointer",
+  "*p = 99; satırı çalışırken p artık b’yi gösterir. p = &b; yalnız okun ucunu taşır, a’ya dokunmaz.":
+    "When *p = 99; runs, p already points to b. p = &b; only moves the tip of the arrow and does not touch a.",
+  "p = &b; satırında hangi hücre değişiyor? *p = 99; satırında hangisi?":
+    "Which cell changes on the line p = &b;? And on the line *p = 99;?",
+  "İki satırın yerini değiştir: önce *p = 99; sonra p = &b;":
+    "Swap the two lines: first *p = 99; then p = &b;",
+  "Dizi elemanları neden yan yana?": "Why are array elements side by side?",
+  "int 4 baytsa, notlar[2] dizinin başından kaç bayt sonradır?":
+    "If int is 4 bytes, how many bytes from the start of the array is notlar[2]?",
+  "Dizi elemanları arada boşluk olmadan art arda durur. 2 numaralı elemandan önce iki int vardır: 2 × 4 = 8 bayt.":
+    "Array elements sit one after another with no gaps. Two ints come before element number 2: 2 × 4 = 8 bytes.",
+  "notlar’ın hücrelerine sırayla tıkla: adresler 4’er 4’er artar. p++ işleminden sonra p’nin adresi de 4 artar.":
+    "Click the cells of notlar in order: the addresses increase by 4. After p++, the address in p also increases by 4.",
+  "int yerine double yaz. Adresler artık kaçar kaçar artıyor?":
+    "Write double instead of int. By how much do the addresses increase now?",
+  "İki boyutlu dizi bellekte": "A two-dimensional array in memory",
+  "Bellekte tablo[0][2]’den hemen sonra hangi eleman gelir?":
+    "Which element comes right after tablo[0][2] in memory?",
+  "C iki boyutlu diziyi satır satır saklar. İlk satırın son elemanından sonra ikinci satırın ilk elemanı gelir; tablo[0][3] diye bir eleman yoktur.":
+    "C stores a two-dimensional array row by row. The last element of the first row is followed by the first element of the second row; there is no element tablo[0][3].",
+  "İç döngü dolarken hücrelerin sırasına bak: soldan sağa, sonra bir sonraki satır.":
+    "Watch the order in which the inner loop fills the cells: left to right, then the next row.",
+  "İki döngünün yerini değiştir. Sonuç aynı kalır, ama hücreler başka sırayla dolar.":
+    "Swap the two loops. The result stays the same, but the cells fill in a different order.",
+  "Struct alanlarını inceleme": "Inspecting struct fields",
+  "char 1, int 4, char 1 bayttır. Bu üç alanı taşıyan struct kaç bayttır?":
+    "char is 1 byte, int is 4, char is 1. How many bytes is a struct with these three fields?",
+  "Bu derleyicide int’in adresi 4’ün katı olmalıdır. Derleyici ilk char’dan sonra 3, sondakinden sonra 3 boş bayt bırakır: 1 + 3 + 4 + 1 + 3 = 12.":
+    "With this compiler, the address of an int must be a multiple of 4. The compiler leaves 3 empty bytes after the first char and 3 after the last: 1 + 3 + 4 + 1 + 3 = 12.",
+  "Alanlara sırayla tıkla ve adresleri çıkar: aralarındaki fark, alanın boyundan büyüktür.":
+    "Click the fields in order and subtract their addresses: the difference is larger than the field size.",
+  "İki char alanını yan yana yaz. Boy 8’e düşer; nedenini adreslerden göster.":
+    "Put the two char fields next to each other. The size drops to 8; show why using the addresses.",
+  "Fonksiyon çağrı zinciri": "Function call chain",
+  "kare çalışırken stack’te kaç fonksiyon çerçevesi vardır?":
+    "How many function frames are on the stack while kare is running?",
+  "main, kareToplam’ı; kareToplam da kare’yi çağırmıştır. Hiçbiri bitmediği için üçünün de yerel değişkenleri bellekte durur.":
+    "main called kareToplam, and kareToplam called kare. None has finished, so the local variables of all three are in memory.",
+  "Çerçevelerin açılma ve kapanma sırasını izle: son açılan ilk kapanır.":
+    "Watch the order in which frames open and close: the last one opened closes first.",
+  "kareToplam’a yerel bir değişken ekle. Fonksiyon bitince onun da kaybolduğunu gör.":
+    "Add a local variable to kareToplam. See that it also disappears when the function ends.",
+  "Özyineleme ve stack": "Recursion and the stack",
+  "faktoriyel(4) için faktoriyel en çok kaç kez iç içe açılır?":
+    "For faktoriyel(4), how deeply are the faktoriyel calls nested at most?",
+  "n = 4, 3, 2 ve 1 için birer çerçeve açılır. n 1 olunca yeni çağrı yapılmaz ve çerçeveler sondan başa kapanır.":
+    "One frame opens for each of n = 4, 3, 2 and 1. When n is 1 no new call is made, and the frames close from last to first.",
+  "Her çerçevenin kendi n’si vardır. Aynı adı taşısalar da adresleri farklıdır.":
+    "Each frame has its own n. They share a name but have different addresses.",
+  "if satırını sil ve yalnız çalıştır. Çerçeveler kapanmadığı için stack dolar.":
+    "Delete the if line and only run it. The frames never close, so the stack fills up.",
+  "Dinamik bellek ayırma": "Dynamic memory allocation",
+  "dizi_yap bittiğinde malloc ile ayrılan dizi de kaybolur mu?":
+    "When dizi_yap finishes, does the array allocated with malloc also disappear?",
+  "Evet, fonksiyonla birlikte": "Yes, together with the function",
+  "Hayır, free edilene kadar durur": "No, it stays until it is freed",
+  "Yalnız son elemanı kalır": "Only its last element remains",
+  "Fonksiyon bitince yalnız stack çerçevesi gider. Heap’teki yer programa aittir; onu bırakmak programcının işidir.":
+    "When a function ends, only its stack frame goes away. The heap block belongs to the program; releasing it is the programmer's job.",
+  "dizi_yap kapanınca p kaybolur, heap kutusu durur. Adresi artık main’deki d tutar.":
+    "When dizi_yap closes, p disappears and the heap box stays. Its address is now held by d in main.",
+  "malloc yerine int yerel[3]; kullanıp adresini döndürmeyi dene. Derleyici uyarır: o yer fonksiyonla birlikte gider.":
+    "Try using int yerel[3]; instead of malloc and returning its address. The compiler warns you: that storage goes away with the function.",
+  "Belleği serbest bırakma": "Freeing memory",
+  "free(p) satırından sonra p’nin içinde ne vardır?":
+    "What does p contain after the line free(p)?",
+  "Eski adres": "The old address",
+  "free yalnız heap’teki yeri geri verir; p’nin kendisine dokunmaz. Eski adresi tutan p artık kullanılamaz, bu yüzden NULL yapılır.":
+    "free only returns the heap block; it does not touch p itself. p still holds the old address and can no longer be used, so it is set to NULL.",
+  "free satırından sonra kutu kesik çizgili olur, ama ok hâlâ oradadır. p = NULL; satırı oku kaldırır.":
+    "After the free line the box becomes dashed, but the arrow is still there. The line p = NULL; removes the arrow.",
+  "İkinci bir free(p); ekle. p NULL iken zararsızdır; p = NULL; satırını silersen izleyici hatayı gösterir.":
+    "Add a second free(p);. It is harmless while p is NULL; if you delete the line p = NULL;, the tracer shows the error.",
+  "C++ referansı": "C++ reference",
+  "takma, puan’ın ikinci adıdır; yeni bir değişken değildir. takma’ya yazmak puan’a yazmaktır.":
+    "takma is a second name for puan, not a new variable. Writing to takma is writing to puan.",
+  "takma’nın kendi değeri yerine puan’a giden bir ok görürsün. takma = 25; satırında değişen hücre puan’dır.":
+    "Instead of a value of its own, takma shows an arrow to puan. On the line takma = 25; the cell that changes is puan.",
+  "int& yerine int yaz. takma artık ayrı bir hücredir; hangi satırdan sonra ayrıldıklarını izle.":
+    "Write int instead of int&. takma is now a separate cell; trace the line after which they diverge.",
+  "vector büyürken bellek": "Memory while a vector grows",
+  "vector’e eleman eklenirken heap’teki yeri değişebilir mi?":
+    "Can a vector's place on the heap change while elements are added?",
+  "Hayır, yeri hep aynıdır": "No, it always stays in the same place",
+  "Evet, yer yetmeyince taşınır": "Yes, it moves when it runs out of room",
+  "vector heap kullanmaz": "vector does not use the heap",
+  "Ayrılan yer dolunca vector daha büyük bir yer ayırır, elemanları taşır ve eskisini bırakır. Bu yüzden elemanların eski adresleri ve işaretçileri geçersiz olabilir.":
+    "When the allocated space is full, the vector allocates a larger block, moves the elements and releases the old one. That is why old addresses and pointers to its elements may become invalid.",
+  "Her push_back’ten sonra elemanların adresine bak. Adres değiştiyse vector taşınmıştır.":
+    "Look at the element addresses after each push_back. If the address changed, the vector has moved.",
+  "Döngüden önce v.reserve(4); ekle. Adres yine değişiyor mu?":
+    "Add v.reserve(4); before the loop. Does the address still change?",
+  "Bellek görevi {0}": "Memory task {0}",
+  "{0}: ayrıntısını göster": "{0}: show details",
+  "Bir değişkenin, dizi elemanının ya da heap kutusunun adına bas: gerçek adresi, baytları ve değerini hangi satırın yazdığı görünür.":
+    "Click the name of a variable, array element or heap box to see its real address, its bytes and the line that wrote its value.",
+  "1. Tahmin et:": "1. Predict:",
+  "2. İzle:": "2. Trace:",
+  "Tahminin doğru.": "Your prediction is correct.",
+  "Tahminin tutmadı; doğrusu: {0}.":
+    "Your prediction was off; the correct answer is {0}.",
+  "Tahminini aldım. Şimdi programı adım adım izle ve karşılaştır.":
+    "Prediction recorded. Now trace the program step by step and compare.",
+  "3. Değiştir:": "3. Change:",
+  "Bellek görevleri": "Memory tasks",
+  "Stack’te, {0}() çerçevesinde": "On the stack, in the frame of {0}()",
+  "Genel değişkenler bölümünde": "In the global variables section",
+  "Heap’te, {0}. kutuda": "On the heap, in box {0}",
+  "Seçimi kaldır": "Clear selection",
+  "Seçilen yer": "Selected location",
+  "Bu yer artık yok: bulunduğu fonksiyon ya da blok bittiği için {0}. adımdan sonra kayboldu.":
+    "This location no longer exists: its function or block ended, so it disappeared after step {0}.",
+  "Bu yer henüz oluşmadı; {0}. adımda ortaya çıkıyor.":
+    "This location does not exist yet; it appears at step {0}.",
+  "O adıma git": "Go to that step",
+  "Nerede?": "Where is it?",
+  adres: "address",
+  "Türü ve boyu": "Type and size",
+  "{0} bayt": "{0} bytes",
+  "Neyi gösteriyor?": "What does it point to?",
+  "Başvuru, o yerin ikinci adıdır; ayrı bir değeri yoktur.":
+    "A reference is a second name for that location; it has no value of its own.",
+  "İçinde o yerin adresi yazılıdır.":
+    "It contains the address of that location.",
+  "Aynı değerin yazılışları": "Ways to write the same value",
+  ondalık: "decimal",
+  "Bu değeri ne yazdı?": "What wrote this value?",
+  "{0}. adımda ortaya çıktı; ilk görülen değeri budur.":
+    "It appeared at step {0}; this is its first observed value.",
+  "{0}. satır çalışınca değişti.": "It changed when line {0} ran.",
+  "Yaşam süresi": "Lifetime",
+  "{0}. adımdan kaydın sonuna kadar":
+    "From step {0} to the end of the recording",
+  "{0}. adımdan {1}. adıma kadar": "From step {0} to step {1}",
+  "Bellekteki baytlar (hexadecimal, adres sırasıyla)":
+    "Bytes in memory (hexadecimal, in address order)",
+  "İlk {0} bayt gösteriliyor.": "Showing the first {0} bytes.",
+  "En küçük bayt başta durur (little endian); bu yüzden hexadecimal yazılışın tersi gibi görünür.":
+    "The lowest byte comes first (little endian), so it looks like the hexadecimal value reversed.",
+  "Değer geçmişi": "Value history",
+  "{0}. adım": "Step {0}",
+  "Son altısı": "Last six",
+  "Hepsi ({0})": "All ({0})",
+  "Anakart A · AM5 · DDR5 · ATX": "Motherboard A · AM5 · DDR5 · ATX",
+  "Anakart B · AM4 · DDR4 · Micro-ATX":
+    "Motherboard B · AM4 · DDR4 · Micro-ATX",
+  "Anakart C · AM4 · DDR4 · ATX · M.2 yok":
+    "Motherboard C · AM4 · DDR4 · ATX · no M.2",
+  "İşlemci A · AM5 · görüntü birimi var · 105 W":
+    "Processor A · AM5 · built-in graphics · 105 W",
+  "İşlemci B · AM4 · görüntü birimi yok · 95 W":
+    "Processor B · AM4 · no graphics · 95 W",
+  "İşlemci C · AM4 · görüntü birimi var · 65 W":
+    "Processor C · AM4 · built-in graphics · 65 W",
+  "Bellek A · DDR5 · 2 × 16 GB": "Memory A · DDR5 · 2 × 16 GB",
+  "Bellek B · DDR4 · 2 × 8 GB": "Memory B · DDR4 · 2 × 8 GB",
+  "SSD · M.2 · 1 TB": "SSD · M.2 · 1 TB",
+  "SSD · SATA kablolu · 1 TB": "SSD · SATA cable · 1 TB",
+  "Ayrı ekran kartı yok": "No separate graphics card",
+  "Ekran kartı A · 200 W · 245 mm · bir 8 iğneli uç":
+    "Graphics card A · 200 W · 245 mm · one 8-pin connector",
+  "Ekran kartı B · 320 W · 330 mm · üç 8 iğneli uç":
+    "Graphics card B · 320 W · 330 mm · three 8-pin connectors",
+  "Güç kaynağı A · 450 W · bir PCIe ucu":
+    "Power supply A · 450 W · one PCIe connector",
+  "Güç kaynağı B · 850 W · dört PCIe ucu":
+    "Power supply B · 850 W · four PCIe connectors",
+  "Kasa A · Micro-ATX · kart en çok 280 mm":
+    "Case A · Micro-ATX · card up to 280 mm",
+  "Kasa B · ATX · kart en çok 380 mm": "Case B · ATX · card up to 380 mm",
+  "Osiloskopla üç programı karşılaştır":
+    "Compare three programs on the oscilloscope",
+  "delay(500) ile yanıp sönen LED: 200 ms/bölme seç. Çizgi yarım saniye 5 V’ta, yarım saniye 0 V’ta durur; periyot 1 saniyedir. Beklerken kart başka satır çalıştırmaz: 2. kanalda buton bacağını izlersen basışı görürsün, program ise bekleme bitince fark eder.":
+    "LED blinking with delay(500): choose 200 ms/division. The line stays at 5 V for half a second and at 0 V for half a second; the period is 1 second. While waiting, the board runs no other line: watch the button pin on channel 2 and you see the press, but the program notices it only when the wait ends.",
+  "millis() ile yanıp sönen LED: çizgi delay ile aynıdır. Fark çizgide değil, 2. kanaldadır: program beklemediği için butona hemen yanıt verir.":
+    "LED blinking with millis(): the line looks the same as with delay. The difference is on channel 2: the program does not wait, so it responds to the button right away.",
+  "analogWrite(9, 128) ile yarı parlak LED: 1 ms/bölme seç. Bacak 2,5 V vermez; saniyede yaklaşık 490 kez 5 V ile 0 V arasında gidip gelir. Zamanın yarısı 5 V olduğu için ortalama 2,5 V’a yakındır. Buna PWM denir.":
+    "Half-bright LED with analogWrite(9, 128): choose 1 ms/division. The pin does not output 2.5 V; it switches between 5 V and 0 V about 490 times per second. It is at 5 V half of the time, so the average is close to 2.5 V. This is called PWM.",
+  "Silinen profili geri getir": "Restore a deleted profile",
+  "Silinen profili geri getir…": "Restore a deleted profile…",
+  "Bozuk, geri getirilemez": "Damaged, cannot be restored",
+  "Daha yeni bir sürümle alınmış, burada açılamaz":
+    "Made with a newer version, cannot be opened here",
+  "Bu sürümün tanımadığı bir korumayla saklanmış":
+    "Stored with a protection this version does not recognize",
+  "Dosya başka bir profile ait": "The file belongs to another profile",
+  "{0} yedekten yeni profil olarak açıldı.":
+    "{0} was created from the backup as a new profile.",
+  "Seçtiğin yedek yeni bir profil olarak açılır. Yedek dosyası ve şu anki profiller değişmez. Yedekten sonra yapılan çalışmalar geri gelmez.":
+    "The backup you choose opens as a new profile. The backup file and the current profiles do not change. Work done after the backup does not come back.",
+  "Yedekler okunuyor…": "Reading backups…",
+  "Yedeği duran silinmiş profil yok.":
+    "There is no deleted profile with a backup.",
+  "Adı okunamayan profil": "Profile with an unreadable name",
+  "Tamamlanan ders: {0} · Not: {1} · Proje: {2}":
+    "Completed lessons: {0} · Notes: {1} · Projects: {2}",
+  "{0} profilinin {1} yedeğini seç": "Choose the {1} backup of {0}",
+  "Bu yedeği seç": "Choose this backup",
+  "Yeni profilin adı": "Name of the new profile",
+  "Benzer adlı profil var: {0}. Karışmaması için farklı bir ad seçebilirsin.":
+    "There is a profile with a similar name: {0}. You can choose a different name to avoid confusion.",
+  "Yeni profil ayrı bir kimlik alır; başka profile karışmaz.":
+    "The new profile gets its own identity and does not mix with other profiles.",
+  "Yeni profil olarak aç": "Open as a new profile",
+  " (kurtarılan)": " (restored)",
+  " (kurtarılan {0})": " (restored {0})",
+  "Yedek, profilin şu anki hâlini saklar. Fikrini değiştirirsen profil seçim ekranındaki “Silinen profili geri getir” ile yeni bir profil olarak açabilirsin.":
+    "The backup keeps the profile as it is now. If you change your mind, you can open it as a new profile with “Restore a deleted profile” on the profile selection screen.",
+  "Yeni yedek alınmayacak. Yalnız daha önce alınmış bir yedek varsa o günkü hâline dönebilirsin; yoksa bu profil geri getirilemez.":
+    "No new backup will be made. You can only go back to an earlier backup if one exists; otherwise this profile cannot be restored.",
+  "Yedekler ve dışarı aktarılan dosyalar diskte şifresiz kalır. Bu bilgisayarda PraxByte’ı açan herkes yedekleri geri getirebilir.":
+    "Backups and exported files stay on disk without encryption. Anyone who opens PraxByte on this computer can restore the backups.",
+  "Son çalışman profile yazılamadı. İşlem yapılmadı; önce kaydı tamamla.":
+    "Your latest work could not be written to the profile. Nothing was done; save it first.",
+  beyaz: "white",
+  gri: "gray",
+  kahverengi: "brown",
+  pembe: "pink",
+  "açık mavi": "light blue",
+  turkuaz: "turquoise",
+  lacivert: "navy",
+  "açık yeşil": "light green",
+  bordo: "burgundy",
+  "zeytin yeşili": "olive",
+  eflatun: "magenta",
+  ince: "thin",
+  normal: "normal",
+  kalın: "thick",
+  farklı: "mixed",
+  oto: "auto",
+  Özel: "Custom",
+  "Özel renk": "Custom color",
+  "Kırmızı besleme, siyah GND için alışılmış renktir; zorunlu değildir. Renk devrenin çalışmasını etkilemez.":
+    "Red is the usual color for power and black for GND; this is not required. The color does not affect how the circuit works.",
+  "Kablonun adı": "Wire name",
+  "örneğin sinyal": "for example signal",
+  Kalınlık: "Thickness",
+  "Yeni kablonun rengi": "Color of the new wire",
+  "{0} ile {1} arasındaki kabloyu seç": "Select the wire between {0} and {1}",
+  "{0} kablo seçili": "{0} wires selected",
+  "Renk ve kalınlık seçili kabloların hepsine uygulanır.":
+    "Color and thickness apply to all selected wires.",
+  "Aynı hattaki kabloları seç": "Select the wires on the same line",
+  "Laboratuvarda yeni çalışma için yer yok. Orada kullanmadığın bir dosyayı ya da sorguyu kapatıp yeniden dene.":
+    "There is no room for new work in the lab. Remove a file or close a query you no longer use there, then try again.",
+  "Bu kod laboratuvarın dosya sınırından uzun.":
+    "This code is longer than the lab's file limit.",
+  "Çalışma kaydedilemedi. Kodun bu ekranda duruyor.":
+    "The work could not be saved. Your code is still on this screen.",
+  "Bu ekran örnek kodu okumak içindir. Açıklamalar ve değerler önceden hazırlanmıştır; kod burada çalışmaz.":
+    "This screen is for reading sample code. The explanations and values were prepared in advance; code does not run here.",
+  "Laboratuvarda yeni çalışma olarak aç": "Open in the lab as new work",
+  Performans: "Performance",
+  "Çalışma düzeyi": "Performance level",
+  Hafif: "Light",
+  Dengeli: "Balanced",
+  Tam: "Full",
+  "Yavaş ya da belleği az bilgisayarlar için. Kod CodeMirror ile yazılır, hareketler azalır, üç boyutlu çizim yalnız sen isteyince açılır.":
+    "For slow computers or computers with little memory. Code is written in CodeMirror, motion is reduced, and 3D drawings open only when you ask.",
+  "Varsayılan. Kendi seçtiğin ayarlar geçerlidir.":
+    "Default. Your own settings apply.",
+  "Güçlü bilgisayarlar için. Kod Monaco ile yazılır, bütün hareketler açıktır; daha çok bellek kullanır.":
+    "For powerful computers. Code is written in Monaco and all motion is on; it uses more memory.",
+  "Derslerin, kayıtların ve indirdiğin yerel model hiçbir düzeyde silinmez. Dengeli’ye dönünce önceki editörün ve hareket ayarın geri gelir. Yapay zekâ modeli her düzeyde yalnız sen açınca belleğe alınır.":
+    "No level deletes your lessons, records or the local model you downloaded. Returning to Balanced restores your previous editor and motion settings. At every level the AI model is loaded into memory only when you open it.",
+  "Üç boyutlu eli göster": "Show the 3D hand",
+  Başlık: "Title",
+  Açıklama: "Description",
+  "Panoya kopyala": "Copy to clipboard",
+  "Profil ekranı": "Profile screen",
+  Diğer: "Other",
+  "SQL laboratuvarı": "SQL lab",
+  "Gerçek SQL motorları": "Real SQL engines",
+  "Bilgisayar donanımı laboratuvarı": "Computer hardware lab",
+  "Teknik bilgiler": "Technical details",
+  okunamadı: "could not be read",
+  "Geri bildirim gönder": "Send feedback",
+  "Hata bildir": "Report a problem",
+  "Uygulama hatası": "Application error",
+  "Özellik önerisi": "Feature suggestion",
+  "Ders içeriği hatası": "Lesson content error",
+  "Yanlış soru veya cevap": "Wrong question or answer",
+  "Çeviri hatası": "Translation error",
+  "Performans sorunu": "Performance problem",
+  "Görsel veya arayüz sorunu": "Visual or interface problem",
+  "Erişilebilirlik sorunu": "Accessibility problem",
+  "Güvenlik sorunu": "Security problem",
+  "Ekran: {0}": "Screen: {0}",
+  "Eğitim: {0}": "Course: {0}",
+  "Soru: {0} (sürüm {1}, kurgu {2})":
+    "Question: {0} (version {1}, variant {2})",
+  "Tür: {0}": "Type: {0}",
+  "PraxByte sürümü: {0}": "PraxByte version: {0}",
+  "Yeniden oluşturma adımları": "Steps to reproduce",
+  "Gerçekleşen sonuç": "Actual result",
+  "Pencere: {0}": "Window: {0}",
+  "Ekran ölçeği: {0}": "Display scale: {0}",
+  "Editör: {0}": "Editor: {0}",
+  "Çalışma düzeyi: {0}": "Performance level: {0}",
+  "Tema: {0}": "Theme: {0}",
+  "dosya yolu": "a file path",
+  "e-posta adresi": "an e-mail address",
+  "parola ya da anahtar": "a password or key",
+  "Bildirim panoya kopyalandı.": "The report was copied to the clipboard.",
+  "Panoya kopyalanamadı. Metni seçip Ctrl+C ile kopyalayabilirsin.":
+    "Could not copy to the clipboard. You can select the text and press Ctrl+C.",
+  "Bildirim dosyaya kaydedildi.": "The report was saved to a file.",
+  "Kaydetmekten vazgeçildi. Bildirim burada duruyor.":
+    "Saving was cancelled. Your report is still here.",
+  "Dosya kaydedilemedi. Bildirim burada duruyor.":
+    "The file could not be saved. Your report is still here.",
+  "Metin kopyalandı ve GitHub sayfası tarayıcında açıldı. Metni oraya yapıştırıp göndermek sana kalmış.":
+    "The text was copied and the GitHub page opened in your browser. Paste the text there and send it if you want.",
+  "GitHub sayfası açılamadı. Metni kopyalayabilir ya da dosyaya kaydedebilirsin.":
+    "The GitHub page could not be opened. You can copy the text or save it to a file.",
+  "Hiçbir şey kendiliğinden gönderilmez. Metni önce sen görür, istersen düzeltirsin.":
+    "Nothing is sent automatically. You see the text first and can edit it.",
+  "Hatayı yeniden oluşturma adımları": "Steps to reproduce the problem",
+  "Beklediğin sonuç": "What you expected",
+  "Bulunduğum yeri ekle": "Include where I am",
+  "Teknik bilgileri ekle": "Include technical details",
+  "Pencere boyutu, ekran ölçeği, editör, çalışma düzeyi ve tema. Günlük kaydı eklenmez.":
+    "Window size, display scale, editor, performance level and theme. No log is included.",
+  "Başlık ve açıklama gerekli.": "A title and a description are required.",
+  "Bildirimi önizle": "Preview the report",
+  "Formu temizle": "Clear the form",
+  "Paylaşılacak metnin tamamı (düzeltebilirsin)":
+    "The full text to share (you can edit it)",
+  "Metinde şuna benzeyen bir bölüm var: {0}. Paylaşmadan önce sil.":
+    "The text seems to contain {0}. Remove it before sharing.",
+  "GitHub bildirimi herkese açıktır ve GitHub hesabı ister. Hesabın yoksa metni dosyaya kaydedebilirsin.":
+    "A GitHub report is public and needs a GitHub account. Without an account you can save the text to a file.",
+  "İnternet bağlantısı görünmüyor. Bildirimi dosyaya kaydedip sonra gönderebilirsin.":
+    "There seems to be no internet connection. Save the report to a file and send it later.",
+  "Kopyala ve GitHub’da aç": "Copy and open GitHub",
+  "Dosyaya kaydet": "Save to a file",
+  "Forma dön": "Back to the form",
+  "Güvenlik sorunları için özel bir bildirim kanalı henüz yok. Ayrıntıyı herkese açık yazma; metni dosyaya kaydet ve kanal açılınca gönder.":
+    "There is no private channel for security problems yet. Do not post the details publicly; save the text to a file and send it once a channel is available.",
+  "Açılışta logoyu göster": "Show the logo at startup",
+  "Yaklaşık yarım saniye sürer ve uygulamanın hazır olmasını geciktirmez. Hareketler azaltılmışsa zaten gösterilmez.":
+    "Takes about half a second and does not delay the app. It is not shown when motion is reduced.",
+  Güncellemeler: "Updates",
+  "Uygulama içinden güncelleme": "Updating from inside the app",
+  "Bu özellik henüz açık değil. PraxByte şu anda kendiliğinden yeni sürüm aramaz.":
+    "This feature is not available yet. PraxByte does not look for new versions on its own.",
+  "Açıldığında yeni sürümü önce sana soracak, dosyanın imzasını doğrulayacak ve kurmadan önce kayıtlarını tamamlayıp yedek alacak.":
+    "Once available, it will ask you first, verify the file's signature, and finish saving and back up your records before installing.",
+  "Ayarlarda ara": "Search settings",
+  "{0} bölüm bulundu.": "{0} sections found.",
+  "Bu sözcüğe uyan ayar yok.": "No setting matches this word.",
+  "Yedekten geri yükleme": "Restoring from a backup",
+  "İnternet bağlantısı görünmüyor. İndirme için bağlantı gerekir; dersler ve laboratuvarlar internetsiz çalışmayı sürdürür.":
+    "There seems to be no internet connection. Downloading needs one; lessons and labs keep working offline.",
+  "Kendi veritabanım": "My own database",
+  "Boş başlar. Oluşturduğun tablolar ve eklediğin satırlar profiline kaydedilir; uygulamayı kapatıp açınca yerinde durur.":
+    "Starts empty. The tables you create and the rows you add are saved in your profile; they stay in place after you close and reopen the app.",
+  "BEGIN ile açtığın işlem COMMIT edilene kadar kaydedilmez. Veritabanı en çok 256 KB olabilir.":
+    "A transaction opened with BEGIN is not saved until COMMIT. The database can be at most 256 KB.",
+  "Değişiklikler kaydedildi.": "Changes saved.",
+  "Açık işlem var. COMMIT çalıştırınca kaydedilir; ekrandan çıkarsan geri alınır.":
+    "A transaction is open. It is saved when you run COMMIT; leaving the screen rolls it back.",
+  "Veritabanı kaydedilemedi. 256 KB sınırını aşmış ya da depo dolmuş olabilir; son kayıtlı hâli duruyor.":
+    "The database could not be saved. It may exceed the 256 KB limit or storage may be full; the last saved version is still there.",
+  "Bu örnek geçicidir: ekrandan çıkınca başlangıç hâline döner. Kalıcı tablolar için Kendi veritabanım’ı seç.":
+    "This sample is temporary: it returns to its initial state when you leave the screen. For permanent tables, choose My own database.",
+  "Sıfırla…": "Reset…",
+  "Kendi veritabanındaki bütün tablolar silinecek. Şimdiki hâli saklanır ve bir kez geri alınabilir.":
+    "All tables in your own database will be deleted. The current version is kept and can be restored once.",
+  "Kendi veritabanın sıfırlandı.": "Your own database was reset.",
+  "Sakla ve sıfırla": "Keep a copy and reset",
+  "Sıfırlamadan önceki hâli geri geldi.":
+    "The version from before the reset is back.",
+  "Sıfırlamadan önceki hâline dön": "Restore the version before the reset",
+  "Veritabanı SQL metni olarak kopyalandı.":
+    "The database was copied as SQL text.",
+  "Kopyalanamadı.": "Could not copy.",
+  "SQL metnini kopyala": "Copy as SQL text",
+  "İstediğin sorguyu yaz. Tabloların ve verilerin profiline kaydedilir.":
+    "Write any query you like. Your tables and data are saved in your profile.",
+  "Çalışma alanı sıfırlandı. Önceki hâli yedeklerde duruyor.":
+    "The workspace was reset. The previous version is in the backups.",
+  "Yedek geri yüklendi. Önceki hâli de yedeklendi.":
+    "The backup was restored. The previous version was backed up too.",
+  "Yedek hazır. En yeni yedek listenin başında.":
+    "The backup is ready. The newest backup is at the top of the list.",
+  "Çalışma alanı": "Workspace",
+  "Motor farkları (geçici)": "Engine differences (temporary)",
+  "Önceki sürümün veritabanı": "Database from the previous version",
+  "Bu alan geçicidir: her açılışta ve her “Bu yazımı çalıştır” seçiminde baştan kurulur.":
+    "This workspace is temporary: it is rebuilt each time you open it and each time you choose “Run this version”.",
+  "Eski sürümlerde bütün profillerin ortak kullandığı veritabanı. PraxByte onu silmez ve sıfırlamaz.":
+    "The database that all profiles shared in earlier versions. PraxByte does not delete or reset it.",
+  "Tabloların ve verilerin bu profilde kalıcıdır; motor ya da uygulama kapanınca silinmez.":
+    "Your tables and data are permanent in this profile; they are not deleted when the engine or the app closes.",
+  "Yedek al": "Back up",
+  "Yedekler ({0})": "Backups ({0})",
+  "Klasör:": "Folder:",
+  "{0} kurulu ve kapalı. Başlatınca çalışma alanın kaldığı yerden açılır; ilk seferde örnek tablolar kurulur.":
+    "{0} is installed and stopped. When you start it, your workspace opens where you left off; the sample tables are created the first time.",
+  "MySQL programı silinecek. Tabloların ve yedeklerin durur; MySQL’i yeniden kurunca kullanılır. Derslerin, notların ve SQLite çalışmaların etkilenmez.":
+    "The MySQL program will be deleted. Your tables and backups stay and are used again when you reinstall MySQL. Your lessons, notes and SQLite work are not affected.",
+  "Bu çalışma alanındaki bütün tablolar silinip başlangıç hâli kurulacak. Önce yedek alınır; yedek alınamazsa hiçbir şey silinmez. Tamamlanmamış işlem yedeğe girmez.":
+    "All tables in this workspace will be deleted and the initial state will be created. A backup is made first; if it fails, nothing is deleted. An unfinished transaction is not included in the backup.",
+  "Çalışma alanı {0} tarihli yedeğe dönecek. Şimdiki hâli önce yedeklenir; yedek alınamazsa hiçbir şey değişmez.":
+    "The workspace will return to the backup from {0}. The current version is backed up first; if that fails, nothing changes.",
+  "Bütün profillerin MySQL tablolarını ve yedeklerini de sil. Bu geri alınamaz.":
+    "Also delete the MySQL tables and backups of all profiles. This cannot be undone.",
+  "Yedekle ve sıfırla": "Back up and reset",
+  "Yedekle ve geri yükle": "Back up and restore",
+  "Açık bir işlem var: COMMIT ile kaydet ya da ROLLBACK ile geri al. Ekrandan çıkarsan kaydedilmeyen değişiklikler geri alınır.":
+    "A transaction is open: save it with COMMIT or undo it with ROLLBACK. If you leave the screen, unsaved changes are rolled back.",
+  "Model kapalı.": "The model is off.",
+  "Model önceki soruyu henüz bırakmadı.":
+    "The model has not released the previous question yet.",
+  "Soru ve eklenen kod modele sığmadı.":
+    "The question and the attached code did not fit in the model.",
+  "Modelle bağlantı kesildi.": "The connection to the model was lost.",
+  "Model zamanında yanıt vermedi.": "The model did not answer in time.",
+  "Model hâlâ yükleniyor.": "The model is still loading.",
+  "Model kapalı ya da yanıt vermiyor.": "The model is off or not responding.",
+  "Bu yanıtı yapay zekâ yazmadı; hazır ders içeriğinden geldi. Neden: {0}":
+    "This answer was not written by AI; it comes from the ready-made lesson content. Reason: {0}",
+  "Yanıt yarıda kaldı: {0}": "The answer was cut off: {0}",
+  "Yapay zekâ yanıtlamadı: {0}": "The AI did not answer: {0}",
+  "Seçimlerin kaydedilemedi. Uygulamayı kapatırsan son değişiklik kaybolabilir.":
+    "Your choices could not be saved. If you close the app, the last change may be lost.",
+  "Nedenini bulduğun arıza: {0} / {1}":
+    "Faults you found the cause of: {0} / {1}",
+  Bulundu: "Found",
+  "Açılış ve arıza": "Startup and faults",
+  "Parçalar ve görevleri": "Parts and their jobs",
+  "İşlemci seçimi": "Choosing a processor",
+  RAM: "RAM",
+  "Uyum ve güç": "Compatibility and power",
+  "Bilgisayarın içindeki parçaları tanı, uyumlu parçalar seç, açılmayan bilgisayarda arızayı bul.":
+    "Get to know the parts inside a computer, choose parts that fit together, and find the fault when it will not start.",
+  "Donanım dersi işlemciyi dışından, yazmaçlar dersi içinden anlatır.":
+    "The hardware lesson explains the processor from the outside; the registers lesson explains it from the inside.",
+  "RAM’deki numaralı kutular, C ve C++’ta işaretçinin tuttuğu adreslerdir.":
+    "The numbered boxes in RAM are the addresses that pointers hold in C and C++.",
+  "Donanım laboratuvarında dene": "Try it in the hardware lab",
+  "Parça seç, uyumu ve açılış sırasını gör, dört hazır arızanın nedenini bul. Seçimlerin profiline kaydedilir.":
+    "Choose parts, see compatibility and the startup sequence, and find the cause of four ready-made faults. Your choices are saved to your profile.",
 };

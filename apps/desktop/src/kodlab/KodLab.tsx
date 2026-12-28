@@ -22,7 +22,7 @@ import type {
 } from "../editor/types";
 import * as K from "../jslab/kayit";
 import { type Baglam, useYardimBaglami } from "../ogretmen/baglam";
-import { useSonYazim } from "../profile/sonYazim";
+import { dosyaMetni, useSonYazim } from "../profile/sonYazim";
 import { useProfileState } from "../profile/store";
 import { EditorHost } from "../prototype/EditorHost";
 import { readSession, writeSession } from "../session";
@@ -50,6 +50,8 @@ export interface KodIstegi {
 }
 export interface LabBaglami {
   dosya: K.JsDosyasi;
+  /** Editörde o anda yazan kod; henüz kaydedilmemiş olabilir. */
+  kod: () => string;
   satiraGit: (satir: number, sutun?: number) => void;
   satirVurgula: (satir: number | null) => void;
   dersAc: (id: string) => void;
@@ -176,8 +178,9 @@ export function KodLab(props: Props) {
   }, [istenenSekme, setSekme]);
 
   const bekleyenDosyalar = useRef(new Map<string, K.JsDosyasi>());
-  const sakla = (yeni: K.JsDosyasi) => {
-    const y = { ...yeni, zaman: Date.now() };
+  const sakla = (yeni: K.JsDosyasi, damga = true) => {
+    // Yeniden denemede zaman değişmez; profil dosyasının onayladığı metinle aynı kalmalıdır.
+    const y = damga ? { ...yeni, zaman: Date.now() } : yeni;
     // Sıradaki okuma, React ekranı yenilemeden de son içeriği görür.
     listeRef.current = listeRef.current.some((x) => x.id === y.id)
       ? listeRef.current.map((x) => (x.id === y.id ? y : x))
@@ -211,14 +214,23 @@ export function KodLab(props: Props) {
   };
   const yazdirRef = useRef(yazdir);
   yazdirRef.current = yazdir;
-  useSonYazim(() => {
-    // Bellekteki metin editörle aynı olsa bile başarısız yazımı yeniden dene.
-    const onceki = [...bekleyenDosyalar.current.values()];
-    yazdir();
-    for (const dosya of onceki)
-      if (bekleyenDosyalar.current.get(dosya.id) === dosya) sakla(dosya);
-    return bekleyenDosyalar.current.size === 0;
-  });
+  useSonYazim(
+    () => {
+      // Bellekteki metin editörle aynı olsa bile başarısız yazımı yeniden dene.
+      const onceki = [...bekleyenDosyalar.current.values()];
+      yazdir();
+      for (const dosya of onceki)
+        if (bekleyenDosyalar.current.get(dosya.id) === dosya)
+          sakla(dosya, false);
+      return bekleyenDosyalar.current.size === 0;
+    },
+    () =>
+      [...bekleyenDosyalar.current.values()].map((x) => ({
+        kimlik: `${aile}-${profil}/${x.id}`,
+        ad: x.ad,
+        metin: dosyaMetni(x),
+      })),
+  );
 
   useEffect(() => {
     let canli = true;
@@ -369,6 +381,7 @@ export function KodLab(props: Props) {
 
   const b: LabBaglami = {
     dosya: acik,
+    kod: () => editor.current?.getValue() ?? acik.kod,
     satiraGit: (line, column = 1) => {
       editor.current?.setCursor({ line, column });
       editor.current?.revealLine(line);

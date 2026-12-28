@@ -1285,8 +1285,8 @@ export const ALISTIRMA_EN_WEB: Record<string, string> = {
     "An absolute element leaves the flow and takes no space; only the first box is above: {0}.",
   "absolute öğenin akışta yeri kalmaz.":
     "An absolute element has no place in the flow.",
-  "Rozet kartın köşesine göre yerleşsin.":
-    "The badge should be placed relative to the corner of the card.",
+  "Rozet kartın köşesine göre yerleşsin, kart da akıştaki yerinde kalsın.":
+    "The badge should be placed relative to the corner of the card, and the card should keep its place in the flow.",
   "Kart akışta kalmalı.": "The card should stay in the flow.",
   "relative, kartı yerinden oynatmadan ölçünün başlangıcı yapar.":
     "relative makes the card the starting point of the distance without moving it.",
@@ -1972,12 +1972,12 @@ export const ALISTIRMA_EN_WEB: Record<string, string> = {
     "Half of it is {0} pixels. It is below {1}, so the lower limit is used.",
   "İçerik, {0} piksellik menüden kalan yeri alsın.":
     "Let the content take the space left by a {0}-pixel menu.",
-  "“Hesapla” anlamına gelen calculate sözcüğünün kısaltması.":
-    "Short for the word “calculate”.",
-  "calc, farklı birimlerle işlem yapar.":
-    "calc does calculations with different units.",
-  "min ve max seçim yapar; burada çıkarma gerekiyor.":
-    "min and max pick a value; a subtraction is needed here.",
+  "Kalan yer hangi işlemle bulunur?":
+    "Which operation gives the remaining space?",
+  "calc, farklı birimlerle işlem yapar: bütün genişlikten menünün {0} pikseli çıkar. İşaretin iki yanında boşluk bırakılır.":
+    "calc does calculations with different units: the menu's {0} pixels are taken from the full width. A space is left on both sides of the sign.",
+  "Toplama, kutuyu pencereden {0} piksel geniş yapar.":
+    "Addition makes the box {0} pixels wider than the window.",
   "Başlık {0} pikselden küçük, {1} pikselden büyük olmasın.":
     "The heading should not be smaller than {0} pixels or larger than {1} pixels.",
   "“Sıkıştırmak” anlamına gelir; beş harflidir.":

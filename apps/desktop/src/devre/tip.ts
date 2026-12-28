@@ -15,6 +15,10 @@ export type ParcaTuru =
   | "zil"
   | "rgb"
   | "gosterge"
+  | "motor"
+  | "role"
+  | "pir"
+  | "mesafe"
   | "arduino";
 
 export interface Parca {
@@ -22,7 +26,7 @@ export interface Parca {
   tur: ParcaTuru;
   x: number;
   y: number;
-  /** pil: volt, direnç: ohm, pot ve ışık: yüzde, sıcaklık: °C, kondansatör: µF. */
+  /** pil: volt, direnç: ohm, pot ve ışık: yüzde, sıcaklık: °C, kondansatör: µF, mesafe: cm, hareket: 0 ya da 1. */
   deger: number;
   /** Anahtar ya da buton kapalı devrede mi (basılı mı). */
   basili?: boolean;
@@ -38,12 +42,17 @@ export interface TahtaYeri {
   ters?: boolean;
 }
 export type LedRengi = "kirmizi" | "sari" | "yesil" | "mavi";
-export type KabloRengi =
-  "kirmizi" | "siyah" | "mavi" | "yesil" | "sari" | "mor" | "turuncu";
+/** Adlı renk (kablo.ts) ya da "#rrggbb". 0.9.8 yeni adları tanımaz: rengi çizmez ama kaydı aynen korur. */
+export type KabloRengi = string;
 export interface Kablo {
   a: string;
   b: string;
   renk?: KabloRengi;
+  /** Kullanıcının verdiği kısa ad (0130). */
+  ad?: string;
+  kalin?: "ince" | "kalin";
+  /** Şemada elle çekilen güzergâhın geçtiği nokta (0128); yoksa yol kendiliğinden bulunur. */
+  orta?: [number, number];
 }
 export interface Devre {
   parcalar: Parca[];

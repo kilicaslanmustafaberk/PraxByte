@@ -39,6 +39,13 @@ export function ModelKutusu(p: { ayrinti?: boolean }) {
   };
   return (
     <div className="pb-yz">
+      {p.ayrinti && (
+        <p>
+          {cev(
+            "Yapay zekâ isteğe bağlıdır. Temel dersler model olmadan da çalışır. Model diskte yer tutar ve açıkken bellek kullanır. Eski bilgisayarlarda kapalı tutabilirsin.",
+          )}
+        </p>
+      )}
       <div className="pb-yz-durum" role="status">
         {hazir
           ? cev(
@@ -88,6 +95,12 @@ export function ModelKutusu(p: { ayrinti?: boolean }) {
       )}
       {p.ayrinti && (
         <>
+          <p>
+            {cev(
+              "“Yapay zekâyı kapat” ve “Bellekten çıkar” modeli durdurur. Dosya bilgisayarda kalır. “Modeli kaldır” dosyayı diskten siler.",
+            )}
+          </p>
+          <ModelYonetimi d={d} etkin={model} onSec={sec} />
           <fieldset className="pb-yz-calisma" disabled={hazir || yukleniyor}>
             <legend>{cev("Nerede çalışsın?")}</legend>
             <label className="pb-check">
@@ -109,7 +122,6 @@ export function ModelKutusu(p: { ayrinti?: boolean }) {
               {cev("Yalnız işlemcide (CPU): yavaş, ekran kartı istemez")}
             </label>
           </fieldset>
-          <ModelYonetimi d={d} etkin={model} onSec={sec} />
           <p>
             {cev(
               "Model yalnız sen açınca belleğe alınır; on dakika kullanılmazsa ve PraxByte kapanınca kendiliğinden kapanır. Yanıt üretirken internete bağlanmaz; notlarını ve öteki dosyalarını okumaz. Sınav sırasında kapalıdır.",

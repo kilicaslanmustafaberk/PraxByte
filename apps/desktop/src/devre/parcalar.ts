@@ -273,6 +273,75 @@ export const PARCALAR: Record<ParcaTuru, ParcaBilgisi> = {
       "Yedi LED parçası ve bir nokta ile rakam gösterir. Bu model ortak katotludur: ortak uç GND’ye, parçalar HIGH ile yanar.",
     ),
   },
+  motor: {
+    ad: cev("DC motor"),
+    on: "n",
+    w: 80,
+    h: 60,
+    uclar: [u("a", 0, 30, cev("birinci uç")), u("b", 80, 30, cev("ikinci uç"))],
+    ne: cev(
+      "Gerilim verilince döner; uçları yer değiştirince ters yöne döner. Burada 30 Ω’luk sabit bir yük sayılır.",
+    ),
+  },
+  role: {
+    ad: cev("Röle (5 V)"),
+    on: "k",
+    w: 120,
+    h: 80,
+    uclar: [
+      u("a", 20, 80, cev("bobin, birinci uç")),
+      u("b", 100, 80, cev("bobin, ikinci uç")),
+      u("nk", 20, 0, cev("normalde kapalı uç (NC)")),
+      u("o", 60, 0, cev("ortak uç (COM)")),
+      u("no", 100, 0, cev("normalde açık uç (NO)")),
+    ],
+    ne: cev(
+      "Bobininden akım geçince içindeki anahtarı çeker. Küçük bir devre, ondan ayrı duran başka bir devreyi açıp kapatır.",
+    ),
+  },
+  pir: {
+    ad: cev("Hareket sensörü (PIR)"),
+    on: "i",
+    w: 80,
+    h: 60,
+    uclar: [
+      u("a", 20, 60, cev("besleme (+)")),
+      u("o", 40, 60, cev("hareket çıkışı")),
+      u("b", 60, 60, cev("toprak (−)")),
+    ],
+    deger: {
+      ad: cev("Önünde hareket var"),
+      birim: "",
+      ilk: 0,
+      enAz: 0,
+      enCok: 1,
+      adim: 1,
+    },
+    ne: cev("Önünde sıcak bir cisim hareket edince çıkışını HIGH yapar."),
+  },
+  mesafe: {
+    ad: cev("Mesafe sensörü (HC-SR04)"),
+    on: "e",
+    w: 100,
+    h: 60,
+    uclar: [
+      u("a", 20, 60, cev("besleme (Vcc)")),
+      u("t", 40, 60, cev("tetik (Trig)")),
+      u("e", 60, 60, cev("yankı (Echo)")),
+      u("b", 80, 60, cev("toprak (Gnd)")),
+    ],
+    deger: {
+      ad: cev("Engelin uzaklığı"),
+      birim: "cm",
+      ilk: 60,
+      enAz: 2,
+      enCok: 400,
+      adim: 1,
+    },
+    ne: cev(
+      "Duyulmayan bir ses gönderir; sesin engelden dönmesi ne kadar sürdüyse yankı ucunu o kadar süre HIGH tutar.",
+    ),
+  },
   arduino: {
     ad: "Arduino Uno",
     on: "u",
@@ -283,6 +352,21 @@ export const PARCALAR: Record<ParcaTuru, ParcaBilgisi> = {
   },
 };
 
+/** Parça listesinin bölümleri; her parça tam bir bölümdedir. */
+export const PARCA_GRUPLARI: [ad: string, ParcaTuru[]][] = [
+  [cev("Kaynak ve kart"), ["pil", "arduino"]],
+  [
+    cev("Temel parçalar"),
+    ["direnc", "pot", "kondansator", "diyot", "transistor"],
+  ],
+  [
+    cev("Düğme ve sensör"),
+    ["anahtar", "buton", "ldr", "sicaklik", "pir", "mesafe"],
+  ],
+  [cev("Işık ve ses"), ["led", "rgb", "gosterge", "zil"]],
+  [cev("Hareket ve anahtarlama"), ["servo", "motor", "role"]],
+];
+
 export const LED_RENKLERI: Record<LedRengi, { ad: string; gerilim: number }> = {
   kirmizi: { ad: cev("Kırmızı"), gerilim: 1.9 },
   sari: { ad: cev("Sarı"), gerilim: 2 },
@@ -291,6 +375,19 @@ export const LED_RENKLERI: Record<LedRengi, { ad: string; gerilim: number }> = {
 };
 /** Işık yüzdesinden LDR direnci: karanlıkta 100 kΩ, tam ışıkta 500 Ω. */
 export const ldrDirenci = (isik: number) => 100_000 * 0.005 ** (isik / 100);
+/**
+ * Sesin gidip dönme süresi, mikrosaniye: santimetre başına yaklaşık 58 µs. 400 cm menzilin sonudur; dönen ses
+ * duyulmayınca HC-SR04 yankı ucunu 38 ms HIGH tutar.
+ */
+export const yankiSuresi = (cm: number) =>
+  cm >= 400 ? 38_000 : Math.round(cm * 58.3);
+/** Rölenin anahtarı çektiği bobin gerilimi ve bobin direnci. */
+export const ROLE_ESIGI = 3.5;
+export const ROLE_BOBINI = 70;
+export const MOTOR_DIRENCI = 30;
+/** Motorun hızı, 6 volttaki hızın yüzdesi; eksi değer ters yöndür. */
+export const motorHizi = (volt: number) =>
+  Math.abs(volt) < 0.5 ? 0 : Math.round((volt / 6) * 100);
 /** 1500 → "1,5 k". */
 export function buyukSayi(n: number): string {
   const [b, ek] =

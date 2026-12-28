@@ -331,7 +331,7 @@ export const LESSONS = dersler(
       ),
       kv(
         "Az önceki commit'in iletisinde yazım yanlışı var, henüz push yapmadın. Ne yaparsın?",
-        "git commit --amend -m “Doğru ileti”",
+        'git commit --amend -m "Doğru ileti"',
         {
           "git revert HEAD": "İletiyi değil, yaptığın işi geri alır.",
           "Depoyu silip yeniden başlarım": "Bütün geçmişi kaybedersin.",
@@ -539,7 +539,7 @@ export const LESSONS = dersler(
     hatalar: [
       [
         "“Geri al” demek için hemen --hard yazmak.",
-        "Kaydedilmemiş dosyaları da siler.",
+        "İzlenen dosyalardaki kaydedilmemiş değişiklikleri de siler. Git'e hiç eklenmemiş yeni dosyalar yerinde kalır.",
         "Önce git status; değişiklik varsa commit et ya da kenara koy.",
       ],
       [

@@ -267,7 +267,7 @@ export const DERSLER_EN_CPP14: Record<string, DersCevirisi> = {
       [
         "Principles",
         [
-          "A named variable as an expression is an lvalue, that is an expression with an identity; std::move presents it as an xvalue. This conversion alone transfers nothing. The call chooses the suitable overload. An ordinary T&& cannot bind to a const source, so a copy may be chosen. Unless stated otherwise, a standard library object that was moved from is in a valid but unspecified state. For example, do not assume that a vector is empty. For unique_ptr it is guaranteed to be empty after the transfer.",
+          "A named variable as an expression is an lvalue, that is an expression with an identity; std::move presents it as an xvalue. This conversion alone transfers nothing. The call chooses the suitable overload. An ordinary T&& cannot bind to a const source, so a copy may be chosen. Unless stated otherwise, a standard library object that was moved from is in a valid but unspecified state. For example, a moved-from string cannot be assumed to be empty. A vector moved into another vector by the move constructor and a moved-from unique_ptr are guaranteed to be empty.",
         ],
       ],
       [

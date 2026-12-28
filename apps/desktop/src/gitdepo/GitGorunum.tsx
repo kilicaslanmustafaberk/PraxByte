@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { cev } from "../dil";
 import { cizgeKur } from "./cizge.ts";
 import { type Depo, durum } from "./depo.ts";
+import { type Etki, resetKarsilastir } from "./etki.ts";
 import "./gitdepo.css";
 
 const EN = 132;
@@ -179,6 +180,85 @@ export function GitAlanlari({ depo }: { depo: Depo }) {
             bos=""
           />
         </section>
+      )}
+    </div>
+  );
+}
+
+/** Son komutun hangi alanı değiştirdiği. Renk tek başına anlam taşımaz; her alanda yazı da vardır. */
+export function GitEtkisi(props: { komut: string; etkiler: Etki[] }) {
+  return (
+    <section className="pb-git-etki" aria-label={cev("Son komutun etkisi")}>
+      <h3>
+        {cev("Son komut neyi değiştirdi?")} <code>{props.komut}</code>
+      </h3>
+      <ul>
+        {props.etkiler.map((e) => (
+          <li key={e.alan} data-degisti={e.degisti || undefined}>
+            <b>{e.ad}</b>
+            <span>
+              {e.degisti
+                ? cev("Değişti: {0}", e.ayrinti.join(", "))
+                : cev("Aynı kaldı")}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** `git reset` biçimlerini öğrencinin deposunun kopyasında dener; depo olduğu gibi kalır. */
+export function ResetKarsilastirma({ depo }: { depo: Depo }) {
+  const satirlar = useMemo(() => resetKarsilastir(depo), [depo]);
+  if (!satirlar)
+    return (
+      <p className="pb-git-bos">
+        {cev(
+          "Karşılaştırma için en az iki commit gerekir ve süren bir birleştirme olmamalıdır.",
+        )}
+      </p>
+    );
+  return (
+    <div className="pb-git-reset">
+      <p>
+        {cev(
+          "Üç komut deponun kopyasında denendi; senin depon değişmedi. Üçü de HEAD'i bir commit geri taşır, fark hazırlık alanı ve dosyalardadır.",
+        )}
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{cev("Komut")}</th>
+            {satirlar[0]?.etkiler.map((e) => (
+              <th key={e.alan} scope="col">
+                {e.ad}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {satirlar.map((s) => (
+            <tr key={s.komut}>
+              <th scope="row">
+                <code>{s.komut}</code>
+              </th>
+              {s.etkiler.map((e) => (
+                <td key={e.alan} data-degisti={e.degisti || undefined}>
+                  {e.degisti ? e.ayrinti.join(", ") : cev("Aynı kaldı")}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {satirlar[2] && satirlar[2].kaybolan.length > 0 && (
+        <p className="pb-git-kayip">
+          {cev(
+            "--hard şu dosyalardaki işi klasöründen siler: {0}. Commit edilmemiş değişiklik geri gelmez.",
+            satirlar[2].kaybolan.join(", "),
+          )}
+        </p>
       )}
     </div>
   );

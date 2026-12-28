@@ -66,7 +66,7 @@ async function cppSonuc(kodlar, _q, c = false) {
 		let o = "";
 		s.on("error", red);
 		for (const y of [s.stdout, s.stderr]) y.setEncoding("utf8").on("data", (x) => { o += x; if (girdi && o.length > 200_000) s.kill(); });
-		s.on("close", (c) => r({ c, o }));
+		s.on("close", (c, sinyal) => r({ c, o, sinyal }));
 		s.stdin.on("error", () => {});
 		s.stdin.end(girdi);
 	});
@@ -92,10 +92,12 @@ async function cppSonuc(kodlar, _q, c = false) {
 		if (derle.c || bagla.c) throw Error(`derlenmedi: ${(derle.o + bagla.o).slice(0, 400)}`);
 		const s = new Map();
 		for (let ilk = 0; ; ) {
-			const { o: cikti } = await kos(KOSUCU, [w, "--bellek", "64"], `${ilk}\n`, 5_000);
+			const { o: cikti, sinyal } = await kos(KOSUCU, [w, "--bellek", "64"], `${ilk}\n`, 5_000);
 			const p = [...cikti.matchAll(/\n@(\d+)@([^@]*)(@?)/g)];
 			for (const [, i, v, son] of p) s.set(+i, son ? v.trimEnd() : null);
 			const [, i, , son] = p.at(-1) ?? [];
+			// Hiç işaret yazmadan süre dolduysa sonuç yoktur; bunu "boş çıktı" saymak yanlış uyuşmazlık üretir (0128).
+			if (i === undefined && sinyal) throw Error("program 5 saniyede başlayamadı; bilgisayar yoğun olabilir, denetimi yeniden çalıştır");
 			if (i === undefined || son) break;
 			ilk = +i + 1;
 		}

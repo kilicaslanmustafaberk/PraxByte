@@ -199,6 +199,7 @@ export const GRID_ALANLARI = ders("w05-grid-alanlari", {
       o: [
         ["header", "y", 0],
         ["main", "y", 40],
+        ["header", "grid-row-start", "ust"],
       ],
       n: "grid-area, öğenin gireceği alanın adını verir. Üst bölüm HTML'de sonda olsa da ekranda başa geçer.",
       i: "main kuralında aynı özellik var.",
@@ -452,13 +453,14 @@ export const SOZDE_OGELER = ders("w05-sozde-ogeler", {
     {
       s: "Çift sıradaki satırlar boyansın.",
       alan: "css",
-      yan: "<ul>\n  <li>Bir</li>\n  <li>İki</li>\n  <li>Üç</li>\n</ul>",
+      yan: "<ul>\n  <li>Bir</li>\n  <li>İki</li>\n  <li>Üç</li>\n  <li>Dört</li>\n</ul>",
       k: "li:nth-child(___) {\n  color: rgb(23, 83, 27);\n}",
       a: [["even", "2n"]],
       o: [
         ["li:first-child", "color", "rgb(0, 0, 0)"],
-        ["li:last-child", "color", "rgb(0, 0, 0)"],
-        ["li + li:not(:last-child)", "color", "rgb(23, 83, 27)"],
+        ["li:nth-of-type(2)", "color", "rgb(23, 83, 27)"],
+        ["li:nth-of-type(3)", "color", "rgb(0, 0, 0)"],
+        ["li:last-child", "color", "rgb(23, 83, 27)"],
       ],
       n: "even çift sıraları seçer; 2n ile aynıdır.",
       i: "“Çift” sözcüğünün İngilizcesi ya da n'li yazım.",

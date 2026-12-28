@@ -1,0 +1,102 @@
+.pb-donanim {
+  display: grid;
+  gap: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+}
+.pb-donanim h1,
+.pb-donanim h2 {
+  margin: 0 0 8px;
+}
+.pb-donanim p {
+  max-width: 75ch;
+  margin: 6px 0;
+}
+.pb-donanim .pb-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 -3px var(--accent);
+}
+.pb-donanim-iki {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 24px;
+}
+.pb-donanim-iki > section:first-child {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.pb-donanim-iki label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.pb-donanim-iki select {
+  width: 100%;
+}
+.pb-donanim svg {
+  width: 100%;
+  max-width: 480px;
+}
+.pb-donanim rect {
+  fill: var(--panel);
+  stroke: var(--border);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+.pb-donanim [data-dolu] rect {
+  fill: var(--panel-2);
+  stroke: var(--accent);
+  stroke-dasharray: none;
+}
+.pb-donanim [data-sorun] rect {
+  stroke: var(--warn);
+  stroke-width: 4;
+}
+.pb-donanim [data-bak] text {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.pb-donanim text {
+  fill: var(--text);
+  font-size: 13px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.pb-donanim-acilis {
+  display: grid;
+  gap: 8px;
+  padding-left: 24px;
+}
+.pb-donanim-acilis [data-durum="gelmedi"] {
+  color: var(--muted);
+}
+.pb-donanim-acilis [data-durum="durdu"] b {
+  color: var(--warn);
+}
+.pb-donanim-acilis p {
+  margin: 2px 0;
+}
+.pb-donanim-vaka {
+  display: grid;
+  gap: 10px;
+}
+.pb-donanim-vaka ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-donanim-vaka fieldset {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pb-donanim select {
+  height: auto;
+  padding-block: 7px;
+}

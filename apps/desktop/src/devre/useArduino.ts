@@ -59,7 +59,11 @@ const SERI_EN_COK = 20_000;
  * Taslağı gerçek derleyiciyle derler ve devreye bağlı çalıştırır. Program her eşitlemede bekler; yanıt, benzetim
  * saati gerçek saate yetişince o andaki gerilimlerle gönderilir.
  */
-export function useArduino(coz: (b: Bacaklar) => Cozum, kart: string | null) {
+export function useArduino(
+  coz: (b: Bacaklar) => Cozum,
+  kart: string | null,
+  yanki: (c: Cozum) => Record<number, number>,
+) {
   const oturum = useProfileState().session;
   const [servis] = useState(() => new CppServisi());
   const [acik, setAcik] = useState<true | CppHata | null>(null);
@@ -67,8 +71,8 @@ export function useArduino(coz: (b: Bacaklar) => Cozum, kart: string | null) {
   const no = useRef(0);
   const istek = useRef<number | null>(null);
   const giden = useRef("");
-  const son = useRef({ coz, kart });
-  son.current = { coz, kart };
+  const son = useRef({ coz, kart, yanki });
+  son.current = { coz, kart, yanki };
   const anahtar = kart && oturum ? `${oturum.profileId}:${oturum.epoch}` : "";
   const oturumRef = useRef(oturum);
   oturumRef.current = oturum;
@@ -172,7 +176,15 @@ export function useArduino(coz: (b: Bacaklar) => Cozum, kart: string | null) {
                 servis
                   .girdiGonder(
                     istek.current,
-                    yanit(k ?? "", i.bacaklar, z.uclar, z.bosta, onceki, s),
+                    yanit(
+                      k ?? "",
+                      i.bacaklar,
+                      z.uclar,
+                      z.bosta,
+                      onceki,
+                      s,
+                      son.current.yanki(z),
+                    ),
                   )
                   .catch(() => {});
               };

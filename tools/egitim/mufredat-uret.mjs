@@ -196,6 +196,67 @@ const EGITIMLER = {
 		kabul:
 			"Devrede hata uyarısı çıkmaz ve program benzetimde istenen davranışı gösterir.",
 	},
+	donanim: {
+		ortak: "lessons/donanim/ortak.ts",
+		baslik: "Bilgisayar Donanımı",
+		grup: 10,
+		surum: "0133",
+		tarih: "2026-12-28",
+		kaynak: (k) =>
+			k.title.startsWith("Intel")
+				? "intel-pc-rehberi"
+				: k.title.startsWith("Kingston")
+					? "kingston-pc-rehberi"
+					: "microsoft-acilis",
+		dogrulama: [
+			"hesap-ve-kural-sinandi",
+			"Sayısal yanıtlar ve uyum kuralları birim testinde ayrıca hesaplandı, temel bilgiler üretici belgeleriyle karşılaştırıldı; gerçek donanımda deneme ve bağımsız insan incelemesi yok",
+		],
+		amac: {
+			D00: "Yedi parçanın görevini ve bir program açılırken verinin izlediği yolu tanımak.",
+			D01: "Çekirdek, iş parçacığı, saat hızı ve önbelleği ayırmak.",
+			D02: "Belleğin neden geçici olduğunu, dolunca ne olduğunu ve hangi modülün uyduğunu bilmek.",
+			D03: "Depolama türlerini ve bağlantılarını ayırmak, gerçek yedeği tanımak.",
+			D04: "Uyumlu parça listesi hazırlamak ve güç payını hesaplamak.",
+			D05: "Açılış adımlarını izleyip belirtiden arızalı adımı bulmak.",
+		},
+		sinir: {
+			Temel: "Parçaların görevi ve temel ölçüleri. Hız aşırtma ve sunucu donanımı yok.",
+			Orta: "Uyum, güç hesabı, açılış ve arıza arama. Güç kaynağı içi onarım ve lehim yok.",
+		},
+		kapsam:
+			"Bilgisayarın içini hiç görmemiş kişiye parçaları, uyumu ve arıza aramayı öğreten Türkçe eğitim. Ağ, çevre birimi ve sunucu donanımı ileride ele alınacaktır.",
+		standart: {
+			ana: "Masaüstü x64 bilgisayar",
+			ek: "DDR4 ve DDR5 bellek, SATA ve NVMe depolama, UEFI",
+			derleyiciNotu: "Bu eğitimde derlenen program yoktur.",
+		},
+		projeler: [
+			[
+				"parca-listesi",
+				"Üç bütçeye üç bilgisayar",
+				"Orta",
+				"Ders çalışma, oyun ve video işleme için uyumlu üç parça listesi hazırla; güç payını hesapla.",
+				"D04.uyum",
+			],
+			[
+				"ariza-gunlugu",
+				"Arıza günlüğü",
+				"Orta",
+				"Dört arızada belirtiyi, denemeleri ve nedeni sırayla yaz.",
+				"D05.acilis",
+			],
+			[
+				"yedek-plani",
+				"Ailenin yedek planı",
+				"Temel",
+				"Hangi dosyanın nerede, ne sıklıkla kopyalanacağını ve geri yüklemenin nasıl deneneceğini yaz.",
+				"D03.depolama",
+			],
+		],
+		kabul:
+			"Her seçim dersteki bir denetime ya da hesaba dayandırılır ve laboratuvarda uyumsuzluk çıkmaz.",
+	},
 };
 const ad = process.argv[2];
 const E = EGITIMLER[ad];
@@ -266,7 +327,7 @@ for (const m of dersler) {
 		teknikDogrulama: E.dogrulama[0],
 		alistirma: "hazir",
 		uygulamaDersi: m.id,
-		sonDegisiklik: "2026-12-26",
+		sonDegisiklik: E.tarih ?? "2026-12-26",
 	};
 }
 const belge = {
@@ -292,7 +353,7 @@ const belge = {
 		durum: "planlandi",
 	})),
 	degisiklikler: [
-		{ tarih: "2026-12-26", aciklama: `0.9.7: ${dersler.length} ders.` },
+		{ tarih: E.tarih ?? "2026-12-26", aciklama: `${E.surum ?? "0.9.7"}: ${dersler.length} ders.` },
 	],
 };
 writeFileSync(
@@ -305,9 +366,9 @@ const ham = readFileSync(durumYolu, "utf8");
 const durum = JSON.parse(ham);
 durum.dogrulamaDurumlari[E.dogrulama[0]] = E.dogrulama[1];
 durum.diller[ad] = { mufredat: `egitim/mufredat/${ad}.json`, konular };
-durum.guncelleme = "2026-12-26";
+durum.guncelleme = E.tarih ?? "2026-12-26";
 durum.aktifGorev = {
-	asama: "0.9.7",
+	asama: E.surum ?? "0.9.7",
 	durum: "test-ediliyor",
 	dil: ad,
 	konu: ad,

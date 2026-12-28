@@ -108,7 +108,15 @@ export function sakla(
   if (!l.includes(d.id) && l.length >= DOSYA_EN_COK) return false;
   try {
     const { id, ...govde } = d;
-    depo.setItem(`${aile}-${profil}/${id}`, JSON.stringify(govde));
+    // storage/kayit.rs sınırı, kopya ve JSON kaçışları dahil UTF-8 bayt sayısı.
+    const metin = JSON.stringify(govde);
+    const sinir = 1 << 20;
+    if (
+      metin.length * 3 > sinir &&
+      new TextEncoder().encode(metin).length > sinir
+    )
+      return false;
+    depo.setItem(`${aile}-${profil}/${id}`, metin);
     if (l[0] !== id)
       depo.setItem(
         `${aile}-${profil}`,

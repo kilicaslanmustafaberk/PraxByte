@@ -178,7 +178,7 @@ export const EK = [
           "Saati kendi okuyan selam()": "Sonuç günün saatine göre değişir.",
           "Sayfaya yazan selam()": "Sayfa kurmak gerekir.",
         },
-        n: "Girdisi parametreden gelen fonksiyon her zaman aynı sonucu verir.",
+        n: "Yalnız parametresini kullanan fonksiyon aynı girdide aynı sonucu verir; sınamak için saati değiştirmek gerekmez.",
         i: "Sonuç neye bağlı?",
       },
     ],

@@ -164,6 +164,14 @@ const TANIMLAR: DurakTanimi[] = [
     moduller: { python: ["P07"], tsql: ["T09"] },
     alt: true,
   },
+  ...t("donanim", 9, [
+    [0, cev("Parçalar ve görevleri"), "D00"],
+    [2.6, cev("İşlemci seçimi"), "D01"],
+    [5, cev("RAM"), "D02"],
+    [7.4, cev("Depolama"), "D03"],
+    [10, cev("Uyum ve güç"), "D04"],
+    [13, cev("Açılış ve arıza"), "D05"],
+  ]),
   ...t("git", 8, [
     [0, cev("Neden Git?"), "G00"],
     [2.2, cev("İlk depo"), "G01"],
@@ -178,10 +186,41 @@ const TANIMLAR: DurakTanimi[] = [
 /** Aynı düşünce, başka dil: iki durak ve ortak yan. */
 const BENZER: [string, string, string][] = [
   [
+    "donanim-D01",
+    "asm8086-A02",
+    cev("Donanım dersi işlemciyi dışından, yazmaçlar dersi içinden anlatır."),
+  ],
+  [
+    "donanim-D02",
+    "bellek",
+    cev(
+      "RAM’deki numaralı kutular, C ve C++’ta işaretçinin tuttuğu adreslerdir.",
+    ),
+  ],
+  [
     "cpp-C06",
     "python-P03",
     cev(
       "Dizi de liste de sıralı değer tutar; Python listesi kendiliğinden büyür.",
+    ),
+  ],
+  [
+    "c-K05",
+    "python-P03",
+    cev(
+      "C dizisinin boyu sabittir ve sınırı denetlenmez; Python listesi büyür ve sınır aşılınca hata verir.",
+    ),
+  ],
+  [
+    "port",
+    "cpp-C07",
+    cev("Arduino taslağı C++’tır: setup ve loop birer fonksiyondur."),
+  ],
+  [
+    "veri",
+    "c-K09",
+    cev(
+      "Dosya da tablo da veriyi program kapanınca saklar; aramayı ve kuralları veritabanı üstlenir.",
     ),
   ],
   [

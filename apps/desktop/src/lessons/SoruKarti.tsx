@@ -73,6 +73,7 @@ export default function SoruKarti(props: {
   const kart = (gen: ExerciseGenerator, ilkTohum: number, tekrar: boolean) => (
     <ExerciseCard
       gen={gen}
+      ders={ders}
       initialSeed={ilkTohum}
       fromReview={tekrar}
       sabit={props.sabit}

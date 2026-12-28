@@ -19,6 +19,7 @@ import { SORULAR as ILK } from "./sorular.mjs";
 import { SORULAR_2 } from "./sorular-2.mjs";
 import { SORULAR_3 } from "./sorular-3.mjs";
 import { SORULAR_4 } from "./sorular-4.mjs";
+import { SORULAR_5 } from "./sorular-5.mjs";
 
 const KATEGORI = [[/^disi|enjeksiyon/, "sinir"], [/^hata/, "hata"], [/^ipucu/, "ipucu"], [/^(satir|tumu)/, "satir"], [/^cikti/, "cikti"], [/^(basit|gunluk|ayrinti)/, "turkce"], [/^(degerlendir|benzer|fark)/, "uygulama"], [/./, "temel"]];
 /** İlk kümedeki desenler de aynı ölçüte çevrilir. */
@@ -30,6 +31,7 @@ const SORULAR = [
 	...SORULAR_2,
 	...SORULAR_3,
 	...SORULAR_4,
+	...SORULAR_5,
 ];
 
 const [kok, model, cikti, ...ek] = process.argv.slice(2);

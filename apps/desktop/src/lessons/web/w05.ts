@@ -710,14 +710,15 @@ export const LESSONS = dersler(
     ],
     bosluk: [
       {
-        s: "Rozet kartın köşesine göre yerleşsin.",
+        s: "Rozet kartın köşesine göre yerleşsin, kart da akıştaki yerinde kalsın.",
         alan: "css",
-        yan: '<div class="kart"><span class="r">1</span></div>',
+        yan: '<div class="kart"><span class="r">1</span></div>\n<div class="alt">Açıklama</div>',
         k: ".kart {\n  position: ___;\n  width: 200px;\n  height: 80px;\n}\n.r {\n  position: absolute;\n  top: 0;\n  left: 0;\n}",
         a: [["relative"]],
         o: [
           [".r", "x", 8],
           [".r", "y", 8],
+          [".alt", "y", 88],
         ],
         n: "relative, kartı yerinden oynatmadan ölçünün başlangıcı yapar.",
         i: "Kart akışta kalmalı.",

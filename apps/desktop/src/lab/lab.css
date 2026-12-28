@@ -1191,3 +1191,11 @@ kbd {
   bottom: 11px;
   background: var(--accent);
 }
+.lab-bayrak-neden {
+  margin-top: 6px;
+  font-size: 13px;
+}
+.lab-bayrak-neden ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}

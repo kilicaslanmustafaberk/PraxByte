@@ -1415,7 +1415,7 @@ export const LESSONS = dersler(
           "Hayvan'ın ses'i çalışır":
             "self bir Kedi'dir; ses önce Kedi'de aranır.",
         },
-        n: "Arama her zaman nesnenin kendi sınıfından başlar.",
+        n: "Yöntem önce nesnenin sınıfında, bulunmazsa üst sınıfta aranır. Nesneye doğrudan atanmış aynı adlı bir değer varsa o öne geçer.",
         i: "self.ses() hangi sınıftan aranır?",
       },
       {

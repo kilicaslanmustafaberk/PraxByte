@@ -9,6 +9,16 @@ export interface Meslek {
   /** Görevlerin yapıldığı eğitim; "web" görevleri web laboratuvarındaki projelerdir. */
   egitim: "cpp" | "asm8086" | "tsql" | "javascript" | "python" | "c" | "web";
   gorevler: string[];
+  /** Birbirini izleyen görevler (0.9.9): aynı işyerinde, önceki teslimin ardından gelen istekler. Sırayla yapılması önerilir, zorunlu değildir. */
+  vaka?: { ad: string; gorevler: string[] };
+}
+/** Bağlı işlerde bu görevden sonra gelen istek; zincirin sonunda ya da zincir dışında null. */
+export function sonrakiIs(id: string): string | null {
+  for (const m of MESLEKLER) {
+    const i = m.vaka?.gorevler.indexOf(id) ?? -1;
+    if (i >= 0) return m.vaka?.gorevler[i + 1] ?? null;
+  }
+  return null;
 }
 export const MESLEKLER: Meslek[] = [
   {
@@ -83,15 +93,29 @@ export const MESLEKLER: Meslek[] = [
     egitim: "python",
     gorevler: [
       "python.uygulama.is-kayip-satis",
+      "python.uygulama.is-iade-esleme",
+      "python.uygulama.is-ay-karsilastirma",
       "python.uygulama.is-tekrar-kayit",
       "python.uygulama.is-destek-raporu",
     ],
+    vaka: {
+      ad: "Yıldız Market raporu",
+      gorevler: [
+        "python.uygulama.is-kayip-satis",
+        "python.uygulama.is-iade-esleme",
+        "python.uygulama.is-ay-karsilastirma",
+      ],
+    },
   },
   {
     id: "gomulu-c",
     ad: "C ile gömülü yazılım",
     ne: "Az bellekli kartların yazılımını düzeltir, gelen verinin sağlam olduğunu denetler. Ölçümler klavyeden gelir.",
     egitim: "c",
-    gorevler: ["c.uygulama.is-olcum-tamponu", "c.uygulama.is-paket-denetimi"],
+    gorevler: [
+      "c.uygulama.is-olcum-tamponu",
+      "c.uygulama.is-paket-denetimi",
+      "c.uygulama.is-silinen-cihaz",
+    ],
   },
 ];

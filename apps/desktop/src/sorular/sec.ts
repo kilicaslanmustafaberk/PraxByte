@@ -1178,4 +1178,5 @@ case 1: std::cout << "Sal"; break;
   python: coz("python", PYTHON_SEC),
   c: coz("c", C_SEC),
   elektronik: coz("elektronik", ELEKTRONIK_SEC),
+  donanim: [],
 };

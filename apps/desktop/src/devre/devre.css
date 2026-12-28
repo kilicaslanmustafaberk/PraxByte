@@ -402,27 +402,6 @@
   pointer-events: none;
   opacity: 0.9;
 }
-.pb-dv-kablo[data-tur="arti"] {
-  --kablo: #e5484d;
-}
-.pb-dv-kablo[data-tur="eksi"] {
-  --kablo: var(--silik);
-}
-.pb-dv-kablo[data-tur="r1"] {
-  --kablo: #45b87a;
-}
-.pb-dv-kablo[data-tur="r2"] {
-  --kablo: #d69a2d;
-}
-.pb-dv-kablo[data-tur="r3"] {
-  --kablo: #b07ce0;
-}
-.pb-dv-kablo[data-tur="r4"] {
-  --kablo: #2fb3bd;
-}
-.pb-dv-kablo[data-tur="r5"] {
-  --kablo: #e07aa4;
-}
 .pb-dv-kablo[data-tur="yeni"] {
   stroke-dasharray: 6 5;
 }
@@ -479,9 +458,131 @@
     border-top: 1px solid var(--border-soft);
   }
 }
+.pb-dv-pervane {
+  transform-origin: 40px 30px;
+}
+.pb-dv-pervane[data-doner] {
+  animation: pb-dv-don linear infinite;
+}
+@keyframes pb-dv-don {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.pb-dv-pir {
+  fill: #f2f4f8;
+  stroke: #20242c;
+}
+.pb-dv-ara {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.pb-dv-grup {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.pb-dv-uygulama {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.pb-dv-uygulama > summary {
+  min-height: 24px;
+  cursor: pointer;
+}
+.pb-dv-uygulama ul {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+.pb-dv-uygulama p {
+  margin: 6px 0;
+}
+.pb-dv-seri-bas {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.pb-dv-cizici {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 8px;
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.pb-dv-cizici > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--muted);
+}
+.pb-dv-cizici svg {
+  width: 100%;
+  height: 130px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.pb-dv-cizici path {
+  fill: none;
+  stroke: var(--seri);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.pb-dv-cizici [data-seri="0"] {
+  --seri: var(--accent);
+}
+.pb-dv-cizici [data-seri="1"] {
+  --seri: var(--blue);
+  stroke-dasharray: 7 4;
+}
+.pb-dv-cizici [data-seri="2"] {
+  --seri: var(--error);
+  stroke-dasharray: 2 4;
+}
+.pb-dv-cizici [data-seri="3"] {
+  --seri: var(--text);
+  stroke-dasharray: 10 4 2 4;
+}
+.pb-dv-cizici figcaption {
+  grid-column: 2;
+}
+.pb-dv-cizici ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-dv-cizici li {
+  padding-left: 8px;
+  border-left: 3px solid var(--seri);
+}
+.pb-dv-aci {
+  display: grid;
+  grid-template-columns: 90px minmax(60px, 1fr) 44px;
+  gap: 8px;
+  align-items: center;
+}
+.pb-dv-aci-cubuk {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--border-soft);
+}
+.pb-dv-aci-cubuk > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
 @media (prefers-reduced-motion: reduce) {
   .pb-dv-servo-kol {
     transition: none;
+  }
+  .pb-dv-pervane[data-doner] {
+    animation: none;
   }
 }
 
@@ -590,45 +691,11 @@
 .pb-tb .pb-dv-kol {
   stroke: #3b3f46;
 }
-.pb-tb-dis {
-  --kablo: rgb(255 255 255 / 75%);
-  stroke-width: 6;
-}
 .pb-tb-kablo-alan {
   fill: none;
   stroke: transparent;
   stroke-width: 12;
   cursor: pointer;
-}
-.pb-tb-kablo:hover .pb-tb-dis,
-.pb-tb-kablo[data-secili] .pb-tb-dis {
-  --kablo: var(--accent);
-  stroke-width: 8;
-}
-.pb-tb .pb-dv-kablo[data-tur="eksi"],
-.pb-dv-kablo[data-tur="siyah"] {
-  --kablo: #26292f;
-}
-.pb-dv-kablo[data-tur="kirmizi"] {
-  --kablo: #e5484d;
-}
-.pb-dv-kablo[data-tur="mavi"] {
-  --kablo: #3d7fe0;
-}
-.pb-dv-kablo[data-tur="yesil"] {
-  --kablo: #2f9e60;
-}
-.pb-dv-kablo[data-tur="sari"] {
-  --kablo: #dcae1d;
-}
-.pb-dv-kablo[data-tur="mor"] {
-  --kablo: #9a62d8;
-}
-.pb-dv-kablo[data-tur="turuncu"] {
-  --kablo: #e8792b;
-}
-.pb-dv-sema:not(.pb-tb-svg) .pb-dv-kablo[data-tur="siyah"] {
-  --kablo: var(--silik);
 }
 .pb-tb-not {
   max-width: 90ch;
@@ -775,27 +842,232 @@
   margin: 8px 0;
   font-size: 14px;
 }
-.pb-dv-el svg {
-  width: 180px;
-  height: 188px;
-}
-.pb-dv-el rect {
-  fill: var(--panel-2);
-  stroke: var(--muted);
-  stroke-width: 2;
-}
-.pb-dv-el line {
-  stroke: var(--accent);
-  stroke-width: 15;
-  stroke-linecap: round;
-}
-.pb-dv-el line[data-bogum="1"] {
-  opacity: 0.85;
-}
-.pb-dv-el line[data-bogum="2"] {
-  opacity: 0.7;
-}
 .pb-dv-el p {
   max-width: 60ch;
   margin: 3px 0;
+}
+
+/* Başka sürümden gelen kaydın uyarısı (0128). */
+.pb-dv-surum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-soft);
+  border-left: 4px solid var(--warn);
+  background: var(--warn-zemin);
+}
+.pb-dv-surum p {
+  margin: 0;
+  flex: 1 1 420px;
+}
+/* Çoklu seçim, kablo güzergâhı ve osiloskop (0128). */
+.pb-dv-secim {
+  fill: color-mix(in srgb, var(--accent) 14%, transparent);
+  stroke: var(--accent);
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+.pb-dv-kablo-alan {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  cursor: pointer;
+}
+.pb-dv-kablo[data-secili] {
+  stroke-width: 5;
+  opacity: 1;
+}
+.pb-dv-tutamak {
+  cursor: move;
+}
+.pb-dv-tutamak circle {
+  fill: var(--panel);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.pb-dv-tutamak:focus-visible circle {
+  stroke-width: 5;
+}
+.pb-dv-osilo {
+  display: grid;
+  gap: 8px;
+}
+.pb-dv-osilo-ayar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+.pb-dv-osilo-ayar select {
+  width: auto;
+}
+.pb-dv-osilo svg {
+  width: 100%;
+  max-width: 900px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-2);
+}
+.pb-dv-osilo text {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.pb-dv-osilo-izgara {
+  stroke: var(--border-soft);
+  stroke-width: 1;
+}
+.pb-dv-osilo-sifir {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.pb-dv-osilo-iz {
+  fill: none;
+  stroke-width: 2.5;
+}
+.pb-dv-osilo ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-dv-osilo li {
+  padding-left: 10px;
+  border-left: 4px solid;
+}
+.pb-dv-osilo p {
+  margin: 0;
+}
+.pb-el3b {
+  display: grid;
+  gap: 8px;
+}
+.pb-el3b canvas {
+  width: min(520px, 100%);
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+  cursor: grab;
+  touch-action: none;
+}
+.pb-el3b canvas:active {
+  cursor: grabbing;
+}
+.pb-el3b canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pb-el3b-kamera,
+.pb-el3b-elle > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pb-el3b-elle {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+.pb-el3b-elle input[type="range"] {
+  display: block;
+  width: min(260px, 100%);
+}
+
+/* Kablo görünümü (0130). Dış çizgi rengin açıklığına göre seçilir; kablo açık ve koyu zeminde ayrılır. */
+.pb-dv-kablo-dis {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  opacity: 0.8;
+}
+.pb-dv-sema[data-kablo-secili] .pb-dv-hat:not([data-secili]) {
+  opacity: 0.25;
+}
+.pb-tb-kablo:hover .pb-dv-kablo-dis {
+  stroke: var(--accent) !important;
+}
+.pb-dv-uc-halka {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  pointer-events: none;
+}
+.pb-dv-sema .pb-dv-kablo-ad {
+  fill: var(--text);
+  stroke: var(--panel-2);
+  stroke-width: 4px;
+  paint-order: stroke;
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.pb-dv-renkler {
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.pb-dv-renkler legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+.pb-dv-renkler > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pb-dv-renk {
+  position: relative;
+  cursor: pointer;
+}
+.pb-dv-renk > span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--muted);
+  border-radius: 6px;
+  font-size: 11px;
+}
+.pb-dv-renk > input:checked + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.pb-dv-renk > input:focus-visible + span {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+.pb-dv-ozel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.pb-dv-ozel input {
+  width: 36px;
+  height: 28px;
+  padding: 0;
+}
+.pb-dv-ozel[data-secili] input {
+  outline: 3px solid var(--accent);
+}
+.pb-dv-renk-not {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pb-dv-renk-nokta {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin: 0 6px -1px 2px;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
 }
