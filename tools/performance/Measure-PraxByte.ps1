@@ -67,7 +67,9 @@ if (-not $ExePath) { $ExePath = Join-Path $repo 'apps\desktop\src-tauri\target\r
 $ExePath = (Resolve-Path $ExePath).Path
 if (-not $OutDir) { $OutDir = Join-Path $here 'results' }
 $runDir = Join-Path $OutDir ((Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $Label)
-New-Item -ItemType Directory -Force -Path $runDir | Out-Null
+# Uygulama sınama kipinde ayar, veri ve WebView2 klasörünü yalnız işaretli bir alanda açar (0132, 0133); işareti koruma.mjs koyar.
+& node (Join-Path $PSScriptRoot '..\test\koruma.mjs') $runDir | Out-Null
+if ($LASTEXITCODE) { throw "Sınama klasörü hazırlanamadı: $runDir" }
 
 Add-Type -TypeDefinition (Get-Content -Raw -Encoding UTF8 (Join-Path $here 'PerfNative.cs')) -Language CSharp
 

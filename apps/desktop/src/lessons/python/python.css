@@ -85,7 +85,7 @@
 .pb-py-cerceve dt,
 .pb-py-cerceve dd {
   margin: 0;
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
   overflow-wrap: anywhere;
 }
 .pb-py-cerceve dt {

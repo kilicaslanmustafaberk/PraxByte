@@ -27,15 +27,15 @@ export async function bosPort(istenen = 0) {
 }
 
 /// `env` sürecin ortamının tamamıdır (birleştirme çağıranda yapılır). `cwd` verilmezse
-/// Node'un çalışma klasörü kullanılır. `udf` WebView2 kullanıcı verisi klasörüdür. Uygulama, kullanıcı
+/// Node'un çalışma klasörü kullanılır. `udf` WebView2 kullanıcı verisi klasörüdür, `sabit` açıkken klasör yeniden kullanılır, `bayrak` yalnız o süreç için ek tarayıcı seçeneğidir. Uygulama, kullanıcı
 /// görünür test izni vermedikçe ayrı ve görünmez bir Windows masaüstünde açılır (tools/test).
-export async function cdpBaslat(exe, { env, cwd, udf }) {
+export async function cdpBaslat(exe, { env, cwd, udf, bayrak = "", sabit = false }) {
 	const port = await bosPort(baslangic ? ++baslangic : 0);
 	const gorunur = gorunurIzni();
 	const tam = {
 		...sinamaOrtami(env, dirname(resolve(udf))),
-		WEBVIEW2_USER_DATA_FOLDER: `${udf}-${port}`,
-		WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}${gorunur ? "" : " --disable-features=CalculateNativeWinOcclusion"}`,
+		WEBVIEW2_USER_DATA_FOLDER: sabit ? udf : `${udf}-${port}`,
+		WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}${gorunur ? "" : " --disable-features=CalculateNativeWinOcclusion"}${bayrak && ` ${bayrak}`}`,
 	};
 	const t0 = performance.now();
 	const proc = gorunur

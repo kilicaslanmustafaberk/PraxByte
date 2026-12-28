@@ -21,7 +21,7 @@
   line-height: 1.5;
 }
 .pb-bildirim .pb-bildirim-metin {
-  font-family: var(--mono, Consolas, monospace);
+  font-family: var(--mono);
   font-size: 0.875rem;
 }
 .pb-bildirim-iki {

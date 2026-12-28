@@ -17,7 +17,7 @@
   border-radius: 8px;
   background: var(--bg);
   list-style: none;
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -114,7 +114,7 @@
 }
 .pb-git-cizge .pb-git-kimlik {
   fill: var(--muted);
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
 }
 .pb-git-etiket {
   fill: var(--panel);
@@ -133,7 +133,7 @@
   stroke-dasharray: 4 3;
 }
 .pb-git-cizge .pb-git-etiket-yazi {
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
 }
 .pb-git-cizge .pb-git-etiket-yazi[data-tur="bas"] {
   fill: var(--accent-ink);
@@ -379,7 +379,7 @@
   place-items: center;
   padding: 0 4px 0 24px;
   color: var(--accent);
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
   font-weight: 600;
 }
 .pb-git-pencere input {

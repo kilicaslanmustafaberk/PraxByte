@@ -106,7 +106,7 @@ ol.pb-req-list {
 }
 .pb-project-explained code {
   color: var(--teal);
-  font-family: Consolas, monospace;
+  font-family: var(--mono);
   white-space: pre-wrap;
 }
 .pb-project-cases,
@@ -217,7 +217,7 @@ ol.pb-req-list {
   border: 1px solid var(--border-soft);
   border-radius: 6px;
   background: var(--bg);
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
   font-size: 13px;
   line-height: 1.5;
 }

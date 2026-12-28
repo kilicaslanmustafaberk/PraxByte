@@ -359,7 +359,7 @@
   background: none;
   color: var(--muted);
   font: inherit;
-  font-family: var(--font-mono, monospace);
+  font-family: var(--mono);
   cursor: pointer;
 }
 .pb-web-sayfalar li button:hover {

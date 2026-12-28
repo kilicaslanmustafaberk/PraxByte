@@ -19,7 +19,8 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 6px 8px 0;
+  /* Alttaki pay, odak çerçevesinin kesilmeden sığması içindir. */
+  padding: 6px 8px 4px;
   min-width: 0;
   overflow: hidden;
 }
@@ -167,7 +168,7 @@
   border-radius: 4px;
   background: var(--panel-2);
   color: var(--text);
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   font-size: 13px;
   width: 140px;
 }
@@ -346,7 +347,7 @@
   min-height: 22px;
   padding: 0 4px;
   border-radius: 3px;
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   font-size: 13px;
 }
 .lab-yazmac .lab-eski {
@@ -362,7 +363,7 @@
   color: var(--muted);
 }
 .lab-deger {
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   white-space: nowrap;
 }
 .lab-ac {
@@ -404,7 +405,7 @@
 }
 .lab-bayraklar tbody th {
   color: var(--teal);
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
 }
 .lab-ing {
   display: block;
@@ -432,7 +433,7 @@
 }
 .lab-son-komut code {
   color: var(--accent);
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
 }
 .lab-son-satirlar,
 .lab-son-ham {
@@ -440,7 +441,7 @@
   padding-left: 18px;
 }
 .lab-son-ham {
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   font-size: 13px;
   color: var(--muted);
 }
@@ -494,7 +495,7 @@
   white-space: nowrap;
 }
 .lab-tablo td {
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
 }
 .lab-tablo thead th {
   color: var(--muted);
@@ -536,7 +537,7 @@
   grid-template-columns: 96px max-content max-content;
   gap: 16px;
   padding: 0 10px;
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   font-size: 13px;
   line-height: 20px;
   height: 20px;
@@ -605,7 +606,7 @@
   grid-column: 4;
   color: var(--muted);
   font-size: 13px;
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -682,7 +683,7 @@
 }
 .lab-gorunum-satir output {
   text-align: center;
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
 }
 
 /* Başlangıç rehberi (derlenmeden önce) */
@@ -715,7 +716,7 @@
   color: var(--muted);
 }
 kbd {
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   font-size: 13px;
   padding: 0 4px;
   border: 1px solid var(--border);
@@ -776,7 +777,7 @@ kbd {
 }
 .lab-coklu-taban,
 .lab-bit-metin {
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
 }
 .lab-bitler {
   margin-top: 4px;
@@ -785,7 +786,7 @@ kbd {
 .lab-bit-tablo {
   border-collapse: collapse;
   margin-top: 4px;
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   font-size: 13px;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: ayrı bileşen; seçiciler çakışmaz */
@@ -835,7 +836,7 @@ kbd {
   border-radius: 3px;
   background: var(--panel-2);
   color: var(--text);
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   font-size: 13px;
   cursor: default;
 }
@@ -866,7 +867,7 @@ kbd {
   background: var(--panel-2);
 }
 .lab-son-kisa {
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   font-size: 13px;
   color: var(--accent);
   white-space: nowrap;
@@ -876,7 +877,7 @@ kbd {
 }
 .lab-akis {
   margin: 4px 0 6px;
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   font-size: 13px;
 }
 .lab-akis-satir {
@@ -965,7 +966,7 @@ kbd {
   border-bottom: 1px solid var(--border-soft);
   background: none;
   color: var(--text);
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   text-align: left;
   cursor: pointer;
 }
@@ -995,7 +996,7 @@ kbd {
   padding-top: 0;
 }
 .lab-degisim {
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
 }
 .lab-port-tablo td:nth-child(6) {
   font-family: system-ui, sans-serif;
@@ -1106,7 +1107,7 @@ kbd {
   font-size: 13px;
 }
 .lab-pano-ad b {
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
 }
 .lab-ledler,
 .lab-anahtarlar {

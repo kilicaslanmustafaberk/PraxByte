@@ -142,7 +142,7 @@
   display: flex;
   min-width: 0;
   overflow: hidden;
-  font-family: Consolas, monospace;
+  font-family: var(--mono);
   white-space: nowrap;
 }
 .pb-file-base {
@@ -280,11 +280,11 @@
   font-weight: 600;
 }
 .pb-table tbody th {
-  font-family: Consolas, monospace;
+  font-family: var(--mono);
   color: var(--accent);
 }
 .pb-table td {
-  font-family: Consolas, monospace;
+  font-family: var(--mono);
 }
 .pb-changed {
   color: var(--blue);

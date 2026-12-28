@@ -223,7 +223,7 @@
 .pb-dv-seri .pb-term {
   flex: 1 0 80px;
   margin: 0;
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   font-size: 14px;
   white-space: pre-wrap;
 }
@@ -395,7 +395,7 @@
 }
 .pb-dv-kablo {
   fill: none;
-  stroke: var(--kablo, #7aa2e8);
+  stroke: #7aa2e8;
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;

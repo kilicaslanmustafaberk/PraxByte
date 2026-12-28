@@ -93,7 +93,7 @@
   border: 1px solid var(--border-soft);
   border-radius: var(--radius);
   background: var(--bg);
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
   font-size: 14px;
   list-style: none;
   counter-reset: pb-line;
@@ -168,7 +168,7 @@
 .pb-demo-regs {
   width: 100%;
   border-collapse: collapse;
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
   font-size: 14px;
 }
 .pb-demo-regs caption {
@@ -223,7 +223,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
 }
 .pb-ex-reg input {
   width: 7em;
@@ -331,7 +331,7 @@
   font-size: 18px;
 }
 .pb-ex-init {
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
   font-size: 14px;
   color: var(--muted);
 }
@@ -367,7 +367,7 @@
   border-radius: 4px;
   background: var(--bg, transparent);
   color: var(--text);
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
   white-space: pre-wrap;
 }
 .pb-code-inline {
@@ -388,7 +388,7 @@
   border-radius: 4px;
   background: transparent;
   color: var(--text);
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
   font-size: 14px;
 }
 .pb-lesson-card-planned,
@@ -467,7 +467,7 @@
   font-weight: 400;
 }
 .pb-sql-tablo td {
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
 }
 .pb-sql-tablo :is(th, td)[data-sayi] {
   text-align: right;

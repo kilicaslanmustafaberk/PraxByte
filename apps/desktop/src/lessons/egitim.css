@@ -942,7 +942,7 @@ button.pb-komsu-ders:hover {
 
 /* Consolas ince ve net durur; uzun kod okurken göz yormaz. */
 .pb-ders-cerceve :is(.pb-code, .pb-io, .pb-demo-regs, .pb-sql-tablo) {
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
 }
 
 /* Akış şeması */
@@ -1187,7 +1187,7 @@ button.pb-komsu-ders:hover {
 .pb-uyg-ornek pre,
 .pb-uyg-kod pre {
   margin: 0;
-  font-family: var(--mono, Consolas, monospace);
+  font-family: var(--mono);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -1259,7 +1259,7 @@ button.pb-komsu-ders:hover {
   border-radius: 10px;
   background: var(--panel);
   color: var(--text);
-  font-family: var(--mono, Consolas, monospace);
+  font-family: var(--mono);
   font-size: 14px;
   line-height: 1.6;
   white-space: pre;
@@ -1365,7 +1365,7 @@ button.pb-komsu-ders:hover {
 }
 .pb-soru pre {
   margin: 0;
-  font-family: var(--mono, Consolas, monospace);
+  font-family: var(--mono);
   font-size: 14px;
   line-height: 1.6;
   white-space: pre-wrap;
@@ -1433,7 +1433,7 @@ button.pb-komsu-ders:hover {
   min-height: 28px;
   margin: 0;
   padding: 0 16px;
-  font-family: var(--mono, Consolas, monospace);
+  font-family: var(--mono);
   font-size: 14px;
 }
 .pb-soru-kod label {
@@ -1489,7 +1489,7 @@ button.pb-komsu-ders:hover {
   white-space: pre-wrap;
 }
 .pb-soru-sec[data-kod] span {
-  font-family: var(--mono, Consolas, monospace);
+  font-family: var(--mono);
   font-size: 14px;
 }
 .pb-kod-sec label {
@@ -1553,7 +1553,7 @@ button.pb-komsu-ders:hover {
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--panel);
-  font-family: var(--mono, Consolas, monospace);
+  font-family: var(--mono);
   font-size: 14px;
 }
 .pb-sirala > p:not(.pb-lesson-summary) {
@@ -2079,7 +2079,7 @@ button.pb-komsu-ders:hover {
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  font-family: var(--mono, monospace);
+  font-family: var(--mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

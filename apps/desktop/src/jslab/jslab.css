@@ -201,7 +201,7 @@
   margin: 0;
   padding: 1px 0 1px 10px;
   border-left: 2px solid transparent;
-  font-family: Consolas, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   font-size: 14px;
   line-height: 1.5;
   white-space: pre-wrap;

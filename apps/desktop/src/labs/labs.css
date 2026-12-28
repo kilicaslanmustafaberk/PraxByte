@@ -121,7 +121,7 @@
   border: 1px solid var(--border-soft);
   border-radius: 8px;
   background: var(--bg);
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
   line-height: 1.6;
 }
 .pb-oniz-kod > [data-etkin] {
@@ -135,7 +135,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin: 0;
-  font-family: "Cascadia Mono", Consolas, monospace;
+  font-family: var(--mono);
 }
 .pb-oniz-yazmac > div {
   display: flex;

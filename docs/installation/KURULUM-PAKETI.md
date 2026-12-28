@@ -35,7 +35,7 @@ Dil seçimi, hoş geldin, klasör, başlat menüsü, ilerleme ve bitiş sayfalar
 Tauri, NSIS araçlarını ilk üretimde internetten alır: `nsis-3.13.zip` (github.com/tauri-apps/binary-releases) ve `nsis_tauri_utils.zip` 0.6.1 (github.com/tauri-apps/nsis-tauri-utils). Özetleri Tauri CLI içinde sabittir ve indirme sırasında doğrulanır. Araçlar yoksa komut durur; `--indir` yalnız proje sahibinin izniyle eklenir.
 
 ```powershell
-node tools/surum/paket.mjs --uret --aday=0.9.9-gelistirme10
+node tools/surum/paket.mjs --uret --aday=0.9.9-gelistirme11
 ```
 
 `--aday`, EXE, `nasm`, `Lisanslar`, kurulum dosyası ve kaynak parmak iziyle bir aday klasörü oluşturur.

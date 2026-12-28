@@ -48,7 +48,7 @@
 }
 .pb-iz-tablo td:first-child {
   width: 35%;
-  font-family: var(--mono, Consolas, monospace);
+  font-family: var(--mono);
 }
 .pb-iz-tablo code,
 .pb-iz-nesneler code {

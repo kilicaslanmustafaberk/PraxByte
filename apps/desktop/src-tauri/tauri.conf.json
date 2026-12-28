@@ -21,7 +21,7 @@
         "resizable": true,
         "center": false,
         "theme": "Dark",
-        "backgroundColor": "#141c30",
+        "backgroundColor": "#131c30",
         "devtools": false,
         "visible": false
       }
