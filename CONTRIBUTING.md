@@ -10,6 +10,8 @@
 - Aynı durumu yeniden oluşturan adımlar
 - Uygulama sürümü ve Windows sürümü
 
+Uygulamadaki Yardım → Geri bildirim gönder penceresi bu metni senin için hazırlar; dersteki ve sorudaki "Hata bildir" düğmesi kimlikleri ekler.
+
 Profil dosyanı, ders notlarını, parola ya da kişisel bilgi içeren ekran görüntüsünü ekleme. Bütün issue'lar herkese açıktır.
 
 ## Kod ve içerik önerme

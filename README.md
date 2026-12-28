@@ -12,7 +12,7 @@ Programlamaya yeni başlayan biri çoğu zaman aynı anda birkaç sorunla uğra�
 
 ## Eğitimler ve laboratuvarlar
 
-0.9.8 adayında 502 ders, 1.474 soru, 204 uygulamalı çalışma, 21 bitirme projesi ve ayrıca 21 web projesi var. Bir dersin örneğini değiştirip sonucu gözlemleyebilir, ardından aynı fikri başka bir dilde inceleyebilirsin. İngilizce çeviri ve eğitmen incelemesi sürüyor.
+0.9.9 adayında 508 ders, 1.510 soru, 207 uygulamalı çalışma, 21 bitirme projesi ve ayrıca 21 web projesi var. Bir dersin örneğini değiştirip sonucu gözlemleyebilir, ardından aynı fikri başka bir dilde inceleyebilirsin. İngilizce çeviri ve eğitmen incelemesi sürüyor.
 
 | Eğitim | Ders | Deneyebileceğin bir çalışma |
 |---|---:|---|
@@ -25,6 +25,7 @@ Programlamaya yeni başlayan biri çoğu zaman aynı anda birkaç sorunla uğra�
 | C | 37 | C17 ile derle ve bellek örneklerini incele. Kendi kodunda gerçek adım takibi henüz yok. |
 | Git ve GitHub | 35 | Sanal depoda dal oluştur, birleştir ve çakışma çöz. Kendi depon değişmez. |
 | Elektronik ve Arduino | 29 | 32 hazır devreyi şemada veya deney tahtasında incele. Kart ve servo benzetimdir. |
+| Bilgisayar donanımı | 6 | Uyumlu parçalar seç, güç payını hesapla ve dört hazır arızanın nedenini bul. Ürünler uydurmadır. |
 
 ## Öğrenme haritası
 

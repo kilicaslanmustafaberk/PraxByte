@@ -108,7 +108,7 @@ Aşama 0.6B karşılaştırma prototipi için `apps/desktop` içinde tam sürüm
 
 ## 0.6C.3 · Windows kurtarma seçicisi
 
-- `windows-sys` 0.61.2 (MIT veya Apache-2.0) kilit dosyasında zaten vardı. Windows hedefinde `Win32_UI_Controls_Dialogs` özelliğiyle doğrudan kullanılıyor. Yerel seçim ve yalnız yeni metin dosyası oluşturma için genel dosya sistemi eklentisi gerekmedi. Diğer platformların seçicisi henüz yok.
+- `windows-sys` 0.61.2 (MIT veya Apache-2.0) kilit dosyasında zaten vardı. Windows hedefinde `Win32_UI_Controls_Dialogs` özelliğiyle doğrudan kullanılıyor. Yerel seçim ve yalnız yeni metin dosyası oluşturma için genel dosya sistemi eklentisi gerekmedi. Diğer platformların seçicisi henüz yok. 0131'de aynı paketin `Win32_UI_Shell` ve `Win32_UI_WindowsAndMessaging` özellikleri açıldı: geri bildirim sayfası varsayılan tarayıcıda açılır. Yeni paket eklenmedi.
 - Kabul testinde mevcut Node.js 26'nın yerleşik `node:sqlite` modülü yalnız ayrı test verisiyle kullanılır. Dağıtılan uygulama bu modüle bağlı değildir.
 
 ## 0.7.10 · WASI SDK ve Wasmtime · 22 Aralık 2026

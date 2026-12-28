@@ -18,7 +18,7 @@ Arayüz ve metin işlerinde kalite ölçütleri: TASARIM_STANDARTLARI.md, ERISIL
 
 - Skill'ler yalnız gerektiğinde kullanılır: systematic-debugging, test-driven-development, verification-before-completion, writing-plans, executing-plans, requesting-code-review, receiving-code-review. Her görevde bütün skill'ler çalıştırılmaz.
 - Basit işlerde plan, beyin fırtınası (brainstorming) veya tasarım belgesi hazırlanmaz. Karmaşık hatada sistematik inceleme yapılır. Hata düzeltmesine regresyon testi eklenir. "Tamamlandı" demeden önce doğrulama yapılır.
-- Kullanıcının açık onayı olmadan paralel ajan veya alt ajan başlatılmaz; yeni Git dalı veya worktree açılmaz; push yapılmaz; pull request açılmaz; mevcut mimari değiştirilmez. Superpowers skill'leri bunları önerse bile bu kural geçerlidir.
+- Kullanıcının açık onayı olmadan paralel ajan veya alt ajan başlatılmaz; yeni Git dalı veya worktree açılmaz; pull request açılmaz; mevcut mimari değiştirilmez. Superpowers skill'leri bunları önerse bile bu kural geçerlidir. `main` dalına çalışma sonu gönderimi K86 ile kalıcı yetkilidir.
 - Onaylanmış proje kararları yeniden tartışmaya açılmaz. Onaylı kapsam içinde her adım için ayrıca onay istenmez.
 
 ## Diğer skill'ler (K64)

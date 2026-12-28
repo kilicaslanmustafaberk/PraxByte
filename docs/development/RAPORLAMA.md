@@ -36,6 +36,22 @@ Köşeli parantezleri gerçek verilerle doldur. Başlık dahil ilk 15 satırı t
 
 **Önerilen sonraki adım** — [Tek somut işlem ve başarı ölçütü. Karar gerekiyorsa seçenekler ve öneri. Karar yoksa bunu açıkça yaz.]
 
+## Kapanış bilgileri
+
+Her çalışma raporu şu satırlarla biter (K86). `node tools/surum/bitir.mjs` ilk beşini üretir. Bilinmeyen değer tahmin edilmez.
+
+| Bilgi | Değer |
+|---|---|
+| Günlük uygulama sürümü ve EXE SHA-256 özeti | |
+| GitHub son commit bağlantısı | |
+| Yerel ve uzak kaynak eşleşmesi | |
+| Test sonuçları | |
+| Geri dönüş sürümü | |
+| Kullanıcı verilerinin korunma durumu | |
+| Temizlenen gereksiz dosyalar | |
+| Açık kalan sorunlar | |
+| Yol haritası ve sıradaki görev | |
+
 ## Ortak inceleme
 
 - Rapor kapanmadan önce DEVIR.md ile tutarlılığı kontrol et. Başarı için gereken bir ölçüm eksikse bunu görünür kıl. Bir tasarımın onaylanması, uygulamanın test edildiği anlamına gelmez.

@@ -4,6 +4,8 @@ Bu belge uygulamanın güvenlik tasarımını ve bilinen sınırlarını anlatı
 
 This document describes the security design and known limits (in Turkish). There is no private reporting channel yet; please do not put secrets, profile files or exploit code in public issues.
 
+Uygulamadaki geri bildirim penceresi de "Güvenlik sorunu" seçilince herkese açık sayfayı açmaz; metni yalnız panoya ya da dosyaya kaydettirir. The in-app feedback form does not send security reports to a public page either.
+
 ## Kesin kullanıcı akışı
 
 Parola koruması isteğe bağlıdır. Kurtarma sorusunu yalnız parolalı profilde isteğe bağlı sun. Seçilmezse yanıt isteme ve soruyla sıfırlama sunma. Seçilirse kullanıcı hatırlayacağı bir soruyu seçip cevabını doğrular. Örnek soru “En sevdiğin yemek nedir?” olur. Parolamı unuttum ekranı aynı soruyu gösterir. Doğru yanıt kurtarma işlemini başlatır. Yeni parola iki kez girilir. Eski parola gösterilmez. Oturum açma veya kurtarma için hiçbir harici kimlik sağlayıcısı kullanılmaz.
@@ -122,7 +124,9 @@ GitHub kimlik bilgilerini profilden ve yedeklerden ayır. Yükleme, paylaşma ve
 
 ## Gerçek SQL motorları sınırı · 0.9.7
 
-- MySQL yalnız 127.0.0.1 üzerinde rastgele bir kapı dinler, veri klasörü PraxByte'a ayrılmıştır. Parolalar her açılışta yeniden üretilir ve yalnız bellekte durur. Öğrenci hesabı yalnız `praxbyte` veritabanına erişir.
+- MySQL yalnız 127.0.0.1 üzerinde rastgele bir kapı dinler, veri klasörü PraxByte'a ayrılmıştır. Parolalar her açılışta yeniden üretilir ve yalnız bellekte durur. Öğrenci hesabı yalnız açık profilin o an seçili veritabanına erişir (0132); başka profilin ve eski sürümün veritabanı bu hesaba kapalıdır.
+- Öğrencinin veritabanı açılışta silinmez. Sıfırlama ve yedekten dönme onay ister; önce yedek alınır, yedek alınamazsa hiçbir şey silinmez. MySQL kaldırılırken veri yalnız ayrıca işaretlenirse silinir.
+- Testler gerçek profil, model ve SQL klasörlerine erişemez: uygulama `PRAXBYTE_SINAMA=1` iken yalnız işaretli sınama klasörlerini açar (`tools/test/README.md`). İşaret yanlışlıkla konsa bile uygulamanın gerçek klasörü ve altı açılmaz; WebView2 klasörü sınama alanı değilse süreç hiç başlamaz (0133).
 - İndirilen paketin SHA-256 özeti sabittir; bu özet, MySQL imzası doğrulanan dosyadan alınmıştır.
 - SQL Server için yalnız `PraxByteLab` adlı LocalDB örneği açılır. PraxByte SQL Server kurmaz. Bu yol gerçek SQL Server ile henüz sınanmadı.
 - PraxByte bilgisayardaki başka sunuculara bağlanmaz, veritabanlarını listelemez, güvenlik duvarı kuralı eklemez.

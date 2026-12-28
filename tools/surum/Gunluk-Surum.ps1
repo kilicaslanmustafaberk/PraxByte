@@ -54,6 +54,10 @@ function Copy-Surum([string]$Kaynak, [string]$Hedef) {
         Copy-Item -Path (Join-Path $Kaynak "$p\*") -Destination (Join-Path $Hedef $p) -Recurse -Force
         Test-Icerir (Join-Path $Kaynak $p) (Join-Path $Hedef $p)
     }
+    # Sürüm kimliği (kaynak.json) EXE ile birlikte taşınır; kaynağında yoksa eskisi yanıltmasın diye kaldırılır.
+    $kimlik = Join-Path $Hedef 'kaynak.json'
+    if (Test-Path -LiteralPath (Join-Path $Kaynak 'kaynak.json')) { Copy-Item -LiteralPath (Join-Path $Kaynak 'kaynak.json') -Destination $kimlik -Force }
+    elseif (Test-Path -LiteralPath $kimlik) { Remove-Item -LiteralPath $kimlik }
     # EXE en son yazılır; yarıda kalan kopya eski sürümü bozmaz.
     Copy-Item -LiteralPath (Join-Path $Kaynak 'praxbyte.exe') -Destination (Join-Path $Hedef 'praxbyte.exe') -Force
     if ((Get-FileHash (Join-Path $Kaynak 'praxbyte.exe')).Hash -ne (Get-FileHash (Join-Path $Hedef 'praxbyte.exe')).Hash) { throw "EXE doğrulanamadı: $Hedef" }

@@ -12,7 +12,7 @@ Beginners often have to install tools, search through scattered material and gue
 
 ## Courses and labs
 
-The 0.9.8 candidate includes 502 lessons, 1,474 questions, 204 practical exercises, 21 capstones and 21 additional web projects. English translation and educator review are in progress.
+The 0.9.9 candidate includes 508 lessons, 1,510 questions, 207 practical exercises, 21 capstones and 21 additional web projects. English translation and educator review are in progress.
 
 | Course | Lessons | Try it |
 |---|---:|---|
@@ -25,6 +25,7 @@ The 0.9.8 candidate includes 502 lessons, 1,474 questions, 204 practical exercis
 | C | 37 | Compile C17 code. Memory illustrations are available. Live stepping of learner code is pending. |
 | Git and GitHub | 35 | Resolve a merge conflict inside a simulated repository. |
 | Electronics and Arduino | 29 | Explore 32 circuits as schematics or breadboards. Board and servo behavior is simulated. |
+| Computer hardware | 6 | Choose compatible parts, work out the power margin and find the cause of four ready-made faults. The products are fictional. |
 
 ## Learning map
 
