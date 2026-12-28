@@ -1,9 +1,30 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { cev } from "../dil";
-import { recoveryCopy } from "../profile/api";
+import { type KopyaSonucu, recoveryCopy } from "../profile/api";
 import { Dialog } from "../ui/Dialog";
 
 export type LeaveKind = "exit" | "profile";
+export const kopyaMetni = (s: KopyaSonucu): string =>
+  ({
+    yazildi: cev("Kurtarma kopyası oluşturuldu. Asıl kayıt hâlâ bekliyor."),
+    iptal: cev("Dosya seçimi iptal edildi."),
+    "secici-acilmadi": cev(
+      "Windows kaydetme penceresi açılamadı. Metni panoya kopyalayabilirsin.",
+    ),
+    "gecersiz-konum": cev(
+      "Bu konuma kaydedilemez. Bilgisayarındaki bir klasörü seç ve adı .txt ile bitir.",
+    ),
+    "dosya-var": cev(
+      "Bu adda bir dosya var; üzerine yazılmadı. Yeni bir ad seç.",
+    ),
+    "izin-yok": cev("Bu klasöre yazma iznin yok. Başka bir klasör seç."),
+    "disk-dolu": cev(
+      "Diskte yer kalmadığı için kopya oluşturulamadı. Başka bir disk seç.",
+    ),
+    yazilamadi: cev(
+      "Kopya oluşturulamadı. Yazılabilir bir klasörde yeni bir .txt adı seç.",
+    ),
+  })[s];
 export function DraftDialog({
   file,
   lostFiles,
@@ -32,17 +53,19 @@ export function DraftDialog({
   const [confirm, setConfirm] = useState<LeaveKind | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  // Aynı anda iki dosya seçici açılmaz.
+  const suruyor = useRef(false);
+  const [kopya, setKopya] = useState<KopyaSonucu | null>(null);
   const copy = async (disk: boolean) => {
+    if (suruyor.current) return;
+    suruyor.current = true;
     setBusy(true);
     try {
       const text = code();
       if (disk) {
-        const written = await recoveryCopy(text);
-        setNote(
-          written
-            ? cev("Kurtarma kopyası oluşturuldu. Asıl kayıt hâlâ bekliyor.")
-            : cev("Dosya seçimi iptal edildi."),
-        );
+        const { sonuc } = await recoveryCopy(text);
+        setNote(kopyaMetni(sonuc));
+        setKopya(sonuc);
       } else {
         await navigator.clipboard.writeText(text);
         setNote(
@@ -64,6 +87,7 @@ export function DraftDialog({
             ),
       );
     } finally {
+      suruyor.current = false;
       setBusy(false);
     }
   };
@@ -105,7 +129,9 @@ export function DraftDialog({
               "Farklı kaydet, yeni bir .txt kopyası oluşturur. Pano ve kopya profil dışında okunabilir.",
             )}
           </p>
-          <p role="status">{note}</p>
+          <p role="status" data-kopya={kopya ?? undefined}>
+            {note}
+          </p>
         </>
       )}
       <div className="pb-exit-actions">

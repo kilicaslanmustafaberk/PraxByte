@@ -1,3 +1,4 @@
+import { bildirimAc } from "../bildirim/bildirim";
 import { cev } from "../dil";
 import { Dialog } from "../ui/Dialog";
 import { Icon } from "../ui/icons";
@@ -88,6 +89,18 @@ export function HelpDialog({
           {cev("Öğreticileri ana sayfadaki Yardım menüsünden açabilirsin.")}
         </p>
       )}
+      <div className="pb-actions">
+        <button
+          type="button"
+          className="pb-button"
+          onClick={() => {
+            onClose();
+            bildirimAc({});
+          }}
+        >
+          {cev("Geri bildirim gönder")}
+        </button>
+      </div>
       <details>
         <summary>{cev("Temel kullanım ve sık karşılaşılan sorunlar")}</summary>
         <p>

@@ -8,6 +8,7 @@ import {
   LINE_HEIGHTS,
   type ThemeId,
 } from "../editor/types.ts";
+import { DUZEYLER, type Duzey, type OncekiAyar } from "./duzey.ts";
 
 /**
  * Arayüz tercihleri (K28). Yalnız hassas olmayan tercihler tutulur: öğrenci kodu, not,
@@ -68,6 +69,12 @@ export interface Settings {
     tema: Tema;
     /** Uygulama içi hareketler kapalı mı; kapalı değilse Windows'un tercihi geçerlidir (0.9.2). */
     azHareket: boolean;
+    /** Uygulama açılırken logonun kısa geçişi (0131). */
+    acilis: boolean;
+    /** Bilgisayarın gücüne göre seçilen çalışma düzeyi (0130, app/duzey.ts). */
+    duzey: Duzey;
+    /** Hafif ya da tam düzeye geçmeden önceki ayarlar; dengelide yoktur. */
+    onceki: OncekiAyar | null;
   };
 }
 
@@ -94,6 +101,9 @@ export const DEFAULT_ACCESSIBILITY = {
   contrast: "normal" as Contrast,
   tema: "koyu" as Tema,
   azHareket: false,
+  acilis: true,
+  duzey: "dengeli" as Duzey,
+  onceki: null as OncekiAyar | null,
 };
 
 export type LabBottomTab =
@@ -228,6 +238,8 @@ export function normalizeSettings(input: unknown): Settings {
   const lab = obj(root.lab);
   const ll = obj(lab.layout);
   const er = obj(root.accessibility);
+  const eo = obj(er.onceki);
+  const duzey = oneOf(er.duzey, DUZEYLER, d.accessibility.duzey);
   const monitor =
     typeof w.monitor === "string" && w.monitor && w.monitor.length <= 128
       ? w.monitor
@@ -336,6 +348,19 @@ export function normalizeSettings(input: unknown): Settings {
       ),
       tema: oneOf(er.tema, ["koyu", "acik"] as const, d.accessibility.tema),
       azHareket: bool(er.azHareket, d.accessibility.azHareket),
+      acilis: bool(er.acilis, d.accessibility.acilis),
+      duzey,
+      onceki:
+        duzey === "dengeli"
+          ? null
+          : {
+              kind: oneOf(
+                eo.kind,
+                ["codemirror", "monaco"] as const,
+                d.editor.kind,
+              ),
+              azHareket: bool(eo.azHareket, d.accessibility.azHareket),
+            },
     },
   };
 }

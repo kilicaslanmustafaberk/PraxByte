@@ -1,3 +1,4 @@
+import { CikisSirasi } from "../app/cikisSirasi.ts";
 import { cev, cevAd, yerel } from "../dil";
 /**
  * Proje çalışma ekranı (0.6C.11, K39–K43). Ayrı pakettir; yalnız proje açılınca yüklenir.
@@ -13,17 +14,13 @@ import {
   useRef,
   useState,
 } from "react";
+import { uygulamadanCik } from "../app/cikis";
 import { hataMetni } from "../app/hataMetni";
 import { navigate, projeListesi, viewFor } from "../app/navigation";
-import { exitApp, IN_TAURI } from "../app/platform";
+import { IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
 import { editorViewOptions, type Settings } from "../app/settings";
-import {
-  flushSettings,
-  getSettings,
-  updateSettings,
-  useSettings,
-} from "../app/settingsStore";
+import { getSettings, updateSettings, useSettings } from "../app/settingsStore";
 import { ORNEK_BILGI } from "../cpplab/bicim.ts";
 import {
   dersteAcmaKaydet,
@@ -105,7 +102,12 @@ const KIND_LABELS: Record<VersionMeta["kind"], string> = {
 /** Bu genişliğin altında paneller sekmelere dönüşür. */
 const NARROW = 900;
 
-type Pending = { run: () => Promise<void>; leave?: LeaveKind };
+type Gecis = {
+  run: () => Promise<void>;
+  leave?: LeaveKind;
+  /** Başka ekrana geçiş mi? */
+  ayrilis: boolean;
+};
 type Confirm =
   | { kind: "reset" }
   | { kind: "restore"; version: VersionMeta }
@@ -489,7 +491,7 @@ function Workspace({
   const [recording, setRecording] = useState(false);
   const restoring = useRef<Promise<unknown> | null>(null);
   const [live, setLive] = useState<Problem[]>([]);
-  const [problem, setProblem] = useState<Pending | null>(null);
+  const [problem, setProblem] = useState<Gecis | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [naming, setNaming] = useState<string | null>(null);
   const [viewing, setViewing] = useState<{
@@ -513,7 +515,7 @@ function Workspace({
   }, [session]);
   useEffect(notlariOku, [notlariOku]);
   const applying = useRef(false);
-  const busy = useRef(false);
+  const cikis = useRef(new CikisSirasi<Gecis>());
   const lintTimer = useRef<number | undefined>(undefined);
   /** Aynı kod ikinci kez geçince yeni "başarılı" sürüm açılmaz. */
   const cur = useRef({
@@ -615,44 +617,50 @@ function Workspace({
 
   const finish = useCallback(async (k: LeaveKind) => {
     if (k === "exit") {
-      await flushSettings();
-      await exitApp();
+      await uygulamadanCik();
     } else await leaveProfile();
   }, []);
 
   /** Önce bekleyen kayıt yazılır; başarısızsa işlem yapılmaz, seçenekler sunulur (K31). */
   const transition = useCallback(
-    async (run: () => Promise<void>, leave?: LeaveKind) => {
-      if (busy.current) return;
-      busy.current = true;
+    async (run: () => Promise<void>, leave?: LeaveKind, ayrilis = !!leave) => {
       try {
-        try {
-          await autosave.flush();
-          await notKapisi.current?.yaz();
-        } catch {
-          setProblem({ run, leave });
-          return;
-        }
-        await run();
+        await cikis.current.iste(
+          { run, leave, ayrilis },
+          leave ? "kesin" : ayrilis ? "ayrilis" : "yerinde",
+          {
+            hazirla: async () => {
+              await autosave.flush();
+              await notKapisi.current?.yaz();
+            },
+            calistir: async (x) => {
+              await x.run();
+            },
+            kaydedilemedi: (x) => setProblem(x),
+          },
+        );
       } catch {
         setError(cev("İşlem tamamlanamadı. Yeniden dene."));
-      } finally {
-        busy.current = false;
       }
     },
     [autosave],
   );
+  /** Başka ekrana geçiş: kayıt sürerken basılan son menü geçerlidir (0132). */
+  const ayril = useCallback(
+    (run: () => Promise<void>) => void transition(run, undefined, true),
+    [transition],
+  );
 
   const go = useCallback(
     (s: Screen) =>
-      void transition(async () => {
+      ayril(async () => {
         runner.dispose();
         await navigate(viewFor(s === "profile" ? "lessons" : s));
       }),
-    [transition, runner],
+    [ayril, runner],
   );
   const openLesson = (lessonId: string) =>
-    void transition(async () => {
+    ayril(async () => {
       runner.dispose();
       await navigate({
         screen: "lessons",
@@ -662,7 +670,7 @@ function Workspace({
     });
   const switchEditor = (next: EditorKind) => {
     if (next === kind) return;
-    void transition(async () => {
+    ayril(async () => {
       updateSettings((d) => {
         d.editor.kind = next;
         return d;
@@ -1006,7 +1014,7 @@ function Workspace({
   const laboratuvardaAc = laboratuvar
     ? () => {
         laboratuvar.tasi(meta, content, readCode());
-        void transition(async () => {
+        ayril(async () => {
           runner.dispose();
           await navigate({ screen: laboratuvar.ekran });
         });
@@ -1176,13 +1184,13 @@ function Workspace({
       unsavedFiles={() => []}
       onLeave={(k) => void transition(() => finish(k), k)}
       onGecis={(run) =>
-        void transition(async () => {
+        ayril(async () => {
           runner.dispose();
           await run();
         })
       }
       onBack={() =>
-        void transition(async () => {
+        ayril(async () => {
           runner.dispose();
           await navigate(projeListesi(meta.course.id));
         })
@@ -1339,7 +1347,7 @@ function Workspace({
           onRetry={() => {
             const p = problem;
             setProblem(null);
-            void transition(p.run, p.leave);
+            void transition(p.run, p.leave, p.ayrilis);
           }}
           onDiscard={(k) => {
             autosave.dispose();

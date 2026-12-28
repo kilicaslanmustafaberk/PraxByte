@@ -1,17 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cev } from "../dil";
-import { kayitlariYaz } from "../profile/ogrenciKaydi";
+import { kaydiTamamla } from "../profile/ogrenciKaydi";
 import { Dialog } from "../ui/Dialog";
 import { Icon } from "../ui/icons";
+import { uygulamadanCik } from "./cikis";
 import { cikisAcildi } from "./pencereBekle";
-import { exitApp, minimizeWindow } from "./platform";
-import { flushSettings } from "./settingsStore";
+import { minimizeWindow } from "./platform";
 
 interface ExitDialogProps {
   unsavedFiles: string[];
   onContinue: () => void;
   onSettings: () => void;
   onExit?: () => void;
+  /** Yazılamayan metin varken çıkılmaz; karar üst ekranda sorulur. */
+  onKayitsiz: () => void;
 }
 
 /**
@@ -23,8 +25,17 @@ export function ExitDialog({
   onContinue,
   onSettings,
   onExit,
+  onKayitsiz,
 }: ExitDialogProps) {
   useLayoutEffect(cikisAcildi, []);
+  const suruyor = useRef(false);
+  const acik = useRef(true);
+  useEffect(() => {
+    acik.current = true;
+    return () => {
+      acik.current = false;
+    };
+  }, []);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const hasUnsaved = unsavedFiles.length > 0;
@@ -37,15 +48,20 @@ export function ExitDialog({
   }, [confirming]);
 
   const exit = async () => {
+    // Aynı anda gelen iki tıklama tek çıkış başlatır.
+    if (suruyor.current) return;
+    suruyor.current = true;
+    setBusy(true);
+    const kalan = await kaydiTamamla();
+    // Beklerken "Devam et" ya da Esc ile vazgeçildiyse çıkılmaz, yeni pencere de açılmaz.
+    if (!acik.current) return;
+    if (kalan.length > 0) return onKayitsiz();
     if (onExit) {
       onContinue();
       onExit();
       return;
     }
-    setBusy(true);
-    await flushSettings().catch(() => undefined);
-    await kayitlariYaz();
-    await exitApp();
+    await uygulamadanCik();
   };
 
   return (

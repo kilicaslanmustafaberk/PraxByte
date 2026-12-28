@@ -4,6 +4,7 @@
  * karar vermez; işaretler öğrencinin kendi denetimidir.
  */
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { CikisSirasi } from "../app/cikisSirasi.ts";
 import { navigate, projeListesi, viewFor } from "../app/navigation";
 import { IN_TAURI } from "../app/platform";
 import { type Screen, Shell } from "../app/Shell";
@@ -66,7 +67,19 @@ export function SqlProje({
     [session, meta],
   );
   // Bekleme süresi dolmadan çıkılırsa son yazılan yine kaydedilir.
-  useSonYazim(() => void autosave.flush().catch(() => undefined));
+  useSonYazim(
+    () => autosave.flush(),
+    () =>
+      autosave.pending()
+        ? [
+            {
+              kimlik: `proje/${meta.id}`,
+              ad: meta.title,
+              metin: JSON.stringify(kayit.current.c, null, 2),
+            },
+          ]
+        : [],
+  );
   useEffect(() => () => autosave.dispose(), [autosave]);
   useEffect(() => {
     let live = true;
@@ -91,14 +104,18 @@ export function SqlProje({
     setC(yeni);
     if (session) autosave.change();
   };
+  const cikis = useRef(new CikisSirasi<() => Promise<void>>());
   const git = (is: () => Promise<void>) =>
-    void autosave
-      .flush()
-      .then(is, () =>
-        setHata(
-          cev("Sorguların kaydedilemedi; ekrandan çıkılmadı. Yeniden dene."),
-        ),
-      );
+    void cikis.current
+      .iste(is, "ayrilis", {
+        hazirla: () => autosave.flush(),
+        calistir: (x) => x(),
+        kaydedilemedi: () =>
+          setHata(
+            cev("Sorguların kaydedilemedi; ekrandan çıkılmadı. Yeniden dene."),
+          ),
+      })
+      .catch(() => setHata(cev("İşlem tamamlanamadı. Yeniden dene.")));
   const leave = (s: Screen) =>
     git(() => navigate(viewFor(s === "profile" ? "lessons" : s)));
   const onLesson = (lesson: string) =>

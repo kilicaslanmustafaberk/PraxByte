@@ -3,6 +3,7 @@ import {
   Suspense,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   useTransition,
 } from "react";
@@ -37,6 +38,7 @@ const WebEkrani = lazy(() => import("./weblab/WebEkrani"));
 const MotorEkrani = lazy(() => import("./sqlmotor/MotorEkrani"));
 const CEkrani = lazy(() => import("./clab/CEkrani"));
 const DevreEkrani = lazy(() => import("./devre/DevreEkrani"));
+const DonanimEkrani = lazy(() => import("./donanim/DonanimEkrani"));
 const PyEkrani = lazy(() => import("./pylab/PyEkrani"));
 const HaritaEkrani = lazy(() => import("./lessons/HaritaEkrani"));
 const GitEkrani = lazy(() => import("./gitdepo/GitEkrani"));
@@ -56,6 +58,7 @@ const EKRAN_ADLARI: Record<View["screen"], string> = {
   pylab: cev("Python laboratuvarı"),
   clab: cev("C laboratuvarı"),
   devrelab: cev("Devre ve Arduino laboratuvarı"),
+  donanimlab: cev("Donanım laboratuvarı"),
   sqlmotor: cev("Gerçek veritabanı laboratuvarı"),
   weblab: cev("Web laboratuvarı"),
   gitlab: cev("Git laboratuvarı"),
@@ -83,7 +86,10 @@ export function App({ initialView }: { initialView: View }) {
     const t = window.setTimeout(() => setUzun(true), UZUN_YUKLEME);
     return () => window.clearTimeout(t);
   }, [yukleniyor]);
+  /** En son istenen ekran; çizim beklenmeden okunur. */
+  const istenen = useRef(initialView.screen);
   const setView = (v: View) => {
+    istenen.current = v.screen;
     setHedef(v.screen);
     gecisBaslat(() => gorunumAyarla(v));
   };
@@ -143,6 +149,16 @@ export function App({ initialView }: { initialView: View }) {
   }
   /** Ekran değişimi: CodeMirror ve diğer ekranlar bu belgede, Monaco kendi belgesinde açılır. */
   const go = (screen: Screen) => {
+    // Zaten açık olan ekran yeniden açılmaz; yalnız Eğitimler ders listesine döner (K45). Başka ekran
+    // yükleniyorsa bu basış ondan vazgeçmektir ve uygulanır (0131).
+    const ayni =
+      screen === "home" ? "start" : screen === "map" ? "harita" : screen;
+    if (
+      screen !== "lessons" &&
+      ayni === view.screen &&
+      ayni === istenen.current
+    )
+      return;
     if (screen === "editor" || screen === "lab") {
       if (screen === "editor") markOpenStarted();
       const editor = getSettings().editor.kind;
@@ -150,7 +166,10 @@ export function App({ initialView }: { initialView: View }) {
       if (editor === "codemirror") {
         kaydet(next);
         setView(next);
-      } else void navigate(next);
+      } else {
+        istenen.current = screen;
+        void navigate(next);
+      }
       return;
     }
     if (screen === "profile") return;
@@ -268,6 +287,10 @@ export function App({ initialView }: { initialView: View }) {
       return <DevreEkrani onNavigate={go} onDers={learn} />;
     }
 
+    if (view.screen === "donanimlab") {
+      return <DonanimEkrani onNavigate={go} onDers={learn} />;
+    }
+
     if (view.screen === "jslab") {
       return <JsEkrani onNavigate={go} onDers={learn} />;
     }
@@ -296,6 +319,7 @@ export function App({ initialView }: { initialView: View }) {
               py: () => go("pylab"),
               c: () => go("clab"),
               devre: () => go("devrelab"),
+              donanim: () => go("donanimlab"),
             })[l]()
           }
           onIs={(tur, egitim, is) => {
@@ -324,15 +348,7 @@ export function App({ initialView }: { initialView: View }) {
     }
 
     if (view.screen === "notes") {
-      return (
-        <Notebook
-          onHome={() => go("home")}
-          onOpenEditor={() => go("editor")}
-          onOpenLessons={() => go("lessons")}
-          onOpenLab={go}
-          onDers={learn}
-        />
-      );
+      return <Notebook onNavigate={go} onDers={learn} />;
     }
 
     if (view.screen === "lessons") {

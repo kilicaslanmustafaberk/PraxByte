@@ -1,21 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { uygulamadanCik } from "../app/cikis";
+import { CikisSirasi } from "../app/cikisSirasi.ts";
 import { modalOpen } from "../app/escape";
 import { appFlagsSnapshot } from "../app/flags";
 import { hataMetni } from "../app/hataMetni";
 import { navigate, viewFor } from "../app/navigation";
-import { exitApp } from "../app/platform";
 import { Shell } from "../app/Shell";
 import {
   editorViewOptions,
   effectiveAssist,
   type Settings,
 } from "../app/settings";
-import {
-  flushSettings,
-  getSettings,
-  updateSettings,
-  useSettings,
-} from "../app/settingsStore";
+import { getSettings, updateSettings, useSettings } from "../app/settingsStore";
 import { cev } from "../dil";
 import { loadEditorModule } from "../editor/loadEditor";
 import {
@@ -59,6 +55,7 @@ import {
 import { DraftDialog, type LeaveKind } from "./DraftDialog";
 import { EditorHost } from "./EditorHost";
 import { DraftMark, LeftPanel } from "./LeftPanel";
+import { DIL_LABI, labaAktar } from "./labaAktar";
 import {
   fitLayout,
   type Layout,
@@ -146,10 +143,10 @@ export default function EditorPrototype({
     return (
       <Shell
         screen="editor"
-        trail={[cev("Kod laboratuvarı")]}
+        trail={[cev("Kod editörü")]}
         unsavedFiles={() => []}
         onBack={() => void navigate({ screen: "start" })}
-        onNavigate={() => void navigate({ screen: "start" })}
+        onNavigate={(s) => s !== "profile" && void navigate(viewFor(s))}
       >
         <div className="loading-screen" role="status">
           {failed ? (
@@ -222,6 +219,7 @@ function EditorWorkspace({
   const [status, setStatus] = useState<SaveStatus | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const switching = useRef(false);
+  const cikis = useRef(new CikisSirasi<Transition>());
   const applying = useRef(false);
   const [opens, setOpens] = useState<OpenRecord[]>(() => readOpens());
   const [editorNote, setEditorNote] = useState<string | null>(null);
@@ -352,20 +350,36 @@ function EditorWorkspace({
   // eylem yalnız "Yeniden dene" ile sürdürülür.
   const transition = useCallback(
     async (action: Transition) => {
-      if (switching.current) return;
+      // Kayıt sürerken basılan son menü geçerlidir; sıra bunu tutar.
+      if (switching.current && !cikis.current.mesgul) return;
+      const tur = action.leave
+        ? "kesin"
+        : action.depart
+          ? "ayrilis"
+          : "yerinde";
+      if (cikis.current.mesgul)
+        return cikis.current.iste(action, tur, {
+          hazirla: async () => {},
+          calistir: async () => {},
+          kaydedilemedi: () => {},
+        });
       switching.current = true;
       const area = workspace.current;
       if (area) area.inert = true;
       let departing = false;
       try {
-        try {
-          await autosave.flush();
-        } catch {
-          setProblem({ restore: false, retry: action });
-          return;
-        }
-        await action.run();
-        departing = !!action.depart;
+        await cikis.current.iste(action, tur, {
+          hazirla: () => autosave.flush(),
+          calistir: async (x) => {
+            departing = false;
+            await x.run();
+            departing = !!x.depart;
+          },
+          kaydedilemedi: (retry) => {
+            departing = false;
+            setProblem({ restore: false, retry });
+          },
+        });
       } catch {
         setError(cev("İşlem tamamlanamadı. Yeniden dene."));
       } finally {
@@ -380,8 +394,7 @@ function EditorWorkspace({
 
   const finish = useCallback(async (kind: LeaveKind) => {
     if (kind === "exit") {
-      await flushSettings();
-      await exitApp();
+      await uygulamadanCik();
     } else await leaveProfile();
   }, []);
   const refreshLine = useCallback(() => {
@@ -836,6 +849,45 @@ function EditorWorkspace({
     });
   };
 
+  const [aktarHatasi, setAktarHatasi] = useState("");
+  const hedefLab = DIL_LABI[sample.language];
+  /** Örnek yerinde kalır; kod laboratuvarda yeni bir dosya ya da sorgu sekmesi olur. */
+  const laboratuvardaAc = () => {
+    if (!session) return;
+    const kod = readCode();
+    const gecis: Transition = {
+      run: async () => {
+        setAktarHatasi("");
+        const sonuc = await labaAktar(
+          session,
+          sample.language,
+          sample.id.split("-")[0] === "adim" ? "adim" : "ornek",
+          kod,
+        );
+        if (sonuc === "dolu")
+          setAktarHatasi(
+            cev(
+              "Laboratuvarda yeni çalışma için yer yok. Orada kullanmadığın bir dosyayı ya da sorguyu kapatıp yeniden dene.",
+            ),
+          );
+        else if (sonuc === "uzun")
+          setAktarHatasi(cev("Bu kod laboratuvarın dosya sınırından uzun."));
+        else if (sonuc === "yazilamadi")
+          setAktarHatasi(
+            cev("Çalışma kaydedilemedi. Kodun bu ekranda duruyor."),
+          );
+        else {
+          gecis.depart = true;
+          await navigate(
+            sonuc === "lab" || sonuc === "cpplab"
+              ? { screen: sonuc, editor: getSettings().editor.kind }
+              : { screen: sonuc },
+          );
+        }
+      },
+    };
+    void transition(gecis);
+  };
   const modified = modifiedIds.has(sample.id);
   const temporaryLoss = () => {
     const ids = new Set(modifiedIds);
@@ -976,7 +1028,7 @@ function EditorWorkspace({
     <Shell
       screen="editor"
       trail={[
-        cev("Kod laboratuvarı"),
+        cev("Kod editörü"),
         LANGUAGE_LABELS[sample.language],
         sample.fileName,
       ]}
@@ -996,13 +1048,9 @@ function EditorWorkspace({
       onGecis={(run) => void transition({ run, depart: true })}
       onBack={goHome}
       onNavigate={(screen) => {
+        // Açık editörün kendi düğmesi sayfayı yenilemez.
         if (screen === "home") goHome();
-        if (
-          screen === "notes" ||
-          screen === "lessons" ||
-          screen === "lab" ||
-          screen === "labs"
-        )
+        else if (screen !== "profile" && screen !== "editor")
           void transition({
             run: () => navigate(viewFor(screen)),
             depart: true,
@@ -1012,7 +1060,7 @@ function EditorWorkspace({
       editorNote={editorNote}
       onReopenEditor={() => openWith(kind)}
     >
-      <h1 className="pb-sr">{cev("Kod laboratuvarı")}</h1>
+      <h1 className="pb-sr">{cev("Kod editörü")}</h1>
       {problem && (
         <DraftDialog
           file={sample.fileName}
@@ -1110,6 +1158,24 @@ function EditorWorkspace({
                     ))}
                 </select>
               </label>
+            </div>
+            <div className="pb-editor-amac">
+              <p>
+                {cev(
+                  "Bu ekran örnek kodu okumak içindir. Açıklamalar ve değerler önceden hazırlanmıştır; kod burada çalışmaz.",
+                )}
+              </p>
+              {session && hedefLab && (
+                <button
+                  type="button"
+                  className="pb-button"
+                  disabled={!ready}
+                  onClick={laboratuvardaAc}
+                >
+                  {cev("Laboratuvarda yeni çalışma olarak aç")}
+                </button>
+              )}
+              {aktarHatasi && <p role="alert">{aktarHatasi}</p>}
             </div>
             {module ? (
               <EditorHost

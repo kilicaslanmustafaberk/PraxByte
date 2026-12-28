@@ -53,6 +53,10 @@
   border: 1px solid var(--border-soft);
   border-radius: var(--radius);
 }
+/* Açıklama şeridi yalnız kod editöründedir; Assembly laboratuvarı aynı düzeni iki satırla kullanır. */
+.pb-editor:has(> .pb-editor-amac) {
+  grid-template-rows: 36px auto minmax(0, 1fr);
+}
 /* Etkin panel ince bir çizgiyle belirtilir. */
 .pb-panel:focus-within,
 .pb-editor:focus-within {
@@ -67,6 +71,25 @@
   border-bottom: 1px solid var(--border-soft);
   background: var(--menu);
   min-width: 0;
+}
+.pb-editor-amac {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.pb-editor-amac p {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pb-editor-amac p[role="alert"] {
+  flex-basis: 100%;
+  color: var(--error);
 }
 .pb-editor-tab {
   display: flex;

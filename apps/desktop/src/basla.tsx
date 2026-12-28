@@ -1,8 +1,9 @@
 import { createRoot } from "react-dom/client";
 import { Root } from "./App";
+import { acilisGoster } from "./app/acilis";
 import { initFlags } from "./app/flags";
 import { redirectIfNeeded } from "./app/navigation";
-import { initSettings } from "./app/settingsStore";
+import { getSettings, initSettings } from "./app/settingsStore";
 import { resumeActiveProfile } from "./profile/store";
 import { readSession, readView, writeSession } from "./session";
 
@@ -21,13 +22,10 @@ if (!redirectIfNeeded(view)) {
   window.addEventListener("pagehide", (event) => {
     if (!event.persisted) app.unmount();
   });
-  // Açılış yumuşatması yalnız uygulama açılırken oynar; sayfa yenilenince ya da editör değişince değil.
+  // Açılış geçişi yalnız uygulama açılırken oynar; sayfa yenilenince ya da editör değişince değil.
   if (!readSession("praxbyte.acildi")) {
     writeSession("praxbyte.acildi", true);
-    root.className = "pb-acilis";
-    root.addEventListener("animationend", () => root.removeAttribute("class"), {
-      once: true,
-    });
+    acilisGoster(getSettings().accessibility.acilis);
   }
   app.render(<Root initialView={view} profileReady={profileReady} />);
 }

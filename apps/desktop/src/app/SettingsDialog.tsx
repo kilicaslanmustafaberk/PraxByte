@@ -10,12 +10,15 @@ import {
   THEME_LABELS,
   type ThemeId,
 } from "../editor/types";
+import { Guncellemeler } from "../guncelleme/Guncellemeler";
 import { ModelKutusu } from "../ogretmen/ModelKutusu";
 import { BackupPanel } from "../profile/BackupPanel";
 import { BACKUPS_AVAILABLE } from "../profile/backup";
 import { reloadRestoredProfile, useProfileState } from "../profile/store";
 import { Dialog } from "../ui/Dialog";
 import { Icon } from "../ui/icons";
+import { ayarAra, SECTIONS, type Section } from "./ayarArama";
+import { type Duzey, duzeySec } from "./duzey";
 import { hataMetni } from "./hataMetni";
 import {
   IN_TAURI,
@@ -48,29 +51,6 @@ import {
 } from "./settingsStore";
 import { Tanilama } from "./Tanilama";
 
-type Section =
-  | "access"
-  | "editor"
-  | "behavior"
-  | "assist"
-  | "notes"
-  | "yapayzeka"
-  | "backup"
-  | "window"
-  | "help";
-
-const SECTIONS: Record<Section, string> = {
-  editor: cev("Editör ve tema"),
-  behavior: cev("Editör davranışı"),
-  assist: cev("Tamamlama ve açıklama"),
-  notes: cev("Not defteri"),
-  yapayzeka: cev("Yapay zekâ"),
-  backup: cev("Yedekler"),
-  access: cev("Erişilebilirlik"),
-  window: cev("Pencere"),
-  help: cev("Yardım ve tanılama"),
-};
-
 const SAVE_TEXT: Record<SaveState, string> = {
   idle: "",
   pending: "Kaydediliyor…",
@@ -80,6 +60,7 @@ const SAVE_TEXT: Record<SaveState, string> = {
 };
 
 interface SettingsDialogProps {
+  onManage?: () => void;
   onClose: () => void;
   onEditorSwitch?: (kind: EditorKind) => void;
   editorNote: string | null;
@@ -164,6 +145,7 @@ function Field(props: { label: string; children: ReactNode }) {
 export function SettingsDialog(props: SettingsDialogProps) {
   const { settings: s, saveState, recovered } = useSettings();
   const [section, setSection] = useState<Section>("editor");
+  const [aranan, setAranan] = useState("");
   const profile = useProfileState().active;
   const [monitors, setMonitors] = useState<MonitorInfo[]>([]);
   const [windowError, setWindowError] = useState<string | null>(null);
@@ -175,7 +157,15 @@ export function SettingsDialog(props: SettingsDialogProps) {
     );
   }, []);
 
-  const sections = Object.keys(SECTIONS) as Section[];
+  const bulunan = ayarAra(aranan);
+  const sections = bulunan.map((x) => x.bolum);
+  /** Açık bölüm aramaya uymuyorsa ilk uyan bölüm gösterilir. */
+  const ara = (metin: string) => {
+    setAranan(metin);
+    const uyan = ayarAra(metin);
+    if (uyan[0] && !uyan.some((x) => x.bolum === section))
+      setSection(uyan[0].bolum);
+  };
   const onTabKey = (e: React.KeyboardEvent) => {
     const i = sections.indexOf(section);
     let next: Section | undefined;
@@ -199,6 +189,15 @@ export function SettingsDialog(props: SettingsDialogProps) {
     set((d) => {
       d.editor.kind = kind;
     });
+  };
+
+  /** Editör açıkken değişirse kod önce kaydedilir; bu yüzden editör türü kendi yolundan geçer. */
+  const changeDuzey = (duzey: Duzey) => {
+    const y = duzeySec(s, duzey);
+    set((d) => {
+      d.accessibility = y.accessibility;
+    });
+    changeEditor(y.editor.kind);
   };
 
   const applyWindow = async (mode: WindowMode) => {
@@ -234,6 +233,11 @@ export function SettingsDialog(props: SettingsDialogProps) {
     >
       <div className="pb-dialog-head">
         <h2 id="pb-settings-title">{cev("Ayarlar")}</h2>
+        {profile && BACKUPS_AVAILABLE && props.onManage && (
+          <button type="button" className="pb-button" onClick={props.onManage}>
+            {cev("Profilleri yönet")}
+          </button>
+        )}
         <button
           type="button"
           className="pb-icon-button"
@@ -244,28 +248,45 @@ export function SettingsDialog(props: SettingsDialogProps) {
         </button>
       </div>
       <div className="pb-settings-body">
-        <div
-          role="tablist"
-          aria-orientation="vertical"
-          aria-label={cev("Ayar bölümleri")}
-          className="pb-settings-tabs"
-          onKeyDown={onTabKey}
-        >
-          {sections.map((key) => (
-            <button
-              key={key}
-              id={`pb-set-tab-${key}`}
-              type="button"
-              role="tab"
-              aria-selected={section === key}
-              aria-controls={`pb-set-panel-${key}`}
-              tabIndex={section === key ? 0 : -1}
-              data-autofocus={section === key ? true : undefined}
-              onClick={() => setSection(key)}
-            >
-              {SECTIONS[key]}
-            </button>
-          ))}
+        <div className="pb-settings-yan">
+          <input
+            type="search"
+            className="pb-input"
+            aria-label={cev("Ayarlarda ara")}
+            placeholder={cev("Ayarlarda ara")}
+            value={aranan}
+            onChange={(e) => ara(e.target.value)}
+          />
+          <p className="pb-field-note" role="status">
+            {aranan.trim() &&
+              (bulunan.length
+                ? cev("{0} bölüm bulundu.", String(bulunan.length))
+                : cev("Bu sözcüğe uyan ayar yok."))}
+          </p>
+          <div
+            role="tablist"
+            aria-orientation="vertical"
+            aria-label={cev("Ayar bölümleri")}
+            className="pb-settings-tabs"
+            onKeyDown={onTabKey}
+          >
+            {bulunan.map(({ bolum: key, ayarlar }) => (
+              <button
+                key={key}
+                id={`pb-set-tab-${key}`}
+                type="button"
+                role="tab"
+                aria-selected={section === key}
+                aria-controls={`pb-set-panel-${key}`}
+                tabIndex={section === key ? 0 : -1}
+                data-autofocus={section === key ? true : undefined}
+                onClick={() => setSection(key)}
+              >
+                {SECTIONS[key]}
+                {ayarlar.length > 0 && <small>{ayarlar.join(" · ")}</small>}
+              </button>
+            ))}
+          </div>
         </div>
         <div
           id={`pb-set-panel-${section}`}
@@ -387,18 +408,70 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   })
                 }
               />
+              <Toggle
+                label={cev("Açılışta logoyu göster")}
+                note={cev(
+                  "Yaklaşık yarım saniye sürer ve uygulamanın hazır olmasını geciktirmez. Hareketler azaltılmışsa zaten gösterilmez.",
+                )}
+                checked={s.accessibility.acilis}
+                onChange={(v) =>
+                  set((d) => {
+                    d.accessibility.acilis = v;
+                  })
+                }
+              />
               <button
                 type="button"
                 className="pb-button"
                 onClick={() =>
                   set((d) => {
-                    d.accessibility = { ...DEFAULT_ACCESSIBILITY };
+                    const { duzey, onceki } = d.accessibility;
+                    d.accessibility = {
+                      ...DEFAULT_ACCESSIBILITY,
+                      duzey,
+                      onceki,
+                    };
                     d.editor.fontSize = DEFAULT_SETTINGS.editor.fontSize;
                   })
                 }
               >
                 {cev("Bu bölümü varsayılana döndür")}
               </button>
+            </>
+          )}
+          {section === "performans" && (
+            <>
+              <Choice<Duzey>
+                legend={cev("Çalışma düzeyi")}
+                value={s.accessibility.duzey}
+                options={[
+                  {
+                    value: "hafif",
+                    label: cev("Hafif"),
+                    note: cev(
+                      "Yavaş ya da belleği az bilgisayarlar için. Kod CodeMirror ile yazılır, hareketler azalır, üç boyutlu çizim yalnız sen isteyince açılır.",
+                    ),
+                  },
+                  {
+                    value: "dengeli",
+                    label: cev("Dengeli"),
+                    note: cev("Varsayılan. Kendi seçtiğin ayarlar geçerlidir."),
+                  },
+                  {
+                    value: "tam",
+                    label: cev("Tam"),
+                    note: cev(
+                      "Güçlü bilgisayarlar için. Kod Monaco ile yazılır, bütün hareketler açıktır; daha çok bellek kullanır.",
+                    ),
+                  },
+                ]}
+                onChange={changeDuzey}
+              />
+              <p className="pb-field-note">
+                {cev(
+                  "Derslerin, kayıtların ve indirdiğin yerel model hiçbir düzeyde silinmez. Dengeli’ye dönünce önceki editörün ve hareket ayarın geri gelir. Yapay zekâ modeli her düzeyde yalnız sen açınca belleğe alınır.",
+                )}
+              </p>
             </>
           )}
           {section === "editor" && (
@@ -792,6 +865,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     )}
               </p>
             ))}
+          {section === "guncelleme" && <Guncellemeler />}
           {section === "help" && <Tanilama />}
           {section === "window" && (
             <>

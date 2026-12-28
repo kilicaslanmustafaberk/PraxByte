@@ -48,6 +48,7 @@
   --hat-py: #ffe066;
   --hat-c: #c8d5ea;
   --hat-elk: #8be08b;
+  --hat-don: #cfa88c;
   --radius: 10px;
   scrollbar-color: #4a5c85 transparent;
 }
@@ -93,6 +94,7 @@
   --hat-py: #7a6100;
   --hat-c: #52617c;
   --hat-elk: #2c7a24;
+  --hat-don: #7d5a41;
   scrollbar-color: #8f9fb9 transparent;
 }
 /* 0.8.14: Ayarlar > Erişilebilirlik > Renk karşıtlığı. */
@@ -723,12 +725,30 @@ kbd {
   grid-template-columns: 190px minmax(0, 1fr);
   height: min(560px, calc(100vh - 160px));
 }
+.pb-settings-yan {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px;
+  border-right: 1px solid var(--border-soft);
+}
+.pb-settings-yan > .pb-field-note:not(:empty) {
+  margin: 6px 0 0;
+}
+.pb-settings-yan > .pb-field-note:empty {
+  margin: 0;
+}
 .pb-settings-tabs {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px;
-  border-right: 1px solid var(--border-soft);
+  margin-top: 8px;
+  overflow: auto;
+}
+.pb-settings-tabs small {
+  display: block;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 .pb-settings-tabs button {
   text-align: left;
@@ -1237,14 +1257,45 @@ h1:focus-visible {
     transform: translateY(6px);
   }
 }
-@keyframes pb-acil {
+/* Açılış geçişi: uygulama altta kullanılabilir durur, katman tıklama almaz. Renk pencerenin ilk rengiyle aynıdır. */
+@keyframes pb-acilis-cik {
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pb-acilis-gir {
   from {
     opacity: 0;
-    transform: scale(0.985);
+    transform: translateY(6px) scale(0.94);
   }
 }
 .pb-acilis {
-  animation: pb-acil 300ms ease-out;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #141c30;
+  color: #e9eefb;
+  font-size: 34px;
+  font-weight: 700;
+  pointer-events: none;
+  animation: pb-acilis-cik 600ms ease-in both;
+}
+.pb-acilis > * {
+  animation: pb-acilis-gir 280ms ease-out both;
+}
+.pb-acilis > img {
+  width: 64px;
+  height: 64px;
+}
+.pb-acilis > span {
+  animation-delay: 70ms;
 }
 .pb-content {
   animation: pb-belir 150ms ease-out;

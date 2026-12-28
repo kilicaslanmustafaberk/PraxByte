@@ -1,4 +1,4 @@
-import { readSession, removeSession, writeSession } from "../session";
+import { readSession, removeSession, writeSession } from "../session.ts";
 
 /**
  * Laboratuvar merkezindeki "Örnekle başla" seçimi (0.9.1). Seçim, laboratuvar açılırken bir kez

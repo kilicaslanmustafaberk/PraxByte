@@ -9,20 +9,30 @@ import {
   useState,
 } from "react";
 import logo from "../../../../Marka/PraxByte.svg";
+import { bildirimAc, ekranAdi, useBildirimIstegi } from "../bildirim/bildirim";
 import { cev, metinler } from "../dil";
 import type { EditorKind } from "../editor/types";
 import { useYardimAcik } from "../ogretmen/baglam";
 import { SecimDugmesi, YardimDugmesi } from "../ogretmen/YardimDugmesi";
 import { Avatar } from "../profile/avatars";
-import { bekleyenleriYaz, yaziciVar } from "../profile/sonYazim";
+import { kaydiTamamla } from "../profile/ogrenciKaydi";
+import {
+  bekleyenleriYaz,
+  bekleyenleriYazBekle,
+  type Kaydedilemeyen,
+  kurtarmaMetni,
+  yaziciVar,
+} from "../profile/sonYazim";
 import {
   leaveProfile,
   toggleAutoOpen,
   useProfileState,
 } from "../profile/store";
+import { DraftDialog, type LeaveKind } from "../prototype/DraftDialog";
 import { Dialog } from "../ui/Dialog";
 import { Icon } from "../ui/icons";
 import { MenuButton, type MenuItem } from "../ui/Menu";
+import { uygulamadanCik } from "./cikis";
 import { ExitDialog } from "./ExitDialog";
 import {
   closeTopMenu,
@@ -49,6 +59,7 @@ export type Screen =
   | "pylab"
   | "clab"
   | "devrelab"
+  | "donanimlab"
   | "sqlmotor"
   | "notes"
   | "profile";
@@ -94,6 +105,7 @@ interface ShellProps {
 }
 
 const OgretmenPaneli = lazy(() => import("../ogretmen/OgretmenPaneli"));
+const BildirimPenceresi = lazy(() => import("../bildirim/BildirimPenceresi"));
 
 type Overlay = "none" | "exit" | "settings" | "help" | "leave";
 
@@ -114,7 +126,38 @@ export function Shell(props: ShellProps) {
   onEscape.current = props.onEscape;
   const profile = useProfileState();
   // Profil değişimi: kaydedilmemiş kod varsa önce açık onay alınır (kod sessizce silinmez).
-  const requestLeave = () => {
+  // 0.9.9: yazılamayan laboratuvar metni varsa ayrılmadan önce kurtarma seçenekleri sunulur.
+  const [kayitsiz, setKayitsiz] = useState<{
+    kind: LeaveKind;
+    liste: Kaydedilemeyen[];
+  } | null>(null);
+  const ayrilisSuruyor = useRef(false);
+  const kayitsizSor = async (kind: LeaveKind) => {
+    const liste = await kaydiTamamla();
+    setKayitsiz(liste.length > 0 ? { kind, liste } : null);
+    return liste.length > 0;
+  };
+  const requestLeave = async (yonet = false) => {
+    // Çift tıklama ikinci bir ayrılış başlatmaz.
+    if (ayrilisSuruyor.current) return;
+    ayrilisSuruyor.current = true;
+    // Vazgeçilen yönetim isteği sonraki profil değişimine taşınmaz.
+    if (yonet) sessionStorage.setItem("pb-yonet", "1");
+    else sessionStorage.removeItem("pb-yonet");
+    try {
+      if (await kayitsizSor("profile")) return;
+      profildenCik();
+    } finally {
+      ayrilisSuruyor.current = false;
+    }
+  };
+  const uygula = (kind: LeaveKind) => {
+    setKayitsiz(null);
+    if (kind === "profile") profildenCik();
+    else if (props.onLeave) props.onLeave("exit");
+    else void uygulamadanCik();
+  };
+  const profildenCik = () => {
     if (props.onLeave) {
       props.onLeave("profile");
       return;
@@ -133,9 +176,13 @@ export function Shell(props: ShellProps) {
         {
           kind: "action",
           label: cev("Profil değiştir"),
-          onSelect: requestLeave,
+          onSelect: () => void requestLeave(),
         },
-        { kind: "action", label: cev("Oturumu kapat"), onSelect: requestLeave },
+        {
+          kind: "action",
+          label: cev("Oturumu kapat"),
+          onSelect: () => void requestLeave(),
+        },
         ...(profile.profileCount === 1
           ? ([
               { kind: "separator" },
@@ -232,8 +279,9 @@ export function Shell(props: ShellProps) {
   }, [onBack, openExit]);
 
   // Ctrl+S açık laboratuvarda son yazılanı hemen kaydeder. F5 ve Ctrl+R hiçbir ekranda sayfayı yenilemez (0.9.8).
-  const [kaydedildi, setKaydedildi] = useState(false);
+  const [kayitSonucu, setKayitSonucu] = useState<boolean | null>(null);
   const kayitZamani = useRef(0);
+  const kayitNo = useRef(0);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tus = e.key.toLowerCase();
@@ -242,9 +290,20 @@ export function Shell(props: ShellProps) {
       if (tus !== "s" || !e.ctrlKey || e.altKey || e.defaultPrevented) return;
       e.preventDefault();
       if (e.repeat || !yaziciVar()) return;
-      setKaydedildi(bekleyenleriYaz());
+      const no = ++kayitNo.current;
       window.clearTimeout(kayitZamani.current);
-      kayitZamani.current = window.setTimeout(() => setKaydedildi(false), 2500);
+      const goster = (oldu: boolean) => {
+        if (no !== kayitNo.current) return;
+        setKayitSonucu(oldu);
+        kayitZamani.current = window.setTimeout(
+          () => setKayitSonucu(null),
+          oldu ? 2500 : 8000,
+        );
+      };
+      // Yerel yazım hemen biterse sonuç beklemeden gösterilir; veritabanı yazımının sonucu beklenir.
+      void bekleyenleriYazBekle().then(async (oldu) =>
+        goster(oldu || (await kaydiTamamla()).length === 0),
+      );
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -335,6 +394,7 @@ export function Shell(props: ShellProps) {
   }, []);
 
   const yardimAcik = useYardimAcik();
+  const bildirim = useBildirimIstegi();
   const derseGit = (lesson: string) => {
     // Açık ekranın bekleyen kaydı önce yazılır, sonra derse geçilir.
     const run = () => navigate({ screen: "lessons", lesson });
@@ -352,6 +412,7 @@ export function Shell(props: ShellProps) {
     props.screen === "pylab" ||
     props.screen === "clab" ||
     props.screen === "devrelab" ||
+    props.screen === "donanimlab" ||
     props.screen === "sqlmotor" ||
     props.screen === "weblab" ||
     props.screen === "gitlab";
@@ -372,11 +433,8 @@ export function Shell(props: ShellProps) {
       }
       aria-label={label}
       title={label}
-      // K45: Eğitimler ekranında da çağrılır; ekran ders listesine döner.
-      onClick={() =>
-        (props.screen !== screen || screen === "lessons") &&
-        props.onNavigate(screen)
-      }
+      // Açık ekranın düğmesi de bildirilir: başka ekran yüklenirken geri dönmek isteyen öğrencinin basışıdır.
+      onClick={() => props.onNavigate(screen)}
     >
       <Icon name={icon} size={20} />
       <span className="pb-rail-ad">{label}</span>
@@ -549,7 +607,13 @@ export function Shell(props: ShellProps) {
       )}
       <footer className="pb-statusbar" hidden={props.odak}>
         {props.status}
-        <span role="status">{kaydedildi ? cev("Kaydedildi") : ""}</span>
+        <span role="status">
+          {kayitSonucu === null
+            ? ""
+            : kayitSonucu
+              ? cev("Kaydedildi")
+              : cev("Kaydedilemedi")}
+        </span>
       </footer>
       {overlay === "exit" && (
         <ExitDialog
@@ -557,10 +621,34 @@ export function Shell(props: ShellProps) {
           onExit={props.onLeave ? () => props.onLeave?.("exit") : undefined}
           onContinue={() => setOverlay("none")}
           onSettings={() => setOverlay("settings")}
+          onKayitsiz={() => {
+            setOverlay("none");
+            void kayitsizSor("exit").then((var_) => var_ || uygula("exit"));
+          }}
+        />
+      )}
+      {kayitsiz && overlay === "none" && (
+        <DraftDialog
+          file={kayitsiz.liste.map((k) => k.ad).join(", ")}
+          lostFiles={kayitsiz.liste.map((k) => k.ad)}
+          code={() => kurtarmaMetni(kayitsiz.liste)}
+          restore={false}
+          leave={kayitsiz.kind}
+          profile
+          onCancel={() => setKayitsiz(null)}
+          onRetry={() => {
+            const { kind } = kayitsiz;
+            void kayitsizSor(kind).then((var_) => var_ || uygula(kind));
+          }}
+          onDiscard={uygula}
         />
       )}
       {overlay === "settings" && (
         <SettingsDialog
+          onManage={() => {
+            setOverlay("none");
+            void requestLeave(true);
+          }}
           onClose={() => {
             setOverlay("none");
             refreshMode();
@@ -577,6 +665,17 @@ export function Shell(props: ShellProps) {
           onLab={() => props.onNavigate("lab")}
           onClose={() => setOverlay("none")}
         />
+      )}
+      {bildirim && (
+        <Suspense fallback={null}>
+          <BildirimPenceresi
+            ekran={ekranAdi(props.screen)}
+            profil={profile.active?.id ?? ""}
+            kategori={bildirim.kategori}
+            yer={bildirim.yer}
+            onClose={() => bildirimAc(null)}
+          />
+        </Suspense>
       )}
       {overlay === "leave" && (
         <Dialog
