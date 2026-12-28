@@ -1,0 +1,579 @@
+# Eğitim kalite takibi
+
+Bu dosya `node tools/egitim/kalite-tablosu.mjs` ile üretilir, elle düzeltilmez. Aranabilir görünüm: `EGITIM-KALITE.html`. Bağlı işler: `YOL-HARITASI.md` içindeki E01, E02 ve E15.
+
+Otomatik denetimin geçmesi dersin doğru olduğunu göstermez. Yapay zekâ incelemesi insan incelemesinin yerine geçmez. Kaydı olmayan ders incelenmiş sayılmaz.
+
+## Özet
+
+| Durum | Ders |
+|---|---:|
+| Ayrıntılı incelenmedi | 464 |
+| Kısmen okundu (yapay zekâ) | 0 |
+| Baştan sona incelendi (yapay zekâ) | 11 |
+| İçerik değişti, yeniden incelenmeli | 0 |
+| Eski kayıt: hangi içeriğin okunduğu belli değil | 33 |
+| İnsan onayladı | 0 |
+| **Toplam** | **508** |
+
+Toplam soru: 1524 · Otomatik denetimde bulgusu olan ders: 0
+
+## Eğitime göre
+
+| Eğitim | Ders | Baştan sona incelenen | Kısmen | Yeniden incelenecek | İnsan onaylı | Hiç incelenmeyen |
+|---|---:|---:|---:|---:|---:|---:|
+| Assembly 8086 | 67 | 0 | 0 | 4 | 0 | 63 |
+| C++ | 87 | 11 | 0 | 9 | 0 | 67 |
+| SQL ve T-SQL | 65 | 0 | 0 | 5 | 0 | 60 |
+| JavaScript | 60 | 0 | 0 | 2 | 0 | 58 |
+| HTML ve CSS | 73 | 0 | 0 | 0 | 0 | 73 |
+| Git ve GitHub | 35 | 0 | 0 | 1 | 0 | 34 |
+| Python | 49 | 0 | 0 | 3 | 0 | 46 |
+| C | 37 | 0 | 0 | 5 | 0 | 32 |
+| Elektronik ve Arduino | 29 | 0 | 0 | 4 | 0 | 25 |
+| Bilgisayar Donanımı | 6 | 0 | 0 | 0 | 0 | 6 |
+
+## İncelenen dersler
+
+| Ders | Başlık | Durum | Kaynak | Kod | Soru | Görsel | İnsan | Hata | Tarih | İçerik özeti |
+|---|---|---|---|---|---|---|---|---:|---|---|
+| `asm8086.a08-cmp-test` | CMP ve TEST | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `asm8086.a08-atlamalar` | JMP ve koşullu atlamalar | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `asm8086.a14-yigin` | Yığın, PUSH ve POP | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `asm8086.a16-kesme` | Kesme mekanizması ve kesme tablosu | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `cpp.c00-program-ve-algoritma` | Programlama ve algoritma mantığı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; dış kaynakla karşılaştırılacak dil kuralı yok | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 2 | 28.12.2026 | 34cb34ce2580 |
+| `cpp.c00-problem-cozme` | Problem çözme ve akış | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; dış kaynakla karşılaştırılacak dil kuralı yok | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 1 | 28.12.2026 | eaf8534f3608 |
+| `cpp.c00-derleme` | Kaynak koddan çalışan programa | Baştan sona incelendi (yapay zekâ) | cppreference: çeviri aşamaları | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 3 | 28.12.2026 | 026b91f23239 |
+| `cpp.c01-ilk-program` | İlk C++ programı | Baştan sona incelendi (yapay zekâ) | cppreference: main fonksiyonu | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 1 | 28.12.2026 | 9234135ee77b |
+| `cpp.c01-cout` | cout ile çıktı | Baştan sona incelendi (yapay zekâ) | cppreference: std::endl | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 0 | 28.12.2026 | 47c121b3b3f5 |
+| `cpp.c01-calisma-sirasi` | Programın çalışma sırası | Baştan sona incelendi (yapay zekâ) | cppreference: yorumlar | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 0 | 28.12.2026 | a6d77f6dc6ad |
+| `cpp.c02-degiskenler` | Değişkenler | Baştan sona incelendi (yapay zekâ) | C++ standart taslağı: basic.indet (ilk değer verilmemiş değişken) | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 0 | 28.12.2026 | 7249e2e30b39 |
+| `cpp.c02-veri-turleri` | Temel veri türleri ve değer aralıkları | Baştan sona incelendi (yapay zekâ) | cppreference: temel türler, aritmetik işleçler | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 0 | 28.12.2026 | 1c0b0e4bd9c3 |
+| `cpp.c02-sabitler` | Sabitler | Baştan sona incelendi (yapay zekâ) | cppreference: tamsayı sabitleri, constexpr | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 0 | 28.12.2026 | 1dbc60e6c88b |
+| `cpp.c02-cin` | cin ile kullanıcı girdisi | Baştan sona incelendi (yapay zekâ) | cppreference: operator>> | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 1 | 28.12.2026 | ab0b51509ed4 |
+| `cpp.c03-aritmetik` | Aritmetik işlemler | Baştan sona incelendi (yapay zekâ) | cppreference: aritmetik işleçler (taşma, tamsayı bölmesi) | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 0 | 28.12.2026 | bce9a0fc951e |
+| `cpp.c10-bellek-bolgeleri` | Bellek bölgeleri | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `cpp.c10-dinamik-bellek` | new ve delete | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `cpp.c10-bellek-hatalari` | Bellek hataları ve tanımsız davranış | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `cpp.c15-dosya-islemleri` | Dosya işlemleri | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `cpp.c17-iterator` | Iterator | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `cpp.c19-akilli-pointerlar` | Akıllı pointer'lar | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `cpp.c19-tasima` | Kopyalama ve taşıma (move semantics) | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `cpp.c20-span-string-view` | std::span ve std::string_view | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `cpp.c23-tanimsiz-davranis` | Tanımsız davranış ve güvenli kod | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `tsql.t05-ozet-fonksiyonlarinda-null` | Özet fonksiyonlarında NULL | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `tsql.t07-exists-ve-not-exists` | EXISTS ve NOT EXISTS | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `tsql.t11-begin-commit-ve-rollback` | BEGIN, COMMIT ve ROLLBACK | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `tsql.t11-yalitim-duzeyleri` | Yalıtım düzeyleri | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `tsql.t11-kilitlenme-deadlock` | Kilitlenme (deadlock) | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `javascript.j02-esitlik` | == ve === farkı | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `javascript.j09-olay-dongusu` | Olay döngüsü | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `git.g02-reset-kipleri` | reset'in üç kipi | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `python.p03-listeler` | Listeler | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `python.p04-parametreler` | Parametreler | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `python.p07-dosya-okuma-yazma` | Dosya okuma ve yazma | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `c.k02-tamsayi-turleri` | Tam sayı türleri | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `c.k06-isaretci-ve-dizi` | İşaretçi ve dizi | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `c.k08-malloc-ve-free` | malloc ve free | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `c.k09-onislemci` | Önişlemci | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `c.k10-guvenli-metin` | Taşmayan metin | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `elektronik.e01-guc` | Güç ve ısınma | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `elektronik.e02-gerilim-bolucu` | Gerilim bölücü ve potansiyometre | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `elektronik.e03-kondansator-ve-diyot` | Kondansatör ve diyot | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `elektronik.e05-pwm` | PWM ile parlaklık | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+
+## Henüz incelenmeyen dersler
+
+### Assembly 8086
+
+- `asm8086.a00-program-ve-islemci` Program, işlemci ve komut
+- `asm8086.a00-yurutme-sirasi` Komutların sırayla yürütülmesi
+- `asm8086.a00-satir-yapisi` Assembly satırının yapısı
+- `asm8086.a00-egitim-ortami` Eğitim ortamı ve program iskeleti
+- `asm8086.a01-bit-bayt-sozcuk` Bit, bayt ve sözcük
+- `asm8086.a01-ikilik-onaltilik` İkilik ve onaltılık sayılar
+- `asm8086.a01-isaretli-isaretsiz` İşaretli ve işaretsiz yorum
+- `asm8086.a01-mantik-temeli` Mantık işlemlerinin temeli
+- `asm8086.a02-genel-yazmaclar` Genel amaçlı yazmaçlar
+- `asm8086.a02-isaretci-indis` İşaretçi ve indis yazmaçları
+- `asm8086.a02-segment-ip-flags` Segment yazmaçları, IP ve bayraklar
+- `asm8086.01-mov` MOV: hedef, kaynak ve kopyalama
+- `asm8086.a03-boyut` 8 ve 16 bitlik aktarım
+- `asm8086.a03-gecersiz-bicimler` Geçersiz MOV biçimleri
+- `asm8086.a04-add` ADD: toplama
+- `asm8086.a04-bayraklar` Durum bayrakları
+- `asm8086.a05-sub` SUB ve ödünç
+- `asm8086.a05-neg` NEG ile işaret değiştirme
+- `asm8086.a06-inc` INC ve elde bayrağı
+- `asm8086.a07-dec` DEC ve sıfır geçişi
+- `asm8086.birlesik-aktarim-aritmetik` Aktarım ve aritmetik bir arada
+- `asm8086.a08-karar-kaliplari` Karar kalıpları
+- `asm8086.a09-loop` LOOP ile sayaçlı döngü
+- `asm8086.a09-jcxz-loopx` JCXZ, LOOPE ve LOOPNE
+- `asm8086.a09-dongu-kaliplari` Döngü kalıpları
+- `asm8086.birlesik-karar-dongu` Karar ve döngü bir arada
+- `asm8086.a10-bellek-duzeni` Bellek düzeni ve bayt sırası
+- `asm8086.a10-segment-ofset` Segment ve ofset
+- `asm8086.a10-veri-tanimi` Değişken ve dizi tanımlama
+- `asm8086.a11-adresleme-modlari` Adresleme biçimleri
+- `asm8086.a11-bellek-mov` Bellekle MOV ve kısıtları
+- `asm8086.a11-lea` LEA: adresi hesaplama
+- `asm8086.a11-xchg` XCHG: iki değeri takas etme
+- `asm8086.a11-dizi-erisimi` Dizilerde eleman erişimi
+- `asm8086.a11-xlat` XLAT: tablodan değer çevirme
+- `asm8086.a11-lds-les` LDS ve LES: uzak işaretçi
+- `asm8086.birlesik-bellek-adresleme` Bellek ve adresleme bir arada
+- `asm8086.a12-mantik` AND, OR, XOR ve NOT
+- `asm8086.a12-kaydirma` Kaydırma komutları
+- `asm8086.a12-dondurme` Döndürme komutları
+- `asm8086.a13-adc-sbb` ADC ve SBB
+- `asm8086.a13-carpma` MUL ve IMUL
+- `asm8086.a13-bolme` DIV, IDIV, CBW ve CWD
+- `asm8086.birlesik-bit-genis` Bit işlemleri ve geniş aritmetik bir arada
+- `asm8086.a14-call-ret` CALL ve RET
+- `asm8086.a14-parametre` Parametre, yerel değişken ve yazmaç koruma
+- `asm8086.a14-ozyineleme` Özyineleme
+- `asm8086.a15-yon-ve-rep` Yön bayrağı ve REP
+- `asm8086.a15-movs-lods-stos` MOVS, LODS ve STOS
+- `asm8086.a15-cmps-scas` CMPS ve SCAS
+- `asm8086.birlesik-yordam-dizi` Yordamlar ve dizi komutları bir arada
+- `asm8086.a16-int` INT, INTO ve tek adım
+- `asm8086.a16-port` IN, OUT ve portlar
+- `asm8086.a16-hizmet` Eğitim ortamının hizmetleri
+- `asm8086.a17-makine` Makine kodu okuma
+- `asm8086.a17-sinir` 8086 sınırları ve sonraki x86 farkları
+- `asm8086.a17-yonerge` Çevirici yönergeleri
+- `asm8086.a17-sure` Komut süreleri ve basit iyileştirme
+- `asm8086.a18-bcd` BCD gösterimi
+- `asm8086.a18-duzeltme` DAA, DAS, AAA, AAS, AAM ve AAD
+- `asm8086.a19-bayrak` Bayrak denetim komutları
+- `asm8086.a19-eszaman` HLT, WAIT, LOCK ve ESC
+- `asm8086.birlesik-ileri` Kesme, G/Ç, BCD ve işlemci denetimi bir arada
+
+### C++
+
+- `cpp.c03-tur-donusumleri` Tür dönüşümleri
+- `cpp.c03-oncelik` Operatör öncelikleri ve değerlendirme sırası
+- `cpp.c04-karsilastirma-mantiksal` Karşılaştırma ve mantıksal operatörler
+- `cpp.c04-if-else` if, else if ve else
+- `cpp.c04-switch-case` switch-case
+- `cpp.c04-kosul-ifadesi` Koşul işleci ?:
+- `cpp.c05-while-dowhile` while ve do-while
+- `cpp.c05-for-dongusu` for döngüsü
+- `cpp.c05-ic-ice-donguler` İç içe döngüler
+- `cpp.c05-break-continue` break ve continue
+- `cpp.c05-dongu-kaliplari` Döngü kalıpları
+- `cpp.c06-diziler` Diziler
+- `cpp.c06-cok-boyutlu-diziler` Çok boyutlu diziler
+- `cpp.c06-karakterler` Karakterler
+- `cpp.c06-string-temel` string ile metin
+- `cpp.c06-getline` getline ile satır okuma
+- `cpp.c07-fonksiyon-temel` Fonksiyonlar
+- `cpp.c07-parametre-donus` Parametreler ve dönüş değerleri
+- `cpp.c07-kapsam-yasam-suresi` Kapsam ve yaşam süresi
+- `cpp.c07-asiri-yukleme` Fonksiyon aşırı yükleme ve varsayılan argüman
+- `cpp.c07-ozyineleme` Özyineleme
+- `cpp.c08-derleyici-iletileri` Derleyici iletilerini okuma
+- `cpp.c08-hata-ayiklayici` Hata ayıklayıcı ile izleme
+- `cpp.c08-assert-ve-test` assert ve basit sınama
+- `cpp.c09-referanslar` Referanslar
+- `cpp.c09-pointer-mantigi` Pointer mantığı
+- `cpp.c09-pointer-dizi` Pointer ve diziler
+- `cpp.c09-const-dogrulugu` const doğruluğu
+- `cpp.c11-struct` struct
+- `cpp.c11-enum` enum ve enum class
+- `cpp.c11-union-variant` union ve std::variant
+- `cpp.c12-sinif-nesne` Sınıflar ve nesneler
+- `cpp.c12-constructor-destructor` Constructor ve destructor
+- `cpp.c12-kapsulleme` Kapsülleme
+- `cpp.c12-statik-uyeler` static üyeler
+- `cpp.c13-kalitim` Kalıtım
+- `cpp.c13-cok-bicimlilik` Çok biçimlilik ve sanal fonksiyonlar
+- `cpp.c13-soyut-sinif` Soyut sınıflar ve arayüzler
+- `cpp.c14-operator-asiri-yukleme` Operatör aşırı yükleme
+- `cpp.c14-karsilastirma-uzay-gemisi` Karşılaştırma ve <=> (C++20)
+- `cpp.c15-istisnalar` Hata ve istisna yönetimi
+- `cpp.c15-hata-stratejileri` Hata bildirme yolları
+- `cpp.c16-vector` vector
+- `cpp.c16-array-deque-list` array, deque ve list
+- `cpp.c16-map` map ve unordered_map
+- `cpp.c16-set` set ve diğer kapsayıcılar
+- `cpp.c17-algoritmalar` Standart algoritmalar
+- `cpp.c17-lambda` Lambda ifadeleri
+- `cpp.c17-ranges` Ranges (C++20)
+- `cpp.c18-fonksiyon-sablonu` Fonksiyon şablonları (template)
+- `cpp.c18-sinif-sablonu` Sınıf şablonları
+- `cpp.c18-concepts` Concepts (C++20)
+- `cpp.c19-raii` RAII
+- `cpp.c19-sifir-uc-bes` Sıfır, üç ve beş kuralı
+- `cpp.c20-auto` auto ve tür çıkarımı
+- `cpp.c20-structured-binding` Yapısal bağlama (structured bindings)
+- `cpp.c20-constexpr-consteval` constexpr ve consteval fonksiyonlar
+- `cpp.c20-cpp23` C++23 ile gelen faydalı özellikler
+- `cpp.c21-bagli-liste` Bağlı liste
+- `cpp.c21-yigin-kuyruk` Yığın ve kuyruk
+- `cpp.c21-agac-temelleri` Ağaç ve ikili arama ağacı
+- `cpp.c21-karma-tablo` Karma (hash) tablo mantığı
+- `cpp.c22-arama` Arama algoritmaları
+- `cpp.c22-siralama` Sıralama algoritmaları
+- `cpp.c22-karmasiklik` Temel karmaşıklık analizi
+- `cpp.c23-coklu-dosya` Birden çok dosyalı program
+- `cpp.c23-kod-duzeni` Kod düzeni ve C++ Core Guidelines
+
+### SQL ve T-SQL
+
+- `tsql.t00-veri-ve-veritabani` Veri, veritabanı ve DBMS
+- `tsql.t00-tablo-satir-sutun` İlişkisel model: tablo, satır ve sütun
+- `tsql.t00-veri-turleri` Veri türleri
+- `tsql.t00-birincil-anahtar` Birincil anahtar (primary key)
+- `tsql.t00-yabanci-anahtar` Yabancı anahtar (foreign key) ve ilişkiler
+- `tsql.t00-null` NULL: bilinmeyen değer
+- `tsql.t00-sql-ve-araclar` SQL, T-SQL, SQL Server, SSMS ve MySQL
+- `tsql.t01-select-from` SELECT ve FROM
+- `tsql.t01-hesap-ve-takma-ad` Hesaplanan sütun ve takma ad
+- `tsql.t01-distinct` DISTINCT ile tekrarları kaldırma
+- `tsql.t02-where` WHERE ve karşılaştırma işleçleri
+- `tsql.t02-and-or-not` AND, OR ve NOT
+- `tsql.t02-in-between` IN ve BETWEEN
+- `tsql.t02-like` LIKE ile metin arama
+- `tsql.t02-is-null` IS NULL ve IS NOT NULL
+- `tsql.t03-order-by` ORDER BY ile sıralama
+- `tsql.t03-top` TOP ile ilk satırlar
+- `tsql.t04-metin-fonksiyonlari` Metin fonksiyonları
+- `tsql.t04-sayi-fonksiyonlari` Sayı fonksiyonları
+- `tsql.t04-tarih-fonksiyonlari` Tarih fonksiyonları
+- `tsql.t04-cast-ve-convert` CAST ve CONVERT
+- `tsql.t04-coalesce-ve-case` COALESCE ve CASE
+- `tsql.t05-count-sum-ve-avg` COUNT, SUM, AVG, MIN ve MAX
+- `tsql.t05-group-by` GROUP BY
+- `tsql.t05-having` HAVING
+- `tsql.t06-inner-join` INNER JOIN
+- `tsql.t06-left-join` LEFT JOIN
+- `tsql.t06-diger-birlestirmeler` RIGHT, FULL ve CROSS JOIN
+- `tsql.t06-self-join` SELF JOIN
+- `tsql.t06-coklu-birlestirme` Çoklu birleştirme
+- `tsql.t06-cogalan-satir-hatasi` Çoğalan satır hatası
+- `tsql.t07-alt-sorgular` Alt sorgular
+- `tsql.t07-kume-islemleri` UNION, INTERSECT ve EXCEPT
+- `tsql.t07-with-ile-cte` WITH ile CTE
+- `tsql.t08-row-number-ve-rank` ROW_NUMBER, RANK ve DENSE_RANK
+- `tsql.t08-over-ile-ara-toplam` OVER ile birikimli toplam
+- `tsql.t08-sayfalama-offset-ve-fetch` OFFSET ve FETCH ile sayfalama
+- `tsql.t09-insert` INSERT ile ekleme
+- `tsql.t09-update` UPDATE ile değiştirme
+- `tsql.t09-delete` DELETE ile silme
+- `tsql.t09-where-unutmanin-sonucu` WHERE’i unutmanın sonucu
+- `tsql.t09-output-ve-truncate` OUTPUT ve TRUNCATE
+- `tsql.t10-create-table` CREATE TABLE
+- `tsql.t10-check-unique-ve-default` CHECK, UNIQUE ve DEFAULT
+- `tsql.t10-alter-table-ve-drop` ALTER TABLE ve DROP
+- `tsql.t10-iliski-turleri-ve-er` İlişki türleri ve ER çizimi
+- `tsql.t10-normallestirme` Normalleştirme
+- `tsql.t12-degisken-ve-if` Değişken ve IF
+- `tsql.t12-while-dongusu` WHILE döngüsü
+- `tsql.t12-gecici-tablo-ve-tablo-degiskeni` Geçici tablo ve tablo değişkeni
+- `tsql.t12-gorunum-view` Görünüm (view)
+- `tsql.t12-sakli-yordam-stored-procedure` Saklı yordam (stored procedure)
+- `tsql.t12-kullanici-tanimli-fonksiyon` Kullanıcı tanımlı fonksiyon
+- `tsql.t12-tetikleyici` Tetikleyici (trigger)
+- `tsql.t13-dizin-index` Dizin (index)
+- `tsql.t13-sorgu-plani-okuma` Sorgu planı okuma
+- `tsql.t13-aranabilir-sargable-kosul` Aranabilir (sargable) koşul
+- `tsql.t14-try-ve-catch` TRY ve CATCH
+- `tsql.t14-throw` THROW
+- `tsql.t14-xact-abort-ve-xact-state` XACT_ABORT ve XACT_STATE
+
+### JavaScript
+
+- `javascript.j00-javascript-nedir` JavaScript nedir?
+- `javascript.j00-ilk-program` İlk program
+- `javascript.j00-konsol` Konsol ve console.log
+- `javascript.j01-let-const-var` let, const ve var
+- `javascript.j01-veri-turleri` Veri türleri
+- `javascript.j01-tur-donusumleri` Tür dönüşümleri
+- `javascript.j02-operatorler` Aritmetik ve atama
+- `javascript.j02-mantiksal` Mantıksal işleçler
+- `javascript.j02-dogru-ve-yanlis-sayilanlar` Doğru ve yanlış sayılanlar
+- `javascript.j03-if-else` if ve else
+- `javascript.j03-switch` switch
+- `javascript.j03-for` for ve for...of
+- `javascript.j03-while` while ve do...while
+- `javascript.j04-fonksiyonlar` Fonksiyonlar
+- `javascript.j04-ok-fonksiyonlari` Ok fonksiyonları
+- `javascript.j04-kapsam` Kapsam
+- `javascript.j04-hoisting` Hoisting (öne alma)
+- `javascript.j04-callback` Callback
+- `javascript.j04-closure` Closure
+- `javascript.j05-diziler` Diziler
+- `javascript.j05-dizi-metotlari` Dizi metotları
+- `javascript.j05-map-filter-reduce` map, filter ve reduce
+- `javascript.j05-siralama` Sıralama
+- `javascript.j05-ic-ice-diziler` İç içe diziler
+- `javascript.j06-nesneler` Nesneler
+- `javascript.j06-basvuru-ve-kopya` Başvuru ve kopya
+- `javascript.j06-parcalama` Parçalama (destructuring)
+- `javascript.j06-yayma-ve-toplama` Yayma ve toplama
+- `javascript.j06-map-ve-set` Map ve Set
+- `javascript.j06-this` this nereyi gösterir?
+- `javascript.j06-ozyineleme` Özyineleme
+- `javascript.j07-metin-islemleri` Metin işlemleri
+- `javascript.j07-hata-yonetimi` Hata yönetimi
+- `javascript.j07-json` JSON
+- `javascript.j07-duzenli-ifadeler` Düzenli ifadeler
+- `javascript.j07-tarih-ve-saat` Tarih ve saat
+- `javascript.j08-dom` DOM
+- `javascript.j08-olaylar` Olaylar
+- `javascript.j08-formlar` Form işlemleri
+- `javascript.j08-yerel-kayit` LocalStorage
+- `javascript.j08-oturum-kaydi` SessionStorage ve veri ömrü
+- `javascript.j09-asenkron` Asenkron kod ve zamanlayıcılar
+- `javascript.j09-promise` Promise
+- `javascript.j09-async-await` async ve await
+- `javascript.j09-fetch` fetch
+- `javascript.j09-zaman-asimi-ve-yeniden-deneme` Zaman aşımı ve yeniden deneme
+- `javascript.j09-geciktirme-ve-seyreltme` Geciktirme ve seyreltme
+- `javascript.j10-moduller` Modüller
+- `javascript.j10-siniflar` Sınıflar
+- `javascript.j10-kalitim` Kalıtım ve prototip
+- `javascript.j10-uretecler` Yineleyiciler ve üreteçler
+- `javascript.j11-hata-ayiklama` Hata ayıklama
+- `javascript.j11-guvenli-kod` Güvenli kod
+- `javascript.j11-birim-sinama` Birim sınama
+- `javascript.j11-uygulama-kurmak` Gerçek uygulama kurmak
+- `javascript.j11-degismez-durum` Değişmez durum
+- `javascript.j11-yavas-kodu-bulmak` Yavaş kodu bulmak
+- `javascript.j11-bitirme-projesi` Bitirme projesi
+
+### HTML ve CSS
+
+- `web.w00-html-nedir` HTML nedir?
+- `web.w00-ilk-sayfa` İlk sayfan
+- `web.w00-basliklar-ve-metin` Başlıklar ve metin
+- `web.w00-baglantilar-ve-resimler` Bağlantılar ve resimler
+- `web.w10-web-nasil-calisir` Web nasıl çalışır?
+- `web.w10-belge-bilgileri` Belge bilgileri
+- `web.w10-adres-yollari` Adresler ve dosya yolları
+- `web.w01-listeler-ve-tablolar` Listeler ve tablolar
+- `web.w01-anlamli-yapi` Anlamlı sayfa yapısı
+- `web.w11-metin-ogeleri` Anlam taşıyan metin öğeleri
+- `web.w11-liste-turleri` Liste türleri
+- `web.w11-birlesik-hucreler` Birleşik hücreler
+- `web.w11-div-span-sinif` div, span, sınıf ve kimlik
+- `web.w02-formlar` Formlar
+- `web.w02-form-denetimi` Form denetimi
+- `web.w12-metin-alanlari` Metin alanları
+- `web.w12-secim-denetimleri` Seçim denetimleri
+- `web.w12-sayi-tarih-dosya` Sayı, tarih ve dosya
+- `web.w12-dugme-ve-gonderme` Düğme ve gönderme
+- `web.w13-ayrinti-ve-pencere` Açılır bölüm ve pencere
+- `web.w13-ses-ve-video` Ses ve video
+- `web.w13-svg` SVG çizimleri
+- `web.w13-canvas` Canvas ile çizim
+- `web.w13-duyarli-resimler` Uyarlanan resimler
+- `web.w14-erisilebilir-html` Erişilebilir HTML
+- `web.w14-arama-motorlari` Arama motorları için HTML
+- `web.w14-site-dosyalari` Çok sayfalı site
+- `web.w14-gercek-sayfa` Gerçek bir sayfa kur
+- `web.w03-css-kurali` CSS kuralı ve seçiciler
+- `web.w03-oncelik-ve-kalitim` Öncelik ve kalıtım
+- `web.w03-renk-ve-yazi` Renk ve yazı
+- `web.w20-css-ekleme-yollari` CSS'yi sayfaya eklemek
+- `web.w20-birlesik-seciciler` Birleşik seçiciler
+- `web.w20-nitelik-secicileri` Nitelik seçicileri
+- `web.w20-durum-siniflari` Durum seçicileri
+- `web.w20-ozgulluk-hesabi` Özgüllük hesabı
+- `web.w20-ozel-degerler` Kalıtım ve özel değerler
+- `web.w21-renk-bicimleri` Renk biçimleri
+- `web.w21-arka-planlar` Arka plan resmi
+- `web.w21-renk-gecisleri` Renk geçişleri
+- `web.w21-yazi-tipleri` Yazı tipleri
+- `web.w21-metin-bicimi` Metin biçimi
+- `web.w21-birimler` CSS birimleri
+- `web.w04-kutu-modeli` Kutu modeli
+- `web.w04-blok-ve-satirici` Blok ve satır içi öğeler
+- `web.w22-olcu-sinirlari` Ölçü sınırları
+- `web.w22-kenar-ve-golge` Kenarlık, gölge ve dış çizgi
+- `web.w22-tasma` Taşma
+- `web.w22-gorunurluk` Görünürlük ve saydamlık
+- `web.w05-flexbox` Flexbox
+- `web.w05-grid` Grid
+- `web.w05-konumlandirma` Konumlandırma
+- `web.w05-grid-alanlari` Adlandırılmış grid alanları
+- `web.w05-sozde-ogeler` Sözde öğeler ve sıraya göre seçim
+- `web.w23-flex-hizalama` Flex ile hizalama
+- `web.w23-flex-paylasim` Flex ile yer paylaşma
+- `web.w23-grid-sutunlari` Grid sütunları
+- `web.w23-grid-yerlestirme` Grid içinde yerleştirme
+- `web.w23-katmanlar` Katman sırası
+- `web.w06-duyarli-tasarim` Her ekrana uyan sayfa
+- `web.w06-hesaplanan-olculer` Hesaplanan ölçüler
+- `web.w06-resim-orani` Resim oranları
+- `web.w06-gecis-ve-hareket` Geçiş ve hareket
+- `web.w24-mobil-oncelikli` Mobil öncelikli tasarım
+- `web.w24-kapsayici-sorgulari` Kapsayıcı sorguları
+- `web.w25-css-degiskenleri` CSS değişkenleri
+- `web.w25-donusumler` Dönüşümler
+- `web.w25-animasyonlar` Animasyonlar
+- `web.w25-koyu-tema` Koyu tema
+- `web.w25-erisilebilir-css` Erişilebilir CSS
+- `web.w25-gercek-yerlesim` Gerçek bir yerleşim
+- `web.w07-uc-dil-birlikte` HTML, CSS ve JavaScript birlikte
+- `web.w07-sayfayi-denetlemek` Sayfayı denetlemek
+
+### Git ve GitHub
+
+- `git.g00-git-nedir` Git nedir?
+- `git.g00-github-nedir` GitHub nedir?
+- `git.g00-git-bash` Git Bash ve ilk ayarlar
+- `git.g00-terminal-mantigi` Terminalin mantığı
+- `git.g01-depo-ve-durum` Depo ve durum
+- `git.g01-hazirla-ve-kaydet` Hazırla ve kaydet
+- `git.g01-iyi-commit` İyi bir commit
+- `git.g01-gecmisi-oku` Geçmişi oku
+- `git.g01-farki-oku` Farkı satır satır oku
+- `git.g01-yok-sayma` Dosyaları yok sayma
+- `git.g02-degisikligi-geri-al` Değişikliği geri al
+- `git.g02-commiti-geri-al` Commit'i geri al
+- `git.g02-stash` Yarım işi kenara koyma
+- `git.g03-dal-acma` Dal açma
+- `git.g03-birlestirme` Dalları birleştirme
+- `git.g03-dal-duzeni` Dalla çalışma düzeni
+- `git.g03-cakisma` Çakışma çözme
+- `git.g03-zor-cakismalar` Zor çakışmalar
+- `git.g03-rebase` Rebase kavramı
+- `git.g04-clone-ve-push` Kopyalama ve gönderme
+- `git.g04-uzak-depo` Uzak depo kavramı
+- `git.g04-fetch-ve-pull` Yenilikleri alma
+- `git.g04-reddedilen-push` Reddedilen push
+- `git.g05-fork-ve-pull-request` Fork ve pull request
+- `git.g05-issue` Issue ile iş takibi
+- `git.g05-kod-inceleme` Kod inceleme
+- `git.g05-ortak-calisma` Ortak çalışma ve yazarlık
+- `git.g05-sizan-bilgi` Sızan gizli bilgi
+- `git.g06-etiket` Sürüm etiketi
+- `git.g06-surum-numarasi` Sürüm numaraları
+- `git.g06-release` GitHub Release
+- `git.g06-readme` README hazırlama
+- `git.g06-lisans` Lisans kavramı
+- `git.g06-proje-sunumu` Projeni sunma
+
+### Python
+
+- `python.p00-python-nedir` Python nedir?
+- `python.p00-ilk-program` İlk program
+- `python.p00-hata-okuma` Hata iletisini okuma
+- `python.p01-degiskenler` Değişkenler
+- `python.p01-sayilar` Sayılar
+- `python.p01-metinler` Metinler
+- `python.p01-girdi-ve-donusum` Girdi ve dönüşüm
+- `python.p02-if-elif-else` Karar vermek: if
+- `python.p02-while` while döngüsü
+- `python.p02-for-ve-range` for ve range
+- `python.p03-dilim-ve-gezme` Dilim ve süzme
+- `python.p03-demet-ve-kume` Demet ve küme
+- `python.p03-sozlukler` Sözlükler
+- `python.p04-def-ve-return` Fonksiyon tanımlama
+- `python.p04-hata-yakalama` Hata yakalama
+- `python.p05-metin-yontemleri` Metni temizlemek ve bölmek
+- `python.p05-bicimli-yazma` Biçimli yazma
+- `python.p05-uretimle-topluluk` Üretimle yeni liste
+- `python.p05-siralama-ve-lambda` Sıralama ve lambda
+- `python.p05-ic-ice-veri` İç içe veri
+- `python.p06-kapsam` Kapsam ve kapanış
+- `python.p06-modul-ve-import` Modül ve import
+- `python.p06-standart-kitaplik` Standart kitaplık
+- `python.p06-hata-turleri-ve-finally` Hata türleri ve finally
+- `python.p06-kendi-hatan` Kendi hatanı bildir
+- `python.p07-klasor-ve-yol` Klasör ve yol
+- `python.p07-csv` CSV dosyaları
+- `python.p07-json` JSON
+- `python.p08-sinif-ve-nesne` Sınıf ve nesne
+- `python.p08-sinif-duzeyi` Ortak alanlar
+- `python.p08-ozel-yontemler` Özel yöntemler
+- `python.p08-kapsulleme` Kapsülleme
+- `python.p08-kalitim` Kalıtım ve bileşim
+- `python.p08-veri-sinifi` Veri sınıfı
+- `python.p09-yineleyici` Yineleyiciler
+- `python.p09-uretec` Üreteçler
+- `python.p09-itertools-ve-with` Hazır araçlar ve bezeyici
+- `python.p10-assert-ile-test` assert ile test
+- `python.p10-unittest` unittest
+- `python.p10-hata-ayiklama` Hata ayıklama
+- `python.p10-okunur-kod` Okunur kod
+- `python.p11-arama-ve-hiz` Arama ve hız
+- `python.p11-siralama-algoritmalari` Sıralama algoritmaları
+- `python.p11-ozyineleme` Özyineleme
+- `python.p11-duzenli-ifadeler` Düzenli ifadeler
+- `python.p11-otomasyon-betigi` Otomasyon betiği
+
+### C
+
+- `c.k00-c-nedir` C nedir?
+- `c.k00-derleme` Koddan programa
+- `c.k01-ilk-program` İlk program
+- `c.k01-bicim-belirtecleri` printf ile değer yazma
+- `c.k01-hata-okuma` Hata ve uyarıları okuma
+- `c.k02-degiskenler` Değişkenler
+- `c.k02-ondalik-ve-char` Ondalık sayı ve karakter
+- `c.k02-aritmetik` İşlemler
+- `c.k02-scanf` Klavyeden okuma
+- `c.k03-if` Karar vermek: if
+- `c.k03-switch` switch
+- `c.k03-while` while ve do while
+- `c.k03-for` for döngüsü
+- `c.k04-fonksiyonlar` Fonksiyon yazmak
+- `c.k04-kapsam-ve-static` Kapsam ve static
+- `c.k04-ozyineleme` Özyineleme
+- `c.k05-diziler` Diziler
+- `c.k05-metinler` Metin bir dizidir
+- `c.k05-string-h` Metin fonksiyonları
+- `c.k05-satir-okuma` Satır okuma
+- `c.k06-adres-ve-isaretci` Adres ve işaretçi
+- `c.k06-isaretci-parametre` Fonksiyona adres vermek
+- `c.k06-const-isaretci` const ile söz vermek
+- `c.k07-struct` struct
+- `c.k07-enum-ve-typedef` enum ve typedef
+- `c.k07-bitler` Bitlerle çalışmak
+- `c.k08-buyuyen-dizi` Büyüyen dizi
+- `c.k08-bagli-liste` Bağlı liste
+- `c.k09-dosya` Dosya okuma ve yazma
+- `c.k09-cok-dosya` Birden çok dosya
+- `c.k10-tanimsiz-davranis` Tanımsız davranış
+- `c.k10-hata-yonetimi` Hatayı bildirmek
+
+### Elektronik ve Arduino
+
+- `elektronik.e00-elektrik-nedir` Akım, gerilim ve direnç
+- `elektronik.e00-kapali-devre` Açık, kapalı ve kısa devre
+- `elektronik.e01-ohm-kanunu` Ohm kanunu
+- `elektronik.e02-seri-baglanti` Seri bağlantı
+- `elektronik.e02-paralel-baglanti` Paralel bağlantı
+- `elektronik.e03-led-ve-direnc` LED ve koruma direnci
+- `elektronik.e03-transistor` Transistör
+- `elektronik.e03-sensorler` Buton, anahtar ve sensörler
+- `elektronik.e04-dijital-ve-analog` Dijital ve analog
+- `elektronik.e04-mantik-kapilari` Mantık kapıları
+- `elektronik.e04-mikrodenetleyici` Mikrodenetleyici ve mikroişlemci
+- `elektronik.e05-karti-taniyalim` Arduino ve kartın bölümleri
+- `elektronik.e05-setup-ve-loop` setup ve loop
+- `elektronik.e05-dijital-cikis` Dijital çıkış
+- `elektronik.e05-dijital-giris` Dijital giriş
+- `elektronik.e05-analog-giris` Analog giriş ve map
+- `elektronik.e05-seri-monitor` Seri monitör
+- `elektronik.e06-trafik-lambasi` Trafik lambası ve ses
+- `elektronik.e06-sirali-led` Sıralı LED
+- `elektronik.e06-buton-sayaci` Buton sayacı
+- `elektronik.e06-sicaklik` Sanal sıcaklık sensörü
+- `elektronik.e06-gece-lambasi` Karanlıkta yanan lamba
+- `elektronik.e06-millis` millis ile beklemeden çalışma
+- `elektronik.e06-servo` Servo motor
+- `elektronik.e06-robot-el` İki servolu robot el
+
+### Bilgisayar Donanımı
+
+- `donanim.d00-parcalar` Bilgisayarın parçaları
+- `donanim.d01-islemci` Çekirdek, saat ve önbellek
+- `donanim.d02-bellek` Bellek neden dolar?
+- `donanim.d03-depolama` SSD, sabit disk ve yedek
+- `donanim.d04-uyum` Parçalar birbirine uyar mı?
+- `donanim.d05-acilis` Düğmeden masaüstüne

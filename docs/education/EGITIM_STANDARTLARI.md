@@ -23,6 +23,31 @@ Aşağıdakiler bir kontrol listesidir, şablon değildir. Konuya uymayan başl�
 11. **Diğer dillerle karşılaştırma:** yalnız öğrencinin bildiği varsayılabilecek bir dil varsa ve fark öğreticiyse (ör. `x = y` ile `MOV x, y`).
 12. **Alıştırmalar:** Kolay, Orta, Zor (SORU_STANDARTLARI.md).
 
+### Dersin akışı (K90)
+
+Ders şu sorulara bu sırayla yanıt verir. Uymayan adım atlanır; her derste aynı başlıklar aynı cümlelerle yinelenmez.
+
+1. Bu derste ne öğreneceğim?
+2. Neden öğreniyorum?
+3. Nerede kullanılıyor?
+4. Önce neyi bilmeliyim? Öğrenilmemiş bilgi varsayılmaz.
+5. Kısa ve sade anlatım.
+6. İsteyen için açılan ayrıntı.
+7. Görsel ya da etkileşimli anlatım.
+8. Çalışan örnek.
+9. Örneğin satır satır açıklaması.
+10. Öğrencinin değiştirebileceği örnek.
+11. Sık yapılan hatalar.
+12. Gerçek hayattaki kullanım.
+13. Teknik İngilizce terimler; her terim ilk geçtiği yerde açıklanır.
+14. Öğretici olduğunda diğer dillerdeki karşılığı.
+15. Uygulama.
+16. Kısa değerlendirme.
+17. Yanlış yanıtın neden yanlış olduğu.
+18. Daha derin okuma ve kaynaklar.
+
+Ağır matematik gerekiyorsa önce ne işe yaradığı anlatılır ve küçük sayılarla örnek verilir.
+
 ## Yazım kuralları
 
 - Sade Türkçe. Bir paragraf tek fikir. Kısa olmak yüzeysel olmak değildir: ayrıntı bir tık uzakta durur.

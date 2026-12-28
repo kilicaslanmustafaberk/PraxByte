@@ -35,6 +35,23 @@ Bu maddeler otomatikleştirilemez ve EGITIM_DURUMU.json içinde `teknikDogrulama
 5. Kaynaktan kopya veya yakın çeviri bulunmaması.
 6. Örneklerin gerçek bir 8086 ortamında (emülatör kararı sonrası) aynı sonucu vermesi.
 
+## Ders inceleme kaydı
+
+Her dersin durumu `EGITIM-KALITE.md` ve `EGITIM-KALITE.html` dosyalarındadır. İkisi de `node tools/egitim/kalite-tablosu.mjs` ile üretilir; kayıt `egitim/ders-incelemesi.json` içindedir. Örneklem yeterli sayılmaz: "Baştan sona incelendi" yalnız anlatımın ve bütün soru kalıplarının okunduğu ders için yazılır.
+
+1. Ders baştan sona okunur; kod gerçek derleyicide ya da motorda çalıştırılır, kural güvenilir bir kaynakla karşılaştırılır.
+2. Hata düzeltilir. Türkçe ders değiştiyse İngilizce karşılığı da düzeltilir.
+3. `node tools/egitim/kalite-tablosu.mjs --ozet <ders kimliği>` ile içerik özeti alınır ve kayda yazılır. İçerik sonra değişirse kayıt kendiliğinden "yeniden incelenmeli" olur.
+
+### İnsan incelemesi
+
+1. İnceleyen kişi dersi uygulamada açar; konuyu bilen biri doğruluğa, yeni başlayan biri anlaşılırlığa bakar.
+2. Yanlış, anlaşılmayan ya da eksik gördüğü yeri ve bütün soruların yanıtını not eder.
+3. Sonuç dersin kaydındaki `insan` alanına yazılır: `tarih`, `rol` (örnek: "C++ eğitmeni"), `ozet`, `sonuc` ("onaylandi" ya da "duzeltilecek") ve `not`. Kişinin adı yazılmaz.
+4. Yapay zekâ aracı bu alanı kendi incelemesiyle dolduramaz; yalnız kullanıcının ilettiği insan sonucunu yazar.
+
+İlk on ders: C++ kayıtlarında baştan sona incelenmiş olan ilk on ders (c00–c02).
+
 ## Modül sonu kuralı
 
 Bir modülün bütün konuları üretilince:

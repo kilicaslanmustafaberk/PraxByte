@@ -1,5 +1,5 @@
 {
- "aciklama": "Ayrıntılı ders incelemesi. Listede olmayan ders yalnız otomatik denetimden geçmiştir. Model incelemesi insan incelemesinin yerini tutmaz. Durumu tools/egitim/inceleme.mjs gösterir.",
+ "aciklama": "Ayrıntılı ders incelemesi. Listede olmayan ders yalnız otomatik denetimden geçmiştir. Yapay zekâ incelemesi insan incelemesinin yerini tutmaz. \"ozet\" incelenen içeriğin özetidir (node tools/egitim/kalite-tablosu.mjs --ozet <ders>); içerik değişince kayıt eskir. İnsan incelemesi yalnız \"insan\" alanına yazılır: { tarih, rol, ozet, sonuc: \"onaylandi\" ya da \"duzeltilecek\", not }.",
  "durumlar": {
   "otomatik": "Yalnız otomatik kontrol edildi",
   "model": "Ayrıntılı model incelemesi yapıldı",
@@ -277,6 +277,166 @@
     "insan-bekliyor"
    ],
    "not": "0128: anlatım, örnek ve hata açıklamaları okundu; SNAPSHOT ile SERIALIZABLE farkı eklendi. Alıştırmaların metni ayrıca okunmadı."
+  },
+  "cpp.c00-program-ve-algoritma": {
+   "tarih": "2026-12-28",
+   "durum": [
+    "model",
+    "insan-bekliyor",
+    "duzenlendi"
+   ],
+   "kapsam": "tam",
+   "ozet": "34cb34ce2580",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; dış kaynakla karşılaştırılacak dil kuralı yok",
+   "soru": "Bütün soru kalıpları okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0136: Türkçe sayı ifadesi (\"10 yüzde\") ve açıklanmamış * işareti düzeltildi."
+  },
+  "cpp.c00-derleme": {
+   "tarih": "2026-12-28",
+   "durum": [
+    "model",
+    "insan-bekliyor",
+    "duzenlendi"
+   ],
+   "kapsam": "tam",
+   "ozet": "026b91f23239",
+   "hata": 3,
+   "kaynak": "cppreference: çeviri aşamaları",
+   "soru": "Bütün soru kalıpları okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0136: \"PraxByte C++ kodunu çalıştırmaz\" bilgisi eskimişti; hata türü anlatımı ve derleme hatası tanımı düzeltildi (Türkçe ve İngilizce)."
+  },
+  "cpp.c00-problem-cozme": {
+   "tarih": "2026-12-28",
+   "durum": [
+    "model",
+    "insan-bekliyor",
+    "duzenlendi"
+   ],
+   "kapsam": "tam",
+   "ozet": "eaf8534f3608",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; dış kaynakla karşılaştırılacak dil kuralı yok",
+   "soru": "Bütün soru kalıpları okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0136: ≤ ile >= yazımları açıklanmadan karışık kullanılıyordu."
+  },
+  "cpp.c01-ilk-program": {
+   "tarih": "2026-12-28",
+   "durum": [
+    "model",
+    "insan-bekliyor",
+    "duzenlendi"
+   ],
+   "kapsam": "tam",
+   "ozet": "9234135ee77b",
+   "hata": 1,
+   "kaynak": "cppreference: main fonksiyonu",
+   "soru": "Bütün soru kalıpları okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0136: \"} sonrasında noktalı virgül konmaz\" genellemesi yalnız fonksiyon gövdesiyle sınırlandı (sınıf tanımında gerekir)."
+  },
+  "cpp.c01-cout": {
+   "tarih": "2026-12-28",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "47c121b3b3f5",
+   "hata": 0,
+   "kaynak": "cppreference: std::endl",
+   "soru": "Bütün soru kalıpları okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0136: Yanlış bulunmadı."
+  },
+  "cpp.c01-calisma-sirasi": {
+   "tarih": "2026-12-28",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "a6d77f6dc6ad",
+   "hata": 0,
+   "kaynak": "cppreference: yorumlar",
+   "soru": "Bütün soru kalıpları okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0136: Yanlış bulunmadı."
+  },
+  "cpp.c02-degiskenler": {
+   "tarih": "2026-12-28",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "7249e2e30b39",
+   "hata": 0,
+   "kaynak": "C++ standart taslağı: basic.indet (ilk değer verilmemiş değişken)",
+   "soru": "Bütün soru kalıpları okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0136: Yanlış bulunmadı."
+  },
+  "cpp.c02-veri-turleri": {
+   "tarih": "2026-12-28",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "1c0b0e4bd9c3",
+   "hata": 0,
+   "kaynak": "cppreference: temel türler, aritmetik işleçler",
+   "soru": "Bütün soru kalıpları okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0136: Yanlış bulunmadı."
+  },
+  "cpp.c02-sabitler": {
+   "tarih": "2026-12-28",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "1dbc60e6c88b",
+   "hata": 0,
+   "kaynak": "cppreference: tamsayı sabitleri, constexpr",
+   "soru": "Bütün soru kalıpları okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0136: Yanlış bulunmadı."
+  },
+  "cpp.c02-cin": {
+   "tarih": "2026-12-28",
+   "durum": [
+    "model",
+    "insan-bekliyor",
+    "duzenlendi"
+   ],
+   "kapsam": "tam",
+   "ozet": "ab0b51509ed4",
+   "hata": 1,
+   "kaynak": "cppreference: operator>>",
+   "soru": "Bütün soru kalıpları okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0136: >> için \"çıkarma işleci\" terimi çıkarma işlemiyle karışıyordu; \"okuma işleci\" oldu."
+  },
+  "cpp.c03-aritmetik": {
+   "tarih": "2026-12-28",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "bce9a0fc951e",
+   "hata": 0,
+   "kaynak": "cppreference: aritmetik işleçler (taşma, tamsayı bölmesi)",
+   "soru": "Bütün soru kalıpları okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0136: Yanlış bulunmadı."
   }
- }
+ },
+ "kodDenetimi": {}
 }

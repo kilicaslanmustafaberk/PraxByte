@@ -12,7 +12,7 @@ Programlamaya yeni başlayan biri çoğu zaman aynı anda birkaç sorunla uğra�
 
 ## Eğitimler ve laboratuvarlar
 
-0.9.9 adayında 508 ders, 1.510 soru, 207 uygulamalı çalışma, 21 bitirme projesi ve ayrıca 21 web projesi var. Bir dersin örneğini değiştirip sonucu gözlemleyebilir, ardından aynı fikri başka bir dilde inceleyebilirsin. İngilizce çeviri ve eğitmen incelemesi sürüyor.
+0.9.9 adayında 508 ders, 1.524 soru, 207 uygulamalı çalışma, 21 bitirme projesi ve ayrıca 21 web projesi var. Bir dersin örneğini değiştirip sonucu gözlemleyebilir, ardından aynı fikri başka bir dilde inceleyebilirsin. İngilizce çeviri ve eğitmen incelemesi sürüyor.
 
 | Eğitim | Ders | Deneyebileceğin bir çalışma |
 |---|---:|---|

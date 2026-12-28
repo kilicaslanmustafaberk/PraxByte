@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>PraxByte · Eğitim kalitesi</title>
+<!-- Üretilen dosya. Elle düzeltme: node tools/egitim/kalite-tablosu.mjs -->
+<style>
+:root{color-scheme:dark;--zemin:#131c30;--kart:#1d2942;--cizgi:#34425f;--yazi:#eaf0fb;--soluk:#b6c2dc;--vurgu:#8fbaff}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1080px;padding:28px 20px 64px;background:var(--zemin);color:var(--yazi);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+h1{margin:0 0 4px;font-size:28px}a{color:var(--vurgu)}.soluk{color:var(--soluk);font-size:14px}p{margin:4px 0}
+.arac{position:sticky;top:0;background:var(--zemin);padding:12px 0;display:flex;flex-wrap:wrap;gap:10px;z-index:1;border-bottom:1px solid var(--cizgi)}
+.arac label{display:grid;gap:3px;font-size:14px;color:var(--soluk);flex:1 1 220px;min-width:0}
+input,select{font:inherit;font-size:16px;color:var(--yazi);background:var(--kart);border:1px solid #5b6c91;border-radius:8px;padding:7px 10px;min-height:40px;width:100%}
+:focus-visible{outline:3px solid var(--vurgu);outline-offset:-3px}
+details{border:1px solid var(--cizgi);border-radius:10px;margin:8px 0;background:var(--kart);padding:10px 14px}
+summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+summary b{flex:1 1 260px}summary span{color:var(--soluk);font-size:14px}
+code{font-family:Consolas,monospace;color:var(--vurgu);overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:210px 1fr;gap:4px 14px;margin:10px 0 2px}dt{color:var(--soluk)}dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:640px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+@media print{body{background:#fff;color:#000}.arac{display:none}}
+</style>
+</head>
+<body>
+<header><h1>PraxByte · Eğitim kalitesi</h1>
+<p>Otomatik denetimin geçmesi dersin doğru olduğunu göstermez. Yapay zekâ incelemesi ile insan incelemesi ayrı tutulur.</p>
+<p class="soluk">İnternet gerekmez. İşler: <a href="YOL-HARITASI.html#E01">E01 ayrıntılı inceleme</a>, <a href="YOL-HARITASI.html#E02">E02 insan incelemesi</a></p></header>
+<div class="arac"><label>Ara<input id="ara" type="search" placeholder="Kimlik, başlık ya da modül"></label><label>Eğitim<select id="egitim"></select></label><label>Durum<select id="durum"></select></label></div>
+<p class="soluk" id="sayi" aria-live="polite"></p>
+<main id="liste"></main>
+<script>
+const V=/*VERI*/null,$=i=>document.getElementById(i);
+const el=(a,p,m)=>{const e=document.createElement(a);if(m!=null)e.textContent=m;p.append(e);return e};
+const duz=s=>String(s).toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const sec=(id,l)=>{for(const [v,ad] of l){const o=el('option',$(id),ad);o.value=v}};
+sec('egitim',[['','Bütün eğitimler ('+V.dersler.length+')'],...[...new Set(V.dersler.map(d=>d.egitim))].map(e=>[e,e+' ('+V.dersler.filter(d=>d.egitim===e).length+')'])]);
+sec('durum',[['','Bütün durumlar'],...Object.entries(V.durumlar).map(([k,a])=>[k,a+' ('+V.dersler.filter(d=>d.durum===k).length+')'])]);
+const ALAN=[['modul','Modül'],['otomatik','Otomatik denetim'],['kaynak','Kaynak doğrulama'],['kod','Kod çalıştırma'],['soruDenetimi','Soru ve yanıt denetimi'],['gorsel','Görsel denetim'],['insan','İnsan incelemesi'],['hata','Bulunan hata'],['tarih','Son inceleme'],['incelenen','İncelenen içerik özeti'],['ozet','Bugünkü içerik özeti'],['not','Not'],['sonraki','Sıradaki işlem']];
+function ciz(){const q=duz($('ara').value.trim()).split(/\s+/),e=$('egitim').value,d=$('durum').value;const u=V.dersler.filter(x=>(!e||x.egitim===e)&&(!d||x.durum===d)&&q.every(s=>duz(x.id+' '+x.baslik+' '+x.modul+' '+x.egitim).includes(s)));
+const f=document.createDocumentFragment();for(const x of u){const k=el('details',f);k.id=x.id;const s=el('summary',k);el('code',s,x.id);el('b',s,x.baslik);el('span',s,V.durumlar[x.durum]);
+k.ontoggle=()=>{if(k.dataset.dolu)return;k.dataset.dolu=1;const l=el('dl',k);for(const [a,ad] of ALAN)if(x[a]!==''){el('dt',l,ad);el('dd',l,x[a]??'Yazılmadı')}}}
+$('liste').replaceChildren(f);$('sayi').textContent=u.length?u.length+' ders gösteriliyor, toplam '+V.dersler.length:'Aramaya uyan ders yok.'}
+for(const i of ['ara','egitim','durum'])$(i).oninput=ciz;ciz();
+</script>
+</body>
+</html>
