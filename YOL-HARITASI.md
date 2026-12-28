@@ -8,8 +8,8 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 - Son güncelleme: 28.12.2026
 - En son çalışma: 0134
-- Kullanılabilen günlük sürüm: 0.9.6
-- En güncel aday: 0.9.9-gelistirme7
+- Kullanılabilen günlük sürüm: 0.9.9-gelistirme7
+- En güncel aday: 0.9.9-gelistirme8
 
 ## Kritik sorunlar
 
@@ -1216,15 +1216,15 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 ### G02 · Günlük sürüme geçiş
 
-- Durum: 🟣 Kullanıcı kararı gerekiyor
+- Durum: 🟢 Tamamlandı
 - Öncelik: Yüksek
-- Açıklama: Günlük 0.9.6 korunuyor; yeni sürüme geçiş ayrı onay ister.
+- Açıklama: Günlük sürüm 28.12.2026'da 0.9.6'dan 0.9.9-gelistirme7'ye geçti; 0.9.6 geri dönüş için duruyor. Sonraki geçişler çalışma sonunda kendiliğinden yapılır (K86).
 - Bağımlılık: P01
 - Kabul: Profil yedeği, geri okuma ve geri dönüş provası
-- Doğrulama: Yok
-- Son doğrulama: Yok
-- Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
-- Sıradaki: Kullanıcı kararını al
+- Doğrulama: Gerçek EXE'de doğrulandı
+- Son doğrulama: 28.12.2026
+- Rapor: [0134-ClaudeCode.md](Raporlar/0134-ClaudeCode.md)
+- Sıradaki: Yok
 
 ## Alan: Güncelleme
 
@@ -1246,13 +1246,13 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Kritik
-- Açıklama: C, C++ ve Arduino paketi kurulumla gelmiyor ve uygulamadan kurulamıyor; ekran bunu artık açıkça yazıyor. Gereksinimler docs/architecture/BILESEN_YONETICISI.md dosyasında.
+- Açıklama: C, C++ ve Arduino paketi kurulumla gelmiyor ve uygulamadan kurulamıyor. Ayarlar'daki Bileşenler bölümü bütün araçların durumunu gösterir; paket kurma bölümü yok. Gereksinimler docs/architecture/BILESEN_YONETICISI.md dosyasında.
 - Bağımlılık: Yok
 - Kabul: Paket boyutu, sürümü ve kaldırma tek ekranda
 - Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Gerçek EXE'de doğrulandı
 - Son doğrulama: 28.12.2026
-- Rapor: [0133-ClaudeCode.md](Raporlar/0133-ClaudeCode.md)
-- Sıradaki: Paketin nereden indirileceğine karar ver; sonra Ayarlar'a Bileşenler ekranını yaz
+- Rapor: [0134-ClaudeCode.md](Raporlar/0134-ClaudeCode.md)
+- Sıradaki: Paketin nereden indirileceğine karar ver; sonra indirme, onarma ve kaldırmayı Bileşenler ekranına ekle
 
 ## Alan: Açık kaynak lisansları
 
@@ -1284,15 +1284,15 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 ### G03 · Bekleyen değişikliklerin commit ve push işlemi
 
-- Durum: 🟣 Kullanıcı kararı gerekiyor
+- Durum: 🟢 Tamamlandı
 - Öncelik: Yüksek
-- Açıklama: 0127'den sonraki bütün işler yalnız bu bilgisayarda duruyor.
+- Açıklama: Bütün işler `main` dalında; yerel ve uzak eşleşiyor. Gönderim artık her çalışmanın sonunda yapılır (K86).
 - Bağımlılık: Yok
 - Kabul: Dosya seçimi, ortak katkı satırı ve uzak doğrulama
-- Doğrulama: Yok
-- Son doğrulama: Yok
-- Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
-- Sıradaki: Kullanıcı kararıyla gruplar hâlinde commit et
+- Doğrulama: Gerçek EXE'de doğrulandı
+- Son doğrulama: 28.12.2026
+- Rapor: [0134-ClaudeCode.md](Raporlar/0134-ClaudeCode.md)
+- Sıradaki: Yok
 
 ### R01 · Topluluk dosyaları ve şablonlar
 
