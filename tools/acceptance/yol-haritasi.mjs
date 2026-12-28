@@ -18,7 +18,7 @@ bozuk("### A02 ·", "### A01 ·", /yineleniyor/);
 bozuk("- Öncelik: Yüksek\n", "", /eksik/);
 bozuk("- Durum: ✅ Tamamlandı ve doğrulandı", "- Durum: ✅ Bitti", /durum tanınmıyor/);
 bozuk("- Bağımlılık: A09", "- Bağımlılık: Z99", /Z99/);
-assert.throws(() => coz(md.replace(/(✅[\s\S]*?- Doğrulama: ).+/, "$1Kaynak kodda mevcut")), /doğrulama düzeyi yok/);
+assert.throws(() => coz(md.replace(/(✅[\s\S]*?- Doğrulama: ).+/, "$1Özellik geliştirildi")), /doğrulama düzeyi yok/);
 const kotu = html(coz(md.replace(/- Açıklama: .+/, () => "- Açıklama: </script><img src=x onerror=alert(1)>")));
 assert.ok(!kotu.includes("</script><img"), "veri sayfaya HTML olarak girdi");
 

@@ -41,7 +41,7 @@ try {
 	await t.gonder("Page.reload");
 	await t.bekle(`document.querySelector(".pb-acilis") && document.querySelector(".pb-rail")`, 2000);
 	const an = await t.d(`(() => { const k = document.querySelector(".pb-acilis"); if (!k) return null; const b = document.querySelector(".pb-rail button").getBoundingClientRect(); return { renk: getComputedStyle(k).backgroundColor, alt: !!document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest(".pb-rail") }; })()`);
-	if (an) assert.deepEqual(an, { renk: "rgb(20, 28, 48)", alt: true });
+	if (an) assert.deepEqual(an, { renk: await t.d(`(() => { const e = document.body.appendChild(document.createElement("i")); e.style.background = "var(--bg)"; const r = getComputedStyle(e).backgroundColor; e.remove(); return r; })()`), alt: true });
 	await t.bekle(`!document.querySelector(".pb-acilis")`);
 	// Orta anın görüntüsü: geçiş durdurulup çizilir.
 	await t.d(`(() => { const k = document.createElement("div"); k.className = "pb-acilis"; k.innerHTML = '<img src="' + document.querySelector(".pb-rail img, .pb-rail-logo img, img").src + '" alt=""><span>PraxByte</span>'; document.body.append(k); for (const a of k.getAnimations({ subtree: true })) { a.pause(); a.currentTime = 330; } })()`);

@@ -7,7 +7,7 @@
 <title>PraxByte · Yol haritası</title>
 <!-- Bu dosya YOL-HARITASI.md dosyasından üretilir. Elle düzeltme: node tools/yol-haritasi/uret.mjs -->
 <style>
-:root{color-scheme:dark;--zemin:#141c30;--kart:#1c2740;--cizgi:#34425f;--yazi:#e9eefb;--soluk:#b6c2dc;--vurgu:#8ab4ff}
+:root{color-scheme:dark;--zemin:#131c30;--kart:#1c2740;--cizgi:#34425f;--yazi:#e9eefb;--soluk:#b6c2dc;--vurgu:#8ab4ff}
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:1080px;padding:28px 20px 64px;background:var(--zemin);color:var(--yazi);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
 h1{margin:0 0 4px;font-size:28px}h2{font-size:19px;margin:0 0 8px}h3{font-size:16px;margin:0;display:inline}
@@ -32,7 +32,7 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;margin:10px 0}dt{co
 </style>
 </head>
 <body>
-<header><h1>PraxByte · Yol haritası</h1><p class="soluk">İnternet gerekmez. Bir işi başlatmak için kimliğini Claude'a yaz; örneğin "P06 işini yap".</p></header>
+<header><h1>PraxByte · Yol haritası</h1><p class="soluk">İnternet gerekmez. Bir işi başlatmak için kimliğini Claude'a yaz; örneğin "P06 işini yap". Derslerin inceleme durumu: <a href="EGITIM-KALITE.html">Eğitim kalitesi</a>.</p></header>
 <div class="ozet" id="ozet"></div>
 <div class="arac"><input id="ara" type="search" placeholder="Kimlik, konu ya da sözcük ara" aria-label="Yol haritasında ara"><div id="suz" style="display:contents" role="group" aria-label="Duruma göre süz"></div></div>
 <p class="soluk" id="sayi" aria-live="polite"></p>
@@ -48,12 +48,13 @@ const duz=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').rep
 const $=i=>document.getElementById(i),simge=i=>i.Durum.split(' ')[0];
 for(const k of V.ozet){const s=el('section',$('ozet'));el('h2',s,k.ad);const l=el(/beş görev/.test(k.ad)?'ol':'ul',s);for(const x of k.satirlar)el('li',l,x)}
 const isler=V.bolumler.flatMap(b=>b.isler);let secili='';
+{const l=$('ozet').querySelector('ul');for(const [s,ad] of Object.entries(V.durumlar)){const n=isler.filter(i=>simge(i)===s).length;if(n)el('li',l,s+' '+ad+': '+n+' iş')}el('li',l,'İş sayıları ürünün yüzde kaçının bittiğini göstermez; işler eşit büyüklükte değildir.')}
 for(const [s,ad] of [['','Tümü'],...Object.entries(V.durumlar)]){const n=isler.filter(i=>!s||simge(i)===s).length;if(!n)continue;const b=el('button',$('suz'),(s+' '+ad+' '+n).trim());b.type='button';b.setAttribute('aria-pressed',s===secili);b.onclick=()=>{secili=s;for(const x of $('suz').children)x.setAttribute('aria-pressed',x===b);ciz()}}
 function ciz(){const q=duz($('ara').value.trim()),suz=q||secili;let n=0;$('liste').replaceChildren();
 for(const b of V.bolumler){const u=b.isler.filter(i=>(!secili||simge(i)===secili)&&(!q||q.split(/\s+/).every(s=>duz(b.ad+' '+Object.values(i).join(' ')).includes(s))));if(!u.length)continue;n+=u.length;
 const a=el('details',$('liste'));a.className='alan';a.open=!!suz;el('summary',a,b.ad+' ('+u.length+')');
 for(const i of u){const d=el('details',a);d.className='is';d.id=i.id;const s=el('summary',d);const k=el('span',s,i.id);k.className='kimlik';el('h3',s,i.ad);el('span',s,i.Durum).className='durum';
-const l=el('dl',d);for(const f of ['Açıklama','Öncelik','Bağımlılık','Kabul','Doğrulama','Son doğrulama','Rapor','Sıradaki']){el('dt',l,{Kabul:'Kabul ölçütü','Sıradaki':'Sıradaki işlem',Rapor:'İlgili rapor'}[f]||f);
+const l=el('dl',d);for(const f of ['Açıklama','Öncelik','Bağımlılık','Kabul','Doğrulama','Son doğrulama','Sürüm','Rapor','Sıradaki']){if(!i[f])continue;el('dt',l,{'Sürüm':'Doğrulanan sürüm',Kabul:'Kabul ölçütü','Sıradaki':'Sıradaki işlem',Rapor:'İlgili rapor'}[f]||f);
 if(f!=='Doğrulama'){el('dd',l,i[f]);continue}const o=el('ul',el('dd',l));o.className='duzey';for(const z of V.duzeyler){const v=i[f].split(' · ').includes(z);const x=el('li',o,(v?'✓ ':'– ')+z+(v?'':' (hayır)'));if(!v)x.className='yok'}}}}
 $('sayi').textContent=n?n+' iş gösteriliyor, toplam '+isler.length:'Aramaya uyan iş yok.'}
 $('ara').oninput=ciz;ciz();

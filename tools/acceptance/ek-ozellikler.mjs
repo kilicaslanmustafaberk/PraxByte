@@ -52,8 +52,10 @@ try {
 	const acik = [], kapali = [];
 	await olc(true);
 	for (let i = 0; i < 7; i++) { acik.push(await olc(true)); kapali.push(await olc(false)); }
+	// Açılış katmanı sayfanın zeminiyle aynı renktedir; geçişte ton değişmez (0136).
+	const zemin = await d(`(() => { const e = document.body.appendChild(document.createElement("i")); e.style.background = "var(--bg)"; const r = getComputedStyle(e).backgroundColor; e.remove(); return r; })()`);
 	for (const x of acik) {
-		assert.equal(x.renk, "rgb(20, 28, 48)");
+		assert.equal(x.renk, zemin);
 		const sure = x.bitti - x.katman;
 		assert.ok(sure >= 400 && sure <= 950, `geçiş ${sure} ms`);
 		assert.ok(x.hazir < x.bitti);
