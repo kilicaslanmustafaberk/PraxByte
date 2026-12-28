@@ -7,6 +7,7 @@ fn bos_ayar(paket: std::path::PathBuf) -> Ayar {
             paket: paket.join("yok"),
             bildirim_ozeti: praxbyte_cpplab::paket::WASI_BILDIRIM_OZETI.into(),
             surum: praxbyte_cpplab::paket::WASI_SURUM.into(),
+            eski: None,
             korumali_ust: None,
         },
         paket,

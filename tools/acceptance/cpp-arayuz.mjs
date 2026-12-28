@@ -385,22 +385,25 @@ async function ortam(t) {
 
 /** 0.7.10B: öğrenci paketi yokken yalnız öğrenci dosyası çalışmaz. */
 async function yalnizWasi(t) {
-    await t.bekle('document.body.innerText.includes("C++ dil paketi bulunamadı")');
-    assert.ok(!(await t.d(hazir)));
+    // 0135: yerel paket isteğe bağlıdır; yokken hazır örnek de çalışır ve uyarı çıkmaz.
+    await t.bekle(hazir);
+    assert.ok(!(await t.d('document.body.innerText.includes("paketi bulunamadı")')));
+    await t.tikla(t.q("input[value=onceden]"));
+    await t.tus("F5");
+    await t.bekle(t.q(".cpp-stdout"));
     await t.tikla(t.metin("Kopyala ve düzenle"));
     await t.bekle(hazir);
     await t.tikla(t.q("input[value=onceden]"));
     await t.tus("F5");
     await t.bekle(t.q(".cpp-stdout"));
     await t.tikla(ornek("raii"));
-    await t.bekle('document.body.innerText.includes("C++ dil paketi bulunamadı")');
-    assert.ok(!(await t.d(hazir)));
-    gecti("yalnız WASI ile dosya çalışır, hazır örnek kapalı kalır");
+    await t.bekle(hazir);
+    gecti("yalnız WASI ile dosya ve hazır örnek çalışır");
 }
 
 async function ogrenciPaketsiz(t) {
 	await t.tikla(t.metin("Kopyala ve düzenle"));
-	await t.bekle(`document.body.innerText.includes("Kendi kodunu çalıştıran C++ paketi bulunamadı")`);
+	await t.bekle(`document.body.innerText.includes("Derleyici paketi kurulu değil")`);
 	await t.tus("F5");
 	assert.ok(!(await t.d(hazir)));
 	assert.equal(await t.d("__taklit.derlenen.length"), 0);

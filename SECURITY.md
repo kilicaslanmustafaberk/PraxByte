@@ -141,3 +141,12 @@ GitHub kimlik bilgilerini profilden ve yedeklerden ayır. Yükleme, paylaşma ve
 ## Arduino laboratuvarı sınırı · 0.9.7
 
 - Arduino kodu, C++ laboratuvarıyla aynı pakette derlenir ve aynı yalıtımda çalışır. Gerçek kart, USB ya da seri kapı kullanılmaz.
+
+## Derleyici paketinin kurulması · 0.9.9 (0135)
+
+- Paket ve gerekiyorsa Microsoft Visual C++ kitaplığı yalnız öğrenci onaylayınca, derleme anında sabit iki adresten iner. Boyut ve SHA-256 özeti uygulamanın içinde sabittir. Ağa çıkan süreç yönetici yetkisi taşımaz.
+- Program Files'a yazan bölüm, `praxbyte.exe --bilesen kur|kaldir` ile Windows onayından sonra açılan ayrı ve penceresiz bir süreçtir. Pencere, profil, ayar ve WebView açmaz; yalnız bu iki işi bilir. Silinecek ya da yazılacak klasör dışarıdan verilemez.
+- Yönetici süreci kendisine verilen dosyaya güvenmez. Dosyayı önce Program Files altındaki kendi klasörüne kopyalar, özeti kopyada denetler, arşivi izinleri önceden daraltılmış klasöre açar ve her dosyayı bildirimle karşılaştırır. Klasör ancak bundan sonra yerine geçer; hata olursa eski paket kalır.
+- Kurulan klasörü öğrenci hesabı değiştiremez. Laboratuvar her oturumda bunu yeniden denetler. `Kur-CppPaketi.ps1` ile aynı izinler ve kimlikler kullanılır; eşitlik birim testinde denetlenir.
+- Laboratuvar oturumu açıkken kurma ve kaldırma başlamaz. Kaldırma yalnız paketin kendi klasörünü siler; öğrenci dosyalarına ve Microsoft kitaplığına dokunmaz.
+- Kalan sınır: Uygulama öğrencinin kendi klasörüne kurulur ve henüz imzalı değildir. Windows onay penceresi yayıncıyı "Bilinmiyor" gösterir. Öğrencinin hesabını ele geçirmiş bir program `praxbyte.exe` dosyasını değiştirip yönetici onayı isteyebilir; bunu ancak kod imzalama azaltır.

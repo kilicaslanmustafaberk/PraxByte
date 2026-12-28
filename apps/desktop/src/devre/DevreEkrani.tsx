@@ -1300,7 +1300,7 @@ export default function DevreEkrani(props: {
                   {/^(paket|wasi)/.test(paketHatasi.tur) && (
                     <p>
                       {cev(
-                        "Devre kurma ve ölçme bu paket olmadan da çalışır; yalnız Arduino kodun derlenemez. Paket PraxByte kurulumuyla gelmez ve uygulama içinden henüz kurulamaz.",
+                        "Devre kurma ve ölçme bu paket olmadan da çalışır; yalnız Arduino kodun derlenemez. Paketi Ayarlar → Bileşenler bölümünden kurabilirsin.",
                       )}
                     </p>
                   )}

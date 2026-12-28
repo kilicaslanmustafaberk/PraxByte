@@ -1,17 +1,13 @@
 import { cev } from "../dil/index.ts";
 
-/** Paket sorununda sırayla ne yapılacağı. Kurulum yönetici onayı ister; uygulama bunu kendisi başlatmaz. */
+/** Paket sorununda sırayla ne yapılacağı. Kurulum ve onarım Ayarlar → Bileşenler bölümündedir (0135). */
 export function paketYardimi(tur: string): string[] {
-  // Kurulum dosyasında paket ve betik yoktur (0133); olmayan bir adıma yönlendirilmez.
   const kur = [
     cev(
-      "Bu paket PraxByte kurulumuyla gelmez ve uygulama içinden henüz kurulamaz. Dersler, sorular ve kod editörü paket olmadan da çalışır; yalnız C, C++ ve Arduino programları çalıştırılamaz.",
+      "Ayarlar → Bileşenler bölümünü aç ve C, C++ ve Arduino araç paketinde “İndir ve kur” ya da “Onar” düğmesine bas. Windows yönetici onayı ister.",
     ),
     cev(
-      "Paketi proje deposundan kuranlar için: PraxByte’ı kapat ve depodaki kurulum betiğini yeniden çalıştır. Betik Program Files klasörüne yazdığı için Windows yönetici onayı ister.",
-    ),
-    cev(
-      "PraxByte’ı olağan biçimde aç ve “Paketleri yeniden denetle” düğmesine bas.",
+      "Paket kurulana kadar dersler, sorular ve kod editörü çalışır; yalnız C, C++ ve Arduino programları çalıştırılamaz.",
     ),
   ];
   switch (tur) {
@@ -32,15 +28,14 @@ export function paketYardimi(tur: string): string[] {
       return [
         cev("PraxByte’ı yönetici olarak açtıysan kapat ve olağan biçimde aç."),
         cev(
-          "Sorun sürüyorsa paket klasörü her hesabın değiştirebileceği bir yerdedir; paketi Program Files altına yeniden kur.",
+          "Sorun sürerse Ayarlar → Bileşenler bölümünde “Onar” düğmesine bas.",
         ),
       ];
     case "wasiEksik":
       return [
         cev(
-          "Microsoft’un sitesinden “Visual C++ Redistributable” x64 paketini kur.",
+          "Ayarlar → Bileşenler bölümünde “Onar” düğmesine bas. PraxByte, Microsoft Visual C++ kitaplığını Microsoft’un sunucusundan indirip kurar.",
         ),
-        cev("PraxByte’ı kapatıp yeniden aç."),
       ];
     case "kullanilamaz":
       return [cev("C++ laboratuvarını masaüstü uygulamasında aç.")];

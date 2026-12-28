@@ -258,7 +258,8 @@ fn wasi_paketi_sorunluysa_ogrenci_kodu_calismaz_ornekler_calisir() {
     b.wasi.bildirim_ozeti = "0".repeat(64);
     let mut c = ayar();
     c.wasi.surum = "34".into();
-    for (a, kod) in [(a, "wasiYok"), (b, "wasiBozuk"), (c, "wasiSurum")] {
+    for (mut a, kod) in [(a, "wasiYok"), (b, "wasiBozuk"), (c, "wasiSurum")] {
+        a.wasi.eski = None; // Yalnız beklenen paketin hataları sınanır.
         let lab = CppLab::yeni(a);
         let p = profil("a");
         let o = lab.ac(p.clone()).unwrap();
@@ -416,7 +417,7 @@ fn korumasiz_paketle_ogrenci_kodu_derlenmez() {
 
 #[test]
 #[ignore = "WASI paketi gerekir"]
-fn yalniz_wasi_ile_ornek_reddedilir_dosya_calisir() {
+fn yalniz_wasi_ile_ornek_ve_dosya_calisir() {
     let mut a = ayar();
     a.paket = a.gecici_kok.join("olmayan-llvm");
     let lab = CppLab::yeni(a);
@@ -425,14 +426,52 @@ fn yalniz_wasi_ile_ornek_reddedilir_dosya_calisir() {
     let (o, hata) = lab
         .paketlerle_ac(lab.acmayi_baslat(), p.clone(), true)
         .unwrap();
-    assert_eq!(hata.unwrap().kod, "paketYok");
-    assert_eq!(
-        lab.derle(o, &p, MERHABA, &sessiz).unwrap_err().kod,
-        "paketYok"
-    );
-    let d = lab.derle_ogrenci(o, &p, MERHABA, &sessiz).unwrap();
-    assert!(d.basarili, "{}", d.ham_tani);
-    assert_eq!(d.ortam, "wasi");
-    let c = lab.calistir(o, &p, d.istek, "Çağrı\n", &sessiz).unwrap();
-    assert_eq!(c.stdout, "Merhaba Çağrı\n");
+    // Yerel paket isteğe bağlıdır (0135): hazır örnek de öğrenci paketiyle çalışır.
+    assert!(hata.is_none());
+    for ornek in [true, false] {
+        let d = if ornek {
+            lab.derle(o, &p, MERHABA, &sessiz)
+        } else {
+            lab.derle_ogrenci(o, &p, MERHABA, &sessiz)
+        }
+        .unwrap();
+        assert!(d.basarili, "{}", d.ham_tani);
+        assert_eq!(d.ortam, "wasi");
+        let c = lab.calistir(o, &p, d.istek, "Çağrı\n", &sessiz).unwrap();
+        assert_eq!(c.stdout, "Merhaba Çağrı\n");
+    }
+    assert!(lab.ogrenci_paketini_dogrula().is_none());
+    lab.kapat(o).unwrap();
+    // Örnek olmayan kaynak, örnek yoluyla WASI'de de derlenmez.
+    let (o, _) = lab
+        .paketlerle_ac(lab.acmayi_baslat(), p.clone(), true)
+        .unwrap();
+    assert!(lab.derle(o, &p, OGRENCI, &sessiz).is_err());
+}
+
+/// Önceki paket yeniden indirme istenmeden çalışır; tanınmayan paket çalışmaz.
+#[test]
+#[ignore = "WASI paketi gerekir"]
+fn onceki_paket_yalniz_kayitli_ozetle_kabul_edilir() {
+    use praxbyte_cpplab::paket::{Bildirim, BILDIRIM, WASI_BILDIRIM_OZETI, WASI_ESKI, WASI_SURUM};
+    let bildirim = std::fs::read_to_string(ayar().wasi.paket.join(BILDIRIM)).unwrap();
+    let kurulu = Bildirim::coz(&bildirim).unwrap();
+    // Sınanan paket yeni ya da önceki paket olabilir.
+    let gercek = if kurulu.alan("surum") == Some(WASI_SURUM) {
+        (WASI_SURUM.to_string(), WASI_BILDIRIM_OZETI.to_string())
+    } else {
+        (WASI_ESKI.0.to_string(), WASI_ESKI.1.to_string())
+    };
+    for (eski, kod) in [
+        (Some(gercek.clone()), None),
+        (None, Some("wasiBozuk")),
+        (Some(("34".into(), gercek.1.clone())), Some("wasiBozuk")),
+    ] {
+        let mut a = ayar();
+        a.wasi.surum = "99".into();
+        a.wasi.bildirim_ozeti = "0".repeat(64);
+        a.wasi.eski = eski;
+        let sonuc = CppLab::yeni(a).ogrenci_paketini_dogrula();
+        assert_eq!(sonuc.map(|e| e.kod), kod);
+    }
 }

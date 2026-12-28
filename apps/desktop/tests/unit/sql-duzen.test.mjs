@@ -107,8 +107,9 @@ test("her paket sorununun adımları vardır; yönetici işi ayrı söylenir", (
   ]) {
     const metin = paketYardimi(t).join(" ");
     assert.match(metin, /yönetici onayı/, t);
-    // Kurulum dosyasında olmayan bir yönergeye gönderilmez (0133).
-    assert.match(metin, /kurulumuyla gelmez/, t);
+    // Kurulum artık uygulama içindedir (0135); öğrenci betiğe ya da klasöre gönderilmez.
+    assert.match(metin, /Ayarlar → Bileşenler/, t);
+    assert.doesNotMatch(metin, /betik|klasör/i, t);
     assert.doesNotMatch(metin, /kurulum paketindeki/, t);
   }
   assert.match(paketYardimi("wasiKorumasiz").join(" "), /olağan biçimde/);

@@ -20,7 +20,7 @@ const cpp = (e) => ({
 });
 
 test("durumu okunamayan bileşen kurulu ya da eksik gösterilmez", () => {
-  for (const id of ["wasi", "llvm", "mysql", "sqlserver", "yapayzeka"])
+  for (const id of ["wasi", "mysql", "sqlserver", "yapayzeka"])
     assert.equal(bul({}, id).durum, "bilinmiyor", id);
 });
 
@@ -32,7 +32,7 @@ test("eksik paket ile bozuk paket ayrılır", () => {
     "eksik",
   );
   assert.equal(
-    bul({ cpp: cpp({ hata: h("paketBozuk") }) }, "llvm").durum,
+    bul({ cpp: cpp({ ogrenciHata: h("wasiBozuk") }) }, "wasi").durum,
     "bozuk",
   );
 });

@@ -286,9 +286,12 @@ pub const SURUM: &str = "20261215";
 pub const BILDIRIM_OZETI: &str = "1D6F219DC764E2F9043AE69BE5CDCAEF8E16CE4085492851633B16248BDEE9CD";
 
 /// Öğrenci kodu paketinin (WASI SDK 35 + koşucu) sürümü ve güven kökü (0.7.10).
-pub const WASI_SURUM: &str = "35-1";
+pub const WASI_SURUM: &str = "35-2";
 pub const WASI_BILDIRIM_OZETI: &str =
-    "98D4A9469FD8A3D4C67DC88C7CAFCCFE256DA650CCACD121D9B6846CEDC69E37";
+    "B5ACD3D11AF3CE0CDB6ED3065131A901EA12991DE286FD7C9529B777FADF7272";
+/// 0135'ten önce elle kurulan paket. Yalnız koşucunun içindeki derleme yolları farklıdır; kurulu
+/// bilgisayarda yeniden indirme istenmesin diye kabul edilir.
+pub const WASI_ESKI: (&str, &str) = ("35-1", "98D4A9469FD8A3D4C67DC88C7CAFCCFE256DA650CCACD121D9B6846CEDC69E37");
 
 /// Oturum ve sürmekte olan iş boyunca bildirimi ve girdileri yalnız okumaya paylaşır.
 /// Dizin ağacının korunması için ayrıca Program Files izinleri gerekir.

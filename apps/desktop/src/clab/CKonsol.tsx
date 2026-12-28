@@ -92,7 +92,7 @@ export function CKonsol(p: {
           </h3>
           <p>
             {cev(
-              "C programları, C++ laboratuvarının derleyici paketiyle çalışır. Paket PraxByte kurulumuyla gelmez ve uygulama içinden henüz kurulamaz; dersler ve örnekler paket olmadan da okunur.",
+              "C programları, C++ laboratuvarının derleyici paketiyle çalışır. Paketi Ayarlar → Bileşenler bölümünden kurabilirsin; dersler ve örnekler paket olmadan da okunur.",
             )}
           </p>
           <p className="pb-js-ozgun">{paket.mesaj}</p>

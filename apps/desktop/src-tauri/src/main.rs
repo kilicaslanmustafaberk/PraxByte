@@ -4,6 +4,7 @@
 mod cpplab;
 // Gerçek 8086 laboratuvarı (0.6C.14G). Windows öncelikli; çekirdek sandığı yalnız Windows'ta derlenir.
 mod bildirim;
+mod bilesen;
 mod lab;
 mod placement;
 #[cfg(windows)]
@@ -1070,6 +1071,11 @@ fn kapatmayi_izle(webview: tauri::WebviewWindow) {
 }
 
 fn main() {
+    // Yönetici onayıyla açılan kurulum süreci: pencere, profil ve ayar açılmaz.
+    let mut arg = std::env::args_os().skip(1);
+    if arg.next().is_some_and(|a| a == bilesen::KIP) {
+        std::process::exit(bilesen::yukseltilmis(&arg.collect::<Vec<_>>()));
+    }
     if !sinama::webview_uygun() {
         eprintln!(
             "PRAXBYTE_SINAMA=1: WEBVIEW2_USER_DATA_FOLDER bir sınama alanı değil; uygulama açılmadı."
@@ -1114,6 +1120,9 @@ fn main() {
                 app.path().app_local_data_dir().ok(),
             )));
             app.manage(CppState::urun());
+            app.manage(bilesen::Bilesenler::yeni(bilesen::klasor_coz(
+                app.path().app_local_data_dir().ok(),
+            )));
             // Yapay zekâ boş başlar: süreç yalnız öğrenci isteyince yz_ac ile açılır.
             app.manage(yapayzeka::YapayZeka::yeni(yapayzeka::klasor_coz(
                 app.path().app_local_data_dir().ok(),
@@ -1276,7 +1285,14 @@ fn main() {
             cpp_iptal,
             cpp_girdi,
             cpp_ornekler,
-            cpp_kapat
+            cpp_kapat,
+            bilesen::bilesen_durum,
+            bilesen::bilesen_kur,
+            bilesen::bilesen_dosyadan,
+            bilesen::bilesen_durdur,
+            bilesen::bilesen_dogrula,
+            bilesen::bilesen_kaldir,
+            bilesen::bilesen_artik_sil
         ])
         .build(tauri::generate_context!())
         .expect("PraxByte penceresi başlatılamadı")
@@ -1288,6 +1304,7 @@ fn main() {
                 app.state::<CppState>().kapanis();
                 yapayzeka::kapanis(app);
                 sqlmotor::kapanis(app);
+                bilesen::kapanis(app);
             }
         });
 }

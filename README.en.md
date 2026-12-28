@@ -41,7 +41,7 @@ Pick a station to find lessons and connections across courses. There are no lock
 
 Lessons and core exercises run offline. Each local profile keeps its own progress, notes and code. Back up or restore a profile from the profile screen. If saving fails repeatedly, keep a separate copy before leaving the editor.
 
-The tutor cites lessons. Its optional local model can make mistakes. Initial downloads need internet access. C, C++ and Arduino compilation require the WASI package. MySQL is optional. SQL Server LocalDB has yet to be tested on a real engine.
+The tutor cites lessons. Its optional local model can make mistakes. Initial downloads need internet access. C, C++ and Arduino code needs an extra package, installed from Settings → Components. MySQL is optional. SQL Server LocalDB has yet to be tested on a real engine.
 
 [Windows setup and rollback](docs/installation/WINDOWS.md) · [Architecture](docs/architecture/ARCHITECTURE.md) · [Security](SECURITY.md)
 

@@ -45,11 +45,19 @@ pub struct Indirici {
 #[serde(rename_all = "camelCase")]
 pub struct Indirme {
     kimlik: String,
-    /// `iniyor`, `denetleniyor`, `durdu`, `hata` ya da `bitti`.
+    /// `iniyor`, `denetleniyor`, `kuruluyor`, `kaldiriliyor`, `durdu`, `hata` ya da `bitti`.
     durum: &'static str,
     toplam: u64,
     inen: u64,
     hata: Option<Hata>,
+}
+impl Indirme {
+    fn suruyor(&self) -> bool {
+        matches!(
+            self.durum,
+            "iniyor" | "denetleniyor" | "kuruluyor" | "kaldiriliyor"
+        )
+    }
 }
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -288,8 +296,11 @@ impl Indirici {
         *self.durum.lock().unwrap_or_else(|e| e.into_inner()) = Some(i);
     }
     pub(crate) fn suruyor(&self) -> bool {
-        self.durum()
-            .is_some_and(|d| matches!(d.durum, "iniyor" | "denetleniyor"))
+        self.durum().is_some_and(|d| d.suruyor())
+    }
+    /// Biten ya da yarım kalan işin kaydını siler.
+    pub(crate) fn unut(&self) {
+        *self.durum.lock().unwrap_or_else(|e| e.into_inner()) = None;
     }
     pub fn durdur(&self) {
         self.dur.store(true, Ordering::Release);
@@ -310,9 +321,7 @@ impl Indirici {
         };
         {
             let mut d = self.durum.lock().unwrap_or_else(|e| e.into_inner());
-            if d.as_ref()
-                .is_some_and(|d| matches!(d.durum, "iniyor" | "denetleniyor"))
-            {
+            if d.as_ref().is_some_and(Indirme::suruyor) {
                 return Err(hata("mesgul", "Başka bir dosya işlemi sürüyor."));
             }
             self.dur.store(false, Ordering::Release);

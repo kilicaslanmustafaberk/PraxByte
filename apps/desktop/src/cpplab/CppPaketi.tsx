@@ -40,18 +40,23 @@ export function CppPaketi() {
           sorun(d)
         ) : (
           <>
-            <h4>{cev("Hazır örneklerin paketi")}</h4>
-            {d.hata ? (
-              sorun(d.hata)
-            ) : (
-              <p>
-                {cev(
-                  "Kurulu ve doğrulandı: LLVM-MinGW {0}, Clang {1}, {2} dosya.",
-                  d.surum ?? "?",
-                  d.llvm ?? "?",
-                  (d.dosya ?? 0).toLocaleString(yerel()),
+            {/* Bu paket isteğe bağlıdır (0135): kurulu değilse örnekler öteki paketle çalışır. */}
+            {(!d.hata || !d.kullaniciKodu) && (
+              <>
+                <h4>{cev("Hazır örneklerin paketi")}</h4>
+                {d.hata ? (
+                  sorun(d.hata)
+                ) : (
+                  <p>
+                    {cev(
+                      "Kurulu ve doğrulandı: LLVM-MinGW {0}, Clang {1}, {2} dosya.",
+                      d.surum ?? "?",
+                      d.llvm ?? "?",
+                      (d.dosya ?? 0).toLocaleString(yerel()),
+                    )}
+                  </p>
                 )}
-              </p>
+              </>
             )}
             <h4>{cev("Kendi kodunu çalıştıran paket")}</h4>
             {!d.kullaniciKodu ? (

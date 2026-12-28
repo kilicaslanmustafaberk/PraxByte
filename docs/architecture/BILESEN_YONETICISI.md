@@ -1,10 +1,10 @@
 # Bileşen yöneticisi gereksinimleri
 
-28.12.2026 · 0133. Ne gerektiğini ve bugün ne olduğunu yazar. **İlk aşama var (0134):** Ayarlar → Bileşenler bütün araçların durumunu, sürümünü, lisansını ve kurulum koşulunu tek listede gösterir (`apps/desktop/src/bilesen/`). Kurma, onarma ve kaldırma yalnız MySQL ve yapay zekâ için, kendi ekranlarında vardır. C ve C++ paketleri için indirme, onarma, kaldırma ve dosyadan kurma **yok**; aşağıdaki "Hedef" satırlarından yalnız birincisi karşılandı.
+28.12.2026 · 0135. Ne gerektiğini ve bugün ne olduğunu yazar. Ayarlar → Bileşenler bütün araçların durumunu, sürümünü, lisansını ve kurulum koşulunu tek listede gösterir (`apps/desktop/src/bilesen/`). C, C++ ve Arduino paketi bu ekrandan indirilir, dosyadan kurulur, doğrulanır, onarılır ve kaldırılır (`apps/desktop/src-tauri/src/bilesen.rs`). MySQL ve yapay zekâ kendi ekranlarında yönetilir.
 
 ## Sorun
 
-Kurulum dosyası temiz bir bilgisayarda uygulamayı kurar ama C, C++ ve Arduino kodunu çalıştıran araç paketini getirmez. Paket yalnız depodaki PowerShell betiğiyle ve yönetici onayıyla kurulabiliyor. Sıradan öğrenci bunu yapamaz. İlk herkese açık sürümden önce çözülmesi gereken en önemli eksik budur.
+Kurulum dosyası temiz bir bilgisayarda uygulamayı kurar ama C, C++ ve Arduino kodunu çalıştıran araç paketini getirmez. 0135'e kadar paket yalnız depodaki PowerShell betiğiyle kurulabiliyordu; sıradan öğrenci bunu yapamazdı. Artık tek düğme ve bir Windows onayı yeterlidir.
 
 ## Bugünkü durum
 
@@ -13,12 +13,12 @@ Kurulum dosyası temiz bir bilgisayarda uygulamayı kurar ama C, C++ ve Arduino 
 | WebView2 | Bütün arayüz | Yoksa kurulum indirir | Gerekmez | Ölçülmedi |
 | NASM | 8086 laboratuvarı | Evet | Gerekmez | Kurulumun içinde |
 | Python, Git, SQLite, JavaScript, web | Kendi laboratuvarları | Evet | Gerekmez | Kurulumun içinde |
-| WASI araç paketi | Kendi C, C++ ve Arduino kodu | **Hayır** | **Yok** | Kurulu 134 MB |
-| LLVM-MinGW paketi | Hazır C++ örnekleri | **Hayır** | **Yok** | Kurulu 337 MB |
+| WASI araç paketi | C, C++, Arduino kodu ve hazır örnekler | Hayır | İndirir, dosyadan kurar, doğrular, onarır, kaldırır | İndirme 50 MB, kurulu 134 MB |
+| LLVM-MinGW paketi | Yok; yalnız geliştirme bilgisayarında hazır örnekleri Windows programı olarak çalıştırır | Hayır | Gerekmez ve yayımlanmaz | Kurulu 337 MB |
 | MySQL motoru | MySQL sorguları | Hayır | İndirir, doğrular, kaldırır | İndirme 281 MB |
 | Yapay zekâ motoru ve modeli | Yerel yardımcı | Hayır | İndirir, doğrular, kaldırır | Motor 31 MB; model seçime göre |
 | SQL Server LocalDB | SQL Server sorguları | Hayır | Yok; Microsoft'un sitesinden kurulur | Ölçülmedi |
-| Visual C++ Redistributable | WASI paketinin bazı araçları | Hayır | Yalnız yönerge | Ölçülmedi |
+| Visual C++ kitaplığı | WASI paketinin clang ve wasm-ld araçları | Hayır | Eksikse Microsoft'un sunucusundan indirip kurar | İndirme 24 MB |
 
 `praxbyte.exe` ve `nasm.exe` bu çalışma zamanına bağlı değildir; içe aktarma tabloları incelendi (0133). Temiz Windows'ta uygulama ve NASM ek çalışma zamanı olmadan çalıştı (0134).
 
@@ -33,12 +33,20 @@ Kurulum dosyası temiz bir bilgisayarda uygulamayı kurar ama C, C++ ve Arduino 
 7. **Kendi ekranında yönlendirme.** Eksik bileşen laboratuvarda görülünce doğrudan ilgili satıra götüren düğme çıkar.
 8. **Erişilebilirlik.** İlerleme ekran okuyucuya bildirilir, her işlem klavyeyle yapılır.
 
+Karşılanan: 1, 2, 3, 4, 5, 6 ve 8. Boş yer önceden yazılır ama ölçülüp karşılaştırılmaz. 7 kısmen: laboratuvar, Ayarlar → Bileşenler bölümünü yazıyla gösterir; doğrudan götüren düğme yoktur.
+
+## Paketi yayımlama
+
+1. `node tools/surum/derleyici-paketi.mjs <boş klasör>` paketi üretir. Koşucuyu bilgisayar yolları temizlenmiş olarak derler, paketi oluşturur, kullanıcı adı, yol, anahtar ve gereksiz dosya arar, lisans dosyalarını denetler; bulgu varsa durur.
+2. Bildirim özeti `paket.rs` ve `Kur-CppPaketi.ps1` dosyalarına, ZIP boyutu ve özeti `bilesen.rs` dosyasına yazılır.
+3. ZIP ve `SHA256SUMS.txt`, `derleyici-wasi-<sürüm>` etiketiyle **ön sürüm** olarak yüklenir ve "en son sürüm" işaretlenmez. Yayımlanan dosya değiştirilmez; yeni paket yeni etiket alır.
+
 ## Karar gerektiren konular
 
 | Konu | Seçenekler | Öneri |
 |---|---|---|
 | WASI paketinin kurulum yeri | Program Files (yönetici onayı) ya da kullanıcı klasörü (onaysız) | Bugünkü yalıtım, paketin öğrenci hesabınca değiştirilememesine dayanıyor. Kullanıcı klasörü SECURITY.md incelemesi ister. Önce Program Files ve tek onay |
-| Paketin barındırılması | Proje yayını ya da resmî kaynaktan parça parça | Proje yayını; lisans bildirimleriyle birlikte. İlk yayın kararına bağlı |
+| Paketin barındırılması | Karar verildi (K88) | Ana deponun Releases bölümünde ön sürüm |
 | Kurulumun içine koymak | Evet ya da isteğe bağlı bileşen | İsteğe bağlı. Kurulum bugün 17,6 MB; paket onu birkaç kat büyütür |
 
 ## Kabul denemesi

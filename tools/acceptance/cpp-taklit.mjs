@@ -48,6 +48,18 @@ export function ornekler() {
 
 /** Sayfada çalışır. Durum sessionStorage'dadır; belge değişince (Monaco) korunur. */
 function sahteArkaUc({ sqlAdres, izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHatasi }) {
+	// Derleyici paketi (0135): indirme `__taklit.bilesen.adim()` ile ilerletilir, kurulum taklittir.
+	const bil = { inen: 0, durum: null, vcEksik: false, sonraki: null, cagri: [] };
+	const BOYUT = 52508044;
+	const bilHata = (kod, ileti) => { bil.durum = kod === "durdu" ? "durdu" : "hata"; throw { kod, ileti }; };
+	const bilKur = async (indir) => {
+		bil.durum = "iniyor"; bil.dur = false;
+		while (indir && bil.inen < BOYUT) { if (bil.dur) bilHata("durdu", "İndirme durduruldu."); await new Promise((r) => setTimeout(r, 20)); }
+		bil.durum = "kuruluyor";
+		await new Promise((r) => setTimeout(r, 300));
+		if (bil.sonraki) { const h = bil.sonraki; bil.sonraki = null; bilHata(...h); }
+		bil.durum = "bitti"; bil.inen = 0; bil.vcEksik = false; ogrenciHatasi = null;
+	};
 	const ANAHTAR = "taklit";
 	const bas = () => ({
 		aktif: null, revizyon: 1, taslaklar: {}, cop: {}, ayar: null, projeler: {}, epoch: 0,
@@ -131,6 +143,7 @@ function sahteArkaUc({ sqlAdres, izin, ornekler, senaryo, dosyalar, paketHatasi,
 			return { stdout: o?.cikti ?? "taklit çıktı\n", cikis: 0 };
 		},
 	};
+	t.bilesen = bil;
 	window.__taklit = t;
 	const ogr = () => (d.ogrenme ??= { progress: [], history: [], activity: [] });
 	const etkin = (lessonId) => {
@@ -153,6 +166,8 @@ function sahteArkaUc({ sqlAdres, izin, ornekler, senaryo, dosyalar, paketHatasi,
 		profile_active: () => (d.aktif ? acik() : null),
 		profile_close: () => { d.aktif = null; oturum = null; yaz(); },
 		profile_settings_save: ({ document }) => { d.ayar = document; yaz(); },
+		// Cihaz ayarı da yazılır (settingsStore.flush); 400 ms gecikmeli olduğu için yoğun bilgisayarda görülür.
+		settings_save: () => {},
 		workspace_load: async () => { while (t.dosyaKapali) await bekle(50); return { revision: d.revizyon, lastDocument: null, drafts: Object.values(d.taslaklar) }; },
 		// yavasKayit: yazma süresi (ms); kayitHatasi: yazma başarısız olur (menu-secimi.mjs).
 		draft_save: async ({ revision, draft }) => { if (t.yavasKayit) await bekle(t.yavasKayit); const r = surum(revision); d.taslaklar[draft.id] = draft; yaz(); return r; },
@@ -266,9 +281,16 @@ function sahteArkaUc({ sqlAdres, izin, ornekler, senaryo, dosyalar, paketHatasi,
 			yaz();
 			return [p.summary, null];
 		},
+		bilesen_durum: () => ({ indirme: bil.durum && { kimlik: "wasi", durum: bil.durum, toplam: BOYUT, inen: bil.inen, hata: null }, boyut: BOYUT, vcEksik: bil.vcEksik, artik: bil.durum === "iniyor" ? 0 : bil.inen, surum: ogrenciHatasi ? null : "35-2", eski: false }),
+		bilesen_kur: () => { bil.cagri.push("kur"); return bilKur(true); },
+		bilesen_dosyadan: async () => { bil.cagri.push("dosyadan"); if (bil.secimYok) return false; await bilKur(false); return true; },
+		bilesen_durdur: () => { bil.dur = true; },
+		bilesen_dogrula: async () => { bil.cagri.push("dogrula"); if (bil.sonraki) { const [kod, ileti] = bil.sonraki; bil.sonraki = null; throw { kod, ileti }; } },
+		bilesen_kaldir: async () => { bil.cagri.push("kaldir"); bil.durum = "bitti"; ogrenciHatasi = { tur: "wasiYok", mesaj: "yok" }; },
+		bilesen_artik_sil: () => { bil.inen = 0; bil.durum = null; },
 		cpp_durum: () => ({ hazir: !paketHatasi, surum: "20261215", llvm: "23.1.8", dosya: 1, bayt: 1, hata: paketHatasi, kullaniciKodu: t.izin, ogrenciHata: ogrenciHatasi }),
 		cpp_ornekler: () => ornekler.map(({ ad, kaynak, girdi }) => ({ ad, kaynak, girdi })),
-		cpp_ac: async () => { await bekle(t.acilisMs ?? 30); if (paketHatasi && (!t.izin || ogrenciHatasi)) throw paketHatasi; oturum = ++istek; return [oturum, paketHatasi]; },
+		cpp_ac: async () => { await bekle(t.acilisMs ?? 30); if (paketHatasi && (!t.izin || ogrenciHatasi)) throw t.izin ? ogrenciHatasi : paketHatasi; oturum = ++istek; return [oturum, null]; },
 		cpp_kapat: ({ oturum: o }) => { izinli(o); if (suren) suren.iptal = true; oturum = null; },
 		cpp_derle: ({ oturum: o, kaynak }) => {
 			izinli(o);

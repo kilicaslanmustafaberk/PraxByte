@@ -4,7 +4,9 @@ if ($env:USERNAME -ne 'WDAGUtilityAccount') { throw 'Bu betik yalnız Windows Sa
 $ErrorActionPreference = 'Continue'
 New-Item -ItemType Directory -Force C:\cikti\sonuc, C:\cikti\ekran | Out-Null
 'hazir ' + (Get-Date -Format o) | Set-Content C:\cikti\sonuc\hazir.txt -Encoding UTF8
+# Sandbox yeniden başlatılınca (0135) biten komutlar yinelenmez.
 $biten = @{}
+Get-ChildItem C:\cikti\sonuc -Filter *.txt | ForEach-Object { $biten[$_.BaseName + '.ps1'] = $true }
 while ($true) {
     foreach ($k in Get-ChildItem C:\girdi\komut -Filter *.ps1 -ErrorAction SilentlyContinue | Sort-Object Name) {
         if ($biten[$k.Name]) { continue }

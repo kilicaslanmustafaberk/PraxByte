@@ -2265,10 +2265,14 @@ fn wasi_paket_uret() -> i32 {
     }
     std::fs::write(
         hedef.join("PRAXBYTE-BENIOKU.txt"),
-        "PraxByte öğrenci kodu paketi (dağıtım için henüz onaylanmadı)\n\
+        "PraxByte yardımcı derleyici paketi: C, C++ ve Arduino programlarını çalıştırır.\n\
+         Tek başına bir uygulama değildir; PraxByte'ın Ayarlar > Bileşenler bölümünden kurulur.\n\
          Kaynak: https://github.com/WebAssembly/wasi-sdk/releases/tag/wasi-sdk-35 (LLVM 23.1.6)\n\
          Yalnız wasm32-wasip1 hedefi, clang, wasm-ld, başlıklar ve gereken kitaplıklar alındı.\n\
          clang ve wasm-ld, Microsoft Visual C++ çalışma kitaplığını ister; kitaplık pakette yoktur.\n\
+         Kitaplık Microsoft'un kendi adresinden kurulur: https://aka.ms/vs/17/release/vc_redist.x64.exe\n\
+         Dosyalar değiştirilmedi. kosucu/praxbyte-wasi-kosucu.exe PraxByte projesinin kendi programıdır:\n\
+         https://github.com/kilicaslanmustafaberk/PraxByte (crates/wasi-kosucu)\n\
          Lisanslar: WASI-BILDIRIMLERI.txt ve KOSUCU-BILDIRIMLERI.txt.\n",
     )
     .expect("beni oku");

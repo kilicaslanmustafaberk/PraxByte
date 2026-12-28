@@ -18,8 +18,8 @@ export interface Bilesen {
   lisans: string;
   /** Kurulum koşulları; kurulumla gelen bileşende boştur. */
   kosul: string | null;
-  /** Yönetilebildiği yer. Yoksa uygulama içinden işlem yapılamaz ve ekran bunu yazar. */
-  yer: "yapayzeka" | "sqllab" | null;
+  /** Yönetilebildiği yer; uygulamayla gelen bileşende boştur. */
+  yer: "burada" | "yapayzeka" | "sqllab" | null;
 }
 export interface Olculen {
   cpp: PaketDurumu | null;
@@ -85,7 +85,7 @@ export function bilesenler({ cpp, motor, yz }: Olculen): Bilesen[] {
       id: "wasi",
       ad: cev("C, C++ ve Arduino araç paketi"),
       amac: cev(
-        "Kendi yazdığın C17, C++20 ve Arduino programlarını derler. Bu üç dil aynı paketi kullanır.",
+        "Kendi yazdığın C17, C++20 ve Arduino programlarını ve hazır örnekleri çalıştırır. Bu üç dil aynı paketi kullanır.",
       ),
       durum: cpp?.kullaniciKodu ? paket(cpp.ogrenciHata?.tur) : "bilinmiyor",
       surum: null,
@@ -94,20 +94,7 @@ export function bilesenler({ cpp, motor, yz }: Olculen): Bilesen[] {
       kosul: cev(
         "Kurulu hâli yaklaşık 134 MB. Program Files klasörüne kurulduğu için yönetici onayı ister.",
       ),
-      yer: null,
-    },
-    {
-      id: "llvm",
-      ad: cev("Hazır C++ örneklerinin paketi"),
-      amac: cev("C++ laboratuvarındaki hazır örnekleri Windows’ta çalıştırır."),
-      durum: cpp ? paket(cpp.hata?.tur) : "bilinmiyor",
-      surum: cpp?.surum && !cpp.hata ? `LLVM-MinGW ${cpp.surum}` : null,
-      disk: cpp && !cpp.hata ? cpp.bayt : null,
-      lisans: cev("Apache-2.0 (LLVM istisnasıyla) ve bileşen lisansları"),
-      kosul: cev(
-        "Kurulu hâli yaklaşık 337 MB. Program Files klasörüne kurulduğu için yönetici onayı ister.",
-      ),
-      yer: null,
+      yer: "burada",
     },
     {
       id: "mysql",

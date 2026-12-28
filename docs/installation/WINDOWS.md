@@ -7,7 +7,7 @@
 - Windows üzerinde WebView2 Runtime bulunmalı. Derleme için Rust MSVC, Windows SDK, Visual Studio C++ araçları, Git, Node.js ve npm gerekir.
 - Derlemeden sonra praxbyte.exe, nasm ve Lisanslar aynı klasörde olmalı. Paket özetlerini dağıtımdan önce doğrula. [Üçüncü taraf kayıtlarını](../../UCUNCU-TARAF.md) incele.
 - Dersler, yerel profil, SQLite, QuickJS ve Pyodide uygulamada gelir. Git laboratuvarı sanaldır. Gerçek Git karşılaştırması geliştirme testine aittir.
-- C17, C++ öğrenci kodu ve Arduino benzetimi ortak WASI araç paketini kullanır. [Kurulum betiği](../../crates/cpplab/kur/Kur-CppPaketi.ps1) yönetici onayı gerektirir. Yerel C++ örnekleri için ikinci paket gerekir. Özel sınama EXE’sini dağıtma.
+- C17, C++ öğrenci kodu ve Arduino benzetimi ortak WASI araç paketini kullanır. Paket Ayarlar → Bileşenler bölümünden kurulur ve yönetici onayı ister. Hazır C++ örnekleri de aynı paketle çalışır. [Kurulum betiği](../../crates/cpplab/kur/Kur-CppPaketi.ps1) yalnız geliştirme içindir. Özel sınama EXE’sini dağıtma.
 - Model ve MySQL ayrı indirilir. İlk indirme için ağ, kurulum ve kullanım için disk alanı gerekir. Çevrimdışı denemede isteğe bağlı paketlerin hem bulunmadığı hem bulunduğu durumları dene.
 
 ## SQL motorları

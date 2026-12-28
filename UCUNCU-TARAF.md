@@ -6,7 +6,9 @@ Bu liste depodaki kaynaklar ve derlenen uygulama için bir yol göstericidir; hu
 |---|---|---|
 | [MartyPC](https://github.com/dbalsom/martypc) (`marty_core`) | MIT, Copyright 2022-2026 Daniel Balsom | Kaynağı depoda yok; hazırlık betiği indirir. `crates/lab8086/yama/` içindeki yamalar bu koddan alıntı taşır. Lisans metni: [LICENSE-MartyPC.txt](crates/lab8086/yama/LICENSE-MartyPC.txt) |
 | [NASM](https://www.nasm.us/) 3.02 | BSD-2-Clause | Depoda yok; hazırlık betiği indirir ve özetini doğrular. Derlenen uygulamanın yanında kendi lisans dosyasıyla durur. |
-| LLVM-MinGW, WASI SDK, Wasmtime | Apache-2.0 (LLVM istisnasıyla) ve bileşen lisansları; bazı başlıklar LGPL | Depoda yok. Bildirimler: `crates/cpplab/lisans/`, `research/cpp-lab/lisans/` |
+| WASI SDK 35 (LLVM, libc++, wasi-libc, musl), Wasmtime | Apache-2.0 (LLVM istisnasıyla), MIT, BSD ve bileşen lisansları; pakette GPL ya da LGPL dosya bulunmadı (0135) | Depoda yok. Yardımcı paketle ayrı dağıtılır; bildirimler paketin içinde ve `crates/cpplab/lisans/` altında |
+| LLVM-MinGW | Apache-2.0 (LLVM istisnasıyla) ve bileşen lisansları; bazı başlıklar LGPL | Dağıtılmaz; yalnız geliştirme bilgisayarında. Bildirimler: `research/cpp-lab/lisans/` |
+| Microsoft Visual C++ çalışma kitaplığı | Microsoft lisans koşulları | PraxByte dağıtmaz; eksikse öğrencinin onayıyla Microsoft'un sunucusundan iner |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) b13714 (Vulkan paketi) | MIT; pakette LLVM OpenMP kitaplığı da vardır (Apache-2.0, LLVM istisnasıyla) | Depoda ve uygulamada yok. Kurulum betiği dosyaları özetleriyle denetler, lisans dosyalarını yanına koyar |
 | [Gemma 4 E4B](https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf) (Q4_0 GGUF) | Apache-2.0 (model kaydı) | Depoda ve uygulamada yok. İsteğe bağlı yapay zekâ öğretmeni için elle kurulur |
 | SQLite | Kamu malı | `rusqlite` ile derleme sırasında alınır |

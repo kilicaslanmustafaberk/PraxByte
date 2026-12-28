@@ -41,7 +41,7 @@ Metro haritasında bir durağı seçerek ilgili dersleri ve diğer eğitimlerdek
 
 Dersler ve temel alıştırmalar çevrimdışı çalışır. Her yerel profil için ilerleme, notlar ve kodlar ayrı tutulur. Profil ekranından yedek alabilir ve geri yükleyebilirsin. Kalıcı bir kayıt hatasında editörden ayrılmadan kodunun ayrı bir kopyasını sakla.
 
-Yerel öğretmen derslerden kaynak gösterir. İsteğe bağlı model yanlış yanıt verebilir. İlk indirmeler internet gerektirir. C, C++ ve Arduino kodu için WASI paketi gerekir. MySQL isteğe bağlıdır. SQL Server LocalDB gerçek motorda henüz doğrulanmadı.
+Yerel öğretmen derslerden kaynak gösterir. İsteğe bağlı model yanlış yanıt verebilir. İlk indirmeler internet gerektirir. C, C++ ve Arduino kodu için ek paket gerekir; Ayarlar → Bileşenler bölümünden kurulur. MySQL isteğe bağlıdır. SQL Server LocalDB gerçek motorda henüz doğrulanmadı.
 
 [Kurulum, paketler ve geri dönüş](docs/installation/WINDOWS.md) · [Mimari](docs/architecture/ARCHITECTURE.md) · [Güvenlik](SECURITY.md)
 

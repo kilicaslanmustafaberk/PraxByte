@@ -91,9 +91,28 @@ pub struct WasiAyar {
     pub paket: PathBuf,
     pub bildirim_ozeti: String,
     pub surum: String,
+    /// Kabul edilen önceki paket: (sürüm, bildirim özeti).
+    pub eski: Option<(String, String)>,
     /// Paketin bu klasör altında ve yazmaya kapalı olması istenir. Yalnız geliştirme
     /// derlemesinde, paket yolu ortam değişkeniyle verildiğinde `None` olur.
     pub korumali_ust: Option<PathBuf>,
+}
+
+impl WasiAyar {
+    /// Paketi beklenen sürümle, olmazsa kabul edilen önceki sürümle doğrular. Hata her zaman
+    /// beklenen sürüme göre yazılır.
+    fn dogrula(&self, d: Derinlik) -> Result<paket::Dogrulama, CppHata> {
+        paket::dogrula(&self.paket, &self.bildirim_ozeti, &self.surum, d).or_else(|e| {
+            self.eski
+                .as_ref()
+                .and_then(|(s, o)| match paket::dogrula(&self.paket, o, s, d) {
+                    // Bildirim eskiyse sorun da eski paketindir (eksik ya da değişmiş dosya).
+                    Err(PaketHata::Bildirim(_) | PaketHata::Surum { .. }) => None,
+                    r => Some(r.map_err(|e| wasi_hatasi(&e))),
+                })
+                .unwrap_or_else(|| Err(wasi_hatasi(&e)))
+        })
+    }
 }
 
 /// Silinemeyen iş klasörü ve profil sayısı buna ulaşınca yeni derleme yapılmaz.
@@ -122,6 +141,7 @@ impl Ayar {
                 paket: crate::konum::wasi_yolu()?,
                 bildirim_ozeti: paket::WASI_BILDIRIM_OZETI.into(),
                 surum: paket::WASI_SURUM.into(),
+                eski: Some((paket::WASI_ESKI.0.into(), paket::WASI_ESKI.1.into())),
                 korumali_ust: crate::konum::wasi_korumasi()?,
             },
             paket: crate::konum::paket_yolu()?,
@@ -347,10 +367,18 @@ impl CppLab {
     /// Öğrenci kodu paketinin hızlı denetimi; sorun yoksa `None`. Tam denetim ilk öğrenci
     /// derlemesinde yapılır.
     pub fn ogrenci_paketi_sorunu(&self) -> Option<CppHata> {
-        let a = &self.ayar.wasi;
-        match paket::dogrula(&a.paket, &a.bildirim_ozeti, &a.surum, Derinlik::Hizli) {
+        self.ogrenci_paketini_denetle(Derinlik::Hizli)
+    }
+
+    /// Öğrenci kodu paketinin tam denetimi: her dosyanın özeti hesaplanır.
+    pub fn ogrenci_paketini_dogrula(&self) -> Option<CppHata> {
+        self.ogrenci_paketini_denetle(Derinlik::Tam)
+    }
+
+    fn ogrenci_paketini_denetle(&self, d: Derinlik) -> Option<CppHata> {
+        match self.ayar.wasi.dogrula(d) {
             Ok(d) => self.wasi_korumasi(&d).err(),
-            Err(e) => Some(wasi_hatasi(&e)),
+            Err(e) => Some(e),
         }
     }
 
@@ -432,7 +460,8 @@ impl CppLab {
         }))
     }
 
-    /// Yerel paket hatası yalnız öğrenci yolu açıksa oturumu engellemeyebilir.
+    /// Yerel paket isteğe bağlıdır (0135): yoksa hazır örnekler de öğrenci paketiyle çalışır ve
+    /// hata bildirilmez. İkisi de yoksa kurulabilen paketin, yani öğrenci paketinin hatası döner.
     /// WASI tam doğrulaması ilk öğrenci derlemesinden önce yapılır.
     pub fn paketlerle_ac(
         &self,
@@ -444,10 +473,12 @@ impl CppLab {
             return Err(eski_oturum());
         }
         let yerel = self.yerel_ac();
-        let hata = yerel.as_ref().err().cloned();
-        if let Some(e) = &hata {
-            if !ogrenci || self.ogrenci_paketi_sorunu().is_some() {
+        if let Err(e) = &yerel {
+            if !ogrenci {
                 return Err(e.clone());
+            }
+            if let Some(w) = self.ogrenci_paketi_sorunu() {
+                return Err(w);
             }
         }
         let yetenek = Yetenek::tureti(YETENEK).map_err(KumHata::Yalitim)?;
@@ -467,7 +498,8 @@ impl CppLab {
             son_exe: None,
             etkin: None,
         });
-        Ok((id, hata))
+        // Yerel paketin yokluğu artık öğrenciye bildirilecek bir sorun değildir.
+        Ok((id, None))
     }
 
     /// Oturumu kapatır; süren iş iptal edilir ve bitmesi beklenir.
@@ -679,10 +711,7 @@ impl CppLab {
 
     /// Oturumun WASI ortamı; ilk kullanımda paket kilitlenir ve tam doğrulanır.
     fn wasi_ortami(&self, b: &IsBileti) -> Result<Arc<WasiOrtam>, CppHata> {
-        let a = &self.ayar.wasi;
-        let dogrula = |d| {
-            paket::dogrula(&a.paket, &a.bildirim_ozeti, &a.surum, d).map_err(|e| wasi_hatasi(&e))
-        };
+        let dogrula = |d| self.ayar.wasi.dogrula(d);
         let liste = dogrula(Derinlik::Hizli)?;
         if let Some(w) = self
             .kilit()
@@ -746,6 +775,8 @@ impl CppLab {
             ));
         }
         let b = self.is_al(oturum, profil, None)?;
+        // Yerel paketi olmayan oturum yalnız öğrenci yolu açıkken kurulur (`paketlerle_ac`).
+        let ogrenci = ogrenci.or(b.yerel.is_err().then_some(Dil::Cpp));
         olay(Olay {
             oturum,
             istek: b.istek,
@@ -1003,8 +1034,8 @@ fn wasi_hatasi(e: &PaketHata) -> CppHata {
     match e {
         PaketHata::Yok(_) => CppHata::yeni(
             "wasiYok",
-            "Kendi kodunu çalıştırma paketi kurulu değil. Kod derlenmedi; hazır örnekler ve \
-             dersler çalışmaya devam eder.",
+            "C, C++ ve Arduino derleyici paketi kurulu değil. Kod derlenmedi; dersler çalışmaya \
+             devam eder.",
         ),
         PaketHata::Surum { beklenen, bulunan } => CppHata::yeni(
             "wasiSurum",

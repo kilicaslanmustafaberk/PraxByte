@@ -13,11 +13,12 @@
 - Assembly, C++, kod editörü, proje ve notlardan çıkarken kayıt sürüyorsa menüde son basılan ekran açılıyor. Kayıt başarısızsa ekranda kalınıyor.
 - Yapay zekâ öğretmeni durdurulduktan sonra sorulan soruda boş yanıtı ve kopan bağlantıyı bir kez yeniden deniyor. Yanıt hazır dersten geldiyse bunu ve nedenini yazıyor.
 - Altı dersli "Bilgisayar Donanımı" eğitimi eklendi: 24 soru, 30 terim, harita durakları ve kapak. Donanım laboratuvarı ile dersler birbirine düğmeyle bağlı.
-- C, C++ ve Arduino paketi eksikken ekran, kurulum dosyasında bulunmayan bir yönergeye göndermiyor; paketin henüz uygulama içinden kurulamadığını ve nelerin yine de çalıştığını yazıyor.
+- C, C++ ve Arduino paketi Ayarlar → Bileşenler bölümünden indirilip kurulabiliyor. İndirme durdurulup sürdürülebiliyor; paket dosyadan kurulabiliyor, doğrulanıyor, onarılıyor ve kaldırılıyor. Komut yazmak gerekmiyor.
+- Hazır C++ örnekleri için ayrı 337 MB'lık paket gerekmiyor; örnekler aynı paketle çalışıyor.
 - C, Python ve Git derslerinde gereğinden kesin üç anlatım düzeltildi.
 - Kurulum ve kaldırma ekranlarındaki Türkçe yazım hataları düzeltildi. Dil penceresi iki dilde yazıyor; kaldırma ekranı hangi verinin silineceğini açıkça söylüyor.
 - Aday sürümler numarayla ayrılıyor ve kurulum paketi eski adayın üzerine yükseltme yapabiliyor.
-- Ayarlar'a Bileşenler bölümü eklendi: hangi aracın PraxByte ile geldiğini, hangisinin kurulu ya da eksik olduğunu, lisansını ve kurulum koşulunu tek listede gösteriyor. C ve C++ paketleri uygulama içinden hâlâ kurulamıyor.
+- Ayarlar'a Bileşenler bölümü eklendi: hangi aracın PraxByte ile geldiğini, hangisinin kurulu ya da eksik olduğunu, lisansını ve kurulum koşulunu tek listede gösteriyor.
 - Belleği yetmeyen bilgisayarda yapay zekâ modeli artık "önerilen" diye gösterilmiyor.
 - Ayarlarda ada göre arama eklendi. İnternet isteyen indirme onaylarında bağlantı yoksa bu yazıyla söyleniyor.
 

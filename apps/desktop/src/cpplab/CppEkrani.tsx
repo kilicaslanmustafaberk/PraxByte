@@ -276,7 +276,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   const dosyaDerlenir = !!dosya && paket?.kullaniciKodu === true;
   const derlenebilir =
     (!!ornek && !yerelHata) || (dosyaDerlenir && !paket?.ogrenciHata);
-  const ortam = ortamBilgisi(!!dosya);
+  const ortam = ortamBilgisi(!!dosya, paket?.hazir !== false);
   /** Girdi okumadığı kesin olan hazır örnek; dosyalarda bilinmez. */
   const okumaz = !!ornek && !/\b(cin|getline)\b/.test(ornek.kaynak);
   const mesgul = asama === "derleniyor" || asama === "calisiyor";
@@ -1018,11 +1018,10 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
         ? bosDurum
         : durum;
   const altGercek = Math.min(Math.max(altBoy, ALT_EN_AZ), altEnCok);
-  const derleyici = dosya
-    ? ortam.ad
-    : paket?.hazir
+  const derleyici =
+    !dosya && paket?.hazir
       ? `LLVM-MinGW ${paket.surum ?? ""} · Clang ${paket.llvm ?? ""}`.trim()
-      : "LLVM-MinGW";
+      : ortam.ad;
 
   return (
     <Shell

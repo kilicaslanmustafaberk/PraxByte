@@ -759,15 +759,23 @@ export function hataBasligi(h: CppHata): string {
     case "kayit":
       return "Dosya kaydedilemedi; kod derlenmedi. Yazdıkların editörde duruyor.";
     case "wasiYok":
-      return "Kendi kodunu çalıştıran C++ paketi bulunamadı.";
+      return cev(
+        "Derleyici paketi kurulu değil. Ayarlar → Bileşenler bölümünden kurabilirsin.",
+      );
     case "wasiSurum":
-      return "Kendi kodunu çalıştıran C++ paketinin sürümü bu uygulamaya uygun değil.";
+      return cev(
+        "Derleyici paketinin sürümü bu uygulamaya uygun değil. Ayarlar → Bileşenler bölümünde “Onar” düğmesine bas.",
+      );
     case "wasiBozuk":
-      return "Kendi kodunu çalıştıran C++ paketi eksik ya da değiştirilmiş. Paketi yeniden kur.";
+      return cev(
+        "Derleyici paketi eksik ya da değiştirilmiş. Ayarlar → Bileşenler bölümünde “Onar” düğmesine bas.",
+      );
     case "wasiKorumasiz":
       return "Kendi kodunu çalıştıran C++ paketi korunmuyor. PraxByte'ı yönetici olarak açtıysan kapatıp olağan biçimde aç.";
     case "wasiEksik":
-      return "Kendi kodunu derlemek için gereken Microsoft Visual C++ kitaplığı bulunamadı.";
+      return cev(
+        "Derleyicinin gerektirdiği Microsoft Visual C++ kitaplığı bulunamadı. Ayarlar → Bileşenler bölümünde “Onar” düğmesine bas.",
+      );
     case "guvenilmeyen":
       return "Bu kod yerel derleyiciyle çalıştırılamaz.";
     case "kaynakBuyuk":
@@ -792,8 +800,21 @@ export function hataya(e: unknown): CppHata {
   return { tur: "sistem", mesaj: hataMetni(e) };
 }
 
-/** Kodun nerede çalıştığını öğrenciye anlatan kısa etiket ve açıklama (0.7.10B). */
-export function ortamBilgisi(ogrenci: boolean): { ad: string; not: string } {
+/**
+ * Kodun nerede çalıştığını öğrenciye anlatan kısa etiket ve açıklama (0.7.10B). İsteğe bağlı yerel
+ * paket kurulu değilse hazır örnek de WebAssembly ortamında çalışır (0135).
+ */
+export function ortamBilgisi(
+  ogrenci: boolean,
+  yerelVar = true,
+): { ad: string; not: string } {
+  if (!ogrenci && !yerelVar)
+    return {
+      ad: cev("Güvenli ortam · hazır örnek"),
+      not: cev(
+        "Hazır örnek WebAssembly’ye çevrilir ve bilgisayarının dosyalarına, ağına ve programlarına erişemeyen kapalı bir ortamda çalışır.",
+      ),
+    };
   return ogrenci
     ? {
         ad: "Güvenli ortam · WebAssembly",

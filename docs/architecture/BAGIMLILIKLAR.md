@@ -156,7 +156,7 @@ Hiçbiri 0.9.4 içinde çözülmüş sayılmaz: gece çalışmasında yönetici 
 ## 0.9.6 · Öğrenci C++ paketi ve yerel yapay zekâ · 26 Aralık 2026
 
 - **C++ paketi kuruldu ve denendi.** `Kur-CppPaketi.ps1 -Tur Wasi` yönetici onayıyla `Program Files\PraxByte\Toolchains\cpp-wasi-35` altına 1.616 dosya (129,5 MB) yazdı ve hepsini özetle doğruladı. Sıradan kullanıcının dosya ekleyemediği, değiştiremediği ve adını değiştiremediği denendi. Yukarıdaki 0.9.4 tablosunun 1, 2, 4 ve 5. maddeleri böylece kapandı.
-- **Açık kalan:** Visual C++ kitaplığının bulunmadığı temiz bir bilgisayarda deneme yapılmadı (3. madde).
+- **Açık kalan:** Visual C++ kitaplığının bulunmadığı temiz bir bilgisayarda deneme yapılmadı (3. madde). 0135 ile kapandı: kitaplığı olmayan Windows Sandbox'ta uygulama kitaplığı ve paketi kurdu, C, C++ ve Arduino programları çalıştı. Paketin güncel sürümü 35-2'dir (koşucu Wasmtime 48.0.12).
 - **Yapay zekâ:** llama.cpp b13714 Vulkan paketi (MIT) ve Gemma 4 E4B Q4_0 (Apache 2.0). İkisi de isteğe bağlıdır; EXE'ye, Git deposuna ve yedeklere girmez. Motor dosyalarının özetleri `tools/yerel-model/motor-b13714.txt` içindedir. Yeni npm ya da Rust paketi eklenmesini gerektirmedi.
 
 ## 0.9.7 · Python, MySQL ve Arduino · 26 Aralık 2026

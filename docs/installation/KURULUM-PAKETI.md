@@ -23,7 +23,7 @@ Dil seçimi, hoş geldin, klasör, başlat menüsü, ilerleme ve bitiş sayfalar
 ## Pakette olanlar ve olmayanlar
 
 - **Zorunlu:** `praxbyte.exe`, `DAHILI-DENEME.txt`, `nasm` klasörü, `Lisanslar` klasörü. Dersler, SQLite, QuickJS ve Pyodide uygulamanın içindedir.
-- **İsteğe bağlı, pakette yok:** C ve C++ derleyici paketi, MySQL, SQL Server LocalDB, yerel yapay zekâ modeli. Bunlar olmadan dersler açılır; ilgili "çalıştır" düğmeleri eksik parçayı söyler.
+- **İsteğe bağlı, pakette yok:** C, C++ ve Arduino araç paketi (Ayarlar → Bileşenler bölümünden kurulur), MySQL, SQL Server LocalDB, yerel yapay zekâ modeli. Bunlar olmadan dersler açılır; ilgili "çalıştır" düğmeleri eksik parçayı söyler.
 - **Bilgisayarda bulunması gereken:** 64 bit Windows 10 22H2 ya da 11 ve WebView2.
 
 ## Kaldırma ve öğrenci verisi
@@ -56,7 +56,7 @@ Windows Sandbox (Windows 11, 10.0.26100, Türkçe, 8 GB bellek; geliştirme arac
 | Aynı sürümü uygulama açıkken üzerine kurma | Kurulum önce sordu; onaydan sonra uygulamayı kapattı. Kayıtlar durdu |
 | Kutu boşken kaldırma, yeniden kurma | Profil geri geldi. Yalnız kurulum dilini tutan kayıt anahtarı kaldı |
 | Kutu işaretliyken kaldırma | İki veri klasörü ve kayıt anahtarı silindi |
-| Ağ bağdaştırıcısı olmadan kurulum, ilk açılış, dersler, laboratuvarlar, kayıt | Çalıştı. C, C++ ve Arduino kodu paket olmadığı için çalışmaz |
+| Ağ bağdaştırıcısı olmadan kurulum, ilk açılış, dersler, laboratuvarlar, kayıt | Çalıştı. C, C++ ve Arduino kodu için araç paketi ayrıca kurulmalıdır (0135 denemesi: [BILESEN_YONETICISI](../architecture/BILESEN_YONETICISI.md)) |
 | İnternetten inmiş dosya işareti | SmartScreen çıktı: "Bilinmeyen Yayımcı". Deneme ağsızdı; internetteyken görünen yazı farklı olabilir |
 
 Kurulan `praxbyte.exe`, aday klasöründekinden 3 bayt farklıdır: Tauri paket türü işaretini `UNK` yerine `NSS` yazar. Bu yüzden iki dosyanın SHA-256 özeti aynı çıkmaz.

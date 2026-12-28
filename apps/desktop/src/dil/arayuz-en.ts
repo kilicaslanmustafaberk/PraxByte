@@ -2946,8 +2946,6 @@ export const ARAYUZ_EN: Record<string, string> = {
     "Lessons and questions work without extra components. Each extra component only enables what it describes.",
   "İndirme, durdurma ve kaldırma: Laboratuvarlar → SQL → veritabanı motoru.":
     "Download, stop and remove it in Labs → SQL → database engine.",
-  "Bu paket uygulama içinden henüz kurulamaz ya da onarılamaz.":
-    "This package cannot be installed or repaired from the app yet.",
   "Yapay zekâ ayarlarını aç": "Open AI settings",
   "Sürüm: {0}": "Version: {0}",
   "Diskte: {0}": "On disk: {0}",
@@ -2959,17 +2957,10 @@ export const ARAYUZ_EN: Record<string, string> = {
   "Kamu malı": "Public domain",
   "Assembly 8086 eğitimi ve laboratuvarı": "Assembly 8086 course and lab",
   "C, C++ ve Arduino araç paketi": "C, C++ and Arduino toolchain",
-  "Kendi yazdığın C17, C++20 ve Arduino programlarını derler. Bu üç dil aynı paketi kullanır.":
-    "Compiles the C17, C++20 and Arduino programs you write. All three use the same package.",
   "Apache-2.0 (LLVM istisnasıyla) ve bileşen lisansları":
     "Apache-2.0 (with LLVM exception) and component licenses",
   "Kurulu hâli yaklaşık 134 MB. Program Files klasörüne kurulduğu için yönetici onayı ister.":
     "About 134 MB when installed. It goes into Program Files, so it needs administrator approval.",
-  "Hazır C++ örneklerinin paketi": "Package for the built-in C++ examples",
-  "C++ laboratuvarındaki hazır örnekleri Windows’ta çalıştırır.":
-    "Runs the built-in examples in the C++ lab on Windows.",
-  "Kurulu hâli yaklaşık 337 MB. Program Files klasörüne kurulduğu için yönetici onayı ister.":
-    "About 337 MB when installed. It goes into Program Files, so it needs administrator approval.",
   "SQL eğitiminde gerçek MySQL sunucusuyla sorgu çalıştırır.":
     "Runs queries on a real MySQL server in the SQL course.",
   "İndirme yaklaşık 281 MB; yalnız indirirken internet gerekir. Yönetici onayı istemez.":
@@ -3403,22 +3394,12 @@ export const ARAYUZ_EN: Record<string, string> = {
     "Off in this build. You can write and keep your own C++ files; the ready examples run.",
   "Kurulu ve doğrulandı.": "Installed and verified.",
   "Paketleri yeniden denetle": "Check the packages again",
-  "Bu paket PraxByte kurulumuyla gelmez ve uygulama içinden henüz kurulamaz. Dersler, sorular ve kod editörü paket olmadan da çalışır; yalnız C, C++ ve Arduino programları çalıştırılamaz.":
-    "This package does not come with the PraxByte setup and cannot be installed from inside the app yet. Lessons, questions and the code editor work without it; only C, C++ and Arduino programs cannot run.",
-  "Paketi proje deposundan kuranlar için: PraxByte’ı kapat ve depodaki kurulum betiğini yeniden çalıştır. Betik Program Files klasörüne yazdığı için Windows yönetici onayı ister.":
-    "If you installed the package from the project repository: close PraxByte and run the install script in the repository again. Windows asks for administrator approval because the script writes to the Program Files folder.",
-  "Devre kurma ve ölçme bu paket olmadan da çalışır; yalnız Arduino kodun derlenemez. Paket PraxByte kurulumuyla gelmez ve uygulama içinden henüz kurulamaz.":
-    "You can still build and measure circuits without this package; only your Arduino code cannot be compiled. The package does not come with the PraxByte setup and cannot be installed from inside the app yet.",
-  "PraxByte’ı olağan biçimde aç ve “Paketleri yeniden denetle” düğmesine bas.":
-    "Open PraxByte normally and press “Check the packages again”.",
+  "Devre kurma ve ölçme bu paket olmadan da çalışır; yalnız Arduino kodun derlenemez. Paketi Ayarlar → Bileşenler bölümünden kurabilirsin.":
+    "You can still build and measure circuits without this package; only your Arduino code cannot be compiled. You can install the package in Settings → Components.",
   "Dosyaları elle değiştirme ya da tek tek kopyalama; PraxByte değişmiş paketi güvenlik için kullanmaz.":
     "Do not change or copy the files by hand; for safety, PraxByte does not use a changed package.",
   "PraxByte’ı yönetici olarak açtıysan kapat ve olağan biçimde aç.":
     "If you opened PraxByte as administrator, close it and open it normally.",
-  "Sorun sürüyorsa paket klasörü her hesabın değiştirebileceği bir yerdedir; paketi Program Files altına yeniden kur.":
-    "If the problem continues, the package folder is somewhere any account can change; install the package again under Program Files.",
-  "Microsoft’un sitesinden “Visual C++ Redistributable” x64 paketini kur.":
-    "Install the “Visual C++ Redistributable” x64 package from Microsoft’s site.",
   "PraxByte’ı kapatıp yeniden aç.": "Close PraxByte and open it again.",
   "C++ laboratuvarını masaüstü uygulamasında aç.":
     "Open the C++ lab in the desktop app.",
@@ -6184,8 +6165,8 @@ export const ARAYUZ_EN: Record<string, string> = {
     "Your program is compiled as C17 and runs in a closed environment on this computer; it cannot reach your files or the internet.",
   "Derleyici Clang’dir ve C17 standardını uygular; C++ yazımları hata verir. Standart kitaplık (stdio, stdlib, string, math, ctype, time, stdint gibi) kullanılabilir. Her program tek dosyadır. Programın açtığı dosyalar yalnız o çalıştırma sürerken bellekte durur. windows.h, system() ve iş parçacıkları yoktur; en çok 64 MB bellek kullanılır.":
     "The compiler is Clang and follows the C17 standard; C++ syntax gives an error. The standard library (such as stdio, stdlib, string, math, ctype, time, stdint) is available. Each program is a single file. Files the program opens stay in memory only while that run lasts. There is no windows.h, system() or threads; at most 64 MB of memory is used.",
-  "C programları, C++ laboratuvarının derleyici paketiyle çalışır. Paket PraxByte kurulumuyla gelmez ve uygulama içinden henüz kurulamaz; dersler ve örnekler paket olmadan da okunur.":
-    "C programs run with the compiler package of the C++ lab. The package does not come with the PraxByte setup and cannot be installed from inside the app yet; lessons and examples can be read without it.",
+  "C programları, C++ laboratuvarının derleyici paketiyle çalışır. Paketi Ayarlar → Bileşenler bölümünden kurabilirsin; dersler ve örnekler paket olmadan da okunur.":
+    "C programs run with the compiler package of the C++ lab. You can install the package in Settings → Components; lessons and examples can be read without it.",
   "main fonksiyonu {0} döndürdü. 0 dışındaki değer, işin tamamlanmadığını bildirir.":
     "The main function returned {0}. A value other than 0 says the job was not completed.",
   "Derleyicinin uyarıları": "Compiler warnings",
@@ -8122,4 +8103,62 @@ export const ARAYUZ_EN: Record<string, string> = {
   "Donanım laboratuvarında dene": "Try it in the hardware lab",
   "Parça seç, uyumu ve açılış sırasını gör, dört hazır arızanın nedenini bul. Seçimlerin profiline kaydedilir.":
     "Choose parts, see compatibility and the startup sequence, and find the cause of four ready-made faults. Your choices are saved to your profile.",
+  "Kendi yazdığın C17, C++20 ve Arduino programlarını ve hazır örnekleri çalıştırır. Bu üç dil aynı paketi kullanır.":
+    "Runs your own C17, C++20 and Arduino programs and the ready examples. All three languages use the same package.",
+  "Derleyici paketi kurulu değil. Ayarlar → Bileşenler bölümünden kurabilirsin.":
+    "The compiler package is not installed. You can install it in Settings → Components.",
+  "Derleyici paketinin sürümü bu uygulamaya uygun değil. Ayarlar → Bileşenler bölümünde “Onar” düğmesine bas.":
+    "The compiler package version does not match this app. Press “Repair” in Settings → Components.",
+  "Derleyici paketi eksik ya da değiştirilmiş. Ayarlar → Bileşenler bölümünde “Onar” düğmesine bas.":
+    "The compiler package is incomplete or was changed. Press “Repair” in Settings → Components.",
+  "Derleyicinin gerektirdiği Microsoft Visual C++ kitaplığı bulunamadı. Ayarlar → Bileşenler bölümünde “Onar” düğmesine bas.":
+    "The Microsoft Visual C++ library that the compiler needs was not found. Press “Repair” in Settings → Components.",
+  "Güvenli ortam · hazır örnek": "Safe environment · ready example",
+  "Hazır örnek WebAssembly’ye çevrilir ve bilgisayarının dosyalarına, ağına ve programlarına erişemeyen kapalı bir ortamda çalışır.":
+    "The ready example is turned into WebAssembly and runs in a closed environment that cannot reach your files, network or programs.",
+  "Ayarlar → Bileşenler bölümünü aç ve C, C++ ve Arduino araç paketinde “İndir ve kur” ya da “Onar” düğmesine bas. Windows yönetici onayı ister.":
+    "Open Settings → Components and press “Download and install” or “Repair” for the C, C++ and Arduino tool package. Windows asks for administrator approval.",
+  "Paket kurulana kadar dersler, sorular ve kod editörü çalışır; yalnız C, C++ ve Arduino programları çalıştırılamaz.":
+    "Until the package is installed, lessons, questions and the code editor work; only C, C++ and Arduino programs cannot run.",
+  "Sorun sürerse Ayarlar → Bileşenler bölümünde “Onar” düğmesine bas.":
+    "If the problem continues, press “Repair” in Settings → Components.",
+  "Ayarlar → Bileşenler bölümünde “Onar” düğmesine bas. PraxByte, Microsoft Visual C++ kitaplığını Microsoft’un sunucusundan indirip kurar.":
+    "Press “Repair” in Settings → Components. PraxByte downloads the Microsoft Visual C++ library from Microsoft’s server and installs it.",
+  "Durduruldu. İnen bölüm duruyor; kaldığı yerden sürer.":
+    "Stopped. The downloaded part is kept and the download continues from there.",
+  "Paket kuruldu ve doğrulandı. C, C++ ve Arduino laboratuvarlarını açabilirsin.":
+    "The package is installed and verified. You can open the C, C++ and Arduino labs.",
+  "İndirmeyi sürdür": "Continue the download",
+  Onar: "Repair",
+  "İndir ve kur": "Download and install",
+  "Paketin gerektirdiği Microsoft Visual C++ kitaplığı bu bilgisayarda yok. “Onar” kitaplığı da kurar.":
+    "The Microsoft Visual C++ library that the package needs is not on this computer. “Repair” installs the library too.",
+  "İndiriliyor. Ayarlar’ı kapatabilirsin; indirme sürer.":
+    "Downloading. You can close Settings; the download continues.",
+  "Dosyanın bütünlüğü denetleniyor.": "Checking the integrity of the file.",
+  "Kuruluyor. Windows yönetici onayı isterse “Evet”i seç. Kurulum birkaç dakika sürebilir.":
+    "Installing. If Windows asks for administrator approval, choose “Yes”. Installation can take a few minutes.",
+  "Kaldırılıyor. Windows yönetici onayı isteyebilir.":
+    "Removing. Windows may ask for administrator approval.",
+  "Paketin inen bölümü": "Downloaded part of the package",
+  "İşlem sürüyor": "In progress",
+  Onay: "Confirmation",
+  "C, C++ ve Arduino paketi silinecek. Yazdığın dosyalar, derslerin ve ilerlemen durur. Microsoft kitaplığını başka programlar da kullanabildiği için PraxByte onu silmez. Windows yönetici onayı ister.":
+    "The C, C++ and Arduino package will be deleted. The files you wrote, your lessons and your progress stay. PraxByte does not remove the Microsoft library because other programs may use it. Windows asks for administrator approval.",
+  "PraxByte’ın GitHub sayfasından paket indirilecek ve özeti (SHA-256) denetlenecek. İndirme {0}, kurulu hâli yaklaşık 134 MB. Windows bir kez yönetici onayı ister. Paket ücretsizdir; açık kaynak lisansları kurulu klasörde durur.":
+    "The package will be downloaded from PraxByte’s GitHub page and its hash (SHA-256) will be checked. The download is {0}; installed it takes about 134 MB. Windows asks for administrator approval once. The package is free; its open source licences are in the installed folder.",
+  "Önceden indirdiğin praxbyte-derleyici-cpp-wasi-35-2.zip dosyasını seç. PraxByte dosyayı denetler; tanımadığı dosyayı kurmaz. Windows bir kez yönetici onayı ister.":
+    "Choose the praxbyte-derleyici-cpp-wasi-35-2.zip file you downloaded earlier. PraxByte checks the file and does not install one it does not recognise. Windows asks for administrator approval once.",
+  "Bu bilgisayarda Microsoft Visual C++ kitaplığı yok. Kitaplık Microsoft’un sunucusundan indirilip kurulur. Devam edersen Microsoft’un lisans koşullarını kabul etmiş olursun:":
+    "The Microsoft Visual C++ library is not on this computer. It is downloaded from Microsoft’s server and installed. By continuing you accept Microsoft’s licence terms:",
+  "Bu bilgisayarda Microsoft Visual C++ kitaplığı yok. Microsoft’tan indirilen VC_redist.x64.exe dosyası paketle aynı klasörde olmalı. Devam edersen Microsoft’un lisans koşullarını kabul etmiş olursun:":
+    "The Microsoft Visual C++ library is not on this computer. The VC_redist.x64.exe file downloaded from Microsoft must be in the same folder as the package. By continuing you accept Microsoft’s licence terms:",
+  "Dosyayı seç": "Choose the file",
+  "Paketi kaldır": "Remove the package",
+  "Paket kaldırıldı.": "The package was removed.",
+  "Dosyadan kur…": "Install from a file…",
+  "İnen bölümü sil ({0})": "Delete the downloaded part ({0})",
+  "İnen bölüm silindi.": "The downloaded part was deleted.",
+  Doğrula: "Verify",
+  "Paketin bütün dosyaları doğru.": "Every file in the package is correct.",
 };

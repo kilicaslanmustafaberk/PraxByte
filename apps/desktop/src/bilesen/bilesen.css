@@ -13,3 +13,32 @@
 .pb-bilesen-liste p {
   margin: 0;
 }
+.pb-bilesen-islem {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  width: 100%;
+}
+.pb-bilesen-islem [role="status"]:focus {
+  outline: none;
+}
+.pb-bilesen-islem progress {
+  width: min(100%, 360px);
+  accent-color: var(--accent);
+}
+.pb-bilesen-dugmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pb-bilesen-onay {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+.pb-bilesen-adres {
+  overflow-wrap: anywhere;
+  user-select: text;
+}

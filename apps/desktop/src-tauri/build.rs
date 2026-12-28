@@ -140,6 +140,13 @@ fn main() {
             "cpp_iptal",
             "cpp_girdi",
             "cpp_kapat",
+            "bilesen_durum",
+            "bilesen_kur",
+            "bilesen_dosyadan",
+            "bilesen_durdur",
+            "bilesen_dogrula",
+            "bilesen_kaldir",
+            "bilesen_artik_sil",
         ]),
     ))
     .expect("Tauri yapılandırması hazırlanamadı");
