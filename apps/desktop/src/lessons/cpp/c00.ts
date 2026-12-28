@@ -149,7 +149,7 @@ const programVeAlgoritma: LessonContent = {
     {
       heading: "Sözde kod",
       paragraphs: [
-        'Sözde kod (pseudocode), bir algoritmayı herhangi bir dilin yazım kurallarına bağlı kalmadan ama kesin biçimde yazma yoludur. Bu derslerde OKU klavyeden bir değer almayı, YAZ ekrana yazmayı, ← oku ise "soldaki ad, sağdaki değeri alsın" anlamına gelir.',
+        'Sözde kod (pseudocode), bir algoritmayı herhangi bir dilin yazım kurallarına bağlı kalmadan ama kesin biçimde yazma yoludur. Bu derslerde OKU klavyeden bir değer almayı, YAZ ekrana yazmayı, ← oku ise "soldaki ad, sağdaki değeri alsın" anlamına gelir. * çarpma, / bölme işaretidir.',
         "Aşağıdaki sözde kod iki sayının ortalamasını bulur. İlerleyen derslerde aynı algoritmayı C++ ile yazacağız; her sözde kod satırı bir ya da birkaç C++ satırına karşılık gelecek.",
       ],
       code: [
@@ -462,7 +462,7 @@ const programVeAlgoritma: LessonContent = {
           return {
             kind: "predict",
             title: "İndirim algoritmasını izle",
-            prompt: `Bir mağaza ${pct} yüzde indirim uyguluyor. Sözde kodu izle; son satırdan sonra indirim ve fiyat kaç olur?`,
+            prompt: `Bir mağaza yüzde ${pct} indirim uyguluyor. Sözde kodu izle; son satırdan sonra indirim ve fiyat kaç olur?`,
             code: [
               `fiyat ← ${price}`,
               `indirim ← fiyat * ${pct} / 100`,
@@ -674,7 +674,7 @@ const ERRORS: { what: string; kind: string; code?: string[] }[] = [
 
 const KIND_WHY: Record<string, string> = {
   "Derleme hatası":
-    "Derleme hatası, yazım kurallarına uymayan kodda olur ve derleyici programı hiç üretmez.",
+    "Derleme hatası, yazım ya da tür kurallarına uymayan kodda olur ve derleyici programı hiç üretmez.",
   "Bağlama hatası":
     "Bağlama hatası, her dosya ayrı ayrı derlendiği hâlde gereken bir parça (ör. main) bulunamadığında olur.",
   "Çalışma zamanı hatası":
@@ -736,7 +736,7 @@ const derleme: LessonContent = {
     {
       heading: "Dört tür hata",
       paragraphs: [
-        "Bir programda hata dört farklı aşamada ortaya çıkabilir. Hangi aşamada olduğunu bilmek, nerede arayacağını söyler.",
+        "Hatalar, ne zaman ortaya çıktıklarına ve nasıl fark edildiklerine göre dört türe ayrılır. Türünü bilmek, nerede arayacağını söyler.",
       ],
       table: {
         head: ["Hata türü", "Ne zaman", "Kim fark eder", "Örnek"],
@@ -828,8 +828,8 @@ const derleme: LessonContent = {
     {
       heading: "Bu uygulamada derleme",
       paragraphs: [
-        "PraxByte şu aşamada senin yazdığın C++ kodunu derlemez ve çalıştırmaz. Derslerde gösterilen örnek programlar ve beklenen çıktılar, yazarlar tarafından MSVC 14.44 ile /std:c++20 seçeneğiyle derlenip denendi.",
-        "Gerçek, çevrimdışı ve güvenli bir C++ laboratuvarı sonraki aşamada eklenecek. O zamana kadar çıktı tahmini, değer hesaplama ve eksik kod soruları sınırlı denetimle çalışır.",
+        "C++ laboratuvarında kendi yazdığın kodu derleyip çalıştırabilirsin; internet gerekmez. Laboratuvar, C ve C++ derleyici paketini kullanır. Paket kurulu değilse Ayarlar içindeki Bileşenler bölümünden kurulur; indirme yalnız bu adımda gerekir.",
+        "Programın bilgisayarındaki öteki dosyalara dokunamayan ayrı bir alanda çalışır. Çıktı tahmini, değer hesaplama ve eksik kod soruları derleyici paketi olmadan da çözülür.",
       ],
     },
   ],
@@ -1395,6 +1395,7 @@ const problemCozme: LessonContent = {
       heading: "Sıra, karar, tekrar",
       paragraphs: [
         "Her alt problem üç temel yapıyla yazılır. Sıra (sequence): adımlar yazıldığı sırayla bir kez yapılır. Karar (selection): bir koşula göre farklı adım seçilir. Tekrar (iteration): koşul doğru kaldıkça adımlar yinelenir.",
+        "Koşullarda ≤ “küçük ya da eşit”, ≥ “büyük ya da eşit” demektir. Klavyede bu işaretler olmadığından programlama dillerinde <= ve >= yazılır; derslerde iki yazımı da göreceksin.",
         "Aşağıdaki sözde kod üçünü birden kullanır: 1'den n'ye kadar sayıların toplamını bulur ve toplam 100'ü geçerse uyarı yazar.",
       ],
       code: [

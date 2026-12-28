@@ -70,7 +70,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Python'u kendi bilgisayarında kullanmak",
-        "PraxByte'ta Python örnekleri adım adım izlenir ama kendi yazdığın Python kodu henüz çalıştırılamaz. Kendi programını denemek istersen Python'u python.org adresinden kurabilir, dosyanı terminalde python dosya.py komutuyla çalıştırabilirsin. Dersleri tamamlamak için kurulum gerekmez.",
+        "PraxByte'ta örnekleri adım adım izleyebilir, kendi yazdığın kodu da Python laboratuvarında çalıştırabilirsin; internet ya da kurulum gerekmez. PraxByte dışında, kendi dosyalarınla çalışan programlar yazmak istersen Python'u python.org adresinden kurabilir, dosyanı terminalde python dosya.py komutuyla çalıştırabilirsin. Dersleri tamamlamak için bu gerekmez.",
       ),
       bolum(
         "Hangi sürüm?",

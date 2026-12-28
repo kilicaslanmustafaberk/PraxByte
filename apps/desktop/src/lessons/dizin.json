@@ -779,7 +779,7 @@
 {"anahtar":"cpp|magic number","dil":"cpp","en":"magic number","tr":"Sihirli sayı","anlam":"Anlamı yazılmamış, koda gömülü sayı.","dersler":["cpp.c02-sabitler"]},
 {"anahtar":"cpp|macro","dil":"cpp","en":"macro","tr":"Makro","anlam":"#define ile tanımlanan ön işlemci yerine koyması; türü yoktur.","dersler":["cpp.c02-sabitler"]},
 {"anahtar":"cpp|input stream","dil":"cpp","en":"input stream","tr":"Giriş akışı","anlam":"Verinin okunduğu kaynak; std::cin klavyeden okur.","dersler":["cpp.c02-cin","cpp.c06-getline"]},
-{"anahtar":"cpp|extraction operator","dil":"cpp","en":"extraction operator","tr":"Çıkarma işleci","anlam":">> işleci; akıştan bir değer okuyup değişkene yazar.","dersler":["cpp.c02-cin"]},
+{"anahtar":"cpp|extraction operator","dil":"cpp","en":"extraction operator","tr":"Okuma işleci","anlam":">> işleci; akıştan bir değer okuyup değişkene yazar.","dersler":["cpp.c02-cin"]},
 {"anahtar":"cpp|prompt","dil":"cpp","en":"prompt","tr":"İstem","anlam":"Kullanıcıya ne girmesi gerektiğini söyleyen ileti.","dersler":["cpp.c02-cin"]},
 {"anahtar":"cpp|whitespace","dil":"cpp","en":"whitespace","tr":"Boşluk karakterleri","anlam":"Boşluk, sekme ve satır sonu; >> okumadan önce bunları atlar.","dersler":["cpp.c02-cin"]},
 {"anahtar":"cpp|fail state","dil":"cpp","en":"fail state","tr":"Hata durumu","anlam":"Başarısız okumadan sonra akışın girdiği, sonraki okumaları durduran durum.","dersler":["cpp.c02-cin"]},

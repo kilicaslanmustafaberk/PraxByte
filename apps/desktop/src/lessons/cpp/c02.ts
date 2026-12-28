@@ -1723,7 +1723,7 @@ const cinGirdi: LessonContent = {
     {
       heading: "Klavyeden veri almak",
       paragraphs: [
-        "std::cin (character input), <iostream> başlığından gelen giriş akışıdır. >> işleci (extraction operator, çıkarma işleci) akıştan bir değer okur ve sağındaki değişkene yazar: std::cin >> yas;",
+        "std::cin (character input), <iostream> başlığından gelen giriş akışıdır. >> işleci (okuma işleci, extraction operator) akıştan bir değer okur ve sağındaki değişkene yazar: std::cin >> yas;",
         "Program bu satıra gelince durur ve kullanıcının bir değer yazıp Enter'a basmasını bekler. Okumadan önce kullanıcıya ne yazacağını söyleyen bir istem (prompt) yazmak iyi bir alışkanlıktır.",
       ],
       code: prog([
@@ -1863,7 +1863,7 @@ const cinGirdi: LessonContent = {
       meaning: "Verinin okunduğu kaynak; std::cin klavyeden okur.",
     },
     {
-      tr: "Çıkarma işleci",
+      tr: "Okuma işleci",
       en: "extraction operator",
       meaning: ">> işleci; akıştan bir değer okuyup değişkene yazar.",
     },

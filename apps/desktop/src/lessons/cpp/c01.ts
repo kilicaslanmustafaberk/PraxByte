@@ -223,7 +223,7 @@ const ilkProgram: LessonContent = {
     {
       mistake: "Deyimin sonundaki noktalı virgülü unutmak",
       why: "Derleyici deyimin nerede bittiğini anlayamaz. Clang (PraxByte’taki derleyici) o satırın sonunu, MSVC bir sonraki satırı gösterir.",
-      fix: "Her deyimi noktalı virgülle bitir. #include satırına ve } işaretinden sonra noktalı virgül konmaz.",
+      fix: "Her deyimi noktalı virgülle bitir. #include satırının sonuna ve fonksiyonu kapatan } işaretinden sonra noktalı virgül konmaz.",
     },
     {
       mistake: "Tırnak yerine farklı işaret kullanmak",

@@ -162,7 +162,7 @@ export const DERSLER_EN: Record<string, DersCevirisi> = {
       [
         "Pseudocode",
         [
-          'Pseudocode describes an algorithm exactly, without following the writing rules of any language. In these lessons OKU (read) takes a value from the keyboard, YAZ (write) prints to the screen, and the ← arrow means "the name on the left takes the value on the right".',
+          'Pseudocode describes an algorithm exactly, without following the writing rules of any language. In these lessons OKU (read) takes a value from the keyboard, YAZ (write) prints to the screen, and the ← arrow means "the name on the left takes the value on the right". * means multiply and / means divide.',
           "The pseudocode below finds the average of two numbers. Later you will write the same algorithm in C++; each line will become one or a few C++ lines.",
         ],
       ],

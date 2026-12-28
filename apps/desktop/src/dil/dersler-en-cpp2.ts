@@ -39,6 +39,7 @@ export const DERSLER_EN_CPP2: Record<string, DersCevirisi> = {
         "Sequence, decision, repetition",
         [
           "Every subproblem is written with three basic structures. Sequence: the steps are done once, in the order they are written. Selection: a different step is chosen depending on a condition. Iteration: the steps are repeated while the condition is true.",
+          "In conditions, ≤ means “less than or equal to” and ≥ means “greater than or equal to”. Keyboards do not have these signs, so programming languages write <= and >=; you will see both forms in the lessons.",
           "The pseudocode below uses all three: it finds the sum of the numbers from 1 to n and prints a warning if the sum goes over 100.",
         ],
       ],
@@ -181,7 +182,7 @@ export const DERSLER_EN_CPP2: Record<string, DersCevirisi> = {
       [
         "Four kinds of errors",
         [
-          "An error in a program can appear in four different stages. Knowing which stage it is tells you where to look.",
+          "Errors fall into four kinds, depending on when they appear and how they are noticed. Knowing the kind tells you where to look.",
         ],
         [
           ["Kind of error", "When", "Who notices it", "Example"],
@@ -270,8 +271,8 @@ export const DERSLER_EN_CPP2: Record<string, DersCevirisi> = {
       [
         "Compiling in this application",
         [
-          "At this stage PraxByte does not compile or run the C++ code that you write. The sample programs and expected outputs in the lessons were compiled and tried by the authors with MSVC 14.44 and the /std:c++20 option.",
-          "A real, offline and safe C++ lab will be added in a later stage. Until then, the questions about predicting output, calculating values and completing code work with a limited check.",
+          "In the C++ lab you can compile and run the code that you write, without the internet. The lab uses the C and C++ compiler package. If the package is not installed, install it from the Components section in Settings; only this step needs a download.",
+          "Your program runs in a separate area that cannot touch the other files on your computer. The questions about predicting output, calculating values and completing code can be solved without the compiler package too.",
         ],
       ],
     ],
