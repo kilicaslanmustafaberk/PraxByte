@@ -1216,7 +1216,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 ### G02 · Günlük sürüme geçiş
 
-- Durum: 🟢 Tamamlandı
+- Durum: ✅ Tamamlandı ve doğrulandı
 - Öncelik: Yüksek
 - Açıklama: Günlük sürüm 28.12.2026'da 0.9.6'dan 0.9.9-gelistirme7'ye geçti; 0.9.6 geri dönüş için duruyor. Sonraki geçişler çalışma sonunda kendiliğinden yapılır (K86).
 - Bağımlılık: P01
@@ -1284,7 +1284,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 ### G03 · Bekleyen değişikliklerin commit ve push işlemi
 
-- Durum: 🟢 Tamamlandı
+- Durum: ✅ Tamamlandı ve doğrulandı
 - Öncelik: Yüksek
 - Açıklama: Bütün işler `main` dalında; yerel ve uzak eşleşiyor. Gönderim artık her çalışmanın sonunda yapılır (K86).
 - Bağımlılık: Yok
