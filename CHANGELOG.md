@@ -2,6 +2,7 @@
 
 ## 0.9.9-aday (yayımlanmadı)
 
+- Derleyici paketi kurulamadığında gerçek neden, çözüm önerisi ve teknik ayrıntı Türkçe ve İngilizce gösteriliyor. Neden bilinmiyorsa disk ya da izin sorunu denmiyor. Uzun kurulum adımında ne yapıldığı ve geçen süre görünüyor; C, C++ ve devre laboratuvarından Bileşenler bölümüne tek düğmeyle geçiliyor.
 - Profil adı ve simgesi değiştirilebiliyor, ilerleme sıfırlanabiliyor, silinen profil yedeğinden yeni profil olarak geri getirilebiliyor. Yedek almadan önce bekleyen kayıtlar tamamlanıyor.
 - Yardım bölümünden, dersten ve sorudan geri bildirim hazırlanabiliyor. Metin gönderilmeden önce gösteriliyor; panoya ya da dosyaya kaydedilebiliyor.
 - C ve C++ çalışma kaydı, bellek görevleri, osiloskop, robot el, renkli ve adlandırılabilen kablolar, bilgisayar donanımı laboratuvarı ve teknik İngilizce kartları eklendi.

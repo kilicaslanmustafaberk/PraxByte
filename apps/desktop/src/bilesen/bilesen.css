@@ -42,3 +42,22 @@
   overflow-wrap: anywhere;
   user-select: text;
 }
+.pb-bilesen-hata,
+.pb-bilesen-hata [role="alert"] {
+  display: grid;
+  gap: 6px;
+}
+.pb-bilesen-islem :is(ul, ol) {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+}
+.pb-bilesen-islem pre {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pb-bilesen-cevrimdisi ol {
+  margin-top: 6px;
+}

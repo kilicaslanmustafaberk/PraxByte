@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePaketSurumu } from "../bilesen/olay";
 import { type CppAkis, CppServisi } from "../cpplab/api";
 import {
   calismaDurumu,
@@ -73,7 +74,9 @@ export function useArduino(
   const giden = useRef("");
   const son = useRef({ coz, kart, yanki });
   son.current = { coz, kart, yanki };
-  const anahtar = kart && oturum ? `${oturum.profileId}:${oturum.epoch}` : "";
+  const paketSurumu = usePaketSurumu();
+  const anahtar =
+    kart && oturum ? `${oturum.profileId}:${oturum.epoch}:${paketSurumu}` : "";
   const oturumRef = useRef(oturum);
   oturumRef.current = oturum;
   // Derleyici oturumu yalnız devrede kart varken açılır.

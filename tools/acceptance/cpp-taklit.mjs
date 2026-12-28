@@ -49,12 +49,14 @@ export function ornekler() {
 /** Sayfada çalışır. Durum sessionStorage'dadır; belge değişince (Monaco) korunur. */
 function sahteArkaUc({ sqlAdres, izin, ornekler, senaryo, dosyalar, paketHatasi, ogrenciHatasi }) {
 	// Derleyici paketi (0135): indirme `__taklit.bilesen.adim()` ile ilerletilir, kurulum taklittir.
-	const bil = { inen: 0, durum: null, vcEksik: false, sonraki: null, cagri: [] };
+	const bil = { inen: 0, durum: null, vcEksik: false, sonraki: null, cagri: [], asama: null, gecen: 0 };
 	const BOYUT = 52508044;
-	const bilHata = (kod, ileti) => { bil.durum = kod === "durdu" ? "durdu" : "hata"; throw { kod, ileti }; };
+	const bilHata = (kod, ileti, ayrinti) => { bil.durum = kod === "durdu" ? "durdu" : "hata"; throw { kod, ileti, ayrinti }; };
 	const bilKur = async (indir) => {
 		bil.durum = "iniyor"; bil.dur = false;
 		while (indir && bil.inen < BOYUT) { if (bil.dur) bilHata("durdu", "İndirme durduruldu."); await new Promise((r) => setTimeout(r, 20)); }
+		// `asama` verilirse o adımda beklenir (onay ya da Microsoft kitaplığı).
+		while (bil.asama) { bil.durum = bil.asama; await new Promise((r) => setTimeout(r, 20)); }
 		bil.durum = "kuruluyor";
 		await new Promise((r) => setTimeout(r, 300));
 		if (bil.sonraki) { const h = bil.sonraki; bil.sonraki = null; bilHata(...h); }
@@ -281,13 +283,14 @@ function sahteArkaUc({ sqlAdres, izin, ornekler, senaryo, dosyalar, paketHatasi,
 			yaz();
 			return [p.summary, null];
 		},
-		bilesen_durum: () => ({ indirme: bil.durum && { kimlik: "wasi", durum: bil.durum, toplam: BOYUT, inen: bil.inen, hata: null }, boyut: BOYUT, vcEksik: bil.vcEksik, artik: bil.durum === "iniyor" ? 0 : bil.inen, surum: ogrenciHatasi ? null : "35-2", eski: false }),
+		bilesen_durum: () => ({ indirme: bil.durum && { kimlik: "wasi", durum: bil.durum, toplam: BOYUT, inen: bil.inen, hata: null, gecen: bil.gecen }, vcAdres: "https://download.visualstudio.microsoft.com/ornek/VC_redist.x64.exe", vcOzet: "cc0ff0eb", boyut: BOYUT, vcEksik: bil.vcEksik, artik: bil.durum === "iniyor" ? 0 : bil.inen, surum: ogrenciHatasi ? null : "35-2", eski: false }),
 		bilesen_kur: () => { bil.cagri.push("kur"); return bilKur(true); },
 		bilesen_dosyadan: async () => { bil.cagri.push("dosyadan"); if (bil.secimYok) return false; await bilKur(false); return true; },
 		bilesen_durdur: () => { bil.dur = true; },
 		bilesen_dogrula: async () => { bil.cagri.push("dogrula"); if (bil.sonraki) { const [kod, ileti] = bil.sonraki; bil.sonraki = null; throw { kod, ileti }; } },
 		bilesen_kaldir: async () => { bil.cagri.push("kaldir"); bil.durum = "bitti"; ogrenciHatasi = { tur: "wasiYok", mesaj: "yok" }; },
 		bilesen_artik_sil: () => { bil.inen = 0; bil.durum = null; },
+		motor_durum: () => { throw { kod: "motorYok", ileti: "taklit" }; },
 		cpp_durum: () => ({ hazir: !paketHatasi, surum: "20261215", llvm: "23.1.8", dosya: 1, bayt: 1, hata: paketHatasi, kullaniciKodu: t.izin, ogrenciHata: ogrenciHatasi }),
 		cpp_ornekler: () => ornekler.map(({ ad, kaynak, girdi }) => ({ ad, kaynak, girdi })),
 		cpp_ac: async () => { await bekle(t.acilisMs ?? 30); if (paketHatasi && (!t.izin || ogrenciHatasi)) throw t.izin ? ogrenciHatasi : paketHatasi; oturum = ++istek; return [oturum, null]; },

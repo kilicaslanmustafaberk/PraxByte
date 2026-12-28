@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { arizaMetni } from "../../src/bilesen/arizalar.ts";
 import { bilesenler } from "../../src/bilesen/liste.ts";
 
 const bul = (o, id) =>
@@ -57,4 +58,48 @@ test("yazılan Python ve JavaScript sürümleri paketle aynıdır", () => {
       ` ${d["@jitl/quickjs-ng-wasmfile-release-sync"]}`,
     ),
   );
+});
+
+const KAYNAK = readFileSync(
+  new URL("../../src/bilesen/arizalar.ts", import.meta.url),
+  "utf8",
+);
+const KODLAR = [...KAYNAK.matchAll(/case "(\w+)"/g)].map((m) => m[1]);
+const metin = (kod) => {
+  const { ne, coz } = arizaMetni(kod);
+  return [ne, ...coz].join(" ");
+};
+
+test("her kurulum hatası ayrı anlatılır ve çözüm önerir", () => {
+  assert.ok(KODLAR.length >= 20);
+  const gorulen = new Map();
+  for (const k of KODLAR) {
+    const { ne, coz } = arizaMetni(k);
+    assert.ok(ne && coz.length, k);
+    if (k !== "indirme" && k !== "baglantiKesildi") {
+      assert.ok(!gorulen.has(ne), `${k} ile ${gorulen.get(ne)} aynı`);
+      gorulen.set(ne, k);
+    }
+  }
+});
+
+test("nedeni bilinmeyen hatada disk ya da izin sorunu denmez", () => {
+  for (const k of [undefined, "bilinmeyen", "yeniBirKod"])
+    assert.doesNotMatch(metin(k), /disk|boş yer|izin|izni|yetki/i);
+  // curl "yazılamadı" der ama nedenini söylemez.
+  assert.doesNotMatch(metin("diskYazma"), /boş yer|izin|izni|yetki/i);
+});
+
+test("hiçbir öneri Windows güvenliğini kapatmayı söylemez", () => {
+  for (const k of KODLAR)
+    assert.doesNotMatch(
+      metin(k).replaceAll(/(korumasını|Korumayı) kapatma\b/g, ""),
+      /korumayı kapat|korumasını kapat|virüs.*kapat|UAC|yönetici olarak çalıştır/i,
+      k,
+    );
+});
+
+test("yönetici izni gerektiren hatalar okul bilgisayarını anlatır", () => {
+  for (const k of ["onayYok", "yetkiYok", "uacKapali", "politika"])
+    assert.match(metin(k), /öğretmeninden veya sistem yöneticisinden/, k);
 });

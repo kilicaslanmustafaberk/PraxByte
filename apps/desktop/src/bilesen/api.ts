@@ -4,6 +4,8 @@ export interface PaketIslemi {
     durum:
       | "iniyor"
       | "denetleniyor"
+      | "onay"
+      | "kitaplik"
       | "kuruluyor"
       | "kaldiriliyor"
       | "durdu"
@@ -11,6 +13,8 @@ export interface PaketIslemi {
       | "bitti";
     toplam: number;
     inen: number;
+    /** Bu durumda geçen saniye. */
+    gecen: number;
   } | null;
   /** İndirilecek toplam bayt. */
   boyut: number;
@@ -19,6 +23,9 @@ export interface PaketIslemi {
   artik: number;
   surum: string | null;
   eski: boolean;
+  /** Microsoft dosyasının sabit adresi ve SHA-256 özeti. */
+  vcAdres: string;
+  vcOzet: string;
 }
 async function cagir<T>(komut: string) {
   const { invoke } = await import("@tauri-apps/api/core");
@@ -34,6 +41,6 @@ export const paketKaldir = () => cagir<void>("bilesen_kaldir");
 export const paketArtikSil = () => cagir<void>("bilesen_artik_sil");
 
 export const suruyor = (d: PaketIslemi | null) =>
-  /^(iniyor|denetleniyor|kuruluyor|kaldiriliyor)$/.test(
+  /^(iniyor|denetleniyor|onay|kitaplik|kuruluyor|kaldiriliyor)$/.test(
     d?.indirme?.durum ?? "",
   );

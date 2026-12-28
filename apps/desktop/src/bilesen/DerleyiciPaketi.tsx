@@ -3,9 +3,33 @@ import { CevrimdisiNotu } from "../app/CevrimdisiNotu";
 import { hataMetni } from "../app/hataMetni";
 import { cev } from "../dil";
 import * as A from "./api";
+import { arizaMetni, type PaketHatasi } from "./arizalar";
 import type { Durum } from "./liste";
+import { paketDegisti } from "./olay";
 
 type Onay = "" | "kur" | "dosyadan" | "kaldir";
+/** İnternetsiz kurulum için paketin indirildiği sayfa. */
+const PAKET_SAYFASI =
+  "https://github.com/kilicaslanmustafaberk/PraxByte/releases/tag/derleyici-wasi-35-2";
+const sure = (s: number) =>
+  s < 60
+    ? cev("{0} sn", String(s))
+    : cev("{0} dk {1} sn", String(Math.floor(s / 60)), String(s % 60));
+const DURUM: Record<string, () => string> = {
+  iniyor: () => cev("İndiriliyor. Ayarlar’ı kapatabilirsin; indirme sürer."),
+  denetleniyor: () => cev("Dosyanın bütünlüğü denetleniyor."),
+  onay: () =>
+    cev(
+      "Windows’un yönetici izni bekleniyor. Açılan pencerede “Evet”i seç. Pencereyi göremiyorsan görev çubuğuna bak.",
+    ),
+  kitaplik: () =>
+    cev(
+      "Microsoft Visual C++ kitaplığı kuruluyor. Bu adım 5 dakika kadar sürebilir; bilgisayarı kapatma. PraxByte’ı kullanmayı sürdürebilirsin.",
+    ),
+  kuruluyor: () =>
+    cev("Paketin dosyaları kuruluyor ve doğrulanıyor. Çoğu zaman kısa sürer."),
+  kaldiriliyor: () => cev("Paket kaldırılıyor."),
+};
 const odakla = (e: HTMLElement | null) => e?.focus();
 
 /** Derleyici paketinin işlemleri: indirme, dosyadan kurma, doğrulama, onarma ve kaldırma (0135). */
@@ -21,13 +45,10 @@ export function DerleyiciPaketi(p: {
   const [onay, setOnay] = useState<Onay>("");
   const [is, setIs] = useState(false);
   const [duyuru, setDuyuru] = useState("");
-  const [hata, setHata] = useState("");
+  const [hata, setHata] = useState<PaketHatasi | null>(null);
   const duyuruYeri = useRef<HTMLParagraphElement>(null);
   const oku = useCallback(
-    () =>
-      A.paketDurumu().then(setD, (e) =>
-        setHata((e as { ileti?: string }).ileti ?? hataMetni(e)),
-      ),
+    () => A.paketDurumu().then(setD, (e) => setHata({ ayrinti: hataMetni(e) })),
     [],
   );
   useEffect(() => void oku(), [oku]);
@@ -45,17 +66,17 @@ export function DerleyiciPaketi(p: {
 
   const yap = async (islem: () => Promise<unknown>, bitti: string) => {
     setOnay("");
-    setHata("");
+    setHata(null);
     setDuyuru("");
     setIs(true);
     duyuruYeri.current?.focus();
     try {
       if ((await islem()) !== false) setDuyuru(bitti);
     } catch (e) {
-      const h = e as { kod?: string; ileti?: string };
+      const h = e as PaketHatasi;
       if (h.kod === "durdu")
         setDuyuru(cev("Durduruldu. İnen bölüm duruyor; kaldığı yerden sürer."));
-      else setHata(h.ileti ?? hataMetni(e));
+      else setHata(h.kod ? h : { ayrinti: hataMetni(e) });
     } finally {
       setIs(false);
       await oku();
@@ -67,7 +88,10 @@ export function DerleyiciPaketi(p: {
   );
   const kur = (islem: () => Promise<unknown>) => async () => {
     const r = await islem();
-    if (r !== false) p.dogrulandi(true);
+    if (r !== false) {
+      p.dogrulandi(true);
+      paketDegisti();
+    }
     return r;
   };
   const dugme = (yazi: string, tikla: () => void, birincil = false) => (
@@ -81,6 +105,7 @@ export function DerleyiciPaketi(p: {
   );
 
   const i = d?.indirme;
+  const ariza = arizaMetni(hata?.kod);
   const eksikVar = p.durum === "bozuk" || (p.durum === "kurulu" && d?.vcEksik);
   const kurYazisi = d?.artik
     ? cev("İndirmeyi sürdür")
@@ -100,21 +125,28 @@ export function DerleyiciPaketi(p: {
         </p>
       )}
       <p role="status" ref={duyuruYeri} tabIndex={-1}>
-        {suruyor && i
-          ? i.durum === "iniyor"
-            ? cev("İndiriliyor. Ayarlar’ı kapatabilirsin; indirme sürer.")
-            : i.durum === "denetleniyor"
-              ? cev("Dosyanın bütünlüğü denetleniyor.")
-              : i.durum === "kuruluyor"
-                ? cev(
-                    "Kuruluyor. Windows yönetici onayı isterse “Evet”i seç. Kurulum birkaç dakika sürebilir.",
-                  )
-                : cev("Kaldırılıyor. Windows yönetici onayı isteyebilir.")
-          : is
-            ? cev("Çalışıyor…")
-            : duyuru}
+        {suruyor && i ? DURUM[i.durum]?.() : is ? cev("Çalışıyor…") : duyuru}
       </p>
-      {hata && <p role="alert">{hata}</p>}
+      {hata && (
+        <div className="pb-bilesen-hata">
+          <div role="alert">
+            <p>
+              <strong>{ariza.ne}</strong>
+            </p>
+            <ul>
+              {ariza.coz.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </div>
+          {(hata.ayrinti || hata.kod) && (
+            <details>
+              <summary>{cev("Teknik ayrıntı")}</summary>
+              <pre>{[hata.kod, hata.ayrinti].filter(Boolean).join("\n")}</pre>
+            </details>
+          )}
+        </div>
+      )}
       {suruyor && i ? (
         <>
           {i.durum === "iniyor" && (
@@ -130,6 +162,12 @@ export function DerleyiciPaketi(p: {
             />
           ) : (
             <progress aria-label={cev("İşlem sürüyor")} />
+          )}
+          {/* Canlı bölgenin dışındadır; ekran okuyucu her saniye okumaz. */}
+          {i.gecen >= 5 && i.durum !== "iniyor" && (
+            <p className="pb-field-note">
+              {cev("Bu adımda geçen süre: {0}", sure(i.gecen))}
+            </p>
           )}
           {(i.durum === "iniyor" || i.durum === "denetleniyor") &&
             dugme(cev("Durdur"), () => void A.paketDurdur().then(oku))}
@@ -175,6 +213,49 @@ export function DerleyiciPaketi(p: {
                   </span>
                 </p>
               )}
+              <p>
+                {cev(
+                  "Yönetici izni yoksa kurulum tamamlanmaz. Okul bilgisayarı kullanıyorsan önce öğretmenine veya sistem yöneticisine sor.",
+                )}
+              </p>
+              {onay === "dosyadan" && (
+                <details className="pb-bilesen-cevrimdisi">
+                  <summary>{cev("Dosyaları nereden bulurum?")}</summary>
+                  <ol>
+                    <li>
+                      {cev(
+                        "İnterneti olan bir bilgisayarda paketi PraxByte’ın GitHub sayfasından indir:",
+                      )}{" "}
+                      <span className="pb-bilesen-adres">{PAKET_SAYFASI}</span>
+                    </li>
+                    {d.vcEksik && (
+                      <>
+                        <li>
+                          {cev(
+                            "VC_redist.x64.exe dosyasını Microsoft’un sunucusundaki şu adresten indir:",
+                          )}{" "}
+                          <span className="pb-bilesen-adres">{d.vcAdres}</span>
+                        </li>
+                        <li>
+                          {cev(
+                            "Doğrulamak için dosyaya sağ tıkla, Özellikler → Dijital İmzalar bölümünde “Microsoft Corporation” yazdığını gör. PraxByte da özetini denetler ve farklı dosyayı çalıştırmaz. Beklenen SHA-256:",
+                          )}{" "}
+                          <code className="pb-bilesen-adres">{d.vcOzet}</code>
+                        </li>
+                      </>
+                    )}
+                    <li>
+                      {d.vcEksik
+                        ? cev(
+                            "İki dosyayı bu bilgisayarda aynı klasöre koy. Adlarını değiştirme, ZIP’i açma.",
+                          )
+                        : cev(
+                            "Dosyayı bu bilgisayara kopyala. Adını değiştirme, ZIP’i açma.",
+                          )}
+                    </li>
+                  </ol>
+                </details>
+              )}
               {onay === "kur" && <CevrimdisiNotu />}
             </>
           )}
@@ -189,7 +270,11 @@ export function DerleyiciPaketi(p: {
                   )
                 : dugme(
                     cev("Paketi kaldır"),
-                    () => void yap(A.paketKaldir, cev("Paket kaldırıldı.")),
+                    () =>
+                      void yap(
+                        () => A.paketKaldir().then(paketDegisti),
+                        cev("Paket kaldırıldı."),
+                      ),
                     true,
                   )}
             {dugme(cev("Vazgeç"), () => {

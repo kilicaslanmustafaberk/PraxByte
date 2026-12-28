@@ -404,6 +404,12 @@ async function yalnizWasi(t) {
 async function ogrenciPaketsiz(t) {
 	await t.tikla(t.metin("Kopyala ve düzenle"));
 	await t.bekle(`document.body.innerText.includes("Derleyici paketi kurulu değil")`);
+	// Uyarıdan doğrudan Ayarlar → Bileşenler açılır, Esc ile laboratuvara dönülür (0135-B).
+	await t.tikla(t.metin("Bileşenler bölümünü aç"));
+	await t.bekle(`document.getElementById("pb-set-tab-bilesenler")?.getAttribute("aria-selected") === "true"`);
+	await t.bekle(`document.querySelector('[data-bilesen="wasi"]')`);
+	await t.tus("Escape");
+	await t.bekle(`!document.getElementById("pb-set-tab-bilesenler")`);
 	await t.tus("F5");
 	assert.ok(!(await t.d(hazir)));
 	assert.equal(await t.d("__taklit.derlenen.length"), 0);

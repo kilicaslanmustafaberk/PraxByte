@@ -1,3 +1,4 @@
+import { BilesenDugmesi } from "../bilesen/BilesenDugmesi";
 import { cikisKodu, hataBasligi } from "../cpplab/bicim";
 import { tuzakAciklamasi } from "../cpplab/tuzak";
 import type { Tani } from "../cpplab/types";
@@ -96,6 +97,7 @@ export function CKonsol(p: {
             )}
           </p>
           <p className="pb-js-ozgun">{paket.mesaj}</p>
+          {/^(paket|wasi)/.test(paket.tur) && <BilesenDugmesi />}
         </div>
       )}
       {!d.derleme?.basarili &&

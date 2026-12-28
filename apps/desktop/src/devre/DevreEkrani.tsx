@@ -4,6 +4,7 @@ import { useLabKisayollari } from "../app/labKisayol";
 import { type Screen, Shell } from "../app/Shell";
 import { editorViewOptions } from "../app/settings";
 import { getSettings } from "../app/settingsStore";
+import { BilesenDugmesi } from "../bilesen/BilesenDugmesi";
 import { hataMaddesi } from "../cpplab/hataRehberi";
 import { tuzakAciklamasi } from "../cpplab/tuzak";
 import type { Tani } from "../cpplab/types";
@@ -1298,11 +1299,14 @@ export default function DevreEkrani(props: {
                 <div role="alert">
                   <p>{paketHatasi.mesaj}</p>
                   {/^(paket|wasi)/.test(paketHatasi.tur) && (
-                    <p>
-                      {cev(
-                        "Devre kurma ve ölçme bu paket olmadan da çalışır; yalnız Arduino kodun derlenemez. Paketi Ayarlar → Bileşenler bölümünden kurabilirsin.",
-                      )}
-                    </p>
+                    <>
+                      <p>
+                        {cev(
+                          "Devre kurma ve ölçme bu paket olmadan da çalışır; yalnız Arduino kodun derlenemez. Paketi Ayarlar → Bileşenler bölümünden kurabilirsin.",
+                        )}
+                      </p>
+                      <BilesenDugmesi />
+                    </>
                   )}
                 </div>
               )}

@@ -8136,10 +8136,6 @@ export const ARAYUZ_EN: Record<string, string> = {
   "İndiriliyor. Ayarlar’ı kapatabilirsin; indirme sürer.":
     "Downloading. You can close Settings; the download continues.",
   "Dosyanın bütünlüğü denetleniyor.": "Checking the integrity of the file.",
-  "Kuruluyor. Windows yönetici onayı isterse “Evet”i seç. Kurulum birkaç dakika sürebilir.":
-    "Installing. If Windows asks for administrator approval, choose “Yes”. Installation can take a few minutes.",
-  "Kaldırılıyor. Windows yönetici onayı isteyebilir.":
-    "Removing. Windows may ask for administrator approval.",
   "Paketin inen bölümü": "Downloaded part of the package",
   "İşlem sürüyor": "In progress",
   Onay: "Confirmation",
@@ -8161,4 +8157,125 @@ export const ARAYUZ_EN: Record<string, string> = {
   "İnen bölüm silindi.": "The downloaded part was deleted.",
   Doğrula: "Verify",
   "Paketin bütün dosyaları doğru.": "Every file in the package is correct.",
+  "Bileşenler bölümünü aç": "Open Components",
+  "Okul bilgisayarı kullanıyorsan öğretmeninden veya sistem yöneticisinden yardım isteyebilirsin.":
+    "If you are using a school computer, you can ask your teacher or the system administrator for help.",
+  "Dersler, sorular ve öteki laboratuvarlar bu paket olmadan da çalışır.":
+    "Lessons, questions and the other labs work without this package.",
+  "İnen dosya duruyor; yeniden denersen baştan inmez.":
+    "The downloaded file is kept; trying again does not download it from the start.",
+  "Biraz bekleyip yeniden dene.": "Wait a moment and try again.",
+  "Yönetici izni verilmediği için kurulum yapılmadı. Bilgisayarında hiçbir şey değişmedi.":
+    "Nothing was installed because administrator permission was not given. Nothing on your computer changed.",
+  "Yeniden dene ve Windows sorduğunda “Evet”i seç. Pencere iki dakika yanıtsız kalırsa kendiliğinden kapanır.":
+    "Try again and choose “Yes” when Windows asks. The window closes by itself if it is not answered for two minutes.",
+  "Bu bileşenin kurulması için yönetici izni gerekiyor.":
+    "Installing this component needs administrator permission.",
+  "Bu işlem yönetici izni istiyor ama bu bilgisayarda Windows’un izin penceresi kapalı. PraxByte izin isteyemedi.":
+    "This action needs administrator permission, but the Windows permission window is turned off on this computer. PraxByte could not ask for permission.",
+  "Bilgisayarı yöneten kişi bu ayarı denetlemeli ya da bileşeni kendi hesabından kurmalı.":
+    "The person who manages the computer should check this setting or install the component from their own account.",
+  "Windows’un güvenlik ayarları ya da bir güvenlik programı kurulumu engelledi.":
+    "Windows security settings or a security program blocked the installation.",
+  "Güvenlik korumasını kapatma. Bilgisayarı yöneten kişiye aşağıdaki teknik ayrıntıyı göster.":
+    "Do not turn off security protection. Show the technical details below to the person who manages the computer.",
+  "Yönetici izni alındı ama Windows, Program Files klasörüne yazılmasına izin vermedi.":
+    "Administrator permission was given, but Windows did not allow writing to the Program Files folder.",
+  "Klasörün izinlerini bilgisayarı yöneten kişi denetlemeli. Teknik ayrıntıyı ona göster.":
+    "The person who manages the computer should check the folder permissions. Show them the technical details.",
+  "Diskte yeterli boş yer yok.": "There is not enough free space on the disk.",
+  "Kurulum için yaklaşık 1,1 GB boş yer aç, sonra yeniden dene. Kurulum bitince geçici dosyalar silinir.":
+    "Free about 1.1 GB for the installation, then try again. Temporary files are deleted when the installation finishes.",
+  "Paket şu anda kullanılıyor; değiştirilemedi.":
+    "The package is in use, so it could not be changed.",
+  "Çalışan programını durdur, C, C++ ve devre laboratuvarlarından çık ve yeniden dene.":
+    "Stop your running program, leave the C, C++ and circuit labs, and try again.",
+  "Sorun sürerse bilgisayarı yeniden başlat.":
+    "If the problem continues, restart the computer.",
+  "Başka bir indirme ya da kurulum sürüyor.":
+    "Another download or installation is running.",
+  "O işlem bitince yeniden dene.": "Try again when it finishes.",
+  "Windows şu anda başka bir programı kuruyor.":
+    "Windows is installing another program right now.",
+  "O kurulum bitince yeniden dene.":
+    "Try again when that installation finishes.",
+  "Paketin gerektirdiği Microsoft Visual C++ kitaplığı kurulamadı.":
+    "The Microsoft Visual C++ library that the package needs could not be installed.",
+  "Bilgisayarı yeniden başlatıp yeniden dene.":
+    "Restart the computer and try again.",
+  "Yine olmazsa kitaplığı Microsoft’un sitesinden kur, sonra buraya dönüp yeniden dene.":
+    "If it still fails, install the library from Microsoft’s site, then come back and try again.",
+  "Bu bilgisayarda Microsoft Visual C++ kitaplığı yok ve VC_redist.x64.exe dosyası paketin yanında bulunamadı.":
+    "The Microsoft Visual C++ library is not on this computer, and VC_redist.x64.exe was not found next to the package.",
+  "Dosyayı “Dosyadan kur” bölümünde yazan Microsoft adresinden indir ve paketle aynı klasöre koy.":
+    "Download the file from the Microsoft address shown under “Install from a file” and put it in the same folder as the package.",
+  "İnternet varsa “İndir ve kur” ikisini de kendisi alır.":
+    "With an internet connection, “Download and install” gets both files by itself.",
+  "Paketin yanındaki VC_redist.x64.exe, PraxByte’ın beklediği dosya değil. Güvenlik için çalıştırılmadı.":
+    "The VC_redist.x64.exe next to the package is not the file PraxByte expects. It was not run, for safety.",
+  "Dosyayı “Dosyadan kur” bölümünde yazan Microsoft adresinden yeniden indir.":
+    "Download the file again from the Microsoft address shown under “Install from a file”.",
+  "Seçtiğin dosya PraxByte’ın beklediği paket değil ya da eksik inmiş. Hiçbir şey kurulmadı.":
+    "The file you chose is not the package PraxByte expects, or it was not downloaded completely. Nothing was installed.",
+  "Paketi PraxByte’ın GitHub sayfasından yeniden indir; ZIP dosyasını açma ve içini değiştirme.":
+    "Download the package again from PraxByte’s GitHub page; do not extract the ZIP file or change its contents.",
+  "Seçtiğin dosya okunamadı.": "The file you chose could not be read.",
+  "Dosya USB bellekteyse belleği çıkarma; dosyayı bilgisayara kopyalayıp yeniden seç.":
+    "If the file is on a USB drive, keep the drive connected; copy the file to the computer and choose it again.",
+  "Paket bozuk ya da eksik. Güvenlik için kullanılmaz.":
+    "The package is damaged or incomplete. It is not used, for safety.",
+  "“Onar” ya da “İndir ve kur” düğmesine bas; paket yeniden indirilir.":
+    "Choose “Repair” or “Download and install”; the package is downloaded again.",
+  "İnen dosya beklenen dosyayla aynı değildi ve silindi.":
+    "The downloaded file did not match the expected file and was deleted.",
+  "Yeniden indir.": "Download it again.",
+  "Paket açıldı ama dosyaları doğrulanamadı. Kurulum geri alındı.":
+    "The package was extracted, but its files could not be verified. The installation was undone.",
+  "Yine olursa bir güvenlik programı dosyalardan birini engellemiş olabilir. Korumayı kapatma; bilgisayarı yöneten kişiye danış.":
+    "If it happens again, a security program may have blocked one of the files. Do not turn off protection; ask the person who manages the computer.",
+  "İnen dosya bu bilgisayara yazılamadı.":
+    "The downloaded file could not be written to this computer.",
+  "PraxByte’ı kapatıp yeniden aç ve yeniden dene. Sorun sürerse teknik ayrıntıyı bildir.":
+    "Close and reopen PraxByte, then try again. If the problem continues, report the technical details.",
+  "İndirme sunucusuna bağlanılamadı.":
+    "Could not connect to the download server.",
+  "İnternet bağlantını denetleyip yeniden dene.":
+    "Check your internet connection and try again.",
+  "Okul ağı bu siteyi engelliyor olabilir. Paketi başka bir yerde indirip “Dosyadan kur” ile kurabilirsin.":
+    "The school network may block this site. You can download the package somewhere else and use “Install from a file”.",
+  "İndirme yarıda kaldı.": "The download did not finish.",
+  "İnen bölüm duruyor. “İndirmeyi sürdür” kaldığı yerden devam eder.":
+    "The downloaded part is kept. “Resume download” continues from where it stopped.",
+  "Sunucu dosyayı şu anda vermiyor.":
+    "The server is not providing the file right now.",
+  "Daha sonra yeniden dene.": "Try again later.",
+  "Sunucuyla güvenli bağlantı kurulamadı.":
+    "A secure connection to the server could not be made.",
+  "Bilgisayarın tarih ve saatini denetle.":
+    "Check the computer’s date and time.",
+  "İşlem tamamlanamadı ve nedeni belirlenemedi.":
+    "The action could not be completed, and the cause could not be determined.",
+  "{0} sn": "{0} s",
+  "{0} dk {1} sn": "{0} min {1} s",
+  "Windows’un yönetici izni bekleniyor. Açılan pencerede “Evet”i seç. Pencereyi göremiyorsan görev çubuğuna bak.":
+    "Waiting for Windows administrator permission. Choose “Yes” in the window that opens. If you cannot see it, check the taskbar.",
+  "Microsoft Visual C++ kitaplığı kuruluyor. Bu adım 5 dakika kadar sürebilir; bilgisayarı kapatma. PraxByte’ı kullanmayı sürdürebilirsin.":
+    "Installing the Microsoft Visual C++ library. This step can take about 5 minutes; do not turn off the computer. You can keep using PraxByte.",
+  "Paketin dosyaları kuruluyor ve doğrulanıyor. Çoğu zaman kısa sürer.":
+    "Installing and verifying the package files. This is usually quick.",
+  "Paket kaldırılıyor.": "Removing the package.",
+  "Bu adımda geçen süre: {0}": "Time spent on this step: {0}",
+  "Yönetici izni yoksa kurulum tamamlanmaz. Okul bilgisayarı kullanıyorsan önce öğretmenine veya sistem yöneticisine sor.":
+    "The installation cannot finish without administrator permission. If you are using a school computer, ask your teacher or the system administrator first.",
+  "Dosyaları nereden bulurum?": "Where do I get the files?",
+  "İnterneti olan bir bilgisayarda paketi PraxByte’ın GitHub sayfasından indir:":
+    "On a computer with internet, download the package from PraxByte’s GitHub page:",
+  "VC_redist.x64.exe dosyasını Microsoft’un sunucusundaki şu adresten indir:":
+    "Download VC_redist.x64.exe from this address on Microsoft’s server:",
+  "Doğrulamak için dosyaya sağ tıkla, Özellikler → Dijital İmzalar bölümünde “Microsoft Corporation” yazdığını gör. PraxByte da özetini denetler ve farklı dosyayı çalıştırmaz. Beklenen SHA-256:":
+    "To verify it, right-click the file and check that Properties → Digital Signatures shows “Microsoft Corporation”. PraxByte also checks its hash and does not run a different file. Expected SHA-256:",
+  "İki dosyayı bu bilgisayarda aynı klasöre koy. Adlarını değiştirme, ZIP’i açma.":
+    "Put both files in the same folder on this computer. Do not rename them or extract the ZIP.",
+  "Dosyayı bu bilgisayara kopyala. Adını değiştirme, ZIP’i açma.":
+    "Copy the file to this computer. Do not rename it or extract the ZIP.",
 };

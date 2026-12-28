@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CIzSonucu } from "../bellek/CIzPaneli";
 import { cIzCoz } from "../bellek/cIzCoz";
 import { IzlenemezC, type IzNedeni, izliC } from "../bellek/cIzle";
+import { usePaketSurumu } from "../bilesen/olay";
 import { type CppAkis, CppServisi } from "../cpplab/api";
 import {
   calismaDurumu,
@@ -50,7 +51,11 @@ export function useCKosu() {
   /** Yeni koşu numarayı artırır; eski koşunun geç gelen yanıtı böylece atılır. */
   const no = useRef(0);
   const istek = useRef<number | null>(null);
-  const anahtar = oturum ? `${oturum.profileId}:${oturum.epoch}` : "";
+  // Paket kurulunca yeniden bağlanılır.
+  const paketSurumu = usePaketSurumu();
+  const anahtar = oturum
+    ? `${oturum.profileId}:${oturum.epoch}:${paketSurumu}`
+    : "";
   const oturumRef = useRef(oturum);
   oturumRef.current = oturum;
   useEffect(() => {

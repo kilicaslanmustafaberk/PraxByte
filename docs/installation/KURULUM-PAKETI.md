@@ -35,7 +35,7 @@ Dil seçimi, hoş geldin, klasör, başlat menüsü, ilerleme ve bitiş sayfalar
 Tauri, NSIS araçlarını ilk üretimde internetten alır: `nsis-3.13.zip` (github.com/tauri-apps/binary-releases) ve `nsis_tauri_utils.zip` 0.6.1 (github.com/tauri-apps/nsis-tauri-utils). Özetleri Tauri CLI içinde sabittir ve indirme sırasında doğrulanır. Araçlar yoksa komut durur; `--indir` yalnız proje sahibinin izniyle eklenir.
 
 ```powershell
-node tools/surum/paket.mjs --uret --aday=0.9.9-gelistirme9
+node tools/surum/paket.mjs --uret --aday=0.9.9-gelistirme10
 ```
 
 `--aday`, EXE, `nasm`, `Lisanslar`, kurulum dosyası ve kaynak parmak iziyle bir aday klasörü oluşturur.
@@ -63,7 +63,7 @@ Kurulan `praxbyte.exe`, aday klasöründekinden 3 bayt farklıdır: Tauri paket 
 
 ## Bilinen sınırlar
 
-- Ağı açık Sandbox'ta pencere hemen açıldı ama ilk görüntü yaklaşık 11 saniye sonra geldi. Yazılımla çizimde 0,9 saniye, ağı kapalı ikinci Sandbox'ta 0,7 ile 0,8 saniye ölçüldü. Sanal ekran kartı olası nedendir; kesinleşmedi.
+- Ağı açık Sandbox'ta pencere hemen açıldı ama ilk görüntü yaklaşık 11 saniye sonra geldi. Yazılımla çizimde 0,9 saniye, ağı kapalı ikinci Sandbox'ta 0,7 ile 0,8 saniye ölçüldü. 0135-B'de aynı temiz oturumda art arda ölçüldü: olağan çizimle ilk içerik 10,4, 9,0 ve 9,7 saniyede, yazılımla çizimle iki kez 0,9 saniyede geldi. Pencerenin koyu zemini hepsinde 0,5 ile 0,6 saniyede göründü. Gecikme Sandbox'ın sanal ekran kartındaki çizim yolundadır. Gerçek bilgisayarda böyle bir gecikme ölçülmedi; bu yüzden yazılımla çizim zorunlu yapılmadı.
 - Yükseltmede "Önce eski sürümü kaldır, sonra kur" seçili gelir. Bu, Tauri şablonunun davranışıdır; iki yol da veriyi korur.
 - Kurulum dili hatırlanır; kaldırıp yeniden kurunca dil sorulmaz.
 - Bazı cümleler NSIS'in kendi metnidir ("düğmesine basın") ve uygulamanın diliyle aynı değildir.

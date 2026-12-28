@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tauri::State;
 use windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
 use windows_sys::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_ANY, RegGetValueW};
@@ -45,17 +45,21 @@ pub struct Indirici {
 #[serde(rename_all = "camelCase")]
 pub struct Indirme {
     kimlik: String,
-    /// `iniyor`, `denetleniyor`, `kuruluyor`, `kaldiriliyor`, `durdu`, `hata` ya da `bitti`.
+    /// `iniyor`, `denetleniyor`, `onay`, `kitaplik`, `kuruluyor`, `kaldiriliyor`, `durdu`, `hata`, `bitti`.
     durum: &'static str,
     toplam: u64,
     inen: u64,
     hata: Option<Hata>,
+    /// Bu durumda geçen süre (saniye); uzun adımda ekranda gösterilir.
+    gecen: u64,
+    #[serde(skip)]
+    basladi: Instant,
 }
 impl Indirme {
     fn suruyor(&self) -> bool {
         matches!(
             self.durum,
-            "iniyor" | "denetleniyor" | "kuruluyor" | "kaldiriliyor"
+            "iniyor" | "denetleniyor" | "onay" | "kitaplik" | "kuruluyor" | "kaldiriliyor"
         )
     }
 }
@@ -81,7 +85,7 @@ fn genis(s: &str) -> Vec<u16> {
     s.encode_utf16().chain([0]).collect()
 }
 
-fn bos_disk(yol: &Path) -> Option<u64> {
+pub(crate) fn bos_disk(yol: &Path) -> Option<u64> {
     // Klasör henüz yoksa var olan en yakın üst klasöre bakılır.
     let k = yol.ancestors().find(|k| k.is_dir())?;
     let mut n = 0u64;
@@ -96,7 +100,7 @@ fn bos_disk(yol: &Path) -> Option<u64> {
     (ok != 0).then_some(n)
 }
 
-fn kayit(alt: &str, ad: &str, t: &mut [u8]) -> Option<usize> {
+pub(crate) fn kayit(alt: &str, ad: &str, t: &mut [u8]) -> Option<usize> {
     let mut n = u32::try_from(t.len()).ok()?;
     let r = unsafe {
         RegGetValueW(
@@ -157,15 +161,31 @@ pub(crate) fn sistem_programi(ad: &str) -> PathBuf {
 
 /// curl'ün çıkış kodunu öğrencinin yapabileceği işe çevirir.
 fn curl_hatasi(kod: Option<i32>) -> Hata {
-    let ileti = match kod {
-        Some(5..=7) => "Sunucuya bağlanılamadı. İnternet bağlantını denetleyip yeniden dene.",
-        Some(23) => "Dosya diske yazılamadı. Boş yeri denetle.",
-        Some(28) => "Bağlantı çok yavaş ya da kesik. İnen bölüm duruyor; sonra sürdürebilirsin.",
-        Some(22) => "Sunucu dosyayı vermedi. Daha sonra yeniden dene.",
-        Some(35 | 60) => "Güvenli bağlantı kurulamadı. Bilgisayarın saatini denetle.",
-        _ => "İndirme yarıda kaldı. İnen bölüm duruyor; sürdürebilirsin.",
+    let (tur, ileti) = match kod {
+        Some(5..=7) => (
+            "baglantiYok",
+            "Sunucuya bağlanılamadı. İnternet bağlantını denetleyip yeniden dene.",
+        ),
+        // Neden bilinmiyor: disk dolu olabilir, klasör yazmaya kapalı olabilir. Boş yer indirmeden önce ölçülür.
+        Some(23) => ("diskYazma", "Dosya bu bilgisayara yazılamadı."),
+        Some(18 | 28 | 52 | 55 | 56) => (
+            "baglantiKesildi",
+            "Bağlantı çok yavaş ya da kesik. İnen bölüm duruyor; sonra sürdürebilirsin.",
+        ),
+        Some(22) => ("sunucu", "Sunucu dosyayı vermedi. Daha sonra yeniden dene."),
+        Some(35 | 60) => (
+            "guvenliBaglanti",
+            "Güvenli bağlantı kurulamadı. Bilgisayarın saatini denetle.",
+        ),
+        _ => (
+            "indirme",
+            "İndirme yarıda kaldı. İnen bölüm duruyor; sürdürebilirsin.",
+        ),
     };
-    hata("indirme", ileti)
+    hata(tur, ileti).ayrintili(format!(
+        "curl {}",
+        kod.map_or("?".into(), |k| k.to_string())
+    ))
 }
 
 /// Dosyayı kaldığı yerden indirir, denetler ve ancak doğruysa asıl adını verir.
@@ -290,10 +310,19 @@ fn motoru_kur(zip: &Path, motor: &Path) -> Result<(), Hata> {
 
 impl Indirici {
     pub fn durum(&self) -> Option<Indirme> {
-        self.durum.lock().unwrap_or_else(|e| e.into_inner()).clone()
+        let mut d = self.durum.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        if let Some(i) = &mut d {
+            i.gecen = i.basladi.elapsed().as_secs();
+        }
+        d
     }
-    fn yaz(&self, i: Indirme) {
-        *self.durum.lock().unwrap_or_else(|e| e.into_inner()) = Some(i);
+    fn yaz(&self, mut i: Indirme) {
+        let mut d = self.durum.lock().unwrap_or_else(|e| e.into_inner());
+        // Aynı durum sürüyorsa süre baştan başlamaz.
+        if let Some(o) = d.as_ref().filter(|o| o.durum == i.durum) {
+            i.basladi = o.basladi;
+        }
+        *d = Some(i);
     }
     pub(crate) fn suruyor(&self) -> bool {
         self.durum().is_some_and(|d| d.suruyor())
@@ -318,6 +347,8 @@ impl Indirici {
             toplam,
             inen: 0,
             hata: None,
+            gecen: 0,
+            basladi: Instant::now(),
         };
         {
             let mut d = self.durum.lock().unwrap_or_else(|e| e.into_inner());
@@ -334,6 +365,8 @@ impl Indirici {
                 toplam,
                 inen,
                 hata: None,
+                gecen: 0,
+                basladi: Instant::now(),
             });
         });
         kayit.inen = self.durum().map_or(0, |d| d.inen);
@@ -495,7 +528,7 @@ mod tests {
         // Yarım: bağlantı kurulamaz, inen bölüm korunur.
         std::fs::write(yarim_yolu(&h), "ab").unwrap();
         let e = indir(ABC, &h, &|| false, &|_, _| {}).unwrap_err();
-        assert_eq!(e.kod(), "indirme");
+        assert_eq!(e.kod(), "baglantiYok");
         assert!(!h.exists() && yarim_yolu(&h).exists());
         // Doğru içerik: asıl adını alır.
         std::fs::write(yarim_yolu(&h), "abc").unwrap();

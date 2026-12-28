@@ -68,6 +68,8 @@ interface SettingsDialogProps {
   onReopenEditor?: () => void;
   /** Geri yükleme yalnız ana sayfada yapılır; açık bir belgenin kaydı araya giremez. */
   atHome?: boolean;
+  /** Pencerenin açıldığı bölüm. */
+  bolum?: Section;
 }
 
 const set = (change: (s: Settings) => void) =>
@@ -145,7 +147,7 @@ function Field(props: { label: string; children: ReactNode }) {
 
 export function SettingsDialog(props: SettingsDialogProps) {
   const { settings: s, saveState, recovered } = useSettings();
-  const [section, setSection] = useState<Section>("editor");
+  const [section, setSection] = useState<Section>(props.bolum ?? "editor");
   const [aranan, setAranan] = useState("");
   const profile = useProfileState().active;
   const [monitors, setMonitors] = useState<MonitorInfo[]>([]);

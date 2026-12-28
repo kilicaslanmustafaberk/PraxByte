@@ -7,14 +7,14 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 ## Bugünkü durum
 
 - Son güncelleme: 28.12.2026
-- En son çalışma: 0135
-- Kullanılabilen günlük sürüm: 0.9.9-gelistirme9
-- En güncel aday: 0.9.9-gelistirme9
+- En son çalışma: 0135-B
+- Kullanılabilen günlük sürüm: 0.9.9-gelistirme10
+- En güncel aday: 0.9.9-gelistirme10
 
 ## Kritik sorunlar
 
 - **E02** Derslerin hiçbiri henüz insan incelemesinden geçmedi.
-- **G04** Uygulama yalnız Windows Sandbox'ta denendi; ikinci bir gerçek bilgisayarda ve yönetici olmayan hesapta denenmedi.
+- **G04** Uygulama ve derleyici paketi yalnız Windows Sandbox'ta denendi (standart hesap dahil); ikinci bir gerçek bilgisayarda denenmedi.
 - **R02** Depoda lisans yok; başkaları kodu izinle kullanamaz.
 - **F03** 4 GB ve 8 GB bellekli bilgisayarda deneme yok.
 
@@ -1203,13 +1203,13 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Kritik
-- Açıklama: Windows Sandbox'ta ağ açık ve ağsız iki oturum geçti. Sandbox hesabı yöneticidir; standart hesap, Windows 10 ve WebView2 olmayan bilgisayar denenmedi.
+- Açıklama: Windows Sandbox'ta ağ açık ve ağsız iki oturum geçti. 0135-B'de Sandbox içindeki gerçek standart hesapla kurulum, kullanım ve bileşen kurulumu denendi. Sandbox'ın sanal ekran kartında ilk içerik 9–10 saniye gecikir; gerçek bilgisayarda ölçülmeli. Windows 10 ve WebView2 olmayan bilgisayar denenmedi.
 - Bağımlılık: K01
 - Kabul: Standart kullanıcıyla kurulum, çevrimdışı açılış ve geri dönüş
 - Doğrulama: Temiz bilgisayarda doğrulandı
 - Son doğrulama: 28.12.2026
-- Rapor: [0134-ClaudeCode.md](Raporlar/0134-ClaudeCode.md)
-- Sıradaki: Gerçek ikinci bilgisayarda yönetici olmayan hesapla kur
+- Rapor: [0135-B-ClaudeCode.md](Raporlar/0135-B-ClaudeCode.md)
+- Sıradaki: Gerçek ikinci bilgisayarda yönetici olmayan hesapla kur; açılışta boş ekran süresini not et
 
 ### G02 · Günlük sürüme geçiş
 
@@ -1243,13 +1243,13 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 - Durum: ✅ Tamamlandı ve doğrulandı
 - Öncelik: Kritik
-- Açıklama: Ayarlar → Bileşenler bölümü C, C++ ve Arduino paketini indirir, dosyadan kurar, doğrular, onarır ve kaldırır; eksik Microsoft kitaplığını da kurar. Paket GitHub'da ön sürüm olarak yayımlandı. MySQL ve yapay zekâ kendi ekranlarında yönetilir. Gereksinimler docs/architecture/BILESEN_YONETICISI.md dosyasında.
+- Açıklama: Ayarlar → Bileşenler bölümü C, C++ ve Arduino paketini indirir, dosyadan kurar, doğrular, onarır ve kaldırır; eksik Microsoft kitaplığını da kurar. Kurulamazsa gerçek neden, çözüm ve teknik ayrıntı iki dilde gösterilir; laboratuvar uyarısından bu bölüme tek düğmeyle geçilir. Paket GitHub'da ön sürüm olarak yayımlandı. MySQL ve yapay zekâ kendi ekranlarında yönetilir. Gereksinimler docs/architecture/BILESEN_YONETICISI.md dosyasında.
 - Bağımlılık: Yok
 - Kabul: Paket boyutu, sürümü ve kaldırma tek ekranda
 - Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Gerçek EXE'de doğrulandı
 - Son doğrulama: 28.12.2026
-- Rapor: [0135-ClaudeCode.md](Raporlar/0135-ClaudeCode.md)
-- Sıradaki: Yönetici olmayan hesapta ve gerçek ikinci bilgisayarda dene (G04)
+- Rapor: [0135-B-ClaudeCode.md](Raporlar/0135-B-ClaudeCode.md)
+- Sıradaki: Gerçek ikinci bilgisayarda dene (G04)
 
 ## Alan: Açık kaynak lisansları
 

@@ -117,8 +117,15 @@ pub struct Hata {
     /// `istek`, `sure`, `baglanti`, `indirme`, `durdu`, `yer`, `kaldirilamadi`.
     kod: &'static str,
     ileti: String,
+    /// Sorunu bildirirken gereken kısa teknik bilgi; kişisel yol içermez (0135-B).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    ayrinti: Option<String>,
 }
 impl Hata {
+    pub fn ayrintili(mut self, a: impl Into<String>) -> Self {
+        self.ayrinti = Some(a.into());
+        self
+    }
     pub fn kod(&self) -> &'static str {
         self.kod
     }
@@ -127,6 +134,7 @@ pub fn hata(kod: &'static str, ileti: impl Into<String>) -> Hata {
     Hata {
         kod,
         ileti: ileti.into(),
+        ayrinti: None,
     }
 }
 

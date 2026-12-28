@@ -21,6 +21,8 @@ import { IzlenemezC, type IzNedeni } from "../bellek/cIzle";
 import { cppIzCoz } from "../bellek/cppIzCoz";
 import { izliCpp } from "../bellek/cppIzle";
 import { GorevKarti, GorevListesi } from "../bellek/GorevKarti";
+import { BilesenDugmesi } from "../bilesen/BilesenDugmesi";
+import { usePaketSurumu } from "../bilesen/olay";
 import { cev } from "../dil";
 import { loadEditorModule } from "../editor/loadEditor";
 import {
@@ -197,6 +199,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
 
   const [yerelHata, setYerelHata] = useState<CppHata | null>(null);
   const [paket, setPaket] = useState<PaketDurumu | null>(null);
+  const paketSurumu = usePaketSurumu();
   const [ornekler, setOrnekler] = useState<SabitOrnek[] | CppHata | null>(null);
   const [secili, setSecili] = useState<string | null>(null);
   const [oturum, setOturum] = useState<"aciliyor" | "acik" | CppHata>(
@@ -316,6 +319,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
   }, [solBoy, altBoy]);
 
   // ------------------------------------------------------------ Oturum
+  // biome-ignore lint/correctness/useExhaustiveDependencies(paketSurumu): Paket kurulunca yeniden bağlanılır.
   useEffect(() => {
     let canli = true;
     servis.durum().then(
@@ -372,7 +376,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
       // Laboratuvardan çıkınca oturum kapanır; süren iş Rust'ta iptal edilir.
       void servis.kapat().catch(() => {});
     };
-  }, [servis, session]);
+  }, [servis, session, paketSurumu]);
 
   // ------------------------------------------------------------ Editör
   useEffect(() => {
@@ -1292,6 +1296,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                 <summary>{cev("Teknik ayrıntı")}</summary>
                 <pre>{serit.mesaj}</pre>
               </details>
+              {/^(paket|wasi)/.test(serit.tur) && <BilesenDugmesi />}
             </div>
           </div>
         )}
@@ -1309,6 +1314,7 @@ export default function CppEkrani({ editor: kind }: { editor: EditorKind }) {
                 <summary>{cev("Teknik ayrıntı")}</summary>
                 <pre>{paket.ogrenciHata.mesaj}</pre>
               </details>
+              <BilesenDugmesi />
             </div>
           </div>
         )}

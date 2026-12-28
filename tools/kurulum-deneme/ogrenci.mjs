@@ -2,7 +2,7 @@
 // tarayıcı hata ayıklama kapısından (9333) bağlanılır. Yalnız geçici Sandbox hesabındaki yapay profil kullanılır.
 //   node ogrenci.mjs olustur <etiket>   profil ve bütün çalışmalar; sonunda kayıt özeti C:\cikti\kayit-<etiket>.json
 //   node ogrenci.mjs dogrula <etiket> <önceki etiket>   profili açar, kayıtları önceki özetle karşılaştırır
-//   node ogrenci.mjs paket <etiket> <önceki|-> <adım>...   derleyici paketi (0135): durum, dosya=<zip>, indir, indir-kes=<yüzde>,
+//   node ogrenci.mjs paket <etiket> <önceki|-> <adım>...   derleyici paketi (0135): durum, dosya=<zip>, indir, indir-kes=<yüzde>, onar-kes=<yüzde>,
 //                                   dogrula, onar, kaldir, sil-artik, programlar, paketsiz
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -195,6 +195,8 @@ if (islem === "paket") {
 		},
 		indir: async (_, beklenen) => { await ac(); const b = (await d(`!!${dg("İndirmeyi sürdür")}`)) ? "İndirmeyi sürdür" : "İndir ve kur"; await tik(dg(b)); await cek("indir-onay"); await tik(dg(b)); const r = await sonuc(beklenen ? new RegExp(beklenen) : KURULDU); await cek("indir-sonuc"); return `${b}: ${r}`; },
 		"indir-kes": async (y) => { await ac(); await tik(dg("İndir ve kur")); await tik(dg("İndir ve kur")); await bekle(`${satir}.querySelector("progress")?.value > ${Number(y) / 100} * ${satir}.querySelector("progress").max`, 120000); await cek("iniyor"); await d(`(${dg("Durdur")}.click(), true)`); const r = await sonuc(/kaldığı yerden/); return `${r}; ${await yazi()}`; },
+		// Çalışan paket varken yenisi inerken durdurulur (0135-B).
+		"onar-kes": async (y) => { await ac(); const b = (await d(`!!${dg("İndirmeyi sürdür")}`)) ? "İndirmeyi sürdür" : "Onar"; await tik(dg(b)); await uyku(600); await tik(`(${dg("İndir ve kur")} || ${dg(b)})`); await bekle(`${satir}.querySelector("progress")?.value > ${Number(y) / 100} * ${satir}.querySelector("progress").max`, 120000); await d(`(${dg("Durdur")}.click(), true)`); return sonuc(/yarıda kaldı|kaldığı yerden/); },
 		dogrula: async (_, beklenen) => { await ac(); await tik(dg("Doğrula")); const r = await sonuc(new RegExp(beklenen ?? "bütün dosyaları doğru")); await cek("dogrula"); return r; },
 		onar: async () => { await ac(); await tik(dg("Onar")); await uyku(600); await cek("onar-onay"); await tik(`(${dg("İndir ve kur")} || ${dg("Onar")})`); return sonuc(KURULDU); },
 		kaldir: async () => { await ac(); await tik(dg("Kaldır…")); await cek("kaldir-onay"); await tik(dg("Paketi kaldır")); const r = await sonuc(/kaldırıldı/); await cek("kaldirildi"); return r; },

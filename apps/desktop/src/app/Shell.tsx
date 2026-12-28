@@ -10,6 +10,7 @@ import {
 } from "react";
 import logo from "../../../../Marka/PraxByte.svg";
 import { bildirimAc, ekranAdi, useBildirimIstegi } from "../bildirim/bildirim";
+import { ayarlarKapandi, bilesenleriDinle } from "../bilesen/olay";
 import { cev, metinler } from "../dil";
 import type { EditorKind } from "../editor/types";
 import { useYardimAcik } from "../ogretmen/baglam";
@@ -107,10 +108,11 @@ interface ShellProps {
 const OgretmenPaneli = lazy(() => import("../ogretmen/OgretmenPaneli"));
 const BildirimPenceresi = lazy(() => import("../bildirim/BildirimPenceresi"));
 
-type Overlay = "none" | "exit" | "settings" | "help" | "leave";
+type Overlay = "none" | "exit" | "settings" | "bilesenler" | "help" | "leave";
 
 export function Shell(props: ShellProps) {
   const [overlay, setOverlay] = useState<Overlay>("none");
+  useEffect(() => bilesenleriDinle(() => setOverlay("bilesenler")), []);
   const [unsaved, setUnsaved] = useState<string[]>([]);
   // Kalıcı dinleyiciler (kapatma isteği, ESC) her zaman en güncel işlevi çağırsın.
   const unsavedFilesRef = useRef(props.unsavedFiles);
@@ -643,14 +645,17 @@ export function Shell(props: ShellProps) {
           onDiscard={uygula}
         />
       )}
-      {overlay === "settings" && (
+      {(overlay === "settings" || overlay === "bilesenler") && (
         <SettingsDialog
+          bolum={overlay === "bilesenler" ? "bilesenler" : undefined}
           onManage={() => {
             setOverlay("none");
+            ayarlarKapandi();
             void requestLeave(true);
           }}
           onClose={() => {
             setOverlay("none");
+            ayarlarKapandi();
             refreshMode();
           }}
           onEditorSwitch={props.onEditorSwitch}
