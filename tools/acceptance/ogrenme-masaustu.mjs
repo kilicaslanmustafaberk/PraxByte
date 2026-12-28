@@ -58,7 +58,7 @@ try {
 	await bekle(q(".pb-home"));
 	await tikla(q('.pb-rail-item[aria-label="Ayarlar"]'));
 	await tikla(q("#pb-set-tab-help"));
-	await bekle(`${q("[aria-labelledby=pb-set-tab-help]")}?.innerText.includes("aday (deneme) sürümü")`);
+	await bekle(`${q("[aria-labelledby=pb-set-tab-help]")}?.innerText.includes(" (deneme) sürümü")`);
 	await tikla(q('[aria-label="Ayarları kapat"]'));
 	assert.equal(await d(`!!${q("#pb-pratik-baslik")}`), false, "kayıt yokken özet gösterilmez");
 	gecti("ana sayfa sade; sürüm aday olarak yazılıyor");

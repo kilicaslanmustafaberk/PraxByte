@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   belgeler,
   denetle,
+  yalnizTanim,
   yolGizle,
   yolVar,
 } from "../../../../tools/surum/paket.mjs";
@@ -42,6 +43,16 @@ test("riskli ayar değişiklikleri yakalanır", () => {
     [(k) => (k.bundle.licenseFile = "LICENSE"), /lisansı seçilmeden/],
   ])
     assert.match(degis(f), desen);
+});
+
+test("kurulum dil dosyaları yalnız metin tanımlar", () => {
+  assert.ok(yalnizTanim('; not\nLangString a ${LANG_TURKISH} "Kur"\n'));
+  for (const s of [
+    'ExecWait "x.exe"',
+    "!macro NSIS_HOOK_PREINSTALL",
+    'LangString a ${LANG_TURKISH} "x" ; "y',
+  ])
+    assert.ok(!yalnizTanim(s), s);
 });
 
 test("kişisel klasör yolu derlemeden çıkarılır ve kalırsa yakalanır", () => {

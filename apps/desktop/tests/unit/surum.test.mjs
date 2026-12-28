@@ -31,5 +31,6 @@ test("paket, Tauri ve Rust sürümleri aynıdır", () => {
 
 test("aday derleme kararlı sürüm gibi gösterilmez", () => {
   assert.equal(surumYazisi("0.8.15-aday"), "v0.8.15 · aday (deneme) sürümü");
+  assert.equal(surumYazisi("0.9.9-aday.7"), "v0.9.9 · aday 7 (deneme) sürümü");
   assert.equal(surumYazisi("1.0.0"), "v1.0.0");
 });

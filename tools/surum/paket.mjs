@@ -31,11 +31,15 @@ export function denetle(paket, ana, sema) {
 	for (const [kaynak, hedef] of Object.entries(ana.bundle.resources)) if (b.resources?.[kaynak] !== hedef) s.push(`pakette eksik: ${hedef}`);
 	for (const h of ["DAHILI-DENEME.txt", "Lisanslar/BILESENLER.md", "Lisanslar/UCUNCU-TARAF-BILDIRIMLERI.txt"]) if (!Object.values(b.resources ?? {}).includes(h)) s.push(`pakette eksik: ${h}`);
 	if (/[A-Za-z]:[\\/]|\\\\|%\w+%/.test(JSON.stringify(b.resources))) s.push("sabit bilgisayar yolu var");
-	if (n.installerHooks || n.template) s.push("özel kurulum betiği incelenmeden kullanılamaz");
+	// Tek izinli ek dosya dil penceresinin yazısını tanımlar; komut çalıştıran satır içeremez (0134).
+	if (n.template || (n.installerHooks && (n.installerHooks !== "kurulum/dil-secimi.nsh" || !yalnizTanim(readFileSync(join(tauri, n.installerHooks), "utf8"))))) s.push("özel kurulum betiği incelenmeden kullanılamaz");
+	for (const f of Object.values(n.customLanguageFiles ?? {})) if (!/^kurulum\/\w+\.nsh$/.test(f) || readFileSync(join(tauri, f))[0] === 0xef || !yalnizTanim(readFileSync(join(tauri, f), "utf8"))) s.push(`dil dosyası BOM'suz olmalı ve yalnız metin tanımlamalı: ${f}`);
 	if (b.licenseFile || b.license) s.push("proje lisansı seçilmeden kurulum lisansı gösterilemez");
 	if (b.createUpdaterArtifacts || w.certificateThumbprint) s.push("imza ve güncelleme ayarı henüz açılmamalı");
 	return s;
 }
+/** Dosyada yalnız açıklama, `!define` ve `LangString` satırları var mı? */
+export const yalnizTanim = (m) => m.replace(/^\ufeff/, "").split(/\r?\n/).every((s) => /^\s*(;.*)?$|^!define MUI_LANGDLL_\w+ "[^"]*"$|^LangString \w+ \$\{LANG_(TURKISH|ENGLISH)\} "(?:[^"]|\$\\")*"$/.test(s));
 /** Derleyici, kaynak yollarını hata metinlerine yazar; bu ayar kullanıcı adını taşıyan kısmı çıkarır. */
 export const yolGizle = (ev, depo) => [`--remap-path-prefix=${ev}=~`, `--remap-path-prefix=${depo}=praxbyte`].join("\x1f");
 /** Dosyada verilen klasör yolu geçiyor mu; ters ve düz bölü ile UTF-16 yazım da aranır. */

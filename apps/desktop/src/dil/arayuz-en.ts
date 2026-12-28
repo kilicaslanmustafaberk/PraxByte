@@ -2935,6 +2935,7 @@ export const ARAYUZ_EN: Record<string, string> = {
   "Beklenmeyen bir sorun oluştu. Yeniden dene; sürerse PraxByte'ı kapatıp aç. Teknik ayrıntı: {0}":
     "An unexpected problem occurred. Try again; if it continues, close PraxByte and open it again. Technical detail: {0}",
   "v{0} · aday (deneme) sürümü": "v{0} · candidate (test) version",
+  "v{0} · aday {1} (deneme) sürümü": "v{0} · candidate {1} (test) version",
   "önceki sayfa": "previous page",
   "Gece Yarısı": "Midnight",
   "Yüksek Kontrast": "High Contrast",

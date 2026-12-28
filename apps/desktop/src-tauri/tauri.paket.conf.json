@@ -3,6 +3,7 @@
     "active": true,
     "targets": ["nsis"],
     "publisher": "PraxByte",
+    "copyright": "© 2026 PraxByte",
     "homepage": "https://github.com/kilicaslanmustafaberk/PraxByte",
     "category": "Education",
     "shortDescription": "Çevrimdışı programlama ve elektronik eğitimi",
@@ -25,6 +26,8 @@
         "sidebarImage": "kurulum/yan.bmp",
         "languages": ["Turkish", "English"],
         "displayLanguageSelector": true,
+        "customLanguageFiles": { "Turkish": "kurulum/Turkish.nsh", "English": "kurulum/English.nsh" },
+        "installerHooks": "kurulum/dil-secimi.nsh",
         "startMenuFolder": "PraxByte"
       }
     }
