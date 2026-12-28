@@ -144,6 +144,42 @@ fn hucre(ham: Option<&[u8]>, tur: u8, ikili: bool) -> Hucre {
     }
 }
 
+fn sql_degeri(ham: Option<&[u8]>, tur: u8, ikili: bool) -> String {
+    let Some(b) = ham else {
+        return "NULL".into();
+    };
+    // 16: BIT, 249..254 ve 15: ikili metin, 255: geometri. JSON (245) ikili görünür ama metindir.
+    if tur == 16 || tur == 255 || (ikili && matches!(tur, 249..=254 | 15)) {
+        return if b.is_empty() {
+            "''".into()
+        } else {
+            format!(
+                "0x{}",
+                b.iter().map(|x| format!("{x:02X}")).collect::<String>()
+            )
+        };
+    }
+    let m = String::from_utf8_lossy(b);
+    if matches!(tur, 0..=5 | 8 | 9 | 13 | 246) {
+        return m.into_owned();
+    }
+    let mut s = String::with_capacity(m.len() + 2);
+    s.push('\'');
+    for c in m.chars() {
+        match c {
+            '\'' => s.push_str("''"),
+            '\\' => s.push_str("\\\\"),
+            '\0' => s.push_str("\\0"),
+            '\n' => s.push_str("\\n"),
+            '\r' => s.push_str("\\r"),
+            '\u{1a}' => s.push_str("\\Z"),
+            c => s.push(c),
+        }
+    }
+    s.push('\'');
+    s
+}
+
 impl Baglanti {
     pub fn ac(port: u16, ad: &str, parola: &str, vt: &str) -> Result<Baglanti, Hata> {
         let s = TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), Duration::from_secs(2))
@@ -285,7 +321,11 @@ impl Baglanti {
             Some(_) => self.tablo(&p, bekci),
         }
     }
-    fn tablo(&mut self, ilk: &[u8], bekci: &mut Bekci) -> Result<Yanit, Hata> {
+    fn sutunlar(
+        &mut self,
+        ilk: &[u8],
+        bekci: &mut Bekci,
+    ) -> Result<(Vec<String>, Vec<(u8, bool)>), Hata> {
         let n = Okur(ilk).uzun().flatten().ok_or_else(bozuk)?;
         let mut adlar = Vec::new();
         let mut turler = Vec::new();
@@ -308,6 +348,10 @@ impl Baglanti {
             turler.push((tur, ikili));
         }
         self.oku(bekci)?; // sütunların bitişi
+        Ok((adlar, turler))
+    }
+    fn tablo(&mut self, ilk: &[u8], bekci: &mut Bekci) -> Result<Yanit, Hata> {
+        let (adlar, turler) = self.sutunlar(ilk, bekci)?;
         let mut s = Sonuc {
             sutunlar: adlar,
             satirlar: Vec::new(),
@@ -343,6 +387,75 @@ impl Baglanti {
             }
             s.satirlar.push(satir);
         }
+    }
+    /// Bütün satırları kısaltmadan okur (yedek için). `None` NULL demektir.
+    fn ham(
+        &mut self,
+        sql: &str,
+        al: &mut dyn FnMut(&[Option<&[u8]>], &[(u8, bool)]) -> Result<(), Hata>,
+    ) -> Result<(), Hata> {
+        let mut son = std::time::Instant::now();
+        let mut bekci = || {
+            if son.elapsed() > Duration::from_secs(20) {
+                return Err(kopuk("sunucu yanıt vermedi"));
+            }
+            Ok(())
+        };
+        self.gonder(sql)?;
+        let p = self.oku(&mut bekci)?;
+        match p.first() {
+            Some(0xff) => return Err(sunucu_hatasi(&p)),
+            Some(0 | 0xfb) | None => return Err(bozuk()),
+            _ => {}
+        }
+        let (_, turler) = self.sutunlar(&p, &mut bekci)?;
+        loop {
+            son = std::time::Instant::now();
+            let p = self.oku(&mut || {
+                if son.elapsed() > Duration::from_secs(20) {
+                    return Err(kopuk("sunucu yanıt vermedi"));
+                }
+                Ok(())
+            })?;
+            match p.first() {
+                Some(0xff) => return Err(sunucu_hatasi(&p)),
+                Some(0xfe) if p.len() < 9 => return Ok(()),
+                _ => {}
+            }
+            let mut o = Okur(&p);
+            let satir = turler
+                .iter()
+                .map(|_| o.metin())
+                .collect::<Option<Vec<_>>>()
+                .ok_or_else(bozuk)?;
+            al(&satir, &turler)?;
+        }
+    }
+    /// Uygulamanın kendi kısa sorguları için metin satırları.
+    pub fn liste(&mut self, sql: &str) -> Result<Vec<Vec<Option<String>>>, Hata> {
+        let mut l = Vec::new();
+        self.ham(sql, &mut |s, _| {
+            l.push(
+                s.iter()
+                    .map(|h| h.map(|b| String::from_utf8_lossy(b).into_owned()))
+                    .collect(),
+            );
+            Ok(())
+        })?;
+        Ok(l)
+    }
+    /// Satırları INSERT içine yazılabilecek SQL değerleri olarak verir.
+    pub fn satirlar(
+        &mut self,
+        sql: &str,
+        al: &mut dyn FnMut(Vec<String>) -> Result<(), Hata>,
+    ) -> Result<(), Hata> {
+        self.ham(sql, &mut |s, t| {
+            al(s.iter()
+                .zip(t)
+                .map(|(h, (tur, ikili))| sql_degeri(*h, *tur, *ikili))
+                .collect())
+        })
     }
     /// Sonucu önemsenmeyen kısa komut.
     pub fn komut(&mut self, sql: &str) -> Result<(), Hata> {

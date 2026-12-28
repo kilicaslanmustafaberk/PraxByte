@@ -193,7 +193,7 @@ pub(super) fn validate_name(raw: &str) -> Result<String> {
     Ok(name.to_owned())
 }
 
-fn validate_avatar(avatar: u8) -> Result<u8> {
+pub(super) fn validate_avatar(avatar: u8) -> Result<u8> {
     if avatar < AVATAR_COUNT {
         Ok(avatar)
     } else {
@@ -298,10 +298,15 @@ impl Registry {
     pub fn create(&mut self, display_name: &str, avatar: u8) -> Result<ProfileInfo> {
         let name = validate_name(display_name)?;
         let avatar = validate_avatar(avatar)?;
+        let id = self.yeni_kimlik()?;
+        self.create_with_id(&id, &name, avatar)
+    }
+
+    pub(super) fn yeni_kimlik(&self) -> Result<ProfileId> {
         let id: String = self
             .conn
             .query_row("SELECT lower(hex(randomblob(16)))", [], |r| r.get(0))?;
-        self.create_with_id(&ProfileId::parse(&id)?, &name, avatar)
+        ProfileId::parse(&id)
     }
 
     pub(super) fn create_with_id(
@@ -309,6 +314,36 @@ impl Registry {
         id: &ProfileId,
         name: &str,
         avatar: u8,
+    ) -> Result<ProfileInfo> {
+        self.ekle(id, name, avatar, db::latest(PROFILE_MIGRATIONS), |dosya| {
+            init_profile_db(dosya, id, name, avatar)
+        })
+    }
+
+    /// Doğrulanmış profil dosyasını yeni kimlikle kayda ekler (silinen profilin yedeğinden kurma).
+    pub(super) fn hazir_dosyayla_ekle(
+        &mut self,
+        id: &ProfileId,
+        name: &str,
+        avatar: u8,
+        surum: u32,
+        hazir: &Path,
+    ) -> Result<ProfileInfo> {
+        self.ekle(id, name, avatar, surum, |dosya| {
+            super::yedek::nokta("kurtar-tasima")?;
+            fs::rename(hazir, dosya)?;
+            super::yedek::nokta("kurtar-kayit")?;
+            Ok(())
+        })
+    }
+
+    fn ekle(
+        &mut self,
+        id: &ProfileId,
+        name: &str,
+        avatar: u8,
+        surum: u32,
+        dosyayi_kur: impl FnOnce(&Path) -> Result<()>,
     ) -> Result<ProfileInfo> {
         let dir = self.root.join(id.as_str());
         if fs::symlink_metadata(&dir).is_ok() {
@@ -320,7 +355,7 @@ impl Registry {
                 "INSERT INTO profiles (id, display_name, avatar, created_at, last_used_at, schema_version)
                  VALUES (?1, ?2, ?3, {NOW}, {NOW}, ?4)"
             ),
-            params![id.as_str(), name, avatar, db::latest(PROFILE_MIGRATIONS)],
+            params![id.as_str(), name, avatar, surum],
         )?;
         // İkinci profil eklenince otomatik giriş kapanır; seçim ekranı yeniden görünür.
         tx.execute(
@@ -333,7 +368,7 @@ impl Registry {
             .map_err(StorageError::from)
             .and_then(|()| {
                 created_dir = true;
-                init_profile_db(&dir.join(PROFILE_FILE), id, name, avatar)
+                dosyayi_kur(&dir.join(PROFILE_FILE))
             })
             .and_then(|()| tx.commit().map_err(StorageError::from));
         if let Err(e) = made {

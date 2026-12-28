@@ -104,6 +104,15 @@ pub struct Calisma {
     pub(crate) tablolar: Vec<TabloBilgisi>,
 }
 #[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DokumluCalisma {
+    #[serde(flatten)]
+    calisma: Calisma,
+    /// Veritabanını yeniden kuran SQL metni. Açık işlem varken yoktur: kaydedilmemiş değişiklik saklanmaz.
+    dokum: Option<String>,
+    dokum_hatasi: bool,
+}
+#[derive(Debug, Clone, Serialize)]
 pub struct Acilis {
     pub(crate) oturum: u64,
     pub(crate) surum: String,
@@ -194,6 +203,14 @@ fn yetki(c: AuthContext<'_>) -> Authorization {
 
 impl Ortam {
     fn ac(kurulum: &str, durum: Arc<AtomicU8>, sure: Duration) -> Result<Self, Hata> {
+        Self::ac_kipli(kurulum, durum, sure, false)
+    }
+    fn ac_kipli(
+        kurulum: &str,
+        durum: Arc<AtomicU8>,
+        sure: Duration,
+        kayittan: bool,
+    ) -> Result<Self, Hata> {
         let kur = |e: SqlHata| hata("sql", e.to_string());
         if kurulum.len() > KURULUM_EN_COK {
             return Err(hata("sinir", "kurulum betiği çok uzun"));
@@ -225,6 +242,11 @@ impl Ortam {
         ] {
             vt.set_db_config(c, false).map_err(kur)?;
         }
+        // Kayıttan açılan veritabanında tablolar birbirini beklemeden dolar; denetim kurulumdan sonra açılır.
+        if kayittan {
+            vt.set_db_config(DbConfig::SQLITE_DBCONFIG_ENABLE_FKEY, false)
+                .map_err(kur)?;
+        }
         let bitis = Arc::new(Mutex::new(Instant::now() + sure));
         let (d, b) = (durum.clone(), bitis.clone());
         let taban = kullanilan_bellek();
@@ -249,6 +271,10 @@ impl Ortam {
         for (yer, metin) in bol(kurulum) {
             o.vt.execute_batch(metin)
                 .map_err(|e| o.hata_yap(e, kurulum, yer, metin))?;
+        }
+        if kayittan {
+            o.vt.set_db_config(DbConfig::SQLITE_DBCONFIG_ENABLE_FKEY, true)
+                .map_err(kur)?;
         }
         Ok(o)
     }
@@ -370,6 +396,75 @@ impl Ortam {
             }),
             etkilenen,
         )))
+    }
+
+    /// Veritabanını yeniden kuran SQL betiği. Öğrencinin kendi veritabanı profilde bu metinle saklanır.
+    fn dok(&self) -> rusqlite::Result<String> {
+        let tirnak = |s: &str| format!("\"{}\"", s.replace('"', "\"\""));
+        let mut m = String::from("-- PraxByte SQLite veritabanı\n");
+        let mut s = self.vt.prepare(
+            "SELECT type, name, sql FROM sqlite_schema WHERE sql IS NOT NULL
+             AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY type <> 'table', rowid",
+        )?;
+        let nesneler = s
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+            .collect::<rusqlite::Result<Vec<(String, String, String)>>>()?;
+        for (tur, ad, sql) in nesneler {
+            // Sondaki "-- yorum" noktalı virgülü yutmasın.
+            m += &format!("{sql}\n;\n");
+            if tur != "table" {
+                continue;
+            }
+            let t = tirnak(&ad);
+            // Hesaplanan sütunlara (hidden 2 ve 3) değer yazılamaz.
+            let sutun = self
+                .vt
+                .prepare(&format!("PRAGMA table_xinfo({t})"))?
+                .query_map([], |r| Ok((r.get::<_, String>(1)?, r.get::<_, i64>(6)?)))?
+                .filter_map(|r| match r {
+                    Ok((_, 1..)) => None,
+                    Ok((a, _)) => Some(Ok(tirnak(&a))),
+                    Err(e) => Some(Err(e)),
+                })
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            let degerler = sutun
+                .iter()
+                .map(|a| format!("quote({a})"))
+                .collect::<Vec<_>>()
+                .join(", ");
+            let mut q = self.vt.prepare(&format!("SELECT {degerler} FROM {t}"))?;
+            let mut r = q.query([])?;
+            while let Some(satir) = r.next()? {
+                let l = (0..sutun.len())
+                    .map(|i| satir.get::<_, String>(i))
+                    .collect::<rusqlite::Result<Vec<_>>>()?;
+                m += &format!(
+                    "INSERT INTO {t} ({}) VALUES ({});\n",
+                    sutun.join(", "),
+                    l.join(", ")
+                );
+                if m.len() > KURULUM_EN_COK {
+                    return Err(SqlHata::SqliteFailure(
+                        ffi::Error::new(ffi::SQLITE_TOOBIG),
+                        None,
+                    ));
+                }
+            }
+        }
+        let sayac = self
+            .vt
+            .prepare("SELECT quote(name), seq FROM sqlite_sequence")
+            .and_then(|mut s| {
+                s.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+                    .collect::<rusqlite::Result<Vec<(String, i64)>>>()
+            })
+            .unwrap_or_default();
+        for (ad, n) in sayac {
+            m += &format!(
+                "DELETE FROM sqlite_sequence WHERE name = {ad};\nINSERT INTO sqlite_sequence (name, seq) VALUES ({ad}, {n});\n"
+            );
+        }
+        Ok(m)
     }
 
     fn tablolar(&self) -> Vec<TabloBilgisi> {
@@ -704,11 +799,11 @@ fn degerlendir(
 }
 
 impl SqlState {
-    fn ac(&self, kurulum: &str) -> Result<Acilis, Hata> {
+    fn ac(&self, kurulum: &str, kayittan: bool) -> Result<Acilis, Hata> {
         let mut o = kilit(&self.0.oturum);
         *o = None;
         self.0.durum.store(SURUYOR, Ordering::Relaxed);
-        let ortam = Ortam::ac(kurulum, self.0.durum.clone(), SURE)?;
+        let ortam = Ortam::ac_kipli(kurulum, self.0.durum.clone(), SURE, kayittan)?;
         let kimlik = self.0.sayac.fetch_add(1, Ordering::Relaxed) + 1;
         let tablolar = ortam.tablolar();
         *o = Some(Oturum { kimlik, ortam });
@@ -717,6 +812,22 @@ impl SqlState {
             surum: rusqlite::version().into(),
             tablolar,
         })
+    }
+
+    fn dok(&self, oturum: u64) -> Result<Option<String>, Hata> {
+        let o = kilit(&self.0.oturum);
+        let Some(o) = o.as_ref().filter(|o| o.kimlik == oturum) else {
+            return Err(hata("oturum", "çalışma oturumu kapandı"));
+        };
+        if !o.ortam.vt.is_autocommit() {
+            return Ok(None);
+        }
+        self.0.durum.store(SURUYOR, Ordering::Relaxed);
+        o.ortam.sureyi_baslat(SURE);
+        o.ortam
+            .dok()
+            .map(Some)
+            .map_err(|e| o.ortam.hata_yap(e, "", 0, ""))
     }
 
     fn calistir(&self, oturum: u64, betik: &str) -> Result<Calisma, Hata> {
@@ -751,18 +862,33 @@ async fn arkada<T: Send + 'static>(
 }
 
 #[tauri::command]
-pub async fn sql_ac(durum: tauri::State<'_, SqlState>, kurulum: String) -> Result<Acilis, Hata> {
+pub async fn sql_ac(
+    durum: tauri::State<'_, SqlState>,
+    kurulum: String,
+    kayittan: bool,
+) -> Result<Acilis, Hata> {
     let d = durum.inner().clone();
-    arkada(move || d.ac(&kurulum)).await
+    arkada(move || d.ac(&kurulum, kayittan)).await
 }
 #[tauri::command]
 pub async fn sql_calistir(
     durum: tauri::State<'_, SqlState>,
     oturum: u64,
     betik: String,
-) -> Result<Calisma, Hata> {
+    dokum: bool,
+) -> Result<DokumluCalisma, Hata> {
     let d = durum.inner().clone();
-    arkada(move || d.calistir(oturum, &betik)).await
+    // Döküm aynı işte alınır: ekran bu arada kapansa da çalışan sorgunun sonucu kaydedilebilir.
+    arkada(move || {
+        let calisma = d.calistir(oturum, &betik)?;
+        let r = dokum.then(|| d.dok(oturum));
+        Ok(DokumluCalisma {
+            calisma,
+            dokum_hatasi: r.as_ref().is_some_and(Result::is_err),
+            dokum: r.and_then(Result::ok).flatten(),
+        })
+    })
+    .await
 }
 /// Süren sorguyu ya da değerlendirmeyi durdurur.
 #[tauri::command]

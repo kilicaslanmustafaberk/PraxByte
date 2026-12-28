@@ -10,7 +10,7 @@ INSERT INTO Ogrenci VALUES (1, 'Ada', 1, 90), (2, 'Efe', 2, NULL), (3, 'Ada', NU
 
 fn ac() -> (SqlState, u64) {
     let s = SqlState::default();
-    let a = s.ac(KUR).unwrap();
+    let a = s.ac(KUR, false).unwrap();
     (s, a.oturum)
 }
 fn kos(b: &str) -> Calisma {
@@ -48,7 +48,7 @@ fn sorgu_calisir_ve_sema_gorunur() {
             .clone()
     };
     assert_eq!(al(s.calistir(o, say).unwrap()), "1");
-    let yeni = s.ac(KUR).unwrap().oturum;
+    let yeni = s.ac(KUR, false).unwrap().oturum;
     assert_eq!(al(s.calistir(yeni, say).unwrap()), "0");
     assert_eq!(s.calistir(o, say).unwrap_err().kod, "oturum");
 }
@@ -424,4 +424,50 @@ fn yerel_motorlar_yalniz_klasorden_taninir() {
     assert_eq!(l[1].surum.as_deref(), Some("LocalDB 2022"));
     assert_eq!(l[2].surum.as_deref(), Some("MySQL Server 8.4"));
     std::fs::remove_dir_all(&k).unwrap();
+}
+
+/// Öğrencinin kendi veritabanı profilde SQL metniyle durur: yazılan metinden aynı veritabanı açılmalı.
+#[test]
+fn kendi_veritabani_metinden_aynen_acilir() {
+    let d = SqlState::default();
+    let a = d.ac("", false).unwrap();
+    let c = d
+        .calistir(
+            a.oturum,
+            "CREATE TABLE Siparis (Id INTEGER PRIMARY KEY AUTOINCREMENT, Musteri INT REFERENCES Musteri(Id), Tutar REAL, Kdv REAL GENERATED ALWAYS AS (Tutar * 0.2) STORED -- hesap
+);
+CREATE TABLE Musteri (Id INT PRIMARY KEY, \"Ad Soyad\" TEXT, Ham BLOB);
+CREATE VIEW Ozet AS SELECT count(*) AS n FROM Siparis;
+CREATE INDEX i1 ON Siparis(Musteri);
+CREATE TRIGGER t1 AFTER INSERT ON Siparis BEGIN UPDATE Musteri SET \"Ad Soyad\" = \"Ad Soyad\" || '!' WHERE Id = NEW.Musteri; END;
+INSERT INTO Musteri VALUES (1, 'Şule O''Neil; çok
+satır', x'00FF'), (2, NULL, NULL);
+INSERT INTO Siparis (Musteri, Tutar) VALUES (1, 0.1), (2, 12.5), (2, 3);
+DELETE FROM Siparis WHERE Id = 3;",
+        )
+        .unwrap();
+    assert!(c.hata.is_none(), "{:?}", c.hata);
+    let m = d.dok(a.oturum).unwrap().unwrap();
+    let sorgu = "SELECT * FROM Siparis ORDER BY Id; SELECT * FROM Musteri ORDER BY Id; SELECT * FROM Ozet; SELECT seq FROM sqlite_sequence";
+    let al = |o: u64| {
+        d.calistir(o, sorgu)
+            .unwrap()
+            .ifadeler
+            .into_iter()
+            .map(|i| i.sonuc.unwrap().satirlar)
+            .collect::<Vec<_>>()
+    };
+    let once = al(a.oturum);
+    let b = d.ac(&m, true).unwrap();
+    assert_eq!(al(b.oturum), once);
+    // Aynı veri aynı metni verir; tetikleyici kurulumda çalışıp veriyi değiştirmemiştir.
+    assert_eq!(d.dok(b.oturum).unwrap().unwrap(), m);
+    // Kurulumdan sonra yabancı anahtar denetimi açıktır.
+    let c = d
+        .calistir(b.oturum, "INSERT INTO Siparis (Musteri) VALUES (99)")
+        .unwrap();
+    assert!(c.hata.unwrap().ileti.contains("FOREIGN KEY"));
+    // Bitmemiş işlem kaydedilmez.
+    d.calistir(b.oturum, "BEGIN; DELETE FROM Siparis;").unwrap();
+    assert!(d.dok(b.oturum).unwrap().is_none());
 }

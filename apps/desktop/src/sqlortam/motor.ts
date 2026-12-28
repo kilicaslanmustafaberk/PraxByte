@@ -71,10 +71,19 @@ export interface DegerlendirmeIstegi {
 }
 export interface SqlMotoru {
   ad: string;
+  /** `kayittan`: kurulum, daha önce alınmış dökümdür. */
   ac(
     kurulum: string,
+    kayittan?: boolean,
   ): Promise<{ oturum: number; surum: string; tablolar: TabloBilgisi[] }>;
-  calistir(oturum: number, betik: string): Promise<Calisma>;
+  /** `dokum` istenirse sonuçla birlikte veritabanını yeniden kuran SQL metni gelir. */
+  calistir(
+    oturum: number,
+    betik: string,
+    dokum?: boolean,
+  ): Promise<
+    Calisma & { dokum?: string | null | undefined; dokumHatasi?: boolean }
+  >;
   iptal(): Promise<void>;
   kapat(oturum: number): Promise<void>;
   degerlendir(i: DegerlendirmeIstegi): Promise<Degerlendirme>;
@@ -87,8 +96,9 @@ async function cagir<T>(komut: string, a: Record<string, unknown> = {}) {
 
 const sqlite: SqlMotoru = {
   ad: "SQLite",
-  ac: (kurulum) => cagir("sql_ac", { kurulum }),
-  calistir: (oturum, betik) => cagir("sql_calistir", { oturum, betik }),
+  ac: (kurulum, kayittan = false) => cagir("sql_ac", { kurulum, kayittan }),
+  calistir: (oturum, betik, dokum = false) =>
+    cagir("sql_calistir", { oturum, betik, dokum }),
   iptal: () => cagir("sql_iptal"),
   kapat: (oturum) => cagir("sql_kapat", { oturum }),
   degerlendir: (i) => cagir("sql_degerlendir", { ...i }),

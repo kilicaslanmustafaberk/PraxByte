@@ -100,6 +100,32 @@ export function yaz(
   }
 }
 
+/** Öğrencinin kendi veritabanı: yeniden kuran SQL metni. Profille yedeklenir. */
+export const vtYeri = (profil: string) => `${anahtar(profil)}/vt`;
+/** Son sıfırlamadan önceki hâli. */
+export const vtOncekiYeri = (profil: string) => `${anahtar(profil)}/vt-onceki`;
+export function vtOku(yer: string, depo: Depo = kayitDeposu): string {
+  try {
+    const v = JSON.parse(depo.getItem(yer) ?? '""');
+    return typeof v === "string" ? v : "";
+  } catch {
+    return "";
+  }
+}
+/** Profil dosyası yalnız JSON gövde kabul eder; SQL metni bu yüzden JSON dizgisi olarak yazılır. */
+export function vtYaz(
+  yer: string,
+  sql: string,
+  depo: Depo = kayitDeposu,
+): boolean {
+  try {
+    depo.setItem(yer, JSON.stringify(sql));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Art arda aynı sorgu geçmişte tek kayıttır. */
 export function gecmiseEkle(k: SqlKaydi, g: GecmisKaydi): SqlKaydi {
   if (!g.sql.trim() || g.sql.length > METIN_EN_COK) return k;

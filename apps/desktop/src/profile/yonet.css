@@ -1,0 +1,56 @@
+.pb-profile-panel.pb-yonet {
+  width: min(660px, 100%);
+  max-height: calc(100dvh - 158px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 20px;
+}
+.pb-yonet fieldset {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  min-width: 0;
+}
+.pb-yonet legend {
+  font-weight: 600;
+  padding: 0 6px;
+}
+.pb-yonet .pb-input,
+.pb-yonet-onay .pb-input {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+.pb-yonet .pb-avatar-grid {
+  grid-template-columns: repeat(auto-fit, 52px);
+}
+.pb-yonet .pb-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pb-yonet-onay[open] {
+  display: grid;
+  gap: 12px;
+  overflow: auto;
+  max-height: 88dvh;
+  line-height: 1.5;
+}
+.pb-yonet-onay p,
+.pb-yonet p {
+  margin: 0;
+}
+.pb-yonet [role="alert"] {
+  color: var(--error);
+}
+.pb-yonet h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.pb-kurtar-form {
+  display: flex;
+  gap: 10px;
+}

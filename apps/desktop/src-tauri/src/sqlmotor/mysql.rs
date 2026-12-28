@@ -1,7 +1,7 @@
 //! Uygulamaya ayrılmış MySQL Community Server örneği: kurulum, açma, sıfırlama ve sorgu çalıştırma.
 
 use super::protokol::Baglanti;
-use super::{IPTAL, SURE, VT, betik};
+use super::{ESKI_VT, IPTAL, SURE, betik};
 use crate::sqlortam::{
     Calisma, Hata, Hucre, IFADE_EN_COK, Ifade, SONUC_EN_COK, SutunBilgisi, TabloBilgisi, hata,
 };
@@ -43,8 +43,17 @@ const DOSYALAR: &[&str] = &[
 pub fn kurulu(kok: &Path) -> bool {
     kok.join("mysql/bin/mysqld.exe").is_file()
 }
-pub fn kaldir(kok: &Path) -> std::io::Result<()> {
-    for ad in ["mysql", "mysql.yeni", "mysql-veri", "mysql-veri.yeni"] {
+/// Programı kaldırır. Öğrencinin tabloları ve yedekleri yalnız `veri_de` istenirse silinir.
+pub fn kaldir(kok: &Path, veri_de: bool) -> std::io::Result<()> {
+    let veri: &[&str] = if veri_de {
+        &["mysql-veri", "yedek/mysql"]
+    } else {
+        &[]
+    };
+    for ad in ["mysql", "mysql.yeni", "mysql-veri.yeni"]
+        .iter()
+        .chain(veri)
+    {
         let k = kok.join(ad);
         if k.is_dir() {
             std::fs::remove_dir_all(k)?;
@@ -102,11 +111,17 @@ pub fn kur(
 pub struct Sunucu {
     surec: Child,
     _is: Is,
+    surum: String,
+    pub istemci: Istemci,
+}
+/// Çalışan sunucudaki çalışma alanları. Süreçten ayrıdır; testler sahte sunucuyla kullanır.
+pub struct Istemci {
     port: u16,
     yonetici: String,
     ogrenci: String,
     b: Option<Baglanti>,
-    surum: String,
+    /// Açık alanın veritabanı adı. Kurulum yarım kalırsa boş kalır ve sorgu çalışmaz.
+    vt: Option<String>,
 }
 
 fn acilamadi(e: impl std::fmt::Display) -> Hata {
@@ -165,7 +180,7 @@ fn komut(kok: &Path, veri: &Path) -> Command {
 
 impl Sunucu {
     pub fn port(&self) -> u16 {
-        self.port
+        self.istemci.port
     }
     pub fn surum(&self) -> String {
         self.surum.clone()
@@ -212,7 +227,7 @@ impl Sunucu {
         std::fs::write(
             &ilk,
             format!(
-                "{}GRANT ALL ON *.* TO 'prax_yonetici'@'127.0.0.1';\n{}GRANT ALL ON `{VT}`.* TO 'ogrenci'@'127.0.0.1';\nALTER USER 'root'@'localhost' IDENTIFIED BY '{kok_parolasi}' ACCOUNT LOCK;\n",
+                "{}GRANT ALL ON *.* TO 'prax_yonetici'@'127.0.0.1';\n{}ALTER USER 'root'@'localhost' IDENTIFIED BY '{kok_parolasi}' ACCOUNT LOCK;\n",
                 hesap("prax_yonetici", &yonetici),
                 hesap("ogrenci", &ogrenci)
             ),
@@ -258,11 +273,8 @@ impl Sunucu {
         let mut s = Sunucu {
             surec,
             _is: is,
-            port,
-            yonetici,
-            ogrenci,
-            b: None,
             surum: String::new(),
+            istemci: Istemci::yeni(port, yonetici, ogrenci),
         };
         s._is.ekle(&s.surec).map_err(acilamadi)?;
         let son = Instant::now() + Duration::from_secs(40);
@@ -270,7 +282,7 @@ impl Sunucu {
             if !s.yasiyor() {
                 return Err(acilamadi(gunluk_sonu(kok)));
             }
-            match s.yonetici() {
+            match s.istemci.yonetici() {
                 Ok(b) => {
                     s.surum = format!("MySQL {}", b.surum);
                     return Ok(s);
@@ -280,22 +292,212 @@ impl Sunucu {
             }
         }
     }
+}
+
+/// Kurulumu bitmiş alanların listesi; öğrenci hesabı bu veritabanını göremez.
+const KAYIT: &str = "praxbyte_kayit";
+const YEDEK_EN_COK: usize = 64 << 20;
+
+impl Istemci {
+    pub fn yeni(port: u16, yonetici: String, ogrenci: String) -> Istemci {
+        Istemci {
+            port,
+            yonetici,
+            ogrenci,
+            b: None,
+            vt: None,
+        }
+    }
+    pub fn acik_alan(&self) -> Option<&str> {
+        self.vt.as_deref()
+    }
     fn yonetici(&self) -> Result<Baglanti, Hata> {
         Baglanti::ac(self.port, "prax_yonetici", &self.yonetici, "mysql")
     }
+    fn tek(b: &mut Baglanti, sql: &str) -> Result<Option<String>, Hata> {
+        let mut l = b.liste(sql)?;
+        Ok(l.pop().and_then(|mut s| s.pop()).flatten())
+    }
+    fn var(b: &mut Baglanti, ad: &str) -> Result<bool, Hata> {
+        Ok(Self::tek(
+            b,
+            &format!("SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '{ad}'"),
+        )?
+        .is_some_and(|n| n != "0"))
+    }
+    /// Eski sürümlerin bütün profillerde ortak kullandığı veritabanı duruyor mu.
+    pub fn eski_var(&self) -> Result<bool, Hata> {
+        Self::var(&mut self.yonetici()?, ESKI_VT)
+    }
 
-    /// Eğitim veritabanını silip baştan kurar. Yalnız `praxbyte` veritabanına dokunur.
-    pub fn sifirla(&mut self, kurulum: &str, durum: &AtomicU8) -> Result<Vec<TabloBilgisi>, Hata> {
+    /// Alanı açar; yoksa `kurulum` betiğiyle kurar. Var olan alan yalnız `sifirla` doğruysa ya da önceki
+    /// kurulumu yarım kalmışsa (öğrenci onu hiç kullanamamıştır) silinir.
+    pub fn alan_ac(
+        &mut self,
+        ad: &str,
+        kurulum: &str,
+        sifirla: bool,
+    ) -> Result<Vec<TabloBilgisi>, Hata> {
         self.b = None;
+        self.vt = None;
         let mut y = self.yonetici()?;
-        y.komut(&format!("DROP DATABASE IF EXISTS `{VT}`"))?;
-        y.komut(&format!("CREATE DATABASE `{VT}` CHARACTER SET utf8mb4"))?;
-        self.b = Some(Baglanti::ac(self.port, "ogrenci", &self.ogrenci, VT)?);
-        let c = self.calistir(kurulum, durum)?;
-        match c.hata {
-            Some(h) => Err(h),
-            None => Ok(c.tablolar),
+        let mut var = Self::var(&mut y, ad)?;
+        if ad == ESKI_VT {
+            if !var {
+                return Err(hata("oturum", "Önceki sürümün veritabanı bulunamadı."));
+            }
+        } else {
+            y.komut(&format!("CREATE DATABASE IF NOT EXISTS `{KAYIT}`"))?;
+            y.komut(&format!("CREATE TABLE IF NOT EXISTS `{KAYIT}`.`alan` (ad VARCHAR(64) PRIMARY KEY, hazir TINYINT NOT NULL)"))?;
+            let yarim = Self::tek(
+                &mut y,
+                &format!("SELECT hazir FROM `{KAYIT}`.`alan` WHERE ad = '{ad}'"),
+            )?
+            .is_some_and(|h| h == "0");
+            if var && (sifirla || yarim) {
+                Self::isaretle(&mut y, ad, false)?;
+                y.komut(&format!("DROP DATABASE `{ad}`"))?;
+                var = false;
+            }
+            if !var {
+                Self::isaretle(&mut y, ad, false)?;
+                y.komut(&format!("CREATE DATABASE `{ad}` CHARACTER SET utf8mb4"))?;
+            }
         }
+        // Öğrenci hesabı yalnız açık alana erişir; başka profilin alanını göremez.
+        y.komut("REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'ogrenci'@'127.0.0.1'")?;
+        y.komut(&format!("GRANT ALL ON `{ad}`.* TO 'ogrenci'@'127.0.0.1'"))?;
+        let mut b = Baglanti::ac(self.port, "ogrenci", &self.ogrenci, ad)?;
+        if !var {
+            for (_, sql) in betik::mysql(kurulum) {
+                b.komut(&sql)?;
+            }
+            Self::isaretle(&mut y, ad, true)?;
+        }
+        // Kurulumdaki oturum ayarları öğrencinin sorgularına geçmesin.
+        b = Baglanti::ac(self.port, "ogrenci", &self.ogrenci, ad)?;
+        let l = tablolar(&mut b)?;
+        self.b = Some(b);
+        self.vt = Some(ad.to_owned());
+        Ok(l)
+    }
+    fn isaretle(y: &mut Baglanti, ad: &str, hazir: bool) -> Result<(), Hata> {
+        let h = u8::from(hazir);
+        y.komut(&format!(
+            "INSERT INTO `{KAYIT}`.`alan` VALUES ('{ad}', {h}) ON DUPLICATE KEY UPDATE hazir = {h}"
+        ))
+    }
+
+    /// Alanın yeniden kurulabilir SQL betiği. Yalnız COMMIT edilmiş veriyi içerir; tarih yazılmaz ki
+    /// değişmeyen alan için ikinci yedek oluşmasın.
+    pub fn yedek_metni(&self, ad: &str) -> Result<String, Hata> {
+        let mut y = Baglanti::ac(self.port, "prax_yonetici", &self.yonetici, ad)?;
+        y.komut("SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ")?;
+        y.komut("START TRANSACTION WITH CONSISTENT SNAPSHOT")?;
+        let tirnak = |s: &str| format!("`{}`", s.replace('`', "``"));
+        let metin = |s: &str| s.replace('\\', "\\\\").replace('\'', "''");
+        let adlar = |l: Vec<Vec<Option<String>>>| -> Vec<String> {
+            l.into_iter()
+                .filter_map(|s| s.into_iter().next().flatten())
+                .collect()
+        };
+        let mut m = String::from(
+            "-- PraxByte MySQL yedeği\nSET FOREIGN_KEY_CHECKS = 0;\nSET @pb_kip = @@SESSION.sql_mode;\nSET SESSION sql_mode = 'NO_AUTO_VALUE_ON_ZERO';\n",
+        );
+        let nesneler = y.liste("SELECT TABLE_NAME, TABLE_TYPE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME")?;
+        let (gorunumler, tablo): (Vec<_>, Vec<_>) = nesneler
+            .into_iter()
+            .partition(|s| s.get(1).and_then(|t| t.as_deref()) == Some("VIEW"));
+        for t in adlar(tablo) {
+            let q = tirnak(&t);
+            let kur = y.liste(&format!("SHOW CREATE TABLE {q}"))?;
+            m += "\n";
+            m += kur
+                .first()
+                .and_then(|s| s.get(1)?.as_deref())
+                .ok_or_else(|| hata("oturum", "Tablo tanımı okunamadı."))?;
+            m += ";\n";
+            // Hesaplanan sütunlara değer yazılamaz.
+            let sutun = adlar(y.liste(&format!("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '{}' AND GENERATION_EXPRESSION = '' ORDER BY ORDINAL_POSITION", metin(&t)))?)
+                .iter()
+                .map(|s| tirnak(s))
+                .collect::<Vec<_>>()
+                .join(", ");
+            if sutun.is_empty() {
+                continue;
+            }
+            let bas = format!("INSERT INTO {q} ({sutun}) VALUES");
+            let mut parca = 0;
+            y.satirlar(&format!("SELECT {sutun} FROM {q}"), &mut |satir| {
+                if parca == 0 || parca > 500_000 {
+                    if parca > 0 {
+                        m += ";\n";
+                    }
+                    m += &bas;
+                    parca = 1;
+                } else {
+                    m.push(',');
+                }
+                let s = format!("\n({})", satir.join(", "));
+                parca += s.len();
+                m += &s;
+                if m.len() > YEDEK_EN_COK {
+                    return Err(hata(
+                        "sinir",
+                        "Veritabanı 64 MB'tan büyük; yedek alınamadı.",
+                    ));
+                }
+                Ok(())
+            })?;
+            if parca > 0 {
+                m += ";\n";
+            }
+        }
+        m += "\nSET SESSION sql_mode = @pb_kip;\n";
+        // Başka görünümü kullanan görünüm ondan sonra yazılır.
+        let mut bekleyen = Vec::new();
+        for g in adlar(gorunumler) {
+            let kur = y.liste(&format!("SHOW CREATE VIEW {}", tirnak(&g)))?;
+            let k = kur
+                .first()
+                .and_then(|s| s.get(1)?.clone())
+                .ok_or_else(|| hata("oturum", "Görünüm tanımı okunamadı."))?;
+            bekleyen.push((tirnak(&g), k.replace(&format!("`{ad}`."), "")));
+        }
+        while !bekleyen.is_empty() {
+            let i = (0..bekleyen.len())
+                .find(|i| {
+                    bekleyen
+                        .iter()
+                        .enumerate()
+                        .all(|(j, (g, _))| j == *i || !bekleyen[*i].1.contains(g.as_str()))
+                })
+                .unwrap_or(0);
+            m += &format!("\n{};\n", bekleyen.remove(i).1);
+        }
+        let mut govde = Vec::new();
+        for tur in ["PROCEDURE", "FUNCTION"] {
+            for r in adlar(y.liste(&format!("SELECT ROUTINE_NAME FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = DATABASE() AND ROUTINE_TYPE = '{tur}' ORDER BY ROUTINE_NAME"))?) {
+                govde.push(format!("SHOW CREATE {tur} {}", tirnak(&r)));
+            }
+        }
+        for t in adlar(y.liste("SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE() ORDER BY EVENT_OBJECT_TABLE, ACTION_ORDER")?) {
+            govde.push(format!("SHOW CREATE TRIGGER {}", tirnak(&t)));
+        }
+        if !govde.is_empty() {
+            m += "\nDELIMITER $pb$\n";
+            for g in govde {
+                let k = y.liste(&g)?;
+                m += k
+                    .first()
+                    .and_then(|s| s.get(2)?.as_deref())
+                    .ok_or_else(|| hata("oturum", "Yordam tanımı okunamadı."))?;
+                m += "\n$pb$\n";
+            }
+            m += "DELIMITER ;\n";
+        }
+        m += "\nSET FOREIGN_KEY_CHECKS = 1;\n";
+        Ok(m)
     }
 
     pub fn calistir(&mut self, metin: &str, durum: &AtomicU8) -> Result<Calisma, Hata> {
@@ -313,7 +515,13 @@ impl Sunucu {
         }
         let mut b = match self.b.take() {
             Some(b) => b,
-            None => Baglanti::ac(self.port, "ogrenci", &self.ogrenci, VT)?,
+            None => {
+                let vt = self
+                    .vt
+                    .as_deref()
+                    .ok_or_else(|| hata("oturum", "Açık bir çalışma alanı yok."))?;
+                Baglanti::ac(self.port, "ogrenci", &self.ogrenci, vt)?
+            }
         };
         for (satir, sql) in parcalar {
             match self.ifade(&mut b, satir, &sql, bas, durum, &mut c.ifadeler) {
@@ -405,13 +613,13 @@ impl Sunucu {
 
 impl Drop for Sunucu {
     fn drop(&mut self) {
-        self.b = None;
+        self.istemci.b = None;
         // Düzgün kapanış; olmazsa süreç sonlandırılır. İş nesnesi uygulama çökse de süreci bırakmaz.
-        if let Ok(mut y) = self.yonetici() {
+        if let Ok(mut y) = self.istemci.yonetici() {
             let _ = y.gonder("SHUTDOWN");
             let _ = y.yanit(&mut || Err(hata("oturum", "")));
         }
-        let son = Instant::now() + Duration::from_secs(4);
+        let son = Instant::now() + Duration::from_secs(10);
         while Instant::now() < son {
             if !self.yasiyor() {
                 return;

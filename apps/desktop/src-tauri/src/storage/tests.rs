@@ -391,6 +391,11 @@ fn test_dir_cleanup_removes_only_its_own_folder() {
 
 #[test]
 fn env_override_wins_over_app_data_dir() {
+    // Test aracı sınama kipini açarsa varsayılan ve işaretsiz klasör bilerek reddedilir (sinama.rs).
+    if crate::sinama::etkin() {
+        assert_eq!(resolve_root(Some("uygulama-verisi".into())), None);
+        return;
+    }
     // Ortam değişkeni süreç genelidir; yalnız bu test okur ve geri alır.
     let fallback = PathBuf::from("uygulama-verisi");
     // SAFETY: Windows ortam değişkeni işlevleri iş parçacığı güvenlidir; DIR_OVERRIDE_ENV'yi başka test kullanmaz.
@@ -2365,4 +2370,509 @@ fn yeni_bicimdeki_ogrenci_kaydi_korunur() {
         })
         .unwrap();
     assert_eq!(kalan, (2, "{}".into()));
+}
+
+mod yonetim_test {
+    use super::yonetim::{Islem::*, Kapsam};
+    use super::*;
+    fn sifirla(hepsi: bool) -> yonetim::Islem {
+        Sifirla {
+            kapsam: Kapsam {
+                egitim: (!hepsi).then(|| "cpp".into()),
+                dersler: vec!["cpp.a".into()],
+                projeler: vec!["cpp.p".into()],
+                uygulamalar: vec!["is-cpp".into()],
+                kelimeler: hepsi,
+            },
+        }
+    }
+    fn isaret(p: &Profiles, k: &SessionKey, d: &str) {
+        p.lesson_mark(
+            k,
+            d,
+            LessonProgress {
+                completed: true,
+                review: true,
+            },
+        )
+        .unwrap();
+    }
+    #[test]
+    fn duzenle_sil_ve_eski_oturum() {
+        let t = TestDir::new("yonet");
+        let p = Profiles::new(Some(t.root()));
+        let a = p.create("Ada", 1).unwrap();
+        let b = p.create("Bora", 2).unwrap();
+        let k = p.open(a.id.as_str()).unwrap().session;
+        isaret(&p, &k, "cpp.a");
+        for ad in ["", "  ", "a\nb", &"a".repeat(41)] {
+            assert!(
+                p.yonet(
+                    &k,
+                    Duzenle {
+                        ad: ad.into(),
+                        avatar: 3
+                    }
+                )
+                .is_err()
+            );
+        }
+        assert_eq!(p.active().unwrap().unwrap().profile.display_name, "Ada");
+        p.yonet(
+            &k,
+            Duzenle {
+                ad: "Çağrı Şen".into(),
+                avatar: 3,
+            },
+        )
+        .unwrap();
+        let ac = p.open(a.id.as_str()).unwrap();
+        assert_eq!(ac.profile.avatar, 3);
+        assert_eq!(ac.profile.display_name, "Çağrı Şen");
+        assert!(p.lesson_progress(&ac.session, "cpp.a").unwrap().completed);
+        let k = p.open(b.id.as_str()).unwrap().session;
+        let model = t.root().join("ortak.gguf");
+        fs::write(&model, "sahte").unwrap();
+        assert!(
+            p.yonet(
+                &k,
+                Sil {
+                    onay: "Ada".into(),
+                    yedek: false
+                }
+            )
+            .is_err()
+        );
+        p.yonet(
+            &k,
+            Sil {
+                onay: "Bora".into(),
+                yedek: true,
+            },
+        )
+        .unwrap();
+        assert!(p.open(b.id.as_str()).is_err());
+        assert!(p.records_save(&k, &[]).is_err());
+        assert!(
+            yedek_klasoru(&t.root(), b.id.as_str())
+                .read_dir()
+                .unwrap()
+                .next()
+                .is_some()
+        );
+        let k = p.open(a.id.as_str()).unwrap().session;
+        assert!(p.lesson_progress(&k, "cpp.a").unwrap().completed);
+        p.yonet(
+            &k,
+            Sil {
+                onay: "Çağrı Şen".into(),
+                yedek: false,
+            },
+        )
+        .unwrap();
+        assert!(p.list().profiles.is_empty());
+        assert!(p.active().unwrap().is_none());
+        assert!(model.exists());
+    }
+    #[test]
+    fn kapsam_yedek_geri_donus() {
+        let t = TestDir::new("sifirla");
+        let p = Profiles::new(Some(t.root()));
+        let a = p.create("Ada", 1).unwrap();
+        let k = p.open(a.id.as_str()).unwrap().session;
+        for d in ["cpp.a", "python.a", "asm.a", "tsql.a"] {
+            isaret(&p, &k, d);
+        }
+        p.lesson_bookmark(&k, "cpp.a", true).unwrap();
+        let n = p.note_create(&k, None).unwrap();
+        p.note_save(&k, &n.id, n.revision, "not", "kişisel")
+            .unwrap();
+        p.project_save(&k, "cpp.p", 1, 0, "int main(){}", None)
+            .unwrap();
+        p.project_record(&k, "cpp.p", Some(r#"{"revision":1}"#), true, None)
+            .unwrap();
+        let kayit = |name: &str| StudentRecord {
+            name: name.into(),
+            body: Some(r#"{"taslak":"kod","not":"not","gecti":true}"#.into()),
+        };
+        let liste = [
+            "soru-kayit/cpp",
+            "soru-kayit/python",
+            "uygulama-kayit/is-cpp",
+            "kelime-kayit",
+            "devre-kayit/a",
+            "py-kayit/a",
+            "hedef",
+            "yardimci-kayit",
+        ];
+        p.records_save(&k, &liste.map(kayit)).unwrap();
+        let donanim = StudentRecord {
+            name: "donanim-kayit".into(),
+            body: Some(r#"{"secim":{"ram":"ram-5"},"bulunan":["ram"]}"#.into()),
+        };
+        p.records_save(&k, &[donanim]).unwrap();
+        p.yonet(&k, sifirla(false)).unwrap();
+        assert!(p.yonet(&k, sifirla(true)).is_err());
+        assert!(p.records_save(&k, &[kayit("soru-kayit/cpp")]).is_err());
+        let k = p.open(a.id.as_str()).unwrap().session;
+        assert!(!p.lesson_progress(&k, "cpp.a").unwrap().completed);
+        for d in ["python.a", "asm.a", "tsql.a"] {
+            assert!(p.lesson_progress(&k, d).unwrap().completed);
+        }
+        let l = p.records_load(&k).unwrap();
+        assert_eq!(l.len(), 8);
+        assert!(!l.iter().any(|r| r.name == "soru-kayit/cpp"));
+        let y = p.backup_list(a.id.as_str()).unwrap().remove(0);
+        assert!(y.saglam);
+        p.yonet(&k, sifirla(true)).unwrap();
+        let k = p.open(a.id.as_str()).unwrap().session;
+        assert!(!p.lesson_progress(&k, "python.a").unwrap().completed);
+        assert_eq!(p.note_open(&k, &n.id).unwrap().body, "kişisel");
+        let l = p.records_load(&k).unwrap();
+        assert_eq!(l.len(), 6);
+        assert!(l.iter().any(|r| r.name == "donanim-kayit"
+            && r.body.as_deref() == Some(r#"{"secim":{"ram":"ram-5"}}"#)));
+        assert!(l.iter().any(|r| r.name == "uygulama-kayit/is-cpp"
+            && r.body.as_ref().unwrap().contains("kod")
+            && !r.body.as_ref().unwrap().contains("true")));
+        let c = db::connect_read_only(&profile_path(&t.root(), &a.id)).unwrap();
+        assert_eq!(
+            c.query_row(
+                "SELECT code FROM project_work WHERE status='devam'",
+                [],
+                |r| r.get::<_, String>(0)
+            )
+            .unwrap(),
+            "int main(){}"
+        );
+        assert_eq!(
+            c.query_row("SELECT bookmark FROM lesson_activity", [], |r| r
+                .get::<_, i32>(0))
+                .unwrap(),
+            1
+        );
+        drop(c);
+        p.backup_restore(a.id.as_str(), &y.ad).unwrap();
+        let k = p.active().unwrap().unwrap().session;
+        assert!(p.lesson_progress(&k, "cpp.a").unwrap().completed);
+    }
+    #[test]
+    fn yedek_hatasinda_degismez() {
+        let t = TestDir::new("yok");
+        let p = Profiles::new(Some(t.root()));
+        let a = p.create("Ada", 1).unwrap();
+        let k = p.open(a.id.as_str()).unwrap().session;
+        isaret(&p, &k, "cpp.a");
+        fs::write(t.root().join("yedekler"), "engel").unwrap();
+        assert!(p.yonet(&k, sifirla(true)).is_err());
+        assert!(
+            p.yonet(
+                &k,
+                Sil {
+                    onay: "Ada".into(),
+                    yedek: true
+                }
+            )
+            .is_err()
+        );
+        assert!(p.lesson_progress(&k, "cpp.a").unwrap().completed);
+    }
+
+    #[test]
+    fn korumali_veya_bilinmeyen_profil_silinemez() {
+        let t = TestDir::new("koruma");
+        let p = Profiles::new(Some(t.root()));
+        let a = p.create("Ada", 1).unwrap();
+        let k = p.open(a.id.as_str()).unwrap().session;
+        let c = db::connect(&t.root().join(REGISTRY_FILE), false).unwrap();
+        // Şema bugün yalnız none kabul ediyor. İleri sürümdeki korumayı yapay kayıtta taklit et.
+        c.execute_batch(
+            "PRAGMA ignore_check_constraints=ON;UPDATE profiles SET protection='protected'",
+        )
+        .unwrap();
+        assert!(
+            p.yonet(
+                &k,
+                Sil {
+                    onay: "Ada".into(),
+                    yedek: false
+                }
+            )
+            .is_err()
+        );
+        assert!(profile_path(&t.root(), &a.id).exists());
+        assert_eq!(p.list().profiles.len(), 1);
+    }
+
+    #[test]
+    fn yarida_hata_iki_veritabanini_da_geri_alir() {
+        let t = TestDir::new("yarida");
+        let p = Profiles::new(Some(t.root()));
+        let a = p.create("Ada", 1).unwrap();
+        let k = p.open(a.id.as_str()).unwrap().session;
+        isaret(&p, &k, "cpp.a");
+        let c = db::connect(&t.root().join(REGISTRY_FILE), false).unwrap();
+        c.execute_batch(
+            "CREATE TRIGGER engel BEFORE DELETE ON profiles BEGIN SELECT RAISE(ABORT,'hata'); END;",
+        )
+        .unwrap();
+        assert!(
+            p.yonet(
+                &k,
+                Sil {
+                    onay: "Ada".into(),
+                    yedek: false
+                }
+            )
+            .is_err()
+        );
+        assert_eq!(p.list().profiles.len(), 1);
+        assert!(p.lesson_progress(&k, "cpp.a").unwrap().completed);
+    }
+}
+
+/// 0130: silinen profilin yedeğinden yeni profil.
+mod kurtar_test {
+    use super::yonetim::Islem::Sil;
+    use super::*;
+
+    fn sil(p: &Profiles, k: &SessionKey, ad: &str, yedek: bool) {
+        p.yonet(
+            k,
+            Sil {
+                onay: ad.into(),
+                yedek,
+            },
+        )
+        .unwrap();
+    }
+    /// Bora kayıtlı kalır, Ada yedeğiyle silinir. Ada'nın eski kimliği döner.
+    fn hazirla(t: &TestDir) -> (Profiles, String, String) {
+        let p = Profiles::new(Some(t.root()));
+        let b = p.create("Bora", 2).unwrap();
+        let k = p.open(b.id.as_str()).unwrap().session;
+        not_yaz(&p, &k, "Bora'nın notu");
+        p.backup_create(&k, YedekTuru::Elle).unwrap();
+        let a = p.create("Ada", 4).unwrap();
+        let k = p.open(a.id.as_str()).unwrap().session;
+        not_yaz(&p, &k, "Ada'nın notu");
+        p.lesson_mark(
+            &k,
+            "cpp.a",
+            LessonProgress {
+                completed: true,
+                review: false,
+            },
+        )
+        .unwrap();
+        let kayit = serde_json::from_value(
+            serde_json::json!([{"name": "devre-kayit/x", "body": "{\"kod\":\"ğ\"}"}]),
+        )
+        .unwrap();
+        let kayit: Vec<StudentRecord> = kayit;
+        p.records_save(&k, &kayit).unwrap();
+        sil(&p, &k, "Ada", true);
+        (p, a.id.as_str().to_owned(), b.id.as_str().to_owned())
+    }
+    fn dosyalar(k: &Path) -> Vec<(String, Vec<u8>)> {
+        let mut l: Vec<_> = fs::read_dir(k)
+            .unwrap()
+            .flatten()
+            .map(|f| {
+                (
+                    f.file_name().into_string().unwrap(),
+                    fs::read(f.path()).unwrap(),
+                )
+            })
+            .collect();
+        l.sort();
+        l
+    }
+    fn json(p: &Profiles) -> serde_json::Value {
+        serde_json::to_value(p.deleted_list().unwrap()).unwrap()
+    }
+
+    #[test]
+    fn silinen_profil_yeni_kimlikle_geri_gelir_digerleri_degismez() {
+        let t = TestDir::new("kurtar");
+        let (p, a, b) = hazirla(&t);
+        let bora = fs::read(profile_path(&t.root(), &ProfileId::parse(&b).unwrap())).unwrap();
+        let once = dosyalar(&yedek_klasoru(&t.root(), &a));
+
+        assert_eq!(p.deleted_count().unwrap(), 1);
+        let l = json(&p);
+        // Kayıtlı profilin yedeği bu listede görünmez.
+        assert_eq!(l.as_array().unwrap().len(), 1);
+        assert_eq!(l[0]["kimlik"], a.as_str());
+        let y = &l[0]["yedekler"][0];
+        assert_eq!(
+            (&y["isim"], &y["avatar"], &y["durum"]),
+            (&"Ada".into(), &4.into(), &"hazir".into())
+        );
+        assert_eq!(
+            (&y["ders"], &y["notlar"], &y["proje"]),
+            (&1.into(), &1.into(), &0.into())
+        );
+        assert!(!l.to_string().contains("notu"), "önizleme içerik göstermez");
+
+        let ad = y["yedek"]["ad"].as_str().unwrap();
+        let yeni = p.deleted_restore(&a, ad, "Ada (kurtarılan)", 5).unwrap();
+        assert_ne!(yeni.id.as_str(), a);
+        assert_eq!(
+            (yeni.display_name.as_str(), yeni.avatar),
+            ("Ada (kurtarılan)", 5)
+        );
+        assert_eq!(dosyalar(&yedek_klasoru(&t.root(), &a)), once);
+        assert_eq!(
+            fs::read(profile_path(&t.root(), &ProfileId::parse(&b).unwrap())).unwrap(),
+            bora
+        );
+
+        // Uygulama yeniden açılmış gibi.
+        drop(p);
+        let p = Profiles::new(Some(t.root()));
+        let k = p.open(yeni.id.as_str()).unwrap().session;
+        assert_eq!(not_basliklari(&p, &k), ["Ada'nın notu"]);
+        assert!(p.lesson_progress(&k, "cpp.a").unwrap().completed);
+        assert_eq!(p.records_load(&k).unwrap().len(), 1);
+        p.close_active().unwrap();
+        let k = p.open(&b).unwrap().session;
+        assert_eq!(not_basliklari(&p, &k), ["Bora'nın notu"]);
+        // Profil açıkken kurtarma yapılmaz.
+        assert!(p.deleted_restore(&a, ad, "Ada", 1).is_err());
+        // Aynı yedekten ikinci kez kurmak ayrı bir profil oluşturur; adlar aynı olabilir.
+        p.close_active().unwrap();
+        let ikinci = p.deleted_restore(&a, ad, "Bora", 1).unwrap();
+        assert_ne!(ikinci.id, yeni.id);
+        assert_eq!(p.list().profiles.len(), 3);
+    }
+
+    #[test]
+    fn kayitli_profilin_yedegi_ve_gecersiz_istek_reddedilir() {
+        let t = TestDir::new("kurtar-red");
+        let (p, a, b) = hazirla(&t);
+        let ad = |id: &str| {
+            fs::read_dir(yedek_klasoru(&t.root(), id))
+                .unwrap()
+                .flatten()
+                .next()
+                .unwrap()
+                .file_name()
+                .into_string()
+                .unwrap()
+        };
+        assert!(p.deleted_restore(&b, &ad(&b), "Kopya", 0).is_err());
+        assert!(p.deleted_restore(&a, &ad(&b), "Kopya", 0).is_err());
+        assert!(
+            p.deleted_restore(&a, "..\\profiller.sqlite", "Kopya", 0)
+                .is_err()
+        );
+        assert!(p.deleted_restore("..", &ad(&a), "Kopya", 0).is_err());
+        for (isim, simge) in [("  ", 0), ("a\nb", 0), ("Ada", 200)] {
+            assert!(p.deleted_restore(&a, &ad(&a), isim, simge).is_err());
+        }
+        // Bora'nın yedeği Ada'nın klasörüne konsa bile açılmaz ve adı gösterilmez.
+        fs::copy(
+            yedek_klasoru(&t.root(), &b).join(ad(&b)),
+            yedek_klasoru(&t.root(), &a).join(ad(&b)),
+        )
+        .unwrap();
+        let l = json(&p);
+        let yabanci = l[0]["yedekler"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|y| y["durum"] == "baska-profil")
+            .unwrap()
+            .clone();
+        assert!(yabanci["isim"].is_null());
+        assert!(p.deleted_restore(&a, &ad(&b), "Kopya", 0).is_err());
+        assert_eq!(p.list().profiles.len(), 1);
+    }
+
+    #[test]
+    fn bozuk_yeni_surum_ve_taninmayan_koruma_ayri_bildirilir() {
+        let t = TestDir::new("kurtar-durum");
+        let (p, a, _) = hazirla(&t);
+        let k = yedek_klasoru(&t.root(), &a);
+        let (ilk, veri) = dosyalar(&k).remove(0);
+        let yaz = |sira: u32, sql: &str| {
+            let g = k.join("gecici");
+            fs::write(&g, &veri).unwrap();
+            let c = rusqlite::Connection::open(&g).unwrap();
+            c.execute_batch(sql).unwrap();
+            c.close().unwrap();
+            let v = fs::read(&g).unwrap();
+            fs::remove_file(&g).unwrap();
+            let ozet = praxbyte_cpplab::kum::sha256(&v).unwrap()[..32].to_ascii_lowercase();
+            let ad = format!("elle-{sira:06}-20270101T000000Z-{ozet}.sqlite");
+            fs::write(k.join(&ad), v).unwrap();
+            ad
+        };
+        let yeni = yaz(7, "PRAGMA user_version=999");
+        let koruma = yaz(
+            8,
+            "ALTER TABLE profile_meta ADD COLUMN protection TEXT DEFAULT 'parola'",
+        );
+        let bozuk = "elle-000009-20270101T000000Z-00000000000000000000000000000000.sqlite";
+        fs::write(k.join(bozuk), b"bozuk").unwrap();
+        let l = json(&p);
+        let durum = |ad: &str| {
+            l[0]["yedekler"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|y| y["yedek"]["ad"] == ad)
+                .unwrap()["durum"]
+                .clone()
+        };
+        assert_eq!(durum(&yeni), "yeni-surum");
+        assert_eq!(durum(&koruma), "koruma-taninmiyor");
+        assert_eq!(durum(bozuk), "bozuk");
+        assert_eq!(durum(&ilk), "hazir");
+        for ad in [&yeni, &koruma, bozuk] {
+            assert!(p.deleted_restore(&a, ad, "Ada", 0).is_err());
+        }
+        assert_eq!(p.list().profiles.len(), 1);
+        p.deleted_restore(&a, &ilk, "Ada", 0).unwrap();
+    }
+
+    #[test]
+    fn yarida_kalan_kurtarma_iz_birakmaz_ve_yinelenebilir() {
+        let t = TestDir::new("kurtar-yarim");
+        let (p, a, _) = hazirla(&t);
+        let k = yedek_klasoru(&t.root(), &a);
+        let once = dosyalar(&k);
+        let klasor = || {
+            let mut l: Vec<_> = fs::read_dir(t.root())
+                .unwrap()
+                .flatten()
+                .map(|f| f.file_name())
+                .collect();
+            l.sort();
+            l
+        };
+        let kok = klasor();
+        for n in ["kurtar-kopya", "kurtar-tasima", "kurtar-kayit"] {
+            HATA_NOKTASI.set(Some(n));
+            assert!(p.deleted_restore(&a, &once[0].0, "Ada", 0).is_err(), "{n}");
+            assert_eq!(dosyalar(&k), once, "{n}");
+            assert_eq!(klasor(), kok, "{n}");
+            assert_eq!(p.list().profiles.len(), 1, "{n}");
+        }
+        p.deleted_restore(&a, &once[0].0, "Ada", 0).unwrap();
+        assert_eq!(p.list().profiles.len(), 2);
+    }
+
+    #[test]
+    fn kayit_okunamiyorsa_silinen_profil_tahmin_edilmez() {
+        let t = TestDir::new("kurtar-kayit");
+        let (p, a, _) = hazirla(&t);
+        drop(p);
+        fs::write(t.root().join(REGISTRY_FILE), b"bozuk kayit dosyasi").unwrap();
+        let p = Profiles::new(Some(t.root()));
+        assert!(p.deleted_count().is_err());
+        assert!(p.deleted_list().is_err());
+        assert!(p.deleted_restore(&a, "x", "Ada", 0).is_err());
+    }
 }

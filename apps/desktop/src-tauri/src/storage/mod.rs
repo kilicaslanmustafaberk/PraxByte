@@ -15,6 +15,7 @@
 mod db;
 mod drafts;
 mod kayit;
+mod kurtar;
 mod lessons;
 mod notes;
 mod ogrenme;
@@ -22,6 +23,7 @@ mod pratik;
 mod projects;
 pub use drafts::{CopDosyasi, Draft, SessionKey, Workspace};
 pub use kayit::StudentRecord;
+pub use kurtar::Silinen;
 pub use lessons::{LessonProgress, ReviewItem};
 pub use notes::{Note, NoteAction, NoteList, Saved};
 pub use ogrenme::{Attempt, LearningState};
@@ -32,6 +34,7 @@ mod session;
 #[cfg(test)]
 mod tests;
 mod yedek;
+pub mod yonetim;
 pub use yedek::{YedekBilgisi, YedekSonucu, YedekTuru};
 
 #[allow(unused_imports)] // 0.6C.2 komutları kullanacak.
@@ -172,8 +175,5 @@ pub type Result<T> = std::result::Result<T, StorageError>;
 /// Kök klasör: ortam değişkeni varsa o, yoksa uygulama veri klasörünün altındaki `veri`.
 /// Kaynak kodu, Git deposu veya derleme klasörü varsayılan olarak kullanılmaz.
 pub fn resolve_root(app_data_dir: Option<PathBuf>) -> Option<PathBuf> {
-    match std::env::var_os(DIR_OVERRIDE_ENV) {
-        Some(v) if !v.is_empty() => Some(PathBuf::from(v)),
-        _ => app_data_dir.map(|d| d.join("veri")),
-    }
+    crate::sinama::klasor(DIR_OVERRIDE_ENV, app_data_dir.map(|d| d.join("veri")))
 }

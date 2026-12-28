@@ -3,11 +3,14 @@
 // C++ laboratuvarı arka ucu (0.7.3A). Kullanıcıya açık arayüz yok; öğrenci kodu kapalı.
 mod cpplab;
 // Gerçek 8086 laboratuvarı (0.6C.14G). Windows öncelikli; çekirdek sandığı yalnız Windows'ta derlenir.
+mod bildirim;
 mod lab;
 mod placement;
 #[cfg(windows)]
 mod recovery;
 mod settings;
+// Test araçlarının gerçek öğrenci verisine ulaşmasını önler (0132).
+mod sinama;
 // Öğrencinin kendi sorgusu için bellekteki SQLite ortamı (0.9.5); profil veritabanından ayrıdır.
 mod sqlmotor;
 mod sqlortam;
@@ -194,13 +197,24 @@ fn profile_active(profiles: State<Profiles>) -> Result<Option<OpenedProfile>, St
 }
 
 #[tauri::command]
-async fn recovery_copy(window: WebviewWindow, code: String) -> Result<bool, ()> {
+async fn recovery_copy(window: WebviewWindow, code: String) -> Result<recovery::Rapor, ()> {
     #[cfg(windows)]
     {
         let owner = window.hwnd().map_err(|_| ())?.0 as usize;
-        tauri::async_runtime::spawn_blocking(move || recovery::save(owner, &code))
-            .await
-            .map_err(|_| ())?
+        let rapor = tauri::async_runtime::spawn_blocking(move || {
+            recovery::save(owner, recovery::KURTARMA, &code)
+        })
+        .await
+        .map_err(|_| ())?;
+        // Yalnız aşama adları yazılır; dosya adı ve içerik yazılmaz.
+        if rapor.sonuc != recovery::Sonuc::Yazildi && rapor.sonuc != recovery::Sonuc::Iptal {
+            let state = window.state::<AppState>();
+            kapanis_tanisi(
+                state.settings_dir.as_deref(),
+                &format!("kurtarma {:?}", rapor.sonuc),
+            );
+        }
+        Ok(rapor)
     }
     #[cfg(not(windows))]
     {
@@ -872,6 +886,15 @@ async fn yedek_isi<T: Send + 'static>(
 }
 
 #[tauri::command]
+async fn profile_manage(
+    app: AppHandle,
+    session: storage::SessionKey,
+    islem: storage::yonetim::Islem,
+) -> Result<(), String> {
+    yedek_isi(app, move |p| p.yonet(&session, islem)).await
+}
+
+#[tauri::command]
 async fn backup_list(
     app: AppHandle,
     profile_id: String,
@@ -904,6 +927,30 @@ async fn backup_restore(
     lab.profil_degisti();
     cpp.profil_degisti();
     yedek_isi(app, move |p| p.backup_restore(&profile_id, &name)).await
+}
+
+#[tauri::command]
+async fn deleted_profile_count(app: AppHandle) -> Result<usize, String> {
+    yedek_isi(app, |p| p.deleted_count()).await
+}
+
+#[tauri::command]
+async fn deleted_profile_list(app: AppHandle) -> Result<Vec<storage::Silinen>, String> {
+    yedek_isi(app, |p| p.deleted_list()).await
+}
+
+#[tauri::command]
+async fn deleted_profile_restore(
+    app: AppHandle,
+    profile_id: String,
+    backup: String,
+    name: String,
+    avatar: u8,
+) -> Result<storage::ProfileInfo, String> {
+    yedek_isi(app, move |p| {
+        p.deleted_restore(&profile_id, &backup, &name, avatar)
+    })
+    .await
 }
 
 #[tauri::command]
@@ -1023,6 +1070,12 @@ fn kapatmayi_izle(webview: tauri::WebviewWindow) {
 }
 
 fn main() {
+    if !sinama::webview_uygun() {
+        eprintln!(
+            "PRAXBYTE_SINAMA=1: WEBVIEW2_USER_DATA_FOLDER bir sınama alanı değil; uygulama açılmadı."
+        );
+        std::process::exit(3);
+    }
     // Tauri'nin varsayılan eşzamansız havuzu mantıksal işlemci sayısı kadar iş parçacığı açar
     // (bu bilgisayarda 24). Uygulamanın eşzamansız işi çok az olduğu için iki iş parçacığı yeterli.
     // Ölçüm: Raporlar/0005-ClaudeCode.md (uygulama sürecinde iş parçacığı 33 -> 13).
@@ -1137,6 +1190,7 @@ fn main() {
             profile_list,
             profile_create,
             profile_open,
+            profile_manage,
             profile_active,
             profile_close,
             workspace_load,
@@ -1167,6 +1221,8 @@ fn main() {
             sqlmotor::motor_durum,
             sqlmotor::motor_ac,
             sqlmotor::motor_calistir,
+            sqlmotor::motor_yedekle,
+            sqlmotor::motor_yedekler,
             sqlmotor::motor_iptal,
             sqlmotor::motor_kapat,
             sqlmotor::motor_indir,
@@ -1196,10 +1252,15 @@ fn main() {
             project_version_get,
             project_record,
             recovery_copy,
+            bildirim::bildirim_kaydet,
+            bildirim::bildirim_sayfasi,
             backup_list,
             backup_create,
             backup_restore,
             backup_delete,
+            deleted_profile_count,
+            deleted_profile_list,
+            deleted_profile_restore,
             profile_settings_save,
             profile_auto_open_set,
             lab_open,

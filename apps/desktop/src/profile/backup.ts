@@ -1,7 +1,7 @@
 import { IN_TAURI } from "../app/platform";
 import { cev, yerel } from "../dil/index.ts";
 import type { SessionKey } from "./api";
-import { geriYuklendi, kayitlariYaz } from "./ogrenciKaydi";
+import { geriYuklendi, kayitlariYaz, yedekOncesi } from "./ogrenciKaydi";
 
 /** Profil yedekleri köprüsü (0.7.14B). Yedek yalnız adıyla belirtilir; arayüz dosya yolu bilmez. */
 export type BackupKind = "otomatik" | "elle" | "once";
@@ -32,11 +32,13 @@ export const listBackups = (profileId: string) =>
   call<Backup[]>("backup_list", { profileId });
 export async function createBackup(session: SessionKey, automatic: boolean) {
   // Son yapılan çalışma da yedeğe girsin.
-  await kayitlariYaz();
+  if (automatic) await kayitlariYaz();
+  else await yedekOncesi();
   return call<BackupResult>("backup_create", { session, automatic });
 }
 export async function restoreBackup(profileId: string, name: string) {
-  await kayitlariYaz();
+  // Geri yükleme öncesi kopya son çalışmayı da içersin.
+  await yedekOncesi();
   await call<void>("backup_restore", { profileId, name });
   geriYuklendi(profileId, localStorage);
 }

@@ -7,6 +7,7 @@ use super::{ProfileDb, ProfileId, ProfileInfo, Registry, Result, StorageError};
 use super::{YedekBilgisi, YedekSonucu, YedekTuru};
 use serde::Serialize;
 use serde_json::Value;
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -464,6 +465,76 @@ impl Profiles {
             inner.active = db;
         }
         result
+    }
+
+    /// Kayıt okunamıyorsa hangi profilin silinmiş olduğu bilinemez; hata döner.
+    fn kayitlilar(&self) -> Result<(PathBuf, HashSet<String>)> {
+        let root = self.root.clone().ok_or(StorageError::Unavailable)?;
+        let l = self.with_registry(|inner| {
+            let reg = inner.registry.as_ref().ok_or(StorageError::Unavailable)?;
+            reg.list_profiles()
+        })?;
+        Ok((
+            root,
+            l.into_iter().map(|p| p.id.as_str().to_owned()).collect(),
+        ))
+    }
+
+    /// Yedeği duran silinmiş profil sayısı. Dosya içeriği okunmaz.
+    pub fn deleted_count(&self) -> Result<usize> {
+        let _guard = self.backup_lock();
+        let (root, l) = self.kayitlilar()?;
+        super::kurtar::say(&root, &l)
+    }
+
+    pub fn deleted_list(&self) -> Result<Vec<super::Silinen>> {
+        let _guard = self.backup_lock();
+        let (root, l) = self.kayitlilar()?;
+        super::kurtar::listele(&root, &l)
+    }
+
+    /// Silinen profilin yedeğinden yeni kimlikli profil. Yalnız profil seçim ekranından yapılır.
+    pub fn deleted_restore(
+        &self,
+        id: &str,
+        name: &str,
+        isim: &str,
+        avatar: u8,
+    ) -> Result<ProfileInfo> {
+        let id = ProfileId::parse(id)?;
+        let root = self.root.clone().ok_or(StorageError::Unavailable)?;
+        let _guard = self.backup_lock();
+        self.with_registry(|inner| {
+            if inner.active.is_some() {
+                return Err(StorageError::Backup(
+                    "Bir profil açıkken silinen profil geri getirilemez.".into(),
+                ));
+            }
+            let reg = inner.registry.as_mut().ok_or(StorageError::Unavailable)?;
+            super::kurtar::kur(&root, reg, &id, name, isim, avatar)
+        })
+    }
+
+    /// İşlem sürerken başka kayıt veya yedek araya giremez.
+    pub fn yonet(&self, key: &SessionKey, islem: super::yonetim::Islem) -> Result<()> {
+        let _guard = self.backup_lock();
+        let mut inner = self.lock();
+        let db = inner.active.as_ref().ok_or(StorageError::NoActiveProfile)?;
+        if key.epoch != inner.epoch || db.id().as_str() != key.profile_id {
+            return Err(StorageError::StaleDraft);
+        }
+        let root = self.root.as_ref().ok_or(StorageError::Unavailable)?;
+        let id = db.id().clone();
+        super::yonetim::uygula(root, &id, &islem)?;
+        inner.epoch += 1;
+        if matches!(islem, super::yonetim::Islem::Sil { .. }) {
+            drop(inner.active.take());
+            // Silme işlemi veritabanında tamamlandı. Yalnız boş kabuğu kaldır.
+            let dizin = root.join(id.as_str());
+            let _ = std::fs::remove_file(dizin.join(super::PROFILE_FILE));
+            let _ = std::fs::remove_dir(dizin);
+        }
+        Ok(())
     }
 
     pub fn close_active(&self) -> Result<()> {

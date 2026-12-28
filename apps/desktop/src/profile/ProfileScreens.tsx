@@ -1,5 +1,8 @@
 import {
   type FormEvent,
+  lazy,
+  type ReactNode,
+  Suspense,
   useEffect,
   useId,
   useMemo,
@@ -17,17 +20,23 @@ import {
   listProfiles,
   type ProfileInfo,
   type ProfileList,
+  silinenSayisi,
 } from "./api";
 import { AVATARS, Avatar, avatarLabel } from "./avatars";
 import { BackupPanel } from "./BackupPanel";
+import { BACKUPS_AVAILABLE } from "./backup";
 import { checkName, lastUsedText, NAME_MAX_CHARS, similarNames } from "./names";
 import { enterProfile, loggedOutThisSession } from "./store";
+
+const Yonet = lazy(() => import("./Yonet"));
+const Kurtar = lazy(() => import("./Kurtar"));
 
 type Step =
   | { kind: "loading" }
   | { kind: "unreadable"; message: string }
   | { kind: "create"; first: boolean }
   | { kind: "recover"; profile: ProfileInfo }
+  | { kind: "deleted" }
   | { kind: "select" };
 
 /**
@@ -35,10 +44,17 @@ type Step =
  * okunamazsa ayrı uyarı. Kabuk (ESC çıkış paneli, F11, Alt+F4) aynen geçerlidir.
  */
 export function ProfileGate({ onReady }: { onReady: () => void }) {
+  const [yonet, setYonet] = useState(
+    () => sessionStorage.getItem("pb-yonet") === "1",
+  );
+  const [secilen, sec] = useState<ProfileInfo | null>(null);
+  const [sonuc, bildir] = useState("");
   const [step, setStep] = useState<Step>({ kind: "loading" });
   const [list, setList] = useState<ProfileList | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  /** Yedeği duran silinmiş profil var mı; yoksa geri getirme düğmesi hiç görünmez. */
+  const [silinen, setSilinen] = useState(false);
 
   const load = async () => {
     setError(null);
@@ -56,9 +72,11 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
       setStep({ kind: "unreadable", message: l.message ?? "" });
     } else if (l.profiles.length === 0) {
       setStep({ kind: "create", first: true });
-    } else if (l.autoOpen && !loggedOutThisSession()) {
+    } else if (l.autoOpen && !yonet && !loggedOutThisSession()) {
       await open(l.autoOpen);
     } else setStep({ kind: "select" });
+    if (l.status === "ready")
+      setSilinen((await silinenSayisi().catch(() => 0)) > 0);
   };
 
   const open = async (id: string, importDevice = false) => {
@@ -74,6 +92,7 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: yalnız ilk çizimde yüklenir
   useEffect(() => {
+    sessionStorage.removeItem("pb-yonet");
     void load();
   }, []);
 
@@ -84,7 +103,21 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
       ? [cev("Profil oluştur")]
       : step.kind === "recover"
         ? [cev("Yedekten kurtar")]
-        : [cev("Profil seç")];
+        : step.kind === "deleted"
+          ? [cev("Silinen profili geri getir")]
+          : [cev("Profil seç")];
+  const geriGetir = silinen && (
+    <button
+      type="button"
+      className="pb-button"
+      onClick={() => {
+        bildir("");
+        setStep({ kind: "deleted" });
+      }}
+    >
+      {cev("Silinen profili geri getir…")}
+    </button>
+  );
   return (
     <Shell
       screen="profile"
@@ -134,6 +167,7 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
           <CreateProfile
             first={step.first}
             existing={profiles}
+            geriGetir={step.first ? geriGetir : null}
             onCancel={
               step.first ? undefined : () => setStep({ kind: "select" })
             }
@@ -173,21 +207,74 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
             </div>
           </section>
         )}
-        {step.kind === "select" && (
+        {step.kind === "deleted" && (
+          <Suspense
+            fallback={<p role="status">{cev("Profiller yükleniyor…")}</p>}
+          >
+            <Kurtar
+              profiller={profiles}
+              bitir={(m) => {
+                bildir(m);
+                if (m) void load();
+                else
+                  setStep(
+                    profiles.length
+                      ? { kind: "select" }
+                      : { kind: "create", first: true },
+                  );
+              }}
+            />
+          </Suspense>
+        )}
+        {secilen && (
+          <Suspense
+            fallback={<p role="status">{cev("Profiller yükleniyor…")}</p>}
+          >
+            <Yonet
+              profil={secilen}
+              bitir={(m) => {
+                sec(null);
+                bildir(m);
+                if (m) void load();
+              }}
+            />
+          </Suspense>
+        )}
+        {step.kind === "select" && !secilen && (
           <section
             className="pb-profile-panel pb-profile-wide"
             aria-labelledby="pb-prof-sel"
           >
             <img src={logo} width="48" height="48" alt={cev("PraxByte")} />
-            <h1 id="pb-prof-sel">{cev("Kim çalışıyor?")}</h1>
+            <h1 id="pb-prof-sel">
+              {yonet ? cev("Profilleri yönet") : cev("Kim çalışıyor?")}
+            </h1>
             <p className="pb-profile-lead">
-              {cev("Devam etmek için profilini seç.")}
+              {yonet
+                ? cev(
+                    "Adını, simgesini veya ilerlemesini yönetmek için bir profil seç.",
+                  )
+                : cev("Devam etmek için profilini seç.")}
             </p>
             {error && (
               <p className="pb-profile-error" role="alert">
                 {error}
               </p>
             )}
+            {sonuc && <p role="status">{sonuc}</p>}
+            {BACKUPS_AVAILABLE && (
+              <button
+                className="pb-button"
+                type="button"
+                onClick={() => {
+                  setYonet(!yonet);
+                  bildir("");
+                }}
+              >
+                {yonet ? cev("Profil seçimine dön") : cev("Profilleri yönet")}
+              </button>
+            )}
+            {geriGetir}
             {failedProfile && (
               <button
                 type="button"
@@ -208,12 +295,16 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
                   <button
                     type="button"
                     className="pb-profile-card"
-                    onClick={() => void open(p.id)}
-                    aria-label={cev(
-                      "{0} profilini aç. Son kullanım: {1}",
-                      p.displayName,
-                      lastUsedText(p.lastUsedAt),
-                    )}
+                    onClick={() => (yonet ? sec(p) : void open(p.id))}
+                    aria-label={
+                      yonet
+                        ? cev("{0} profilini yönet", p.displayName)
+                        : cev(
+                            "{0} profilini aç. Son kullanım: {1}",
+                            p.displayName,
+                            lastUsedText(p.lastUsedAt),
+                          )
+                    }
                   >
                     <Avatar index={p.avatar} size={64} />
                     <span className="pb-profile-name" title={p.displayName}>
@@ -248,6 +339,8 @@ export function ProfileGate({ onReady }: { onReady: () => void }) {
 function CreateProfile(props: {
   first: boolean;
   existing: ProfileInfo[];
+  /** Hiç profil kalmadıysa silinen profili yedekten açma düğmesi burada durur. */
+  geriGetir: ReactNode;
   onCancel?: () => void;
   onCreated: (p: ProfileInfo, importDevice: boolean) => void;
 }) {
@@ -384,6 +477,7 @@ function CreateProfile(props: {
             {cev("Vazgeç")}
           </button>
         )}
+        {props.geriGetir}
       </div>
     </form>
   );

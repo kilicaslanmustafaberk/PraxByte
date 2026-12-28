@@ -24,6 +24,7 @@ export interface ProfileList {
 }
 
 import type { EditorViewState, LanguageId } from "../editor/types";
+import type { SilinenProfil } from "./kurtarma";
 
 export interface SessionKey {
   profileId: string;
@@ -75,8 +76,25 @@ export const purgeCppFile = (
   revision: number,
   id: string,
 ) => call<number>("cpp_file_purge", { session, revision, id });
+/** Kurtarma kopyasının sonucu (0.9.9). Hiçbiri asıl kaydın yapıldığı anlamına gelmez. */
+export type KopyaSonucu =
+  | "yazildi"
+  | "iptal"
+  | "secici-acilmadi"
+  | "gecersiz-konum"
+  | "dosya-var"
+  | "izin-yok"
+  | "disk-dolu"
+  | "yazilamadi";
+export interface KopyaRaporu {
+  sonuc: KopyaSonucu;
+  seciciKapandi: boolean;
+  secimYapildi: boolean;
+  yazmaBasladi: boolean;
+  bayt: number;
+}
 export const recoveryCopy = (code: string) =>
-  call<boolean>("recovery_copy", { code });
+  call<KopyaRaporu>("recovery_copy", { code });
 
 export interface OpenedProfile {
   session?: SessionKey;
@@ -212,3 +230,37 @@ export async function setAutoOpen(enabled: boolean): Promise<void> {
   }
   await call("profile_auto_open_set", { enabled });
 }
+
+export type ProfilIslemi =
+  | { tur: "duzenle"; ad: string; avatar: number }
+  | { tur: "sil"; onay: string; yedek: boolean }
+  | {
+      tur: "sifirla";
+      kapsam: {
+        egitim: string | null;
+        dersler: string[];
+        projeler: string[];
+        uygulamalar: string[];
+        kelimeler: boolean;
+      };
+    };
+export const profilYonet = (session: SessionKey, islem: ProfilIslemi) =>
+  call<void>("profile_manage", { session, islem });
+
+/** Yedeği duran silinmiş profil sayısı; dosya içeriği okunmaz. Tarayıcı önizlemesinde yedek yoktur. */
+export const silinenSayisi = async () =>
+  IN_TAURI ? call<number>("deleted_profile_count") : 0;
+export const silinenleriListele = async () =>
+  IN_TAURI ? call<SilinenProfil[]>("deleted_profile_list") : [];
+export const silinendenKur = (
+  profileId: string,
+  backup: string,
+  name: string,
+  avatar: number,
+) =>
+  call<ProfileInfo>("deleted_profile_restore", {
+    profileId,
+    backup,
+    name,
+    avatar,
+  });

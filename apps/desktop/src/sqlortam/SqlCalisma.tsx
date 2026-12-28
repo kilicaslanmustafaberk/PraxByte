@@ -38,7 +38,7 @@ import { SemaCizimi } from "./SemaCizimi";
 import { esiOlmayan, SonucTablosu } from "./SonucTablosu";
 import { TabloTasarimi } from "./TabloTasarimi";
 import { FARKLAR, tsqlFarklari } from "./tsqlFarki.ts";
-import { type Gorev, SEVIYE_ADI } from "./turler.ts";
+import { type Gorev, type OrtamVt, SEVIYE_ADI } from "./turler.ts";
 import { ORTAM_VT } from "./vt/index.ts";
 import "../lessons/dersler.css";
 import "../sqlgorsel/sqlgorsel.css";
@@ -64,6 +64,21 @@ const SEKMELER: [Sekme, string][] = [
   ["farklar", cev("Motor farkları")],
 ];
 const ilk = ORTAM_VT[0] as (typeof ORTAM_VT)[number];
+/** Öğrencinin kendi veritabanı: boş başlar, her değişiklikten sonra profile kaydedilir (0132). */
+const KENDI: OrtamVt = {
+  id: "kendi",
+  ad: cev("Kendi veritabanım"),
+  aciklama: cev(
+    "Boş başlar. Oluşturduğun tablolar ve eklediğin satırlar profiline kaydedilir; uygulamayı kapatıp açınca yerinde durur.",
+  ),
+  dikkat: cev(
+    "BEGIN ile açtığın işlem COMMIT edilene kadar kaydedilmez. Veritabanı en çok 256 KB olabilir.",
+  ),
+  kurulum: "",
+  degisiklikler: [],
+  gorevler: [],
+};
+const VTLER: readonly OrtamVt[] = [KENDI, ...ORTAM_VT];
 const BASLANGIC = cev("-- Kendi sorgunu yaz. Ctrl+Enter ile çalıştır.\n");
 const zamanYaz = (ms: number) =>
   new Date(ms).toLocaleString(yerel(), {
@@ -86,16 +101,31 @@ export default function SqlCalisma(props: {
   const etkin = useProfileState().active?.id ?? "";
   const [profil] = useState(etkin);
   const editorAyari = useSettings().settings.editor;
-  const onceki = readSession<{ vt?: string; gorev?: string | null }>(YER);
+  const onceki = readSession<{
+    vt?: string;
+    gorev?: string | null;
+    no?: number;
+  }>(YER);
   const [vtId, setVt] = useState(
-    ORTAM_VT.some((v) => v.id === onceki?.vt) ? (onceki?.vt as string) : ilk.id,
+    VTLER.some((v) => v.id === onceki?.vt) ? (onceki?.vt as string) : ilk.id,
   );
-  const vt = ORTAM_VT.find((v) => v.id === vtId) ?? ilk;
+  const vt = VTLER.find((v) => v.id === vtId) ?? ilk;
+  const kendi = vt === KENDI;
+  const [vtDurumu, setVtDurumu] = useState<
+    "" | "kaydedildi" | "islem" | "yazilamadi"
+  >("");
+  const [vtOnayi, setVtOnayi] = useState(false);
+  const [oncekiVar, setOncekiVar] = useState(false);
   const [gorevId, setGorev] = useState<string | null>(
     onceki?.gorev === undefined ? (ilk.gorevler[0]?.id ?? null) : onceki.gorev,
   );
   const gorev = vt.gorevler.find((g) => g.id === gorevId) ?? null;
-  const [sorguNo, setSorguNo] = useState(1);
+  // Kod editöründen gelen sorgu kendi sekmesinde açılır; o sekme kayıtta yoksa ilki açılır.
+  const [sorguNo, setSorguNo] = useState(() =>
+    sekmeler(K.oku(profil).taslak, vtId).includes(onceki?.no ?? 1)
+      ? (onceki?.no ?? 1)
+      : 1,
+  );
   const [kapanan, setKapanan] = useState<{ vt: string; sql: string } | null>(
     null,
   );
@@ -160,13 +190,13 @@ export default function SqlCalisma(props: {
     [profil],
   );
 
-  const vtAc = useCallback(async (kurulum: string) => {
+  const vtAc = useCallback(async (kurulum: string, kayittan = false) => {
     if (!SQL_MOTORU) return;
     const no = ++acilisNo.current;
     setOturum(null);
     setAcilisHatasi(null);
     try {
-      const a = await SQL_MOTORU.ac(kurulum);
+      const a = await SQL_MOTORU.ac(kurulum, kayittan);
       if (no !== acilisNo.current) return;
       setOturum(a.oturum);
       setSurum(a.surum);
@@ -177,10 +207,33 @@ export default function SqlCalisma(props: {
   }, []);
 
   useEffect(() => {
-    void vtAc(vt.kurulum);
+    if (vt === KENDI) {
+      void vtAc(K.vtOku(K.vtYeri(profil)), true);
+      setOncekiVar(!!K.vtOku(K.vtOncekiYeri(profil)));
+    } else void vtAc(vt.kurulum);
+    setVtDurumu("");
+    setVtOnayi(false);
     setCalisma(null);
     setDeger(null);
-  }, [vt, vtAc]);
+  }, [vt, vtAc, profil]);
+  /** Kendi veritabanının içeriğini değiştirir; şimdiki hâli "önceki" olarak saklanır. */
+  const vtDegistir = async (yeni: string, tamam: string) => {
+    const eski = K.vtOku(K.vtYeri(profil));
+    setVtOnayi(false);
+    // Önceki hâl saklanamazsa hiçbir şey değişmez.
+    if (
+      !K.vtYaz(K.vtOncekiYeri(profil), eski) ||
+      !K.vtYaz(K.vtYeri(profil), yeni)
+    ) {
+      setVtDurumu("yazilamadi");
+      return;
+    }
+    setOncekiVar(!!eski);
+    setCalisma(null);
+    setVtDurumu("");
+    await vtAc(yeni, true);
+    setDuyuru(tamam);
+  };
   const oturumRef = useRef(oturum);
   oturumRef.current = oturum;
   useEffect(
@@ -294,7 +347,16 @@ export default function SqlCalisma(props: {
     setSekme("sonuc");
     setDuyuru(cev("Sorgu çalışıyor."));
     try {
-      const ham = await SQL_MOTORU.calistir(oturum, sql);
+      const ham = await SQL_MOTORU.calistir(oturum, sql, kendi);
+      if (kendi)
+        setVtDurumu(
+          ham.dokumHatasi ||
+            (ham.dokum != null && !K.vtYaz(K.vtYeri(profil), ham.dokum))
+            ? "yazilamadi"
+            : ham.dokum != null
+              ? "kaydedildi"
+              : "islem",
+        );
       const c = { ...ham, hata: ham.hata && yeriBul(ham.hata, sql) };
       setCalisma({ c, sql, kayma });
       setTablolar(c.tablolar);
@@ -532,15 +594,17 @@ export default function SqlCalisma(props: {
             {cev("Hazır örnekleri adım adım izle")}
           </button>
           <label>
-            {cev("Örnek veritabanı")}
+            {cev("Veritabanı")}
             <select
               className="pb-select"
               value={vt.id}
+              disabled={is !== null}
               onChange={(e) => {
-                const v = ORTAM_VT.find((x) => x.id === e.target.value) ?? ilk;
+                const v = VTLER.find((x) => x.id === e.target.value) ?? ilk;
                 gec(v.id, gorev ? (v.gorevler[0]?.id ?? null) : null);
               }}
             >
+              <option value={KENDI.id}>{KENDI.ad}</option>
               {ORTAM_VT.map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.ad} ({cozulen(v)}/{v.gorevler.length})
@@ -549,6 +613,27 @@ export default function SqlCalisma(props: {
             </select>
           </label>
           <p>{vt.aciklama}</p>
+          {kendi ? (
+            <p role="status">
+              {vtDurumu === "kaydedildi"
+                ? cev("Değişiklikler kaydedildi.")
+                : vtDurumu === "islem"
+                  ? cev(
+                      "Açık işlem var. COMMIT çalıştırınca kaydedilir; ekrandan çıkarsan geri alınır.",
+                    )
+                  : vtDurumu === "yazilamadi"
+                    ? cev(
+                        "Veritabanı kaydedilemedi. 256 KB sınırını aşmış ya da depo dolmuş olabilir; son kayıtlı hâli duruyor.",
+                      )
+                    : ""}
+            </p>
+          ) : (
+            <p className="pb-demo-note">
+              {cev(
+                "Bu örnek geçicidir: ekrandan çıkınca başlangıç hâline döner. Kalıcı tablolar için Kendi veritabanım’ı seç.",
+              )}
+            </p>
+          )}
           <h2>{cev("Tablolar")}</h2>
           {tablolar.map((t) => (
             <details key={t.ad}>
@@ -606,6 +691,7 @@ export default function SqlCalisma(props: {
             className="pb-button"
             disabled={!SQL_MOTORU || is !== null}
             onClick={() => {
+              if (kendi) return setVtOnayi(true);
               setCalisma(null);
               void vtAc(vt.kurulum).then(() =>
                 setDuyuru(cev("Örnek veritabanı başlangıç durumuna döndü.")),
@@ -613,8 +699,69 @@ export default function SqlCalisma(props: {
             }}
           >
             <Icon name="reset" size={15} />
-            {cev("Başlangıç durumuna dön")}
+            {kendi ? cev("Sıfırla…") : cev("Başlangıç durumuna dön")}
           </button>
+          {vtOnayi && (
+            <div role="alert">
+              <p>
+                {cev(
+                  "Kendi veritabanındaki bütün tablolar silinecek. Şimdiki hâli saklanır ve bir kez geri alınabilir.",
+                )}
+              </p>
+              <button
+                type="button"
+                className="pb-button"
+                onClick={() =>
+                  void vtDegistir("", cev("Kendi veritabanın sıfırlandı."))
+                }
+              >
+                {cev("Sakla ve sıfırla")}
+              </button>
+              <button
+                type="button"
+                className="pb-button"
+                onClick={() => setVtOnayi(false)}
+              >
+                {cev("Vazgeç")}
+              </button>
+            </div>
+          )}
+          {kendi && (
+            <>
+              {oncekiVar && (
+                <button
+                  type="button"
+                  className="pb-button"
+                  disabled={!SQL_MOTORU || is !== null}
+                  onClick={() =>
+                    void vtDegistir(
+                      K.vtOku(K.vtOncekiYeri(profil)),
+                      cev("Sıfırlamadan önceki hâli geri geldi."),
+                    )
+                  }
+                >
+                  {cev("Sıfırlamadan önceki hâline dön")}
+                </button>
+              )}
+              <button
+                type="button"
+                className="pb-button"
+                onClick={() =>
+                  void navigator.clipboard
+                    .writeText(K.vtOku(K.vtYeri(profil)))
+                    .then(
+                      () =>
+                        setDuyuru(
+                          cev("Veritabanı SQL metni olarak kopyalandı."),
+                        ),
+                      () => setDuyuru(cev("Kopyalanamadı.")),
+                    )
+                }
+              >
+                {cev("SQL metnini kopyala")}
+              </button>
+            </>
+          )}
           <p className="pb-demo-note">
             <strong>{cev("Veride dikkat et:")}</strong> {vt.dikkat}
           </p>
@@ -643,9 +790,13 @@ export default function SqlCalisma(props: {
           <p>
             {gorev
               ? gorev.soru
-              : cev(
-                  "İstediğin sorguyu yaz. Tablo oluşturabilir, satır ekleyip silebilirsin; değişiklikler yalnız bu çalışma sürerken kalır.",
-                )}
+              : kendi
+                ? cev(
+                    "İstediğin sorguyu yaz. Tabloların ve verilerin profiline kaydedilir.",
+                  )
+                : cev(
+                    "İstediğin sorguyu yaz. Tablo oluşturabilir, satır ekleyip silebilirsin; değişiklikler yalnız bu çalışma sürerken kalır.",
+                  )}
           </p>
           {gorev && (
             <details key={gorev.id} className="pb-so-ipucu">

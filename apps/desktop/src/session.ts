@@ -42,6 +42,7 @@ export type View =
   | { screen: "pylab" }
   | { screen: "clab" }
   | { screen: "devrelab" }
+  | { screen: "donanimlab" }
   /** 0.9.7 gerçek MySQL ve SQL Server. */
   | { screen: "sqlmotor" }
   /** 0.9.7 bütün eğitimlerin öğrenme haritası. */
@@ -132,6 +133,7 @@ export function readView(): View {
     v?.screen === "pylab" ||
     v?.screen === "clab" ||
     v?.screen === "devrelab" ||
+    v?.screen === "donanimlab" ||
     v?.screen === "sqlmotor" ||
     v?.screen === "labs"
   )

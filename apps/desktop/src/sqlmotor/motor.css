@@ -143,3 +143,19 @@
     grid-column: 2;
   }
 }
+.pb-mot-yedek {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-mot-yedek li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+.pb-mot code {
+  overflow-wrap: anywhere;
+}

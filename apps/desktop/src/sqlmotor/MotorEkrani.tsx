@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CevrimdisiNotu } from "../app/CevrimdisiNotu";
 import { hataMetni } from "../app/hataMetni";
 import { useLabKisayollari } from "../app/labKisayol";
 import { type Screen, Shell } from "../app/Shell";
@@ -38,7 +39,12 @@ import "../sqlortam/sqlortam.css";
 import "./motor.css";
 
 const YER = "praxbyte.sqlmotor";
+/** Motor farkı örneklerinin geçici alanı; her örnek temiz tabloyla başlar. */
 const FARK = "fark";
+/** Boş başlayan, öğrencinin kendi alanı. */
+const KENDI = "kendi";
+/** Önceki sürümlerin bütün profillerde ortak kullandığı veritabanı; sıfırlanmaz. */
+const ONCEKI = "onceki";
 const DENENDI = denendi as Partial<
   Record<MotorId, { surum: string; konular: string[] }>
 >;
@@ -114,7 +120,16 @@ export default function MotorEkrani(props: {
   const [calisma, setCalisma] = useState<Calisma | null>(null);
   const [hata, setHata] = useState<SqlHatasi | null>(null);
   const [indirHatasi, setIndirHatasi] = useState<string | null>(null);
-  const [onay, setOnay] = useState<"" | "indir" | "kaldir">("");
+  const [onay, setOnay] = useState<
+    "" | "indir" | "kaldir" | "sifirla" | { yedekten: A.MotorYedegi }
+  >("");
+  const [veriDe, setVeriDe] = useState(false);
+  const [onceki, setOnceki] = useState(false);
+  const [yedek, setYedek] = useState<{
+    klasor: string;
+    l: A.MotorYedegi[];
+  } | null>(null);
+  const [duyuru, setDuyuru] = useState("");
   const [sekme, setSekme] = useState<"sonuc" | "farklar" | "gecmis">("sonuc");
   const [konu, setKonu] = useState(MOTOR_FARKLARI[0]?.id ?? "");
   const [module, setModule] = useState<EditorModule | null>(null);
@@ -155,22 +170,34 @@ export default function MotorEkrani(props: {
     return () => clearInterval(z);
   }, [iniyor, oku]);
 
-  const ac = async (vtKimlik: string) => {
+  const ac = async (vtKimlik: string, kip: A.AcmaKipi = "ac") => {
     guncelle({ vt: vtKimlik });
+    setOnay("");
+    setDuyuru("");
     setIs("aciliyor");
     setHata(null);
     setCalisma(null);
     try {
       const a = await A.motorAc(
         motor,
+        vtKimlik,
         vtKimlik === FARK
           ? motor === "mysql"
             ? MYSQL_KURULUMU
             : SQLSERVER_KURULUMU
           : kurulumBetigi(vtKimlik, motor),
+        kip,
       );
       setSurum(a.surum);
       setTablolar(a.tablolar);
+      setOnceki(a.onceki);
+      if (kip !== "ac")
+        setDuyuru(
+          kip === "sifirla"
+            ? cev("Çalışma alanı sıfırlandı. Önceki hâli yedeklerde duruyor.")
+            : cev("Yedek geri yüklendi. Önceki hâli de yedeklendi."),
+        );
+      yedekleriOku(vtKimlik);
       return true;
     } catch (e) {
       setHata(sqlHatasi(e));
@@ -178,6 +205,27 @@ export default function MotorEkrani(props: {
     } finally {
       setIs("");
       oku();
+    }
+  };
+  const yedekleriOku = (alan: string) => {
+    if (alan === FARK) return setYedek(null);
+    void A.motorYedekler(motor, alan).then(
+      ([klasor, l]) => setYedek({ klasor, l }),
+      () => setYedek(null),
+    );
+  };
+  const yedekle = async () => {
+    setIs("aciliyor");
+    setDuyuru("");
+    setHata(null);
+    try {
+      const l = await A.motorYedekle(motor, vt);
+      setYedek((y) => (y ? { ...y, l } : y));
+      setDuyuru(cev("Yedek hazır. En yeni yedek listenin başında."));
+    } catch (e) {
+      setHata(sqlHatasi(e));
+    } finally {
+      setIs("");
     }
   };
   const calistir = async (hazir?: string) => {
@@ -251,7 +299,7 @@ export default function MotorEkrani(props: {
     setOnay("");
     setSurum(null);
     setTablolar([]);
-    await A.motorKaldir().catch((e) =>
+    await A.motorKaldir(veriDe).catch((e) =>
       setIndirHatasi((e as { ileti?: string }).ileti ?? hataMetni(e)),
     );
     oku();
@@ -344,29 +392,90 @@ export default function MotorEkrani(props: {
           </fieldset>
           {surum && (
             <>
-              <h2>{cev("Örnek veritabanı")}</h2>
+              <h2>{cev("Çalışma alanı")}</h2>
               <select
                 className="pb-input"
-                aria-label={cev("Örnek veritabanı")}
+                aria-label={cev("Çalışma alanı")}
                 value={vt}
                 disabled={!!is}
                 onChange={(e) => void ac(e.target.value)}
               >
+                <option value={KENDI}>{cev("Kendi veritabanım")}</option>
                 {VERITABANLARI.map((v) => (
                   <option key={v.kimlik} value={v.kimlik}>
                     {v.ad}
                   </option>
                 ))}
-                <option value={FARK}>{cev("Motor farkları")}</option>
+                <option value={FARK}>{cev("Motor farkları (geçici)")}</option>
+                {onceki && (
+                  <option value={ONCEKI}>
+                    {cev("Önceki sürümün veritabanı")}
+                  </option>
+                )}
               </select>
-              <button
-                type="button"
-                className="pb-button"
-                disabled={!!is}
-                onClick={() => void ac(vt)}
-              >
-                {cev("Başlangıç durumuna dön")}
-              </button>
+              <p className="pb-so-ozet">
+                {vt === FARK
+                  ? cev(
+                      "Bu alan geçicidir: her açılışta ve her “Bu yazımı çalıştır” seçiminde baştan kurulur.",
+                    )
+                  : vt === ONCEKI
+                    ? cev(
+                        "Eski sürümlerde bütün profillerin ortak kullandığı veritabanı. PraxByte onu silmez ve sıfırlamaz.",
+                      )
+                    : cev(
+                        "Tabloların ve verilerin bu profilde kalıcıdır; motor ya da uygulama kapanınca silinmez.",
+                      )}
+              </p>
+              {vt !== FARK && vt !== ONCEKI && (
+                <button
+                  type="button"
+                  className="pb-button"
+                  disabled={!!is}
+                  onClick={() => setOnay("sifirla")}
+                >
+                  {cev("Sıfırla…")}
+                </button>
+              )}
+              {vt !== FARK && (
+                <button
+                  type="button"
+                  className="pb-button"
+                  disabled={!!is}
+                  onClick={() => void yedekle()}
+                >
+                  {cev("Yedek al")}
+                </button>
+              )}
+              {yedek && yedek.l.length > 0 && vt !== FARK && (
+                <details>
+                  <summary>{cev("Yedekler ({0})", yedek.l.length)}</summary>
+                  <ul className="pb-mot-yedek">
+                    {yedek.l.map((y) => (
+                      <li key={y.ad}>
+                        <span>
+                          {new Date(y.zaman * 1000).toLocaleString(
+                            document.documentElement.lang || "tr",
+                          )}{" "}
+                          <small>{Math.ceil(y.boyut / 1024)} KB</small>
+                        </span>
+                        {vt !== ONCEKI && (
+                          <button
+                            type="button"
+                            className="pb-button"
+                            disabled={!!is}
+                            onClick={() => setOnay({ yedekten: y })}
+                          >
+                            {cev("Geri yükle…")}
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="pb-so-ozet">
+                    {cev("Klasör:")} <code>{yedek.klasor}</code>
+                  </p>
+                </details>
+              )}
               <h2>{cev("Tablolar")}</h2>
               <div className="pb-mot-tablolar">
                 {tablolar.map((t) => (
@@ -432,7 +541,7 @@ export default function MotorEkrani(props: {
                         "Motor başlatılıyor. İlk açılışta veri klasörü hazırlandığı için on saniye kadar sürebilir.",
                       )
                     : cev(
-                        "{0} kurulu ve kapalı. Başlatınca örnek veritabanı kurulur.",
+                        "{0} kurulu ve kapalı. Başlatınca çalışma alanın kaldığı yerden açılır; ilk seferde örnek tablolar kurulur.",
                         motor === "mysql"
                           ? `MySQL ${durum?.mysqlSurum}`
                           : `SQL Server ${durum?.sqlserverSurum ?? ""}`,
@@ -450,7 +559,10 @@ export default function MotorEkrani(props: {
                   <button
                     type="button"
                     className="pb-button"
-                    onClick={() => setOnay("kaldir")}
+                    onClick={() => {
+                      setVeriDe(false);
+                      setOnay("kaldir");
+                    }}
                   >
                     {cev("Kaldır…")}
                   </button>
@@ -548,6 +660,7 @@ export default function MotorEkrani(props: {
             )}
           </div>
           {indirHatasi && <p role="alert">{indirHatasi}</p>}
+          <p role="status">{duyuru}</p>
           {onay && (
             <div className="pb-mot-onay" role="alert">
               <p>
@@ -556,16 +669,57 @@ export default function MotorEkrani(props: {
                       "Oracle’ın sunucusundan {0} indirilecek ve dosyanın özeti denetlenecek. Açılınca diskte yaklaşık 260 MB yer tutar. MySQL, GPL sürüm 2 lisansıyla dağıtılır.",
                       mb(durum?.mysqlBoyut ?? 0),
                     )
-                  : cev(
-                      "MySQL ve içindeki örnek veritabanı silinecek. Derslerin, notların ve SQLite çalışmaların etkilenmez.",
-                    )}
+                  : onay === "kaldir"
+                    ? cev(
+                        "MySQL programı silinecek. Tabloların ve yedeklerin durur; MySQL’i yeniden kurunca kullanılır. Derslerin, notların ve SQLite çalışmaların etkilenmez.",
+                      )
+                    : onay === "sifirla"
+                      ? cev(
+                          "Bu çalışma alanındaki bütün tablolar silinip başlangıç hâli kurulacak. Önce yedek alınır; yedek alınamazsa hiçbir şey silinmez. Tamamlanmamış işlem yedeğe girmez.",
+                        )
+                      : cev(
+                          "Çalışma alanı {0} tarihli yedeğe dönecek. Şimdiki hâli önce yedeklenir; yedek alınamazsa hiçbir şey değişmez.",
+                          new Date(onay.yedekten.zaman * 1000).toLocaleString(
+                            document.documentElement.lang || "tr",
+                          ),
+                        )}
               </p>
+              {onay === "kaldir" && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={veriDe}
+                    onChange={(e) => setVeriDe(e.target.checked)}
+                  />{" "}
+                  {cev(
+                    "Bütün profillerin MySQL tablolarını ve yedeklerini de sil. Bu geri alınamaz.",
+                  )}
+                </label>
+              )}
+              {onay === "indir" && <CevrimdisiNotu />}
               <button
                 type="button"
                 className="pb-button pb-button-primary"
-                onClick={() => void (onay === "indir" ? indir() : kaldir())}
+                onClick={() =>
+                  void (onay === "indir"
+                    ? indir()
+                    : onay === "kaldir"
+                      ? kaldir()
+                      : ac(
+                          vt,
+                          onay === "sifirla"
+                            ? "sifirla"
+                            : { yedekten: onay.yedekten.ad },
+                        ))
+                }
               >
-                {onay === "indir" ? cev("İndir") : cev("MySQL’i kaldır")}
+                {onay === "indir"
+                  ? cev("İndir")
+                  : onay === "kaldir"
+                    ? cev("MySQL’i kaldır")
+                    : onay === "sifirla"
+                      ? cev("Yedekle ve sıfırla")
+                      : cev("Yedekle ve geri yükle")}
               </button>
               <button
                 type="button"
@@ -727,7 +881,7 @@ export default function MotorEkrani(props: {
                   {cev("{0} ms sürdü.", calisma.sureMs)}{" "}
                   {calisma.islemAcik &&
                     cev(
-                      "Açık bir işlem var: COMMIT ile kaydet ya da ROLLBACK ile geri al.",
+                      "Açık bir işlem var: COMMIT ile kaydet ya da ROLLBACK ile geri al. Ekrandan çıkarsan kaydedilmeyen değişiklikler geri alınır.",
                     )}
                 </p>
               )}

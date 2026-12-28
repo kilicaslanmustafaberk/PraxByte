@@ -160,10 +160,7 @@ pub fn save(dir: &Path, doc: &Value) -> Result<(), String> {
 }
 
 pub fn resolve_dir(default_dir: Option<PathBuf>) -> Option<PathBuf> {
-    match std::env::var_os(DIR_OVERRIDE_ENV) {
-        Some(dir) if !dir.is_empty() => Some(PathBuf::from(dir)),
-        _ => default_dir,
-    }
+    crate::sinama::klasor(DIR_OVERRIDE_ENV, default_dir)
 }
 
 #[cfg(test)]

@@ -8,10 +8,21 @@
  * - Yerel kayıt son eşitlemeden beri değiştiyse (yarım kalan yazma ya da eski sürümle çalışma) yerel
  *   olan profile yazılır.
  * - Değişmediyse profil dosyasındaki geçerlidir; geri yüklenen yedek böyle ekrana gelir.
+ *
+ * Yerel depo doluysa (0.9.9) kayıt bellekte tutulur ve doğrudan profil dosyasına yazılır. Profil dosyası
+ * onaylayana kadar kayıt başarısız sayılır; ekran "Kaydedildi" demez, çıkış panelinde uyarı görünür.
  */
 import { IN_TAURI } from "../app/platform.ts";
+import { cev } from "../dil/index.ts";
 import type { SessionKey } from "./api";
-import { bekleyenleriYaz } from "./sonYazim.ts";
+import {
+  bekleyenleriYaz,
+  bekleyenleriYazBekle,
+  dosyaMetni,
+  type Kaydedilemeyen,
+  kayitTamam,
+  yazilamayanlar,
+} from "./sonYazim.ts";
 
 export interface OgrenciKaydi {
   name: string;
@@ -40,6 +51,8 @@ export const AILELER = [
   "lab-duzen",
   "meslek-kayit",
   "yardimci-kayit",
+  "kelime-kayit",
+  "donanim-kayit",
 ] as const;
 const PARTI = 400;
 const GECIKME = 400;
@@ -108,6 +121,7 @@ export function birlestir(
   profil: string,
   dosya: readonly OgrenciKaydi[],
   depo: Depo,
+  tasan: (anahtar: string, govde: string) => void = () => undefined,
 ): OgrenciKaydi[] {
   const son = ozetleriOku(profil, depo);
   const yerel = yerelKayitlar(profil, depo);
@@ -134,7 +148,8 @@ export function birlestir(
         depo.setItem(anahtar, u);
         son.set(ad, ozet(u));
       } catch {
-        // Yerel depo dolu: kayıt profil dosyasında durur, bu oturumda gösterilemez.
+        // Yerel depo dolu: kayıt profil dosyasında durur, bu oturumda bellekten okunur.
+        tasan(anahtar, u);
       }
   }
   ozetleriYaz(profil, son, depo);
@@ -166,23 +181,81 @@ export function geriYuklendi(profil: string, depo: Depo): void {
   depo.setItem(`kayit-geri-${profil}`, "1");
 }
 
+/** Yerel depoya sığmayan kayıtlar. `profilde`: profil dosyası bu metni yazdığını onayladı. */
+const acil = new Map<string, { govde: string; profilde: boolean }>();
+
+function acilOnayla(profil: string, k: OgrenciKaydi, anahtar: string) {
+  const a = acil.get(anahtar);
+  if (!a || a.govde !== k.body) return;
+  // Sonraki açılışta profil dosyası geçerli olsun: yereldeki eski metin "eşitlenmiş" sayılır.
+  const eski = localStorage.getItem(anahtar);
+  const m = ozetleriOku(profil, localStorage);
+  if (eski === null) m.delete(k.name);
+  else m.set(k.name, ozet(eski));
+  ozetleriYaz(profil, m, localStorage);
+  const son = ozetleriOku(profil, localStorage).get(k.name);
+  // Özet yazılamadıysa eski metin sonraki açılışta yenisini ezebilir; kayıt başarılı sayılmaz.
+  if (son !== (eski === null ? undefined : ozet(eski))) return;
+  a.profilde = true;
+  kayitTamam(anahtar);
+}
+/** Yer açıldıysa bellekte bekleyen kayıtları yerel depoya geçirir. */
+function acilDene() {
+  for (const [k, a] of [...acil])
+    try {
+      localStorage.setItem(k, a.govde);
+      acil.delete(k);
+      kayitTamam(k);
+      degisti(k);
+    } catch {
+      // Zamanlayıcı kurulmaz; kalıcı hata sürerken kendini yineleyen yazım olmasın.
+      const ad = oturum && kayitAdi(k, oturum.profileId);
+      if (!a.profilde && ad) bekleyen.add(ad);
+    }
+}
+
 let oturum: SessionKey | null = null;
 const bekleyen = new Set<string>();
 let zaman = 0;
 let yazim: Promise<void> = Promise.resolve();
 
-async function gonder(s: SessionKey, l: OgrenciKaydi[]) {
+const jsonMu = (s: string) => {
+  try {
+    JSON.parse(s);
+    return true;
+  } catch {
+    return false;
+  }
+};
+/** Profil dosyası JSON olmayan gövdeyi, onunla birlikte bütün grubu reddeder. Bozuk kayıt ötekileri durdurmasın. */
+export const gonderilebilir = (l: readonly OgrenciKaydi[]) =>
+  l.filter((k) => k.body === null || jsonMu(k.body));
+
+async function gonder(s: SessionKey, hepsi: OgrenciKaydi[]) {
   const { invoke } = await import("@tauri-apps/api/core");
+  const l = gonderilebilir(hepsi);
+  if (l.length < hepsi.length)
+    console.error(
+      "JSON olmayan kayıt profile yazılamadı:",
+      hepsi.filter((k) => !l.includes(k)).map((k) => k.name),
+    );
   for (let i = 0; i < l.length; i += PARTI) {
     const p = l.slice(i, i + PARTI);
     await invoke("records_save", { session: s, records: p });
-    onayla(s.profileId, p, localStorage);
+    onayla(
+      s.profileId,
+      p.filter((k) => !acil.has(yerelAnahtar(k.name, s.profileId) ?? "")),
+      localStorage,
+    );
+    for (const k of p)
+      acilOnayla(s.profileId, k, yerelAnahtar(k.name, s.profileId) ?? "");
   }
 }
 
 /** Bekleyen değişiklikleri hemen yazar. Yazılamazsa yerel kayıt durur ve sonraki açılışta yazılır. */
 export function kayitlariYaz(): Promise<void> {
   bekleyenleriYaz();
+  acilDene();
   window.clearTimeout(zaman);
   const s = oturum;
   if (s && bekleyen.size) {
@@ -191,18 +264,79 @@ export function kayitlariYaz(): Promise<void> {
     yazim = yazim.then(async () => {
       const l = adlar.map((name) => ({
         name,
-        body: localStorage.getItem(yerelAnahtar(name, s.profileId) ?? ""),
+        body: kayitDeposu.getItem(yerelAnahtar(name, s.profileId) ?? ""),
       }));
-      await gonder(s, l).catch(() => undefined);
+      await gonder(s, l).catch(() => {
+        // Kayıt yerel depoda durur. Aynı oturum sürüyorsa sonraki yazım yeniden dener.
+        if (oturum === s) for (const name of adlar) bekleyen.add(name);
+      });
     });
   }
   return yazim;
 }
 
+/** Kurtarma dosyasında okunacak metin; yalnız sıra tutan kayıtlar için boş döner. */
+function acilMetni(anahtar: string, govde: string): Kaydedilemeyen {
+  const aile = AILELER.find((a) => anahtar.startsWith(`${a}-`)) ?? anahtar;
+  try {
+    const d = JSON.parse(govde);
+    if (typeof d?.kod === "string" && typeof d.ad === "string")
+      return { kimlik: anahtar, ad: d.ad, metin: dosyaMetni(d) };
+  } catch {
+    // JSON olmayan kayıt olduğu gibi verilir.
+  }
+  return { kimlik: anahtar, ad: aile, metin: govde };
+}
+/** Kalıcı kaydı henüz yapılamamış her şey: açık ekranlar, kapanmış ekranlar ve dolu depoda kalanlar. */
+export function kaydedilemeyenler(): Kaydedilemeyen[] {
+  const m = new Map<string, Kaydedilemeyen>();
+  for (const [k, a] of acil) if (!a.profilde) m.set(k, acilMetni(k, a.govde));
+  for (const k of yazilamayanlar()) m.set(k.kimlik, k);
+  return [...m.values()];
+}
+const SURE = 8000;
+/**
+ * Çıkıştan ve profil değişiminden önce: her şeyi yazar, sonucu bekler ve yazılamayanları döndürür.
+ * Yazım yanıt vermezse süre dolunca o anki durum döner; çıkış isteği sonsuza dek beklemez.
+ */
+export async function kaydiTamamla(): Promise<Kaydedilemeyen[]> {
+  let sure: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    (async () => {
+      await bekleyenleriYazBekle();
+      await kayitlariYaz();
+      // Dolu depoda kalan kayıt profile yazıldıysa ekranlar da bunu öğrenir.
+      if (acil.size) bekleyenleriYaz();
+    })(),
+    new Promise<void>((r) => {
+      sure = setTimeout(r, SURE);
+    }),
+  ]);
+  clearTimeout(sure);
+  return kaydedilemeyenler();
+}
+
+/**
+ * Yedek ve geri yüklemeden önce: ekranların yazımı biter, son kayıtlar profil dosyasına geçer.
+ * Geçemeyen kayıt varsa hata verir; eksik kopya "doğrulandı" diye gösterilmez.
+ */
+export async function yedekOncesi(): Promise<void> {
+  if ((await kaydiTamamla()).length || bekleyen.size)
+    throw new Error(
+      cev(
+        "Son çalışman profile yazılamadı. İşlem yapılmadı; önce kaydı tamamla.",
+      ),
+    );
+}
+
 /** Profil açılınca, ekranlar kayıtları okumadan önce çağrılır. */
-export async function kayitlariEsitle(s: SessionKey | undefined | null) {
+export async function kayitlariEsitle(
+  s: SessionKey | undefined | null,
+  yonetim = false,
+) {
   oturum = null;
   bekleyen.clear();
+  acil.clear();
   if (!s || !IN_TAURI) return;
   try {
     const { invoke } = await import("@tauri-apps/api/core");
@@ -211,10 +345,22 @@ export async function kayitlariEsitle(s: SessionKey | undefined | null) {
     if (localStorage.getItem(geri) && !dosya.length)
       localStorage.removeItem(ozetAnahtari(s.profileId));
     localStorage.removeItem(geri);
-    const l = birlestir(s.profileId, dosya, localStorage);
+    const l = birlestir(s.profileId, dosya, localStorage, (k, govde) =>
+      acil.set(k, { govde, profilde: true }),
+    );
     oturum = s;
-    if (l.length) yazim = yazim.then(() => gonder(s, l)).catch(() => undefined);
-  } catch {
+    if (yonetim) {
+      await yazim;
+      if (l.length) await gonder(s, l);
+      // Eski yerel ilerleme sonraki girişte sıfırlamayı geri almamalı.
+      const son = ozetleriOku(s.profileId, localStorage);
+      for (const [ad, v] of yerelKayitlar(s.profileId, localStorage))
+        if (son.get(ad) !== ozet(v))
+          throw new Error("Yerel kayıtlar doğrulanamadı.");
+    } else if (l.length)
+      yazim = yazim.then(() => gonder(s, l)).catch(() => undefined);
+  } catch (e) {
+    if (yonetim) throw e;
     // Profil kayıtları okunamadı: yerel kayıtlarla sürülür, sonraki açılışta yeniden denenir.
     oturum = s;
   }
@@ -228,19 +374,49 @@ function degisti(anahtar: string) {
   zaman = window.setTimeout(() => void kayitlariYaz(), GECIKME);
 }
 
-/** Yerel depo gibi kullanılır; yazılan kayıt kısa süre sonra profil dosyasına da geçer. */
+/**
+ * Yerel depo gibi kullanılır; yazılan kayıt kısa süre sonra profil dosyasına da geçer. Depo doluysa kayıt
+ * bellekte tutulur ve `setItem` hata verir; aynı metin profil dosyasına yazıldıktan sonra hata vermez.
+ */
 export const kayitDeposu: Depo = {
   get length() {
     return localStorage.length;
   },
   key: (i) => localStorage.key(i),
-  getItem: (k) => localStorage.getItem(k),
+  getItem: (k) => acil.get(k)?.govde ?? localStorage.getItem(k),
   setItem(k, v) {
-    localStorage.setItem(k, v);
+    try {
+      localStorage.setItem(k, v);
+    } catch (e) {
+      const a = acil.get(k);
+      if (a?.govde === v && a.profilde) return;
+      acil.set(k, { govde: v, profilde: false });
+      degisti(k);
+      throw e;
+    }
+    acil.delete(k);
+    kayitTamam(k);
     degisti(k);
   },
   removeItem(k) {
+    acil.delete(k);
+    kayitTamam(k);
     localStorage.removeItem(k);
     degisti(k);
   },
 };
+
+export function profilOnbelleginiSil(id: string) {
+  for (const ad of yerelKayitlar(id, localStorage).keys()) {
+    const k = yerelAnahtar(ad, id);
+    if (k) localStorage.removeItem(k);
+  }
+  for (const k of [
+    ozetAnahtari(id),
+    "kayit-geri-" + id,
+    "lesson-" + id,
+    "welcome-" + id,
+    "cpp-son-" + id,
+  ])
+    localStorage.removeItem(k);
+}

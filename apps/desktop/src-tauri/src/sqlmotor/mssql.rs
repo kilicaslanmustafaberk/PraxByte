@@ -1,14 +1,14 @@
 //! SQL Server LocalDB bağlantısı. Windows ile gelen ODBC katmanını kullanır; uygulamaya sürücü eklenmez.
 //! PraxByte SQL Server kurmaz. Bilgisayarda LocalDB varsa yalnız `PraxByteLab` örneğini açar.
 
-use super::{IPTAL, SURE, VT, betik, mysql::sema};
+use super::{ESKI_VT, IPTAL, SURE, betik, mysql::sema};
 use crate::sqlortam::{
     Calisma, Hata, Hucre, Ifade, METIN_EN_COK, SATIR_EN_COK, SONUC_BOYUTU, SONUC_EN_COK, Sonuc,
     TabloBilgisi, hata,
 };
 use crate::yapayzeka_indir::CREATE_NO_WINDOW;
 use std::os::windows::process::CommandExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::time::{Duration, Instant};
@@ -33,6 +33,10 @@ pub fn surucu_var() -> bool {
 }
 /// Kurulu en yeni LocalDB. Yalnız dosya adına bakar.
 pub fn bul() -> Option<Bulunan> {
+    // Sınamada kullanıcının LocalDB örneği hiç görülmez.
+    if crate::sinama::etkin() {
+        return None;
+    }
     let (n, yol) = std::fs::read_dir(klasor()?)
         .ok()?
         .flatten()
@@ -337,6 +341,7 @@ pub struct Sunucu {
     boru: String,
     surum: String,
     b: Option<Baglanti>,
+    vt: Option<String>,
 }
 fn arac_calistir(arac: &PathBuf, a: &[&str]) -> Result<String, Hata> {
     let c = Command::new(arac)
@@ -380,37 +385,103 @@ impl Sunucu {
             boru,
             surum: format!("SQL Server {surum}"),
             b: None,
+            vt: None,
         })
     }
-    fn ogrenci(&self) -> Result<Baglanti, Hata> {
-        let b = Baglanti::ac(&self.boru, VT)?;
+    pub fn acik_alan(&self) -> Option<&str> {
+        self.vt.as_deref()
+    }
+    fn ogrenci(&self, vt: &str) -> Result<Baglanti, Hata> {
+        let b = Baglanti::ac(&self.boru, vt)?;
         // Bağlantı kapanana dek yalnız bu veritabanında yetkili hesapla çalışır; geri dönüş yoktur.
         b.komut("EXECUTE AS USER = 'ogrenci' WITH NO REVERT")?;
         Ok(b)
     }
-    pub fn sifirla(&mut self, kurulum: &str, durum: &AtomicU8) -> Result<Vec<TabloBilgisi>, Hata> {
+    fn var(y: &Baglanti, ad: &str) -> Result<bool, Hata> {
+        Ok(y.komut(&format!(
+            "SELECT CASE WHEN DB_ID('{ad}') IS NULL THEN 0 ELSE 1 END"
+        ))?
+        .into_iter()
+        .find_map(|i| Some(i.sonuc?.satirlar.first()?.first()?.deger == "1"))
+        .unwrap_or(false))
+    }
+    pub fn eski_var(&self) -> Result<bool, Hata> {
+        Self::var(&Baglanti::ac(&self.boru, "master")?, ESKI_VT)
+    }
+    fn sil(y: &Baglanti, ad: &str) -> Result<(), Hata> {
+        y.komut(&format!("IF DB_ID('{ad}') IS NOT NULL BEGIN ALTER DATABASE [{ad}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{ad}]; END"))?;
+        Ok(())
+    }
+    /// Alanı açar; yoksa kurar. Kurulum bitene kadar veritabanı geçici ad taşır; yarım kalan kurulum
+    /// asıl adı almaz. Var olan alan yalnız `sifirla` doğruysa silinir.
+    pub fn alan_ac(
+        &mut self,
+        ad: &str,
+        kurulum: &str,
+        sifirla: bool,
+    ) -> Result<Vec<TabloBilgisi>, Hata> {
         self.b = None;
+        self.vt = None;
         let y = Baglanti::ac(&self.boru, "master")?;
-        y.komut(&format!("IF DB_ID('{VT}') IS NOT NULL BEGIN ALTER DATABASE [{VT}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{VT}]; END"))?;
-        y.komut(&format!(
-            "CREATE DATABASE [{VT}] COLLATE Turkish_100_CI_AS_SC"
+        let var = Self::var(&y, ad)?;
+        if ad == ESKI_VT {
+            if !var {
+                return Err(hata("oturum", "Önceki sürümün veritabanı bulunamadı."));
+            }
+        } else if !var || sifirla {
+            Self::sil(&y, ad)?;
+            let yeni = format!("{ad}kur");
+            Self::sil(&y, &yeni)?;
+            y.komut(&format!(
+                "CREATE DATABASE [{yeni}] COLLATE Turkish_100_CI_AS_SC"
+            ))?;
+            {
+                let k = Baglanti::ac(&self.boru, &yeni)?;
+                k.komut(
+                    "CREATE USER ogrenci WITHOUT LOGIN; ALTER ROLE db_owner ADD MEMBER ogrenci;",
+                )?;
+                k.komut("EXECUTE AS USER = 'ogrenci' WITH NO REVERT")?;
+                for (_, yigin) in betik::mssql(kurulum) {
+                    k.komut(&yigin)?;
+                }
+            }
+            y.komut(&format!(
+                "ALTER DATABASE [{yeni}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; ALTER DATABASE [{yeni}] MODIFY NAME = [{ad}]; ALTER DATABASE [{ad}] SET MULTI_USER;"
+            ))?;
+        }
+        drop(y);
+        self.b = Some(self.ogrenci(ad)?);
+        self.vt = Some(ad.to_owned());
+        Ok(self.calistir("", &AtomicU8::new(super::SURUYOR))?.tablolar)
+    }
+    /// SQL Server'ın kendi yedek dosyası (.bak).
+    pub fn yedekle(&self, ad: &str, dosya: &Path) -> Result<(), Hata> {
+        Baglanti::ac(&self.boru, "master")?.komut(&format!(
+            "BACKUP DATABASE [{ad}] TO DISK = N'{}' WITH INIT, COPY_ONLY",
+            dosya.display().to_string().replace('\'', "''")
         ))?;
+        Ok(())
+    }
+    pub fn yedekten(&mut self, ad: &str, dosya: &Path) -> Result<Vec<TabloBilgisi>, Hata> {
+        self.b = None;
+        self.vt = None;
+        let y = Baglanti::ac(&self.boru, "master")?;
         y.komut(&format!(
-            "USE [{VT}]; CREATE USER ogrenci WITHOUT LOGIN; ALTER ROLE db_owner ADD MEMBER ogrenci;"
+            "ALTER DATABASE [{ad}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; RESTORE DATABASE [{ad}] FROM DISK = N'{}' WITH REPLACE; ALTER DATABASE [{ad}] SET MULTI_USER;",
+            dosya.display().to_string().replace('\'', "''")
         ))?;
         drop(y);
-        self.b = Some(self.ogrenci()?);
-        let c = self.calistir(kurulum, durum)?;
-        match c.hata {
-            Some(h) => Err(h),
-            None => Ok(c.tablolar),
-        }
+        self.alan_ac(ad, "", false)
     }
     pub fn calistir(&mut self, metin: &str, durum: &AtomicU8) -> Result<Calisma, Hata> {
         let bas = Instant::now();
         let b = match self.b.take() {
             Some(b) => b,
-            None => self.ogrenci()?,
+            None => self.ogrenci(
+                self.vt
+                    .as_deref()
+                    .ok_or_else(|| hata("oturum", "Açık bir çalışma alanı yok."))?,
+            )?,
         };
         let mut c = Calisma {
             ifadeler: Vec::new(),

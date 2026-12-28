@@ -74,15 +74,15 @@ pub enum YedekSonucu {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct Ad {
+pub(super) struct Ad {
     tur: YedekTuru,
     sira: u64,
     zaman: String,
-    ozet: String,
+    pub(super) ozet: String,
 }
 
 impl Ad {
-    fn metin(&self) -> String {
+    pub(super) fn metin(&self) -> String {
         format!(
             "{}-{:06}-{}-{}.sqlite",
             self.tur.on_ek(),
@@ -142,12 +142,12 @@ impl Ad {
     }
 }
 
-fn hata(ne: &str, neden: impl std::fmt::Display) -> StorageError {
+pub(super) fn hata(ne: &str, neden: impl std::fmt::Display) -> StorageError {
     StorageError::Backup(format!("{ne} {neden}"))
 }
 
 /// Dosya hatasının yol içermeyen Türkçe karşılığı.
-fn io_nedeni(e: &io::Error) -> &'static str {
+pub(super) fn io_nedeni(e: &io::Error) -> &'static str {
     match e.kind() {
         io::ErrorKind::StorageFull | io::ErrorKind::QuotaExceeded => "Diskte yeterli boş alan yok.",
         io::ErrorKind::PermissionDenied => {
@@ -172,13 +172,13 @@ fn sqlite_nedeni(e: &rusqlite::Error) -> &'static str {
     }
 }
 
-fn dosya_ozeti(yol: &Path) -> io::Result<String> {
+pub(super) fn dosya_ozeti(yol: &Path) -> io::Result<String> {
     let veri = fs::read(yol)?;
     let tam = praxbyte_cpplab::kum::sha256(&veri).map_err(io::Error::other)?;
     Ok(tam[..OZET_UZUNLUGU].to_ascii_lowercase())
 }
 
-fn diske_yaz(yol: &Path) -> io::Result<()> {
+pub(super) fn diske_yaz(yol: &Path) -> io::Result<()> {
     fs::OpenOptions::new().write(true).open(yol)?.sync_all()
 }
 
@@ -189,7 +189,7 @@ thread_local! {
         const { std::cell::Cell::new(None) };
 }
 
-fn nokta(_ad: &'static str) -> io::Result<()> {
+pub(super) fn nokta(_ad: &'static str) -> io::Result<()> {
     #[cfg(test)]
     if HATA_NOKTASI.get() == Some(_ad) {
         HATA_NOKTASI.set(None);
@@ -199,7 +199,7 @@ fn nokta(_ad: &'static str) -> io::Result<()> {
 }
 
 /// Yarım dosyayı işlem başarısız olunca siler. Silinemezse sonraki yedekleme temizler.
-struct Yarim(PathBuf);
+pub(super) struct Yarim(pub(super) PathBuf);
 
 impl Drop for Yarim {
     fn drop(&mut self) {
@@ -218,7 +218,7 @@ impl<'a> Yedekler<'a> {
         Self { kok, id }
     }
 
-    fn klasor(&self) -> PathBuf {
+    pub(super) fn klasor(&self) -> PathBuf {
         self.kok.join(YEDEK_KLASORU).join(self.id.as_str())
     }
 
@@ -227,7 +227,7 @@ impl<'a> Yedekler<'a> {
     }
 
     /// Tanınan yedekler, en yeni önce. Tanınmayan dosyalar listelenmez ve silinmez.
-    fn adlar(&self) -> Result<Vec<Ad>> {
+    pub(super) fn adlar(&self) -> Result<Vec<Ad>> {
         let ne = "Yedekler listelenemedi.";
         let girdiler = match fs::read_dir(self.klasor()) {
             Ok(g) => g,
@@ -252,7 +252,7 @@ impl<'a> Yedekler<'a> {
         dosya_ozeti(&self.klasor().join(ad.metin())).is_ok_and(|o| o == ad.ozet)
     }
 
-    fn bilgi(&self, ad: &Ad) -> YedekBilgisi {
+    pub(super) fn bilgi(&self, ad: &Ad) -> YedekBilgisi {
         let metin = ad.metin();
         YedekBilgisi {
             boyut: fs::metadata(self.klasor().join(&metin)).map_or(0, |m| m.len()),
@@ -268,7 +268,7 @@ impl<'a> Yedekler<'a> {
     }
 
     /// Kopyanın gerçekten bu profile ait, açılabilir ve tanınan sürümde olduğunu denetler.
-    fn icerik_denetle(&self, yol: &Path) -> Result<()> {
+    pub(super) fn icerik_denetle(&self, yol: &Path) -> Result<()> {
         let conn = db::connect_read_only(yol)?;
         let surum = db::user_version(&conn)?;
         let desteklenen = db::latest(PROFILE_MIGRATIONS);
@@ -304,7 +304,7 @@ impl<'a> Yedekler<'a> {
         })
     }
 
-    fn eski_yarimlari_temizle(&self) {
+    pub(super) fn eski_yarimlari_temizle(&self) {
         let Ok(girdiler) = fs::read_dir(self.klasor()) else {
             return;
         };
@@ -420,7 +420,7 @@ impl<'a> Yedekler<'a> {
         }
     }
 
-    fn bul(&self, ad: &str) -> Result<Ad> {
+    pub(super) fn bul(&self, ad: &str) -> Result<Ad> {
         Ad::coz(ad)
             .filter(|a| a.metin() == ad && self.klasor().join(ad).is_file())
             .ok_or_else(|| StorageError::Backup("Yedek bulunamadı. Listeyi yenile.".into()))

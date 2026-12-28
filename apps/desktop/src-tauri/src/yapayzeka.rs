@@ -267,10 +267,7 @@ struct ParcaDto {
 }
 
 pub fn klasor_coz(app_local: Option<PathBuf>) -> Option<PathBuf> {
-    match std::env::var_os(DIR_OVERRIDE_ENV) {
-        Some(d) if !d.is_empty() => Some(PathBuf::from(d)),
-        _ => app_local.map(|d| d.join("yapay-zeka")),
-    }
+    crate::sinama::klasor(DIR_OVERRIDE_ENV, app_local.map(|d| d.join("yapay-zeka")))
 }
 
 fn onalti(b: &[u8]) -> String {
@@ -1149,6 +1146,87 @@ mod tests {
             ("Döngü şu", "uzunluk", Some(7))
         );
         assert_eq!(l, ["Döngü ", "Döngü şu"]);
+    }
+
+    /// Y05: durdurulan yanıtın ardından gelen soru aynı motorda yanıtlanır. Motorun yerine yerel bir sahte sunucu,
+    /// sürecinin yerine bekleyen bir Windows komutu konur; gerçek model kullanılmaz.
+    #[test]
+    fn durdurulan_yanittan_sonraki_soru_motora_gider() {
+        let dinle = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let kapi = dinle.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for s in dinle.incoming() {
+                let mut s = s.unwrap();
+                // Gerçek motor gibi tek sıra: önceki bağlantı bitmeden sıradaki istek okunmaz.
+                let mut r = BufReader::new(s.try_clone().unwrap());
+                let (mut satir, mut boy) = (String::new(), 0usize);
+                while r.read_line(&mut satir).unwrap() > 2 {
+                    if let Some(n) = satir.strip_prefix("Content-Length: ") {
+                        boy = n.trim().parse().unwrap();
+                    }
+                    satir.clear();
+                }
+                let mut g = vec![0; boy];
+                r.read_exact(&mut g).unwrap();
+                let uzun = String::from_utf8_lossy(&g).contains("uzun");
+                let _ = write!(s, "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n");
+                for _ in 0..if uzun { 2000 } else { 1 } {
+                    if write!(
+                        s,
+                        "data: {{\"choices\":[{{\"delta\":{{\"content\":\"parça \"}}}}]}}\n\n"
+                    )
+                    .is_err()
+                    {
+                        break;
+                    }
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+            }
+        });
+        let y = YapayZeka::yeni(None);
+        let surec = Command::new("ping")
+            .args(["-n", "60", "127.0.0.1"])
+            .stdout(Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn()
+            .unwrap();
+        y.kilit().durum = Durum::Hazir(Calisan {
+            model: &MODELLER[0],
+            kapi,
+            anahtar: "sinama".into(),
+            islemci: false,
+            surec,
+            _is: Is::yeni().unwrap(),
+            yukleme_ms: 0,
+        });
+        let soru = |t: &str| {
+            [Mesaj {
+                rol: "user".into(),
+                metin: t.into(),
+            }]
+        };
+        for n in 0..5 {
+            let (no, d) = (n * 2 + 1, y.durdur.clone());
+            let r = y
+                .sor(no, &soru("uzun"), 100, &mut |m| {
+                    if m.len() > 20 {
+                        d.store(no, Ordering::Release);
+                    }
+                })
+                .unwrap();
+            assert_eq!(r.son, "durduruldu");
+            assert_eq!(y.durum().durum, "hazir");
+            let r = y
+                .sor(no + 1, &soru("dizi nedir"), 100, &mut |_| {})
+                .unwrap();
+            assert_eq!((r.metin.as_str(), r.son), ("parça ", "bitti"));
+        }
+        // Motor kapanınca soru sessizce yanıtsız kalmaz, nedeni döner.
+        y.kapat();
+        assert_eq!(
+            y.sor(99, &soru("dizi"), 100, &mut |_| {}).unwrap_err().kod,
+            "kapali"
+        );
     }
 
     /// Gerçek motor ve modelle uçtan uca deneme. PRAXBYTE_MODEL_KLASORU verilirse çalışır.

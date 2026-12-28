@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { uygulamadanCik } from "../app/cikis";
+import { CikisSirasi } from "../app/cikisSirasi.ts";
 import { useGecmisState } from "../app/gecmis";
 import { navigate } from "../app/navigation";
-import { exitApp } from "../app/platform";
-import { Shell } from "../app/Shell";
-import {
-  flushSettings,
-  updateSettings,
-  useSettings,
-} from "../app/settingsStore";
+import { type Screen, Shell } from "../app/Shell";
+import { updateSettings, useSettings } from "../app/settingsStore";
 import { cev, yerel } from "../dil";
 import { CATALOG } from "../lessons/catalog";
 import type { SessionKey } from "../profile/api";
@@ -40,10 +37,7 @@ const dateFmt = new Intl.DateTimeFormat(yerel(), {
 const when = (iso: string) => dateFmt.format(new Date(iso));
 
 interface Props {
-  onHome: () => void;
-  onOpenEditor: () => void;
-  onOpenLessons: () => void;
-  onOpenLab: (s: "lab" | "labs") => void;
+  onNavigate: (s: Screen) => void;
   /** Ders notundan derse geçiş (0.8.10A). */
   onDers: (lessonId: string) => void;
 }
@@ -58,13 +52,8 @@ export default function Notebook(props: Props) {
         screen="notes"
         trail={[cev("Not defterim")]}
         unsavedFiles={() => []}
-        onBack={props.onHome}
-        onNavigate={(s) => {
-          if (s === "home") props.onHome();
-          if (s === "editor") props.onOpenEditor();
-          if (s === "lessons") props.onOpenLessons();
-          if (s === "lab" || s === "labs") props.onOpenLab(s);
-        }}
+        onBack={() => props.onNavigate("home")}
+        onNavigate={props.onNavigate}
       >
         <div className="pb-notes-empty">
           <h1>{cev("Not defterim")}</h1>
@@ -89,17 +78,16 @@ interface Current {
 }
 type Mode = "notes" | "trash";
 type Confirm = { kind: "purge"; note: NoteSummary } | { kind: "empty" } | null;
-interface Problem {
+interface Gecis {
   run: () => Promise<void>;
   leave?: LeaveKind;
+  /** Başka ekrana geçiş mi? */
+  ayrilis: boolean;
 }
 
 function Workspace({
   session,
-  onHome,
-  onOpenEditor,
-  onOpenLessons,
-  onOpenLab,
+  onNavigate,
   onDers,
 }: Props & { session: SessionKey }) {
   const { settings } = useSettings();
@@ -111,11 +99,11 @@ function Workspace({
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [status, setStatus] = useState<SaveStatus | null>(null);
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const [problem, setProblem] = useState<Gecis | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [error, setError] = useState<string | null>(null);
   const cur = useRef<Current | null>(null);
-  const busy = useRef(false);
+  const cikis = useRef(new CikisSirasi<Gecis>());
   const titleInput = useRef<HTMLInputElement>(null);
   const [focusTitle, setFocusTitle] = useState(false);
   // Yeni not çizildikten sonra başlık alanı odak alır.
@@ -175,25 +163,32 @@ function Workspace({
 
   /** Önce bekleyen kayıt yazılır; başarısızsa işlem yapılmaz ve seçenekler sunulur. */
   const transition = useCallback(
-    async (run: () => Promise<void>, leave?: LeaveKind) => {
-      if (busy.current) return;
-      busy.current = true;
+    async (run: () => Promise<void>, leave?: LeaveKind, ayrilis = !!leave) => {
       try {
-        try {
-          await autosave.flush();
-        } catch {
-          setProblem({ run, leave });
-          return;
-        }
-        setError(null);
-        await run();
+        await cikis.current.iste(
+          { run, leave, ayrilis },
+          leave ? "kesin" : ayrilis ? "ayrilis" : "yerinde",
+          {
+            hazirla: async () => {
+              await autosave.flush();
+            },
+            calistir: async (x) => {
+              setError(null);
+              await x.run();
+            },
+            kaydedilemedi: (x) => setProblem(x),
+          },
+        );
       } catch {
         setError(cev("İşlem tamamlanamadı. Yeniden dene."));
-      } finally {
-        busy.current = false;
       }
     },
     [autosave],
+  );
+  /** Başka ekrana geçiş: kayıt sürerken basılan son menü geçerlidir (0132). */
+  const ayril = useCallback(
+    (run: () => Promise<void>) => void transition(run, undefined, true),
+    [transition],
   );
 
   const refresh = useCallback(
@@ -304,8 +299,7 @@ function Workspace({
 
   const finish = async (kind: LeaveKind) => {
     if (kind === "exit") {
-      await flushSettings();
-      await exitApp();
+      await uygulamadanCik();
     } else await leaveProfile();
   };
 
@@ -334,15 +328,9 @@ function Workspace({
       trail={[cev("Not defterim"), ...(trash ? [cev("Çöp kutusu")] : [])]}
       unsavedFiles={() => []}
       onLeave={(kind) => void transition(() => finish(kind), kind)}
-      onGecis={(run) => void transition(run)}
-      onBack={() => void transition(async () => onHome())}
-      onNavigate={(s) => {
-        if (s === "home") void transition(async () => onHome());
-        if (s === "editor") void transition(async () => onOpenEditor());
-        if (s === "lessons") void transition(async () => onOpenLessons());
-        if (s === "lab" || s === "labs")
-          void transition(async () => onOpenLab(s));
-      }}
+      onGecis={ayril}
+      onBack={() => ayril(async () => onNavigate("home"))}
+      onNavigate={(s) => ayril(async () => onNavigate(s))}
       status={
         <span className="pb-notes-status">
           {status === "Kaydedilemedi" ? (
@@ -625,7 +613,7 @@ function Workspace({
           onRetry={() => {
             const p = problem;
             setProblem(null);
-            void transition(p.run, p.leave);
+            void transition(p.run, p.leave, p.ayrilis);
           }}
           onDiscard={(kind) => {
             autosave.dispose();
