@@ -42,7 +42,8 @@ export const TESTLER = [
 	node("arka", "tools/egitim/nasm-dogrula.mjs", "", { gerek: [NASM] }),
 	node("arka", "tools/egitim/uygulama-dogrula.mjs", "", { gerek: [LLVM] }),
 	node("arka", "tools/egitim/soru-dogrula.mjs", "", { gerek: [LLVM] }),
-	node("arka", "tools/egitim/sirala-dogrula.mjs", "", { gerek: [LLVM] }),
+	// Konular bağımsızdır; ayrı ayrı koşunca toplam süre kısalır (0134).
+	...["cpp", "c", "python", "elektronik", "asm8086", "tsql", "javascript", "git", "web"].map((k) => node("arka", "tools/egitim/sirala-dogrula.mjs", k, { ek: `-${k}`, gerek: [LLVM] })),
 	node("arka", "tools/egitim/arac-dogrula.mjs", "", { gerek: [OGRENCI_PAKETI] }),
 	node("arka", "tools/egitim/ek-dogrula.mjs", "", { gerek: [LLVM] }),
 	node("arka", "tools/egitim/hata-dogrula.mjs", "", { gerek: [LLVM, NASM] }),

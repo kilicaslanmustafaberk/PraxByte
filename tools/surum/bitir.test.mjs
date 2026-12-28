@@ -6,7 +6,8 @@ import { uygulamaDosyasi } from "./kaynak.mjs";
 test("paylaşılmayacak dosya, anahtar ve kişisel yol yakalanır", () => {
 	const v = (s) => Buffer.from(s);
 	assert.deepEqual(hassas("apps/desktop/src/a.ts", v("C:/Users/Ayse/x, 1+a@users.noreply.github.com"), "Deneme"), []);
-	for (const [ad, icerik] of [["DEVIR.md", ""], ["a/profiller.sqlite", ""], [".claude/settings.local.json", ""], ["x.exe", ""],
+	assert.deepEqual(hassas("egitim/mufredat/donanim.json", v("{}")), []);
+	for (const [ad, icerik] of [["DEVIR.md", ""], ["Mufredat/a.txt", ""], ["a/profiller.sqlite", ""], [".claude/settings.local.json", ""], ["x.exe", ""],
 		["a.ts", `gh${"p_"}${"a".repeat(36)}`], ["a.md", `biri@${"gmail"}.com`], ["a.md", "C:\\Users\\Deneme\\Desktop"], ["a.json", "C:\\\\Users\\\\Deneme"], ["a.md", "/c/Users/deneme/"]])
 		assert.equal(hassas(ad, v(icerik), "Deneme").length, 1, `${ad} ${icerik}`);
 });

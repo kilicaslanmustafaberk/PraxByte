@@ -11,13 +11,14 @@ import { pathToFileURL } from "node:url";
 import { dosyaOzeti, git, kaynakIzi, uygulamaDosyasi } from "./kaynak.mjs";
 
 const DEPO = "kilicaslanmustafaberk/PraxByte";
-const YASAK_AD = /(^|\/)(DEVIR\.md|Raporlar|Gorseller|Mufredat|Profil-Yedekleri|node_modules|target|dist)(\/|$)|\.(exe|dll|pdb|msi|sqlite3?|db|gguf|safetensors|pfx|pem|key|p12|env|log|dmp)$|(^|\/)(settings\.local\.json|\.env(\..+)?|ayarlar\.json)$/i;
+const YASAK_AD = /^(DEVIR\.md|Raporlar|Gorseller)(\/|$)|(^|\/)(Profil-Yedekleri|node_modules|target|dist)(\/|$)|\.(exe|dll|pdb|msi|sqlite3?|db|gguf|safetensors|pfx|pem|key|p12|env|log|dmp)$|(^|\/)(settings\.local\.json|\.env(\..+)?|ayarlar\.json)$/i;
 const SIR = /gh[pousr]_[A-Za-z0-9]{30}|github_pat_\w{30}|sk-[A-Za-z0-9_-]{24}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}|xox[abp]-\w{10}|BEGIN (?:[A-Z]+ )*PRIVATE KEY/;
 const EPOSTA = /[\w.+-]+@(?:gmail|hotmail|outlook|yahoo|icloud|yandex)\.[a-z.]+/i;
 
 /** Paylaşılması sakıncalı içeriği bulur; boş liste sorun olmadığını gösterir. */
 export function hassas(ad, veri, kullanici = userInfo().username) {
 	const s = [];
+	if (ad.startsWith("Mufredat/")) s.push("yerel müfredat arşivi");
 	if (YASAK_AD.test(ad)) s.push("paylaşılmayacak dosya türü ya da klasörü");
 	if (veri.length > 5 * 1024 * 1024) s.push("5 MB üzerinde");
 	if (veri.subarray(0, 8000).includes(0)) return s;

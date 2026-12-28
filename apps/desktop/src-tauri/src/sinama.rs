@@ -78,7 +78,13 @@ mod tests {
 
     #[test]
     fn yalniz_isaretli_ve_kendi_yerindeki_klasor_kabul_edilir() {
-        let kok = std::env::temp_dir().join(format!("praxbyte-sinama-{}", std::process::id()));
+        // Test çalıştırıcısı TEMP'i işaretli bir klasöre bağlar; işaretsiz örnek onun dışında kurulur (0134).
+        let gecici = std::env::temp_dir();
+        let ust = gecici
+            .ancestors()
+            .find(|k| !k.join(ISARET).exists())
+            .unwrap();
+        let kok = ust.join(format!("praxbyte-sinama-{}", std::process::id()));
         let (a, b) = (kok.join("a"), kok.join("b"));
         std::fs::create_dir_all(&a).unwrap();
         std::fs::create_dir_all(&b).unwrap();
