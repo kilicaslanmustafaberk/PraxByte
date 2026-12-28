@@ -600,7 +600,7 @@ async function cppSuite() {
         durum.dugmeler.every((d) => d === "true") &&
         !durum.cikti &&
         durum.ornek === 0 &&
-        durum.sekmeler === 3,
+        durum.sekmeler === 4,
       durum,
     );
     root.unmount();

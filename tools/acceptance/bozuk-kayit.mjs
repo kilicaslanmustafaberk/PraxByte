@@ -31,7 +31,7 @@ const DILLER = ["cpp", "asm8086", "tsql", "javascript", "web", "git", "python", 
 const ANAHTARLAR = [
 	...DILLER.flatMap((d) => [`soru-kayit-p1/${d}`, `hata-sayac-p1/${d}`]),
 	"sql-kayit-p1", "hedef-p1", "cpp-girdi-p1", "cpp-son-p1", "cpp-guide-p1", "lab-guide-p1", "lesson-p1", "kayit-geri-p1", "kayit-esitleme-p1",
-	"js-kayit-p1", "js-kayit-p1/abc", "web-kayit-p1", "web-kayit-p1/abc", "py-kayit-p1", "py-kayit-p1/abc", "c-kayit-p1", "c-kayit-p1/abc", "devre-kayit-p1", "devre-kayit-p1/abc", "uygulama-kayit-p1/python.uygulama.kumbara", "uygulama-kayit-p1/javascript.uygulama.dolap-numarasi", "meslek-kayit-p1", "yardimci-kayit-p1",
+	"js-kayit-p1", "js-kayit-p1/abc", "web-kayit-p1", "web-kayit-p1/abc", "py-kayit-p1", "py-kayit-p1/abc", "c-kayit-p1", "c-kayit-p1/abc", "devre-kayit-p1", "devre-kayit-p1/abc", "uygulama-kayit-p1/python.uygulama.kumbara", "uygulama-kayit-p1/javascript.uygulama.dolap-numarasi", "meslek-kayit-p1", "yardimci-kayit-p1", "kelime-kayit-p1",
 ];
 const BOZUKLAR = ["{", "null", "5", '[null,5,"x"]', '{"a":1}'];
 

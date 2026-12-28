@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   birlestir,
   geriYuklendi,
+  gonderilebilir,
   kayitAdi,
   onayla,
   yerelAnahtar,
@@ -73,4 +74,16 @@ test("geri yüklenen yedek yerel kayıtların yerine geçer", () => {
   assert.deepEqual(birlestir(P, [kayit("hedef", "eski")], d), []);
   assert.equal(d.m.get("hedef-p1"), "eski");
   assert.equal(d.m.has("sql-kayit-p1/x"), false);
+});
+
+test("JSON olmayan kayıt öteki kayıtların profile yazılmasını durdurmaz", () => {
+  const l = [
+    { name: "sql-kayit/vt", body: "CREATE TABLE A (Id INTEGER);" },
+    { name: "hedef", body: '{"a":1}' },
+    { name: "devre-kayit/x", body: null },
+  ];
+  assert.deepEqual(
+    gonderilebilir(l).map((k) => k.name),
+    ["hedef", "devre-kayit/x"],
+  );
 });

@@ -8,7 +8,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
 
-const kaynak = process.env.PRAXBYTE_MODEL_KLASORU ?? join(process.env.LOCALAPPDATA, "app.praxbyte.desktop/yapay-zeka");
+const kaynak = process.env.PRAXBYTE_MODEL_KLASORU;
+if (!kaynak) throw Error("PRAXBYTE_MODEL_KLASORU verilmeli; kullanıcının kurulu modeli kendiliğinden kullanılmaz.");
 const exe = resolve(process.argv[2]);
 const ekran = resolve(process.argv[3]);
 mkdirSync(ekran, { recursive: true });
@@ -57,10 +58,10 @@ try {
 	await ileti("Dosya sağlam", 120000);
 	console.log(`GEÇTİ  motor ve model dosyası uygulama içinden doğrulanır (model ${Date.now() - t0} ms)`);
 
-	await tikla(dugme(AD, "Kaldır…"));
+	await tikla(dugme(AD, "Modeli kaldır…"));
 	await tikla(dugme(AD, "Vazgeç"));
 	assert.ok(existsSync(join(klasor, "modeller", model)), "vazgeçince dosya durmalı");
-	await tikla(dugme(AD, "Kaldır…"));
+	await tikla(dugme(AD, "Modeli kaldır…"));
 	await tikla(dugme(AD, "Evet, sil"));
 	await ileti("Model kaldırıldı");
 	assert.ok(!existsSync(join(klasor, "modeller", model)));

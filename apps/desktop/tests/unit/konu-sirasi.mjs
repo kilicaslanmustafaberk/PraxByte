@@ -148,6 +148,11 @@ export const YAPILAR = {
     [/\bif\b/, "k03-if"],
     [/\bscanf\(/, "k02-scanf"],
   ],
+  /** Parça listelerinde sonraki derslerin sözcükleri. */
+  donanim: [
+    [/soket|güç kaynağı/i, "d04-uyum"],
+    [/uefi|güvenli önyükleme/i, "d05-acilis"],
+  ],
   elektronik: [
     [/\bServo\b/, "e06-servo"],
     [/\bmillis\(/, "e06-millis"],
@@ -184,6 +189,7 @@ const YORUM = {
   javascript: /\/\/.*$/gm,
   git: /^\s*#.*$/gm,
   python: /#.*$/gm,
+  donanim: /(?!)/g,
   elektronik: /\/\/.*$|\/\*[\s\S]*?\*\//gm,
   c: /\/\/.*$|\/\*[\s\S]*?\*\//gm,
   web: /\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g,

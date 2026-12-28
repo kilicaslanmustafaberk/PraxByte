@@ -61,10 +61,18 @@ console.log(new Function("return typeof process + typeof __TAURI_INTERNALS__")()
 test("sonsuz döngü, sınırsız bellek ve sınırsız çıktı durdurulur; motor sonra yine çalışır", async () => {
   assert.equal(calistir("while (true) {}").bitis, "sure");
   assert.equal(calistir("while (true) console.log(1);").bitis, "cikti");
-  assert.equal(
-    calistir("const a = []; while (true) a.push({ x: a.length });").bitis,
-    "bellek",
-  );
+  // Yoğun bilgisayarda bellek dolmadan süre bitmesin: saat durdurulur, yalnız bellek sınırı sınanır.
+  const saat = Date.now;
+  const an = saat();
+  Date.now = () => an;
+  try {
+    assert.equal(
+      calistir("const a = []; while (true) a.push({ x: a.length });").bitis,
+      "bellek",
+    );
+  } finally {
+    Date.now = saat;
+  }
   motor = await motorYukle();
   assert.equal(calistir("console.log('sürüyor');").yazi, "sürüyor");
 });

@@ -61,6 +61,8 @@ virtual ne demek = c13-cok-bicimlilik
 dizi boyutunu aşınca ne olur = c10-bellek-hatalari
 girilen sayı negatifse uyarı verme = c04-if-else`,
   c: `
+scanf neden & ister = k02-scanf
+malloc NULL döndürür mü = k08-malloc-ve-free
 ekrana nasıl yazı yazdırırım = k01-ilk-program
 printf içinde %d ne demek = k01-bicim-belirtecleri
 program derlenmiyor ne yapmalıyım = k01-hata-okuma
@@ -90,6 +92,9 @@ sayı taşınca neden eksi çıkıyor = k02-tamsayi-turleri
 fonksiyon kendini çağırabilir mi = k04-ozyineleme
 web sitesi nasıl yapılır =`,
   elektronik: `
+A0 pini kaç volta kadar okur = e05-analog-giris
+miliamper kaç amper = e00-elektrik-nedir
+analogWrite hangi pinlerde çalışır = e05-pwm
 led neden yanıyor ama direnç olmadan bozuluyor = e03-led-ve-direnc
 ledim yanmıyor neden = e03-led-ve-direnc
 direnç değerini nasıl hesaplarım = e01-ohm-kanunu
@@ -143,6 +148,8 @@ overflow ile carry farkı = a04-bayraklar
 portlardan veri okuma = a16-port
 push pop nedir = a14-yigin`,
   tsql: `
+NULL = NULL neden çalışmaz = t02-is-null
+NOT IN ile NULL sorunu = t02-in-between
 iki tabloyu nasıl birleştiririm = t06-inner-join
 en yüksek maaşı nasıl bulurum = t05-count-sum-ve-avg
 null neden eşit değil = t02-is-null
@@ -216,6 +223,8 @@ class nedir = j10-siniflar
 setInterval nasıl durdurulur = j09-asenkron
 null ile undefined farkı = j01-veri-turleri`,
   web: `
+z-index neden çalışmıyor = w05-konumlandirma
+semantik etiket nedir = w01-anlamli-yapi
 div nasıl ortalanır = w05-flexbox
 yazı rengini değiştirme = w03-renk-ve-yazi
 telefonda sayfa taşıyor = w06-duyarli-tasarim
@@ -252,6 +261,10 @@ ilk elemanı farklı renk yapma = w05-sozde-ogeler
 satır aralığını açma = w03-renk-ve-yazi
 important ne yapar = w03-oncelik-ve-kalitim`,
   python: `
+liste[1:4] kaç eleman verir = p03-dilim-ve-gezme
+negatif indis nedir = p03-listeler
+is ile == farkı = p10-okunur-kod
+range(1, 5) neden 5'i yazmaz = p02-for-ve-range
 python nedir = p00-python-nedir
 ekrana nasıl yazı yazarım = p00-ilk-program
 kırmızı hata yazısını nasıl okurum = p00-hata-okuma
@@ -276,6 +289,8 @@ varsayılan değer nedir = p04-parametreler
 program hata verince çökmesin = p04-hata-yakalama
 sıfıra bölme = p01-sayilar`,
   git: `
+git restore ne yapar = g02-degisikligi-geri-al
+reset --soft ile --hard farkı = g02-reset-kipleri
 git nedir = g00-git-nedir
 git ile github farkı ne = g00-github-nedir
 commit nedir = g00-git-nedir

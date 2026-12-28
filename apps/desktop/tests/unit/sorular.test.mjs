@@ -9,6 +9,7 @@ import { TABLOLAR } from "../../src/lessons/tsql/veri.ts";
 import * as asm from "../../src/sorular/asm.ts";
 import * as c from "../../src/sorular/c.ts";
 import * as cpp from "../../src/sorular/cpp.ts";
+import * as donanim from "../../src/sorular/donanim.ts";
 import * as elektronik from "../../src/sorular/elektronik.ts";
 import * as git from "../../src/sorular/git.ts";
 import * as js from "../../src/sorular/js.ts";
@@ -20,9 +21,9 @@ import { duzelt, karistir } from "../../src/sorular/tip.ts";
 import * as web from "../../src/sorular/web.ts";
 import { ileriYapilar } from "./konu-sirasi.mjs";
 
-const BANKA = [cpp, asm, sql, js, web, git, py, c, elektronik];
+const BANKA = [cpp, asm, sql, js, web, git, py, c, elektronik, donanim];
 /** Sonradan açılan web, Git, Python, C ve elektronik bankaları öteki dillerden kısadır. */
-const YENI = new Set([web, git, py, c, elektronik]);
+const YENI = new Set([web, git, py, c, elektronik, donanim]);
 const degis = duzelt;
 /** Harfle başlayan onaltılık (FEh) ekranda öndeki 0 olmadan yazılır. */
 const sayi = (s) => parseNumber(/^[a-f][\da-f]*h$/i.test(s) ? `0${s}` : s);

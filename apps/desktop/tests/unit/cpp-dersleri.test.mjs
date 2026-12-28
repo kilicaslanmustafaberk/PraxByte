@@ -45,6 +45,7 @@ test("87 C++ dersi müfredat sırasında ve kimlikleri 8086 derslerinden ayrı",
         "python",
         "c",
         "elektronik",
+        "donanim",
       ].includes(m.course.id),
       m.course.id,
     );

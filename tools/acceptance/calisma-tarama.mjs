@@ -42,7 +42,8 @@ const alan = (kod) => d(`(() => { const e = ${q(".pb-uyg-alan")}; Object.getOwnP
 const kalan = [];
 try {
 	await ac();
-	await bekle(q("form .pb-input"));
+	// Yazı, kutu odağı almadan gönderilirse kaybolur.
+	await bekle(`${q("form .pb-input")} && (${q("form .pb-input")}.focus(), document.activeElement === ${q("form .pb-input")})`);
 	await a.gonder("Input.insertText", { text: "Deneme" });
 	await tikla(q("form button[type=submit]"));
 	await tikla(q("#welcome + p + div button:last-child"));

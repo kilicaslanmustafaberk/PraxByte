@@ -37,6 +37,11 @@ const tablolar = (vt) => vt.prepare("SELECT name ad, type FROM sqlite_schema WHE
 	};
 });
 const ac = (k, ek) => { const vt = new DatabaseSync(":memory:"); vt.exec(k); if (ek) vt.exec(ek); return vt; };
+/** Veritabanını yeniden kuran SQL metni; uygulamadaki döküm (sqlortam.rs) gibi yalnız COMMIT edilen veriyi verir. */
+const dok = (vt) => vt.prepare("SELECT name, type, sql FROM sqlite_schema WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type <> 'table', rowid").all().map((t) => [
+	`${t.sql};`,
+	...(t.type === "table" ? vt.prepare(`SELECT * FROM "${t.name}"`).all().map((r) => `INSERT INTO "${t.name}" VALUES (${Object.values(r).map((x) => x === null ? "NULL" : typeof x === "string" ? `'${x.replaceAll("'", "''")}'` : x).join(", ")});`) : []),
+].join("\n")).join("\n");
 const deger = (s) => JSON.stringify(s.satirlar.map((r) => r.map((h) => h.deger)));
 
 export async function sqlSunucusu() {
@@ -45,7 +50,11 @@ export async function sqlSunucusu() {
 	let oturum = 0;
 	const komut = {
 		sql_ac: ({ kurulum }) => { const vt = ac(kurulum); acik.set(++oturum, vt); return { oturum, surum: "taklit", tablolar: tablolar(vt) }; },
-		sql_calistir: ({ oturum: o, betik }) => { const vt = acik.get(o); return { ...calistir(vt, betik), sureMs: 1, islemAcik: vt.isTransaction, tablolar: tablolar(vt) }; },
+		sql_calistir: ({ oturum: o, betik, dokum }) => {
+			const vt = acik.get(o);
+			const s = calistir(vt, betik);
+			return { ...s, sureMs: 1, islemAcik: vt.isTransaction, tablolar: tablolar(vt), dokum: dokum && !vt.isTransaction ? dok(vt) : null, dokumHatasi: false };
+		},
 		sql_iptal: () => null, sql_kapat: ({ oturum: o }) => { acik.delete(o); return null; },
 		sql_degerlendir: (i) => {
 			const bos = { dogru: false, neden: null, hata: null, beklenen: null, gelen: null, adlarFarkli: false };

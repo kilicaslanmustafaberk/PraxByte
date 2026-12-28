@@ -4,6 +4,8 @@
 // ve Rust zincirinden geçer. Yeni paket gerekmez (Node 22+ WebSocket ve fetch).
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
+import { dirname, resolve } from "node:path";
+import { sinamaOrtami } from "../test/koruma.mjs";
 import { gizliBaslat, gorunurIzni } from "../test/masaustu.mjs";
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -31,7 +33,7 @@ export async function cdpBaslat(exe, { env, cwd, udf }) {
 	const port = await bosPort(baslangic ? ++baslangic : 0);
 	const gorunur = gorunurIzni();
 	const tam = {
-		...env,
+		...sinamaOrtami(env, dirname(resolve(udf))),
 		WEBVIEW2_USER_DATA_FOLDER: `${udf}-${port}`,
 		WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}${gorunur ? "" : " --disable-features=CalculateNativeWinOcclusion"}`,
 	};

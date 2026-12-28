@@ -386,7 +386,7 @@ test("kaynaktaki bütün ders bağlantıları gerçek bir derse gider", async ()
       new URL(f.replaceAll("\\", "/"), kok),
       "utf8",
     ).matchAll(
-      /["'`]((?:cpp|asm8086|tsql|javascript|web|git|python|c|elektronik)\.[a-z]\d\d-[a-z0-9-]+)["'`]/g,
+      /["'`]((?:cpp|asm8086|tsql|javascript|web|git|python|c|elektronik|donanim)\.[a-z]\d\d-[a-z0-9-]+)["'`]/g,
     ))
       if (!ders.has(id)) kopuk.push(`${f}: ${id}`);
   assert.deepEqual(kopuk, []);

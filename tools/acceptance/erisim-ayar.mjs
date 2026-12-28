@@ -29,8 +29,27 @@ try {
 	await ayarAc();
 	await t.tikla(t.metin("Bu bölümü varsayılana döndür"));
 	assert.equal(await karsitlik(), "normal");
+
+	// U07: arama ilk uyan bölümü açar, uymayanı söyler, temizlenince bütün bölümler döner.
+	const ara = (v) => t.d(`(() => { const e = document.querySelector(".pb-settings-yan input"); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(e, ${JSON.stringify(v)}); e.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
+	const sekmeler = () => t.d(`[...document.querySelectorAll(".pb-settings-tabs [role=tab]")].map((x) => x.id.slice(11))`);
+	const tumu = await sekmeler();
+	await ara("cop kutusu");
+	await t.bekle(`document.querySelector("#pb-set-tab-notes")?.getAttribute("aria-selected") === "true"`);
+	assert.deepEqual(await sekmeler(), ["notes"]);
+	assert.match(await t.d(`document.querySelector(".pb-settings-panel").innerText`), /Çöp kutusunu otomatik temizle/);
+	await ara("yazı");
+	await t.bekle(`document.querySelectorAll(".pb-settings-tabs [role=tab]").length > 1`);
+	await t.cek(join(ekran, "ayar-arama.png"));
+	assert.ok(await t.d(`(() => { const y = document.querySelector(".pb-settings-yan"); return y.scrollWidth <= y.clientWidth + 1; })()`), "yan bölüm taşmıyor");
+	await ara("zzz");
+	await t.bekle(`/uyan ayar yok/.test(document.querySelector(".pb-settings-yan").innerText)`);
+	assert.deepEqual(await sekmeler(), []);
+	await ara("");
+	await t.bekle(`document.querySelectorAll(".pb-settings-tabs [role=tab]").length === ${tumu.length}`);
+	await t.cek(join(ekran, "ayar-bolumler.png"));
 	assert.deepEqual(t.hatalar, []);
-	console.log("GEÇTİ  erişilebilirlik ayarı uygulanır, saklanır ve varsayılana döner");
+	console.log("GEÇTİ  erişilebilirlik ayarı uygulanır, saklanır ve varsayılana döner; ayar araması bölümü açar");
 } finally {
 	await t.kapat();
 }

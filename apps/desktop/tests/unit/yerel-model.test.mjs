@@ -76,6 +76,79 @@ test("kaynak satırı sözleşmeye çevrilir; tamamlanmadan ekrana metin gelmez"
   });
 });
 
+test("Y05: yanıt kaynak satırında başlarsa kaybolmaz; yalnız kaynak numaraları sayılır", () => {
+  const c = (h, bitti = true) => JSON.parse(sozlesmeyeCevir(h, K, bitti));
+  for (const [ham, kaynaklar, metin] of [
+    [
+      "KAYNAK: 1. Dizi, 5 elemanlı olabilir.",
+      ["cpp.a#0"],
+      "Dizi, 5 elemanlı olabilir.",
+    ],
+    [
+      "KAYNAK: 1, 2 – Dizi sıralıdır.\nİkinci satır.",
+      ["cpp.a#0", "cpp.b#1"],
+      "Dizi sıralıdır.\nİkinci satır.",
+    ],
+    ["KAYNAK: yok Dizi 1 türdendir.", [], "Dizi 1 türdendir."],
+    ["KAYNAK: 1 ve 2\nDizi.", ["cpp.a#0", "cpp.b#1"], "Dizi."],
+    ["KAYNAK: [1] Bir\nDizi.", ["cpp.a#0"], "Bir\nDizi."],
+  ])
+    assert.deepEqual(c(ham), { kaynaklar, metin }, ham);
+  assert.equal(sozlesmeyeCevir("KAYNAK: 1, ", K, false), null);
+  assert.equal(sozlesmeyeCevir("KAYNAK: 1. Dizi", K, false), null);
+});
+
+test("Y05: durdurmadan sonra boş yanıt ya da kopan bağlantı bir kez, önceki konuşma olmadan yinelenir; neden yazılır", async () => {
+  const kur = (l) => {
+    const istekler = [];
+    return {
+      istekler,
+      s: {
+        ...sinamaSaglayicisi(),
+        yanitla: async (i) => {
+          istekler.push(i);
+          const y = l[istekler.length - 1];
+          if (typeof y === "string") return y;
+          throw y;
+        },
+      },
+    };
+  };
+  const tamam = JSON.stringify({ kaynaklar: ["cpp.a#0"], metin: "dizi" });
+  const bos = JSON.stringify({ kaynaklar: ["cpp.a#0"], metin: "" });
+  const ek = { onceki: [{ soru: "a", yanit: "yarım" }], uzunluk: "kisa" };
+  for (const ilk of [bos, { kod: "baglanti" }, { kod: "mesgul" }]) {
+    const { s, istekler } = kur([ilk, tamam]);
+    const y = await modelYaniti(s, "dizi nedir?", K, null, { ek });
+    assert.equal(y.gecerli, true);
+    assert.equal(istekler.length, 2);
+    assert.equal(istekler[0].onceki.length, 1);
+    assert.equal(istekler[1].onceki, undefined);
+    assert.equal(istekler[1].uzunluk, "kisa");
+  }
+  for (const [h, neden, n] of [
+    [{ kod: "kapali" }, /kapalı/, 1],
+    [{ kod: "istek" }, /sığmadı/, 1],
+    [{ kod: "baglanti" }, /bağlantı kesildi/, 2],
+  ]) {
+    const { s, istekler } = kur([h, h]);
+    const y = await modelYaniti(s, "dizi nedir?", K, null, { ek });
+    assert.equal(y.gecerli, false);
+    assert.match(y.neden, neden);
+    assert.equal(istekler.length, n);
+  }
+  // Durdurulan istek yinelenmez.
+  const d = new AbortController();
+  const { s, istekler } = kur([tamam]);
+  s.yanitla = async () => {
+    istekler.push(1);
+    d.abort();
+    return "";
+  };
+  await modelYaniti(s, "x", K, null, { iptal: d.signal });
+  assert.equal(istekler.length, 1);
+});
+
 test("dayanaksız yanıt yalnız izinle geçer; sınavda hiçbir şey sorulmaz", async () => {
   const s = sinamaSaglayicisi(() => '{"kaynaklar":[],"metin":"x"}');
   assert.equal((await modelYaniti(s, "a", K, null)).gecerli, false);

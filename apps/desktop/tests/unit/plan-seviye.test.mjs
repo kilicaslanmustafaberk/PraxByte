@@ -227,6 +227,7 @@ const SORULAR = {
   python: "python",
   c: "c",
   elektronik: "elektronik",
+  donanim: "donanim",
 };
 
 const yukle = async (e) =>

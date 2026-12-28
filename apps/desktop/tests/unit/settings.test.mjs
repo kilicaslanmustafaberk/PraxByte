@@ -53,18 +53,27 @@ test("erişilebilirlik ayarı doğrulanır; eski kayıtta varsayılanla tamamlan
     contrast: "normal",
     tema: "koyu",
     azHareket: false,
+    acilis: true,
+    duzey: "dengeli",
+    onceki: null,
   });
   assert.deepEqual(oku({ uiScale: 125, contrast: "yuksek", azHareket: true }), {
     uiScale: 125,
     contrast: "yuksek",
     tema: "koyu",
     azHareket: true,
+    acilis: true,
+    duzey: "dengeli",
+    onceki: null,
   });
   assert.deepEqual(oku({ uiScale: 900, contrast: "x", azHareket: "x" }), {
     uiScale: 100,
     contrast: "normal",
     tema: "koyu",
     azHareket: false,
+    acilis: true,
+    duzey: "dengeli",
+    onceki: null,
   });
 });
 

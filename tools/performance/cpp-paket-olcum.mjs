@@ -7,10 +7,11 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { cdpBaslat, cdpCikis, sleep } from "../acceptance/lab-cdp.mjs";
+import { isaretle } from "../test/koruma.mjs";
 
 const exe = resolve(process.argv[2]);
 const tur = Number(process.argv[3] ?? 5);
-const work = mkdtempSync(join(tmpdir(), "pb-cpp-olcum-"));
+const work = isaretle(mkdtempSync(join(tmpdir(), "pb-cpp-olcum-")));
 const a = await cdpBaslat(exe, {
 	env: {
 		...process.env,

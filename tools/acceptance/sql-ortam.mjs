@@ -15,6 +15,8 @@ const secim = (t, n, deger) => t.d(`(() => { const s = document.querySelectorAll
 	s.dispatchEvent(new Event("change", { bubbles: true })); })()`);
 /** Editöre gerçek tuş girişiyle yazar. */
 async function yaz(t, sql) {
+	// Editör sonradan yüklenir ve taslağı koyar; ondan önce yazılan metin yerine ulaşmaz.
+	await t.bekle(`document.querySelector(".pb-so-editor .cm-content")?.innerText.trim() && !${t.metin("Seçileni çalıştır")}?.disabled`);
 	await t.d(`document.querySelector(".pb-so-editor .cm-content").focus()`);
 	await t.gonder("Input.dispatchKeyEvent", { type: "keyDown", key: "a", code: "KeyA", windowsVirtualKeyCode: 65, modifiers: 2 });
 	await t.gonder("Input.dispatchKeyEvent", { type: "keyUp", key: "a", code: "KeyA", windowsVirtualKeyCode: 65, modifiers: 2 });
@@ -101,6 +103,44 @@ async function akis() {
 		await t.bekle(t.metin("Sonraki adım"));
 		assert.deepEqual(t.hatalar, []);
 		return "akış: sorgu, değerlendirme, hata, şema, saklama, yenileme";
+	} finally { await t.kapat(); }
+}
+/** 0132: öğrencinin kendi veritabanı ekrandan çıkınca, uygulama yenilenince ve örnek değişince silinmez. */
+async function kendiVeritabani() {
+	const t = await ac(1366, 768);
+	const kod = `document.querySelector(".pb-so-editor .cm-content")?.innerText ?? ""`;
+	const tablolar = `document.querySelectorAll(".pb-so .pb-sg-sol details").length`;
+	const calistir = async (sql, bekle) => { await yaz(t, sql); await t.tikla(t.metin("Çalıştır")); await t.bekle(bekle); };
+	try {
+		assert.match(await t.d(`document.querySelector(".pb-so").innerText`), /Bu örnek geçicidir/);
+		await secim(t, 0, "kendi");
+		await t.bekle(`${tablolar} === 0 && /profiline kaydedilir/.test(document.querySelector(".pb-so").innerText)`);
+		await calistir("CREATE TABLE Kitap (Id INTEGER PRIMARY KEY, Ad TEXT); INSERT INTO Kitap VALUES (1, 'Işık''ın Günlüğü'), (2, NULL);", `${tablolar} === 1 && /Değişiklikler kaydedildi/.test(document.querySelector(".pb-so").innerText)`);
+		await t.cek(join(ekran, "7-kendi-veritabanim.png"));
+		// Açık işlem kaydedilmez; öğrenciye söylenir.
+		await calistir("BEGIN; INSERT INTO Kitap VALUES (3, 'yarım');", `/Açık işlem var/.test(document.querySelector(".pb-so").innerText)`);
+		// Örneğe geçip dönmek ve sayfayı yenilemek veriyi silmez.
+		await secim(t, 0, "servis");
+		await t.bekle(`${tablolar} === 6`);
+		await secim(t, 0, "kendi");
+		await t.bekle(`${tablolar} === 1`);
+		await new Promise((r) => setTimeout(r, 1200));
+		await t.git();
+		await t.bekle(`${tablolar} === 1`);
+		await calistir("SELECT count(*) AS n, max(Ad) AS a FROM Kitap;", `/Işık'ın Günlüğü/.test(${panel})`);
+		assert.match(await t.d(`${panel}`), /\b2\b/);
+		assert.match(await t.d(kod), /count/);
+		// Sıfırlama onay ister ve geri alınabilir.
+		await t.tikla(t.metin("Sıfırla…"));
+		await t.bekle(t.metin("Sakla ve sıfırla"));
+		assert.equal(await t.d(tablolar), 1, "onaydan önce silinmemeli");
+		await t.tikla(t.metin("Sakla ve sıfırla"));
+		await t.bekle(`${tablolar} === 0`);
+		await t.tikla(t.metin("Sıfırlamadan önceki hâline dön"));
+		await t.bekle(`${tablolar} === 1`);
+		assert.deepEqual(t.hatalar, []);
+		return "kendi veritabanı: kalıcılık, açık işlem, sıfırlama onayı ve geri alma";
+	} catch (e) { await t.cek(join(ekran, "hata-kendi.png")).catch(() => {}); throw e;
 	} finally { await t.kapat(); }
 }
 async function yerlesim(w, h) {
@@ -209,7 +249,7 @@ async function araclar() {
 	} finally { await t.kapat(); }
 }
 try {
-	const l = await Promise.allSettled([araclar(), akis(), duzen(), yerlesim(1024, 640), yerlesim(1366, 768), yerlesim(2560, 1600)]);
+	const l = await Promise.allSettled([araclar(), akis(), duzen(), kendiVeritabani(), yerlesim(1024, 640), yerlesim(1366, 768), yerlesim(2560, 1600)]);
 	for (const x of l) console.log(x.status === "fulfilled" ? `GEÇTİ  ${x.value}` : `KALDI  ${x.reason?.stack}`);
 	assert.ok(l.every((x) => x.status === "fulfilled"));
 } finally { sunucu.kapat(); }

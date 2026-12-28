@@ -11,6 +11,9 @@ import {
   gecmiseEkle,
   oku,
   taslakYaz,
+  vtOku,
+  vtYaz,
+  vtYeri,
   yaz,
 } from "../../src/sqlortam/kayit.ts";
 import { enYakin, maskele } from "../../src/sqlortam/metin.ts";
@@ -182,4 +185,19 @@ test("doğru sonuçta hedeflenen yapı kullanılmadıysa öneri verilir", () => 
   const f = (sql) => geriBildirim(g, d, sql).oneri;
   assert.match(f("SELECT 1 -- LEFT JOIN"), /LEFT JOIN kullanımını öğreniyoruz/);
   assert.equal(f("select 1 from a left outer join b"), undefined);
+});
+
+test("öğrencinin veritabanı profil dosyasının kabul ettiği JSON olarak saklanır", () => {
+  const m = new Map();
+  const depo = {
+    getItem: (k) => m.get(k) ?? null,
+    setItem: (k, v) => void m.set(k, v),
+  };
+  const sql = `CREATE TABLE "Yazar" (Ad TEXT);\nINSERT INTO "Yazar" VALUES ('Çağrı''nın "kitabı"');`;
+  assert.equal(vtOku(vtYeri("p"), depo), "");
+  assert.ok(vtYaz(vtYeri("p"), sql, depo));
+  assert.doesNotThrow(() => JSON.parse(m.get(vtYeri("p"))));
+  assert.equal(vtOku(vtYeri("p"), depo), sql);
+  m.set(vtYeri("p"), "{bozuk");
+  assert.equal(vtOku(vtYeri("p"), depo), "");
 });

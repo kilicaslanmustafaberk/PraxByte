@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cdpBaslat, cdpCikis, sleep } from "../acceptance/lab-cdp.mjs";
+import { isaretle } from "../test/koruma.mjs";
 
 const exe = resolve(process.argv[2]);
 const TUR = Number(process.argv[3] ?? 3);
@@ -33,7 +34,7 @@ async function olcer(pid) {
 }
 
 async function tur() {
-	const work = mkdtempSync(join(tmpdir(), "pb-cpp-olcum-"));
+	const work = isaretle(mkdtempSync(join(tmpdir(), "pb-cpp-olcum-")));
 	const t0 = performance.now();
 	const a = await cdpBaslat(exe, {
 		env: { ...process.env, PRAXBYTE_AYAR_KLASORU: join(work, "ayar"), PRAXBYTE_VERI_KLASORU: join(work, "veri"), TEMP: work, TMP: work },

@@ -459,6 +459,8 @@ function Start-App([string]$UserDataDir) {
     # Ortam değişkenleri yalnız başlatılan süreç için verilir ve hemen kaldırılır.
     if (-not $UserDataDir) { $UserDataDir = Join-Path $runDir 'webview2-oturum' }
     if ($UserDataDir) { $env:WEBVIEW2_USER_DATA_FOLDER = $UserDataDir }
+    # Sınama kipi (0132): uygulama işaretsiz klasörü ve gerçek depoları açmaz. Klasörü önce tools/test/koruma.mjs hazırlar.
+    $env:PRAXBYTE_SINAMA = '1'
     $env:PRAXBYTE_AYAR_KLASORU = $settingsDir
     # 0.6C.2: profil verisi çalıştırma klasöründe; kullanıcının profillerine dokunulmaz.
     $env:PRAXBYTE_VERI_KLASORU = Join-Path $settingsDir 'veri'

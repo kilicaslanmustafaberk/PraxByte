@@ -38,7 +38,7 @@ async function ders() {
 		await panelAc(t);
 		const bas = await t.d(`document.querySelector(".pb-og-bas").innerText`);
 		assert.match(bas, /Yanıtlar derslerden ve hata rehberinden gelir/);
-		assert.equal(await t.d(`document.querySelectorAll(".pb-og-secenekler button").length`), 15);
+		assert.equal(await t.d(`document.querySelectorAll(".pb-og-secenekler button").length`), 18);
 		assert.equal(await t.d(`document.querySelector(".pb-og-ayar select").value`), "cpp.c05-for-dongusu");
 		await t.cek(join(ekran, "1-bos.png"));
 		assert.match(await sec(t, "Daha basit anlat"), /Dayandığı ders:/);

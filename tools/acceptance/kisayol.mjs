@@ -42,7 +42,8 @@ try {
 		const hataDene = ["pylab", "clab", "jslab", "weblab"].includes(ad);
 		if (hataDene) await t.d(`(() => {
 			const yaz = Storage.prototype.setItem;
-			window.yazimiAc = () => { Storage.prototype.setItem = yaz; };
+			__taklit.profilHatasi = true;
+			window.yazimiAc = () => { __taklit.profilHatasi = false; Storage.prototype.setItem = yaz; };
 			Storage.prototype.setItem = function(k, v) {
 				if (this === localStorage && k.includes("-kayit-")) throw new DOMException("Dolu", "QuotaExceededError");
 				return yaz.call(this, k, v);
@@ -53,6 +54,7 @@ try {
 			await tus("s", 83, CTRL);
 			assert.ok(!(await t.d(depo)).includes(im), ad);
 			assert.ok(!(await t.d(`document.querySelector(".pb-statusbar").innerText`)).includes("Kaydedildi"), ad);
+			await t.bekle(`document.querySelector(".pb-statusbar").innerText.includes("Kaydedilemedi")`);
 			await t.d("window.yazimiAc()");
 		}
 		await bekle(40);

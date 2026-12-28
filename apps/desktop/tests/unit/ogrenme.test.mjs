@@ -63,7 +63,15 @@ test("terim anahtarı yazım farklarını birleştirir, dilleri ayırır", () =>
   );
 });
 
-const UC_KURGU = ["web", "git", "javascript", "python", "c", "elektronik"];
+const UC_KURGU = [
+  "web",
+  "git",
+  "javascript",
+  "python",
+  "c",
+  "elektronik",
+  "donanim",
+];
 test("aynı tohum aynı soruyu verir; dizindeki tür tohumdan bilinir; doğru yanıt kabul edilir", async () => {
   let farkli = 0;
   let toplam = 0;

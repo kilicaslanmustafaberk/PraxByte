@@ -498,6 +498,12 @@ test("dokuz meslek rolünün bütün görevleri vardır ve hiçbir meslek görev
   const isler = [ASM, CPP, SQL, JS, PYTHON, C].flat().filter((x) => x.is);
   for (const m of MESLEKLER) {
     assert.ok(m.gorevler.length >= 2, m.id);
+    // Bağlı iş, listede aynı sırayla durur.
+    if (m.vaka)
+      assert.deepEqual(
+        m.gorevler.filter((x) => m.vaka.gorevler.includes(x)),
+        m.vaka.gorevler,
+      );
     for (const id of m.gorevler) {
       if (m.egitim === "web")
         assert.ok(
@@ -518,4 +524,26 @@ test("dokuz meslek rolünün bütün görevleri vardır ve hiçbir meslek görev
     isler.filter((x) => !bagli.includes(x.id)).map((x) => x.id),
     [],
   );
+});
+
+test("Bağlı işlerde her görev bir sonrakine götürür ve hepsi aynı işyerindendir", async () => {
+  const { MESLEKLER, sonrakiIs } = await import(
+    "../../src/uygulamalar/meslekler.ts"
+  );
+  let zincir = 0;
+  for (const m of MESLEKLER) {
+    if (!m.vaka) continue;
+    zincir++;
+    const { UYGULAMALAR } = await import(
+      `../../src/uygulamalar/${m.egitim}.ts`
+    );
+    const yerler = new Set();
+    m.vaka.gorevler.forEach((id, i, l) => {
+      assert.equal(sonrakiIs(id), l[i + 1] ?? null);
+      yerler.add(UYGULAMALAR.find((u) => u.id === id).is.yer);
+    });
+    assert.equal(yerler.size, 1, m.vaka.ad);
+  }
+  assert.ok(zincir > 0);
+  assert.equal(sonrakiIs("cpp.uygulama.is-desi"), null);
 });

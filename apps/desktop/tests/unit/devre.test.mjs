@@ -2,7 +2,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bulgular } from "../../src/devre/bulgular.ts";
-import { coz, ilerlet } from "../../src/devre/cozucu.ts";
+import {
+  akimOlc,
+  coz,
+  direncOlc,
+  ilerlet,
+  yankilar,
+} from "../../src/devre/cozucu.ts";
+import { PARCA_GRUPLARI, PARCALAR } from "../../src/devre/parcalar.ts";
+import { seriler } from "../../src/devre/seriCizim.ts";
 
 const p = (id, tur, deger = 0, ek = {}) => ({
   id,
@@ -173,4 +181,121 @@ test("Arduino: çıkış, PWM ortalaması, çekme direnci, boşta giriş ve pota
     "t1.b-u1.gnd3",
   );
   yakin(coz(isi).uclar["u1.A1"], 0.74);
+});
+
+test("DC motor: akım gerilimle orantılı, uçlar değişince işaret döner", () => {
+  const kur = (a, b) =>
+    coz(
+      d([p("p1", "pil", 6), p("n1", "motor")], `p1.a-n1.${a}`, `n1.${b}-p1.b`),
+    ).parcalar.n1;
+  yakin(kur("a", "b").akim, 0.2);
+  yakin(kur("b", "a").gerilim, -6);
+});
+
+test("röle: bobin çekince ortak uç normalde açık uca geçer; iki devre ayrı kalır", () => {
+  const kur = (volt) =>
+    coz(
+      d(
+        [
+          p("p1", "pil", volt),
+          p("p2", "pil", 9),
+          p("k1", "role"),
+          p("r1", "direnc", 900),
+          p("r2", "direnc", 900),
+        ],
+        "p1.a-k1.a",
+        "k1.b-p1.b",
+        "p2.a-k1.o",
+        "k1.no-r1.a",
+        "k1.nk-r2.a",
+        "r1.b-p2.b",
+        "r2.b-p2.b",
+      ),
+    ).parcalar;
+  const acik = kur(5);
+  yakin(acik.r1.akim, 0.01);
+  yakin(acik.r2.akim, 0, 0);
+  yakin(acik.k1.akim, 5 / 70);
+  const kapali = kur(3);
+  yakin(kapali.r1.akim, 0, 0);
+  yakin(kapali.r2.akim, 0.01);
+});
+
+const UNO = [p("u1", "arduino")];
+test("hareket sensörü beslenince ve hareket varken 3,3 V verir", () => {
+  const v = (deger, ...besleme) => {
+    const c = coz(d([...UNO, p("i1", "pir", deger)], "i1.o-u1.4", ...besleme), {
+      bacaklar: { 4: { kip: "g" } },
+    });
+    return c.uclar["u1.4"];
+  };
+  yakin(v(1, "u1.5v-i1.a", "i1.b-u1.gnd"), 3.3);
+  yakin(v(0, "u1.5v-i1.a", "i1.b-u1.gnd"), 0, 0);
+  yakin(v(1), 0, 0);
+});
+
+test("mesafe sensörü: yankı süresi tetik bacağıyla birlikte gelir; beslenmezse gelmez", () => {
+  const kur = (cm, ...k) => {
+    const x = d([...UNO, p("e1", "mesafe", cm)], ...k);
+    return yankilar(x, "u1", coz(x));
+  };
+  const tam = ["u1.5v-e1.a", "e1.b-u1.gnd", "e1.t-u1.7", "e1.e-u1.6"];
+  assert.deepEqual(kur(100, ...tam), { 6: 705_830 });
+  assert.deepEqual(kur(400, ...tam), { 6: 738_000 });
+  assert.deepEqual(kur(100, ...tam.slice(1)), {});
+  assert.deepEqual(kur(100, ...tam.slice(0, 3)), {});
+});
+
+test("ampermetre kablonun yerine girer; kablo olmayan yerde ölçmez", () => {
+  const x = d(
+    [p("p1", "pil", 9), p("r1", "direnc", 900)],
+    "p1.a-r1.a",
+    "r1.b-p1.b",
+  );
+  yakin(akimOlc(x, "p1.a", "r1.a"), 0.01);
+  yakin(akimOlc(x, "r1.a", "p1.a"), -0.01);
+  assert.equal(akimOlc(x, "p1.a", "p1.b"), null);
+  assert.ok(direncOlc(x, "p1.a", "r1.a") < 50);
+});
+
+test("motor transistörle sürülünce koruma diyodu istenir; diyot takılınca uyarı kalkar", () => {
+  const kur = (...ek) => {
+    const x = d(
+      [
+        p("p1", "pil", 5),
+        p("n1", "motor"),
+        p("q1", "transistor"),
+        p("r1", "direnc", 1000),
+        ...(ek.length ? [p("y1", "diyot")] : []),
+      ],
+      "p1.a-n1.b",
+      "n1.a-q1.k",
+      "q1.e-p1.b",
+      "p1.a-r1.a",
+      "r1.b-q1.b",
+      ...ek,
+    );
+    return bulgular(x, coz(x)).map((b) => b.id);
+  };
+  assert.ok(kur().includes("koruma-n1"));
+  assert.ok(!kur("y1.a-q1.k", "y1.b-p1.a").includes("koruma-n1"));
+});
+
+test("her parça listenin tam bir bölümündedir", () => {
+  const l = PARCA_GRUPLARI.flatMap(([, t]) => t);
+  assert.deepEqual([...l].sort(), Object.keys(PARCALAR).sort());
+});
+
+test("seri çizici: birden çok sayı, adlı değer, yarım kalan son satır", () => {
+  const l = seriler("Hazir\nisi: 24 nem: 40\nisi: 25.5 nem: 41\nisi: 2");
+  assert.deepEqual(l, [
+    { ad: "isi", v: [24, 25.5] },
+    { ad: "nem", v: [40, 41] },
+  ]);
+  assert.deepEqual(seriler("1\n2,3\n"), [
+    { ad: "", v: [1, 2] },
+    { ad: "", v: [null, 3] },
+  ]);
+  assert.deepEqual(seriler("Hazir\n"), []);
+  assert.equal(seriler("7\n".repeat(500))[0].v.length, 120);
 });

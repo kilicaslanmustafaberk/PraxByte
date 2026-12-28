@@ -104,8 +104,13 @@ test("her paket sorununun adımları vardır; yönetici işi ayrı söylenir", (
     "wasiYok",
     "wasiSurum",
     "wasiBozuk",
-  ])
-    assert.match(paketYardimi(t).join(" "), /yönetici onayı/, t);
+  ]) {
+    const metin = paketYardimi(t).join(" ");
+    assert.match(metin, /yönetici onayı/, t);
+    // Kurulum dosyasında olmayan bir yönergeye gönderilmez (0133).
+    assert.match(metin, /kurulumuyla gelmez/, t);
+    assert.doesNotMatch(metin, /kurulum paketindeki/, t);
+  }
   assert.match(paketYardimi("wasiKorumasiz").join(" "), /olağan biçimde/);
   assert.match(paketYardimi("wasiEksik").join(" "), /Visual C\+\+/);
   assert.ok(paketYardimi("bilinmeyen").length);

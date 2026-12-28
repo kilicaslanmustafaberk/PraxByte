@@ -40,7 +40,8 @@ function Snap([string]$tag) {
 function Save-TestCopy {
     # Yalnız başlattığımız uygulamanın Windows iletişim kutusu. Pano kullanılmaz.
     PressButton 'Farklı kaydet'
-    Add-Type -TypeDefinition @'
+    Rec 'kurtarma_istegi' $true
+    if (-not ('TestPopup' -as [type])) { Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 public static class TestPopup {
@@ -49,6 +50,7 @@ public static class TestPopup {
     [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hwnd);
 }
 '@
+    }
     $dlg = $null
     $watch = [Diagnostics.Stopwatch]::StartNew()
     while (-not $dlg -and $watch.ElapsedMilliseconds -lt 6000) {
@@ -61,7 +63,8 @@ public static class TestPopup {
         Start-Sleep -Milliseconds 200
     }
     if (-not $dlg) {
-        Rec 'secici_hata' (Has '*Kopya oluşturulamadı*')
+        Rec 'secici_acildi' $false
+        Rec 'secici_hata' ((Has '*Kopya oluşturulamadı*') -or (Has '*kaydetme penceresi açılamadı*'))
         Rec 'secici_sahibi' ($null -ne $win -and $win.Current.ProcessId -eq $script:p.Id)
         throw 'Dosya seçici bulunamadı.'
     }
@@ -97,17 +100,54 @@ public static class TestPopup {
         if (-not $kaydet) { throw 'Kaydet düğmesi bulunamadı.' }
         $kaydet.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
     }
-    $bildirim = WaitHas '*Kurtarma kopyası oluşturuldu*'
-    $asilBekliyor = Has 'Kaydedilemedi'
-    $var = [IO.File]::Exists($dest)
-    Rec 'secici_kapandi' (-not [TestPopup]::IsWindow($popup))
-    Rec 'kopya_bildirimi' $bildirim
-    Rec 'asil_bekliyor' $asilBekliyor
-    Rec 'kopya_var' $var
-    Rec 'kopya_iptal' (Has '*Dosya seçimi iptal edildi*')
-    Rec 'kopya_hata' (Has '*Kopya oluşturulamadı*')
-    Verify-Step 'Kopya içeriği' ($var -and [IO.File]::ReadAllText($dest).Contains('ÇığİşABC'))
-    Verify-Step 'Kopya ayrı kaldı' ($bildirim -and $asilBekliyor)
+    # 0.9.9: her aşama ayrı ölçülür. Bir ölçüm ötekini etkilemez; hepsi yazıldıktan sonra karar verilir.
+    $asama = [ordered]@{ istek_olustu = $true; secici_acildi = $true; secim_yapildi = $sent }
+    $watch.Restart()
+    while ([TestPopup]::IsWindow($popup) -and $watch.ElapsedMilliseconds -lt 5000) { Start-Sleep -Milliseconds 50 }
+    $asama.secici_kapandi = -not [TestPopup]::IsWindow($popup)
+    $asama.secici_kapanma_ms = $watch.ElapsedMilliseconds
+    # Dosya, bildirimden bağımsız beklenir: hangisinin önce geldiği de kaydedilir.
+    $asama.dosya_ms = $null; $asama.bildirim_ms = $null
+    $watch.Restart()
+    do {
+        if ($null -eq $asama.dosya_ms -and [IO.File]::Exists($dest)) { $asama.dosya_ms = $watch.ElapsedMilliseconds }
+        if ($null -eq $asama.bildirim_ms -and (Has '*Kurtarma kopyası oluşturuldu*')) { $asama.bildirim_ms = $watch.ElapsedMilliseconds }
+        if ($null -ne $asama.dosya_ms -and $null -ne $asama.bildirim_ms) { break }
+        Start-Sleep -Milliseconds 100
+    } while ($watch.ElapsedMilliseconds -lt 8000)
+    $asama.dosya_olustu = [IO.File]::Exists($dest)
+    $metin = if ($asama.dosya_olustu) { [IO.File]::ReadAllText($dest, (New-Object Text.UTF8Encoding($false, $true))) } else { '' }
+    $asama.dosya_bayt = if ($asama.dosya_olustu) { (Get-Item -LiteralPath $dest).Length } else { 0 }
+    $asama.icerik_dolu = $metin.Length -gt 0
+    $asama.turkce_korundu = $metin.Contains('ÇığİşABC')
+    # Editördeki metin tek tür satır sonu kullanır; karışıksa yazımda bozulmuştur.
+    $crlf = [regex]::Matches($metin, "`r`n").Count
+    $lf = [regex]::Matches($metin, "(?<!`r)`n").Count
+    $asama.satir_sonu = "CRLF=$crlf LF=$lf"
+    $asama.satir_sonu_tek_tur = ($crlf -eq 0) -or ($lf -eq 0)
+    $asama.bildirim = [bool](Has '*Kurtarma kopyası oluşturuldu*')
+    $asama.bildirim_iptal = [bool](Has '*Dosya seçimi iptal edildi*')
+    $asama.bildirim_hata = [bool]((Has '*Kopya oluşturulamadı*') -or (Has '*üzerine yazılmadı*') -or (Has '*yazma iznin yok*') -or (Has '*Diskte yer kalmadığı*') -or (Has '*Bu konuma kaydedilemez*') -or (Has '*kaydetme penceresi açılamadı*'))
+    $asama.asil_hata_suruyor = [bool](Has 'Kaydedilemedi')
+    $asama.tani = @(Get-ChildItem -LiteralPath $WorkDir -Recurse -File -Filter 'kapanis-tanisi.txt' | ForEach-Object { Get-Content -LiteralPath $_.FullName -Encoding UTF8 } | Where-Object { $_ -like '*kurtarma*' })
+    Rec 'kurtarma_asamalari' $asama
+    Verify-Step 'Seçici kapandı' $asama.secici_kapandi
+    Verify-Step 'Kopya dosyası oluştu' $asama.dosya_olustu
+    Verify-Step 'Kopyada Türkçe metin tam' $asama.turkce_korundu
+    Verify-Step 'Kopyada satır sonları tutarlı' $asama.satir_sonu_tek_tur
+    Verify-Step 'Kopya bildirimi göründü' $asama.bildirim
+    Verify-Step 'Asıl kayıt hatası sürüyor' $asama.asil_hata_suruyor
+    Check-Database 'unchanged'
+}
+function Cancel-TestCopy {
+    # Seçici açılıp Esc ile iptal edilir: dosya oluşmamalı, asıl hata ve veritabanı aynı kalmalı.
+    PressButton 'Farklı kaydet'
+    if (-not (Wait-Win { @([Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ClassNameProperty,'#32770'))) | Where-Object { $_.Current.ProcessId -eq $script:p.Id -and $_.Current.Name -like 'Kurtarma kopyası*' }).Count -gt 0 } 'iptal_secici_ms')) { throw 'İptal denemesinde seçici açılmadı.' }
+    $sec = @([Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ClassNameProperty,'#32770'))) | Where-Object { $_.Current.ProcessId -eq $script:p.Id -and $_.Current.Name -like 'Kurtarma kopyası*' })[0]
+    if (-not [PraxPerf.Native]::SendKey([IntPtr]$sec.Current.NativeWindowHandle,[uint16[]]@(),[uint16]$VK.Esc)) { throw 'İptal tuşu gönderilemedi.' }
+    Verify-Step 'İptal bildirimi' (WaitHas '*Dosya seçimi iptal edildi*')
+    Verify-Step 'İptalde dosya oluşmadı' (-not [IO.File]::Exists((Join-Path $WorkDir 'kurtarma.txt')))
+    Verify-Step 'İptalden sonra asıl hata sürüyor' (Has 'Kaydedilemedi')
     Check-Database 'unchanged'
 }
 function Open-Last {
@@ -182,6 +222,7 @@ try {
     Verify-Step 'Yazma hatası' (WaitHas 'Yeniden dene')
     Snap 'Hata'
     Verify-Step 'Güvenli odak' ([Windows.Automation.AutomationElement]::FocusedElement.Current.Name -eq 'Vazgeç')
+    Cancel-TestCopy
     Save-TestCopy
     PressButton 'Kaydetmeden profil değiştir'
     Verify-Step 'İkinci onay' ((WaitHas 'Kaydedilmemiş değişiklikler silinecek') -and (Has '*adim.asm*') -and ([Windows.Automation.AutomationElement]::FocusedElement.Current.Name -eq 'Vazgeç'))

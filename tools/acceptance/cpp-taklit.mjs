@@ -117,7 +117,7 @@ function sahteArkaUc({ sqlAdres, izin, ornekler, senaryo, dosyalar, paketHatasi,
 		};
 	};
 	const t = {
-		derlenen: [], calisan: [], derlemeMs: 60, calismaMs: 30, kayitHatasi: false, izin, d,
+		derlenen: [], calisan: [], derlemeMs: 60, calismaMs: 30, kayitHatasi: false, profilHatasi: false, cikis: 0, yay, izin, d,
 		/** Program davranışı: (kaynak, girdi) → { stdout, cikis, durum } */
 		program(kaynak, girdi) {
 			if (/for \(;;\)/.test(kaynak)) return { ms: 3000, durum: "zamanAsimi", cikis: 1, stdout: "" };
@@ -153,8 +153,9 @@ function sahteArkaUc({ sqlAdres, izin, ornekler, senaryo, dosyalar, paketHatasi,
 		profile_active: () => (d.aktif ? acik() : null),
 		profile_close: () => { d.aktif = null; oturum = null; yaz(); },
 		profile_settings_save: ({ document }) => { d.ayar = document; yaz(); },
-		workspace_load: async () => { if (t.yavasDosya) await bekle(t.yavasDosya); return { revision: d.revizyon, lastDocument: null, drafts: Object.values(d.taslaklar) }; },
-		draft_save: ({ revision, draft }) => { const r = surum(revision); d.taslaklar[draft.id] = draft; yaz(); return r; },
+		workspace_load: async () => { while (t.dosyaKapali) await bekle(50); return { revision: d.revizyon, lastDocument: null, drafts: Object.values(d.taslaklar) }; },
+		// yavasKayit: yazma süresi (ms); kayitHatasi: yazma başarısız olur (menu-secimi.mjs).
+		draft_save: async ({ revision, draft }) => { if (t.yavasKayit) await bekle(t.yavasKayit); const r = surum(revision); d.taslaklar[draft.id] = draft; yaz(); return r; },
 		draft_delete: ({ revision, id }) => { const r = surum(revision); d.cop[id] = d.taslaklar[id]; delete d.taslaklar[id]; yaz(); return r; },
 		cpp_file_rename: ({ revision, old, new: y }) => { const r = surum(revision); d.taslaklar[y] = { ...d.taslaklar[old], id: y }; delete d.taslaklar[old]; yaz(); return r; },
 		cpp_file_trash: () => Object.keys(d.cop).map((id) => ({ id, deletedAt: "2026-12-22T10:00:00Z" })),
@@ -193,7 +194,12 @@ function sahteArkaUc({ sqlAdres, izin, ornekler, senaryo, dosyalar, paketHatasi,
 			yaz();
 			return d.notlar[id];
 		},
-		note_save: ({ id, revision, title, body }) => {
+		note_save: async ({ id, revision, title, body }) => {
+			if (t.notGecikmesi) {
+				t.notYaziliyor = true;
+				await bekle(t.notGecikmesi);
+				t.notYaziliyor = false;
+			}
 			if (t.notHatasi) throw t.notHatasi;
 			const n = d.notlar[id];
 			if (n.revision !== revision || n.deletedAt) throw "Not başka bir kayıtla değişti.";
@@ -210,7 +216,8 @@ function sahteArkaUc({ sqlAdres, izin, ornekler, senaryo, dosyalar, paketHatasi,
 		// Öğrenme kayıtları (0.8.7): saklama kuralı Rust'ta ve durum.ts testlerinde sınanır.
 		learning_state: () => { if (t.ogrenmeHatasi) throw t.ogrenmeHatasi; return ogr(); },
 		records_load: () => Object.entries(d.kayitlar ?? {}).map(([name, body]) => ({ name, body })),
-		records_save: ({ records }) => { d.kayitlar ??= {}; for (const k of records) if (k.body === null) delete d.kayitlar[k.name]; else d.kayitlar[k.name] = k.body; yaz(); },
+		app_exit: () => { t.cikis++; },
+		records_save: ({ records }) => { if (t.profilHatasi) throw "Kayıt başarısız (taklit)."; d.kayitlar ??= {}; for (const k of records) if (k.body !== null) try { JSON.parse(k.body); } catch { setTimeout(() => { throw Error("Profil dosyası JSON olmayan kaydı reddeder: " + k.name); }); throw "CHECK constraint failed"; } for (const k of records) if (k.body === null) delete d.kayitlar[k.name]; else d.kayitlar[k.name] = k.body; yaz(); },
 		practice_load: () => { if (t.pratikHatasi) throw t.pratikHatasi; return d.pratik ?? null; },
 		practice_save: ({ practice }) => {
 			if (t.pratikHatasi) throw t.pratikHatasi;
@@ -275,6 +282,9 @@ function sahteArkaUc({ sqlAdres, izin, ornekler, senaryo, dosyalar, paketHatasi,
 			if (revizyon !== d.revizyon) throw { tur: "eskiSurum", mesaj: "sürüm değişti" };
 			return { ...(await derle(d.taslaklar[belge].code, "wasi")), belge, revizyon };
 		},
+		// C ve metin olarak C++ derleme (0.9.9): program çıktısını `__taklit.program` verir.
+		c_derle: ({ oturum: o, kaynak }) => { izinli(o); return derle(kaynak, "wasi"); },
+		arduino_derle: ({ oturum: o, kaynak }) => { izinli(o); return derle(kaynak, "wasi"); },
 		cpp_calistir: async ({ oturum: o, derleme, girdi, etkilesimli }) => {
 			izinli(o);
 			if (exe?.n !== derleme) throw { tur: "derlemeYok", mesaj: "Güncel bir derleme yok." };
@@ -300,6 +310,38 @@ function sahteArkaUc({ sqlAdres, izin, ornekler, senaryo, dosyalar, paketHatasi,
 		},
 		cpp_girdi: ({ istek: i, metin }) => { if (suren?.n !== i) return false; if (metin !== null) t.gelen += metin; if (suren) suren.bitir = true; return true; },
 		cpp_iptal: () => { if (suren) suren.iptal = true; return true; },
+		// Sahte yapay zekâ modeli (ogretmen-model.mjs). `yz.plan` sıradaki yanıtları verir: metin, { hata } ya da { sonsuz: true }.
+		yz_durum: async () => {
+			if (t.yz?.durumGecikme) await bekle(t.yz.durumGecikme);
+			return {
+				durum: t.yz?.durum ?? "kapali", model: t.yz?.durum === "hazir" ? "sahte" : null, hata: null, motor: !!t.yz, klasor: "", yuklemeMs: 1, islemci: false, indirme: null,
+				modeller: t.yz ? [{ kimlik: "sahte", ad: "Sahte model", boyut: 1, var: true, yarim: 0, ramMb: 1, vramMb: 1, olculdu: false }] : [],
+			};
+		},
+		yz_ac: () => { t.yz.durum = "hazir"; }, yz_kapat: () => { t.yz.durum = "kapali"; },
+		yz_durdur: ({ no: n }) => { t.yz.durdur = n; },
+		yz_sor: async ({ no: n, mesajlar }) => {
+			const y = t.yz;
+			(y.istekler ??= []).push(mesajlar);
+			if (y.durum !== "hazir") throw { kod: "kapali", ileti: "Model açık değil." };
+			if (y.soruyor) throw { kod: "mesgul", ileti: "Önceki soru yanıtlanıyor." };
+			y.soruyor = true;
+			try {
+				const p = y.plan.shift() ?? "KAYNAK: 1\nHazır yanıt.";
+				if (p.hata) throw { kod: p.hata, ileti: "sınama" };
+				if (!p.sonsuz) return { metin: p, son: "bitti", ilkMs: 1, toplamMs: 1, jeton: 1 };
+				let metin = "KAYNAK: 1\n";
+				for (;;) {
+					metin += "Uzun anlatım sürüyor. ";
+					yay("pb-yapay-zeka", { no: n, metin });
+					await bekle(30);
+					if (y.durdur !== n) continue;
+					// Motor durdurmayı hemen değil, sıradaki okumada fark eder.
+					await bekle(y.birakma ?? 200);
+					return { metin, son: "durduruldu", ilkMs: 1, toplamMs: 1, jeton: 1 };
+				}
+			} finally { y.soruyor = false; }
+		},
 		"plugin:event|listen": ({ event, handler }) => { const id = no++; dinleyen.set(id, { event, handler }); return id; },
 		"plugin:event|unlisten": ({ eventId }) => { dinleyen.delete(eventId); },
 	};

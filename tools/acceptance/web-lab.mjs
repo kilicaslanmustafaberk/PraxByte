@@ -332,6 +332,20 @@ async function site() {
 		assert.ok(await t.d(sayfada(`d.querySelector("#s circle").getBoundingClientRect().width > 30 && !d.querySelector("#s script") && !/invalid/.test(d.querySelector("#i").srcset) && d.querySelector("#i").naturalWidth === 640 && d.querySelector("#g").open`)));
 		assert.equal(await t.d("window.KACTI ?? null"), null);
 		await cek(t, "55-svg-canvas");
+		// 0.9.9: Flexbox kabının çocukları önizlemedeki yerleriyle çizilir; ters sırada birinci çocuk sağdadır.
+		await dil(t, "HTML");
+		await editoreYaz(t, '<div id="kap" style="display:flex;flex-direction:row-reverse;gap:10px"><p style="width:50px">A</p><p style="width:80px">B</p></div>');
+		// Yazar yazmaz sekme değişse bile çalışan eski sayfa önizlemede kalmaz.
+		await dil(t, "CSS");
+		await t.bekle(sayfada(`!!d.querySelector("#kap") && !d.querySelector("#s")`));
+		await t.tikla(t.metin("Öğeler ve ölçüler"));
+		await t.tikla(`[...document.querySelectorAll(".pb-web-agac button")].find((b) => b.innerText.startsWith("div#kap"))`);
+		await t.bekle(`document.querySelectorAll(".pb-yerlesim g rect").length === 2`);
+		const kutu = await t.d(`[...document.querySelectorAll(".pb-yerlesim g rect")].map((r) => [Number(r.getAttribute("x")), Math.round(Number(r.getAttribute("width")))])`);
+		assert.deepEqual(kutu.map((k) => k[1]), [50, 80]);
+		assert.ok(kutu[0][0] > kutu[1][0], JSON.stringify(kutu));
+		await t.d(`(document.querySelector(".pb-yerlesim").scrollIntoView({ block: "start" }), true)`);
+		await cek(t, "56-yerlesim");
 		assert.deepEqual(t.hatalar, []);
 	} catch (e) {
 		await cek(t, "59-hata");

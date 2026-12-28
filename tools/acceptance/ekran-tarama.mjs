@@ -30,9 +30,9 @@ async function cek(ad) { await sleep(300); const r = await a.gonder("Page.captur
 async function git(g) { await d(`(window.__eski = true, sessionStorage.setItem("praxbyte.gorunum", ${JSON.stringify(JSON.stringify(g))}), location.reload(), true)`).catch(() => {}); await bekle("!window.__eski && document.readyState === 'complete'"); }
 const ders = (lesson) => ({ screen: "lessons", lesson });
 const bolum = (b, egitim = "cpp") => ({ screen: "lessons", bolum: b, egitim });
-const EGITIM = ["cpp", "asm8086", "tsql", "javascript", "web", "git", "python", "c", "elektronik"];
+const EGITIM = ["cpp", "asm8086", "tsql", "javascript", "web", "git", "python", "c", "elektronik", "donanim"];
 // Git eğitiminde proje ve uygulama sekmesi yoktur; görevleri laboratuvardadır.
-const SEKMESIZ = new Set(["git-projeler", "git-uygulamalar", "python-projeler", "c-projeler", "elektronik-projeler", "elektronik-uygulamalar", "web-uygulamalar"]);
+const SEKMESIZ = new Set(["git-projeler", "git-uygulamalar", "python-projeler", "c-projeler", "elektronik-projeler", "elektronik-uygulamalar", "donanim-projeler", "donanim-uygulamalar", "web-uygulamalar"]);
 /** [ad, görünüm, ekrana özgü öğe] */
 const EKRANLAR = [
 	["ana-sayfa", { screen: "start" }, ".pb-home"],
@@ -67,6 +67,7 @@ const EKRANLAR = [
 	["lab-c", { screen: "clab" }, ".cm-content"],
 	["lab-sql-motor", { screen: "sqlmotor" }, "main h1"],
 	["lab-devre", { screen: "devrelab" }, "main svg"],
+	["lab-donanim", { screen: "donanimlab" }, ".pb-donanim"],
 	["ders-c", ders("c.k00-c-nedir"), ".pb-lesson-page"],
 	["lab-git", { screen: "gitlab" }, ".pb-git-terminal"],
 	["editor", { screen: "editor", editor: "codemirror" }, ".cm-content"],

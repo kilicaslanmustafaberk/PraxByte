@@ -296,12 +296,18 @@ ret`;
 
 // ------------------------------------------------------------------ Senaryo
 async function profilAc(a, ad) {
-  await bekle(a, `!!document.querySelector(".pb-profile-card, .pb-rail")`, 15000);
+  // Üst menü kartlardan önce çizilir; karar kart ya da ana sayfa gelince verilir.
+  await bekle(a, `!!document.querySelector(".pb-profile-card, .pb-home")`, 15000);
   const kart = await d(
     a,
     `!!document.querySelector('.pb-profile-card[aria-label^="${ad}"]')`,
   );
-  if (kart) await tikla(a, `.pb-profile-card[aria-label^="${ad}"]`);
+  // Kart, listenin geri kalanı yüklenirken yer değiştirebilir; koordinatla tıklama boşa giderse yinelenir.
+  for (let i = 0; kart && i < 5; i++) {
+    if (!(await d(a, `!!document.querySelector('.pb-profile-card')`))) break;
+    await tikla(a, `.pb-profile-card[aria-label^="${ad}"]`).catch(() => {});
+    if (await bekle(a, `!!document.querySelector('.pb-home')`, 3000)) break;
+  }
   return bekle(
     a,
     `!!document.querySelector('.pb-home [data-lab="asm"]')`,
@@ -333,6 +339,12 @@ async function senaryo(a, editor, on) {
   const E = (s) => `[${editor}] ${s}`;
   const sec = (ad) => (editor === "codemirror" ? ad : `m-${ad}`);
 
+  // Editör ortak düzen sınıfını kullanır; başka ekrandaki bir satır onu birkaç piksele indirmemelidir (0130).
+  const boy = await d(
+    a,
+    `document.querySelector(".pb-editor-host").getBoundingClientRect().height`,
+  );
+  denetle(E("editör alanı kullanılacak kadar yüksek"), boy > 200, boy);
   denetle(
     E(
       "araç çubuğu: 9 görünür komut (Çalıştır/Devam et duruma göre aynı yerde)",
@@ -858,7 +870,7 @@ async function senaryo(a, editor, on) {
   denetle(
     E("derleme hatası: Sorunlar sekmesi, 2. satır, Türkçe ileti + özgün tanı"),
     !!dh && sorun.includes("2. satır") && !!ozgun,
-    `dh=${!!dh} durum=${await durum(a)} özgün=${ozgun}`,
+    `dh=${!!dh} durum=${await durum(a)} özgün=${ozgun} ileti=${await d(a, `[...document.querySelectorAll('[role=alert]')].map((x) => x.textContent).join(' / ')`)}`,
   );
   denetle(
     E("hata satırı editörde işaretli"),
@@ -1417,7 +1429,10 @@ async function main() {
   mkdirSync(kopya, { recursive: true });
   copyFileSync(EXE, join(kopya, "praxbyte.exe"));
   a = await baslat(join(kopya, "praxbyte.exe"));
-  await profilAc(a, "Lab Arayüz");
+  if (!(await profilAc(a, "Lab Arayüz"))) {
+    await ekran(a, "nasmsiz-acilmadi");
+    throw new Error(`NASM'sız kopyada ana sayfa açılmadı: ${await d(a, "document.body.innerText.slice(0, 600)")}`);
+  }
   await labAc(a);
   await tus(a, "F7");
   const nasm = await bekle(

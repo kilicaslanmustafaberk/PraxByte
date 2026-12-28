@@ -17,6 +17,28 @@ const depo = `Object.entries(localStorage).filter(([k]) => /-kayit-/.test(k)).ma
 const yazVeCik = (metin) =>
 	t.d(`(() => { const e = ${editor}; e.focus(); getSelection().selectAllChildren(e); getSelection().collapseToEnd(); document.execCommand("insertText", false, ${JSON.stringify(metin)}); [...document.querySelectorAll("button")].find((b) => b.innerText.trim() === "Ana sayfa").click(); })()`);
 try {
+	// Kayıt sürerken iki depo da dolarsa dosya seçimi son metni düşürmemeli.
+	await t.git({ screen: "devrelab" });
+	await t.bekle(t.q(".pb-dv-sol select"));
+	await t.d(`(() => { const e = document.querySelector(".pb-dv-sol select"); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(e, "s:led-yak"); e.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+	await t.bekle(editor);
+	await bekle(150);
+	await t.d(`(() => {
+		window.ilkYaz = Storage.prototype.setItem;
+		__taklit.profilHatasi = true;
+		Storage.prototype.setItem = function(k,v) {
+			if (k.startsWith("devre-kayit-")) throw new DOMException("Dolu","QuotaExceededError");
+			return window.ilkYaz.call(this,k,v);
+		};
+		${editor}.focus();
+		document.execCommand("insertText",false,"// koru0129");
+	})()`);
+	await t.bekle(`${editor}.textContent.includes("koru0129")`);
+	await t.tikla(t.metin("Boş devre"));
+	assert.ok(await t.d(`${editor}?.textContent.includes("koru0129")`), "kayıt hatasında devre değişti");
+	await t.d("Storage.prototype.setItem = window.ilkYaz; __taklit.profilHatasi = false");
+	await t.tikla(t.metin("Boş devre"));
+	await t.bekle(`(${depo}).includes("koru0129")`);
 	const sonuc = [];
 	for (const [ad, onek] of [["devrelab", "//"], ["pylab", "#"], ["clab", "//"], ["jslab", "//"], ["weblab", ""], ["sqllab", "--"]]) {
 		await t.git({ screen: ad });
@@ -65,10 +87,10 @@ try {
 		const invoke = api.invoke;
 		api.invoke = async (key, args) => {
 			if (key !== "recovery_copy") return invoke(key, args);
-			if (__taklit.secim === "hata") throw Error("IO");
-			if (__taklit.secim === "iptal") return false;
-			__taklit.kopya = args.code;
-			return true;
+			const sonuc = __taklit.secim;
+			if (sonuc === "hata") throw Error("IO");
+			if (sonuc === "yazildi") __taklit.kopya = args.code;
+			return { sonuc, seciciKapandi: sonuc !== "secici-acilmadi", secimYapildi: !/iptal|secici/.test(sonuc), yazmaBasladi: /yazil|dolu/.test(sonuc), bayt: 1 };
 		};
 		${editor}.focus();
 	})()`);
@@ -81,12 +103,12 @@ try {
 	await t.yaz("ÇığİşABC");
 	await t.tus("s", 2);
 	await t.bekle(t.q("#pb-draft-title"));
-	for (const [secim, durum] of [["iptal", "Dosya seçimi iptal edildi"], ["hata", "Kopya oluşturulamadı"], ["yaz", "Kurtarma kopyası oluşturuldu"]]) {
+	for (const [secim, durum] of [["iptal", "Dosya seçimi iptal edildi"], ["hata", "Kopya oluşturulamadı"], ["secici-acilmadi", "Windows kaydetme penceresi açılamadı"], ["dosya-var", "üzerine yazılmadı"], ["izin-yok", "yazma iznin yok"], ["disk-dolu", "Diskte yer kalmadığı"], ["gecersiz-konum", "Bu konuma kaydedilemez"], ["yazildi", "Kurtarma kopyası oluşturuldu"]]) {
 		await t.d(`__taklit.secim = "${secim}"`);
 		await t.tikla(t.metin("Farklı kaydet"));
 		await t.bekle(`document.querySelector("dialog[open]")?.innerText.includes("${durum}")`);
 		assert.equal(await t.d(asil), once);
-		assert.equal(await t.d("typeof __taklit.kopya === 'string'"), secim === "yaz");
+		assert.equal(await t.d("typeof __taklit.kopya === 'string'"), secim === "yazildi");
 	}
 	const kopya = await t.d("__taklit.kopya");
 	assert.ok(kopya.includes("son_gecerli_ÇığİşABC"));

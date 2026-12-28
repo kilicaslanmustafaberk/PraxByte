@@ -392,7 +392,7 @@ async function arama() {
 	const t = await taklitAc({ gorunum: { screen: "lessons" } });
 	try {
 		// Eğitimler ana sayfası uzun ders listesi göstermez; arama bütün eğitimlerde çalışır.
-		await t.bekle(`document.querySelectorAll(".pb-egitim-karti").length === 9 && document.querySelector(".pb-arama input")`);
+		await t.bekle(`document.querySelectorAll(".pb-egitim-karti").length === 10 && document.querySelector(".pb-arama input")`);
 		assert.equal(await t.d(`document.querySelectorAll("button.pb-lesson-card").length`), 0);
 		await t.d(`${secim("Eğitim veya ders ara")}.focus()`);
 		await yazTus(t, "join");

@@ -12,8 +12,9 @@ import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
 const exe = resolve(process.argv[2]);
 const ekran = resolve(process.argv[3]);
 mkdirSync(ekran, { recursive: true });
-const sql = process.env.PRAXBYTE_SQL_KLASORU ?? join(process.env.LOCALAPPDATA, "app.praxbyte.desktop/sql");
 const work = mkdtempSync(join(tmpdir(), "pb-ortam-"));
+// Öğrencinin MySQL klasörü kullanılmaz; verilen klasör cdpBaslat içinde denetlenir (tools/test/koruma.mjs).
+const sql = process.env.PRAXBYTE_SQL_KLASORU ?? join(work, "sql");
 const q = (s) => `document.querySelector(${JSON.stringify(s)})`;
 const metin = (t) => `[...document.querySelectorAll("button")].find((b) => b.innerText.trim() === ${JSON.stringify(t)})`;
 const gecti = (x) => console.log(`GEÇTİ  ${x}`);
@@ -116,6 +117,21 @@ try {
 	olcum.arduino = Math.round(performance.now() - t);
 	await cek("arduino");
 	await tikla(metin("Durdur"));
+	// 0128: osiloskop gerçek derlenmiş programın PWM ve delay sinyalini ölçer.
+	await yaz("void setup() {\n  pinMode(13, OUTPUT);\n  analogWrite(9, 128);\n}\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(100);\n  digitalWrite(13, LOW);\n  delay(100);\n}");
+	await tikla(metin("Derle ve çalıştır"));
+	await tikla(metin("Osiloskop"));
+	await bekle(q(".pb-dv-osilo select"), 60000);
+	const olc = async (bacak, zaman, kalip, ad) => {
+		await bekle(`[...document.querySelectorAll(".pb-dv-osilo select")[0].options].some((o) => new RegExp("(^|D|\\D)${bacak}$").test(o.textContent.trim()))`, 60000);
+		await d(`(() => { const s = document.querySelectorAll(".pb-dv-osilo select"), sec = (e, v) => { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(e, v); e.dispatchEvent(new Event("change", { bubbles: true })); }; sec(s[0], [...s[0].options].find((o) => new RegExp("(^|D|\\D)${bacak}$").test(o.textContent.trim())).value); sec(s[2], "${zaman}"); })()`);
+		await bekle(`${kalip}.test(document.querySelector(".pb-dv-osilo ul")?.innerText ?? "")`, 30000);
+		await cek(ad);
+	};
+	await olc(9, 1, /frekans 49\d.* Hz.*görev döngüsü %50/s, "osiloskop-pwm");
+	await olc(13, 100, /frekans (4,9|5).*Hz.*görev döngüsü %(49|50|51)/s, "osiloskop-delay");
+	gecti("Osiloskop derlenmiş programda PWM'i yaklaşık 490 Hz, delay(100) döngüsünü yaklaşık 5 Hz ölçer");
+	await tikla(metin("Durdur"));
 	await yaz("void setup() {\n  pinMode(13, OUTPUT)\n}\nvoid loop() {}");
 	await tikla(metin("Derle ve çalıştır"));
 	await bekle(`${q(".pb-js-hata")} && /satır/.test(${q(".pb-js-hata")}.innerText)`, 60000);
@@ -143,7 +159,7 @@ try {
 		gecti(`${kimlik} çözümü ${gecen}/${toplam} sınamayı geçer (${olcum[kimlik]} ms)`);
 	}
 
-	if (!existsSync(join(sql, "mysql"))) console.log("ATLANDI  MySQL kurulu değil");
+	if (!existsSync(join(sql, "mysql"))) console.log("ATLANDI  MySQL: PRAXBYTE_SQL_KLASORU verilmedi ya da kurulu değil");
 	else {
 		await git({ screen: "sqlmotor" });
 		await bekle(`/kurulu|çalışıyor/.test(${q(".pb-mot-motor")}?.innerText ?? "")`);

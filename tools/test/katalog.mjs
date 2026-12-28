@@ -9,10 +9,12 @@ const D = "apps/desktop";
 const LLVM = "research/cpp-lab/arac";
 /// Yönetici onayıyla kurulan öğrenci paketi (crates/cpplab/kur/Kur-CppPaketi.ps1 -Tur Wasi).
 const OGRENCI_PAKETI = `${process.env.ProgramFiles}/PraxByte/Toolchains/cpp-wasi-35/praxbyte-paket.txt`;
-/** 0.9.6: Kur-YerelModel.ps1 ile kurulan yapay zekâ klasörü; model yoksa sınama çalışmadı sayılır. */
-const MODEL = `${process.env.PRAXBYTE_MODEL_KLASORU ?? `${process.env.LOCALAPPDATA}/app.praxbyte.desktop/yapay-zeka`}/modeller/gemma-4-E4B_q4_0-it.gguf`;
-/** 0.9.7: uygulamanın ayrı klasöre kurduğu MySQL; yoksa sınama çalışmadı sayılır. */
-const MYSQL = `${process.env.PRAXBYTE_SQL_KLASORU ?? `${process.env.LOCALAPPDATA}/app.praxbyte.desktop/sql`}/mysql/bin/mysqld.exe`;
+/**
+ * Kullanıcının kurulu modeli ve MySQL verisi kullanılmaz. Klasör verilmezse sınama çalışmadı sayılır; verilen
+ * klasörün sınama alanı olduğunu calistir.mjs ve uygulama ayrıca denetler (koruma.mjs).
+ */
+const MODEL = `${process.env.PRAXBYTE_MODEL_KLASORU ?? "PRAXBYTE_MODEL_KLASORU verilmedi"}/modeller/gemma-4-E4B_q4_0-it.gguf`;
+const MYSQL = `${process.env.PRAXBYTE_SQL_KLASORU ?? "PRAXBYTE_SQL_KLASORU verilmedi"}/mysql/bin/mysqld.exe`;
 const NASM = `${D}/src-tauri/target/release/nasm/nasm.exe`;
 const node = (grup, betik, arg = "", ek = {}) => ({
 	ad: betik.split("/").at(-1).replace(".mjs", "") + (ek.ek ?? ""),
@@ -23,10 +25,11 @@ const npm = (ad, betik, ek) => ({ ad, grup: "arka", komut: ["npm", "run", betik]
 const cargo = (ad, ...arg) => ({ ad, grup: "arka", komut: ["cargo", ...arg], cwd: `${D}/src-tauri`, agir: true });
 const ps = (yol, neden) => ({ ad: yol.split("/").at(-1), grup: "masaustu", betik: yol, neden });
 /// Yalnız adıyla istenince çalışır (--yalniz); 0.6C'den kalan betikler genel tura girmez.
-const psKabul = (yol, neden) => ({ ...ps(yol, neden), adla: true, tek: true, komut: ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", yol, "-Exe", "{exe}", "-WorkDir", "{is}-yeni", ...(/ProjectPaths|Reliability|KeyFocus/.test(yol) ? [] : ["-ShotDir", "{ekran}"])] });
+const psKabul = (yol, neden) => ({ ...ps(yol, neden), adla: true, tek: true, komut: ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", yol, "-Exe", "{exe}", ...(/ProjectPaths|Reliability/.test(yol) ? [] : ["-WorkDir", "{is}-yeni"]), ...(/ProjectPaths|Reliability|KeyFocus/.test(yol) ? [] : ["-ShotDir", "{ekran}"])] });
 
 export const TESTLER = [
 	node("arka", "tools/test/ortaklik.test.mjs"),
+	node("arka", "tools/surum/bitir.test.mjs"),
 	node("arka", "tools/test/wasi-yolu.test.mjs"),
 	node("arka", "tools/test/cpp-paket-kurulum.test.mjs", "", { gerek: [LLVM] }),
 	npm("tip-denetimi", "typecheck"),
@@ -57,9 +60,12 @@ export const TESTLER = [
 	node("arka", "tools/egitim/bellek-uret.mjs"),
 	node("arka", "tools/egitim/calisma-dogrula.mjs", "", { gerek: [OGRENCI_PAKETI] }),
 	node("arka", "tools/egitim/c-dogrula.mjs", "", { gerek: [OGRENCI_PAKETI] }),
+	// Adım adım izleyici: kayıt çağrısı eklenen program aynı çıktıyı vermeli (0.9.9).
+	node("arka", "tools/egitim/c-izle-dogrula.mjs", "", { gerek: [OGRENCI_PAKETI] }),
+	...["c0", "c1", "c2"].map((b) => node("arka", "tools/egitim/c-izle-dogrula.mjs", `--dil cpp --ders cpp.${b}`, { ek: `-cpp-${b}`, gerek: [OGRENCI_PAKETI] })),
 	node("arka", "tools/egitim/arduino-dogrula.mjs", "", { gerek: [OGRENCI_PAKETI] }),
 	node("arka", "tools/egitim/proje-dogrula.mjs", "", { gerek: [OGRENCI_PAKETI] }),
-	// Kullanıcının kurduğu MySQL varsa çalışır; yalnız kendi yerel sunucusunu başlatıp durdurur.
+	// Yalnız sınama alanına ayrıca kurulmuş MySQL ile çalışır.
 	node("arka", "tools/sql-motor/dene.mjs", "mysql", { gerek: [MYSQL] }),
 	node("arka", "tools/egitim/ana-dogrula.mjs", "", { agir: true }),
 	node("arka", "tools/egitim/sql-ortam-dogrula.mjs", "", { agir: true }),
@@ -72,10 +78,13 @@ export const TESTLER = [
 	kabul("gorunmez", "erisim", "{ekran}"),
 	...[1, 2, 3].map((n) => kabul("gorunmez", "erisim", `{ekran} --ayrinti --cozunurluk=${n}`, { ek: `-cozunurluk-${n}` })),
 	...["ana", "cpp", "asm8086", "tsql", "javascript", "etkilesim"].map((b) => kabul("gorunmez", "ana-lab", `{ekran} --bolum=${b}`, { ek: `-${b}` })),
-	...["egitim-merkezi", "yeni-icerik", "buyutme", "uygulama-kayit", "uygulama-dene", "meslek-gorevi", "dil-ekranlari", "yardimci", "js-egitim", "web-lab", "web-araclar", "git-lab", "python-ders", "elektronik", "breadboard", "veri-kaybi", "bellek", "web-gorsel", "plan-seviye", "kisayol", "meslekler", "cpp-paket", "soru-sinav", "ders-tarama", "bozuk-kayit", "erken-secim", "harita-klavye", "calisma-python-c", "hata-rehberi", "araclar", "gezinme-arayuz", "ogrenme-arayuz", "sql-dersleri", "cpp-ders-izleme", "cpp-arayuz", "cpp-uzun-icerik", "cpp-dersten-gelis", "sql-gorsel", "sql-ortam", "sql-projeler", "yedek-arayuz", "cpp-proje-denetim", "erisim-ayar", "gecisler"].map((a) => kabul("gorunmez", a, "{ekran}")),
+	...["egitim-merkezi", "yeni-icerik", "buyutme", "uygulama-kayit", "uygulama-dene", "meslek-gorevi", "dil-ekranlari", "yardimci", "js-egitim", "web-lab", "web-araclar", "git-lab", "python-ders", "izle-paneli", "bellek-gorevi", "elektronik", "breadboard", "devre-duzenle", "ders-ici", "donanim", "geri-bildirim", "acilis", "hizli-gezinme", "menu-secimi", "ogretmen-model", "yol-haritasi", "veri-kaybi", "kapanis", "bellek", "web-gorsel", "plan-seviye", "kisayol", "meslekler", "cpp-paket", "soru-sinav", "ders-tarama", "bozuk-kayit", "erken-secim", "harita-klavye", "calisma-python-c", "hata-rehberi", "araclar", "ana-gecisler", "gezinme-arayuz", "ogrenme-arayuz", "sql-dersleri", "cpp-ders-izleme", "cpp-arayuz", "cpp-uzun-icerik", "cpp-dersten-gelis", "sql-gorsel", "sql-ortam", "sql-projeler", "yedek-arayuz", "cpp-proje-denetim", "erisim-ayar", "gecisler"].map((a) => kabul("gorunmez", a, "{ekran}")),
+	// Ekranlar dokuz pencere boyunda; iki parça ayrı çalışır (0.9.9).
+	kabul("gorunmez", "boyutlar", "{ekran} genel", { ek: "-genel" }),
+	kabul("gorunmez", "boyutlar", "{ekran} lab", { ek: "-lab" }),
 
 	...["daily", "tour", "cpp-lessons", "lesson-lab", "lesson-worked"].map((a) => kabul("gizli", a, "{exe}")),
-	...["merkez-masaustu", "ogrenme-masaustu", "erisim-masaustu", "sql-masaustu", "js-masaustu", "web-masaustu", "ekran-tarama", "calisma-tarama", "pano-masaustu", "uygulama-masaustu", "cpp-dosya-ders", "cpp-workspace", "cpp-etkilesim", "cpp-cozunurluk"].map((a) => kabul("gizli", a, "{exe} {ekran}")),
+	...["merkez-masaustu", "ogrenme-masaustu", "erisim-masaustu", "sql-masaustu", "sql-kalici", "js-masaustu", "web-masaustu", "ekran-tarama", "calisma-tarama", "pano-masaustu", "uygulama-masaustu", "cpp-dosya-ders", "cpp-workspace", "cpp-etkilesim", "cpp-cozunurluk"].map((a) => kabul("gizli", a, "{exe} {ekran}")),
 	// 0.9.6: öğrenci kodu üründe açıktır; ikisi de Program Files'a kurulu WASI paketini kullanır.
 	kabul("gizli", "cpp-ogrenci", "{exe} {ekran}", { tek: true, gerek: [OGRENCI_PAKETI] }),
 	kabul("gizli", "cpp-ozellikler", "{exe} {ekran}", { tek: true, gerek: [OGRENCI_PAKETI] }),
@@ -88,6 +97,12 @@ export const TESTLER = [
 	kabul("gizli", "profil-surum", "{exe} {eski} --hata", { ek: "-hata" }),
 	kabul("gizli", "profil-surum", "{exe} {eski} --yedek", { ek: "-yedek", tek: true }),
 	kabul("gizli", "kayit-gecisi", "{exe} {eski}"),
+	kabul("gizli", "profil-yonetimi", "{exe}", { tek:true }),
+	kabul("gizli", "profil-kurtarma", "{exe} {ekran}"),
+	kabul("gizli", "ogrenci-akisi", "{exe} {ekran}", { tek: true, gerek: [OGRENCI_PAKETI] }),
+	kabul("gizli", "yeni-ekranlar", "{exe} {ekran}", { tek: true, gerek: [OGRENCI_PAKETI] }),
+	kabul("gizli", "devre-gecisi", "{exe} {eski} {ekran}"),
+	kabul("gizli", "ek-ozellikler", "{exe} {ekran}", { tek: true }),
 	kabul("gizli", "lab-masaustu", "{exe} {is} {eski}"),
 	kabul("gizli", "lab-arayuz", "{exe} {is} {ekran}"),
 
@@ -105,4 +120,4 @@ export const TESTLER = [
 export const GORUNUR_TEKRAR = ["erisim-masaustu", "merkez-masaustu", "cpp-workspace", "tour"];
 
 /// Test olmayan ortak dosyalar.
-export const YARDIMCILAR = ["AcceptLib.ps1", "cpp-taklit.mjs", "draft-fixture.mjs", "lab-cdp.mjs", "lab-cdp.test.mjs", "notes-fixture.mjs", "projects-fixture.mjs", "sql-motor.mjs", "Compare-PraxByte.ps1", "Snapshot-PraxByte.ps1"];
+export const YARDIMCILAR = ["AcceptLib.ps1", "cpp-taklit.mjs", "draft-fixture.mjs", "lab-cdp.mjs", "lab-cdp.test.mjs", "notes-fixture.mjs", "projects-fixture.mjs", "sql-motor.mjs", "Compare-PraxByte.ps1", "Snapshot-PraxByte.ps1", "gizli-olcum.mjs", "duzey-olcum.mjs", "ozet-yaz.mjs", "surec-ornek.ps1", "secici-doldur.ps1"];

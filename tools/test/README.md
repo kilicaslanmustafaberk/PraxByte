@@ -23,6 +23,17 @@ Paket kurulu değilken öğrenci sınama derlemesi için proje kökünde `node t
 - EXE yalnız `tools/acceptance/lab-cdp.mjs` içindeki `cdpBaslat` ile, Edge yalnız `--headless` ile açılır. Pencere açan her PowerShell betiği `Izin.ps1` dosyasını yükler. Yeni betik kataloğa yazılır. `altyapi.test.mjs` bunları denetler.
 - Test yalnız kendi açtığı süreci kapatır ve kendi geçici profilini siler.
 
+## Gerçek veriden yalıtım
+
+Yolun verilmiş olması yetmez; klasörün sınama alanı olduğu doğrulanır ([koruma.mjs](koruma.mjs)):
+
+- Sınama alanı, içinde `.praxbyte-sinama` işareti bulunan klasördür. İşareti yalnız koruma.mjs, yalnız boş bir klasöre koyar ve içine klasörün tam yolunu yazar. Kopyalanan işaret ve dışarıyı gösteren bağlantı geçersizdir.
+- `calistir.mjs` her testin geçici klasörünü işaretler. Kabukta işaretsiz bir profil, ayar, model ya da SQL klasörü tanımlıysa hiçbir testi başlatmaz.
+- EXE'yi açan tek kapı olan `cdpBaslat`, dört depoyu da denetler; verilmeyeni boş bir yere bağlar.
+- Uygulama `PRAXBYTE_SINAMA=1` iken aynı kuralı kendi içinde uygular (`src-tauri/src/sinama.rs`): varsayılan klasöre düşmez, işaretsiz klasörü açmaz, LocalDB'yi görmez.
+
+Bu yüzden EXE testi doğrudan `node tools/acceptance/…` ile değil, `calistir.mjs --yalniz=…` ile çalıştırılır. Ayrı bir MySQL ya da model alanı için önce `node tools/test/koruma.mjs <yeni klasör>` çalıştır, sonra dosyaları o klasöre koy.
+
 ## Gizli masaüstü nasıl çalışır
 
 `GizliMasaustu.cs`, Windows'un `CreateDesktop` işleviyle geçici bir masaüstü oluşturur. Bu, Görev Görünümü'ndeki sanal masaüstü değildir: oradaki pencereler ekrana çizilmez, kullanıcının odağını alamaz ve onun tuşlarını görmez. Yönetici izni ya da kurulum gerekmez. Uygulamanın bir penceresi yine de kullanıcının masaüstünde görünürse başlatıcı uygulamayı hemen kapatır ve test kalır.
@@ -33,6 +44,14 @@ Sınırlar: pano ve ses Windows oturumunda ortaktır; testler panoyu taklit eder
 
 ## Sonuçları yorumlama
 
+Yerel model ve MySQL testleri kullanıcının kurulu klasörünü kullanmaz. `PRAXBYTE_MODEL_KLASORU` ya da `PRAXBYTE_SQL_KLASORU` ile ayrı bir sınama alanı verilmezse "çalışmadı" yazılır.
+
 `--yalniz=ad,ad` içindeki her ad seçilen grupta çalıştırılabilir olmalıdır. Yanlış ad veya grup çıkış kodu 2 üretir. Açıkça seçilen isteğe bağlı sınama, gerekli EXE yoksa 1 ile biter. Tam gizli koşuda özel derleme ayrı denenebilir. C++ süreç denetimleri çalışırken başka bir derleme başlatma. Süreç listesi aynı ada sahip diğer derleyicileri de sayar.
 
 `lab-tasinabilirlik.mjs` ve `lab-k32.mjs` için henüz oluşturulmamış bir çalışma klasörü ver. Önceden var olan klasörlerin silinmesini önlemek için testler mevcut klasörleri reddeder.
+
+## Geçici dosyalar ve kanıtlar
+
+Testleri katalogdan çalıştır. Her testin TEMP, TMP ve TMPDIR yolları aynı benzersiz klasöre gider. Dosya seçicisine bu klasörün içindeki tam yolu ver. Kalıcı kanıtı çalışma numarasıyla Raporlar altında sakla. Masaüstüne test çıktısı veya gece yedeği yazma. Kaynak yedeği gerekiyorsa Raporlar/<çalışma>/ kullan ve arşive Raporlar klasörünü dahil etme.
+
+Koşucu normal bitiş, hata, süre aşımı ve yakalanan iptal sonrasında yalnız kendi geçici klasörünü temizler. Bağlantı veya kilit bulunursa uyarıyı incele. Zorla sonlandırma ve doğrudan betik çalıştırma bu güvenceye girmez.

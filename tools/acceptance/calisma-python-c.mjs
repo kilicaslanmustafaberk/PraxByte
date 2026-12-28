@@ -47,7 +47,7 @@ try {
 	console.log("GEÇTİ  yazım hatası, eksik girdi ve bitmeyen döngü anlatılır; durdurma çalışır");
 	await t.git({ screen: "lessons", egitim: "c", sekme: "uygulamalar" });
 	await t.bekle(ac("c.uygulama.otopark"));
-	assert.equal(await t.d(`document.querySelectorAll("[data-uygulama]").length`), 8);
+	assert.equal(await t.d(`document.querySelectorAll("[data-uygulama]").length`), 9);
 	await t.tikla(ac("c.uygulama.otopark"));
 	await t.bekle(`document.querySelector(".pb-uyg textarea")`);
 	await t.cek(join(ekran, "c-calisma.png"));

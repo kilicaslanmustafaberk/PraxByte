@@ -7,7 +7,8 @@ import { freemem, tmpdir, totalmem } from "node:os";
 import { join, resolve } from "node:path";
 import { cdpBaslat, cdpCikis, sleep } from "./lab-cdp.mjs";
 
-const modelKlasoru = process.env.PRAXBYTE_MODEL_KLASORU ?? join(process.env.LOCALAPPDATA, "app.praxbyte.desktop/yapay-zeka");
+const modelKlasoru = process.env.PRAXBYTE_MODEL_KLASORU;
+if (!modelKlasoru) throw Error("PRAXBYTE_MODEL_KLASORU verilmeli; kullanıcının kurulu modeli kendiliğinden kullanılmaz.");
 const exe = resolve(process.argv[2]);
 const ekran = resolve(process.argv[3]);
 mkdirSync(ekran, { recursive: true });

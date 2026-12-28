@@ -14,6 +14,7 @@ import {
   GIT_KOMUTLARI,
   isle,
 } from "../../src/gitdepo/depo.ts";
+import { etki, resetKarsilastir } from "../../src/gitdepo/etki.ts";
 import { GOREVLER } from "../../src/gitdepo/gorevler.ts";
 import { GIT_HATALARI, gitHatasi } from "../../src/gitdepo/hataRehberi.ts";
 import { komutAcikla, YARDIM } from "../../src/gitdepo/komutlar.ts";
@@ -229,4 +230,119 @@ test("sürüm etiketi çizgide görünür; dal ilerlese de yerinde kalır", () =
   const { noktalar } = cizgeKur(d);
   assert.deepEqual(noktalar[0].etiketler, [{ ad: "v1.0.0", tur: "surum" }]);
   assert.equal(noktalar[1].etiketler[0].tur, "bas");
+});
+
+const IKI = [
+  "git init",
+  "echo a > a.txt",
+  "git add .",
+  "git commit -m A",
+  "echo b >> a.txt",
+  "git commit -am B",
+];
+const degisen = (once, komut) =>
+  etki(once, calistir(once, komut).depo)
+    .filter((e) => e.degisti)
+    .map((e) => e.alan);
+
+test("komutun etkisi iki durumun farkından çıkar; reset, restore ve revert ayrışır", () => {
+  const d = isle([...IKI, "echo c >> a.txt", "git add a.txt"]);
+  assert.deepEqual(degisen(d, "git reset --soft HEAD~1"), ["bas", "dallar"]);
+  assert.deepEqual(degisen(d, "git reset HEAD~1"), [
+    "hazirlik",
+    "bas",
+    "dallar",
+  ]);
+  assert.deepEqual(degisen(d, "git reset --hard HEAD~1"), [
+    "calisma",
+    "hazirlik",
+    "bas",
+    "dallar",
+  ]);
+  assert.deepEqual(degisen(d, "git restore --staged a.txt"), ["hazirlik"]);
+  assert.deepEqual(
+    degisen(isle([...IKI, "echo c >> a.txt"]), "git restore a.txt"),
+    ["calisma"],
+  );
+  assert.deepEqual(degisen(isle(IKI), "git revert HEAD"), [
+    "calisma",
+    "hazirlik",
+    "bas",
+    "dallar",
+  ]);
+  // Hata veren ve yalnız bakan komutlar hiçbir alanı değişti göstermez.
+  assert.deepEqual(degisen(d, "git status"), []);
+  assert.deepEqual(degisen(d, "git switch yok"), []);
+});
+
+test("reset karşılaştırması öğrencinin deposunu değiştirmez; tek commit'te yapılamaz", () => {
+  const d = isle([...IKI, "echo yeni > n.txt"]);
+  const kopya = JSON.stringify(d);
+  const l = resetKarsilastir(d);
+  assert.equal(JSON.stringify(d), kopya);
+  assert.deepEqual(
+    l.map((s) => s.etkiler.filter((e) => e.degisti).map((e) => e.alan)),
+    [["bas"], ["hazirlik", "bas"], ["calisma", "hazirlik", "bas"]],
+  );
+  // İzlenmeyen dosyaya --hard da dokunmaz.
+  assert.deepEqual(l[2].kaybolan, ["a.txt"]);
+  assert.equal(resetKarsilastir(isle(IKI.slice(0, 4))), null);
+});
+
+test("pull --rebase ve cherry-pick yeni commit yazar; yazar korunur", () => {
+  const d = isle([
+    ...IKI,
+    "git remote add origin https://github.com/ornek/proje.git",
+    "git push -u origin main",
+    { arkadas: ["d.txt", "d\n", "Deniz"] },
+    "echo k > k.txt",
+    "git add .",
+    "git commit -m K",
+    "git pull --rebase",
+    "git push",
+  ]);
+  const son = d.commitler[d.dallar.main];
+  assert.equal(son.ebeveyn.length, 1);
+  assert.equal(d.sunucu.dallar.main, son.kimlik);
+  assert.equal(d.commitler[son.ebeveyn[0]].mesaj, "Deniz");
+  const e = isle(["git switch -c oz HEAD~2", "git cherry-pick main~1"], d);
+  const secilen = e.commitler[e.dallar.oz];
+  assert.equal(secilen.yazar.ad, "Deniz");
+  assert.equal(e.dosyalar["k.txt"], undefined);
+  assert.equal(e.dallar.main, d.dallar.main);
+});
+
+test("Git derslerindeki bütün örnekler ve sorular sanal deponun tanıdığı komutlarla yazılmıştır", async () => {
+  const hatalar = [];
+  const dene = (l, ad) => {
+    let d = bosDepo();
+    for (const a of l) {
+      const s = adimIsle(d, a);
+      if (s.bilgi) hatalar.push(`${ad}: ${a}: ${s.cikti.join(" ")}`);
+      d = s.depo;
+    }
+  };
+  for (const m of CATALOG.filter((x) => x.course.id === "git")) {
+    const l = await m.load();
+    for (const b of [...l.intro, ...l.details])
+      if (b.git) dene([...(b.git.once ?? []), ...b.git.komutlar], m.id);
+    for (const u of l.exercises)
+      for (let s = 0; s < u.families.length; s++) {
+        const a = u.make(s);
+        if (!a.git) continue;
+        let n = 0;
+        dene(
+          [
+            ...a.git.once,
+            ...a.git.komutlar.map((k) =>
+              typeof k === "string" && a.accept
+                ? k.replace(/___/g, () => a.accept[n++].at(-1))
+                : k,
+            ),
+          ],
+          a.id,
+        );
+      }
+  }
+  assert.deepEqual(hatalar, []);
 });

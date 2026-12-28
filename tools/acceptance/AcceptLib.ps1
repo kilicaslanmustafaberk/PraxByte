@@ -57,6 +57,8 @@ function Start-Px([switch]$Measure, [switch]$NoProfile, [switch]$Natural) {
     $script:udf = Join-Path $WorkDir ('udf-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
     New-Item -ItemType Directory -Force $script:udf | Out-Null
     $env:WEBVIEW2_USER_DATA_FOLDER = $script:udf
+    # Sınama kipi (0132): uygulama işaretsiz klasörü ve gerçek depoları açmaz. Doğrudan çalıştırırken klasörü önce tools/test/koruma.mjs hazırlar.
+    $env:PRAXBYTE_SINAMA = '1'
     $env:PRAXBYTE_AYAR_KLASORU = $settingsDir
     $env:PRAXBYTE_VERI_KLASORU = $dataDir
     if ($Measure) { $env:PRAXBYTE_OLCUM = '1' }
