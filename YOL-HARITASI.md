@@ -7,29 +7,27 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 ## Bugünkü durum
 
 - Son güncelleme: 28.12.2026
-- En son çalışma: 0134
-- Kullanılabilen günlük sürüm: 0.9.9-gelistirme8
-- En güncel aday: 0.9.9-gelistirme8
+- En son çalışma: 0135
+- Kullanılabilen günlük sürüm: 0.9.9-gelistirme9
+- En güncel aday: 0.9.9-gelistirme9
 
 ## Kritik sorunlar
 
 - **E02** Derslerin hiçbiri henüz insan incelemesinden geçmedi.
 - **G04** Uygulama yalnız Windows Sandbox'ta denendi; ikinci bir gerçek bilgisayarda ve yönetici olmayan hesapta denenmedi.
-- **K03** Temiz bilgisayarda C, C++ ve Arduino kodu çalıştırılamıyor; paketi kuracak ekran yok.
 - **R02** Depoda lisans yok; başkaları kodu izinle kullanamaz.
 - **F03** 4 GB ve 8 GB bellekli bilgisayarda deneme yok.
 
 ## Sıradaki önerilen beş görev
 
 1. **P06** İki monitör, gerçek ölçek ve fiziksel tuşla kısa deneme
-2. **K03** Bileşen yöneticisi: C ve C++ paketini uygulamadan kurma
-3. **G04** Gerçek ikinci bilgisayarda, yönetici olmayan hesapla kurulum
-4. **E01** C++ derslerinin ayrıntılı okunması
-5. **S01** Ekran okuyucuyla ana akış
+2. **G04** Gerçek ikinci bilgisayarda, yönetici olmayan hesapla kurulum
+3. **E01** C++ derslerinin ayrıntılı okunması
+4. **S01** Ekran okuyucuyla ana akış
+5. **G06** Güncel tanıtım belgeleri
 
 ## Kullanıcı kararı bekleyenler
 
-- **K03** C ve C++ paketi nereden indirilsin, nereye kurulsun?
 - **R02** Kod ve ders içeriği hangi lisansla açılsın?
 - **B02** GitHub'da özel güvenlik bildirimi açılsın mı?
 - **C08** Ayrı bir sınama klasörüne MySQL indirilip yeni kalıcılık gerçek motorda denensin mi?
@@ -40,7 +38,6 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 - **R02** Lisans seçimi
 - **G04** Gerçek ikinci bilgisayarda kurulum (Sandbox denemesi geçti)
-- **K03** C ve C++ paketinin uygulamadan kurulması
 - **K02** Güncelleme anahtarı ve gerçek yayınla deneme
 - **E02** Derslerin insan incelemesi
 - **F03** Zayıf bilgisayarda deneme
@@ -1244,15 +1241,15 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 ### K03 · İsteğe bağlı derleyici ve veritabanı paketleri
 
-- Durum: 🟡 Kısmen tamamlandı
+- Durum: ✅ Tamamlandı ve doğrulandı
 - Öncelik: Kritik
-- Açıklama: C, C++ ve Arduino paketi kurulumla gelmiyor ve uygulamadan kurulamıyor. Ayarlar'daki Bileşenler bölümü bütün araçların durumunu gösterir; paket kurma bölümü yok. Gereksinimler docs/architecture/BILESEN_YONETICISI.md dosyasında.
+- Açıklama: Ayarlar → Bileşenler bölümü C, C++ ve Arduino paketini indirir, dosyadan kurar, doğrular, onarır ve kaldırır; eksik Microsoft kitaplığını da kurar. Paket GitHub'da ön sürüm olarak yayımlandı. MySQL ve yapay zekâ kendi ekranlarında yönetilir. Gereksinimler docs/architecture/BILESEN_YONETICISI.md dosyasında.
 - Bağımlılık: Yok
 - Kabul: Paket boyutu, sürümü ve kaldırma tek ekranda
 - Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Gerçek EXE'de doğrulandı
 - Son doğrulama: 28.12.2026
-- Rapor: [0134-ClaudeCode.md](Raporlar/0134-ClaudeCode.md)
-- Sıradaki: Paketin nereden indirileceğine karar ver; sonra indirme, onarma ve kaldırmayı Bileşenler ekranına ekle
+- Rapor: [0135-ClaudeCode.md](Raporlar/0135-ClaudeCode.md)
+- Sıradaki: Yönetici olmayan hesapta ve gerçek ikinci bilgisayarda dene (G04)
 
 ## Alan: Açık kaynak lisansları
 

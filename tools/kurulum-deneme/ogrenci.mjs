@@ -174,7 +174,7 @@ if (islem === "paket") {
 	const ac = async () => { if (await d(`!!${q('[aria-label="Ayarları kapat"]')}`)) await tik(q('[aria-label="Ayarları kapat"]')); await tik(q('.pb-rail-item[aria-label="Not defterim"]')); await uyku(1200); await tik(q('.pb-rail-item[aria-label="Ayarlar"]')); await tik(q("#pb-set-tab-bilesenler")); await bekle(`${satir}?.querySelector(".pb-bilesen-islem button")`); };
 	const yazi = async () => (await d(`${satir}.innerText`)).replace(/\s+/g, " ");
 	/** İşlem bitene kadar bekler; uygulamanın söylediği sonucu verir. Beklenen metin yoksa adım kalır. */
-	const sonuc = async (beklenen, ms = 240000) => {
+	const sonuc = async (beklenen, ms = 480000) => {
 		const t = Date.now();
 		await uyku(600);
 		await bekle(`!${satir}.querySelector("progress") && !/Çalışıyor…/.test(${satir}.innerText) && (${satir}.querySelector("[role=alert]") || ${satir}.querySelector("[role=status]").innerText.trim())`, ms);
@@ -193,10 +193,10 @@ if (islem === "paket") {
 			execFileSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", `. C:\\girdi\\yardimci.ps1; $p = Pencere 'derleyici paketini seç' 20; Start-Sleep -Milliseconds 800; Yaz $p '${yol}'; Ekran '${etiket}-dosya-penceresi'; [void][W]::Birak($p.h, 0x111, 1, 0)`]);
 			const r = await sonuc(beklenen ? new RegExp(beklenen) : KURULDU); await cek("dosya-sonuc"); return r;
 		},
-		indir: async () => { await ac(); const b = (await d(`!!${dg("İndirmeyi sürdür")}`)) ? "İndirmeyi sürdür" : "İndir ve kur"; await tik(dg(b)); await cek("indir-onay"); await tik(dg(b)); const r = await sonuc(KURULDU); await cek("indir-sonuc"); return `${b}: ${r}`; },
+		indir: async (_, beklenen) => { await ac(); const b = (await d(`!!${dg("İndirmeyi sürdür")}`)) ? "İndirmeyi sürdür" : "İndir ve kur"; await tik(dg(b)); await cek("indir-onay"); await tik(dg(b)); const r = await sonuc(beklenen ? new RegExp(beklenen) : KURULDU); await cek("indir-sonuc"); return `${b}: ${r}`; },
 		"indir-kes": async (y) => { await ac(); await tik(dg("İndir ve kur")); await tik(dg("İndir ve kur")); await bekle(`${satir}.querySelector("progress")?.value > ${Number(y) / 100} * ${satir}.querySelector("progress").max`, 120000); await cek("iniyor"); await d(`(${dg("Durdur")}.click(), true)`); const r = await sonuc(/kaldığı yerden/); return `${r}; ${await yazi()}`; },
 		dogrula: async (_, beklenen) => { await ac(); await tik(dg("Doğrula")); const r = await sonuc(new RegExp(beklenen ?? "bütün dosyaları doğru")); await cek("dogrula"); return r; },
-		onar: async () => { await ac(); await tik(dg("Onar")); await tik(dg("Onar")); return sonuc(KURULDU); },
+		onar: async () => { await ac(); await tik(dg("Onar")); await uyku(600); await cek("onar-onay"); await tik(`(${dg("İndir ve kur")} || ${dg("Onar")})`); return sonuc(KURULDU); },
 		kaldir: async () => { await ac(); await tik(dg("Kaldır…")); await cek("kaldir-onay"); await tik(dg("Paketi kaldır")); const r = await sonuc(/kaldırıldı/); await cek("kaldirildi"); return r; },
 		"sil-artik": async () => { await ac(); await tik(dg("İnen bölümü sil")); return sonuc(/silindi/); },
 		paketsiz: async () => { await git({ screen: "cpplab", editor: "codemirror" }, q(".cm-content")); await uyku(1500); await cek("cpplab"); return d(`[...document.querySelectorAll("[role=alert]")].map((x) => x.innerText).join(" ").slice(0, 300)`); },

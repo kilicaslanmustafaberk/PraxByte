@@ -49,6 +49,21 @@ Karşılanan: 1, 2, 3, 4, 5, 6 ve 8. Boş yer önceden yazılır ama ölçülüp
 | Paketin barındırılması | Karar verildi (K88) | Ana deponun Releases bölümünde ön sürüm |
 | Kurulumun içine koymak | Evet ya da isteğe bağlı bileşen | İsteğe bağlı. Kurulum bugün 17,6 MB; paket onu birkaç kat büyütür |
 
-## Kabul denemesi
+## Kabul denemesi (0135)
 
-Hiç geliştirme aracı olmayan bir Windows'ta: kur, internetsiz aç, C++ laboratuvarında eksikliği gör, internet açıkken paketi kur, programı çalıştır, indirmeyi yarıda kes ve sürdür, bozuk dosyayı reddettir, kaldır, profilin durduğunu doğrula. Sanal makine kararı bekleniyor.
+Windows Sandbox'ta (Windows 11, geliştirme aracı ve Visual C++ kitaplığı yok) yayımlanan paketle yapıldı.
+
+| Deneme | Sonuç |
+|---|---|
+| Paket yokken C++ laboratuvarı | Eksikliği ve kurulacağı yeri yazar |
+| İndirmeyi yarıda kesme ve sürdürme | Kaldığı yerden sürdü |
+| Yönetici onayına yanıt vermeme (Windows iki dakikada reddeder) | "Yönetici onayı verilmedi. Hiçbir şey değişmedi." |
+| İndirip kurma, Microsoft kitaplığıyla birlikte | Kuruldu; C, C++ ve Arduino programları çalıştı |
+| Ağ bağdaştırıcısı olmadan dosyadan kurma | Kuruldu; aynı programlar çalıştı |
+| Bozuk ZIP | Reddedildi, Program Files'a yazılmadı |
+| Kurulu pakette bir dosyayı bozma, doğrulama, onarma | Yakalandı ve onarıldı |
+| Kaldırma | Paket klasörü silindi, öğrenci kayıtları durdu |
+
+Sandbox'ta UAC kapalı gelir; deneme için Sandbox içinde açılmalıdır. UAC kapalıyken kısıtlı hakla açılan uygulama onay isteyemez ve "Program Files klasörüne yazılamadı" der. İleti bu durumda gerçek nedeni söylemez.
+
+Denenmedi: yönetici olmayan hesap, Windows 10, gerçek ikinci bilgisayar.
