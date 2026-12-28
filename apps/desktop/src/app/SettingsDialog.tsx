@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
+import { Bilesenler } from "../bilesen/Bilesenler";
 import { cev, dil, dilSec, yerel } from "../dil";
 import {
   EDITOR_LABELS,
@@ -295,6 +296,9 @@ export function SettingsDialog(props: SettingsDialogProps) {
           className="pb-settings-panel"
         >
           {section === "yapayzeka" && <ModelKutusu ayrinti />}
+          {section === "bilesenler" && (
+            <Bilesenler yapayZekaAc={() => setSection("yapayzeka")} />
+          )}
           {section === "access" && (
             <>
               {import.meta.env.DEV && (

@@ -1,6 +1,6 @@
 # Bileşen yöneticisi gereksinimleri
 
-28.12.2026 · 0133. Ne gerektiğini ve bugün ne olduğunu yazar. Merkezî yönetici **yok**; aşağıdaki "Hedef" satırları kabul ölçütüdür, yapılmış iş değildir.
+28.12.2026 · 0133. Ne gerektiğini ve bugün ne olduğunu yazar. **İlk aşama var (0134):** Ayarlar → Bileşenler bütün araçların durumunu, sürümünü, lisansını ve kurulum koşulunu tek listede gösterir (`apps/desktop/src/bilesen/`). Kurma, onarma ve kaldırma yalnız MySQL ve yapay zekâ için, kendi ekranlarında vardır. C ve C++ paketleri için indirme, onarma, kaldırma ve dosyadan kurma **yok**; aşağıdaki "Hedef" satırlarından yalnız birincisi karşılandı.
 
 ## Sorun
 

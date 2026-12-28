@@ -148,7 +148,7 @@ export function ModelYonetimi(p: {
               <span className="pb-yz-etiket">{cev("etkin")}</span>
             )
           )}
-          {oneri?.kimlik === x.kimlik && (
+          {oneri?.kimlik === x.kimlik && u !== "yetersiz" && (
             <span className="pb-yz-etiket">
               {cev("bu bilgisayara önerilen")}
             </span>

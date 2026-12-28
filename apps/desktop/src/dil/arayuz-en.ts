@@ -2934,6 +2934,56 @@ export const ARAYUZ_EN: Record<string, string> = {
     "A part of the app could not be loaded. Close PraxByte and open it again. Technical detail: {0}",
   "Beklenmeyen bir sorun oluştu. Yeniden dene; sürerse PraxByte'ı kapatıp aç. Teknik ayrıntı: {0}":
     "An unexpected problem occurred. Try again; if it continues, close PraxByte and open it again. Technical detail: {0}",
+  Bileşenler: "Components",
+  "Ek bileşenler": "Extra components",
+  "PraxByte ile gelenler": "Included with PraxByte",
+  "PraxByte ile gelir": "Comes with PraxByte",
+  "Sorun var": "Has a problem",
+  "Durumu okunamadı": "Status could not be read",
+  İndiriliyor: "Downloading",
+  "Bileşenler denetleniyor…": "Checking components…",
+  "Dersler ve sorular ek bileşen olmadan çalışır. Her ek bileşen yalnız altında yazan işi açar.":
+    "Lessons and questions work without extra components. Each extra component only enables what it describes.",
+  "İndirme, durdurma ve kaldırma: Laboratuvarlar → SQL → veritabanı motoru.":
+    "Download, stop and remove it in Labs → SQL → database engine.",
+  "Bu paket uygulama içinden henüz kurulamaz ya da onarılamaz.":
+    "This package cannot be installed or repaired from the app yet.",
+  "Yapay zekâ ayarlarını aç": "Open AI settings",
+  "Sürüm: {0}": "Version: {0}",
+  "Diskte: {0}": "On disk: {0}",
+  "Lisans: {0}": "License: {0}",
+  "Python eğitimi ve laboratuvarı": "Python course and lab",
+  "JavaScript ve web eğitimleri": "JavaScript and web courses",
+  "SQL eğitimi ve kalıcı veritabanı alanı":
+    "SQL course and your saved database",
+  "Kamu malı": "Public domain",
+  "Assembly 8086 eğitimi ve laboratuvarı": "Assembly 8086 course and lab",
+  "C, C++ ve Arduino araç paketi": "C, C++ and Arduino toolchain",
+  "Kendi yazdığın C17, C++20 ve Arduino programlarını derler. Bu üç dil aynı paketi kullanır.":
+    "Compiles the C17, C++20 and Arduino programs you write. All three use the same package.",
+  "Apache-2.0 (LLVM istisnasıyla) ve bileşen lisansları":
+    "Apache-2.0 (with LLVM exception) and component licenses",
+  "Kurulu hâli yaklaşık 134 MB. Program Files klasörüne kurulduğu için yönetici onayı ister.":
+    "About 134 MB when installed. It goes into Program Files, so it needs administrator approval.",
+  "Hazır C++ örneklerinin paketi": "Package for the built-in C++ examples",
+  "C++ laboratuvarındaki hazır örnekleri Windows’ta çalıştırır.":
+    "Runs the built-in examples in the C++ lab on Windows.",
+  "Kurulu hâli yaklaşık 337 MB. Program Files klasörüne kurulduğu için yönetici onayı ister.":
+    "About 337 MB when installed. It goes into Program Files, so it needs administrator approval.",
+  "SQL eğitiminde gerçek MySQL sunucusuyla sorgu çalıştırır.":
+    "Runs queries on a real MySQL server in the SQL course.",
+  "İndirme yaklaşık 281 MB; yalnız indirirken internet gerekir. Yönetici onayı istemez.":
+    "The download is about 281 MB; the internet is needed only for downloading. No administrator approval.",
+  "T-SQL sorgularını gerçek SQL Server ile çalıştırır.":
+    "Runs T-SQL queries on a real SQL Server.",
+  "Microsoft lisans koşulları": "Microsoft license terms",
+  "PraxByte kurmaz; Microsoft’un sitesinden kurulur. SQL laboratuvarı kuruluysa kullanır.":
+    "PraxByte does not install it; get it from Microsoft. The SQL lab uses it if it is installed.",
+  "Yapay zekâ motoru ve modeli": "AI engine and model",
+  "İsteğe bağlı yardımcı. Dersler onsuz da eksiksiz çalışır.":
+    "An optional helper. Lessons are complete without it.",
+  "Modeller 3 GB’tan büyüktür; yalnız indirirken internet gerekir. Yönetici onayı istemez.":
+    "Models are larger than 3 GB; the internet is needed only for downloading. No administrator approval.",
   "v{0} · aday (deneme) sürümü": "v{0} · candidate (test) version",
   "v{0} · aday {1} (deneme) sürümü": "v{0} · candidate {1} (test) version",
   "önceki sayfa": "previous page",

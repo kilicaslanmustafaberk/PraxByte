@@ -10,6 +10,7 @@ export type Section =
   | "assist"
   | "notes"
   | "yapayzeka"
+  | "bilesenler"
   | "backup"
   | "window"
   | "guncelleme"
@@ -21,6 +22,7 @@ export const SECTIONS: Record<Section, string> = {
   assist: cev("Tamamlama ve açıklama"),
   notes: cev("Not defteri"),
   yapayzeka: cev("Yapay zekâ"),
+  bilesenler: cev("Bileşenler"),
   backup: cev("Yedekler"),
   access: cev("Erişilebilirlik"),
   performans: cev("Performans"),
@@ -64,6 +66,7 @@ export const AYARLAR: Record<Section, string[]> = {
     cev("Not listesi genişliğini sıfırla"),
   ],
   yapayzeka: [cev("Nerede çalışsın?")],
+  bilesenler: [cev("Ek bileşenler"), cev("PraxByte ile gelenler")],
   backup: [cev("Yedekten geri yükleme")],
   access: [
     cev("Arayüz yazı boyutu"),

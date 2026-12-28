@@ -38,7 +38,7 @@ LangString MUI_INNERTEXT_STARTMENU_TOP ${LANG_TURKISH} "Kısayolun duracağı Ba
 LangString MUI_INNERTEXT_STARTMENU_CHECKBOX ${LANG_TURKISH} "Başlat menüsünde kısayol istemiyorum"
 LangString MUI_TEXT_INSTALLING_SUBTITLE ${LANG_TURKISH} "PraxByte kuruluyor, lütfen bekle."
 LangString MUI_TEXT_FINISH_INFO_TITLE ${LANG_TURKISH} "PraxByte kuruldu"
-LangString MUI_TEXT_FINISH_INFO_TEXT ${LANG_TURKISH} "PraxByte kullanıma hazır. İlk açılışta kendine bir profil oluşturursun; hesap açman gerekmez.$\r$\n$\r$\nKurulumu kapatmak için Bitir'e bas."
+LangString MUI_TEXT_FINISH_INFO_TEXT ${LANG_TURKISH} "PraxByte kullanıma hazır. İlk kez kullanıyorsan kendine bir profil oluşturursun; hesap açman gerekmez.$\r$\n$\r$\nKurulumu kapatmak için Bitir'e bas."
 LangString MUI_TEXT_FINISH_RUN ${LANG_TURKISH} "PraxByte'ı aç"
 LangString MUI_UNTEXT_CONFIRM_TITLE ${LANG_TURKISH} "PraxByte'ı kaldır"
 LangString MUI_UNTEXT_CONFIRM_SUBTITLE ${LANG_TURKISH} "Aşağıdaki kutuyu işaretlemezsen profillerin ve notların bilgisayarda kalır."

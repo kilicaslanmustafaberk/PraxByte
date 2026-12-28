@@ -17,6 +17,8 @@
 - C, Python ve Git derslerinde gereğinden kesin üç anlatım düzeltildi.
 - Kurulum ve kaldırma ekranlarındaki Türkçe yazım hataları düzeltildi. Dil penceresi iki dilde yazıyor; kaldırma ekranı hangi verinin silineceğini açıkça söylüyor.
 - Aday sürümler numarayla ayrılıyor ve kurulum paketi eski adayın üzerine yükseltme yapabiliyor.
+- Ayarlar'a Bileşenler bölümü eklendi: hangi aracın PraxByte ile geldiğini, hangisinin kurulu ya da eksik olduğunu, lisansını ve kurulum koşulunu tek listede gösteriyor. C ve C++ paketleri uygulama içinden hâlâ kurulamıyor.
+- Belleği yetmeyen bilgisayarda yapay zekâ modeli artık "önerilen" diye gösterilmiyor.
 - Ayarlarda ada göre arama eklendi. İnternet isteyen indirme onaylarında bağlantı yoksa bu yazıyla söyleniyor.
 
 ## 0.9.8-aday
