@@ -7,14 +7,14 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 ## Bugünkü durum
 
 - Son güncelleme: 28.12.2026
-- En son çalışma: 0132
+- En son çalışma: 0134
 - Kullanılabilen günlük sürüm: 0.9.6
-- En güncel aday: 0.9.9-gelistirme6 (günlük sürüm değildir)
+- En güncel aday: 0.9.9-gelistirme7
 
 ## Kritik sorunlar
 
 - **E02** Derslerin hiçbiri henüz insan incelemesinden geçmedi.
-- **G04** Uygulama temiz bir bilgisayarda hiç denenmedi.
+- **G04** Uygulama yalnız Windows Sandbox'ta denendi; ikinci bir gerçek bilgisayarda ve yönetici olmayan hesapta denenmedi.
 - **K03** Temiz bilgisayarda C, C++ ve Arduino kodu çalıştırılamıyor; paketi kuracak ekran yok.
 - **R02** Depoda lisans yok; başkaları kodu izinle kullanamaz.
 - **F03** 4 GB ve 8 GB bellekli bilgisayarda deneme yok.
@@ -22,17 +22,14 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 ## Sıradaki önerilen beş görev
 
 1. **P06** İki monitör, gerçek ölçek ve fiziksel tuşla kısa deneme
-2. **G04** Temiz Windows'ta kurulum paketi denemesi
-3. **K03** Eksik C ve C++ paketini uygulamadan kurma
+2. **K03** Bileşen yöneticisi: C ve C++ paketini uygulamadan kurma
+3. **G04** Gerçek ikinci bilgisayarda, yönetici olmayan hesapla kurulum
 4. **E01** C++ derslerinin ayrıntılı okunması
 5. **S01** Ekran okuyucuyla ana akış
 
 ## Kullanıcı kararı bekleyenler
 
-- **G04** Kurulum denemesi için Windows Sandbox açılsın mı?
 - **K03** C ve C++ paketi nereden indirilsin, nereye kurulsun?
-- **G02** Günlük sürüm 0.9.6'dan yeni adaya geçsin mi?
-- **G03** Bekleyen değişiklikler commit edilip gönderilsin mi?
 - **R02** Kod ve ders içeriği hangi lisansla açılsın?
 - **B02** GitHub'da özel güvenlik bildirimi açılsın mı?
 - **C08** Ayrı bir sınama klasörüne MySQL indirilip yeni kalıcılık gerçek motorda denensin mi?
@@ -42,7 +39,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 ## 1.0.0'a kalan önemli işler
 
 - **R02** Lisans seçimi
-- **G04** Temiz bilgisayarda kurulum, yükseltme ve kaldırma
+- **G04** Gerçek ikinci bilgisayarda kurulum (Sandbox denemesi geçti)
 - **K03** C ve C++ paketinin uygulamadan kurulması
 - **K02** Güncelleme anahtarı ve gerçek yayınla deneme
 - **E02** Derslerin insan incelemesi
@@ -1197,25 +1194,25 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Yüksek
-- Açıklama: Dahili deneme paketi üretildi ve açılmadan incelendi; hiçbir bilgisayarda kurulmadı, imzasızdır.
+- Açıklama: Dahili deneme paketi temiz Windows 11 Sandbox'ında Türkçe ve İngilizce kuruldu, yükseltildi ve kaldırıldı; öğrenci verisi korundu. İmzasızdır ve yayımlanmadı.
 - Bağımlılık: Yok
 - Kabul: Kurma, yükseltme ve kaldırma öğrenci verisini korusun
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti
+- Doğrulama: Temiz bilgisayarda doğrulandı
 - Son doğrulama: 28.12.2026
-- Rapor: [0132-ClaudeCode.md](Raporlar/0132-ClaudeCode.md)
-- Sıradaki: G04 ile ayrı bir bilgisayarda kur, yükselt ve kaldır
+- Rapor: [0134-ClaudeCode.md](Raporlar/0134-ClaudeCode.md)
+- Sıradaki: İmza ve lisans kararı; WebView2 olmayan bilgisayarda deneme
 
 ### G04 · Temiz Windows doğrulaması
 
-- Durum: 🔴 Engellendi
+- Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Kritik
-- Açıklama: Geliştirme araçları olmayan bilgisayarda deneme yapılmadı. Bu bilgisayarda hazır sanal makine yok; Windows Sandbox ve Hyper-V kapalı.
+- Açıklama: Windows Sandbox'ta ağ açık ve ağsız iki oturum geçti. Sandbox hesabı yöneticidir; standart hesap, Windows 10 ve WebView2 olmayan bilgisayar denenmedi.
 - Bağımlılık: K01
 - Kabul: Standart kullanıcıyla kurulum, çevrimdışı açılış ve geri dönüş
-- Doğrulama: Yok
-- Son doğrulama: Yok
-- Rapor: [0133-ClaudeCode.md](Raporlar/0133-ClaudeCode.md)
-- Sıradaki: Kullanıcı Windows Sandbox'ı açıp bilgisayarı yeniden başlatsın; paket geliştirme6 aday klasöründe hazır
+- Doğrulama: Temiz bilgisayarda doğrulandı
+- Son doğrulama: 28.12.2026
+- Rapor: [0134-ClaudeCode.md](Raporlar/0134-ClaudeCode.md)
+- Sıradaki: Gerçek ikinci bilgisayarda yönetici olmayan hesapla kur
 
 ### G02 · Günlük sürüme geçiş
 
@@ -1255,7 +1252,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Gerçek EXE'de doğrulandı
 - Son doğrulama: 28.12.2026
 - Rapor: [0133-ClaudeCode.md](Raporlar/0133-ClaudeCode.md)
-- Sıradaki: Paketin nereden indirileceğine ve nereye kurulacağına karar ver; sonra Paketler ekranını yaz
+- Sıradaki: Paketin nereden indirileceğine karar ver; sonra Ayarlar'a Bileşenler ekranını yaz
 
 ## Alan: Açık kaynak lisansları
 
