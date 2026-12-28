@@ -1,0 +1,11 @@
+PraxByte | Dahili deneme paketi
+
+Bu kurulum yayımlanmış bir PraxByte sürümü değildir. Yalnız ayrı bir deneme bilgisayarında ya da sanal
+makinede denenmek için üretildi. Kod imzası yoktur; Windows uyarı gösterebilir. Gerçek öğrenci kayıtlarının
+bulunduğu bilgisayara kurma: aynı kayıt klasörünü kullanır.
+
+PraxByte | Internal test package
+
+This is not a published PraxByte release. It was built only for a separate test computer or a virtual
+machine. It is not code-signed, so Windows may show a warning. Do not install it on a computer that holds
+real student records: it uses the same data folder.

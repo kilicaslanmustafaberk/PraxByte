@@ -1,6 +1,6 @@
 # PraxByte Windows kurulum ve geri dönüş rehberi
 
-0.9.8 bir doğrulama adayıdır. İmzalı kurulum paketi yayımlanmadı. Kaynak derlemesi için [başlangıç rehberini](../development/BASLA.md) ve [sabit sürümleri](../architecture/BAGIMLILIKLAR.md) izle. Yeni bir Windows 11 x64 bilgisayarda standart kullanıcı hesabıyla deneme henüz gerekiyor.
+0.9.9 bir doğrulama adayıdır. C ve C++ paketleri kurulum dosyasıyla gelmez ([gereksinimler](../architecture/BILESEN_YONETICISI.md)). İmzalı kurulum paketi yayımlanmadı. Kaynak derlemesi için [başlangıç rehberini](../development/BASLA.md) ve [sabit sürümleri](../architecture/BAGIMLILIKLAR.md) izle. Yeni bir Windows 11 x64 bilgisayarda standart kullanıcı hesabıyla deneme henüz gerekiyor.
 
 ## Paket içeriği
 

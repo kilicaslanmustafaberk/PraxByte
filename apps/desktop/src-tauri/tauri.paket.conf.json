@@ -1,0 +1,32 @@
+{
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "PraxByte",
+    "homepage": "https://github.com/kilicaslanmustafaberk/PraxByte",
+    "category": "Education",
+    "shortDescription": "Çevrimdışı programlama ve elektronik eğitimi",
+    "resources": {
+      "kurulum/DAHILI-DENEME.txt": "DAHILI-DENEME.txt",
+      "../../../crates/lab8086/ext/nasm/acik/nasm-3.02/nasm.exe": "nasm/nasm.exe",
+      "../../../crates/lab8086/ext/nasm/acik/nasm-3.02/LICENSE": "nasm/LICENSE.txt",
+      "../../../crates/lab8086/nasm/BENIOKU-NASM.txt": "nasm/BENIOKU.txt",
+      "target/paket-lisanslar/BILESENLER.md": "Lisanslar/BILESENLER.md",
+      "target/paket-lisanslar/UCUNCU-TARAF-BILDIRIMLERI.txt": "Lisanslar/UCUNCU-TARAF-BILDIRIMLERI.txt"
+    },
+    "windows": {
+      "allowDowngrades": false,
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": false },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "kurulum/baslik.bmp",
+        "sidebarImage": "kurulum/yan.bmp",
+        "languages": ["Turkish", "English"],
+        "displayLanguageSelector": true,
+        "startMenuFolder": "PraxByte"
+      }
+    }
+  }
+}

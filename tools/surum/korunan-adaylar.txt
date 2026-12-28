@@ -3,3 +3,10 @@ aday-0.9.6
 aday-0.9.7
 aday-0.9.8
 aday-0.9.8-duzeltme1
+aday-0.9.9
+aday-0.9.9-gelistirme2
+aday-0.9.2
+aday-0.9.9-gelistirme3
+aday-0.9.9-gelistirme4
+aday-0.9.9-gelistirme5
+aday-0.9.9-gelistirme6
