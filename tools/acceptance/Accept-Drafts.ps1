@@ -96,6 +96,9 @@ public static class TestPopup {
     if ([TestPopup]::IsWindow($popup)) {
         Rec 'secici_enter_sonrasi_acik' ([Windows.Automation.AutomationElement]::FocusedElement.Current.ClassName)
         [void][Win]::Capture($popup,(Join-Path $ShotDir 'secici-acik.png'))
+        # Seçicinin üstünde Windows'un kendi uyarısı varsa metni yazılır; neden tahmin edilmez.
+        $ust = [TestPopup]::GetLastActivePopup($popup)
+        if ($ust -ne [IntPtr]::Zero -and $ust -ne $popup) { Rec 'secici_uyarisi' (@([Windows.Automation.AutomationElement]::FromHandle($ust).FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Select-Object -Unique) -join ' | ') }
         $kaydet = $dlg.FindFirst([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::AutomationIdProperty,'1')))
         if (-not $kaydet) { throw 'Kaydet düğmesi bulunamadı.' }
         $kaydet.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()

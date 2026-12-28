@@ -2,14 +2,17 @@
 
 Bu dosya yapılacak işlerin tek listesidir. `YOL-HARITASI.html` aynı veriden üretilir: `node tools/yol-haritasi/uret.mjs`. Bir işi başlatmak için kimliğini yazmak yeterlidir (örnek: "N01 işini yap"). Raporlar yalnız geliştirme bilgisayarındadır.
 
-Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş, gerçek EXE'de denenmiş sayılmaz. Listede "Gerçek kullanıcı tarafından doğrulandı" düzeyine ulaşan iş henüz yoktur.
+Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş gerçek EXE'de, gerçek EXE'de geçen iş ekranda ya da ikinci bilgisayarda denenmiş sayılmaz. "Sürüm" alanı işin en son hangi sürümde sınandığını yazar; daha yeni sürümde ayrıca denenmedikçe o sürüm için geçmiş sayılmaz. "Gerçek ikinci bilgisayar" ve "Kullanıcı ya da eğitmen onayı" düzeylerine ulaşan iş henüz yoktur.
 
 ## Bugünkü durum
 
 - Son güncelleme: 28.12.2026
-- En son çalışma: 0135-B
-- Kullanılabilen günlük sürüm: 0.9.9-gelistirme10
-- En güncel aday: 0.9.9-gelistirme10
+- En son çalışma: 0136
+- Kullanılabilen günlük sürüm: 0.9.9-gelistirme11
+- En güncel aday: 0.9.9-gelistirme11
+- Ders sayısı: 508
+- Soru sayısı: 1.524
+- Son tamamlananlar: gerçek MySQL alanlarının açılması (**C08**), **U09** görüntü ve odak düzeltmeleri, **E15** ders kalite takibi, **P06** iki ekran denemesi (otomatik bölüm)
 
 ## Kritik sorunlar
 
@@ -20,19 +23,17 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 ## Sıradaki önerilen beş görev
 
-1. **P06** İki monitör, gerçek ölçek ve fiziksel tuşla kısa deneme
-2. **G04** Gerçek ikinci bilgisayarda, yönetici olmayan hesapla kurulum
-3. **E01** C++ derslerinin ayrıntılı okunması
-4. **S01** Ekran okuyucuyla ana akış
-5. **G06** Güncel tanıtım belgeleri
+1. **E01** C++ derslerinin sırayla ayrıntılı incelenmesi
+2. **E02** İlk on ders için insan incelemesi
+3. **G04** Gerçek ikinci bilgisayarda, yönetici olmayan hesapla kurulum
+4. **C08** Gerçek MySQL ile sıfırlama ve yedeğin ekrandan denenmesi
+5. **U04** Kod stüdyosunun iki kararı ve ilk prototipi
 
 ## Kullanıcı kararı bekleyenler
 
 - **R02** Kod ve ders içeriği hangi lisansla açılsın?
 - **B02** GitHub'da özel güvenlik bildirimi açılsın mı?
-- **C08** Ayrı bir sınama klasörüne MySQL indirilip yeni kalıcılık gerçek motorda denensin mi?
-- **Y05** Ayrı bir sınama klasörüne model indirilip öğretmen gerçek modelle denensin mi?
-- **L08** SQL Server LocalDB kurulsun mu?
+- **E02** İlk on dersi kim okuyacak?
 
 ## 1.0.0'a kalan önemli işler
 
@@ -41,7 +42,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - **K02** Güncelleme anahtarı ve gerçek yayınla deneme
 - **E02** Derslerin insan incelemesi
 - **F03** Zayıf bilgisayarda deneme
-- **G06** Güncel tanıtım belgeleri
+- **E01** Bütün derslerin ayrıntılı incelemesi
 
 ## Alan: Genel uygulama altyapısı
 
@@ -51,11 +52,12 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Öncelik: Yüksek
 - Açıklama: Tauri, Rust, React ve SQLite üzerinde hesapsız ve çevrimdışı çalışan Windows uygulaması.
 - Bağımlılık: Yok
-- Kabul: 502 ders, 1.486 soru ve 207 uygulama katalogdan okunsun
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
-- Son doğrulama: 27.12.2026
-- Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
-- Sıradaki: Yeni eğitim eklenince sayımı yenile
+- Kabul: Ders ve soru sayısı katalogdan kendiliğinden alınsın; README ve bu dosya aynı sayıyı göstersin
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
+- Son doğrulama: 28.12.2026
+- Sürüm: 0.9.9-gelistirme11
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Yok; sayılar her üretimde yenilenir
 
 ### P07 · Özel C++ derlemesi ve çıktı tutarlılığı
 
@@ -76,7 +78,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Uygulama açılırken mavi koyu zeminde logo ve ad kısa süre belirginleşir; Ayarlar'dan kapatılabilir.
 - Bağımlılık: Yok
 - Kabul: Yapay bekleme yok, beyaz ekran yok, sekme geçişinde yinelenmez, azaltılmış harekete uyar
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0131-ClaudeCode.md](Raporlar/0131-ClaudeCode.md)
 - Sıradaki: Öğrenciden görüş al
@@ -90,34 +92,36 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Yatay menü, eğitim haritası ve laboratuvarlar arasında her yöne geçiş.
 - Bağımlılık: Yok
 - Kabul: 30 yönlü geçiş, iki editörde 16 geçiş; art arda basışta son basılan ekran açılsın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0132-ClaudeCode.md](Raporlar/0132-ClaudeCode.md)
 - Sıradaki: Yeni kayıtlı ekran eklenince aynı çıkış sırasını kullan
 
 ### P01 · Son EXE ile görünür öğrenci akışı
 
-- Durum: ✅ Tamamlandı ve doğrulandı
+- Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Kritik
-- Açıklama: Gerçek dosya seçici, F11, Esc, kapanış, not ve profil düğmeleri ekranda denenir.
+- Açıklama: Betikli 21 görünür testten 15'i son EXE'de geçti. `Accept-Drafts` Windows kaydetme penceresinde aralıklı takılıyor. Kaynak ölçümü bir önceki derlemede geçti; üç performans ölçümü ve taşınabilirlik denemesi çalıştırılmadı.
 - Bağımlılık: A09
-- Kabul: Görünür testlerin hepsi son adayda geçsin
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Kabul: Görünür testlerin hepsi en güncel adayda geçsin; önceki sürümün sonucu sayılmaz
+- Doğrulama: Özellik geliştirildi · Gerçek EXE testi · Görünür masaüstü testi
 - Son doğrulama: 28.12.2026
-- Rapor: [0131-ClaudeCode.md](Raporlar/0131-ClaudeCode.md)
-- Sıradaki: Her yeni adayda yinele
+- Sürüm: 0.9.9-gelistirme11
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: `Accept-Drafts` takılmasının nedenini bul, kalan dört ölçümü çalıştır; fiziksel denemeler P06 içinde
 
 ### P06 · Gerçek ekran ve donanım denemesi
 
-- Durum: ⬜ Başlanmadı
+- Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Yüksek
-- Açıklama: Fiziksel tuş, yan fare düğmesi, iki monitör ve gerçek ekran ölçeği otomasyonla tam ölçülemiyor.
+- Açıklama: İki ekranda (1920x1080 %100 ve 2560x1600 %150) açılış, taşıma, büyütme, F11, yazı netliği ve iletişim kutusu yeri otomatik denendi, geçti. Elle yapılacak üç deneme açık: yan fare tuşu, monitörü takıp çıkarma, uygulama açıkken ölçek değiştirme.
 - Bağımlılık: Yok
 - Kabul: Kullanıcı iki monitörde ve %125 ölçekte ana akışı tamamlasın
-- Doğrulama: Yok
-- Son doğrulama: Yok
-- Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
-- Sıradaki: Kullanıcıyla kısa deneme listesi yap
+- Doğrulama: Gerçek EXE testi · Görünür masaüstü testi
+- Son doğrulama: 28.12.2026
+- Sürüm: 0.9.9-gelistirme11
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Kullanıcı kendi eliyle dener: yan fare tuşu, monitörü takıp çıkarma, uygulama açıkken ölçek değiştirme
 
 ### U01 · Üç marka teması prototipi
 
@@ -150,7 +154,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Büyük harita ekrana sığdırılınca etiketler çok küçülüyor.
 - Bağımlılık: Yok
 - Kabul: Etiketler her ölçekte okunur, odak ve geri dönüş çalışır
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0127-ClaudeCode.md](Raporlar/0127-ClaudeCode.md)
 - Sıradaki: Sığdırmada en küçük yazı boyu koy
@@ -162,7 +166,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Ayarlar penceresinde ada göre arama; ilk uyan bölüm açılır.
 - Bağımlılık: Yok
 - Kabul: Yazılan sözcüğe uyan ayar bölümü gösterilsin
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0131-ClaudeCode.md](Raporlar/0131-ClaudeCode.md)
 - Sıradaki: Yeni ayar eklenince arama dizinine de ekle
@@ -174,10 +178,23 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Model ve MySQL indirme onayında ve geri bildirimde bağlantı yoksa yazıyla söylenir.
 - Bağımlılık: Yok
 - Kabul: Yalnız internet isteyen işlerin yanında durum görünsün
-- Doğrulama: Kaynak kodda mevcut · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0131-ClaudeCode.md](Raporlar/0131-ClaudeCode.md)
 - Sıradaki: İnternet isteyen yeni iş eklenince aynı notu kullan
+
+### U09 · Görüntü ve odak kalitesi
+
+- Durum: ✅ Tamamlandı ve doğrulandı
+- Öncelik: Kritik
+- Açıklama: Kaydırma kutularında kesilen odak çerçevesi, tanımsız yazı tipi değişkenleri ve açılıştaki ton farkı giderildi. Her ekranı tarayan görsel denetim test kataloğunda.
+- Bağımlılık: Yok
+- Kabul: Görsel denetim bütün ekranlarda sıfır bulgu versin
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
+- Son doğrulama: 28.12.2026
+- Sürüm: 0.9.9-gelistirme11
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Sanal ekran kartında ayrıntılı renk karşılaştırması
 
 ## Alan: Profil ve kullanıcı yönetimi
 
@@ -188,7 +205,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Ad ve simge değiştirme, silme, tek ya da bütün eğitimlerin ilerlemesini sıfırlama.
 - Bağımlılık: Yok
 - Kabul: Diğer profiller ve notlar etkilenmesin, sıfırlamadan önce yedek alınsın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Gerçek EXE testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0129-B-Codex.md](Raporlar/0129-B-Codex.md)
 - Sıradaki: Silme ile sıfırlama farkını öğrenciyle dene
@@ -200,22 +217,22 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Seçim ekranında yedekten yeni profil oluşturulur; asıl yedek değişmez.
 - Bağımlılık: A07
 - Kabul: Ad çakışması ve bozuk yedek güvenle ele alınsın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
 - Sıradaki: Yedeği arayüzden kalıcı silme seçeneğini değerlendir
 
 ### P05 · İsteğe bağlı profil kilidi
 
-- Durum: 🟣 Kullanıcı kararı gerekiyor
+- Durum: ⬜ Başlanmadı
 - Öncelik: Orta
-- Açıklama: Bugün parola yok. Kilit eklenirse unutulan parolada veri kaybı doğabilir.
+- Açıklama: Kilit isteğe bağlı olacak; var olan profiller parolaya zorlanmaz (K91). Unutulan parolada veri kaybı riski çözülmeli.
 - Bağımlılık: Yok
 - Kabul: Tehdit modeli ve kurtarma yolu onaylansın
 - Doğrulama: Yok
 - Son doğrulama: Yok
 - Rapor: [0129-B-Codex.md](Raporlar/0129-B-Codex.md)
-- Sıradaki: Kullanıcı kararını al
+- Sıradaki: Kurtarma yolunu tasarla
 
 ## Alan: Kayıt ve yedekleme
 
@@ -226,7 +243,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Geciken kayıt yeni metni ezmez; kapanış ve yedek, bekleyen yazımı tamamlar.
 - Bağımlılık: Yok
 - Kabul: Zorla kapatma ve hızlı kapanışta kayıt durur
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0129-C-ClaudeCode.md](Raporlar/0129-C-ClaudeCode.md)
 - Sıradaki: Yeni ekranların kaydını aynı teste ekle
@@ -238,7 +255,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: 0.9.6 verisi yeni sürümde açılır; tanınmayan parçalı devre ayrı kopyada korunur.
 - Bağımlılık: Yok
 - Kabul: Eski profil, not, proje ve devre eksiksiz açılsın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Gerçek EXE testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0129-B-Codex.md](Raporlar/0129-B-Codex.md)
 - Sıradaki: Şema değişirse yeni geçiş testi yaz
@@ -250,7 +267,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Kayıt hatası, kota, eski yazım ve zorla kapatma denendi. Gerçekten dolu disk denenmedi.
 - Bağımlılık: A03
 - Kabul: Dolu diskte metin kaybolmaz ve hata açıkça söylenir
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0129-C-ClaudeCode.md](Raporlar/0129-C-ClaudeCode.md)
 - Sıradaki: Küçük sanal diskle gerçek dolu disk denemesi yap
@@ -261,37 +278,50 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Yüksek
-- Açıklama: Riskli soru ve anlatımlar okunup düzeltildi; 0130, 0131 ve 0133'te 14 ders dosyası değişti.
-- Bağımlılık: Yok
+- Açıklama: Dersler sırayla, baştan sona okunur; örneklem yeterli sayılmaz. İncelenen dersler ve içerik özeti EGITIM-KALITE.md dosyasındadır.
+- Bağımlılık: E15
 - Kabul: Her dersin kimliğiyle inceleme sonucu yazılsın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi
 - Son doğrulama: 28.12.2026
-- Rapor: [0133-ClaudeCode.md](Raporlar/0133-ClaudeCode.md)
-- Sıradaki: C++ derslerinden okumayı sürdür
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: C++ c03-tur-donusumleri dersinden sürdür
 
 ### E02 · İnsan incelemesi
 
-- Durum: 🔴 Engellendi
+- Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Kritik
-- Açıklama: Hiçbir ders henüz bir uzman ya da öğrenci tarafından onaylanmadı.
+- Açıklama: Hiçbir ders henüz bir insan tarafından onaylanmadı. İnceleme yolu hazır: ders, içerik özetiyle ve inceleyenin rolüyle kaydedilir; içerik değişince onay eskir. Yapay zekâ incelemesi bu alana yazılmaz.
+- Bağımlılık: E15
+- Kabul: İlk on dersin insan incelemesi, inceleyenin rolü ve bulgularıyla kaydedilsin
+- Doğrulama: Özellik geliştirildi
+- Son doğrulama: 28.12.2026
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: İlk on ders için inceleyecek kişiyi belirle; adımlar KALITE_KONTROL.md içinde
+
+### E15 · Ders kalite standardı ve takibi
+
+- Durum: ✅ Tamamlandı ve doğrulandı
+- Öncelik: Kritik
+- Açıklama: Ders standardı EGITIM_STANDARTLARI.md içinde; her dersin durumu EGITIM-KALITE.md ve HTML görünümünde. İçerik değişince eski inceleme kendiliğinden "eskidi" olur.
 - Bağımlılık: Yok
-- Kabul: Kimlik bazında insan geri bildirimi kaydedilsin
-- Doğrulama: Yok
-- Son doğrulama: Yok
-- Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
-- Sıradaki: İlk on ders için inceleyecek kişiyi belirle
+- Kabul: Kimlikler katalogdan gelsin; incelenmemiş ders geçmiş görünmesin
+- Doğrulama: Özellik geliştirildi · Birim testi
+- Son doğrulama: 28.12.2026
+- Sürüm: 0.9.9-gelistirme11
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Her incelemede kaydı güncelle
 
 ### E07 · İngilizce ders içeriği
 
-- Durum: 🟣 Kullanıcı kararı gerekiyor
+- Durum: 🔵 Devam ediyor
 - Öncelik: Orta
 - Açıklama: Arayüz ve ders anlatımı İngilizce; 182 uygulama ile soru bankası Türkçe. 219 dersin alıştırması çevrilmedi.
 - Bağımlılık: Yok
 - Kabul: Eksik bölümler ekranda açıkça belirtilsin
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
-- Sıradaki: İngilizcenin ne zaman açılacağına karar ver
+- Sıradaki: Türkçe önceliklidir; eksik alıştırma çevirilerini aşamalı tamamla (K91)
 
 ### E08 · Alan bilgisi projeleri
 
@@ -314,7 +344,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Eğitimler hat, dersler durak olarak görünür; açık ve koyu görünüm vardır.
 - Bağımlılık: Yok
 - Kabul: Duraklar ders kaydıyla aynı durumu göstersin
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
 - Sıradaki: U06 ile küçük ekranı iyileştir
@@ -326,7 +356,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Gün, hafta ve ay özeti; ilk deneme ile tekrar ayrımı gerçek etkinlikten hesaplanır.
 - Bağımlılık: Yok
 - Kabul: İlk deneme ve tekrar ayrı görünsün
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
 - Sıradaki: Haftalık hedefi öğrenciyle dene
@@ -340,7 +370,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Sorular üretilir, yanlışlar tekrar listesine girer, benzer soru istenebilir.
 - Bağımlılık: Yok
 - Kabul: Üretilen her sorunun yanıtı denetimden geçsin
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
 - Sıradaki: E06 ile eşdeğer yanıtları genişlet
@@ -352,7 +382,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Eşdeğer doğru yanıtlar ve farklı bağlamlar genişletiliyor.
 - Bağımlılık: Yok
 - Kabul: Doğru ama farklı yazılmış yanıt yanlış sayılmasın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
 - Sıradaki: Bildirilen soru hatalarını kimlikle topla
@@ -378,22 +408,22 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Editör örnek inceler, kod çalıştırmaz; bu açıkça yazılı ve kod laboratuvarda yeni çalışma olarak açılır.
 - Bağımlılık: Yok
 - Kabul: Var olan çalışmanın üstüne yazılmasın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
 - Sıradaki: Öğrencinin farkı anlayıp anlamadığını dene
 
 ### U04 · Kod stüdyosu
 
-- Durum: 🟣 Kullanıcı kararı gerekiyor
+- Durum: ⬜ Başlanmadı
 - Öncelik: Orta
-- Açıklama: Çok dosyalı proje, sekmeler ve gerçek motorlarla tek çalışma alanı.
+- Açıklama: Kod editörü ileride tam bir kod stüdyosu olacak (K91): çok dosyalı proje, sekmeler, arama, otomatik kayıt ve laboratuvarların gerçek motorları.
 - Bağımlılık: U03
-- Kabul: Kapsam ve ad prototip üzerinden seçilsin
+- Kabul: Önce mimari ve prototip onaylansın; çalışan editör bozulmasın
 - Doğrulama: Yok
 - Son doğrulama: Yok
 - Rapor: [0129-B-Codex.md](Raporlar/0129-B-Codex.md)
-- Sıradaki: Kullanıcı kararını al
+- Sıradaki: KOD_STUDYOSU.md içindeki iki soruya karar ver, sonra tıklanabilir prototip
 
 ## Alan: Not defteri
 
@@ -404,7 +434,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Düz metin, otomatik kayıt, arama, çöp kutusu ve dışa aktarma.
 - Bağımlılık: Yok
 - Kabul: Kayıp olmadan kapanış ve geri alma
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
 - Sıradaki: E13 kapsamını seç
@@ -430,7 +460,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: 25 görev var; Yıldız Market senaryosunda üç görev birbirine bağlı.
 - Bağımlılık: Yok
 - Kabul: Birden çok bağlı senaryo ve farklı doğru çözüm
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
 - Sıradaki: İkinci bağlı senaryoyu yaz
@@ -456,10 +486,10 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: 45 terim kartı ve tekrar düzeni var.
 - Bağımlılık: Yok
 - Kabul: Hata metinleri ve ders bağlantıları da kapsansın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
-- Sıradaki: Sık derleyici hatalarını kart yap
+- Sıradaki: Sık derleyici hatalarını kart yap; bağımsız eğitim N33 içinde
 
 ## Alan: Yapay zekâ öğretmeni
 
@@ -470,7 +500,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: İsteğe bağlı yerel model; durdurma, bellekten çıkarma ve diskten kaldırma ayrı işlemlerdir.
 - Bağımlılık: Yok
 - Kabul: Model yokken bütün dersler çalışsın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Gerçek EXE testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0129-B-Codex.md](Raporlar/0129-B-Codex.md)
 - Sıradaki: Y02 ölçümünü yap
@@ -482,22 +512,23 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Görülmemiş 14 soruda 11 doğru, 2 eksik, 1 kısmen yanlış yanıt ölçüldü.
 - Bağımlılık: Yok
 - Kabul: Hatalar tek tek yazılsın, kaynak uygulama tarafından gösterilsin
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
 - Sıradaki: Yanlış yanıt veren konuları yeniden sına
 
 ### Y02 · Gerçek modelin süreç ölçümü
 
-- Durum: ⬜ Başlanmadı
+- Durum: ✅ Tamamlandı ve doğrulandı
 - Öncelik: Orta
-- Açıklama: Yükleme, yanıt ve bellekten çıkarma gerçek modelle ölçülmedi.
+- Açıklama: Gerçek modelin ayrı kopyasıyla ölçüldü: 16,1 saniyede açıldı; ekran kartı belleği 2.740 MB iken 6.032 MB oldu, kapanınca 2.356 MB kaldı. Uygulama kapanınca motor süreci kalmadı.
 - Bağımlılık: A08
 - Kabul: Bellek ve süreç kapanınca geri verilsin
-- Doğrulama: Yok
-- Son doğrulama: Yok
-- Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
-- Sıradaki: Yalıtılmış profille ölç
+- Doğrulama: Özellik geliştirildi · Gerçek EXE testi
+- Son doğrulama: 28.12.2026
+- Sürüm: 0.9.9-gelistirme11
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Yok
 
 ### Y03 · Gerçek indirme ve devam ettirme
 
@@ -518,7 +549,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Yanıtın kaynağını uygulama seçer; kişisel sorular yerel kayıttan yanıtlanır.
 - Bağımlılık: Yok
 - Kabul: Yetersiz veri açıkça söylensin
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
 - Sıradaki: Belirsiz soru örneklerini çoğalt
@@ -527,13 +558,14 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Orta
-- Açıklama: Boş yanıt, kopan bağlantı ve çift gönderme giderildi; hazır yanıt nedenini yazar. İlk hatanın kesin nedeni kanıtlanamadı.
+- Açıklama: Boş yanıt, kopan bağlantı ve çift gönderme giderildi; hazır yanıt nedenini yazar. Gerçek modelin ayrı kopyasıyla durdurmadan sonraki yeni soru yanıtlandı. İlk hatanın kesin nedeni kanıtlanamadı.
 - Bağımlılık: Yok
 - Kabul: Durdurmadan sonraki ilk soru yine modele gitsin ya da neden gitmediği yazsın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
-- Rapor: [0132-ClaudeCode.md](Raporlar/0132-ClaudeCode.md)
-- Sıradaki: Ayrı sınama klasöründeki bir modelle yeniden üret
+- Sürüm: 0.9.9-gelistirme11
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Bağlantı kesilmesi, çift tıklama ve yanıt sürerken profil değişimini gerçek modelle dene
 
 ## Alan: Assembly 8086
 
@@ -544,7 +576,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: 67 ders; NASM ve 8086 emülatörü, bayrak nedenleri açıklanır.
 - Bağımlılık: Yok
 - Kabul: Örnekler gerçek emülatörde çalışsın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0127-ClaudeCode.md](Raporlar/0127-ClaudeCode.md)
 - Sıradaki: İnsan incelemesine ver
@@ -570,7 +602,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: 37 ders; gerçek derleyici, bellek izleme ve bitirme projeleri.
 - Bağımlılık: Yok
 - Kabul: Örnekler paketteki derleyiciyle çalışsın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
 - Sıradaki: İnsan incelemesine ver
@@ -584,7 +616,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: 87 ders; gerçek derleyici, kayıt tabanlı izleme ve bellek görselleri.
 - Bağımlılık: Yok
 - Kabul: Örnekler paketteki derleyiciyle çalışsın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
 - Sıradaki: İnsan incelemesine ver
@@ -596,7 +628,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Program bitince adım adım gezilir; adres, değer geçmişi ve 13 bellek görevi vardır.
 - Bağımlılık: Yok
 - Kabul: Değerler gerçek çalıştırmadan gelsin
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
 - Sıradaki: L02 sınırlarını daralt
@@ -608,7 +640,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: goto ve longjmp içeren programlar izlenmiyor.
 - Bağımlılık: L01
 - Kabul: Tanımlı programda çıktı aynı kalsın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
 - Sıradaki: Desteklenmeyen yapıları ekranda açıkla
@@ -622,7 +654,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: 49 ders; Pyodide ile yalıtılmış çalışma ve adım izleme.
 - Bağımlılık: Yok
 - Kabul: 261 izleme programı doğru sonuç versin
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0127-ClaudeCode.md](Raporlar/0127-ClaudeCode.md)
 - Sıradaki: İnsan incelemesine ver
@@ -634,7 +666,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Python ve C örnekleri ders içinde değiştirilip çalıştırılır; C++, JavaScript ve SQL için yok.
 - Bağımlılık: Yok
 - Kabul: Denemeler kaybolmadan laboratuvara aktarılsın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
 - Sıradaki: JavaScript için ekle
@@ -648,7 +680,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: 60 ders; QuickJS motoruyla yalıtılmış çalışma.
 - Bağımlılık: Yok
 - Kabul: Örnekler motorda çalışsın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
 - Sıradaki: İnsan incelemesine ver
@@ -662,7 +694,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: 73 ders, 21 proje; yalıtılmış önizleme, Flex ve Grid çizimi.
 - Bağımlılık: Yok
 - Kabul: Önizleme internete çıkmasın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 27.12.2026
 - Rapor: [0127-ClaudeCode.md](Raporlar/0127-ClaudeCode.md)
 - Sıradaki: İnsan incelemesine ver
@@ -676,7 +708,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: 65 ders; yerel SQLite laboratuvarı ve motor farkları.
 - Bağımlılık: Yok
 - Kabul: Örnek sonuçlar motorda doğrulansın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0131-ClaudeCode.md](Raporlar/0131-ClaudeCode.md)
 - Sıradaki: İnsan incelemesine ver
@@ -688,7 +720,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Tablo ve ilişki görünümü, onaylı sıfırlama, kalıcı "Kendi veritabanım" ve üç motor farkı.
 - Bağımlılık: C07
 - Kabul: İlişkiler çizimle görünsün
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0132-ClaudeCode.md](Raporlar/0132-ClaudeCode.md)
 - Sıradaki: Tablo ilişki görünümünü öğrenciyle dene
@@ -699,27 +731,28 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Orta
-- Açıklama: Her profilin veritabanı ayrı ve kalıcı; sıfırlama onay ve yedek ister. Yeni davranış gerçek MySQL ile denenmedi.
+- Açıklama: Yalıtılmış gerçek MySQL 8.4.11 ile denendi: tablolar motor kapanınca kalıyor, profiller ayrı, sıfırlama yedek alıyor ve yedekten dönülüyor. Denemede hiçbir alanın açılmadığı bulundu ve düzeltildi.
 - Bağımlılık: C07
 - Kabul: Paket yokken ders çalışsın; tablolar kapanışta kaybolmasın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
-- Rapor: [0132-ClaudeCode.md](Raporlar/0132-ClaudeCode.md)
-- Sıradaki: İzin verilirse ayrı sınama klasöründeki MySQL ile dene
+- Sürüm: 0.9.9-gelistirme11
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Sıfırlama, profil değişimi ve başarısız yedeği uygulamanın ekranından da gerçek MySQL ile dene
 
 ## Alan: SQL Server
 
 ### L08 · SQL Server LocalDB
 
-- Durum: 🟣 Kullanıcı kararı gerekiyor
+- Durum: ⬜ Başlanmadı
 - Öncelik: Orta
-- Açıklama: Gerçek T-SQL için Microsoft lisansı ve yönetici onayı gerekir.
+- Açıklama: Gerçek motorla test yalnız yalıtılmış ortamda (Windows Sandbox) yapılabilir; ana bilgisayara kurulmaz (K91). Microsoft lisansını kullanıcı kabul eder.
 - Bağımlılık: C07
 - Kabul: 3.178 maddelik plan gerçek motorda koşsun
 - Doğrulama: Yok
 - Son doğrulama: Yok
 - Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
-- Sıradaki: Kullanıcı kurulum kararını versin
+- Sıradaki: Sandbox içinde LocalDB kurulum adımlarını hazırla
 
 ## Alan: Git ve GitHub
 
@@ -730,7 +763,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: 35 ders; hesapsız benzetim ve komutların etkisini gösteren grafik.
 - Bağımlılık: Yok
 - Kabul: Gerçek depoya dokunulmasın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0131-ClaudeCode.md](Raporlar/0131-ClaudeCode.md)
 - Sıradaki: İnsan incelemesine ver
@@ -744,7 +777,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: 29 ders; şema, breadboard, osiloskop ve Arduino benzetimi.
 - Bağımlılık: Yok
 - Kabul: Devre değerleri çözücü testinden geçsin
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
 - Sıradaki: İnsan incelemesine ver
@@ -756,7 +789,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: 18 renk, özel renk, ad, kalınlık ve iki ucun vurgulanması.
 - Bağımlılık: C10
 - Kabul: Eski devreler aynı görünsün
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
 - Sıradaki: Elle kablo yolu çizmeyi değerlendir
@@ -768,10 +801,22 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Çoğaltma, kalıcılık ve devre görevleri genişletiliyor.
 - Bağımlılık: C10
 - Kabul: Yeni parça eski kaydı bozmasın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
-- Sıradaki: Çoğaltma kısayolunu görünür yap
+- Sıradaki: Çoğaltma kısayolunu görünür yap; fiziksel Arduino desteği N34 içinde
+
+### N34 · Fiziksel Arduino desteği
+
+- Durum: ⬜ Başlanmadı
+- Öncelik: Düşük
+- Açıklama: İsteğe bağlı olarak gerçek karta yükleme; benzetim korunur (K91).
+- Bağımlılık: Yok
+- Kabul: Kart yokken bütün dersler ve benzetim aynen çalışsın
+- Doğrulama: Yok
+- Son doğrulama: Yok
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Seri kapı erişimi için güvenlik tasarımı yap
 
 ## Alan: Robot el
 
@@ -782,7 +827,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Beş duruşlu robot el, servo sinyaline bağlıdır; üç boyutlu görünüm kapatılabilir.
 - Bağımlılık: C10
 - Kabul: Duruş, sinyal değeriyle değişsin
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
 - Sıradaki: Birleşik bir görev ekle
@@ -796,10 +841,10 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Altı modüllü eğitim (parçalar, işlemci, bellek, depolama, uyum ve güç, açılış ve arıza), 24 soru ve laboratuvar var; dersler ile laboratuvar birbirine bağlı. İnsan incelemesi yok.
 - Bağımlılık: Yok
 - Kabul: İlk tam modül, uygulama, değerlendirme ve kayıt akışı
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0133-ClaudeCode.md](Raporlar/0133-ClaudeCode.md)
-- Sıradaki: Dersleri bir donanım eğitmenine okut; sonra ağ kartı ve çevre birimleri modülünü planla
+- Sıradaki: Eğitimi ileri düzeye genişlet (K91)
 
 ## Alan: İşletim sistemleri
 
@@ -1033,6 +1078,104 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Rapor: [0127-yeni-egitim-plani.md](Raporlar/0127-yeni-egitim-plani.md)
 - Sıradaki: N15 bitince değerlendir
 
+## Alan: Eklenen eğitim planları
+
+### N27 · Sanallaştırma
+
+- Durum: ⬜ Başlanmadı
+- Öncelik: Orta
+- Açıklama: Sanal makine, anlık görüntü ve kapsayıcı kavramları. Kapsama K91 ile eklendi; var olan derslerin kalitesi önceliklidir.
+- Bağımlılık: Yok
+- Kabul: Müfredat ve ilk tam modül kalite standardından geçsin
+- Doğrulama: Yok
+- Son doğrulama: Yok
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Windows Sandbox ile örnek senaryoyu seç
+
+### N28 · Bilgisayar mimarisi
+
+- Durum: ⬜ Başlanmadı
+- Öncelik: Orta
+- Açıklama: İşlemci, bellek hiyerarşisi ve komut yürütme. Kapsama K91 ile eklendi; var olan derslerin kalitesi önceliklidir.
+- Bağımlılık: Yok
+- Kabul: Müfredat ve ilk tam modül kalite standardından geçsin
+- Doğrulama: Yok
+- Son doğrulama: Yok
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Assembly ve donanım dersleriyle örtüşmeyi çıkar
+
+### N29 · Problem çözme ve hata ayıklama
+
+- Durum: ⬜ Başlanmadı
+- Öncelik: Orta
+- Açıklama: Problemi parçalama, hatayı yeniden üretme ve daraltma. Kapsama K91 ile eklendi; var olan derslerin kalitesi önceliklidir.
+- Bağımlılık: Yok
+- Kabul: Müfredat ve ilk tam modül kalite standardından geçsin
+- Doğrulama: Yok
+- Son doğrulama: Yok
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Var olan hata rehberlerini konulara eşle
+
+### N30 · Yazılım testleri
+
+- Durum: ⬜ Başlanmadı
+- Öncelik: Orta
+- Açıklama: Birim, tümleştirme ve arayüz testleri. Kapsama K91 ile eklendi; var olan derslerin kalitesi önceliklidir.
+- Bağımlılık: Yok
+- Kabul: Müfredat ve ilk tam modül kalite standardından geçsin
+- Doğrulama: Yok
+- Son doğrulama: Yok
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Çevrimdışı çalışacak ilk örneği seç
+
+### N31 · API ve HTTP
+
+- Durum: ⬜ Başlanmadı
+- Öncelik: Orta
+- Açıklama: İstek, yanıt, durum kodu ve JSON; benzetilmiş sunucuyla. Kapsama K91 ile eklendi; var olan derslerin kalitesi önceliklidir.
+- Bağımlılık: Yok
+- Kabul: Müfredat ve ilk tam modül kalite standardından geçsin
+- Doğrulama: Yok
+- Son doğrulama: Yok
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Ağ kullanmayan benzetim tasarla
+
+### N32 · Yazılım geliştirme araçları
+
+- Durum: ⬜ Başlanmadı
+- Öncelik: Orta
+- Açıklama: Editör, terminal, paket yöneticisi ve hata ayıklayıcı. Kapsama K91 ile eklendi; var olan derslerin kalitesi önceliklidir.
+- Bağımlılık: Yok
+- Kabul: Müfredat ve ilk tam modül kalite standardından geçsin
+- Doğrulama: Yok
+- Son doğrulama: Yok
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Git eğitimiyle sınırını belirle
+
+### N33 · Teknoloji ve bilişim İngilizcesi
+
+- Durum: ⬜ Başlanmadı
+- Öncelik: Orta
+- Açıklama: Belge, hata iletisi ve iş yazışması okuma; yalnız sözcük kartı değildir. Kapsama K91 ile eklendi; var olan derslerin kalitesi önceliklidir.
+- Bağımlılık: Yok
+- Kabul: Müfredat ve ilk tam modül kalite standardından geçsin
+- Doğrulama: Yok
+- Son doğrulama: Yok
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Müfredat taslağını hazırla
+
+### N35 · Bilgisayar bakım ve arıza tespiti
+
+- Durum: ⬜ Başlanmadı
+- Öncelik: Orta
+- Açıklama: Güvenli bakım, belirti okuma ve arıza ayırma. Kapsama K91 ile eklendi; var olan derslerin kalitesi önceliklidir.
+- Bağımlılık: Yok
+- Kabul: Müfredat ve ilk tam modül kalite standardından geçsin
+- Doğrulama: Yok
+- Son doğrulama: Yok
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: Donanım eğitiminin üstüne müfredat çıkar
+
 ## Alan: Gelecekte planlanan savunma ve dijital adli bilişim eğitimleri
 
 ### N20 · Dijital adli bilişim
@@ -1113,12 +1256,13 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 - Durum: ✅ Tamamlandı ve doğrulandı
 - Öncelik: Yüksek
-- Açıklama: Ortanca soğuk açılış 490 ms; beş turda kalıcı bellek artışı görülmedi.
+- Açıklama: Gerçek bilgisayarda beş ölçümün ortancası: ilk içerik 0,56 sn, kullanılabilir ekran 0,63 sn, boşta işlemci %0,18. Windows Sandbox'taki 9-10 saniyelik boş ekran burada yok; varsayılan çizim değiştirilmedi.
 - Bağımlılık: Yok
 - Kabul: Aynı profilde önce ve sonra ölçümü
-- Doğrulama: Kaynak kodda mevcut · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
-- Rapor: [0129-C-ClaudeCode.md](Raporlar/0129-C-ClaudeCode.md)
+- Sürüm: 0.9.9-gelistirme11
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
 - Sıradaki: Büyük değişikliklerde yinele
 
 ### F02 · Hafif, Dengeli ve Tam düzeyleri
@@ -1128,7 +1272,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Editör açılışı Hafif'te 94 ms, Tam'da 567 ms; seçim geri alınabilir.
 - Bağımlılık: Yok
 - Kabul: Hiçbir düzey ders ya da kayıt silmesin
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
 - Sıradaki: F03 ile zayıf bilgisayarda dene
@@ -1154,7 +1298,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Klavyeyle ana akış, odak sırası, yazı boyu ve hareket azaltma testleri var.
 - Bağımlılık: Yok
 - Kabul: Ekran okuyucuyla ana akış tamamlansın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
 - Sıradaki: Windows Ekran Okuyucusu ile gerçek deneme yap
@@ -1168,7 +1312,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Yardım, ders ve sorudan açılır; metin önizlenir, panoya ya da dosyaya kaydedilir, istenirse GitHub sayfası açılır.
 - Bağımlılık: Yok
 - Kabul: Hiçbir şey kendiliğinden gönderilmez; güvenlik sorunu herkese açık sayfaya yönlenmez
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0131-ClaudeCode.md](Raporlar/0131-ClaudeCode.md)
 - Sıradaki: Şablonlar GitHub'a gönderilince gerçek sayfayı dene
@@ -1194,7 +1338,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Dahili deneme paketi temiz Windows 11 Sandbox'ında Türkçe ve İngilizce kuruldu, yükseltildi ve kaldırıldı; öğrenci verisi korundu. İmzasızdır ve yayımlanmadı.
 - Bağımlılık: Yok
 - Kabul: Kurma, yükseltme ve kaldırma öğrenci verisini korusun
-- Doğrulama: Temiz bilgisayarda doğrulandı
+- Doğrulama: Sandbox testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0134-ClaudeCode.md](Raporlar/0134-ClaudeCode.md)
 - Sıradaki: İmza ve lisans kararı; WebView2 olmayan bilgisayarda deneme
@@ -1206,7 +1350,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Windows Sandbox'ta ağ açık ve ağsız iki oturum geçti. 0135-B'de Sandbox içindeki gerçek standart hesapla kurulum, kullanım ve bileşen kurulumu denendi. Sandbox'ın sanal ekran kartında ilk içerik 9–10 saniye gecikir; gerçek bilgisayarda ölçülmeli. Windows 10 ve WebView2 olmayan bilgisayar denenmedi.
 - Bağımlılık: K01
 - Kabul: Standart kullanıcıyla kurulum, çevrimdışı açılış ve geri dönüş
-- Doğrulama: Temiz bilgisayarda doğrulandı
+- Doğrulama: Sandbox testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0135-B-ClaudeCode.md](Raporlar/0135-B-ClaudeCode.md)
 - Sıradaki: Gerçek ikinci bilgisayarda yönetici olmayan hesapla kur; açılışta boş ekran süresini not et
@@ -1215,12 +1359,13 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 - Durum: ✅ Tamamlandı ve doğrulandı
 - Öncelik: Yüksek
-- Açıklama: Günlük sürüm 28.12.2026'da 0.9.6'dan 0.9.9-gelistirme8'e geçti; 0.9.6 geri dönüş için duruyor. Sonraki geçişler çalışma sonunda kendiliğinden yapılır (K86).
+- Açıklama: Günlük sürüm, testleri geçen en yeni adaya çalışma sonunda kendiliğinden geçer (K86). Kullanılan sürüm "Bugünkü durum" bölümünde yazar; bir önceki sürüm geri dönüş için durur.
 - Bağımlılık: P01
 - Kabul: Profil yedeği, geri okuma ve geri dönüş provası
-- Doğrulama: Gerçek EXE'de doğrulandı
+- Doğrulama: Gerçek EXE testi
 - Son doğrulama: 28.12.2026
-- Rapor: [0134-ClaudeCode.md](Raporlar/0134-ClaudeCode.md)
+- Sürüm: 0.9.9-gelistirme11
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
 - Sıradaki: Yok
 
 ## Alan: Güncelleme
@@ -1229,27 +1374,41 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Yüksek
-- Açıklama: İmzalı güncelleme için tasarım ve kapalı prototip var; eklenti, yayın işi, arayüz bağlantısı ve sürüm düşürme yolu eksik (docs/architecture/GUNCELLEME.md).
+- Açıklama: İmzalı güncelleme için tasarım ve kapalı prototip var; eklenti, yayın işi, arayüz bağlantısı ve sürüm düşürme yolu eksik (docs/architecture/GUNCELLEME.md). Eğitim çalışmalarıyla birlikte geliştirilir (K91).
 - Bağımlılık: K01, R02
 - Kabul: Eski imza, bozuk dosya, kesinti ve iptalde sürüm bozulmasın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0133-ClaudeCode.md](Raporlar/0133-ClaudeCode.md)
 - Sıradaki: Önce K01 ve R02; sonra üretim anahtarını kullanıcı oluştursun
 
 ## Alan: Paket yönetimi
 
-### K03 · İsteğe bağlı derleyici ve veritabanı paketleri
+### K03 · Derleyici paketinin kurulması ve yönetimi
 
 - Durum: ✅ Tamamlandı ve doğrulandı
 - Öncelik: Kritik
 - Açıklama: Ayarlar → Bileşenler bölümü C, C++ ve Arduino paketini indirir, dosyadan kurar, doğrular, onarır ve kaldırır; eksik Microsoft kitaplığını da kurar. Kurulamazsa gerçek neden, çözüm ve teknik ayrıntı iki dilde gösterilir; laboratuvar uyarısından bu bölüme tek düğmeyle geçilir. Paket GitHub'da ön sürüm olarak yayımlandı. MySQL ve yapay zekâ kendi ekranlarında yönetilir. Gereksinimler docs/architecture/BILESEN_YONETICISI.md dosyasında.
 - Bağımlılık: Yok
-- Kabul: Paket boyutu, sürümü ve kaldırma tek ekranda
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Gerçek EXE'de doğrulandı
+- Kabul: Paket tek ekrandan kurulsun, doğrulansın, onarılsın ve kaldırılsın
+- Doğrulama: Özellik geliştirildi · Birim testi · Gerçek EXE testi · Sandbox testi
 - Son doğrulama: 28.12.2026
+- Sürüm: 0.9.9-gelistirme10
 - Rapor: [0135-B-ClaudeCode.md](Raporlar/0135-B-ClaudeCode.md)
-- Sıradaki: Gerçek ikinci bilgisayarda dene (G04)
+- Sıradaki: Standart hesap ve ikinci bilgisayar K04 içinde izlenir
+
+### K04 · Bileşen kurulumunun standart hesap ve ikinci bilgisayar doğrulaması
+
+- Durum: 🟡 Kısmen tamamlandı
+- Öncelik: Yüksek
+- Açıklama: Sandbox içindeki standart hesapta geçti (0.9.9-gelistirme10). Gerçek ikinci bilgisayarda denenmedi.
+- Bağımlılık: K03
+- Kabul: Gerçek ikinci bilgisayarda standart hesapla kurulum, onarım ve kaldırma geçsin
+- Doğrulama: Sandbox testi
+- Son doğrulama: 28.12.2026
+- Sürüm: 0.9.9-gelistirme10
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
+- Sıradaki: İkinci bilgisayarda dene (G04 ile birlikte)
 
 ## Alan: Açık kaynak lisansları
 
@@ -1272,7 +1431,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Kitaplık lisansları adayda klasör olarak bulunur ve UCUNCU-TARAF.md içinde yazılıdır.
 - Bağımlılık: R02
 - Kabul: Dağıtılan her parçanın lisansı pakette olsun
-- Doğrulama: Kaynak kodda mevcut
+- Doğrulama: Özellik geliştirildi
 - Son doğrulama: 28.12.2026
 - Rapor: [0131-ClaudeCode.md](Raporlar/0131-ClaudeCode.md)
 - Sıradaki: Dağıtım öncesi hukuki inceleme iste
@@ -1286,7 +1445,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Bütün işler `main` dalında; yerel ve uzak eşleşiyor. Gönderim artık her çalışmanın sonunda yapılır (K86).
 - Bağımlılık: Yok
 - Kabul: Dosya seçimi, ortak katkı satırı ve uzak doğrulama
-- Doğrulama: Gerçek EXE'de doğrulandı
+- Doğrulama: Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0134-ClaudeCode.md](Raporlar/0134-ClaudeCode.md)
 - Sıradaki: Yok
@@ -1298,7 +1457,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Bildirim şablonları yerelde hazır; davranış kuralları metni yok.
 - Bağımlılık: G03
 - Kabul: Şablonlar uzak depoda görünsün
-- Doğrulama: Kaynak kodda mevcut
+- Doğrulama: Özellik geliştirildi
 - Son doğrulama: 28.12.2026
 - Rapor: [0131-ClaudeCode.md](Raporlar/0131-ClaudeCode.md)
 - Sıradaki: Commit kararıyla birlikte gönder
@@ -1324,7 +1483,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Birim, tarayıcı, gizli ve görünür masaüstü testleri tek komuttan koşar.
 - Bağımlılık: Yok
 - Kabul: Çalışmayan test geçti sayılmasın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0132-ClaudeCode.md](Raporlar/0132-ClaudeCode.md)
 - Sıradaki: Yeni testleri kataloğa ekle; sınama klasörü koruması zorunludur
@@ -1336,7 +1495,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Bu dosya ve HTML görünümü aynı veriden üretilir.
 - Bağımlılık: Yok
 - Kabul: İki dosya çelişmesin, bağlantılar açılsın
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi
 - Son doğrulama: 28.12.2026
 - Rapor: [0131-ClaudeCode.md](Raporlar/0131-ClaudeCode.md)
 - Sıradaki: Her çalışma sonunda güncelle
@@ -1350,9 +1509,10 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 - Açıklama: Son değişikliklerden tek aday üretilir ve hedefli testler yinelenir.
 - Bağımlılık: A09
 - Kabul: Kaynak özeti ile EXE eşleşsin
-- Doğrulama: Kaynak kodda mevcut · Birim testinden geçti · Tarayıcı testinden geçti · Gerçek EXE'de doğrulandı
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
 - Son doğrulama: 28.12.2026
-- Rapor: [0131-ClaudeCode.md](Raporlar/0131-ClaudeCode.md)
+- Sürüm: 0.9.9-gelistirme11
+- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
 - Sıradaki: Kaynak değişince yeni aday üret
 
 ### G05 · 1.0.0 yayını
@@ -1369,12 +1529,12 @@ Doğrulama düzeyleri birbirinin yerine geçmez. Tarayıcı testinden geçen iş
 
 ### G06 · Tanıtım belgeleri ve görseller
 
-- Durum: 🟡 Kısmen tamamlandı
-- Öncelik: Orta
-- Açıklama: README ve kurulum belgesi var; görseller 0.9.8'den kalma.
+- Durum: ⏸ Ertelendi
+- Öncelik: Düşük
+- Açıklama: README ve kurulum belgesi var; görseller 0.9.8'den kalma. Kullanıcı kararıyla tanıtım, uygulama tamamlanana kadar ertelendi (K81).
 - Bağımlılık: G01
 - Kabul: Görseller güncel sürümü göstersin
-- Doğrulama: Kaynak kodda mevcut
+- Doğrulama: Özellik geliştirildi
 - Son doğrulama: 28.12.2026
 - Rapor: [0131-ClaudeCode.md](Raporlar/0131-ClaudeCode.md)
-- Sıradaki: Yeni görünümle ekran görüntüsü al
+- Sıradaki: 1.0.0 öncesinde ele al
