@@ -178,6 +178,21 @@ fn komut(kok: &Path, veri: &Path) -> Command {
     k
 }
 
+/// Açılış betiği. `GRANT ALL`, yetki devretme hakkını içermez; yönetici, açılan alanı öğrenci hesabına verebilmek
+/// için onu ayrıca ister. Bu eksikken gerçek MySQL hiçbir çalışma alanını açmıyordu (0136).
+pub(super) fn hesap_betigi(yonetici: &str, ogrenci: &str, kok: &str) -> String {
+    let hesap = |ad: &str, p: &str| {
+        format!(
+            "CREATE USER IF NOT EXISTS '{ad}'@'127.0.0.1' IDENTIFIED WITH mysql_native_password BY '{p}';\nALTER USER '{ad}'@'127.0.0.1' IDENTIFIED WITH mysql_native_password BY '{p}';\n"
+        )
+    };
+    format!(
+        "{}GRANT ALL ON *.* TO 'prax_yonetici'@'127.0.0.1' WITH GRANT OPTION;\n{}ALTER USER 'root'@'localhost' IDENTIFIED BY '{kok}' ACCOUNT LOCK;\n",
+        hesap("prax_yonetici", yonetici),
+        hesap("ogrenci", ogrenci)
+    )
+}
+
 impl Sunucu {
     pub fn port(&self) -> u16 {
         self.istemci.port
@@ -219,20 +234,8 @@ impl Sunucu {
         let (yonetici, ogrenci, kok_parolasi) = (anahtar()?, anahtar()?, anahtar()?);
         // Hesaplar her açılışta yeni parolayla kurulur. Dosya, sunucu okur okumaz silinir.
         let ilk = kok.join("mysql-ilk.sql");
-        let hesap = |ad: &str, p: &str| {
-            format!(
-                "CREATE USER IF NOT EXISTS '{ad}'@'127.0.0.1' IDENTIFIED WITH mysql_native_password BY '{p}';\nALTER USER '{ad}'@'127.0.0.1' IDENTIFIED WITH mysql_native_password BY '{p}';\n"
-            )
-        };
-        std::fs::write(
-            &ilk,
-            format!(
-                "{}GRANT ALL ON *.* TO 'prax_yonetici'@'127.0.0.1';\n{}ALTER USER 'root'@'localhost' IDENTIFIED BY '{kok_parolasi}' ACCOUNT LOCK;\n",
-                hesap("prax_yonetici", &yonetici),
-                hesap("ogrenci", &ogrenci)
-            ),
-        )
-        .map_err(acilamadi)?;
+        std::fs::write(&ilk, hesap_betigi(&yonetici, &ogrenci, &kok_parolasi))
+            .map_err(acilamadi)?;
         let sonuc = Self::ac(kok, &veri, &ilk, yonetici, ogrenci);
         let _ = std::fs::remove_file(&ilk);
         sonuc

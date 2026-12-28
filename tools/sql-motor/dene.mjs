@@ -44,7 +44,8 @@ writeFileSync(
 );
 const c = spawnSync(
   "cargo",
-  ["test", "--bins", "betikleri_dene", "--", "--ignored"],
+  // MySQL için kalıcılık, profil ayrımı, sıfırlama ve yedek de gerçek motorda denenir (gercek_mysql, 0136).
+  ["test", "--bins", "--", "--ignored", "--test-threads=1", "betikleri_dene", ...(motor === "mysql" ? ["gercek_mysql"] : [])],
   {
     cwd: join(kok, "src-tauri"),
     encoding: "utf8",

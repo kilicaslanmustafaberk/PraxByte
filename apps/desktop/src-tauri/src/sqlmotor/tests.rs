@@ -495,6 +495,17 @@ fn alan_adi_yalniz_guvenli_harf_kabul_eder() {
     assert_eq!(alan_adi(PROFIL, ESKI_ALAN).unwrap(), ESKI_VT);
 }
 
+/// Sahte sunucu yetkiyi denetlemez; gerçek MySQL'de alan açılması bu hakka bağlıdır (0136).
+#[test]
+fn yonetici_yetki_verebilir_ogrenci_veremez() {
+    let b = mysql::hesap_betigi("a", "b", "c");
+    let l: Vec<_> = b.lines().filter(|s| s.starts_with("GRANT")).collect();
+    assert_eq!(
+        l,
+        ["GRANT ALL ON *.* TO 'prax_yonetici'@'127.0.0.1' WITH GRANT OPTION;"]
+    );
+}
+
 /// Programı kaldırmak öğrencinin tablolarını ve yedeklerini silmez.
 #[test]
 fn kaldirma_veriyi_yalniz_istenirse_siler() {
