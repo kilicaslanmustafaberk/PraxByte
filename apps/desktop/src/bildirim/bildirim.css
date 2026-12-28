@@ -1,0 +1,53 @@
+.pb-bildirim[open] {
+  display: grid;
+  gap: 12px;
+  width: min(680px, calc(100vw - 32px));
+  max-height: 90dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding-bottom: 20px;
+}
+.pb-bildirim .pb-input {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  font-weight: 400;
+}
+.pb-bildirim textarea.pb-input {
+  height: auto;
+  min-height: 56px;
+  padding: 8px 10px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.pb-bildirim .pb-bildirim-metin {
+  font-family: var(--mono, Consolas, monospace);
+  font-size: 0.875rem;
+}
+.pb-bildirim-iki {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+.pb-bildirim .pb-check small {
+  display: block;
+  color: var(--muted);
+}
+.pb-bildirim .pb-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pb-bildirim-durum {
+  min-height: 1.5em;
+  margin: 0;
+}
+.pb-bildirim > :not(.pb-dialog-head) {
+  margin-inline: 20px;
+  min-width: 0;
+}
+.pb-bildirim select.pb-input {
+  height: auto;
+  min-height: 42px;
+  padding-block: 8px;
+}

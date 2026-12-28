@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>PraxByte · Yol haritası</title>
+<!-- Bu dosya YOL-HARITASI.md dosyasından üretilir. Elle düzeltme: node tools/yol-haritasi/uret.mjs -->
+<style>
+:root{color-scheme:dark;--zemin:#141c30;--kart:#1c2740;--cizgi:#34425f;--yazi:#e9eefb;--soluk:#b6c2dc;--vurgu:#8ab4ff}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1080px;padding:28px 20px 64px;background:var(--zemin);color:var(--yazi);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+h1{margin:0 0 4px;font-size:28px}h2{font-size:19px;margin:0 0 8px}h3{font-size:16px;margin:0;display:inline}
+p{margin:4px 0}a{color:var(--vurgu)}.soluk{color:var(--soluk);font-size:14px}
+.ozet{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:20px 0}
+.ozet section{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:14px 18px}
+.ozet ul,.ozet ol{margin:0;padding-left:20px}.ozet li{margin:4px 0}
+.arac{position:sticky;top:0;background:var(--zemin);padding:12px 0;display:flex;flex-wrap:wrap;gap:8px;z-index:1;border-bottom:1px solid var(--cizgi)}
+input,button{font:inherit;color:inherit;background:var(--kart);border:1px solid #5b6c91;border-radius:8px;padding:7px 12px;min-height:40px}
+input{flex:1 1 260px}button{cursor:pointer}button:hover{border-color:var(--vurgu)}button[aria-pressed=true]{background:var(--vurgu);color:#10182b;border-color:var(--vurgu)}
+:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+details.alan{border:1px solid var(--cizgi);border-radius:12px;margin:12px 0;background:var(--kart)}
+details.alan>summary{padding:12px 16px;font-weight:600;font-size:17px;cursor:pointer}
+details.is{border-top:1px solid var(--cizgi);padding:10px 16px}
+details.is>summary{cursor:pointer}
+.kimlik{font-family:Consolas,monospace;color:var(--vurgu);margin-right:8px}
+.durum{float:right;font-size:14px;color:var(--soluk);margin-left:12px}
+dl{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;margin:10px 0}dt{color:var(--soluk)}dd{margin:0;overflow-wrap:anywhere}
+.duzey{list-style:none;margin:0;padding:0}.duzey .yok{color:var(--soluk)}
+@media(max-width:640px){dl{grid-template-columns:1fr}dt{margin-top:6px}.durum{float:none;display:block;margin:2px 0 0}}
+@media print{body{background:#fff;color:#000}.arac,button{display:none}}
+</style>
+</head>
+<body>
+<header><h1>PraxByte · Yol haritası</h1><p class="soluk">İnternet gerekmez. Bir işi başlatmak için kimliğini Claude'a yaz; örneğin "P06 işini yap".</p></header>
+<div class="ozet" id="ozet"></div>
+<div class="arac"><input id="ara" type="search" placeholder="Kimlik, konu ya da sözcük ara" aria-label="Yol haritasında ara"><div id="suz" style="display:contents" role="group" aria-label="Duruma göre süz"></div></div>
+<p class="soluk" id="sayi" aria-live="polite"></p>
+<main id="liste"></main>
+<script>
+const V=/*VERI*/null;
+const el=(a,p,m)=>{const e=document.createElement(a);if(m!=null)yaz(e,m);p&&p.append(e);return e};
+// Yalnız **kalın**, `kod` ve [ad](yol) işaretleri çözülür; metin HTML olarak eklenmez.
+function yaz(p,m){for(const s of String(m).split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/)){let k;if(!s)continue;
+if(k=/^\*\*(.+)\*\*$/.exec(s))el('b',p).textContent=k[1];else if(k=/^`(.+)`$/.exec(s))el('code',p).textContent=k[1];
+else if((k=/^\[(.+)\]\((.+)\)$/.exec(s))&&!/^\s*javascript:/i.test(k[2])){const a=el('a',p);a.textContent=k[1];a.href=k[2]}else p.append(s)}}
+const duz=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const $=i=>document.getElementById(i),simge=i=>i.Durum.split(' ')[0];
+for(const k of V.ozet){const s=el('section',$('ozet'));el('h2',s,k.ad);const l=el(/beş görev/.test(k.ad)?'ol':'ul',s);for(const x of k.satirlar)el('li',l,x)}
+const isler=V.bolumler.flatMap(b=>b.isler);let secili='';
+for(const [s,ad] of [['','Tümü'],...Object.entries(V.durumlar)]){const n=isler.filter(i=>!s||simge(i)===s).length;if(!n)continue;const b=el('button',$('suz'),(s+' '+ad+' '+n).trim());b.type='button';b.setAttribute('aria-pressed',s===secili);b.onclick=()=>{secili=s;for(const x of $('suz').children)x.setAttribute('aria-pressed',x===b);ciz()}}
+function ciz(){const q=duz($('ara').value.trim()),suz=q||secili;let n=0;$('liste').replaceChildren();
+for(const b of V.bolumler){const u=b.isler.filter(i=>(!secili||simge(i)===secili)&&(!q||q.split(/\s+/).every(s=>duz(b.ad+' '+Object.values(i).join(' ')).includes(s))));if(!u.length)continue;n+=u.length;
+const a=el('details',$('liste'));a.className='alan';a.open=!!suz;el('summary',a,b.ad+' ('+u.length+')');
+for(const i of u){const d=el('details',a);d.className='is';d.id=i.id;const s=el('summary',d);const k=el('span',s,i.id);k.className='kimlik';el('h3',s,i.ad);el('span',s,i.Durum).className='durum';
+const l=el('dl',d);for(const f of ['Açıklama','Öncelik','Bağımlılık','Kabul','Doğrulama','Son doğrulama','Rapor','Sıradaki']){el('dt',l,{Kabul:'Kabul ölçütü','Sıradaki':'Sıradaki işlem',Rapor:'İlgili rapor'}[f]||f);
+if(f!=='Doğrulama'){el('dd',l,i[f]);continue}const o=el('ul',el('dd',l));o.className='duzey';for(const z of V.duzeyler){const v=i[f].split(' · ').includes(z);const x=el('li',o,(v?'✓ ':'– ')+z+(v?'':' (hayır)'));if(!v)x.className='yok'}}}}
+$('sayi').textContent=n?n+' iş gösteriliyor, toplam '+isler.length:'Aramaya uyan iş yok.'}
+$('ara').oninput=ciz;ciz();
+</script>
+</body>
+</html>
