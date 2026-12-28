@@ -4,7 +4,7 @@
 
 PraxByte, programlamayı uygulayarak öğrenmek isteyenler için hazırlanan, internet gerektirmeyen bir Windows masaüstü uygulamasıdır. Dersler, alıştırmalar ve laboratuvarlar aynı yerdedir. Hesap açmak gerekmez; ilerleme ve notlar yalnız senin bilgisayarında saklanır.
 
-> Proje geliştirme aşamasındadır. Henüz kurulum paketi yayımlanmadı.
+> Proje geliştirme aşamasındadır. Kurulum paketi temiz bir Windows 11’de denendi ama henüz yayımlanmadı ve imzalı değil.
 
 ## Hangi ihtiyacı karşılıyor?
 
@@ -22,7 +22,7 @@ Programlamaya yeni başlayan biri çoğu zaman aynı anda birkaç sorunla uğra�
 | SQL ve T-SQL | 65 | Bellekteki SQLite tablolarını sorgula. Motorlara özgü yazımları karşılaştır. |
 | JavaScript | 60 | QuickJS ile bir program çalıştır. Dosya ve ağ örnekleri benzetim kullanır. |
 | Python | 49 | Uygulamaya gömülü Pyodide ile değişkenleri ve işlev çağrılarını adım adım izle. |
-| C | 37 | C17 ile derle ve bellek örneklerini incele. Kendi kodunda gerçek adım takibi henüz yok. |
+| C | 37 | C17 ile derle ve bellek örneklerini incele. Kendi programının çalışma kaydını satır satır izle. C, C++ ve Arduino için ayrı araç paketi gerekir. |
 | Git ve GitHub | 35 | Sanal depoda dal oluştur, birleştir ve çakışma çöz. Kendi depon değişmez. |
 | Elektronik ve Arduino | 29 | 32 hazır devreyi şemada veya deney tahtasında incele. Kart ve servo benzetimdir. |
 | Bilgisayar donanımı | 6 | Uyumlu parçalar seç, güç payını hesapla ve dört hazır arızanın nedenini bul. Ürünler uydurmadır. |

@@ -1,6 +1,6 @@
 # Windows kurulum paketi
 
-28.12.2026 · 0132. **Dahili deneme paketi üretildi, ama hiçbir bilgisayarda kurulmadı.** Paketin içeriği dosya açılarak denetlendi; kurulum ekranları görülmedi. Yayımlanmış bir sürüm değildir.
+28.12.2026 · 0134. **Dahili deneme paketi temiz bir Windows 11’de (Windows Sandbox) kuruldu, yükseltildi ve kaldırıldı.** İmzasızdır ve yayımlanmış bir sürüm değildir.
 
 ## Kararlar
 
@@ -16,9 +16,9 @@
 
 Ayar `apps/desktop/src-tauri/tauri.paket.conf.json` dosyasındadır ve olağan derlemeyi etkilemez. Denetim: `node tools/surum/paket.mjs`. Aynı kurallar birim testinde de vardır.
 
-## Kurulum adımları (Tauri şablonuna göre beklenen)
+## Kurulum adımları
 
-Dil seçimi, hoş geldiniz, klasör, ilerleme ve bitiş sayfaları. Bitişte uygulamayı başlatma ve masaüstü kısayolu seçenekleri bulunur; başlat menüsünde `PraxByte` klasörü açılır. Bu akış şablon okunarak yazıldı, ekranda görülmedi.
+Dil seçimi, hoş geldin, klasör, başlat menüsü, ilerleme ve bitiş sayfaları. Bitişte uygulamayı başlatma ve masaüstü kısayolu seçenekleri bulunur; başlat menüsünde `PraxByte` klasörü açılır. Metinler `apps/desktop/src-tauri/kurulum/` içindedir; bu dosyalar yalnız yazı tanımlar, `paket.mjs` komut içermediklerini denetler.
 
 ## Pakette olanlar ve olmayanlar
 
@@ -35,18 +35,42 @@ Dil seçimi, hoş geldiniz, klasör, ilerleme ve bitiş sayfaları. Bitişte uyg
 Tauri, NSIS araçlarını ilk üretimde internetten alır: `nsis-3.13.zip` (github.com/tauri-apps/binary-releases) ve `nsis_tauri_utils.zip` 0.6.1 (github.com/tauri-apps/nsis-tauri-utils). Özetleri Tauri CLI içinde sabittir ve indirme sırasında doğrulanır. Araçlar yoksa komut durur; `--indir` yalnız proje sahibinin izniyle eklenir.
 
 ```powershell
-node tools/surum/paket.mjs --uret
+node tools/surum/paket.mjs --uret --aday=0.9.9-gelistirme7
 ```
+
+`--aday`, EXE, `nasm`, `Lisanslar`, kurulum dosyası ve kaynak parmak iziyle bir aday klasörü oluşturur.
 
 Komut kaynak yollarını EXE'den çıkarır (`--remap-path-prefix`) ve kişisel klasör yolu kalmışsa hata verir. Olağan `npm run desktop:build` bunu yapmaz; dağıtılacak EXE bu komutla üretilir.
 
 **Uyarı:** Paket, günlük sürümle aynı uygulama kimliğini kullanır. Geliştirme bilgisayarında kurulursa gerçek öğrenci profilini açar. Yalnız yalıtılmış bir bilgisayarda kur.
 
-## Temiz bilgisayarda denenecekler
+## Temiz Windows denemesi (0134)
 
-1. Standart kullanıcıyla, yönetici istemi çıkmadan kurulum; Türkçe karakterli kullanıcı adı ve klasör.
-2. İnternet kapalıyken ilk açılış, profil oluşturma, bir ders ve Assembly örneği.
-3. Üstüne yeni sürüm kurunca profil, not ve yedeklerin durması; uygulama açıkken yükseltme.
-4. Kutuyu işaretlemeden kaldırma: veri kalır. Yeniden kurunca profil açılır.
-5. Kutuyu işaretleyerek kaldırma: yalnız iki veri klasörü silinir.
-6. WebView2 olmayan bilgisayarda internetli ve internetsiz sonuç.
+Windows Sandbox (Windows 11, 10.0.26100, Türkçe, 8 GB bellek; geliştirme aracı yok, WebView2 hazır) içinde iki oturumda denendi. Sandbox hesabı yöneticidir; standart kullanıcı hesabı denenmedi. Araç: `tools/kurulum-deneme/`.
+
+| Deneme | Sonuç |
+|---|---|
+| Türkçe ve İngilizce ekranlar, boşluklu ve Türkçe harfli klasör, ilerleme, bitiş, kısayollar, uygulamalar listesi | Çalıştı |
+| Klasör sayfasında vazgeçme | Hiçbir dosya ve kısayol kalmadı |
+| geliştirme6'dan geliştirme7'ye yükseltme (önce kaldır, sonra kur) | 18 kaydın hepsi durdu |
+| Aynı sürümü uygulama açıkken üzerine kurma | Kurulum önce sordu; onaydan sonra uygulamayı kapattı. Kayıtlar durdu |
+| Kutu boşken kaldırma, yeniden kurma | Profil geri geldi. Yalnız kurulum dilini tutan kayıt anahtarı kaldı |
+| Kutu işaretliyken kaldırma | İki veri klasörü ve kayıt anahtarı silindi |
+| Ağ bağdaştırıcısı olmadan kurulum, ilk açılış, dersler, laboratuvarlar, kayıt | Çalıştı. C, C++ ve Arduino kodu paket olmadığı için çalışmaz |
+| İnternetten inmiş dosya işareti | SmartScreen çıktı: "Bilinmeyen Yayımcı". Deneme ağsızdı; internetteyken görünen yazı farklı olabilir |
+
+Kurulan `praxbyte.exe`, aday klasöründekinden 3 bayt farklıdır: Tauri paket türü işaretini `UNK` yerine `NSS` yazar. Bu yüzden iki dosyanın SHA-256 özeti aynı çıkmaz.
+
+## Bilinen sınırlar
+
+- Ağı açık Sandbox'ta pencere hemen açıldı ama ilk görüntü yaklaşık 11 saniye sonra geldi. Yazılımla çizimde 0,9 saniye, ağı kapalı ikinci Sandbox'ta 0,7 ile 0,8 saniye ölçüldü. Sanal ekran kartı olası nedendir; kesinleşmedi.
+- Yükseltmede "Önce eski sürümü kaldır, sonra kur" seçili gelir. Bu, Tauri şablonunun davranışıdır; iki yol da veriyi korur.
+- Kurulum dili hatırlanır; kaldırıp yeniden kurunca dil sorulmaz.
+- Bazı cümleler NSIS'in kendi metnidir ("düğmesine basın") ve uygulamanın diliyle aynı değildir.
+
+## Henüz denenmeyenler
+
+1. Yönetici olmayan hesap ve Türkçe harfli kullanıcı adı.
+2. WebView2 olmayan bilgisayarda internetli ve internetsiz sonuç.
+3. Windows 10 ve gerçek bir ikinci bilgisayar.
+4. İnternete bağlıyken SmartScreen ekranı.

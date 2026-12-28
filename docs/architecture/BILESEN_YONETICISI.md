@@ -20,7 +20,7 @@ Kurulum dosyası temiz bir bilgisayarda uygulamayı kurar ama C, C++ ve Arduino 
 | SQL Server LocalDB | SQL Server sorguları | Hayır | Yok; Microsoft'un sitesinden kurulur | Ölçülmedi |
 | Visual C++ Redistributable | WASI paketinin bazı araçları | Hayır | Yalnız yönerge | Ölçülmedi |
 
-`praxbyte.exe` ve `nasm.exe` bu çalışma zamanına bağlı değildir; içe aktarma tabloları incelendi (0133). Kurulu davranış temiz Windows'ta denenmedi.
+`praxbyte.exe` ve `nasm.exe` bu çalışma zamanına bağlı değildir; içe aktarma tabloları incelendi (0133). Temiz Windows'ta uygulama ve NASM ek çalışma zamanı olmadan çalıştı (0134).
 
 ## Hedef
 

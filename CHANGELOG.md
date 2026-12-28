@@ -15,6 +15,8 @@
 - Altı dersli "Bilgisayar Donanımı" eğitimi eklendi: 24 soru, 30 terim, harita durakları ve kapak. Donanım laboratuvarı ile dersler birbirine düğmeyle bağlı.
 - C, C++ ve Arduino paketi eksikken ekran, kurulum dosyasında bulunmayan bir yönergeye göndermiyor; paketin henüz uygulama içinden kurulamadığını ve nelerin yine de çalıştığını yazıyor.
 - C, Python ve Git derslerinde gereğinden kesin üç anlatım düzeltildi.
+- Kurulum ve kaldırma ekranlarındaki Türkçe yazım hataları düzeltildi. Dil penceresi iki dilde yazıyor; kaldırma ekranı hangi verinin silineceğini açıkça söylüyor.
+- Aday sürümler numarayla ayrılıyor ve kurulum paketi eski adayın üzerine yükseltme yapabiliyor.
 - Ayarlarda ada göre arama eklendi. İnternet isteyen indirme onaylarında bağlantı yoksa bu yazıyla söyleniyor.
 
 ## 0.9.8-aday

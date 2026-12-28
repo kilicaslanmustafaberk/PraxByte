@@ -4,7 +4,7 @@
 
 PraxByte is an offline Windows desktop application for learning programming by doing. Lessons, exercises and labs live in one place. No account is needed, and progress and notes stay on your own computer.
 
-> The project is under development. No installer has been released yet.
+> The project is under development. The installer has been tried on a clean Windows 11, but it is unsigned and not released yet.
 
 ## Why PraxByte?
 
@@ -22,7 +22,7 @@ The 0.9.9 candidate includes 508 lessons, 1,510 questions, 207 practical exercis
 | SQL and T-SQL | 65 | Query SQLite in memory and compare dialects. |
 | JavaScript | 60 | Run QuickJS with simulated file and network examples. |
 | Python | 49 | Trace variables and calls using bundled Pyodide. |
-| C | 37 | Compile C17 code. Memory illustrations are available. Live stepping of learner code is pending. |
+| C | 37 | Compile C17 code. Memory illustrations are available. Follow a line-by-line run record of your own program. C, C++ and Arduino need a separate toolchain package. |
 | Git and GitHub | 35 | Resolve a merge conflict inside a simulated repository. |
 | Electronics and Arduino | 29 | Explore 32 circuits as schematics or breadboards. Board and servo behavior is simulated. |
 | Computer hardware | 6 | Choose compatible parts, work out the power margin and find the cause of four ready-made faults. The products are fictional. |
