@@ -8,11 +8,11 @@ Otomatik denetimin geçmesi dersin doğru olduğunu göstermez. Yapay zekâ ince
 
 | Durum | Ders |
 |---|---:|
-| Ayrıntılı incelenmedi | 397 |
+| Ayrıntılı incelenmedi | 365 |
 | Kısmen okundu (yapay zekâ) | 0 |
-| Baştan sona incelendi (yapay zekâ) | 90 |
+| Baştan sona incelendi (yapay zekâ) | 127 |
 | İçerik değişti, yeniden incelenmeli | 0 |
-| Eski kayıt: hangi içeriğin okunduğu belli değil | 24 |
+| Eski kayıt: hangi içeriğin okunduğu belli değil | 19 |
 | İnsan onayladı | 0 |
 | **Toplam** | **511** |
 
@@ -29,7 +29,7 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 | HTML ve CSS | 73 | 0 | 0 | 0 | 0 | 73 |
 | Git ve GitHub | 35 | 0 | 0 | 1 | 0 | 34 |
 | Python | 49 | 0 | 0 | 3 | 0 | 46 |
-| C | 37 | 0 | 0 | 5 | 0 | 32 |
+| C | 37 | 37 | 0 | 0 | 0 | 0 |
 | Elektronik ve Arduino | 29 | 0 | 0 | 4 | 0 | 25 |
 | Bilgisayar Donanımı | 6 | 0 | 0 | 0 | 0 | 6 |
 
@@ -142,11 +142,43 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 | `python.p03-listeler` | Listeler | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
 | `python.p04-parametreler` | Parametreler | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
 | `python.p07-dosya-okuma-yazma` | Dosya okuma ve yazma | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `c.k02-tamsayi-turleri` | Tam sayı türleri | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `c.k06-isaretci-ve-dizi` | İşaretçi ve dizi | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `c.k08-malloc-ve-free` | malloc ve free | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `c.k09-onislemci` | Önişlemci | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `c.k10-guvenli-metin` | Taşmayan metin | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `c.k00-c-nedir` | C nedir? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 506aff3589f0 |
+| `c.k00-derleme` | Koddan programa | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 3 | 30.12.2026 | 0fced0ef8743 |
+| `c.k01-ilk-program` | İlk program | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 0656c80ca41b |
+| `c.k01-bicim-belirtecleri` | printf ile değer yazma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | cc4eeabdd54e |
+| `c.k01-hata-okuma` | Hata ve uyarıları okuma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 8ee7da28cbe0 |
+| `c.k02-degiskenler` | Değişkenler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 19162f878b00 |
+| `c.k02-tamsayi-turleri` | Tam sayı türleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 02b62c69a349 |
+| `c.k02-ondalik-ve-char` | Ondalık sayı ve karakter | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 897ddd0960ce |
+| `c.k02-aritmetik` | İşlemler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | e5e1bc37796a |
+| `c.k02-scanf` | Klavyeden okuma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 4750c8e2f291 |
+| `c.k03-if` | Karar vermek: if | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | cb48143b9625 |
+| `c.k03-switch` | switch | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 1272c01773d1 |
+| `c.k03-while` | while ve do while | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 7065bfb7906c |
+| `c.k03-for` | for döngüsü | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 335686b421b7 |
+| `c.k04-fonksiyonlar` | Fonksiyon yazmak | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 157209816938 |
+| `c.k04-kapsam-ve-static` | Kapsam ve static | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 3f37df9deca3 |
+| `c.k04-ozyineleme` | Özyineleme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 8b493d99298f |
+| `c.k05-diziler` | Diziler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | af77f1ed722a |
+| `c.k05-metinler` | Metin bir dizidir | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | d8ca0890316b |
+| `c.k05-string-h` | Metin fonksiyonları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | a316428e5dee |
+| `c.k05-satir-okuma` | Satır okuma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | c8584e901a04 |
+| `c.k06-adres-ve-isaretci` | Adres ve işaretçi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 08aa91047e81 |
+| `c.k06-isaretci-parametre` | Fonksiyona adres vermek | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 9b9d413bf59b |
+| `c.k06-isaretci-ve-dizi` | İşaretçi ve dizi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 7986a3fd6c3e |
+| `c.k06-const-isaretci` | const ile söz vermek | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 5f022a2e7a75 |
+| `c.k07-struct` | struct | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | c5a0283b8cb0 |
+| `c.k07-enum-ve-typedef` | enum ve typedef | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 8227e4827206 |
+| `c.k07-bitler` | Bitlerle çalışmak | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 8bbbdeaccfdc |
+| `c.k08-malloc-ve-free` | malloc ve free | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 18b4eece0d55 |
+| `c.k08-buyuyen-dizi` | Büyüyen dizi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 9936388839a8 |
+| `c.k08-bagli-liste` | Bağlı liste | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | fdf1f61c4de5 |
+| `c.k09-dosya` | Dosya okuma ve yazma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 5c728096c160 |
+| `c.k09-onislemci` | Önişlemci | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 758855b0b301 |
+| `c.k09-cok-dosya` | Birden çok dosya | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | bc55f358362b |
+| `c.k10-tanimsiz-davranis` | Tanımsız davranış | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d28b30d8a78b |
+| `c.k10-guvenli-metin` | Taşmayan metin | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | f7f5271da4dd |
+| `c.k10-hata-yonetimi` | Hatayı bildirmek | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d026bb8836ed |
 | `elektronik.e01-guc` | Güç ve ısınma | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
 | `elektronik.e02-gerilim-bolucu` | Gerilim bölücü ve potansiyometre | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
 | `elektronik.e03-kondansator-ve-diyot` | Kondansatör ve diyot | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
@@ -505,41 +537,6 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 - `python.p11-ozyineleme` Özyineleme
 - `python.p11-duzenli-ifadeler` Düzenli ifadeler
 - `python.p11-otomasyon-betigi` Otomasyon betiği
-
-### C
-
-- `c.k00-c-nedir` C nedir?
-- `c.k00-derleme` Koddan programa
-- `c.k01-ilk-program` İlk program
-- `c.k01-bicim-belirtecleri` printf ile değer yazma
-- `c.k01-hata-okuma` Hata ve uyarıları okuma
-- `c.k02-degiskenler` Değişkenler
-- `c.k02-ondalik-ve-char` Ondalık sayı ve karakter
-- `c.k02-aritmetik` İşlemler
-- `c.k02-scanf` Klavyeden okuma
-- `c.k03-if` Karar vermek: if
-- `c.k03-switch` switch
-- `c.k03-while` while ve do while
-- `c.k03-for` for döngüsü
-- `c.k04-fonksiyonlar` Fonksiyon yazmak
-- `c.k04-kapsam-ve-static` Kapsam ve static
-- `c.k04-ozyineleme` Özyineleme
-- `c.k05-diziler` Diziler
-- `c.k05-metinler` Metin bir dizidir
-- `c.k05-string-h` Metin fonksiyonları
-- `c.k05-satir-okuma` Satır okuma
-- `c.k06-adres-ve-isaretci` Adres ve işaretçi
-- `c.k06-isaretci-parametre` Fonksiyona adres vermek
-- `c.k06-const-isaretci` const ile söz vermek
-- `c.k07-struct` struct
-- `c.k07-enum-ve-typedef` enum ve typedef
-- `c.k07-bitler` Bitlerle çalışmak
-- `c.k08-buyuyen-dizi` Büyüyen dizi
-- `c.k08-bagli-liste` Bağlı liste
-- `c.k09-dosya` Dosya okuma ve yazma
-- `c.k09-cok-dosya` Birden çok dosya
-- `c.k10-tanimsiz-davranis` Tanımsız davranış
-- `c.k10-hata-yonetimi` Hatayı bildirmek
 
 ### Elektronik ve Arduino
 

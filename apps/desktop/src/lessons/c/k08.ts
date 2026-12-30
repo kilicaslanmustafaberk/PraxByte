@@ -468,7 +468,10 @@ export const LESSONS = dersler(
         if (d == NULL) return 1;
         d[0] = 3;
         int *y = realloc(d, 2 * sizeof *d);
-        if (y == NULL) return 1;
+        if (y == NULL) {
+            free(d);
+            return 1;
+        }
         y[1] = y[0] + 1;
         printf("%d %d\n", y[0], y[1]);
         free(y);

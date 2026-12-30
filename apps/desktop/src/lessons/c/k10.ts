@@ -308,7 +308,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Biçim metni kullanıcıdan gelmez",
-        'printf(girdi) yazarsan kullanıcı %x ya da %s koyarak bellekten okuma yapabilir. Her zaman printf("%s", girdi) yaz.',
+        'printf(girdi) yazarsan kullanıcı %x ya da %s koyarak bellekten okuma, %n koyarak belleğe yazma yapabilir. Her zaman printf("%s", girdi) yaz.',
         r`
         const char *girdi = "%x %x indirim";
         printf("%s\n", girdi);
@@ -461,14 +461,14 @@ export const LESSONS = dersler(
         k: r`
         #include <string.h>
         char h[4];
-        const char *k = "dört";
+        const char *k = "kule";
         if (strlen(k) ___ sizeof h) {
             printf("reddedildi\n");
         }
         `,
         a: [[">="]],
         c: "reddedildi",
-        n: "UTF-8’de “dört” 5 bayttır; eşitlik de sığmaz demektir.",
+        n: "“kule” 4 bayttır ve sonlandırıcıya yer kalmaz; bu yüzden eşitlik de reddedilir.",
         i: "Eşitliği de kapsa.",
       },
       {

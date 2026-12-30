@@ -89,7 +89,7 @@ export const LESSONS = dersler(
       [
         "C’yi yalnız eski bir dil sanmak",
         "Dil 1970’lerde doğdu ama hâlâ güncellenir.",
-        "Kullandığın her işletim sisteminin çekirdeğinde C vardır.",
+        "Yaygın işletim sistemlerinin çekirdeğinde C vardır.",
       ],
       [
         "main’i farklı adla yazmak",
@@ -266,7 +266,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Derlenmeyen program hiç çalışmaz",
-        "Python hatalı satıra kadar çalışır. C’de tek bir yazım hatası programın tamamını durdurur; ilk printf bile çalışmaz. Aşağıda noktalı virgül eksiktir.",
+        "C’de tek bir yazım hatası programın tamamını durdurur; ilk printf bile çalışmaz. Python da yazım hatası olan dosyayı çalıştırmaz, ama bilinmeyen bir adı ancak o satıra gelince fark eder. C derleyicisi bunu da baştan yakalar. Aşağıda noktalı virgül eksiktir.",
         r`
         #include <stdio.h>
 
@@ -288,7 +288,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Bağlama hatası",
-        "Fonksiyonu bildirip gövdesini yazmazsan derleyici ses çıkarmaz: gövdenin başka bir dosyada olduğunu varsayar. Bağlayıcı onu hiçbir yerde bulamayınca undefined symbol der.",
+        "Fonksiyonu bildirip gövdesini yazmazsan derleyici ses çıkarmaz: gövdenin başka bir dosyada olduğunu varsayar. Bağlayıcı onu hiçbir yerde bulamayınca undefined symbol der. GCC aynı durumda undefined reference yazar.",
         r`
         #include <stdio.h>
 
@@ -346,7 +346,7 @@ export const LESSONS = dersler(
       ],
       [
         "undefined symbol iletisinde yazım hatası aramak",
-        "Bu ileti bağlayıcıdan gelir; satır numarası yoktur.",
+        "Bu ileti bağlayıcıdan gelir; çoğu kez satır numarası yoktur.",
         "Gövdesi yazılmamış ya da adı farklı yazılmış fonksiyonu bul.",
       ],
     ],

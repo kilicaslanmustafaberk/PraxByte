@@ -52,7 +52,7 @@ export const LESSONS = dersler(
         "Yorum yazmak",
         "// satırın sonuna kadar, /* ile */ arası birden çok satırı kapsar. Derleyici yorumları atlar. Yorum, kodun ne yaptığını değil neden öyle yaptığını anlatır.",
         r`
-        // KDV oranı 2024 yılında değişti
+        // Genel KDV oranı 2023 yılında %18’den %20’ye çıktı
         printf("%d\n", 20);
         /* Bu satır
            geçici olarak kapalı:
@@ -292,7 +292,7 @@ export const LESSONS = dersler(
           ["%c", "karakter", "A"],
           ["%s", "metin", "Ada"],
           ["%x", "unsigned int", "Onaltılık: ff"],
-          ["%p", "adres", "İşaretçinin değeri"],
+          ["%p", "adres", "İşaretçinin değeri; (void *) ile verilir"],
         ),
       ),
       bolum(
@@ -331,7 +331,7 @@ export const LESSONS = dersler(
       ],
       [
         "Değerden fazla belirteç yazmak",
-        "Karşılığı olmayan belirteç rastgele değer yazar.",
+        "Karşılığı olmayan belirtecin davranışı tanımsızdır; çoğu kez ilgisiz bir değer yazılır.",
         "Belirteç ve değer sayısını eşitle.",
       ],
       [
@@ -654,7 +654,7 @@ export const LESSONS = dersler(
         `,
         c: "büyük\nbitti",
         n: "Koşul doğru olduğu için ikisi de yazılır; ikinci satır zaten koşula bağlı değildir.",
-        i: "Süslü ayraç yoksa if yalnız bir satırı kapsar.",
+        i: "Süslü ayraç yoksa if yalnız bir komutu kapsar.",
       },
       {
         k: r`
@@ -690,7 +690,7 @@ export const LESSONS = dersler(
         i: "Hangi ayraç açık kaldı?",
       },
       {
-        s: "Ara değeri denetlemek için belirteci yaz.",
+        s: "Ara değeri tek ondalık basamakla yazan belirteci ekle.",
         k: r`
         double ara = 2.5 * 4;
         printf("ara = ___\n", ara);

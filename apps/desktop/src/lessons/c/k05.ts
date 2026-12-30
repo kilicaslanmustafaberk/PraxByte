@@ -334,7 +334,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Türkçe harfler birden çok bayttır",
-        "UTF-8’de ş, ğ, İ gibi harfler iki bayt tutar. strlen harf değil bayt sayar.",
+        "UTF-8’de ş, ğ, İ gibi harfler iki bayt tutar. strlen harf değil bayt sayar. toupper da yalnız tek baytlık harfleri çevirir: i harfini İ değil I yapar, ş harfine dokunmaz.",
         r`
         #include <string.h>
         printf("%zu %zu\n", strlen("kus"), strlen("kuş"));
@@ -786,7 +786,7 @@ export const LESSONS = dersler(
     ayrinti: [
       bolum(
         "Doğru yazana kadar sor",
-        "Satırı oku, çevir, denetle. Yanlışsa uyarıp yeniden sor. Akışta eski girdi kalmadığı için döngü takılmaz.",
+        "Satırı oku, çevir, denetle. Yanlışsa uyarıp yeniden sor. Her okuma yeni bir satır aldığı için döngü takılmaz. Diziye sığmayan uzun bir satırın kalanı ise sonraki okumada gelir.",
         r`
         #include <stdio.h>
         #include <stdlib.h>
@@ -963,7 +963,7 @@ export const LESSONS = dersler(
         c: "500",
         n: "Üçüncü parametre sayı tabanıdır.",
         i: "Günlük hayatta kullandığımız taban.",
-        t: [[0, ["16"], "Onaltılık çözülür: 592."]],
+        t: [[0, ["16"], "Onaltılık çözülür: n 592 olur, ekrana 1184 yazılır."]],
       },
     ],
     kaynaklar: [

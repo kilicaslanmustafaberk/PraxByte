@@ -259,7 +259,7 @@ export const LESSONS = dersler(
         if (fgets(s, sizeof s, f)) printf("%s\n", s);
         fclose(f);
         `,
-        a: [["a"]],
+        a: [["a", "a+"]],
         c: "AB",
         n: "a kipi sona yazar.",
         i: "“Append”.",
@@ -325,7 +325,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Ayraçsız makro tuzağı",
-        "KARE(2 + 1) metin olarak 2 + 1 * 2 + 1 olur ve 5 eder. Parametreyi ve sonucu ayraca alırsan 9 çıkar. Daha iyisi, kısa bir fonksiyon yazmaktır.",
+        "KOTU(2 + 1) metin olarak 2 + 1 * 2 + 1 olur ve 5 eder. Parametreyi ve sonucu ayraca alırsan 9 çıkar. Daha iyisi, kısa bir fonksiyon yazmaktır.",
         r`
         #include <stdio.h>
 
@@ -670,7 +670,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Hangi dosyaya ne yazılır?",
-        "Başlığa gövde ya da değişken tanımı koyarsan onu ekleyen her dosyada bir kopya oluşur ve bağlayıcı “duplicate symbol” der.",
+        "Başlığa gövde ya da değişken tanımı koyarsan onu ekleyen her dosyada bir kopya oluşur ve bağlayıcı “duplicate symbol” der; GCC’nin iletisi “multiple definition of” diye başlar.",
         undefined,
         undefined,
         tablo(

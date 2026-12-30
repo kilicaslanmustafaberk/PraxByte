@@ -352,7 +352,7 @@ export const LESSONS = dersler(
     ayrinti: [
       bolum(
         "Genel değişken",
-        "Fonksiyonların dışında bildirilen değişken bütün dosyada görünür ve kendiliğinden 0 ile başlar. Kolay görünür ama her fonksiyon onu değiştirebileceği için hatanın kaynağını bulmak zorlaşır. Önce parametre ve dönüş değeri kullan.",
+        "Fonksiyonların dışında bildirilen değişken, bildirildiği satırdan dosyanın sonuna kadar görünür ve kendiliğinden 0 ile başlar. Kolay görünür ama her fonksiyon onu değiştirebileceği için hatanın kaynağını bulmak zorlaşır. Önce parametre ve dönüş değeri kullan.",
         r`
         #include <stdio.h>
 

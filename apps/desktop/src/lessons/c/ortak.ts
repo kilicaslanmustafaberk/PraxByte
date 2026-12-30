@@ -45,7 +45,7 @@ export const ders = dersKurucu({
   ters: false,
   harf: true,
   girdiMetni: (g) =>
-    `Kullanıcı sırayla ${g.join(", ")} yazıyor. Program ekrana ne yazar? Kullanıcının yazdıkları çıktıya dahil değildir.`,
+    `Kullanıcı ${g.length > 1 ? "sırayla " : ""}${g.join(", ")} yazıyor. Program ekrana ne yazar? Kullanıcının yazdıkları çıktıya dahil değildir.`,
   ciktiMetni: "Program ekrana ne yazar?",
 });
 

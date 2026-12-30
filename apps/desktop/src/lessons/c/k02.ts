@@ -331,7 +331,7 @@ export const LESSONS = dersler(
       [
         "unsigned ile geriye saymak",
         "i >= 0 koşulu her zaman doğrudur, döngü bitmez.",
-        "Geri sayımda int kullan ya da koşulu i > 0 kur.",
+        "Geri sayımda int kullan ya da koşulu i > 0 kurup gövdede i - 1 yaz.",
       ],
       [
         "int’in her yerde 4 bayt olduğunu varsaymak",
@@ -423,7 +423,7 @@ export const LESSONS = dersler(
         t: [[0, ["int"], "Sekiz milyar int sınırının üstünde."]],
       },
       {
-        s: "Dizinin değil, türün boyutunu yazdır.",
+        s: "short türünün kaç bayt olduğunu yazdır.",
         k: r`printf("%zu\n", ___(short));`,
         a: [["sizeof"]],
         c: "2",
@@ -571,7 +571,7 @@ export const LESSONS = dersler(
           B: "Çıkarma sayı verir.",
           "Hata verir": "char sayıdır; çıkarma yapılabilir.",
         },
-        n: "Harflerin kodları art ardadır.",
+        n: "ASCII’de A’dan Z’ye harflerin kodları art ardadır.",
         i: "65 ve 66.",
       },
       {
@@ -778,7 +778,7 @@ export const LESSONS = dersler(
         s: "n çift mi diye nasıl sorulur?",
         d: "n % 2 == 0",
         y: {
-          "n / 2 == 0": "Bu yalnız n 0 ya da 1 iken doğrudur.",
+          "n / 2 == 0": "Bu yalnız n -1, 0 ya da 1 iken doğrudur.",
           "n % 2 == 1": "Bu tek sayıyı bulur.",
         },
         n: "Çift sayının 2’ye bölümünden kalan 0’dır.",
@@ -834,7 +834,7 @@ export const LESSONS = dersler(
         printf("%d %d\n", n % 10, n / 10);
         `,
         c: "2 48",
-        n: "10’a bölümden kalan son basamaktır; bölüm kalanını atar.",
+        n: "10’a bölümden kalan son basamaktır; 10’a bölmek son basamağı atar.",
         i: "Son basamak nasıl ayrılır?",
         t: [["2 48.2", "Tam sayı bölmesinde kesir olmaz."]],
       },
@@ -908,7 +908,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Okundu mu?",
-        "scanf kaç değer okuyabildiğini döndürür. Kullanıcı sayı yerine harf yazarsa 0 döner ve değişken değişmez. Dönüş değerini denetlemeden kullanmak, rastgele değerle hesap yapmak demektir.",
+        "scanf kaç değer okuyabildiğini döndürür. Kullanıcı sayı yerine harf yazarsa 0 döner ve değişken değişmez. Hiçbir şey okunamadan girdi biterse eksi bir sayı olan EOF döner. Sonucu 1 ile karşılaştırmak iki durumu da yakalar. Dönüş değerini denetlemeden kullanmak, rastgele değerle hesap yapmak demektir.",
         r`
         int adet = 0;
         if (scanf("%d", &adet) == 1) {

@@ -114,7 +114,7 @@ export const LESSONS = dersler(
       ],
       [
         "Süslü ayraç yazmamak",
-        "Yalnız ilk satır koşula bağlanır.",
+        "Yalnız ilk komut koşula bağlanır.",
         "Tek satırda bile süslü ayraç koy.",
       ],
     ],
@@ -127,7 +127,7 @@ export const LESSONS = dersler(
         s: "if (x) hangi durumda çalışır?",
         d: "x 0’dan farklıysa",
         y: {
-          "x 1 ise yalnız": "Eksiler ve öteki sayılar da doğru sayılır.",
+          "yalnız x 1 ise": "Eksiler ve öteki sayılar da doğru sayılır.",
           "x tanımlıysa": "Değeri önemlidir, tanımı değil.",
         },
         n: "0 yanlış, ötekiler doğrudur.",
@@ -559,7 +559,8 @@ export const LESSONS = dersler(
         do {
             printf("1-5 arası: ");
             if (scanf("%d", &n) != 1) {
-                break;
+                printf("Sayı bekliyordum\n");
+                return 1;
             }
         } while (n < 1 || n > 5);
         printf("Seçilen %d\n", n);

@@ -107,7 +107,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Boyut, üyelerin toplamından büyük olabilir",
-        "İşlemci int’i 4’ün katı adreste ister; derleyici araya boş bayt koyar. Buna hizalama dolgusu denir. Dosyaya yazarken bu yüzden sizeof kullanılır, elle toplanmaz.",
+        "İşlemci int’i 4’ün katı adreste ister; derleyici araya boş bayt koyar. Buna hizalama dolgusu denir. Dosyaya yazarken bu yüzden sizeof kullanılır, elle toplanmaz. Dosya başka bir bilgisayarda okunacaksa üyeleri tek tek yazmak daha güvenlidir.",
         r`
         #include <stdio.h>
 
@@ -544,7 +544,7 @@ export const LESSONS = dersler(
           [
             0,
             ["#define"],
-            "Yer değişirdi ve satır noktalı virgülle bozulurdu.",
+            "#define ile önce Bayt, sonra karşılığı yazılırdı ve sona noktalı virgül konmazdı.",
           ],
         ],
       },
@@ -680,7 +680,7 @@ export const LESSONS = dersler(
       ],
     ],
     gercek: [
-      "Arduino’da PORTB |= 1 << 5; satırı 13 numaralı pini açar.",
+      "Arduino Uno’da PORTB |= 1 << 5; satırı 13 numaralı pini açar.",
       "IP adresinin ağ kısmı alt ağ maskesiyle & yapılarak bulunur.",
     ],
     kavram: [
@@ -780,7 +780,7 @@ export const LESSONS = dersler(
         ],
       },
       {
-        s: "Sayıyı 8’e kaydırarak böl.",
+        s: "Sayıyı kaydırarak 8’e böl.",
         k: r`printf("%u\n", 80u ___ 3);`,
         a: [[">>"]],
         c: "10",
