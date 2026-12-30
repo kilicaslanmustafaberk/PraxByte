@@ -216,18 +216,41 @@ export function useGecmisState<T>(ad: string, baslangic: T | (() => T)) {
   return durum;
 }
 
-/** Yerini tutan `data-yukleniyor` işareti duran, yani henüz çizilmemiş bir bölüm var mı (en çok 2 sn)? */
-const icerikBekleniyor = (tur: number) =>
-  tur < 40 && document.querySelector("[data-yukleniyor]") !== null;
+/** Yerini tutan `data-yukleniyor` işareti duran, yani henüz çizilmemiş bir bölüm var mı? */
+const eksikBolum = () => document.querySelector("[data-yukleniyor]") !== null;
+
+/** Konum vermek için eksik bölüm en çok 2 sn beklenir; bölüm daha geç gelirse konum yeniden verilir. */
+const ILK_BEKLEYIS = 40;
+/** Geç gelen bölüm en çok 15 sn izlenir. */
+const SON_TUR = 300;
+
+/** Öğrenci kendisi kaydırır, tıklar ya da tuşa basarsa `dur` çağrılır; dönen işlev dinlemeyi bitirir. */
+function dokununca(dur: () => void): () => void {
+  const olaylar = ["wheel", "pointerdown", "keydown"] as const;
+  for (const o of olaylar) window.addEventListener(o, dur, true);
+  return () => {
+    for (const o of olaylar) window.removeEventListener(o, dur, true);
+  };
+}
 
 /** Kaydırma konumunu, geç yüklenen bölümler yerine oturunca verir. */
-export function kaydirmaVer(kap: () => HTMLElement | null, y: number, tur = 0) {
-  if (icerikBekleniyor(tur)) {
-    window.setTimeout(() => kaydirmaVer(kap, y, tur + 1), 50);
-    return;
-  }
-  const e = kap();
-  if (e) e.scrollTop = y;
+export function kaydirmaVer(kap: () => HTMLElement | null, y: number) {
+  let tur = 0;
+  let zaman = 0;
+  const birak = dokununca(() => dur());
+  const dur = () => {
+    window.clearTimeout(zaman);
+    birak();
+  };
+  const dene = () => {
+    const eksik = eksikBolum();
+    const e = kap();
+    if (e && (!eksik || tur >= ILK_BEKLEYIS)) e.scrollTop = y;
+    tur += 1;
+    if (eksik && tur < SON_TUR) zaman = window.setTimeout(dene, 50);
+    else dur();
+  };
+  dene();
 }
 
 /**
@@ -243,12 +266,13 @@ export function gorunumuGeriYukle(): (() => void) | undefined {
   let bolumler = d.bolumler;
   let tur = 0;
   let zaman = 0;
-  const olaylar = ["wheel", "pointerdown", "keydown"] as const;
+  const birak = dokununca(() => dur());
   const dur = () => {
     window.clearTimeout(zaman);
-    for (const o of olaylar) window.removeEventListener(o, dur, true);
+    birak();
   };
   const dene = () => {
+    const eksik = eksikBolum();
     const acilir = [
       ...document.querySelectorAll<HTMLDetailsElement>(".pb-content details"),
     ].filter((e) => !e.closest(".pb-sozluk"));
@@ -260,20 +284,19 @@ export function gorunumuGeriYukle(): (() => void) | undefined {
       if (e) e.open = acik;
       return !e;
     });
-    // Geç gelen bölüm sayfayı uzatmadan konum verilirse, bölüm gelince konum onun boyu kadar kayar.
-    if (!icerikBekleniyor(tur))
+    // Eksik bölüm gelince konum onun boyu kadar kayar; bu yüzden bölüm gelene kadar yeniden verilir.
+    if (!eksik || tur >= ILK_BEKLEYIS)
       kalan = kalan.filter(([s, sira, y]) => {
         const e = document.querySelectorAll(s)[sira];
         if (!e || e.scrollHeight - e.clientHeight < y - 1) return true;
         e.scrollTop = y;
-        return Math.abs(e.scrollTop - y) > 1;
+        return eksik || Math.abs(e.scrollTop - y) > 1;
       });
     tur += 1;
-    if ((kalan.length || bolumler.length) && tur < 60)
+    if ((kalan.length || bolumler.length) && tur < (eksik ? SON_TUR : 60))
       zaman = window.setTimeout(dene, 50);
     else dur();
   };
-  for (const o of olaylar) window.addEventListener(o, dur, true);
   dene();
   return dur;
 }

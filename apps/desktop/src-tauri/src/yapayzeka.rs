@@ -1189,6 +1189,10 @@ mod tests {
                     }
                     std::thread::sleep(Duration::from_millis(5));
                 }
+                // Soket birden bırakılırsa Windows ara sıra temiz bitiş yerine 10054 verir;
+                // önce yazma yönü kapanır, sonra istemcinin kapatması beklenir.
+                let _ = s.shutdown(std::net::Shutdown::Write);
+                let _ = std::io::copy(&mut r, &mut std::io::sink());
             }
         });
         let y = YapayZeka::yeni(None);

@@ -74,8 +74,11 @@ async function dosyalar(t) {
 	gecti("tek tıkla düzenlenebilir kopya; çalıştırılamayan dosyada editör bütün alanı kullanır");
 	// Kayıt durumları
 	await t.d(`document.querySelector(".cm-content").focus()`);
+	// Otomatik kayıt 650 ms sonra başlar; yoğun bilgisayarda "Değiştirildi" sorulmadan geçebilir.
+	// Bu yüzden anlık yazı yerine görünen bütün durumlar kaydedilir.
+	await t.d(`(window.__durumlar = [], new MutationObserver(() => __durumlar.push(${t.q(".cpp-kayit")}?.innerText)).observe(document.body, { childList: true, subtree: true, characterData: true }), 1)`);
 	await t.yaz("// öğrenci ığş\n");
-	assert.equal(await t.d(`${t.q(".cpp-kayit")}.innerText`), "Değiştirildi");
+	await t.bekle(`__durumlar.includes("Değiştirildi")`);
 	await t.tus("s", 2);
 	await t.bekle(`${t.q(".cpp-kayit")}.innerText === "Kaydedildi"`);
 	assert.ok(await t.d(`__taklit.d.taslaklar["cpp-iki-sayi-toplam"].code.includes("öğrenci ığş")`));

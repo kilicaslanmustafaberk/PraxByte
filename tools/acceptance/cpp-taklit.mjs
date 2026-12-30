@@ -384,7 +384,7 @@ function sahteArkaUc({ sqlAdres, izin, ornekler, senaryo, dosyalar, paketHatasi,
 	};
 }
 
-export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, paketHatasi = null, ogrenciHatasi = null, sqlAdres = null, gorunum, w = 1920, h = 1080, olcek = 0 } = {}) {
+export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, paketHatasi = null, ogrenciHatasi = null, sqlAdres = null, gecikme = null, gorunum, w = 1920, h = 1080, olcek = 0 } = {}) {
 	// olcek: Windows ekran ölçeği (1.25 gibi). CDP öykünmesi kenarlık yuvarlamasını değiştirmediği için tarayıcıya açılışta verilir.
 	// Vite, masaüstü projesinin kendi bağımlılığıdır; oradan yüklenir.
 	const { createServer } = await import(
@@ -394,6 +394,12 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, pake
 		root: masaustu, configFile: join(masaustu, "vite.config.ts"), logLevel: "error",
 		// Eşzamanlı derleme ve dosya değişimleri çalışan sınamanın sayfasını yenilemesin.
 		server: { host: "127.0.0.1", port: 0, strictPort: false, hmr: false, watch: null },
+		// gecikme: { yol, ms } verilen modül, yavaş bilgisayardaki gibi her istekte geç gelir.
+		plugins: gecikme ? [{
+			name: "gecikme",
+			configureServer: (s) => void s.middlewares.use((istek, _, sonra) =>
+				istek.url.includes(gecikme.yol) ? setTimeout(sonra, gecikme.ms) : sonra()),
+		}] : [],
 	});
 	await server.listen();
 	const adres = `http://127.0.0.1:${server.httpServer.address().port}/`;

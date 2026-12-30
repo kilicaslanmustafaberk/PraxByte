@@ -543,8 +543,8 @@ async function baglar() {
 }
 
 /** 0.9.4: laboratuvardan ya da başka sayfadan dönünce ders, geç yüklenen bölüme rağmen aynı yerde açılır. */
-async function konum() {
-	const t = await taklitAc({ gorunum: { screen: "lessons", lesson: "cpp.c02-cin" }, w: 1366, h: 768 });
+async function konum(gecikme = null) {
+	const t = await taklitAc({ gorunum: { screen: "lessons", lesson: "cpp.c02-cin" }, w: 1366, h: 768, gecikme });
 	const dugme = `document.querySelector("[data-cpp-ornek=iki-sayi-toplam]")`;
 	const ust = () => t.d(`Math.round(${dugme}.getBoundingClientRect().top)`);
 	const bekle = (ms) => t.d(`new Promise((r) => setTimeout(r, ${ms}))`);
@@ -572,11 +572,14 @@ async function konum() {
 		const geri = await ust();
 		assert.ok(Math.abs(geri - once) <= 40, `Geri ile dönüşte düğme ${once} → ${geri}`);
 		assert.deepEqual(t.hatalar, []);
-		return "ders konumu: laboratuvardan ve Geri ile dönüşte korunur";
+		return `ders konumu: laboratuvardan ve Geri ile dönüşte korunur${gecikme ? "; üstteki bölüm 4 saniye geç gelse de" : ""}`;
 	} finally { await t.kapat(); }
 }
 
-const senaryolar = { konum, baglar, notlar, yanlislar, degisen, pratik, yarim, ilerleme, sozluk, karsilastirma, arama };
+/** 0137: üstteki etkileşimli bölüm 2 saniyelik ilk bekleyişten sonra gelirse konum onun boyu kadar kayıyordu. */
+const gecKonum = () => konum({ yol: "/etkilesim/Etkilesim.tsx", ms: 4000 });
+
+const senaryolar = { konum: () => konum(), gecKonum, baglar, notlar, yanlislar, degisen, pratik, yarim, ilerleme, sozluk, karsilastirma, arama };
 const istenen = process.argv.slice(3);
 const sonuc = await Promise.allSettled(
 	Object.entries(senaryolar).filter(([ad]) => !istenen.length || istenen.includes(ad)).map(([ad, f]) => f().catch((e) => { throw Error(`${ad}: ${e.message}`); })),
