@@ -37,6 +37,44 @@ pub struct Rapor {
     pub secim_yapildi: bool,
     pub yazma_basladi: bool,
     pub bayt: usize,
+    /// Windows'un ortak iletişim kutusu hata kodu; sıfır hata olmadığını gösterir.
+    pub pencere_hatasi: u32,
+    /// Seçicinin açık kaldığı süre.
+    pub sure_ms: u64,
+}
+
+impl Rapor {
+    /// Tanı satırı: yalnız aşama, kod ve süre. Dosya adı, yol ve içerik yazılmaz.
+    pub fn tani(&self) -> String {
+        format!(
+            "kurtarma bitti {:?} kapandi={} secim={} yazma={} kod={:#x} ms={}",
+            self.sonuc,
+            self.secici_kapandi,
+            self.secim_yapildi,
+            self.yazma_basladi,
+            self.pencere_hatasi,
+            self.sure_ms
+        )
+    }
+}
+
+/// Çağıran iş parçacığının COM kipi. Aralıklı takılmanın iş parçacığıyla ilgisi ancak bununla ayrılabilir.
+pub fn com_kipi() -> &'static str {
+    use windows_sys::Win32::System::Com::{
+        APTTYPE_MAINSTA, APTTYPE_MTA, APTTYPE_STA, CoGetApartmentType,
+    };
+    let (mut tur, mut nitelik) = (0, 0);
+    // SAFETY: İki çıkış alanı da çağrı boyunca geçerlidir.
+    if unsafe { CoGetApartmentType(&raw mut tur, &raw mut nitelik) } < 0 {
+        return "hazir-degil";
+    }
+    match tur {
+        APTTYPE_STA | APTTYPE_MAINSTA => "sta",
+        // Nitelik 1: iş parçacığı kendisi hazırlanmadı, süreçteki ortak kipi kullanıyor.
+        APTTYPE_MTA if nitelik == 1 => "ortuk-mta",
+        APTTYPE_MTA => "mta",
+        _ => "diger",
+    }
 }
 
 fn hata(e: &std::io::Error) -> Sonuc {
@@ -105,7 +143,10 @@ pub fn save(owner: usize, baslik: &str, code: &str) -> Rapor {
         secim_yapildi: false,
         yazma_basladi: false,
         bayt: code.len(),
+        pencere_hatasi: 0,
+        sure_ms: 0,
     };
+    let basla = std::time::Instant::now();
     let mut name = vec![0u16; 32768];
     let title: Vec<_> = baslik.encode_utf16().chain([0]).collect();
     let filter: Vec<_> = "Metin (*.txt)\0*.txt\0\0".encode_utf16().collect();
@@ -126,9 +167,12 @@ pub fn save(owner: usize, baslik: &str, code: &str) -> Rapor {
         ..Default::default()
     };
     // SAFETY: Modal çağrı bitene kadar tüm UTF-16 tamponları ve pencere tanıtıcısı geçerli.
-    if unsafe { GetSaveFileNameW(dialog) } == 0 {
+    let secildi = unsafe { GetSaveFileNameW(dialog) } != 0;
+    rapor.sure_ms = basla.elapsed().as_millis() as u64;
+    if !secildi {
         // SAFETY: Son ortak iletişim kutusunun hata kodu aynı iş parçacığında okunur.
-        if unsafe { CommDlgExtendedError() } == 0 {
+        rapor.pencere_hatasi = unsafe { CommDlgExtendedError() };
+        if rapor.pencere_hatasi == 0 {
             rapor.secici_kapandi = true;
             rapor.sonuc = Sonuc::Iptal;
         }
@@ -230,6 +274,23 @@ mod tests {
         let r = write_copy(&yol, "0123456789", |f, b| f.write_all(&b[..4]));
         assert_eq!(r, (Sonuc::Yazilamadi, true));
         assert!(!yol.exists());
+    }
+
+    #[test]
+    fn tani_satiri_yalniz_asama_ve_sayi_tasir() {
+        let r = Rapor {
+            sonuc: Sonuc::GecersizKonum,
+            secici_kapandi: true,
+            secim_yapildi: true,
+            yazma_basladi: false,
+            bayt: 12,
+            pencere_hatasi: 0x3003,
+            sure_ms: 40,
+        };
+        assert_eq!(
+            r.tani(),
+            "kurtarma bitti GecersizKonum kapandi=true secim=true yazma=false kod=0x3003 ms=40"
+        );
     }
 
     #[test]

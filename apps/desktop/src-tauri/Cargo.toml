@@ -61,6 +61,8 @@ windows-sys = { version = "=0.61.2", features = [
     "Win32_Foundation",
     "Win32_Security",
     "Win32_Security_Cryptography",
+    # Tarayıcı açan iş parçacığının COM hazırlığı ve dosya penceresi tanısı (0137).
+    "Win32_System_Com",
     "Win32_System_JobObjects",
     "Win32_System_Threading",
     # Model indirmeden önce boş yer ve donanım okunur (0.9.7).

@@ -46,6 +46,33 @@ pub async fn bildirim_kaydet(
     .map_err(|_| ())
 }
 
+/// İş parçacığının COM hazırlığı; yalnız kendi yaptığı hazırlığı geri alır. Havuzdaki iş parçacığı böylece
+/// sonraki işe başlangıçtaki hâliyle döner.
+#[cfg(windows)]
+struct Com(bool);
+
+#[cfg(windows)]
+impl Com {
+    fn hazirla() -> Self {
+        use windows_sys::Win32::System::Com::{
+            COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoInitializeEx,
+        };
+        let kip = (COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) as u32;
+        // SAFETY: Ayrılmış işaretçi boş olmalıdır; başarılı her çağrı Drop içinde bir kez kapatılır.
+        Self(unsafe { CoInitializeEx(std::ptr::null(), kip) } >= 0)
+    }
+}
+
+#[cfg(windows)]
+impl Drop for Com {
+    fn drop(&mut self) {
+        if self.0 {
+            // SAFETY: Aynı iş parçacığındaki başarılı CoInitializeEx çağrısının eşidir.
+            unsafe { windows_sys::Win32::System::Com::CoUninitialize() };
+        }
+    }
+}
+
 #[cfg(windows)]
 #[tauri::command]
 pub async fn bildirim_sayfasi(sablon: Sablon) -> Result<(), ()> {
@@ -53,6 +80,8 @@ pub async fn bildirim_sayfasi(sablon: Sablon) -> Result<(), ()> {
     let genis = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
     tauri::async_runtime::spawn_blocking(move || {
         let (ac, yol) = (genis("open"), genis(adres(sablon)));
+        // Microsoft, tarayıcı açan çağrıdan önce COM'un tek iş parçacıklı kipte hazırlanmasını önerir.
+        let com = Com::hazirla();
         // SAFETY: İki metin de sıfırla biter ve çağrı bitene kadar geçerlidir; diğer işaretçiler boştur.
         let sonuc = unsafe {
             ShellExecuteW(
@@ -64,6 +93,7 @@ pub async fn bildirim_sayfasi(sablon: Sablon) -> Result<(), ()> {
                 SW_SHOWNORMAL,
             )
         };
+        drop(com);
         // Windows, 32'den büyük değeri başarı sayar.
         if sonuc as usize > 32 { Ok(()) } else { Err(()) }
     })
@@ -74,6 +104,21 @@ pub async fn bildirim_sayfasi(sablon: Sablon) -> Result<(), ()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    fn com_hazirligi_is_bitince_geri_alinir() {
+        std::thread::spawn(|| {
+            let once = crate::recovery::com_kipi();
+            let com = Com::hazirla();
+            assert_eq!(crate::recovery::com_kipi(), "sta");
+            drop(com);
+            assert_ne!(once, "sta");
+            assert_ne!(crate::recovery::com_kipi(), "sta");
+        })
+        .join()
+        .unwrap();
+    }
 
     #[test]
     fn sayfalar_yalniz_projenin_kendi_bildirim_sayfasidir() {

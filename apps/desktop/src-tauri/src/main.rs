@@ -202,19 +202,20 @@ async fn recovery_copy(window: WebviewWindow, code: String) -> Result<recovery::
     #[cfg(windows)]
     {
         let owner = window.hwnd().map_err(|_| ())?.0 as usize;
+        let klasor = window.state::<AppState>().settings_dir.clone();
         let rapor = tauri::async_runtime::spawn_blocking(move || {
+            // Başlangıç ayrı yazılır: pencere hiç dönmezse hangi aşamada kalındığı görünür.
+            kapanis_tanisi(
+                klasor.as_deref(),
+                &format!("kurtarma basladi com={}", recovery::com_kipi()),
+            );
             recovery::save(owner, recovery::KURTARMA, &code)
         })
         .await
         .map_err(|_| ())?;
         // Yalnız aşama adları yazılır; dosya adı ve içerik yazılmaz.
-        if rapor.sonuc != recovery::Sonuc::Yazildi && rapor.sonuc != recovery::Sonuc::Iptal {
-            let state = window.state::<AppState>();
-            kapanis_tanisi(
-                state.settings_dir.as_deref(),
-                &format!("kurtarma {:?}", rapor.sonuc),
-            );
-        }
+        let state = window.state::<AppState>();
+        kapanis_tanisi(state.settings_dir.as_deref(), &rapor.tani());
         Ok(rapor)
     }
     #[cfg(not(windows))]

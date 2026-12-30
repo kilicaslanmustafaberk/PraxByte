@@ -37,10 +37,9 @@ function Check-Database([string]$action) {
 function Snap([string]$tag) {
     [void][Win]::Capture($script:h,(Join-Path $ShotDir "0011-$tag.png"))
 }
-function Save-TestCopy {
-    # Yalnız başlattığımız uygulamanın Windows iletişim kutusu. Pano kullanılmaz.
-    PressButton 'Farklı kaydet'
-    Rec 'kurtarma_istegi' $true
+# Seçici yalnız bizim başlattığımız sürecin pencereleri içinde aranır; masaüstündeki öteki pencereler taranmaz.
+# Önceki iptal denemesi bütün masaüstünü tarıyordu: tek tarama bile 3 saniyelik sınırı doldurabiliyordu.
+function Find-Selector([int]$ms) {
     if (-not ('TestPopup' -as [type])) { Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
@@ -51,23 +50,35 @@ public static class TestPopup {
 }
 '@
     }
-    $dlg = $null
     $watch = [Diagnostics.Stopwatch]::StartNew()
-    while (-not $dlg -and $watch.ElapsedMilliseconds -lt 6000) {
+    $bakis = 0
+    do {
+        $bakis++
         $popup = [TestPopup]::GetLastActivePopup($script:h)
-        if($popup -eq $script:h) { $popup = [TestPopup]::GetWindow($script:h,6) }
+        if ($popup -eq $script:h) { $popup = [TestPopup]::GetWindow($script:h,6) }
         if ($popup -ne [IntPtr]::Zero -and $popup -ne $script:h) {
-            $win = [Windows.Automation.AutomationElement]::FromHandle($popup)
-            if ($win.Current.ProcessId -eq $script:p.Id -and $win.Current.ClassName -eq '#32770' -and $win.Current.Name -like 'Kurtarma kopyası*') { $dlg = $win }
+            $win = $null
+            try { $win = [Windows.Automation.AutomationElement]::FromHandle($popup) } catch { }
+            if ($win -and $win.Current.ProcessId -eq $script:p.Id -and $win.Current.ClassName -eq '#32770' -and $win.Current.Name -like 'Kurtarma kopyası*') {
+                Rec 'secici_acilma_ms' $watch.ElapsedMilliseconds
+                return @{ pencere = $win; tutamac = $popup }
+            }
         }
-        Start-Sleep -Milliseconds 200
-    }
-    if (-not $dlg) {
-        Rec 'secici_acildi' $false
-        Rec 'secici_hata' ((Has '*Kopya oluşturulamadı*') -or (Has '*kaydetme penceresi açılamadı*'))
-        Rec 'secici_sahibi' ($null -ne $win -and $win.Current.ProcessId -eq $script:p.Id)
-        throw 'Dosya seçici bulunamadı.'
-    }
+        Start-Sleep -Milliseconds 100
+    } while ($watch.ElapsedMilliseconds -lt $ms)
+    # Uygulama isteği aldı mı, pencere mi açılmadı? İkisi bu satırlardan ayrılır.
+    Rec 'secici_acilmadi' ([ordered]@{ bakis = $bakis; ms = $watch.ElapsedMilliseconds; tani = (Read-CopyTrace); uygulama_hatasi = [bool]((Has '*Kopya oluşturulamadı*') -or (Has '*kaydetme penceresi açılamadı*')) })
+    return @{ pencere = $null; tutamac = [IntPtr]::Zero }
+}
+function Read-CopyTrace { @(Get-ChildItem -LiteralPath $WorkDir -Recurse -File -Filter 'kapanis-tanisi.txt' | ForEach-Object { Get-Content -LiteralPath $_.FullName -Encoding UTF8 } | Where-Object { $_ -like '*kurtarma*' }) }
+function Save-TestCopy {
+    # Yalnız başlattığımız uygulamanın Windows iletişim kutusu. Pano kullanılmaz.
+    PressButton 'Farklı kaydet'
+    Rec 'kurtarma_istegi' $true
+    $bulunan = Find-Selector 6000
+    $dlg = $bulunan.pencere
+    $popup = $bulunan.tutamac
+    if (-not $dlg) { throw 'Dosya seçici bulunamadı.' }
     $dest = Join-Path $WorkDir 'kurtarma.txt'
     $sent = $false
     foreach ($id in 'FileNameControlHost','1148','1152') {
@@ -132,7 +143,7 @@ public static class TestPopup {
     $asama.bildirim_iptal = [bool](Has '*Dosya seçimi iptal edildi*')
     $asama.bildirim_hata = [bool]((Has '*Kopya oluşturulamadı*') -or (Has '*üzerine yazılmadı*') -or (Has '*yazma iznin yok*') -or (Has '*Diskte yer kalmadığı*') -or (Has '*Bu konuma kaydedilemez*') -or (Has '*kaydetme penceresi açılamadı*'))
     $asama.asil_hata_suruyor = [bool](Has 'Kaydedilemedi')
-    $asama.tani = @(Get-ChildItem -LiteralPath $WorkDir -Recurse -File -Filter 'kapanis-tanisi.txt' | ForEach-Object { Get-Content -LiteralPath $_.FullName -Encoding UTF8 } | Where-Object { $_ -like '*kurtarma*' })
+    $asama.tani = Read-CopyTrace
     Rec 'kurtarma_asamalari' $asama
     Verify-Step 'Seçici kapandı' $asama.secici_kapandi
     Verify-Step 'Kopya dosyası oluştu' $asama.dosya_olustu
@@ -145,9 +156,9 @@ public static class TestPopup {
 function Cancel-TestCopy {
     # Seçici açılıp Esc ile iptal edilir: dosya oluşmamalı, asıl hata ve veritabanı aynı kalmalı.
     PressButton 'Farklı kaydet'
-    if (-not (Wait-Win { @([Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ClassNameProperty,'#32770'))) | Where-Object { $_.Current.ProcessId -eq $script:p.Id -and $_.Current.Name -like 'Kurtarma kopyası*' }).Count -gt 0 } 'iptal_secici_ms')) { throw 'İptal denemesinde seçici açılmadı.' }
-    $sec = @([Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ClassNameProperty,'#32770'))) | Where-Object { $_.Current.ProcessId -eq $script:p.Id -and $_.Current.Name -like 'Kurtarma kopyası*' })[0]
-    if (-not [PraxPerf.Native]::SendKey([IntPtr]$sec.Current.NativeWindowHandle,[uint16[]]@(),[uint16]$VK.Esc)) { throw 'İptal tuşu gönderilemedi.' }
+    $sec = Find-Selector 3000
+    if (-not $sec.pencere) { throw 'İptal denemesinde seçici açılmadı.' }
+    if (-not [PraxPerf.Native]::SendKey($sec.tutamac,[uint16[]]@(),[uint16]$VK.Esc)) { throw 'İptal tuşu gönderilemedi.' }
     Verify-Step 'İptal bildirimi' (WaitHas '*Dosya seçimi iptal edildi*')
     Verify-Step 'İptalde dosya oluşmadı' (-not [IO.File]::Exists((Join-Path $WorkDir 'kurtarma.txt')))
     Verify-Step 'İptalden sonra asıl hata sürüyor' (Has 'Kaydedilemedi')
