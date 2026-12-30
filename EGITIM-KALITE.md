@@ -8,11 +8,11 @@ Otomatik denetimin geçmesi dersin doğru olduğunu göstermez. Yapay zekâ ince
 
 | Durum | Ders |
 |---|---:|
-| Ayrıntılı incelenmedi | 63 |
+| Ayrıntılı incelenmedi | 0 |
 | Kısmen okundu (yapay zekâ) | 0 |
-| Baştan sona incelendi (yapay zekâ) | 444 |
+| Baştan sona incelendi (yapay zekâ) | 511 |
 | İçerik değişti, yeniden incelenmeli | 0 |
-| Eski kayıt: hangi içeriğin okunduğu belli değil | 4 |
+| Eski kayıt: hangi içeriğin okunduğu belli değil | 0 |
 | İnsan onayladı | 0 |
 | **Toplam** | **511** |
 
@@ -22,7 +22,7 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 
 | Eğitim | Ders | Baştan sona incelenen | Kısmen | Yeniden incelenecek | İnsan onaylı | Hiç incelenmeyen |
 |---|---:|---:|---:|---:|---:|---:|
-| Assembly 8086 | 67 | 0 | 0 | 4 | 0 | 63 |
+| Assembly 8086 | 67 | 67 | 0 | 0 | 0 | 0 |
 | C++ | 90 | 90 | 0 | 0 | 0 | 0 |
 | SQL ve T-SQL | 65 | 65 | 0 | 0 | 0 | 0 |
 | JavaScript | 60 | 60 | 0 | 0 | 0 | 0 |
@@ -37,10 +37,73 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 
 | Ders | Başlık | Durum | Kaynak | Kod | Soru | Görsel | İnsan | Hata | Tarih | İçerik özeti |
 |---|---|---|---|---|---|---|---|---:|---|---|
-| `asm8086.a08-cmp-test` | CMP ve TEST | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `asm8086.a08-atlamalar` | JMP ve koşullu atlamalar | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `asm8086.a14-yigin` | Yığın, PUSH ve POP | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `asm8086.a16-kesme` | Kesme mekanizması ve kesme tablosu | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `asm8086.a00-program-ve-islemci` | Program, işlemci ve komut | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | a19997004f24 |
+| `asm8086.a00-yurutme-sirasi` | Komutların sırayla yürütülmesi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f13ba498e196 |
+| `asm8086.a00-satir-yapisi` | Assembly satırının yapısı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 49bd5621c973 |
+| `asm8086.a00-egitim-ortami` | Eğitim ortamı ve program iskeleti | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 57dac09cf79b |
+| `asm8086.a01-bit-bayt-sozcuk` | Bit, bayt ve sözcük | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 815197330337 |
+| `asm8086.a01-ikilik-onaltilik` | İkilik ve onaltılık sayılar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 16cf6afce6d0 |
+| `asm8086.a01-isaretli-isaretsiz` | İşaretli ve işaretsiz yorum | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0629370f9455 |
+| `asm8086.a01-mantik-temeli` | Mantık işlemlerinin temeli | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | a40e7dfe3805 |
+| `asm8086.a02-genel-yazmaclar` | Genel amaçlı yazmaçlar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 7d664fa2ca6e |
+| `asm8086.a02-isaretci-indis` | İşaretçi ve indis yazmaçları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 106ef8360b1a |
+| `asm8086.a02-segment-ip-flags` | Segment yazmaçları, IP ve bayraklar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 5d3dac1bb102 |
+| `asm8086.01-mov` | MOV: hedef, kaynak ve kopyalama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 69307d14f5cb |
+| `asm8086.a03-boyut` | 8 ve 16 bitlik aktarım | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 05d49599ff18 |
+| `asm8086.a03-gecersiz-bicimler` | Geçersiz MOV biçimleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 3aeba403d55d |
+| `asm8086.a04-add` | ADD: toplama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 5e1e1652a120 |
+| `asm8086.a04-bayraklar` | Durum bayrakları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 81a642ab6828 |
+| `asm8086.a05-sub` | SUB ve ödünç | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 8897bd643e09 |
+| `asm8086.a05-neg` | NEG ile işaret değiştirme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 79a484619ec9 |
+| `asm8086.a06-inc` | INC ve elde bayrağı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | fc7e7fcef5cb |
+| `asm8086.a07-dec` | DEC ve sıfır geçişi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 5c1b706ab16a |
+| `asm8086.birlesik-aktarim-aritmetik` | Aktarım ve aritmetik bir arada | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 3858240c95c9 |
+| `asm8086.a08-cmp-test` | CMP ve TEST | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 2e1b2b5ef5f1 |
+| `asm8086.a08-atlamalar` | JMP ve koşullu atlamalar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f42aaccacaa1 |
+| `asm8086.a08-karar-kaliplari` | Karar kalıpları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 4d60343bf2f8 |
+| `asm8086.a09-loop` | LOOP ile sayaçlı döngü | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 105193e21380 |
+| `asm8086.a09-jcxz-loopx` | JCXZ, LOOPE ve LOOPNE | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | d2aeff1de300 |
+| `asm8086.a09-dongu-kaliplari` | Döngü kalıpları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | db320e507093 |
+| `asm8086.birlesik-karar-dongu` | Karar ve döngü bir arada | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 7eea0d778fe5 |
+| `asm8086.a10-bellek-duzeni` | Bellek düzeni ve bayt sırası | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 135392503273 |
+| `asm8086.a10-segment-ofset` | Segment ve ofset | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 487fa10c8127 |
+| `asm8086.a10-veri-tanimi` | Değişken ve dizi tanımlama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d6776db2df38 |
+| `asm8086.a11-adresleme-modlari` | Adresleme biçimleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 89bc77cdb426 |
+| `asm8086.a11-bellek-mov` | Bellekle MOV ve kısıtları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 69dc7907aa8c |
+| `asm8086.a11-lea` | LEA: adresi hesaplama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 47a04838a168 |
+| `asm8086.a11-xchg` | XCHG: iki değeri takas etme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | c6e36cc10f19 |
+| `asm8086.a11-dizi-erisimi` | Dizilerde eleman erişimi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0605c4dc73d1 |
+| `asm8086.a11-xlat` | XLAT: tablodan değer çevirme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 6c957ebb11c3 |
+| `asm8086.a11-lds-les` | LDS ve LES: uzak işaretçi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 4fa80d5be989 |
+| `asm8086.birlesik-bellek-adresleme` | Bellek ve adresleme bir arada | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d3863c88e86c |
+| `asm8086.a12-mantik` | AND, OR, XOR ve NOT | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | cc3fb87bc177 |
+| `asm8086.a12-kaydirma` | Kaydırma komutları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 1f6aeebd6b85 |
+| `asm8086.a12-dondurme` | Döndürme komutları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 47e4b4bb2583 |
+| `asm8086.a13-adc-sbb` | ADC ve SBB | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 5d4be023ad2f |
+| `asm8086.a13-carpma` | MUL ve IMUL | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f983d13609c0 |
+| `asm8086.a13-bolme` | DIV, IDIV, CBW ve CWD | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | b0cd94eb2fdc |
+| `asm8086.birlesik-bit-genis` | Bit işlemleri ve geniş aritmetik bir arada | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 11d76b502004 |
+| `asm8086.a14-yigin` | Yığın, PUSH ve POP | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | de399fc085d6 |
+| `asm8086.a14-call-ret` | CALL ve RET | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | c8f6a68ba1ad |
+| `asm8086.a14-parametre` | Parametre, yerel değişken ve yazmaç koruma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 2627a9288351 |
+| `asm8086.a14-ozyineleme` | Özyineleme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 0dbc1147e2c6 |
+| `asm8086.a15-yon-ve-rep` | Yön bayrağı ve REP | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 473c5413c033 |
+| `asm8086.a15-movs-lods-stos` | MOVS, LODS ve STOS | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | ad7714b3694f |
+| `asm8086.a15-cmps-scas` | CMPS ve SCAS | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | aa37545f7232 |
+| `asm8086.birlesik-yordam-dizi` | Yordamlar ve dizi komutları bir arada | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 640ee0984860 |
+| `asm8086.a16-kesme` | Kesme mekanizması ve kesme tablosu | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 4e0e9f3f4a36 |
+| `asm8086.a16-int` | INT, INTO ve tek adım | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | daf8ad16552d |
+| `asm8086.a16-port` | IN, OUT ve portlar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 85a9524fe663 |
+| `asm8086.a16-hizmet` | Eğitim ortamının hizmetleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 722155ab18be |
+| `asm8086.a17-makine` | Makine kodu okuma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 0c5133ea2a22 |
+| `asm8086.a17-sinir` | 8086 sınırları ve sonraki x86 farkları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 80512f55fef3 |
+| `asm8086.a17-yonerge` | Çevirici yönergeleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 9ac2f7b8ef5c |
+| `asm8086.a17-sure` | Komut süreleri ve basit iyileştirme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 33cdefac5499 |
+| `asm8086.a18-bcd` | BCD gösterimi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | e105f8a2ef2a |
+| `asm8086.a18-duzeltme` | DAA, DAS, AAA, AAS, AAM ve AAD | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | c340fb9a8795 |
+| `asm8086.a19-bayrak` | Bayrak denetim komutları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 52ceb0afaa9f |
+| `asm8086.a19-eszaman` | HLT, WAIT, LOCK ve ESC | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 98d69fb5fbba |
+| `asm8086.birlesik-ileri` | Kesme, G/Ç, BCD ve işlemci denetimi bir arada | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 38ac526220a9 |
 | `cpp.c00-program-ve-algoritma` | Programlama ve algoritma mantığı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; dış kaynakla karşılaştırılacak dil kuralı yok | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 2 | 28.12.2026 | 34cb34ce2580 |
 | `cpp.c00-problem-cozme` | Problem çözme ve akış | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; dış kaynakla karşılaştırılacak dil kuralı yok | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 1 | 28.12.2026 | eaf8534f3608 |
 | `cpp.c00-derleme` | Kaynak koddan çalışan programa | Baştan sona incelendi (yapay zekâ) | cppreference: çeviri aşamaları | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 3 | 28.12.2026 | 026b91f23239 |
@@ -488,68 +551,4 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 
 ## Henüz incelenmeyen dersler
 
-### Assembly 8086
 
-- `asm8086.a00-program-ve-islemci` Program, işlemci ve komut
-- `asm8086.a00-yurutme-sirasi` Komutların sırayla yürütülmesi
-- `asm8086.a00-satir-yapisi` Assembly satırının yapısı
-- `asm8086.a00-egitim-ortami` Eğitim ortamı ve program iskeleti
-- `asm8086.a01-bit-bayt-sozcuk` Bit, bayt ve sözcük
-- `asm8086.a01-ikilik-onaltilik` İkilik ve onaltılık sayılar
-- `asm8086.a01-isaretli-isaretsiz` İşaretli ve işaretsiz yorum
-- `asm8086.a01-mantik-temeli` Mantık işlemlerinin temeli
-- `asm8086.a02-genel-yazmaclar` Genel amaçlı yazmaçlar
-- `asm8086.a02-isaretci-indis` İşaretçi ve indis yazmaçları
-- `asm8086.a02-segment-ip-flags` Segment yazmaçları, IP ve bayraklar
-- `asm8086.01-mov` MOV: hedef, kaynak ve kopyalama
-- `asm8086.a03-boyut` 8 ve 16 bitlik aktarım
-- `asm8086.a03-gecersiz-bicimler` Geçersiz MOV biçimleri
-- `asm8086.a04-add` ADD: toplama
-- `asm8086.a04-bayraklar` Durum bayrakları
-- `asm8086.a05-sub` SUB ve ödünç
-- `asm8086.a05-neg` NEG ile işaret değiştirme
-- `asm8086.a06-inc` INC ve elde bayrağı
-- `asm8086.a07-dec` DEC ve sıfır geçişi
-- `asm8086.birlesik-aktarim-aritmetik` Aktarım ve aritmetik bir arada
-- `asm8086.a08-karar-kaliplari` Karar kalıpları
-- `asm8086.a09-loop` LOOP ile sayaçlı döngü
-- `asm8086.a09-jcxz-loopx` JCXZ, LOOPE ve LOOPNE
-- `asm8086.a09-dongu-kaliplari` Döngü kalıpları
-- `asm8086.birlesik-karar-dongu` Karar ve döngü bir arada
-- `asm8086.a10-bellek-duzeni` Bellek düzeni ve bayt sırası
-- `asm8086.a10-segment-ofset` Segment ve ofset
-- `asm8086.a10-veri-tanimi` Değişken ve dizi tanımlama
-- `asm8086.a11-adresleme-modlari` Adresleme biçimleri
-- `asm8086.a11-bellek-mov` Bellekle MOV ve kısıtları
-- `asm8086.a11-lea` LEA: adresi hesaplama
-- `asm8086.a11-xchg` XCHG: iki değeri takas etme
-- `asm8086.a11-dizi-erisimi` Dizilerde eleman erişimi
-- `asm8086.a11-xlat` XLAT: tablodan değer çevirme
-- `asm8086.a11-lds-les` LDS ve LES: uzak işaretçi
-- `asm8086.birlesik-bellek-adresleme` Bellek ve adresleme bir arada
-- `asm8086.a12-mantik` AND, OR, XOR ve NOT
-- `asm8086.a12-kaydirma` Kaydırma komutları
-- `asm8086.a12-dondurme` Döndürme komutları
-- `asm8086.a13-adc-sbb` ADC ve SBB
-- `asm8086.a13-carpma` MUL ve IMUL
-- `asm8086.a13-bolme` DIV, IDIV, CBW ve CWD
-- `asm8086.birlesik-bit-genis` Bit işlemleri ve geniş aritmetik bir arada
-- `asm8086.a14-call-ret` CALL ve RET
-- `asm8086.a14-parametre` Parametre, yerel değişken ve yazmaç koruma
-- `asm8086.a14-ozyineleme` Özyineleme
-- `asm8086.a15-yon-ve-rep` Yön bayrağı ve REP
-- `asm8086.a15-movs-lods-stos` MOVS, LODS ve STOS
-- `asm8086.a15-cmps-scas` CMPS ve SCAS
-- `asm8086.birlesik-yordam-dizi` Yordamlar ve dizi komutları bir arada
-- `asm8086.a16-int` INT, INTO ve tek adım
-- `asm8086.a16-port` IN, OUT ve portlar
-- `asm8086.a16-hizmet` Eğitim ortamının hizmetleri
-- `asm8086.a17-makine` Makine kodu okuma
-- `asm8086.a17-sinir` 8086 sınırları ve sonraki x86 farkları
-- `asm8086.a17-yonerge` Çevirici yönergeleri
-- `asm8086.a17-sure` Komut süreleri ve basit iyileştirme
-- `asm8086.a18-bcd` BCD gösterimi
-- `asm8086.a18-duzeltme` DAA, DAS, AAA, AAS, AAM ve AAD
-- `asm8086.a19-bayrak` Bayrak denetim komutları
-- `asm8086.a19-eszaman` HLT, WAIT, LOCK ve ESC
-- `asm8086.birlesik-ileri` Kesme, G/Ç, BCD ve işlemci denetimi bir arada

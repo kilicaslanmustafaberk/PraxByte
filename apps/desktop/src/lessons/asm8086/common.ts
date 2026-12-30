@@ -112,7 +112,9 @@ export function traceText(
 ): string[] {
   const res = run(code, init);
   return res.trace.map((t, i) => {
-    const vals = keys.map((k) => `${k} = ${read(t.state, k)}`).join(", ");
+    const vals = keys
+      .map((k) => `${k} = ${read(t.state, k) ?? "tanımsız"}`)
+      .join(", ");
     return `${i + 1}. ${(code[t.line] ?? "").split(";")[0]?.trim()} → ${vals}`;
   });
 }

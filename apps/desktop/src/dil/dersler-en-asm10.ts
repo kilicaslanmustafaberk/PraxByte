@@ -337,7 +337,7 @@ export const DERSLER_EN_ASM10: Record<string, DersCevirisi> = {
       [
         "Why is DOS not imitated?",
         [
-          "Imitating INT 21h would give the impression that the processor can write to the screen, and only a few of the hundreds of DOS services could be imitated correctly. This app checks only the behaviour that Intel defines (decision K37).",
+          "Imitating INT 21h would give the impression that the processor can write to the screen, and only a few of the hundreds of DOS services could be imitated correctly. This app checks only the behaviour that Intel defines.",
           "For anyone who wants to try a real DOS environment, an emulator such as DOSBox is a separate tool; it is not part of these lessons.",
         ],
       ],

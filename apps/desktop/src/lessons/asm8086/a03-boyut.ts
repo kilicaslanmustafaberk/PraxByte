@@ -489,6 +489,7 @@ export const L_BOYUT: LessonContent = {
       paragraphs: [
         "MOV ya 8 bit (bayt) ya 16 bit (sözcük) aktarır. İki işlenen aynı boyda olmalıdır: 16 bitlik bir yazmaç 16 bitlik bir yazmaçla, 8 bitlik bir yarı 8 bitlik bir yarıyla eşleşir. Komutun makine kodunda boyu tek bir bit (w) belirler; bu yüzden karışık boy olmaz.",
         "Kaynak bir sayıysa hedefe sığmalıdır: 8 bitlik hedefe 0–255 (ya da −128…127), 16 bitlik hedefe 0–65535.",
+        "NASM sığmayan sayıda hata vermez, yalnız uyarır ve düşük baytı yazar: MOV AL, 300 satırından sonra AL = 44 olur (300 − 256). Uyarıyı görmezsen program yanlış değerle sürer. Bu yüzden derslerde böyle bir satır geçersiz sayılır.",
       ],
       table: {
         head: ["Satır", "Durum"],

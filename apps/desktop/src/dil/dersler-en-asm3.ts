@@ -11,7 +11,7 @@ export const DERSLER_EN_ASM3: Record<string, DersCevirisi> = {
     neden:
       "Registers, memory and all data consist of bits. If you do not know which unit a value fits in, you cannot choose the right register or data size.",
     kullanim:
-      "8086 registers are used as 8 bits or 16 bits (such as AL and AX). Every address in memory is one byte. Most overflow mistakes come from forgetting the limit of the unit.",
+      "8086 registers are 16 bits wide. AX, BX, CX and DX can also be used as two parts of 8 bits each (the parts of AX are AH and AL). Every address in memory is one byte. Most overflow mistakes come from forgetting the limit of the unit.",
     giris: [
       [
         "Bit, byte, word",
@@ -360,6 +360,7 @@ export const DERSLER_EN_ASM3: Record<string, DersCevirisi> = {
         [
           "MOV moves either 8 bits (a byte) or 16 bits (a word). The two operands must have the same size: a 16-bit register goes with a 16-bit register, an 8-bit half with an 8-bit half. A single bit (w) in the machine code sets the size of the instruction, so sizes cannot be mixed.",
           "If the source is a number, it must fit in the destination: 0–255 (or −128…127) for 8 bits, 0–65535 for 16 bits.",
+          "When a number does not fit, NASM gives no error. It only warns and writes the low byte: after MOV AL, 300, AL = 44 (300 − 256). If you miss the warning, the program goes on with a wrong value. That is why the lessons count such a line as invalid.",
         ],
         [
           ["Line", "Status"],

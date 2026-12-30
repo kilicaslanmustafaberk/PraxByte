@@ -547,7 +547,7 @@ export const ORNEK_BILGI: Record<string, OrnekBilgisi> = {
     grup: "Şablonlar ve modern C++",
     aciklama:
       "Sınıf şablonuyla yazılmış küçük bir yığını sayılarla ve metinlerle kullanır.",
-    hedef: "Öge türü dışarıdan verilen sınıf.",
+    hedef: "Öğe türü dışarıdan verilen sınıf.",
     ders: "cpp.c18-sinif-sablonu",
   },
   "sayi-kavrami": {

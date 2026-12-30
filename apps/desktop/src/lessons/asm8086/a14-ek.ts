@@ -1145,7 +1145,7 @@ export const L_OZY: LessonContent = {
     {
       heading: "Derinlik ve sınır",
       paragraphs: [
-        "fakt(n) n kez iç içe çağrılır ve her düzey 4 bayt (dönüş adresi + CX) kullanır. 16 bitlik AX'e en çok 8! = 40320 sığar; daha büyük n için sonuç taşar ama yığın yine yeter.",
+        "fakt(n) n kez iç içe çağrılır ve her düzey 4 bayt (dönüş adresi + CX) kullanır; en içteki çağrı CX’i saklamadığı için 2 bayt kullanır. 16 bitlik AX'e en çok 8! = 40320 sığar; daha büyük n için sonuç taşar ama yığın yine yeter.",
         "Bitişsiz bir özyinelemeyi bu uygulamanın denetleyicisi adım sınırına takılmış bir program olarak bildirir; gerçek bir 8086 ise durmaz, yığının altındaki belleği ezmeye devam eder.",
       ],
     },

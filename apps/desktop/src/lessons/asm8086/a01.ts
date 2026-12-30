@@ -456,7 +456,7 @@ const L_BIT: LessonContent = {
   id: "asm8086.a01-bit-bayt-sozcuk",
   topic: "asm8086.A01.bit-bayt-sozcuk",
   why: "Yazmaçlar, bellek ve bütün veriler bitlerden oluşur. Bir değerin hangi birime sığdığını bilmeden doğru yazmacı ya da veri boyutunu seçemezsin.",
-  use: "8086 yazmaçlarının yarısı 8, yarısı 16 bit gibi düşünülür (AL ve AX gibi). Bellekte her adres bir bayttır. Taşma (overflow) hatalarının çoğu birimin sınırını unutmaktan doğar.",
+  use: "8086 yazmaçları 16 bittir. AX, BX, CX ve DX iki parça olarak da kullanılır; her parça 8 bittir (AX’in parçaları AH ve AL’dir). Bellekte her adres bir bayttır. Taşma (overflow) hatalarının çoğu birimin sınırını unutmaktan doğar.",
   intro: [
     {
       heading: "Bit, bayt, sözcük",

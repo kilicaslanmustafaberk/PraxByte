@@ -1212,7 +1212,7 @@ const DIV_MEDIUM = generator("bolme-orta", 1, "Orta", [
               ]
             : [],
         hints: [
-          `${-n} ÷ ${d} = ${(-n / d).toFixed(2)}.`,
+          `${-n} ÷ ${d} = ${(-n / d).toFixed(2).replace(".", ",")}.`,
           "Kesirli kısım atılır (sıfıra doğru).",
         ],
         solution: [`Bölüm ${q}, kalan ${m}: ${q} × ${d} + (${m}) = ${-n}.`],

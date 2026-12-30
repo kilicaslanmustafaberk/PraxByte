@@ -451,7 +451,7 @@ export const L_MAKINE: LessonContent = {
   id: "asm8086.a17-makine",
   topic: "asm8086.A17.makine-kodu",
   why: "Çeviricinin ürettiği şey baytlardır. Hata ayıklayıcıda bellek dökümü okumak, bir programın ne yaptığını baytlarından anlamak ya da kodun kaç bayt tuttuğunu hesaplamak için komutların nasıl kodlandığını bilmek gerekir.",
-  use: "Hata ayıklayıcıda bellek dökümü okuma, ters mühendislik (reverse engineering), önyükleme kesimi gibi sınırlı yer sorunları, çevirici ve öykünücü yazma.",
+  use: "Hata ayıklayıcıda bellek dökümü okuma, ters mühendislik (reverse engineering), önyükleme sektörü gibi sınırlı yer sorunları, çevirici ve öykünücü yazma.",
   intro: [
     {
       heading: "Komutun biçimi",
@@ -627,7 +627,7 @@ const LIM_EASY = generator("sinir-kolay", 1, "Kolay", [
               text: "ESI",
               why: "E ile başlayan 32 bitlik yazmaçlar 80386'dadır.",
             },
-            { text: "FS", why: "FS ve GS kesim yazmaçları 80386 ile geldi." },
+            { text: "FS", why: "FS ve GS segment yazmaçları 80386 ile geldi." },
             { text: "R8", why: "R8–R15 64 bitlik x86'dadır." },
           ]),
         ],
@@ -653,7 +653,7 @@ const LIM_EASY = generator("sinir-kolay", 1, "Kolay", [
         questions: [
           mcq(r, "a", "Komut", later, [
             { text: "PUSHF", why: "PUSHF 8086'dadır (A14)." },
-            { text: "XCHG", why: "XCHG 8086'dadır (A03)." },
+            { text: "XCHG", why: "XCHG 8086'dadır (A11)." },
             { text: "LOOPNZ", why: "LOOPNZ 8086'dadır (A09)." },
           ]),
         ],
@@ -1069,7 +1069,7 @@ const DIR_EASY = generator("yonerge-kolay", 1, "Kolay", [
           "Çevirici etiketlerin adresini hesaplarken bir başlangıç değerine ihtiyaç duyar.",
         ],
         solution: [
-          "ORG çeviriciye başlangıç ofsetini söyler; yükleme yerini değiştirmez. DOS .COM programları 100h'de çalışır, önyükleme kesimi 7C00h'de.",
+          "ORG çeviriciye başlangıç ofsetini söyler; yükleme yerini değiştirmez. DOS .COM programları 100h'de çalışır, önyükleme sektörü 7C00h'de.",
         ],
       };
     },
@@ -1290,7 +1290,7 @@ export const L_YONERGE: LessonContent = {
   id: "asm8086.a17-yonerge",
   topic: "asm8086.A17.yonergeler",
   why: "Gerçek bir 8086 programı yalnız komutlardan oluşmaz: hangi işlemci için, hangi adreste çalışacağı ve sabitlerin adları çeviriciye söylenir. Bu satırları tanımayan öğrenci örnek programların ilk satırlarında takılır.",
-  use: "DOS .COM programları (ORG 100h), önyükleme kesimi (ORG 7C00h, BITS 16), okunur kod için adlandırılmış sabitler, büyük programlarda yerel etiketler.",
+  use: "DOS .COM programları (ORG 100h), önyükleme sektörü (ORG 7C00h, BITS 16), okunur kod için adlandırılmış sabitler, büyük programlarda yerel etiketler.",
   intro: [
     {
       heading: "Yönerge (directive) nedir?",
@@ -1366,7 +1366,7 @@ export const L_YONERGE: LessonContent = {
       heading: "Bu uygulamada desteklenen yönergeler",
       paragraphs: [
         "Denetleyici BITS, CPU, ORG, EQU, DB, DW, TIMES ve yerel etiketleri tanır. Sabitlerde dört işlem, kalan (%), kaydırma ve parantez kullanabilirsin. $ yalnız veri satırlarının ardında çalışır; komutların arasında kullanılamaz. SECTION satırı kabul edilir ama bir şey değiştirmez.",
-        "Bu uygulamada veriler her zaman DS:0200h'den başlar; ORG etiket adreslerini değiştirmez (eğitim modeli, K37).",
+        "Bu uygulamada veriler her zaman DS:0200h'den başlar; ORG etiket adreslerini değiştirmez (eğitim modeli).",
       ],
     },
   ],

@@ -84,7 +84,7 @@ bak:    mov ax, sp
 dizi:   dw 5, 6, 7
 BOY     equ $ - dizi`,
     ["6", "3", "7", "18"],
-    "$ - dizi bayt sayar: üç sözcük 3 × 2 = 6 bayttır. Öge sayısı gerekiyorsa sonuç 2’ye bölünür.",
+    "$ - dizi bayt sayar: üç sözcük 3 × 2 = 6 bayttır. Öğe sayısı gerekiyorsa sonuç 2’ye bölünür.",
     yer("CX"),
   ),
   a(

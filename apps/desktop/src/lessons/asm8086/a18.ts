@@ -639,7 +639,10 @@ const ADJ_EASY = generator("duzeltme-kolay", 1, "Kolay", [
   {
     name: "neden düzeltme",
     make(r, first) {
-      const { a, b } = packedCase(r, first, true);
+      // Yalnız düzeltmenin sonucu değiştirdiği sayılar: 66 + 1 gibi toplamlarda ADD zaten doğrudur.
+      let { a, b, al } = packedCase(r, first, true);
+      while (((bcd(a) + bcd(b)) & 0xff) === bcd(al))
+        ({ a, b, al } = packedCase(r, false, true));
       const raw = (bcd(a) + bcd(b)) & 0xff;
       return {
         kind: "choice",

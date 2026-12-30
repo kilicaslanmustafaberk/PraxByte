@@ -227,7 +227,7 @@ export const DERSLER_EN_ASM9: Record<string, DersCevirisi> = {
       [
         "Depth and limits",
         [
-          "fakt(n) is called n times inside itself, and every level uses 4 bytes (return address + CX). At most 8! = 40320 fits in the 16-bit AX; for a larger n the result overflows, but the stack is still enough.",
+          "fakt(n) is called n times inside itself, and every level uses 4 bytes (return address + CX); the innermost call does not save CX, so it uses 2 bytes. At most 8! = 40320 fits in the 16-bit AX; for a larger n the result overflows, but the stack is still enough.",
           "The checker of this app reports a recursion without an end as a program that has reached the step limit; a real 8086 does not stop and goes on overwriting the memory below the stack.",
         ],
       ],
@@ -388,7 +388,7 @@ export const DERSLER_EN_ASM9: Record<string, DersCevirisi> = {
       [
         "Three instructions that move data",
         [
-          "MOVSB/MOVSW: copies the item at DS:SI to ES:DI; SI and DI move forward. With REP a block of memory is copied in one line (this is the only single transfer from memory to memory).",
+          "MOVSB/MOVSW: copies the item at DS:SI to ES:DI; SI and DI move forward. With REP a block of memory is copied in one line (this is the instruction that copies directly between two memory addresses you choose).",
           "LODSB/LODSW: loads the item at DS:SI into AL/AX; SI moves forward. STOSB/STOSW: writes AL/AX to ES:DI; DI moves forward. LODS + operation + STOS is the skeleton of a loop that converts an array. REP STOS fills an array with a single value; REP LODS makes no sense (every repetition overwrites AL).",
         ],
         [

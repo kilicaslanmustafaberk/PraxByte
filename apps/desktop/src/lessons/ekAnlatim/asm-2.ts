@@ -11,7 +11,7 @@ export const EK_2: Record<string, Ek[]> = {
       code: kod(`
         org 100h
         mov al, 250
-        add al, 10      ; AL = 04h, elde kayboldu
+        add al, 10      ; AL = 04h, taşan bir CF’de
         mov bx, 250
         add bx, 10      ; BX = 0104h = 260
         hlt`),

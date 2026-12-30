@@ -242,7 +242,7 @@ const B4_MEDIUM = generator("birlesik-bg-orta", 1, "Orta", [
           },
         ],
         hints: [
-          `${-n} ÷ 2 = ${(-n / 2).toFixed(1)}.`,
+          `${-n} ÷ 2 = ${(-n / 2).toFixed(1).replace(".", ",")}.`,
           "SAR: aşağı yuvarla. IDIV: kesirli kısmı at.",
         ],
         solution: [`SAR: ${-(n + 1) / 2}; IDIV: ${-(n - 1) / 2} (kalan −1).`],

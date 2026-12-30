@@ -44,7 +44,7 @@ export const DERSLER_EN_ASM11: Record<string, DersCevirisi> = {
         "Directives supported in this app",
         [
           "The checker knows BITS, CPU, ORG, EQU, DB, DW, TIMES and local labels. In constants you can use the four operations, the remainder (%), shifts and brackets. $ works only after data lines; it cannot be used between instructions. A SECTION line is accepted but changes nothing.",
-          "In this app data always starts at DS:0200h; ORG does not change label addresses (teaching model, K37).",
+          "In this app data always starts at DS:0200h; ORG does not change label addresses (teaching model).",
         ],
       ],
       [

@@ -399,7 +399,7 @@ const MOV_HARD = generator("zor-tezgah", 2, "Zor", [
           `MOV ${t}, ${a}   ; ${ek(a, "in")} yedeği`,
           `MOV ${a}, ${b}   ; ${b} → ${a}`,
           `MOV ${b}, ${t}   ; yedek → ${b}`,
-          "Başka sırayla da olur (önce B'yi yedeklemek gibi); denetleyici sonucu karşılaştırır. Tek komutla takas yapan XCHG'yi A11'de göreceğiz.",
+          `Başka sırayla da olur (önce ${b} yazmacını yedeklemek gibi); denetleyici sonucu karşılaştırır. Tek komutla takas yapan XCHG'yi A11'de göreceğiz.`,
         ],
       };
     },

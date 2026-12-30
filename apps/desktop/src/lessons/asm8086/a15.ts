@@ -938,7 +938,7 @@ export const L_MOVS: LessonContent = {
     {
       heading: "Üç taşıma komutu",
       paragraphs: [
-        "MOVSB/MOVSW: DS:SI'daki öğeyi ES:DI'ya kopyalar; SI ve DI ilerler. REP ile bir bellek bloğu tek satırda kopyalanır (bellekten belleğe tek aktarım yolu budur).",
+        "MOVSB/MOVSW: DS:SI'daki öğeyi ES:DI'ya kopyalar; SI ve DI ilerler. REP ile bir bellek bloğu tek satırda kopyalanır (seçtiğin iki bellek adresi arasında doğrudan kopyalayan komut budur).",
         "LODSB/LODSW: DS:SI'daki öğeyi AL/AX'e yükler; SI ilerler. STOSB/STOSW: AL/AX'i ES:DI'ya yazar; DI ilerler. LODS + işlem + STOS, bir diziyi dönüştüren döngünün iskeletidir. REP STOS diziyi tek değerle doldurur; REP LODS ise anlamsızdır (her tekrar AL'yi ezer).",
       ],
       table: {

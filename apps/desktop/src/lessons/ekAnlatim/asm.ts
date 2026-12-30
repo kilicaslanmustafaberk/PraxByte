@@ -224,7 +224,7 @@ export const EK: Record<string, Ek[]> = {
       heading: "Para üstü ve yetmeyen para",
       paragraphs: [
         "Müşteri 100 lira verdi, tutar 65 lira. SUB farkı AL’ye yazar ve CF = 0 kalır: ödünç gerekmedi, para yetti. İkinci hesapta 40 liradan 65 çıkarılıyor. Sonuç E7h olur ve CF = 1, “ilk sayı küçüktü” der.",
-        "E7h işaretsiz okununca 231, işaretli okununca −25’tir. Baytın kendisi hangisini kastettiğini söylemez. Eksik tutarı bulmak için önce CF’ye bakar, 1 ise sonucu ters çevirirsin.",
+        "E7h işaretsiz okununca 231, işaretli okununca −25’tir. Baytın kendisi hangisini kastettiğini söylemez. Eksik tutarı bulmak için önce CF’ye bakar, 1 ise sonucun işaretini değiştirirsin: 25 lira eksiktir.",
       ],
       code: kod(`
         org 100h
@@ -275,7 +275,7 @@ export const EK: Record<string, Ek[]> = {
     {
       heading: "Boş listeye karşı JCXZ",
       paragraphs: [
-        "LOOP önce CX’i azaltır, sonra 0 olup olmadığına bakar. CX başta 0 ise FFFFh olur ve gövde 65.536 kez çalışır. Öge sayısı dışarıdan geliyorsa döngüden önce JCXZ yazmak bu hatayı önler.",
+        "LOOP önce CX’i azaltır, sonra 0 olup olmadığına bakar. CX başta 0 ise FFFFh olur ve gövde 65.536 kez çalışır. Öğe sayısı dışarıdan geliyorsa döngüden önce JCXZ yazmak bu hatayı önler.",
         "Programda liste boş kabul ediliyor. JCXZ doğrudan sona atlar ve toplam 0 kalır. CX = 0 satırını 3 yapıp izlersen gövdenin üç kez çalıştığını görürsün.",
       ],
       code: kod(`

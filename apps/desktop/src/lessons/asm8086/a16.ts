@@ -192,7 +192,7 @@ const IVT_EASY = generator("kesme-kolay", 1, "Kolay", [
           ),
         ],
         hints: [
-          "CALL yalnız dönüş adresini saklar; kesme bayrakları ve kod kesimini (CS) de saklar.",
+          "CALL yalnız dönüş adresini saklar; kesme bayrakları ve kod segmentini (CS) de saklar.",
           "IRET'in geri alma sırasını düşün: ilk yazılan en son alınır. Yordamın hemen yeniden kesilmemesi ve adım adım çalışmaması da gerekir.",
         ],
         solution: [
@@ -236,7 +236,7 @@ const IVT_MEDIUM = generator("kesme-orta", 1, "Orta", [
           "Kesme 3 sözcük yazar: SP 6 azalır.",
         ],
         solution: [
-          `FFFEh − ${pushes} × 2 (PUSH) − 6 (bayraklar, CS, IP) = ${h4(0xfffe - pushes * 2 - 6)}.`,
+          `FFFEh${pushes ? ` − ${pushes} × 2 (PUSH)` : ""} − 6 (bayraklar, CS, IP) = ${h4(0xfffe - pushes * 2 - 6)}.`,
         ],
       };
     },
@@ -363,7 +363,7 @@ const IVT_HARD = generator("kesme-zor", 1, "Zor", [
         solution: [
           `MOV WORD [${vec(n)}], yordam`,
           `MOV WORD [${vecHi(n)}], 0`,
-          `${h2(n)} × 4 = ${vec(n)}. Bu eğitim modelinde CS = 0 ve kod etiketinin değeri komut sırasıdır; gerçek 8086'da etiket bayt ofsetidir ve CS yordamın kesimidir.`,
+          `${h2(n)} × 4 = ${vec(n)}. Bu eğitim modelinde CS = 0 ve kod etiketinin değeri komut sırasıdır; gerçek 8086'da etiket bayt ofsetidir ve CS yordamın segmentidir.`,
         ],
       };
     },
@@ -2247,7 +2247,7 @@ export const L_HIZMET: LessonContent = {
     {
       heading: "Neden DOS taklidi yok?",
       paragraphs: [
-        "INT 21h'yi taklit etmek, öğrenciye işlemcinin ekrana yazabildiği izlenimini verirdi ve DOS'un yüzlerce hizmetinden yalnız birkaçı doğru taklit edilebilirdi. Bu uygulama yalnız Intel'in tanımladığı davranışı denetler (karar K37).",
+        "INT 21h'yi taklit etmek, öğrenciye işlemcinin ekrana yazabildiği izlenimini verirdi ve DOS'un yüzlerce hizmetinden yalnız birkaçı doğru taklit edilebilirdi. Bu uygulama yalnız Intel'in tanımladığı davranışı denetler.",
         "Gerçek DOS ortamında denemek isteyen öğrenci için DOSBox gibi bir öykünücü ayrı bir araçtır; bu derslerin parçası değildir.",
       ],
     },
