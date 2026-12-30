@@ -6,8 +6,8 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 ## Bugünkü durum
 
-- Son güncelleme: 28.12.2026
-- En son çalışma: 0136
+- Son güncelleme: 30.12.2026
+- En son çalışma: 0136-B
 - Kullanılabilen günlük sürüm: 0.9.9-gelistirme11
 - En güncel aday: 0.9.9-gelistirme11
 - Ders sayısı: 508
@@ -27,7 +27,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 2. **E02** İlk on ders için insan incelemesi
 3. **G04** Gerçek ikinci bilgisayarda, yönetici olmayan hesapla kurulum
 4. **C08** Gerçek MySQL ile sıfırlama ve yedeğin ekrandan denenmesi
-5. **U04** Kod stüdyosunun iki kararı ve ilk prototipi
+5. **U04** Kod Stüdyosu'nun ilk prototipi (0137 talimatıyla başlar)
 
 ## Kullanıcı kararı bekleyenler
 
@@ -417,13 +417,13 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 - Durum: ⬜ Başlanmadı
 - Öncelik: Orta
-- Açıklama: Kod editörü ileride tam bir kod stüdyosu olacak (K91): çok dosyalı proje, sekmeler, arama, otomatik kayıt ve laboratuvarların gerçek motorları.
+- Açıklama: Kod editörü aşama aşama Kod Stüdyosu'na dönüşecek (K91, K92): ana menüde tek giriş, Hızlı çalışma ve Proje çalışma alanı modları, profilde otomatik kayıt ve isteğe bağlı klasöre kayıt. Kullanıcı kararları alındı, altı aşamalı plan güncellendi; kod yazılmadı.
 - Bağımlılık: U03
 - Kabul: Önce mimari ve prototip onaylansın; çalışan editör bozulmasın
 - Doğrulama: Yok
 - Son doğrulama: Yok
-- Rapor: [0129-B-Codex.md](Raporlar/0129-B-Codex.md)
-- Sıradaki: KOD_STUDYOSU.md içindeki iki soruya karar ver, sonra tıklanabilir prototip
+- Rapor: [0136-B-ClaudeCode.md](Raporlar/0136-B-ClaudeCode.md)
+- Sıradaki: 0137 çalışma talimatını bekle; ardından birinci aşamanın tıklanabilir prototipi
 
 ## Alan: Not defteri
 
