@@ -425,7 +425,7 @@ async function arama() {
 		await t.tikla(`document.querySelector('.pb-egitim-karti[data-egitim="cpp"] h2 button')`);
 		await t.tikla(`document.querySelector("#pb-sekme-dersler")`);
 		await sec(t, "Durum", "eksik");
-		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length === 87`);
+		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length === 90`);
 		await sec(t, "Ders ara", "dizi");
 		await t.bekle(`document.querySelectorAll("button.pb-lesson-card").length < 30`);
 		// Terim eşleşmesi sözlüğe götürür.

@@ -48,9 +48,9 @@ try {
 	assert.equal(kayit["en|variable"].kutu, 1);
 	assert.equal(kayit["en|function"].kutu, 0);
 	assert.equal(Object.keys(kayit).length, 5);
-	await yaz(".pb-kelime-ileti select", "NameError: name 'toplam' is not defined");
-	await t.d(`document.querySelector(".pb-kelime-ileti").scrollIntoView()`);
-	assert.match(await t.d(`document.querySelector(".pb-kelime-ileti dl").innerText`), /ad \+ hata[\s\S]*'toplam'/);
+	await yaz(".pb-kelime-ileti:last-child select", "NameError: name 'toplam' is not defined");
+	await t.d(`document.querySelector(".pb-kelime-ileti:last-child").scrollIntoView()`);
+	assert.match(await t.d(`document.querySelector(".pb-kelime-ileti:last-child dl").innerText`), /ad \+ hata[\s\S]*'toplam'/);
 	await cek("ileti");
 	console.log("GEÇTİ  kelime kartı, iki yön, tekrar kaydı ve ileti çözümleme");
 	for (const [w, h] of [[800, 600], [1024, 640], [1920, 1080]]) {
