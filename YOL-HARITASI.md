@@ -9,7 +9,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 - Son güncelleme: 30.12.2026
 - En son çalışma: 0137
 - Kullanılabilen günlük sürüm: 0.9.9-gelistirme13
-- En güncel aday: 0.9.9-gelistirme15
+- En güncel aday: 0.9.9-gelistirme16
 - Ders sayısı: 511
 - Soru sayısı: 1.533
 - Son tamamlananlar: C++, C, Python, JavaScript, Web, Git, Elektronik ve Donanım eğitimlerinin 379 dersinin incelenmesi (**E01**), C++ örneklerini ders içinde çalıştırma (**L06**), Kod Stüdyosu prototipi (**U04**), hata iletisi modülleri (**E03**)
