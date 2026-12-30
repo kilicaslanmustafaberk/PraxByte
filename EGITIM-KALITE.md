@@ -8,9 +8,9 @@ Otomatik denetimin geçmesi dersin doğru olduğunu göstermez. Yapay zekâ ince
 
 | Durum | Ders |
 |---|---:|
-| Ayrıntılı incelenmedi | 196 |
+| Ayrıntılı incelenmedi | 123 |
 | Kısmen okundu (yapay zekâ) | 0 |
-| Baştan sona incelendi (yapay zekâ) | 306 |
+| Baştan sona incelendi (yapay zekâ) | 379 |
 | İçerik değişti, yeniden incelenmeli | 0 |
 | Eski kayıt: hangi içeriğin okunduğu belli değil | 9 |
 | İnsan onayladı | 0 |
@@ -26,7 +26,7 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 | C++ | 90 | 90 | 0 | 0 | 0 | 0 |
 | SQL ve T-SQL | 65 | 0 | 0 | 5 | 0 | 60 |
 | JavaScript | 60 | 60 | 0 | 0 | 0 | 0 |
-| HTML ve CSS | 73 | 0 | 0 | 0 | 0 | 73 |
+| HTML ve CSS | 73 | 73 | 0 | 0 | 0 | 0 |
 | Git ve GitHub | 35 | 35 | 0 | 0 | 0 | 0 |
 | Python | 49 | 49 | 0 | 0 | 0 | 0 |
 | C | 37 | 37 | 0 | 0 | 0 | 0 |
@@ -196,6 +196,79 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 | `javascript.j11-degismez-durum` | Değişmez durum | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 9c5b049dbedf |
 | `javascript.j11-yavas-kodu-bulmak` | Yavaş kodu bulmak | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0169df7bdfdb |
 | `javascript.j11-bitirme-projesi` | Bitirme projesi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0a87a25cc852 |
+| `web.w00-html-nedir` | HTML nedir? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d6e74941d94b |
+| `web.w00-ilk-sayfa` | İlk sayfan | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 27630e54ed19 |
+| `web.w00-basliklar-ve-metin` | Başlıklar ve metin | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 482d44e92c46 |
+| `web.w00-baglantilar-ve-resimler` | Bağlantılar ve resimler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 4b42129f1edc |
+| `web.w10-web-nasil-calisir` | Web nasıl çalışır? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 2af6b3acff1b |
+| `web.w10-belge-bilgileri` | Belge bilgileri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | fd05b8191e2f |
+| `web.w10-adres-yollari` | Adresler ve dosya yolları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | cc199dd7c4f3 |
+| `web.w01-listeler-ve-tablolar` | Listeler ve tablolar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 29f170c38784 |
+| `web.w01-anlamli-yapi` | Anlamlı sayfa yapısı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | ab78e7f04f94 |
+| `web.w11-metin-ogeleri` | Anlam taşıyan metin öğeleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 6008a7e2e9c2 |
+| `web.w11-liste-turleri` | Liste türleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 86abf9608a62 |
+| `web.w11-birlesik-hucreler` | Birleşik hücreler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 1e33595c2c88 |
+| `web.w11-div-span-sinif` | div, span, sınıf ve kimlik | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 86dc40c37883 |
+| `web.w02-formlar` | Formlar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 7c243cc968da |
+| `web.w02-form-denetimi` | Form denetimi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 0f8cbdf8b69f |
+| `web.w12-metin-alanlari` | Metin alanları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 7349a56f4d52 |
+| `web.w12-secim-denetimleri` | Seçim denetimleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 05b1932908e8 |
+| `web.w12-sayi-tarih-dosya` | Sayı, tarih ve dosya | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 8f9c29b4304d |
+| `web.w12-dugme-ve-gonderme` | Düğme ve gönderme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 703070fd5610 |
+| `web.w13-ayrinti-ve-pencere` | Açılır bölüm ve pencere | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 4cef4e62f8cf |
+| `web.w13-ses-ve-video` | Ses ve video | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | b9c2159cc5f9 |
+| `web.w13-svg` | SVG çizimleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | c3dfabaf5fc2 |
+| `web.w13-canvas` | Canvas ile çizim | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f219188c736a |
+| `web.w13-duyarli-resimler` | Uyarlanan resimler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | c6f23eaaf6e8 |
+| `web.w14-erisilebilir-html` | Erişilebilir HTML | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 80059c2e0de0 |
+| `web.w14-arama-motorlari` | Arama motorları için HTML | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 0efb3ac118d3 |
+| `web.w14-site-dosyalari` | Çok sayfalı site | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 369400f688df |
+| `web.w14-gercek-sayfa` | Gerçek bir sayfa kur | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 745253c5425a |
+| `web.w03-css-kurali` | CSS kuralı ve seçiciler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0d66e3fefc1c |
+| `web.w03-oncelik-ve-kalitim` | Öncelik ve kalıtım | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 25b1d8264b69 |
+| `web.w03-renk-ve-yazi` | Renk ve yazı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | cac99a7b1e4e |
+| `web.w20-css-ekleme-yollari` | CSS'yi sayfaya eklemek | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 332bc986d5e0 |
+| `web.w20-birlesik-seciciler` | Birleşik seçiciler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | ff9b63b4812f |
+| `web.w20-nitelik-secicileri` | Nitelik seçicileri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 93b0f2fae57e |
+| `web.w20-durum-siniflari` | Durum seçicileri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 5e35004c855c |
+| `web.w20-ozgulluk-hesabi` | Özgüllük hesabı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | cc555d9bbbad |
+| `web.w20-ozel-degerler` | Kalıtım ve özel değerler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 3509b4b4abc4 |
+| `web.w21-renk-bicimleri` | Renk biçimleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 26cfc3895adb |
+| `web.w21-arka-planlar` | Arka plan resmi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | a1581b13d9f3 |
+| `web.w21-renk-gecisleri` | Renk geçişleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 58b1af07ba97 |
+| `web.w21-yazi-tipleri` | Yazı tipleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 9da1fdaaac0d |
+| `web.w21-metin-bicimi` | Metin biçimi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 64da6cec885d |
+| `web.w21-birimler` | CSS birimleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | cad41c54e8b9 |
+| `web.w04-kutu-modeli` | Kutu modeli | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | d4c839372699 |
+| `web.w04-blok-ve-satirici` | Blok ve satır içi öğeler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 859349604de9 |
+| `web.w22-olcu-sinirlari` | Ölçü sınırları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 59a329aa99cf |
+| `web.w22-kenar-ve-golge` | Kenarlık, gölge ve dış çizgi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 64254a2427dd |
+| `web.w22-tasma` | Taşma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 5ede951055d5 |
+| `web.w22-gorunurluk` | Görünürlük ve saydamlık | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 1b568d9ea882 |
+| `web.w05-flexbox` | Flexbox | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 55726039c550 |
+| `web.w05-grid` | Grid | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | e8fdffe386eb |
+| `web.w05-konumlandirma` | Konumlandırma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | dbed8d0af721 |
+| `web.w05-grid-alanlari` | Adlandırılmış grid alanları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 71f92d3924f2 |
+| `web.w05-sozde-ogeler` | Sözde öğeler ve sıraya göre seçim | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 4b44db51f863 |
+| `web.w23-flex-hizalama` | Flex ile hizalama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 1d32829ad64c |
+| `web.w23-flex-paylasim` | Flex ile yer paylaşma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | b677eecd56d5 |
+| `web.w23-grid-sutunlari` | Grid sütunları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | d46ed5a517a6 |
+| `web.w23-grid-yerlestirme` | Grid içinde yerleştirme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | e779936b63dc |
+| `web.w23-katmanlar` | Katman sırası | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 6e40746688b1 |
+| `web.w06-duyarli-tasarim` | Her ekrana uyan sayfa | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 117c9b74307c |
+| `web.w06-hesaplanan-olculer` | Hesaplanan ölçüler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | b310200573c4 |
+| `web.w06-resim-orani` | Resim oranları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 7de519bb591d |
+| `web.w06-gecis-ve-hareket` | Geçiş ve hareket | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 31edc5bd91f3 |
+| `web.w24-mobil-oncelikli` | Mobil öncelikli tasarım | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | ec6d7c2cebd1 |
+| `web.w24-kapsayici-sorgulari` | Kapsayıcı sorguları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 4e17e1b5b787 |
+| `web.w25-css-degiskenleri` | CSS değişkenleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 3f30196bb01d |
+| `web.w25-donusumler` | Dönüşümler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | eca7e055934b |
+| `web.w25-animasyonlar` | Animasyonlar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 76cbd5e6f493 |
+| `web.w25-koyu-tema` | Koyu tema | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0e915b4708bd |
+| `web.w25-erisilebilir-css` | Erişilebilir CSS | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 75559b86fd5a |
+| `web.w25-gercek-yerlesim` | Gerçek bir yerleşim | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 99fec30e7416 |
+| `web.w07-uc-dil-birlikte` | HTML, CSS ve JavaScript birlikte | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 955dee6089a8 |
+| `web.w07-sayfayi-denetlemek` | Sayfayı denetlemek | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | bd79930deb31 |
 | `git.g00-git-nedir` | Git nedir? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 446edc4f25bb |
 | `git.g00-github-nedir` | GitHub nedir? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 8fae25e1316a |
 | `git.g00-git-bash` | Git Bash ve ilk ayarlar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 00346868249b |
@@ -483,79 +556,3 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 - `tsql.t14-try-ve-catch` TRY ve CATCH
 - `tsql.t14-throw` THROW
 - `tsql.t14-xact-abort-ve-xact-state` XACT_ABORT ve XACT_STATE
-
-### HTML ve CSS
-
-- `web.w00-html-nedir` HTML nedir?
-- `web.w00-ilk-sayfa` İlk sayfan
-- `web.w00-basliklar-ve-metin` Başlıklar ve metin
-- `web.w00-baglantilar-ve-resimler` Bağlantılar ve resimler
-- `web.w10-web-nasil-calisir` Web nasıl çalışır?
-- `web.w10-belge-bilgileri` Belge bilgileri
-- `web.w10-adres-yollari` Adresler ve dosya yolları
-- `web.w01-listeler-ve-tablolar` Listeler ve tablolar
-- `web.w01-anlamli-yapi` Anlamlı sayfa yapısı
-- `web.w11-metin-ogeleri` Anlam taşıyan metin öğeleri
-- `web.w11-liste-turleri` Liste türleri
-- `web.w11-birlesik-hucreler` Birleşik hücreler
-- `web.w11-div-span-sinif` div, span, sınıf ve kimlik
-- `web.w02-formlar` Formlar
-- `web.w02-form-denetimi` Form denetimi
-- `web.w12-metin-alanlari` Metin alanları
-- `web.w12-secim-denetimleri` Seçim denetimleri
-- `web.w12-sayi-tarih-dosya` Sayı, tarih ve dosya
-- `web.w12-dugme-ve-gonderme` Düğme ve gönderme
-- `web.w13-ayrinti-ve-pencere` Açılır bölüm ve pencere
-- `web.w13-ses-ve-video` Ses ve video
-- `web.w13-svg` SVG çizimleri
-- `web.w13-canvas` Canvas ile çizim
-- `web.w13-duyarli-resimler` Uyarlanan resimler
-- `web.w14-erisilebilir-html` Erişilebilir HTML
-- `web.w14-arama-motorlari` Arama motorları için HTML
-- `web.w14-site-dosyalari` Çok sayfalı site
-- `web.w14-gercek-sayfa` Gerçek bir sayfa kur
-- `web.w03-css-kurali` CSS kuralı ve seçiciler
-- `web.w03-oncelik-ve-kalitim` Öncelik ve kalıtım
-- `web.w03-renk-ve-yazi` Renk ve yazı
-- `web.w20-css-ekleme-yollari` CSS'yi sayfaya eklemek
-- `web.w20-birlesik-seciciler` Birleşik seçiciler
-- `web.w20-nitelik-secicileri` Nitelik seçicileri
-- `web.w20-durum-siniflari` Durum seçicileri
-- `web.w20-ozgulluk-hesabi` Özgüllük hesabı
-- `web.w20-ozel-degerler` Kalıtım ve özel değerler
-- `web.w21-renk-bicimleri` Renk biçimleri
-- `web.w21-arka-planlar` Arka plan resmi
-- `web.w21-renk-gecisleri` Renk geçişleri
-- `web.w21-yazi-tipleri` Yazı tipleri
-- `web.w21-metin-bicimi` Metin biçimi
-- `web.w21-birimler` CSS birimleri
-- `web.w04-kutu-modeli` Kutu modeli
-- `web.w04-blok-ve-satirici` Blok ve satır içi öğeler
-- `web.w22-olcu-sinirlari` Ölçü sınırları
-- `web.w22-kenar-ve-golge` Kenarlık, gölge ve dış çizgi
-- `web.w22-tasma` Taşma
-- `web.w22-gorunurluk` Görünürlük ve saydamlık
-- `web.w05-flexbox` Flexbox
-- `web.w05-grid` Grid
-- `web.w05-konumlandirma` Konumlandırma
-- `web.w05-grid-alanlari` Adlandırılmış grid alanları
-- `web.w05-sozde-ogeler` Sözde öğeler ve sıraya göre seçim
-- `web.w23-flex-hizalama` Flex ile hizalama
-- `web.w23-flex-paylasim` Flex ile yer paylaşma
-- `web.w23-grid-sutunlari` Grid sütunları
-- `web.w23-grid-yerlestirme` Grid içinde yerleştirme
-- `web.w23-katmanlar` Katman sırası
-- `web.w06-duyarli-tasarim` Her ekrana uyan sayfa
-- `web.w06-hesaplanan-olculer` Hesaplanan ölçüler
-- `web.w06-resim-orani` Resim oranları
-- `web.w06-gecis-ve-hareket` Geçiş ve hareket
-- `web.w24-mobil-oncelikli` Mobil öncelikli tasarım
-- `web.w24-kapsayici-sorgulari` Kapsayıcı sorguları
-- `web.w25-css-degiskenleri` CSS değişkenleri
-- `web.w25-donusumler` Dönüşümler
-- `web.w25-animasyonlar` Animasyonlar
-- `web.w25-koyu-tema` Koyu tema
-- `web.w25-erisilebilir-css` Erişilebilir CSS
-- `web.w25-gercek-yerlesim` Gerçek bir yerleşim
-- `web.w07-uc-dil-birlikte` HTML, CSS ve JavaScript birlikte
-- `web.w07-sayfayi-denetlemek` Sayfayı denetlemek

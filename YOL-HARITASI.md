@@ -12,7 +12,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 - En güncel aday: 0.9.9-gelistirme15
 - Ders sayısı: 511
 - Soru sayısı: 1.533
-- Son tamamlananlar: C++, C, Python, JavaScript, Git, Elektronik ve Donanım eğitimlerinin 306 dersinin incelenmesi (**E01**), C++ örneklerini ders içinde çalıştırma (**L06**), Kod Stüdyosu prototipi (**U04**), hata iletisi modülleri (**E03**)
+- Son tamamlananlar: C++, C, Python, JavaScript, Web, Git, Elektronik ve Donanım eğitimlerinin 379 dersinin incelenmesi (**E01**), C++ örneklerini ders içinde çalıştırma (**L06**), Kod Stüdyosu prototipi (**U04**), hata iletisi modülleri (**E03**)
 
 ## Kritik sorunlar
 
@@ -27,7 +27,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 2. **E02** İlk on ders için insan incelemesi
 3. **G04** Gerçek ikinci bilgisayarda, yönetici olmayan hesapla kurulum
 4. **C08** Gerçek MySQL ile sıfırlama ve yedeğin ekrandan denenmesi
-5. **E01** Web derslerinin sırayla ayrıntılı incelenmesi
+5. **E01** SQL derslerinin sırayla ayrıntılı incelenmesi
 
 ## Kullanıcı kararı bekleyenler
 
@@ -279,13 +279,13 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Yüksek
-- Açıklama: Dersler sırayla, baştan sona okunur; örneklem yeterli sayılmaz. C++ (90), C (37), Python (49), JavaScript (60), Git (35), Elektronik (29) ve Donanım (6) eğitimleri bitti (0137). Web, SQL ve Assembly eğitimlerinin 205 dersi aynı ölçütle incelenmedi. Kayıt EGITIM-KALITE.md dosyasındadır.
+- Açıklama: Dersler sırayla, baştan sona okunur; örneklem yeterli sayılmaz. C++ (90), C (37), Python (49), JavaScript (60), Web (73), Git (35), Elektronik (29) ve Donanım (6) eğitimleri bitti (0137). SQL ve Assembly eğitimlerinin 132 dersi aynı ölçütle incelenmedi. Kayıt EGITIM-KALITE.md dosyasındadır.
 - Bağımlılık: E15
 - Kabul: Her dersin kimliğiyle inceleme sonucu yazılsın
 - Doğrulama: Özellik geliştirildi · Birim testi
 - Son doğrulama: 30.12.2026
 - Rapor: [0137-egitim-kalitesi.md](Raporlar/0137-egitim-kalitesi.md)
-- Sıradaki: Web eğitimini ilk dersinden incele
+- Sıradaki: SQL eğitimini ilk dersinden incele
 
 ### E02 · İnsan incelemesi
 
