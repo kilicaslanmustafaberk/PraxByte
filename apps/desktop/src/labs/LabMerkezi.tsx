@@ -34,10 +34,10 @@ const LABLAR: Laboratuvar[] = [
     id: "cpp",
     ad: "C++20",
     tanim: cev(
-      "Hazır programları gerçek derleyiciyle çalıştır, klavyeden yanıt ver ve çıktıyı gör.",
+      "Kendi C++ programını yaz ya da hazır bir programı aç; gerçek derleyiciyle çalıştır, klavyeden yanıt ver ve çıktıyı gör.",
     ),
     sinir: cev(
-      "Kendi dosyanı yazıp saklayabilirsin. Çalıştırma şimdilik yalnız hazır örneklerde açık.",
+      "Çalıştırmak için derleyici paketi gerekir. Paketi Ayarlar → Bileşenler bölümünden kurabilirsin.",
     ),
   },
   {

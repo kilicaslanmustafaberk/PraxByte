@@ -77,7 +77,7 @@ son:    hlt`,
         hlt
 liste:  dw 10, 20, 30, 40`,
     ["40", "30", "50", "60"],
-    "Her sözcük 2 bayttır. SI’ya 4 eklemek iki öge ileri gider: 10 + 30 = 40.",
+    "Her sözcük 2 bayttır. SI’ya 4 eklemek iki öğe ileri gider: 10 + 30 = 40.",
     yer("AX"),
   ),
   a(

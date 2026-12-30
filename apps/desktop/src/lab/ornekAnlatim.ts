@@ -389,7 +389,7 @@ export const ASM_ORNEK_ANLATIMI: Readonly<Record<string, OrnekAnlatimi>> = {
     { AX: 16963, BX: 17473 },
   ),
   "olculen-uzunluk": a(
-    "$ ile metnin bayt sayısını ve dizinin öge sayısını hesaplatır.",
+    "$ ile metnin bayt sayısını ve dizinin öğe sayısını hesaplatır.",
     "Diziye 40 ekle. Döngüyü değiştirmeden AX kaç olur?",
     "dw 10, 20, 30",
     "dw 10, 20, 30, 40",

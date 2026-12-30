@@ -2070,6 +2070,23 @@ button.pb-komsu-ders:hover {
   display: grid;
   gap: 4px;
 }
+.pb-ileti-soru {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pb-ileti-soru legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+.pb-kelime-ileti .pb-ileti-soru label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
 .pb-kelime-ileti dl > div {
   display: grid;
   grid-template-columns: minmax(110px, 180px) 1fr;

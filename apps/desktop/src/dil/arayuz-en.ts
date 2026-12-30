@@ -935,6 +935,15 @@ export const ARAYUZ_EN: Record<string, string> = {
     "“{0}” and its {1} files will be deleted. This cannot be undone.",
   "“{0}” çalışmasını sil": "Delete the workspace “{0}”",
   "“{0}” çöp kutusuna taşındı.": "“{0}” was moved to the trash.",
+  "Hata iletisini anla": "Understand the error message",
+  Modül: "Module",
+  "İleti {0} / {1}": "Message {0} / {1}",
+  "Önceki ileti": "Previous message",
+  "Sonraki ileti": "Next message",
+  "Bu değil. Doğrusu: {0}": "Not this one. The answer: {0}",
+  Türkçesi: "In Turkish",
+  "Ne söylüyor?": "What does it say?",
+  "Belgede nasıl geçer?": "How it appears in documentation",
   "Derle ve hatayı gör": "Compile and see the error",
   "Denememe devam et": "Continue my attempt",
   "Denememi sil": "Delete my attempt",
@@ -1368,10 +1377,10 @@ export const ARAYUZ_EN: Record<string, string> = {
   "İpucu: {0}": "Hint: {0}",
   "Kendi 8086 programını yaz, komut komut ilerlet ve yazmaçların nasıl değiştiğini gör.":
     "Write your own 8086 program, step through it one instruction at a time and see how the registers change.",
-  "Hazır programları gerçek derleyiciyle çalıştır, klavyeden yanıt ver ve çıktıyı gör.":
-    "Run ready programs with a real compiler, answer from the keyboard and see the output.",
-  "Kendi dosyanı yazıp saklayabilirsin. Çalıştırma şimdilik yalnız hazır örneklerde açık.":
-    "You can write and keep your own file. For now only the ready examples can be run.",
+  "Kendi C++ programını yaz ya da hazır bir programı aç; gerçek derleyiciyle çalıştır, klavyeden yanıt ver ve çıktıyı gör.":
+    "Write your own C++ program or open a ready one; run it with a real compiler, answer from the keyboard and see the output.",
+  "Çalıştırmak için derleyici paketi gerekir. Paketi Ayarlar → Bileşenler bölümünden kurabilirsin.":
+    "Running needs the compiler package. You can install it in Settings → Components.",
   "Kendi sorgunu on örnek veritabanında çalıştır ya da hazır bir sorgunun sonuca nasıl ulaştığını adım adım izle.":
     "Run your own query on ten sample databases or follow step by step how a ready query reaches its result.",
   "Kendi programını yaz ve hemen çalıştır; konsolu ve küçük bir sayfayı yan yana gör.":

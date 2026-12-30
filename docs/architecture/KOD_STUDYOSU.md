@@ -1,6 +1,24 @@
 # Kod Stüdyosu tasarımı
 
-30.12.2026 · **Plan aşamasında, kod yazılmadı.** Bugünkü kod editörü ve laboratuvarlar olduğu gibi çalışır. Kararlar: K91 ve K92, iş: U04. Geliştirme ayrı çalışma talimatıyla başlar.
+30.12.2026 · **Deneysel prototip (0137).** Bugünkü kod editörü ve laboratuvarlar olduğu gibi çalışır. Kararlar: K91 ve K92, iş: U04.
+
+## Prototipin durumu (0137)
+
+**Nasıl açılır:** Ana menüde Kod editörü, sonra sağ üstteki "Kod Stüdyosu (deneysel)" düğmesi. Ana menüye ikinci bir sekme eklenmedi.
+
+| Parça | Durum |
+|---|---|
+| Hızlı çalışma, projeye dönüştürme | Var |
+| Dosya ağacı, klasör, sekme, klavye kullanımı | Var (deneysel) |
+| Profilde otomatik kayıt, kurtarma, çöp kutusu | Var |
+| Çalıştırma, çıktı ve hata paneli, hatadan satıra gitme | Var; bugünkü laboratuvar motorlarını kullanır |
+| Çok dosyalı çalıştırma | Yalnız Python |
+| Harici klasör, ZIP, içe ve dışa aktarma, projede arama | Yok; ekranda düğmesi de yok |
+| Eski taslakların taşınması | Yok; eski taslaklara dokunulmaz |
+
+**Bilinen sınırlar:** Sekme değişince geri alma geçmişi sıfırlanır. Python programının yazdığı dosyalar çalışmaya eklenmez. En çok 50 çalışma ve çalışma başına 40 dosya saklanır. Adım adım izleme stüdyoya bağlı değildir.
+
+**Kod:** `apps/desktop/src/studyo`. **Testler:** `tests/unit/studyo.test.mjs` ve görünmez `tools/acceptance/studyo.mjs`. Proje sahibinin onayı beklenir; onay gelmeden eski editör kaldırılmaz.
 
 ## Amaç
 

@@ -656,7 +656,7 @@ int main() {
       {
         hata: "Karma tabloda gezerek aramak",
         neden:
-          "Döngüyle gezmek yine bütün ögelere bakar. Kazanç, contains ya da find ile doğrudan sormaktan gelir.",
+          "Döngüyle gezmek yine bütün öğelere bakar. Kazanç, contains ya da find ile doğrudan sormaktan gelir.",
       },
       {
         hata: "Kart tutarını aşan fiyatta eşi aramak zorunda sanmak",
@@ -897,7 +897,7 @@ int main() {
         ad: "İlk üçünü al",
         gorev: "Zincire sınırlama ekle.",
         ipuclari: [
-          "std::views::take(3), üçten az öge varsa olanı verir.",
+          "std::views::take(3), üçten az öğe varsa olanı verir.",
           "take’i filter’dan önce yazarsan ne değişir?",
         ],
       },

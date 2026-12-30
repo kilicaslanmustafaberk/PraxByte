@@ -87,7 +87,7 @@ export const ARACLAR: Arac[] = [
   {
     ad: "std::erase_if",
     baslik: "string",
-    ne: "Koşula uyan ögeleri kapsayıcıdan siler. C++20 ile gelmiştir; vector ve map gibi türler için de vardır.",
+    ne: "Koşula uyan öğeleri kapsayıcıdan siler. C++20 ile gelmiştir; vector ve map gibi türler için de vardır.",
     ornek:
       "std::string s = \"a1b2\"; std::erase_if(s, [](char c) { return c == '1'; }); std::cout << s;",
     cikti: "ab2",
@@ -95,7 +95,7 @@ export const ARACLAR: Arac[] = [
   {
     ad: "std::upper_bound",
     baslik: "algorithm",
-    ne: "Sıralı aralıkta, verilen değerden büyük olan ilk ögenin yerini bulur. Böyle bir öge yoksa aralığın sonunu verir.",
+    ne: "Sıralı aralıkta, verilen değerden büyük olan ilk öğenin yerini bulur. Böyle bir öğe yoksa aralığın sonunu verir.",
     ornek:
       "std::vector<int> v{1, 3, 3, 8}; std::cout << std::upper_bound(v.begin(), v.end(), 3) - v.begin();",
     cikti: "3",
@@ -103,7 +103,7 @@ export const ARACLAR: Arac[] = [
   {
     ad: "std::transform",
     baslik: "algorithm",
-    ne: "Bir aralıktaki her ögeye aynı işlemi uygular ve sonuçları hedefe yazar. Hedef aynı aralık olabilir.",
+    ne: "Bir aralıktaki her öğeye aynı işlemi uygular ve sonuçları hedefe yazar. Hedef aynı aralık olabilir.",
     ornek:
       "std::vector<int> v{1, 2}; std::transform(v.begin(), v.end(), v.begin(), [](int x) { return x * 10; }); std::cout << v[0] << ' ' << v[1];",
     cikti: "10 20",
@@ -111,7 +111,7 @@ export const ARACLAR: Arac[] = [
   {
     ad: "std::stable_sort",
     baslik: "algorithm",
-    ne: "Sıralar ve eşit sayılan ögelerin eski sırasını korur. std::sort bu konuda söz vermez.",
+    ne: "Sıralar ve eşit sayılan öğelerin eski sırasını korur. std::sort bu konuda söz vermez.",
     ornek:
       "std::vector<int> v{21, 12, 11}; std::stable_sort(v.begin(), v.end(), [](int a, int b) { return a % 10 < b % 10; }); std::cout << v[0] << ' ' << v[1] << ' ' << v[2];",
     cikti: "21 11 12",
@@ -134,7 +134,7 @@ export const ARACLAR: Arac[] = [
   {
     ad: "std::minmax_element",
     baslik: "algorithm",
-    ne: "En küçük ve en büyük ögenin yerini birlikte verir. Liste boşsa ikisi de end() olur.",
+    ne: "En küçük ve en büyük öğenin yerini birlikte verir. Liste boşsa ikisi de end() olur.",
     ornek:
       "std::vector<int> v{4, 1, 7}; auto [a, b] = std::minmax_element(v.begin(), v.end()); std::cout << *a << ' ' << *b;",
     cikti: "1 7",

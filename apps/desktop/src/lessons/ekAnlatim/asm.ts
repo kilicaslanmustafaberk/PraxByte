@@ -41,7 +41,7 @@ export const EK: Record<string, Ek[]> = {
       heading: "Rakamdan onaltılık karaktere",
       paragraphs: [
         "0 ile 15 arasındaki bir sayıyı ekranda “0” ile “F” arasındaki karaktere çevirmek için 16 baytlık bir tablo yeter. Hesap yapmaya, 9’dan büyük mü diye bakmaya gerek kalmaz.",
-        "AL = 11 iken tablonun 11. ögesi okunur. Saymaya 0’dan başlandığı için bu “B” karakteridir ve ASCII kodu 42h’dir. AL 15’ten büyük olsaydı tablonun dışındaki bir bayt okunurdu; bu yüzden önce AND AL, 0Fh ile yalnız düşük dört bit bırakılır.",
+        "AL = 11 iken tablonun 11. öğesi okunur. Saymaya 0’dan başlandığı için bu “B” karakteridir ve ASCII kodu 42h’dir. AL 15’ten büyük olsaydı tablonun dışındaki bir bayt okunurdu; bu yüzden önce AND AL, 0Fh ile yalnız düşük dört bit bırakılır.",
       ],
       code: kod(`
                 org 100h
@@ -164,7 +164,7 @@ export const EK: Record<string, Ek[]> = {
     {
       heading: "Geçen öğrencileri saymak",
       paragraphs: [
-        "Döngünün içinde karar vermenin en sık biçimi budur: her ögeye bak, koşula uymuyorsa sayacı artırmadan geç. Atlama, koşulun tersiyle yapılır ve sayma satırının üstünden geçer.",
+        "Döngünün içinde karar vermenin en sık biçimi budur: her öğeye bak, koşula uymuyorsa sayacı artırmadan geç. Atlama, koşulun tersiyle yapılır ve sayma satırının üstünden geçer.",
         "Notlar bellekte art arda duran baytlardır. DB bu baytları yerleştirir, [si] ise SI’nın gösterdiği baytı okur. İkisini de Bellek ve segmentler bölümünden başlayarak ayrıntılı göreceksin; burada yalnız sıradaki notu almak için kullanılıyor.",
         "gec etiketi, LOOP’tan önceki ortak buluşma yeridir. Atlama doğrudan tur etiketine giderse SI artmaz ve CX azalmaz; program aynı notu sonsuza kadar okur.",
       ],
@@ -281,7 +281,7 @@ export const EK: Record<string, Ek[]> = {
       code: kod(`
                 org 100h
                 mov ax, 0
-                mov cx, 0       ; öge sayısı
+                mov cx, 0       ; öğe sayısı
                 jcxz son
         tur:    add ax, 5
                 loop tur
@@ -376,8 +376,8 @@ export const EK: Record<string, Ek[]> = {
     {
       heading: "En büyüğü bulan yordam",
       paragraphs: [
-        "Yordamın bir sözleşmesi vardır: SI dizinin başını, CX öge sayısını alır, sonuç AL’de döner. Çağıranın SI ve CX değerleri bozulmasın diye yordam onları yığına koyar ve ters sırayla geri alır.",
-        "AL’ye 0 değil, ilk öge konur. Bütün değerler eksi olsaydı 0 ile başlamak yanlış sonuç verirdi. Burada karşılaştırma işaretsizdir; işaretli sayılar için JBE yerine JLE gerekir.",
+        "Yordamın bir sözleşmesi vardır: SI dizinin başını, CX öğe sayısını alır, sonuç AL’de döner. Çağıranın SI ve CX değerleri bozulmasın diye yordam onları yığına koyar ve ters sırayla geri alır.",
+        "AL’ye 0 değil, ilk öğe konur. Bütün değerler eksi olsaydı 0 ile başlamak yanlış sonuç verirdi. Burada karşılaştırma işaretsizdir; işaretli sayılar için JBE yerine JLE gerekir.",
       ],
       code: kod(`
                 org 100h

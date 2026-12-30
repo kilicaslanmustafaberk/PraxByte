@@ -351,7 +351,7 @@ int main() {
     }
     std::cout << '\n';
 }`),
-      fark: "list’in remove fonksiyonu eşit ögeleri siler; kod kısalır. Her öge bellekte ayrı düğümdür, bu yüzden uzun listede gezinmek deque’den yavaştır. Birkaç ürünlük listede fark hissedilmez. concept olmadığı için == bulunmayan bir türde hata iletisi daha uzun ve karışık olur.",
+      fark: "list’in remove fonksiyonu eşit öğeleri siler; kod kısalır. Her öğe bellekte ayrı düğümdür, bu yüzden uzun listede gezinmek deque’den yavaştır. Birkaç ürünlük listede fark hissedilmez. concept olmadığı için == bulunmayan bir türde hata iletisi daha uzun ve karışık olur.",
     },
     oz: [
       "Sınıfı SonBakilanlar<int> ile denedim.",
@@ -636,7 +636,7 @@ int main() {
       {
         hata: "vector içindeki klasörün adresini saklamak",
         neden:
-          "vector büyürken ögeleri taşıyabilir; eski adres geçersiz kalır. Sıra numarası bundan etkilenmez.",
+          "vector büyürken öğeleri taşıyabilir; eski adres geçersiz kalır. Sıra numarası bundan etkilenmez.",
       },
     ],
     sinirlar: [

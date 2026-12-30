@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { cev } from "../dil";
 import { kayitDeposu } from "../profile/ogrenciKaydi";
 import { CATALOG, type LessonMeta } from "./catalog";
+import { IletiDersleri } from "./IletiDersleri";
 import {
   ARALIK,
   ayniKelime,
@@ -302,6 +303,7 @@ export default function KelimeKartlari(p: {
           </ul>
         </details>
       )}
+      <IletiDersleri onDers={p.onDers} />
       <Ileti terimler={p.terimler} onTerim={p.onTerim} />
     </div>
   );

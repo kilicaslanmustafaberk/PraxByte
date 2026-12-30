@@ -195,7 +195,7 @@ int main() {
         ad: "Önce sayılarla yaz",
         gorev:
           "vector<double> alan ve en küçük ile en büyüğü yazan aralikYaz fonksiyonunu yaz.",
-        ipuclari: ["İkisini de listenin ilk ögesiyle başlat, 0 ile değil."],
+        ipuclari: ["İkisini de listenin ilk öğesiyle başlat, 0 ile değil."],
       },
       {
         ad: "Şablona çevir",
@@ -207,7 +207,7 @@ int main() {
       },
       {
         ad: "Okumayı da ortaklaştır",
-        gorev: "Adet ve ögeleri okuyan ikinci bir şablon yaz.",
+        gorev: "Adet ve öğeleri okuyan ikinci bir şablon yaz.",
         ipuclari: [
           "Dönüş türünde geçen T parametreden bulunamaz; oku<double>() diye yazılır.",
         ],
@@ -235,7 +235,7 @@ int main() {
       {
         hata: "Boş listede v[0] okumak",
         neden:
-          "Olmayan öge okunur; bu tanımsız davranıştır. Önce empty() ile bak.",
+          "Olmayan öğe okunur; bu tanımsız davranıştır. Önce empty() ile bak.",
       },
       {
         hata: "Şablonu her tür için ayrıca kopyalamak",

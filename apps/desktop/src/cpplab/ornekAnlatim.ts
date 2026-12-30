@@ -1312,7 +1312,7 @@ export const ORNEK_ANLATIMI: Readonly<Record<string, OrnekAnlatimi>> = {
     ],
     dene: [
       d(
-        "Baştaki ögeyi sil.",
+        "Baştaki öğeyi sil.",
         "3\n1 2 3",
         "3 -> 2 -> 1 -> son",
         "3 silindi: 2 -> 1 -> son",
@@ -1453,11 +1453,11 @@ export const ORNEK_ANLATIMI: Readonly<Record<string, OrnekAnlatimi>> = {
   },
   "tekrarsiz-liste": {
     kullanim:
-      "Çekiliş katılımcıları, etiketler ve izinli kullanıcı listesi gibi her ögenin bir kez bulunması gereken yerler.",
+      "Çekiliş katılımcıları, etiketler ve izinli kullanıcı listesi gibi her öğenin bir kez bulunması gereken yerler.",
     adimlar: [
-      "insert ögeyi ekler. Sonucun second alanı, gerçekten eklenip eklenmediğini söyler.",
+      "insert öğeyi ekler. Sonucun second alanı, gerçekten eklenip eklenmediğini söyler.",
       "Aynı ad ikinci kez gelince liste değişmez.",
-      "set ögeleri sıralı tutar; döngü alfabetik sırayla dolaşır.",
+      "set öğeleri sıralı tutar; döngü alfabetik sırayla dolaşır.",
     ],
     dene: [
       d("Büyük ve küçük harfi karıştır.", "ali Ali", "2 farklı ad: Ali ali"),

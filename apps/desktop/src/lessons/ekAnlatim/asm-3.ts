@@ -168,7 +168,7 @@ export const EK_3: Record<string, Ek[]> = {
       heading: "Uzunluğu çeviriciye saydırmak: $",
       paragraphs: [
         "Elle sayılan uzunluk, metin değişince yanlış kalır. NASM’de $ “şu an bulunulan adres” demektir. Metnin hemen ardında $ - metin yazarsan, metnin başından buraya kadar kaç bayt olduğunu bulursun.",
-        "Bu satır metnin hemen arkasında durmalıdır. Araya başka bir veri koyarsan onun baytları da uzunluğa eklenir. Sözcük dizisinde sonuç bayt sayısıdır; öge sayısı için 2’ye böl: ($ - dizi) / 2.",
+        "Bu satır metnin hemen arkasında durmalıdır. Araya başka bir veri koyarsan onun baytları da uzunluğa eklenir. Sözcük dizisinde sonuç bayt sayısıdır; öğe sayısı için 2’ye böl: ($ - dizi) / 2.",
       ],
       code: kod(`
         org 100h
