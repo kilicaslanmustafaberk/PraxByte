@@ -39,6 +39,20 @@ Biri diğerinin yerine geçmez. Güncelleme anahtarı kaybolursa kurulu uygulama
 
 Prototip `apps/desktop/src/guncelleme/akis.ts`, testi `tests/unit/guncelleme.test.mjs` dosyasındadır. Test, yalnız bellekte duran geçici bir ed25519 anahtarı kullanır. Tauri minisign biçimini kullandığından bu test gerçek eklentinin doğrulamasını kanıtlamaz.
 
+## 0137: tercih, geçmiş ve yarım kalan kurulum
+
+`apps/desktop/src/guncelleme/takip.ts` prototipe şu kuralları ekler. Hâlâ hiçbir ekrana ve ağa bağlı değildir.
+
+- **Elle ya da otomatik denetim.** Varsayılan elledir. Otomatik denetim günde en çok bir kez yapılır.
+- **Kararlı ya da beta kanalı.** Kararlı kanal, `1.1.0-beta.1` gibi ekli deneme sürümlerini önermez. Kanallar için ayrı bilgi dosyası (`latest.json`) gerekir; adresleri yayın kararıyla belirlenecek.
+- **Çevrimdışı sessizlik.** Otomatik denetim başarısız olursa öğrenciye bir şey gösterilmez. Elle denetim nedeni söyler.
+- **Geçmiş.** Son 20 kurulumun sürümü, zamanı ve sonucu tutulur.
+- **Yarım kalan kurulum.** Kurulumdan hemen önce beklenen sürüm yazılır. Uygulama eski sürümle açılırsa kurulum başarısız sayılır ve kendiliğinden yinelenmez.
+- **Derleyici paketi ayrıdır.** Dosya adı `PraxByte_<sürüm>_x64-setup.exe` ile tam eşleşmezse bilgi reddedilir. C ve C++ paketi uygulama güncellemesi sanılmaz.
+- **Bozuk kayıt.** Okunamayan tercih varsayılana döner; uygulamanın açılışını engellemez.
+
+Testi `tests/unit/guncelleme-takip.test.mjs` dosyasındadır. NSIS kurulumunun gerçekten yarıda kesilmesi hâlâ ölçülmedi.
+
 ## 0133 denetimi: kodda ne eksik?
 
 | Eksik | Bugün | Gereken |

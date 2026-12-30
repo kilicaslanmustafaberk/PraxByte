@@ -86,7 +86,9 @@ export function bilgiCoz(metin: string): Bilgi | null {
   } catch {
     return null;
   }
-  if (!adres.startsWith(YAYIN) || !adres.endsWith("-setup.exe")) return null;
+  // Ad ve sürüm tam eşleşmeli: derleyici paketi ya da başka sürümün dosyası uygulama güncellemesi sayılmaz.
+  if (adres !== `${YAYIN}v${version}/PraxByte_${version}_x64-setup.exe`)
+    return null;
   return { surum: version, notlar: notes, tarih, adres, imza: p.signature };
 }
 
@@ -130,10 +132,14 @@ const hata = (neden: Extract<Durum, { ad: "hata" }>["neden"]): Durum => ({
   neden,
 });
 
+/** Kararlı kanal "-beta.1" gibi ekli deneme sürümlerini önermez. */
+export type Kanal = "kararli" | "beta";
+
 export async function denetle(
-  b: Baglanti,
+  b: Pick<Baglanti, "bilgiAl">,
   yuklu: string,
   signal: AbortSignal,
+  kanal: Kanal = "kararli",
 ): Promise<Durum> {
   let metin: string;
   try {
@@ -145,6 +151,7 @@ export async function denetle(
   if (!bilgi) return hata("bilgi-bozuk");
   const fark = surumKarsilastir(bilgi.surum, yuklu);
   if (fark === null) return hata("surum-okunamadi");
+  if (kanal === "kararli" && parcala(bilgi.surum)?.ek) return { ad: "guncel" };
   // Eski sürüm de "güncel" sayılır: eskiye düşürme hiç önerilmez.
   return fark > 0 ? { ad: "yeni", bilgi } : { ad: "guncel" };
 }
