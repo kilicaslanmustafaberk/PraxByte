@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CIzSonucu } from "../bellek/CIzPaneli";
 import { cIzCoz } from "../bellek/cIzCoz";
 import { IzlenemezC, type IzNedeni, izliC } from "../bellek/cIzle";
+import { cppIzCoz } from "../bellek/cppIzCoz";
+import { izliCpp } from "../bellek/cppIzle";
 import { usePaketSurumu } from "../bilesen/olay";
 import { type CppAkis, CppServisi } from "../cpplab/api";
 import {
@@ -13,7 +15,12 @@ import {
   hataya,
 } from "../cpplab/bicim";
 import { tuzakBasligi } from "../cpplab/tuzak";
-import type { CalismaSonucu, CppHata, DerlemeSonucu } from "../cpplab/types";
+import type {
+  CalismaSonucu,
+  CppHata,
+  CppOlay,
+  DerlemeSonucu,
+} from "../cpplab/types";
 import { cev } from "../dil";
 import type { KodIstegi } from "../kodlab/KodLab";
 import { type Parca, parcaEkle } from "../kodlab/Terminal";
@@ -42,8 +49,17 @@ const BOS: CDurumu = {
   iz: null,
 };
 
-/** C programını derler ve C++ laboratuvarıyla aynı yalıtılmış ortamda çalıştırır. */
-export function useCKosu() {
+const DILLER = {
+  c: { izli: izliC, coz: cIzCoz },
+  cpp: { izli: izliCpp, coz: cppIzCoz },
+} as const;
+export type KosuDili = keyof typeof DILLER;
+
+/**
+ * C programını derler ve C++ laboratuvarıyla aynı yalıtılmış ortamda çalıştırır. C++ ders örnekleri de (0137)
+ * aynı oturumu ve aynı derleme komutunu kullanır; ayrı bir derleyici yolu yoktur.
+ */
+export function useCKosu(dil: KosuDili = "c") {
   const oturum = useProfileState().session;
   const [servis] = useState(() => new CppServisi());
   const [acik, setAcik] = useState<true | CppHata | null>(null);
@@ -58,21 +74,20 @@ export function useCKosu() {
     : "";
   const oturumRef = useRef(oturum);
   oturumRef.current = oturum;
+  const olay = useRef((x: CppOlay) => {
+    if (x.tur === "bitti") {
+      if (istek.current === x.istek) istek.current = null;
+    } else istek.current = x.istek;
+  });
   useEffect(() => {
     const o = oturumRef.current;
     if (!anahtar || !o) return;
     let canli = true;
     setAcik(null);
-    servis
-      .ac(o, (x) => {
-        if (x.tur === "bitti") {
-          if (istek.current === x.istek) istek.current = null;
-        } else istek.current = x.istek;
-      })
-      .then(
-        () => canli && setAcik(true),
-        (e) => canli && setAcik(hataya(e)),
-      );
+    servis.ac(o, olay.current).then(
+      () => canli && setAcik(true),
+      (e) => canli && setAcik(hataya(e)),
+    );
     return () => {
       canli = false;
       no.current += 1;
@@ -93,8 +108,20 @@ export function useCKosu() {
         if (p[1]) yaz((e) => ({ ...e, parcalar: parcaEkle(e.parcalar, [p]) }));
       };
       setD({ ...BOS, durum: "derleniyor", kod: i.kod });
+      const derle = (kaynak: string) =>
+        dil === "c" ? servis.cDerle(kaynak) : servis.izlemeDerle(kaynak);
       try {
-        const x = await servis.cDerle(i.kod);
+        let x: DerlemeSonucu;
+        try {
+          x = await derle(i.kod);
+        } catch (h) {
+          // Aynı sayfadaki başka bir örnek çalışınca bu örneğin oturumu kapanır; bir kez yeniden açılır.
+          const o = oturumRef.current;
+          if (hataya(h).tur !== "eskiOturum" || !o || n !== no.current) throw h;
+          await servis.ac(o, olay.current);
+          if (n !== no.current) return;
+          x = await derle(i.kod);
+        }
         if (n !== no.current) return;
         const m = derlemeDurumu(x).metin;
         yaz((e) => ({
@@ -108,13 +135,13 @@ export function useCKosu() {
           // Önce öğrencinin kendi metni derlendi; tanılar onundur. İzleme için kayıtlı kaynak ayrıca derlenir.
           let kaynak: string;
           try {
-            kaynak = izliC(i.kod);
+            kaynak = DILLER[dil].izli(i.kod);
           } catch (h) {
             if (!(h instanceof IzlenemezC)) throw h;
             const iz = { neden: h.message as IzNedeni, satir: h.satir };
             return yaz((e) => ({ ...e, durum: "bitti", iz }));
           }
-          const y = await servis.cDerle(kaynak);
+          const y = await derle(kaynak);
           if (n !== no.current) return;
           if (!y.basarili)
             return yaz((e) => ({
@@ -126,7 +153,7 @@ export function useCKosu() {
           const c = await servis.calistir(
             i.girdi.length ? `${i.girdi.join("\n")}\n` : "",
           );
-          const iz = cIzCoz(c.stdout.replaceAll("\r\n", "\n"), true);
+          const iz = DILLER[dil].coz(c.stdout.replaceAll("\r\n", "\n"), true);
           return yaz((e) => ({
             ...e,
             calisma: { ...c, stdout: iz.cikti },
@@ -137,7 +164,7 @@ export function useCKosu() {
               : calismaDurumu(c).metin,
             iz: {
               ...iz,
-              dil: "c",
+              dil,
               durus: c.tuzak && {
                 ad: tuzakBasligi(c.tuzak, c.stderr),
                 satir: c.tuzak.satir,
@@ -188,7 +215,7 @@ export function useCKosu() {
           }));
       }
     },
-    [servis],
+    [servis, dil],
   );
   const yanitla = useCallback(
     (s: string | null) => {
@@ -210,7 +237,7 @@ export function useCKosu() {
     setD(BOS);
   }, [iptal]);
   const calisiyor = d.durum !== "yok" && d.durum !== "bitti";
-  return { d, acik, calisiyor, baslat, durdur: iptal, yanitla, temizle };
+  return { dil, d, acik, calisiyor, baslat, durdur: iptal, yanitla, temizle };
 }
 export type CKosusu = ReturnType<typeof useCKosu>;
 
@@ -220,6 +247,9 @@ export function cDurumMetni(k: CKosusu): string {
   if (d.durum === "calisiyor") return cev("Program çalışıyor…");
   if (d.durum === "bekliyor") return cev("Program senden veri bekliyor.");
   if (d.durum === "bitti") return d.metin;
-  if (k.acik === null) return cev("C derleyicisi hazırlanıyor…");
+  if (k.acik === null)
+    return k.dil === "c"
+      ? cev("C derleyicisi hazırlanıyor…")
+      : cev("C++ derleyicisi hazırlanıyor…");
   return cev("Programın çıktısı burada görünür.");
 }

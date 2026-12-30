@@ -47,6 +47,7 @@ const SurecGorseli = lazy(() => import("./SurecGorseli"));
 const BellekAnlatimi = lazy(() => import("../bellek/BellekAnlatimi"));
 const DersDevresi = lazy(() => import("../devre/DersDevresi"));
 const COrnek = lazy(() => import("./c/COrnek"));
+const CppOrnek = lazy(() => import("./cpp/CppOrnek"));
 
 function SectionView({
   s,
@@ -55,6 +56,7 @@ function SectionView({
   sql,
   js,
   onWeb,
+  cpp,
   onGit,
   onKod,
   onDers,
@@ -67,6 +69,8 @@ function SectionView({
   sql?: boolean;
   /** JavaScript örneği yerinde çalışır; `ac` laboratuvara taşır. */
   js?: { ad: string; ac?: () => void };
+  /** C++ örneği yerinde denenir (0137); `ac` laboratuvarı açar. */
+  cpp?: { ac?: (() => void) | undefined };
   /** Web laboratuvarını açar. */
   onWeb?: () => void;
   /** Git laboratuvarını açar. */
@@ -183,6 +187,16 @@ function SectionView({
         <p className="pb-demo-note">
           {cev("Bu kod bilerek hatalıdır; derleyici bu programı derlemez.")}
         </p>
+      )}
+      {s.code && cpp && (
+        <Suspense>
+          <CppOrnek
+            s={s}
+            ad={baslik ?? s.heading}
+            onLab={cpp.ac}
+            onDers={onDers}
+          />
+        </Suspense>
       )}
       {s.table && (
         <table className="pb-lesson-table">
@@ -302,6 +316,8 @@ export function LessonView(props: {
   altCubuk?: ReactNode;
   /** C++ laboratuvarında hazır örneği açar (profil açıkken). */
   onOpenCpp?: (ornek: string) => void;
+  /** C++ laboratuvarını son yazılan dosyayla açar. */
+  onOpenCppDosya?: (() => void) | undefined;
   /** Assembly laboratuvarında hazır örneği açar. */
   onOpenAsm?: (ornek: string) => void;
   /** JavaScript laboratuvarını açar; örnek önceden bırakılır. */
@@ -374,6 +390,7 @@ export function LessonView(props: {
           onWeb={props.onOpenWeb}
           onGit={props.onOpenGit}
           onKod={props.onOpenKod}
+          {...(cpp ? { cpp: { ac: props.onOpenCppDosya } } : {})}
           onDers={dersAc}
           baslik={m.title}
         />
@@ -460,6 +477,7 @@ export function LessonView(props: {
           onWeb={props.onOpenWeb}
           onGit={props.onOpenGit}
           onKod={props.onOpenKod}
+          {...(cpp ? { cpp: { ac: props.onOpenCppDosya } } : {})}
           onDers={dersAc}
           baslik={m.title}
           onIzle={
@@ -615,7 +633,7 @@ export function LessonView(props: {
       {m.course.id === "cpp" && (
         <p className="pb-demo-note">
           {cev(
-            "Bu derslerin uygulamalarında kod çalıştırılmaz. Çıktı ve değer soruları yazarın hazırladığı ve derleyiciyle sınanmış cevaplarla, eksik kod soruları bilinen doğru yazımlarla karşılaştırılır. C++ laboratuvarında şimdilik yalnız hazır örnekler çalışır; kendi yazdığın programların çalıştırılması güvenlik doğrulamasından sonra açılacak.",
+            "Aşağıdaki soruları yanıtlarken kod çalıştırılmaz. Çıktı ve değer soruları derleyiciyle sınanmış cevaplarla, eksik kod soruları bilinen doğru yazımlarla karşılaştırılır. Anlatımdaki örnekleri yerinde, kendi programlarını C++ laboratuvarında çalıştırabilirsin; ikisi de C++ derleyici paketini ister.",
           )}
         </p>
       )}

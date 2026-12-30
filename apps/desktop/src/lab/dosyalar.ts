@@ -34,13 +34,22 @@ export function adDenetle(
   return null;
 }
 
-/** Var olan adlarla çakışmayan bir ad önerir (ör. dongu, dongu-2). */
+/** Adı dosya adında kullanılabilen karakterlere indirir. */
+export const adTemizle = (temel: string) =>
+  temel.replace(/[^\p{L}\p{N}_-]+/gu, "-").slice(0, 36) || "dosya";
+
+/**
+ * Var olan adlarla çakışmayan bir ad önerir (ör. dongu, dongu-2). Büyük küçük harf farkı ayrı ad sayılmaz;
+ * yoksa "Dongu" için var olan dosya görülmez ve üzerine yazılırdı.
+ */
 export function bosAd(temel: string, mevcut: readonly string[]): string {
-  const k = temel.replace(/[^\p{L}\p{N}_-]/gu, "-").slice(0, 36) || "dosya";
-  if (!mevcut.includes(labKimligi(k))) return k;
+  const k = adTemizle(temel);
+  const dolu = new Set(mevcut.map((x) => x.toLowerCase()));
+  const bos = (ad: string) => !dolu.has(labKimligi(ad).toLowerCase());
+  if (bos(k)) return k;
   for (let i = 2; i < 1000; i++) {
     const ad = `${k}-${i}`;
-    if (!mevcut.includes(labKimligi(ad))) return ad;
+    if (bos(ad)) return ad;
   }
   return `${k}-${Date.now() % 10000}`;
 }

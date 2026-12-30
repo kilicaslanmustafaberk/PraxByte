@@ -53,6 +53,7 @@ export const AILELER = [
   "yardimci-kayit",
   "kelime-kayit",
   "donanim-kayit",
+  "ders-deneme",
 ] as const;
 const PARTI = 400;
 const GECIKME = 400;

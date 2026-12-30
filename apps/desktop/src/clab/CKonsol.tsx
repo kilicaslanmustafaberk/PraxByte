@@ -1,12 +1,14 @@
 import { BilesenDugmesi } from "../bilesen/BilesenDugmesi";
 import { cikisKodu, hataBasligi } from "../cpplab/bicim";
+import { TUZAK_DERSI as CPP_TUZAK_DERSI } from "../cpplab/calismaYardimi";
+import { hataMaddesi } from "../cpplab/hataRehberi";
 import { tuzakAciklamasi } from "../cpplab/tuzak";
 import type { Tani } from "../cpplab/types";
 import { cev } from "../dil";
 import { Terminal } from "../kodlab/Terminal";
 import { cHatasi } from "../lessons/c/hataRehberi";
 import { diziAnlatimi, diziGozlemi } from "../lessons/diziGozlemi";
-import { type CKosusu, cDurumMetni } from "./useCKosu";
+import { type CKosusu, cDurumMetni, type KosuDili } from "./useCKosu";
 
 const TUZAK_DERSI: Record<string, string> = {
   diziSiniri: "c.k05-diziler",
@@ -18,11 +20,12 @@ const TUZAK_DERSI: Record<string, string> = {
 
 function TaniKutusu(p: {
   t: Tani;
-  onSatir: (satir: number, sutun?: number) => void;
+  dil: KosuDili;
+  onSatir?: ((satir: number, sutun?: number) => void) | undefined;
   onDers: (id: string) => void;
 }) {
   const { t } = p;
-  const x = cHatasi(t.ileti);
+  const x = p.dil === "c" ? cHatasi(t.ileti) : hataMaddesi(t.ileti);
   return (
     <div className="pb-js-hata" role="note" data-uyari={t.tur !== "hata"}>
       <h3>
@@ -30,15 +33,18 @@ function TaniKutusu(p: {
           (t.tur === "hata"
             ? cev("Derleyici bu satırı kabul etmedi")
             : cev("Derleyici uyarısı"))}
-        {t.satir !== null && (
-          <button
-            type="button"
-            className="pb-button"
-            onClick={() => p.onSatir(t.satir as number, t.sutun ?? 1)}
-          >
-            {cev("{0}. satıra git", t.satir)}
-          </button>
-        )}
+        {t.satir !== null &&
+          (p.onSatir ? (
+            <button
+              type="button"
+              className="pb-button"
+              onClick={() => p.onSatir?.(t.satir as number, t.sutun ?? 1)}
+            >
+              {cev("{0}. satıra git", t.satir)}
+            </button>
+          ) : (
+            ` (${cev("{0}. satır", t.satir)})`
+          ))}
       </h3>
       {x && <p>{x.anlam}</p>}
       {x && (
@@ -71,30 +77,38 @@ function TaniKutusu(p: {
 
 export function CKonsol(p: {
   kosu: CKosusu;
-  onSatir: (satir: number, sutun?: number) => void;
+  /** Yoksa "satıra git" düğmesi çıkmaz; ders içinde editör yoktur. */
+  onSatir?: ((satir: number, sutun?: number) => void) | undefined;
   onDers: (id: string) => void;
 }) {
-  const { d, acik, yanitla } = p.kosu;
+  const { d, acik, yanitla, dil } = p.kosu;
+  const tuzakDersi = dil === "c" ? TUZAK_DERSI : CPP_TUZAK_DERSI;
   const paket = d.hata ?? (acik && acik !== true ? acik : null);
   const tanilar = (d.derleme?.tanilar ?? []).filter((t) => t.tur !== "not");
   const tuzak = d.calisma?.tuzak;
   const g =
-    tuzak?.neden === "diziSiniri" ? diziGozlemi(d.kod, tuzak.satir, "c") : null;
-  const a = g && diziAnlatimi(g, "c");
+    tuzak?.neden === "diziSiniri" ? diziGozlemi(d.kod, tuzak.satir, dil) : null;
+  const a = g && diziAnlatimi(g, dil);
   const t = tuzak && tuzakAciklamasi(tuzak, d.calisma?.stderr);
   return (
     <>
       {paket && (
         <div className="pb-js-hata" role="note">
           <h3>
-            {hataBasligi(paket)
-              .replace("C++ paketi", "derleyici paketi")
-              .replace("C++ laboratuvarı", "C laboratuvarı")}
+            {dil === "cpp"
+              ? hataBasligi(paket)
+              : hataBasligi(paket)
+                  .replace("C++ paketi", "derleyici paketi")
+                  .replace("C++ laboratuvarı", "C laboratuvarı")}
           </h3>
           <p>
-            {cev(
-              "C programları, C++ laboratuvarının derleyici paketiyle çalışır. Paketi Ayarlar → Bileşenler bölümünden kurabilirsin; dersler ve örnekler paket olmadan da okunur.",
-            )}
+            {dil === "c"
+              ? cev(
+                  "C programları, C++ laboratuvarının derleyici paketiyle çalışır. Paketi Ayarlar → Bileşenler bölümünden kurabilirsin; dersler ve örnekler paket olmadan da okunur.",
+                )
+              : cev(
+                  "Bu örneği çalıştırmak için C++ derleyici paketi gerekir. Paketi Ayarlar → Bileşenler bölümünden kurabilirsin; dersler ve örnekler paket olmadan da okunur.",
+                )}
           </p>
           <p className="pb-js-ozgun">{paket.mesaj}</p>
           {/^(paket|wasi)/.test(paket.tur) && <BilesenDugmesi />}
@@ -107,6 +121,7 @@ export function CKonsol(p: {
             <TaniKutusu
               key={`${x.satir}:${x.sutun}:${x.ileti}`}
               t={x}
+              dil={dil}
               onSatir={p.onSatir}
               onDers={p.onDers}
             />
@@ -121,15 +136,18 @@ export function CKonsol(p: {
           <div className="pb-js-hata" role="note">
             <h3>
               {t.ad}
-              {tuzak.satir !== null && (
-                <button
-                  type="button"
-                  className="pb-button"
-                  onClick={() => p.onSatir(tuzak.satir as number)}
-                >
-                  {cev("{0}. satıra git", tuzak.satir)}
-                </button>
-              )}
+              {tuzak.satir !== null &&
+                (p.onSatir ? (
+                  <button
+                    type="button"
+                    className="pb-button"
+                    onClick={() => p.onSatir?.(tuzak.satir as number)}
+                  >
+                    {cev("{0}. satıra git", tuzak.satir)}
+                  </button>
+                ) : (
+                  ` (${cev("{0}. satır", tuzak.satir)})`
+                ))}
             </h3>
             {a ? (
               <div className="pb-gozlem">
@@ -139,14 +157,16 @@ export function CKonsol(p: {
               </div>
             ) : (
               <p>
-                {t.oneri.replaceAll("nullptr", "NULL").replaceAll("C++", "C")}
+                {dil === "c"
+                  ? t.oneri.replaceAll("nullptr", "NULL").replaceAll("C++", "C")
+                  : t.oneri}
               </p>
             )}
-            {TUZAK_DERSI[tuzak.neden] && (
+            {tuzakDersi[tuzak.neden] && (
               <button
                 type="button"
                 className="pb-metin-dugme"
-                onClick={() => p.onDers(TUZAK_DERSI[tuzak.neden] as string)}
+                onClick={() => p.onDers(tuzakDersi[tuzak.neden] as string)}
               >
                 {cev("Bu konunun dersini aç")}
               </button>
@@ -172,6 +192,7 @@ export function CKonsol(p: {
             <TaniKutusu
               key={`${x.satir}:${x.sutun}:${x.ileti}`}
               t={x}
+              dil={dil}
               onSatir={p.onSatir}
               onDers={p.onDers}
             />

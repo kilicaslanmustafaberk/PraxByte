@@ -839,8 +839,18 @@ export const ARAYUZ_EN: Record<string, string> = {
   "Laboratuvarda aç: {0}": "Open in the lab: {0}",
   "Laboratuvar için bir profille giriş yapmalısın.":
     "You must sign in to a profile to use the lab.",
-  "Bu derslerin uygulamalarında kod çalıştırılmaz. Çıktı ve değer soruları yazarın hazırladığı ve derleyiciyle sınanmış cevaplarla, eksik kod soruları bilinen doğru yazımlarla karşılaştırılır. C++ laboratuvarında şimdilik yalnız hazır örnekler çalışır; kendi yazdığın programların çalıştırılması güvenlik doğrulamasından sonra açılacak.":
-    "No code is run in the exercises of these lessons. Output and value questions are compared with answers prepared by the author and tested with the compiler; missing-code questions are compared with known correct answers. For now the C++ lab runs only the ready examples; running your own programs will open after the security verification.",
+  "Aşağıdaki soruları yanıtlarken kod çalıştırılmaz. Çıktı ve değer soruları derleyiciyle sınanmış cevaplarla, eksik kod soruları bilinen doğru yazımlarla karşılaştırılır. Anlatımdaki örnekleri yerinde, kendi programlarını C++ laboratuvarında çalıştırabilirsin; ikisi de C++ derleyici paketini ister.":
+    "No code runs while you answer the questions below. Output and value questions are compared with answers checked by a compiler, and missing code questions with known correct forms. You can run the examples in the lesson in place and your own programs in the C++ laboratory; both need the C++ compiler package.",
+  "Bu bir kod parçasıdır; main fonksiyonu olmadığı için tek başına çalışmaz.":
+    "This is a piece of code; it does not run on its own because it has no main function.",
+  "Derle ve hatayı gör": "Compile and see the error",
+  "Denememe devam et": "Continue my attempt",
+  "Denememi sil": "Delete my attempt",
+  "Taslağın kaydedilemedi. Kodun ekranda duruyor; kapatmadan önce kopyala.":
+    "Your draft could not be saved. Your code is still on the screen; copy it before you close.",
+  "C++ derleyicisi hazırlanıyor…": "Preparing the C++ compiler…",
+  "Bu örneği çalıştırmak için C++ derleyici paketi gerekir. Paketi Ayarlar → Bileşenler bölümünden kurabilirsin; dersler ve örnekler paket olmadan da okunur.":
+    "Running this example needs the C++ compiler package. You can install it under Settings → Components; the lessons and examples can be read without the package too.",
   "Bu derslerde sorgu çalıştırılmaz. Tablolar ve sonuçlar ders için hazırlandı, kurallar Microsoft belgeleriyle karşılaştırıldı; gerçek SQL Server’da henüz denenmedi. Uygulama kendi yazdığın sorguyu çalıştırmaz; kendi sorgunu SQL çalışma alanında deneyebilir, hazır sorguların nasıl işlediğini orada adım adım izleyebilirsin.":
     "No query is run in these lessons. The tables and results were prepared for the lesson and the rules were compared with Microsoft documentation; they have not been tried on a real SQL Server yet. The exercises do not run a query you write; you can try your own query in the SQL workspace and see step by step how ready queries work there.",
   "Bu derslerdeki örnekler ve sorular iki ayrı JavaScript motorunda çalıştırılıp denetlendi. Boşluk soruları bilinen doğru yazımlarla karşılaştırılır; farklı bir yazım kullandıysan kodu laboratuvarda deneyebilirsin.":

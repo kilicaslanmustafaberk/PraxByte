@@ -573,6 +573,11 @@ export default function Lessons(props: {
             )
           }
           onOpenCpp={session && IN_TAURI ? cppAc : undefined}
+          onOpenCppDosya={
+            session && !props.preview && props.onOpenCppLab
+              ? () => void gec(() => props.onOpenCppLab?.())
+              : undefined
+          }
           onOpenAsm={
             props.preview
               ? undefined

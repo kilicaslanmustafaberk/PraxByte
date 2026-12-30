@@ -1,5 +1,6 @@
 import { loadWorkspace, type SessionKey, saveDraft } from "../profile/api";
 import {
+  adTemizle,
   bosAd,
   LAB_DOSYA_EN_COK,
   LAB_KOD_EN_COK,
@@ -30,7 +31,8 @@ export async function yeniLabDosyasi(
   const w = await loadWorkspace(session);
   const dosyalar = w.drafts.filter((x) => x.id.startsWith(onek));
   const ayni = dosyalar.find(
-    (x) => ayniyiAc && x.id.startsWith(onek + temelAd) && x.code === kod,
+    (x) =>
+      ayniyiAc && x.id.startsWith(onek + adTemizle(temelAd)) && x.code === kod,
   );
   if (ayni) return ayni.id;
   if (dosyalar.length >= LAB_DOSYA_EN_COK) return "dolu";
@@ -38,7 +40,7 @@ export async function yeniLabDosyasi(
     onek +
     bosAd(
       temelAd,
-      dosyalar.map((x) => labKimligi(x.id.slice(onek.length).toLowerCase())),
+      dosyalar.map((x) => labKimligi(x.id.slice(onek.length))),
     );
   await saveDraft(session, w.revision, {
     id,
