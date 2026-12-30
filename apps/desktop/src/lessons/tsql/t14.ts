@@ -453,7 +453,7 @@ const LISTE: LessonContent[] = [
     zor: [
       bIleti(
         "Döngüde hata yakalama",
-        "CATCH bitince döngü sıradaki turla sürer.",
+        "CATCH döngünün içindeyse sonraki tur çalışır, dışındaysa döngü biter.",
         (r) => {
           const s = int(r, 6, 8);
           const son = pick(r, [9, 10]);

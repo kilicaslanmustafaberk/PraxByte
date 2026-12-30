@@ -1844,8 +1844,8 @@ const LISTE: LessonContent[] = [
         },
       ),
       bHavuz(
-        "TRUNCATE neden çalışmadı?",
-        "Tabloyu gösteren bir yabancı anahtar var mı?",
+        "TRUNCATE nasıl davranır?",
+        "Yabancı anahtarı, işlemi ve tetikleyiciyi ayrı ayrı düşün.",
         [
           {
             soru: "TRUNCATE TABLE Kategori hata verdi. Neden?",

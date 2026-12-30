@@ -1741,7 +1741,7 @@ const LISTE: LessonContent[] = [
       ),
       bSec(
         "Bire bir kuralı",
-        "UNIQUE yabancı anahtar aynı değeri iki kez kabul eder mi?",
+        "Yabancı anahtar sütununda UNIQUE yazıyor mu, iki değer aynı mı?",
         (r) => {
           const u = pick(r, [true, false]);
           const a = int(r, 1, 3);

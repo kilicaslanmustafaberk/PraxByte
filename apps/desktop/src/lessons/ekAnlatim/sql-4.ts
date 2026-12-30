@@ -323,8 +323,8 @@ export const EK_4: Record<string, Ek[]> = {
       code: kod(`
         BEGIN TRY
             PRINT N'1. Ekleme başlıyor';
-            INSERT INTO SiparisDetay (DetayId, SiparisId, UrunId, Adet, BirimFiyat)
-            VALUES (11, 101, 99, 1, 10);
+            INSERT INTO SiparisDetay (SiparisId, UrunId, Adet, BirimFiyat)
+            VALUES (101, 99, 1, 10);
             PRINT N'2. Ekleme bitti';
         END TRY
         BEGIN CATCH
@@ -370,8 +370,8 @@ export const EK_4: Record<string, Ek[]> = {
         BEGIN TRY
             BEGIN TRANSACTION;
             UPDATE Urun SET Stok = Stok - 5 WHERE UrunId = 1;
-            INSERT INTO StokHareketi (HareketId, UrunId, Tarih, Miktar)
-            VALUES (8, 99, '2026-12-15', -5);
+            INSERT INTO StokHareketi (UrunId, Tarih, Miktar)
+            VALUES (99, '2026-12-15', -5);
             COMMIT TRANSACTION;
         END TRY
         BEGIN CATCH

@@ -313,7 +313,13 @@ export function akis(
         case "onayla":
           d.acik--;
           if (!d.acik) yedek = null;
-          kayit(s.no, "COMMIT", "Değişiklikler kalıcı oldu.");
+          kayit(
+            s.no,
+            "COMMIT",
+            d.acik
+              ? `@@TRANCOUNT ${d.acik} oldu. Dıştaki işlem açık olduğu için değişiklikler henüz kalıcı değil.`
+              : "Değişiklikler kalıcı oldu.",
+          );
           break;
         case "geri":
           geriAl();

@@ -496,7 +496,7 @@ const LISTE: LessonContent[] = [
       ),
       bSec(
         "NULL hangi dala gider?",
-        "Koşul bilinmiyorsa ELSE çalışır.",
+        "Koşul bilinmiyorsa IF dalı çalışmaz. ELSE varsa o çalışır, yoksa hiçbiri çalışmaz.",
         (r) => {
           const n = pick(r, [null, null, int(r, 1, 20)]);
           const s = int(r, 5, 15);
@@ -865,8 +865,8 @@ const LISTE: LessonContent[] = [
         };
       }),
       bHavuz(
-        "Döngü gerekli mi?",
-        "Tek bir küme komutu aynı işi yapabilir mi?",
+        "Döngüyü değerlendir",
+        "Her turda ne değişiyor? Aynı işi tek komut yapabilir mi?",
         [
           {
             soru: "Bütün ürünlerin fiyatı %10 artacak. En uygun yol nedir?",
@@ -2219,43 +2219,48 @@ const LISTE: LessonContent[] = [
           };
         },
       ),
-      bHavuz("Güvenli yordam", "Kullanıcının metni SQL metnine karışıyor mu?", [
-        {
-          soru: "Hangi yazım SQL enjeksiyonuna açıktır?",
-          dogru: "EXEC(N'SELECT * FROM Uye WHERE AdSoyad = ''' + @Ad + N'''');",
-          yanlis: {
-            "SELECT * FROM Uye WHERE AdSoyad = @Ad;":
-              "Değer parametre olarak kalır.",
-            "EXEC sp_executesql N'SELECT * FROM Uye WHERE AdSoyad = @p', N'@p nvarchar(60)', @p = @Ad;":
-              "Dinamik SQL parametreyle çalışır.",
+      bHavuz(
+        "Güvenli yordam",
+        "Gelen değeri, izinleri ve saklanan planı ayrı ayrı düşün.",
+        [
+          {
+            soru: "Hangi yazım SQL enjeksiyonuna açıktır?",
+            dogru:
+              "EXEC(N'SELECT * FROM Uye WHERE AdSoyad = ''' + @Ad + N'''');",
+            yanlis: {
+              "SELECT * FROM Uye WHERE AdSoyad = @Ad;":
+                "Değer parametre olarak kalır.",
+              "EXEC sp_executesql N'SELECT * FROM Uye WHERE AdSoyad = @p', N'@p nvarchar(60)', @p = @Ad;":
+                "Dinamik SQL parametreyle çalışır.",
+            },
+            neden:
+              "Metin birleştirince kullanıcının yazdığı tırnak, komutun parçası olabilir.",
           },
-          neden:
-            "Metin birleştirince kullanıcının yazdığı tırnak, komutun parçası olabilir.",
-        },
-        {
-          soru: "Uygulama hesabına yalnız yordamı çalıştırma izni verildi. Yararı nedir?",
-          dogru: "Uygulama tabloları kural dışı değiştiremez.",
-          yanlis: {
-            "Yordam daha hızlı çalışır.": "İzin hızı değiştirmez.",
-            "Parametre denetimi gereksiz olur.":
-              "Yordam yine kendi denetimini yapmalıdır.",
+          {
+            soru: "Uygulama hesabına yalnız yordamı çalıştırma izni verildi. Yararı nedir?",
+            dogru: "Uygulama tabloları kural dışı değiştiremez.",
+            yanlis: {
+              "Yordam daha hızlı çalışır.": "İzin hızı değiştirmez.",
+              "Parametre denetimi gereksiz olur.":
+                "Yordam yine kendi denetimini yapmalıdır.",
+            },
+            neden:
+              "Aynı sahibin nesnelerinde yordam, tablo izni olmadan da tablolara erişebilir (sahiplik zinciri).",
           },
-          neden:
-            "Aynı sahibin nesnelerinde yordam, tablo izni olmadan da tablolara erişebilir (sahiplik zinciri).",
-        },
-        {
-          soru: "Aynı yordam küçük kategoride hızlı, büyük kategoride çok yavaş. Olası neden nedir?",
-          dogru:
-            "İlk çağrının değerine göre seçilen plan yeniden kullanılıyor.",
-          yanlis: {
-            "EXEC her çağrıda yavaşlar.": "Böyle bir kural yok.",
-            "Parametreler saklanıp birikir.":
-              "Her çağrının parametreleri ayrıdır.",
+          {
+            soru: "Aynı yordam küçük kategoride hızlı, büyük kategoride çok yavaş. Olası neden nedir?",
+            dogru:
+              "İlk çağrının değerine göre seçilen plan yeniden kullanılıyor.",
+            yanlis: {
+              "EXEC her çağrıda yavaşlar.": "Böyle bir kural yok.",
+              "Parametreler saklanıp birikir.":
+                "Her çağrının parametreleri ayrıdır.",
+            },
+            neden:
+              "Buna parametre koklama (parameter sniffing) denir. Önce planı ve istatistikleri incele.",
           },
-          neden:
-            "Buna parametre koklama (parameter sniffing) denir. Önce planı ve istatistikleri incele.",
-        },
-      ]),
+        ],
+      ),
     ],
     sources: [
       ms(
@@ -2938,8 +2943,8 @@ const LISTE: LessonContent[] = [
         },
       ),
       bBosluk(
-        "Silinenleri arşivle",
-        "Silinen satırlar hangi sözde tabloda?",
+        "Satırları arşivle",
+        "Silinen satırlar deleted, eklenen satırlar inserted içindedir.",
         (r) => {
           const [olay, t, istek] = pick(r, [
             [
@@ -3040,55 +3045,59 @@ const LISTE: LessonContent[] = [
       ),
     ],
     zor: [
-      bHucre("Tek satır varsayımı", "Değişken yalnız bir değer taşır.", (r) => {
-        const k = pick(r, [1, 2, 3]);
-        const n = katUrun(k).length;
-        const dogru = pick(r, [true, false]);
-        const g = dogru
-          ? [
-              "    INSERT INTO Gunluk (UrunId)",
-              "    SELECT UrunId",
-              "    FROM inserted;",
-            ]
-          : [
-              "    DECLARE @Id int;",
-              "    SELECT @Id = UrunId FROM inserted;",
-              "    INSERT INTO Gunluk (UrunId) VALUES (@Id);",
-            ];
-        return {
-          q: ham(
-            [
-              "CREATE TABLE Gunluk (UrunId int NOT NULL);",
-              "GO",
-              "CREATE TRIGGER trg_Urun ON Urun",
-              "AFTER UPDATE",
-              "AS",
-              "BEGIN",
-              ...g,
-              "END;",
-              "GO",
-              "UPDATE Urun",
-              "SET Stok = Stok + 1",
-              `WHERE KategoriId = ${k};`,
-              "SELECT COUNT(*) AS Kayit FROM Gunluk;",
+      bHucre(
+        "Tek satır varsayımı",
+        "Değişken yalnız bir değer taşır; inserted bütün satırları taşır.",
+        (r) => {
+          const k = pick(r, [1, 2, 3]);
+          const n = katUrun(k).length;
+          const dogru = pick(r, [true, false]);
+          const g = dogru
+            ? [
+                "    INSERT INTO Gunluk (UrunId)",
+                "    SELECT UrunId",
+                "    FROM inserted;",
+              ]
+            : [
+                "    DECLARE @Id int;",
+                "    SELECT @Id = UrunId FROM inserted;",
+                "    INSERT INTO Gunluk (UrunId) VALUES (@Id);",
+              ];
+          return {
+            q: ham(
+              [
+                "CREATE TABLE Gunluk (UrunId int NOT NULL);",
+                "GO",
+                "CREATE TRIGGER trg_Urun ON Urun",
+                "AFTER UPDATE",
+                "AS",
+                "BEGIN",
+                ...g,
+                "END;",
+                "GO",
+                "UPDATE Urun",
+                "SET Stok = Stok + 1",
+                `WHERE KategoriId = ${k};`,
+                "SELECT COUNT(*) AS Kayit FROM Gunluk;",
+              ],
+              { Kayit: dogru ? n : 1 },
+              [
+                dogru
+                  ? `inserted içindeki ${n} satırın hepsi yazılır.`
+                  : `inserted ${n} satır içerir, ama @Id yalnız birini taşır.`,
+              ],
+              true,
+            ),
+            tablolar: [Urun],
+            tuzak: [
+              [
+                dogru ? 1 : n,
+                "Tetikleyici inserted’ı küme olarak mı, tek değişkenle mi kullanıyor?",
+              ],
             ],
-            { Kayit: dogru ? n : 1 },
-            [
-              dogru
-                ? `inserted içindeki ${n} satırın hepsi yazılır.`
-                : `inserted ${n} satır içerir, ama @Id yalnız birini taşır.`,
-            ],
-            true,
-          ),
-          tablolar: [Urun],
-          tuzak: [
-            [
-              dogru ? 1 : n,
-              "Tetikleyici inserted’ı küme olarak mı, tek değişkenle mi kullanıyor?",
-            ],
-          ],
-        };
-      }),
+          };
+        },
+      ),
       bSirala(
         "Olay sırası",
         "Günlük tutan AFTER UPDATE tetikleyicisinde olaylar hangi sırayla olur?",

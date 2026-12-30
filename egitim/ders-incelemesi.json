@@ -378,45 +378,74 @@
    "not": "0137: tam okundu"
   },
   "tsql.t05-ozet-fonksiyonlarinda-null": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Son hata açıklaması okunmadı. Alıştırmaların metni ayrıca okunmadı."
+   "kapsam": "tam",
+   "ozet": "bdf0477f677a",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: bir düzeltme yapıldı"
   },
   "tsql.t07-exists-ve-not-exists": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+   "kapsam": "tam",
+   "ozet": "8f3b9d526e6c",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
   },
   "tsql.t11-begin-commit-ve-rollback": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+   "kapsam": "tam",
+   "ozet": "9b070254bae1",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: iç içe işlemde COMMIT adımı değişiklikleri erken kalıcı gösteriyordu"
   },
   "tsql.t11-kilitlenme-deadlock": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+   "kapsam": "tam",
+   "ozet": "f29d12c8f807",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
   },
   "tsql.t11-yalitim-duzeyleri": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
-    "duzenlendi",
     "insan-bekliyor"
    ],
-   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; SNAPSHOT ile SERIALIZABLE farkı eklendi. Alıştırmaların metni ayrıca okunmadı."
+   "kapsam": "tam",
+   "ozet": "5a3814e31559",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
   },
   "cpp.c00-program-ve-algoritma": {
    "tarih": "2026-12-28",
@@ -5392,6 +5421,846 @@
    "soru": "Her soru kurgusundan bir örnek okundu",
    "gorsel": "Yapılmadı",
    "not": "0137: tam okundu"
+  },
+  "tsql.t00-veri-ve-veritabani": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "33f5702d9d93",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t00-tablo-satir-sutun": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "4d61f45c83ce",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t00-veri-turleri": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "c729d9e934c5",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t00-birincil-anahtar": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "778f5bfc5d6d",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t00-yabanci-anahtar": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "aa380c53c4d0",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t00-null": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "f4a97717024f",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t00-sql-ve-araclar": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "af1af1cd1b69",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: bir düzeltme yapıldı"
+  },
+  "tsql.t01-select-from": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "1653a895550f",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t01-hesap-ve-takma-ad": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "9853684451bb",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t01-distinct": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "2519a7e5f3a0",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: bir düzeltme yapıldı"
+  },
+  "tsql.t02-where": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "41b55bcfec0b",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t02-and-or-not": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "81de6fe94439",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t02-in-between": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "dc001696952e",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t02-like": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "157dfaff0380",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t02-is-null": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "3e7cd44eaac0",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t03-order-by": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "ef6829628599",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t03-top": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "18bdb3cc5ef6",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t04-metin-fonksiyonlari": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "77f8f2e1a41d",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t04-sayi-fonksiyonlari": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "ef5bbfac58f8",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t04-tarih-fonksiyonlari": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "4c5e6e58bb63",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t04-cast-ve-convert": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "a63029c9c6cb",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t04-coalesce-ve-case": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "d829189696b4",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t05-count-sum-ve-avg": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "310e6f708072",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t05-group-by": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "8b1cb880868d",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t05-having": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "8261a88dc8d9",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t06-inner-join": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "ff990b033aa4",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t06-left-join": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "8e3d32f1b353",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: bir düzeltme yapıldı"
+  },
+  "tsql.t06-diger-birlestirmeler": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "43e5e481cb22",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t06-self-join": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "94a1060261f7",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t06-coklu-birlestirme": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "989cb9c09cb0",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t06-cogalan-satir-hatasi": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "100e6c85f5d0",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: bir düzeltme yapıldı"
+  },
+  "tsql.t07-alt-sorgular": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "7652461d1f5b",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t07-kume-islemleri": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "d6e55ddbd834",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t07-with-ile-cte": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "7a164adb81c8",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t08-row-number-ve-rank": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "6df5b98c8c18",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t08-over-ile-ara-toplam": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "f76c982f4a36",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t08-sayfalama-offset-ve-fetch": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "a2b9b8db9e3f",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t09-insert": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "f57be3a89bb2",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t09-update": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "f18e16e9f748",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t09-delete": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "0be495188165",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t09-where-unutmanin-sonucu": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "fab41faa4d51",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t09-output-ve-truncate": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "499d16e8763e",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: soru başlığı ve ipucu bütün çeşitlere uyacak biçimde yazıldı"
+  },
+  "tsql.t10-create-table": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "aacdbb64b0d6",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t10-check-unique-ve-default": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "4c969dbaa044",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t10-alter-table-ve-drop": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "30588eef243b",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t10-iliski-turleri-ve-er": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "1ea0c8ddd4a2",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: UNIQUE yazılmamış çeşitte yanıltan ipucu düzeltildi"
+  },
+  "tsql.t10-normallestirme": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "e52e5894552b",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t12-degisken-ve-if": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "7af9d435fb13",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ELSE bulunmayan çeşitte yanıltan ipucu düzeltildi"
+  },
+  "tsql.t12-while-dongusu": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "479aec419da0",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: soru başlığı ve ipucu bütün çeşitlere uyacak biçimde yazıldı"
+  },
+  "tsql.t12-gecici-tablo-ve-tablo-degiskeni": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "1d7569943879",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t12-gorunum-view": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "70b582d7358f",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t12-sakli-yordam-stored-procedure": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "b98d26afbb6b",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ipucu bütün çeşitlere uyacak biçimde yazıldı"
+  },
+  "tsql.t12-kullanici-tanimli-fonksiyon": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "7a68bf25c840",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t12-tetikleyici": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "207a7bdf2bf2",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: iki sorunun ipucu ve birinin başlığı düzeltildi"
+  },
+  "tsql.t13-dizin-index": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "2874cf9d6303",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t13-sorgu-plani-okuma": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "3547d84c6429",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t13-aranabilir-sargable-kosul": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "6c33cbd6ef92",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t14-try-ve-catch": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "3805dbf7b18e",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: örnek kimlik sütununa elle değer yazıyordu (gerçek sunucuda 547 yerine 544 hatası); döngü ipucu düzeltildi"
+  },
+  "tsql.t14-throw": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "5bfe1138aa71",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "tsql.t14-xact-abort-ve-xact-state": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "48e5e8d327ed",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: örnek kimlik sütununa elle değer yazıyordu (gerçek sunucuda 547 yerine 544 hatası)"
   }
  },
  "kodDenetimi": {}

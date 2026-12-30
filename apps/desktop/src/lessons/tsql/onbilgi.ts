@@ -99,7 +99,7 @@ export const ON_BILGI: Record<string, Record<string, Duzenle>> = {
     "Kaza anı": ekle(ISLEM),
   },
   "output-ve-truncate": {
-    "TRUNCATE neden çalışmadı?": (soru) =>
+    "TRUNCATE nasıl davranır?": (soru) =>
       soru.includes("ROLLBACK") ? `${soru} ${ISLEM}` : soru,
   },
   "create-table": {

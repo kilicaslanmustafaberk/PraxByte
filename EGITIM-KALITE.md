@@ -8,11 +8,11 @@ Otomatik denetimin geçmesi dersin doğru olduğunu göstermez. Yapay zekâ ince
 
 | Durum | Ders |
 |---|---:|
-| Ayrıntılı incelenmedi | 123 |
+| Ayrıntılı incelenmedi | 63 |
 | Kısmen okundu (yapay zekâ) | 0 |
-| Baştan sona incelendi (yapay zekâ) | 379 |
+| Baştan sona incelendi (yapay zekâ) | 444 |
 | İçerik değişti, yeniden incelenmeli | 0 |
-| Eski kayıt: hangi içeriğin okunduğu belli değil | 9 |
+| Eski kayıt: hangi içeriğin okunduğu belli değil | 4 |
 | İnsan onayladı | 0 |
 | **Toplam** | **511** |
 
@@ -24,7 +24,7 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 |---|---:|---:|---:|---:|---:|---:|
 | Assembly 8086 | 67 | 0 | 0 | 4 | 0 | 63 |
 | C++ | 90 | 90 | 0 | 0 | 0 | 0 |
-| SQL ve T-SQL | 65 | 0 | 0 | 5 | 0 | 60 |
+| SQL ve T-SQL | 65 | 65 | 0 | 0 | 0 | 0 |
 | JavaScript | 60 | 60 | 0 | 0 | 0 | 0 |
 | HTML ve CSS | 73 | 73 | 0 | 0 | 0 | 0 |
 | Git ve GitHub | 35 | 35 | 0 | 0 | 0 | 0 |
@@ -131,11 +131,71 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 | `cpp.c23-coklu-dosya` | Birden çok dosyalı program | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 3 | 30.12.2026 | 4352cce71ee5 |
 | `cpp.c23-tanimsiz-davranis` | Tanımsız davranış ve güvenli kod | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | dc220b089265 |
 | `cpp.c23-kod-duzeni` | Kod düzeni ve C++ Core Guidelines | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 3915349d3a26 |
-| `tsql.t05-ozet-fonksiyonlarinda-null` | Özet fonksiyonlarında NULL | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `tsql.t07-exists-ve-not-exists` | EXISTS ve NOT EXISTS | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `tsql.t11-begin-commit-ve-rollback` | BEGIN, COMMIT ve ROLLBACK | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `tsql.t11-yalitim-duzeyleri` | Yalıtım düzeyleri | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `tsql.t11-kilitlenme-deadlock` | Kilitlenme (deadlock) | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `tsql.t00-veri-ve-veritabani` | Veri, veritabanı ve DBMS | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 33f5702d9d93 |
+| `tsql.t00-tablo-satir-sutun` | İlişkisel model: tablo, satır ve sütun | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 4d61f45c83ce |
+| `tsql.t00-veri-turleri` | Veri türleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | c729d9e934c5 |
+| `tsql.t00-birincil-anahtar` | Birincil anahtar (primary key) | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 778f5bfc5d6d |
+| `tsql.t00-yabanci-anahtar` | Yabancı anahtar (foreign key) ve ilişkiler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | aa380c53c4d0 |
+| `tsql.t00-null` | NULL: bilinmeyen değer | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f4a97717024f |
+| `tsql.t00-sql-ve-araclar` | SQL, T-SQL, SQL Server, SSMS ve MySQL | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | af1af1cd1b69 |
+| `tsql.t01-select-from` | SELECT ve FROM | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 1653a895550f |
+| `tsql.t01-hesap-ve-takma-ad` | Hesaplanan sütun ve takma ad | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 9853684451bb |
+| `tsql.t01-distinct` | DISTINCT ile tekrarları kaldırma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 2519a7e5f3a0 |
+| `tsql.t02-where` | WHERE ve karşılaştırma işleçleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 41b55bcfec0b |
+| `tsql.t02-and-or-not` | AND, OR ve NOT | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 81de6fe94439 |
+| `tsql.t02-in-between` | IN ve BETWEEN | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | dc001696952e |
+| `tsql.t02-like` | LIKE ile metin arama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 157dfaff0380 |
+| `tsql.t02-is-null` | IS NULL ve IS NOT NULL | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 3e7cd44eaac0 |
+| `tsql.t03-order-by` | ORDER BY ile sıralama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | ef6829628599 |
+| `tsql.t03-top` | TOP ile ilk satırlar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 18bdb3cc5ef6 |
+| `tsql.t04-metin-fonksiyonlari` | Metin fonksiyonları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 77f8f2e1a41d |
+| `tsql.t04-sayi-fonksiyonlari` | Sayı fonksiyonları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | ef5bbfac58f8 |
+| `tsql.t04-tarih-fonksiyonlari` | Tarih fonksiyonları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 4c5e6e58bb63 |
+| `tsql.t04-cast-ve-convert` | CAST ve CONVERT | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | a63029c9c6cb |
+| `tsql.t04-coalesce-ve-case` | COALESCE ve CASE | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d829189696b4 |
+| `tsql.t05-count-sum-ve-avg` | COUNT, SUM, AVG, MIN ve MAX | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 310e6f708072 |
+| `tsql.t05-group-by` | GROUP BY | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 8b1cb880868d |
+| `tsql.t05-having` | HAVING | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 8261a88dc8d9 |
+| `tsql.t05-ozet-fonksiyonlarinda-null` | Özet fonksiyonlarında NULL | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | bdf0477f677a |
+| `tsql.t06-inner-join` | INNER JOIN | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | ff990b033aa4 |
+| `tsql.t06-left-join` | LEFT JOIN | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 8e3d32f1b353 |
+| `tsql.t06-diger-birlestirmeler` | RIGHT, FULL ve CROSS JOIN | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 43e5e481cb22 |
+| `tsql.t06-self-join` | SELF JOIN | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 94a1060261f7 |
+| `tsql.t06-coklu-birlestirme` | Çoklu birleştirme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 989cb9c09cb0 |
+| `tsql.t06-cogalan-satir-hatasi` | Çoğalan satır hatası | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 100e6c85f5d0 |
+| `tsql.t07-alt-sorgular` | Alt sorgular | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 7652461d1f5b |
+| `tsql.t07-exists-ve-not-exists` | EXISTS ve NOT EXISTS | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 8f3b9d526e6c |
+| `tsql.t07-kume-islemleri` | UNION, INTERSECT ve EXCEPT | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d6e55ddbd834 |
+| `tsql.t07-with-ile-cte` | WITH ile CTE | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 7a164adb81c8 |
+| `tsql.t08-row-number-ve-rank` | ROW_NUMBER, RANK ve DENSE_RANK | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 6df5b98c8c18 |
+| `tsql.t08-over-ile-ara-toplam` | OVER ile birikimli toplam | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f76c982f4a36 |
+| `tsql.t08-sayfalama-offset-ve-fetch` | OFFSET ve FETCH ile sayfalama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | a2b9b8db9e3f |
+| `tsql.t09-insert` | INSERT ile ekleme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f57be3a89bb2 |
+| `tsql.t09-update` | UPDATE ile değiştirme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f18e16e9f748 |
+| `tsql.t09-delete` | DELETE ile silme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0be495188165 |
+| `tsql.t09-where-unutmanin-sonucu` | WHERE’i unutmanın sonucu | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | fab41faa4d51 |
+| `tsql.t09-output-ve-truncate` | OUTPUT ve TRUNCATE | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 499d16e8763e |
+| `tsql.t10-create-table` | CREATE TABLE | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | aacdbb64b0d6 |
+| `tsql.t10-check-unique-ve-default` | CHECK, UNIQUE ve DEFAULT | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 4c969dbaa044 |
+| `tsql.t10-alter-table-ve-drop` | ALTER TABLE ve DROP | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 30588eef243b |
+| `tsql.t10-iliski-turleri-ve-er` | İlişki türleri ve ER çizimi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 1ea0c8ddd4a2 |
+| `tsql.t10-normallestirme` | Normalleştirme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | e52e5894552b |
+| `tsql.t11-begin-commit-ve-rollback` | BEGIN, COMMIT ve ROLLBACK | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 9b070254bae1 |
+| `tsql.t11-yalitim-duzeyleri` | Yalıtım düzeyleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 5a3814e31559 |
+| `tsql.t11-kilitlenme-deadlock` | Kilitlenme (deadlock) | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f29d12c8f807 |
+| `tsql.t12-degisken-ve-if` | Değişken ve IF | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 7af9d435fb13 |
+| `tsql.t12-while-dongusu` | WHILE döngüsü | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 479aec419da0 |
+| `tsql.t12-gecici-tablo-ve-tablo-degiskeni` | Geçici tablo ve tablo değişkeni | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 1d7569943879 |
+| `tsql.t12-gorunum-view` | Görünüm (view) | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 70b582d7358f |
+| `tsql.t12-sakli-yordam-stored-procedure` | Saklı yordam (stored procedure) | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | b98d26afbb6b |
+| `tsql.t12-kullanici-tanimli-fonksiyon` | Kullanıcı tanımlı fonksiyon | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 7a68bf25c840 |
+| `tsql.t12-tetikleyici` | Tetikleyici (trigger) | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 207a7bdf2bf2 |
+| `tsql.t13-dizin-index` | Dizin (index) | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 2874cf9d6303 |
+| `tsql.t13-sorgu-plani-okuma` | Sorgu planı okuma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 3547d84c6429 |
+| `tsql.t13-aranabilir-sargable-kosul` | Aranabilir (sargable) koşul | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 6c33cbd6ef92 |
+| `tsql.t14-try-ve-catch` | TRY ve CATCH | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 3805dbf7b18e |
+| `tsql.t14-throw` | THROW | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 5bfe1138aa71 |
+| `tsql.t14-xact-abort-ve-xact-state` | XACT_ABORT ve XACT_STATE | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 48e5e8d327ed |
 | `javascript.j00-javascript-nedir` | JavaScript nedir? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 65425d25a974 |
 | `javascript.j00-ilk-program` | İlk program | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | b652f9fd67b4 |
 | `javascript.j00-konsol` | Konsol ve console.log | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 2d64c7a54f27 |
@@ -493,66 +553,3 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 - `asm8086.a19-bayrak` Bayrak denetim komutları
 - `asm8086.a19-eszaman` HLT, WAIT, LOCK ve ESC
 - `asm8086.birlesik-ileri` Kesme, G/Ç, BCD ve işlemci denetimi bir arada
-
-### SQL ve T-SQL
-
-- `tsql.t00-veri-ve-veritabani` Veri, veritabanı ve DBMS
-- `tsql.t00-tablo-satir-sutun` İlişkisel model: tablo, satır ve sütun
-- `tsql.t00-veri-turleri` Veri türleri
-- `tsql.t00-birincil-anahtar` Birincil anahtar (primary key)
-- `tsql.t00-yabanci-anahtar` Yabancı anahtar (foreign key) ve ilişkiler
-- `tsql.t00-null` NULL: bilinmeyen değer
-- `tsql.t00-sql-ve-araclar` SQL, T-SQL, SQL Server, SSMS ve MySQL
-- `tsql.t01-select-from` SELECT ve FROM
-- `tsql.t01-hesap-ve-takma-ad` Hesaplanan sütun ve takma ad
-- `tsql.t01-distinct` DISTINCT ile tekrarları kaldırma
-- `tsql.t02-where` WHERE ve karşılaştırma işleçleri
-- `tsql.t02-and-or-not` AND, OR ve NOT
-- `tsql.t02-in-between` IN ve BETWEEN
-- `tsql.t02-like` LIKE ile metin arama
-- `tsql.t02-is-null` IS NULL ve IS NOT NULL
-- `tsql.t03-order-by` ORDER BY ile sıralama
-- `tsql.t03-top` TOP ile ilk satırlar
-- `tsql.t04-metin-fonksiyonlari` Metin fonksiyonları
-- `tsql.t04-sayi-fonksiyonlari` Sayı fonksiyonları
-- `tsql.t04-tarih-fonksiyonlari` Tarih fonksiyonları
-- `tsql.t04-cast-ve-convert` CAST ve CONVERT
-- `tsql.t04-coalesce-ve-case` COALESCE ve CASE
-- `tsql.t05-count-sum-ve-avg` COUNT, SUM, AVG, MIN ve MAX
-- `tsql.t05-group-by` GROUP BY
-- `tsql.t05-having` HAVING
-- `tsql.t06-inner-join` INNER JOIN
-- `tsql.t06-left-join` LEFT JOIN
-- `tsql.t06-diger-birlestirmeler` RIGHT, FULL ve CROSS JOIN
-- `tsql.t06-self-join` SELF JOIN
-- `tsql.t06-coklu-birlestirme` Çoklu birleştirme
-- `tsql.t06-cogalan-satir-hatasi` Çoğalan satır hatası
-- `tsql.t07-alt-sorgular` Alt sorgular
-- `tsql.t07-kume-islemleri` UNION, INTERSECT ve EXCEPT
-- `tsql.t07-with-ile-cte` WITH ile CTE
-- `tsql.t08-row-number-ve-rank` ROW_NUMBER, RANK ve DENSE_RANK
-- `tsql.t08-over-ile-ara-toplam` OVER ile birikimli toplam
-- `tsql.t08-sayfalama-offset-ve-fetch` OFFSET ve FETCH ile sayfalama
-- `tsql.t09-insert` INSERT ile ekleme
-- `tsql.t09-update` UPDATE ile değiştirme
-- `tsql.t09-delete` DELETE ile silme
-- `tsql.t09-where-unutmanin-sonucu` WHERE’i unutmanın sonucu
-- `tsql.t09-output-ve-truncate` OUTPUT ve TRUNCATE
-- `tsql.t10-create-table` CREATE TABLE
-- `tsql.t10-check-unique-ve-default` CHECK, UNIQUE ve DEFAULT
-- `tsql.t10-alter-table-ve-drop` ALTER TABLE ve DROP
-- `tsql.t10-iliski-turleri-ve-er` İlişki türleri ve ER çizimi
-- `tsql.t10-normallestirme` Normalleştirme
-- `tsql.t12-degisken-ve-if` Değişken ve IF
-- `tsql.t12-while-dongusu` WHILE döngüsü
-- `tsql.t12-gecici-tablo-ve-tablo-degiskeni` Geçici tablo ve tablo değişkeni
-- `tsql.t12-gorunum-view` Görünüm (view)
-- `tsql.t12-sakli-yordam-stored-procedure` Saklı yordam (stored procedure)
-- `tsql.t12-kullanici-tanimli-fonksiyon` Kullanıcı tanımlı fonksiyon
-- `tsql.t12-tetikleyici` Tetikleyici (trigger)
-- `tsql.t13-dizin-index` Dizin (index)
-- `tsql.t13-sorgu-plani-okuma` Sorgu planı okuma
-- `tsql.t13-aranabilir-sargable-kosul` Aranabilir (sargable) koşul
-- `tsql.t14-try-ve-catch` TRY ve CATCH
-- `tsql.t14-throw` THROW
-- `tsql.t14-xact-abort-ve-xact-state` XACT_ABORT ve XACT_STATE
