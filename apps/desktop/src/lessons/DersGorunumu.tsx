@@ -49,6 +49,9 @@ const DersDevresi = lazy(() => import("../devre/DersDevresi"));
 const COrnek = lazy(() => import("./c/COrnek"));
 const CppOrnek = lazy(() => import("./cpp/CppOrnek"));
 
+/** Geç gelen bölümün işareti: derse dönünce konum, bu işaret kalkana kadar yeniden verilir (app/gecmis.ts). */
+const BEKLENIYOR = <span hidden data-yukleniyor />;
+
 function SectionView({
   s,
   level = 2,
@@ -94,7 +97,14 @@ function SectionView({
         <p key={t}>{t}</p>
       ))}
       {s.web && (
-        <Suspense fallback={<Code lines={s.web.html.split("\n")} dil="web" />}>
+        <Suspense
+          fallback={
+            <>
+              <Code lines={s.web.html.split("\n")} dil="web" />
+              {BEKLENIYOR}
+            </>
+          }
+        >
           <WebOrnek
             s={s}
             ad={baslik ? `${baslik}: ${s.heading}` : s.heading}
@@ -104,18 +114,37 @@ function SectionView({
       )}
       {s.git && (
         <Suspense
-          fallback={<Code lines={s.git.komutlar.map(adimMetni)} dil="git" />}
+          fallback={
+            <>
+              <Code lines={s.git.komutlar.map(adimMetni)} dil="git" />
+              {BEKLENIYOR}
+            </>
+          }
         >
           <GitOrnek s={s} onLab={onGit} />
         </Suspense>
       )}
       {s.code && js && (
-        <Suspense fallback={<Code lines={s.code} dil="js" />}>
+        <Suspense
+          fallback={
+            <>
+              <Code lines={s.code} dil="js" />
+              {BEKLENIYOR}
+            </>
+          }
+        >
           <JsOrnek s={s} ad={`${js.ad}: ${s.heading}`} onLab={js.ac} />
         </Suspense>
       )}
       {s.code && s.py && (
-        <Suspense fallback={<Code lines={s.code} dil="py" />}>
+        <Suspense
+          fallback={
+            <>
+              <Code lines={s.code} dil="py" />
+              {BEKLENIYOR}
+            </>
+          }
+        >
           <PyOrnek
             s={s}
             ad={baslik ?? s.heading}
@@ -125,7 +154,14 @@ function SectionView({
         </Suspense>
       )}
       {s.code && s.c && (
-        <Suspense fallback={<Code lines={s.code} dil="cpp" />}>
+        <Suspense
+          fallback={
+            <>
+              <Code lines={s.code} dil="cpp" />
+              {BEKLENIYOR}
+            </>
+          }
+        >
           <COrnek
             s={s}
             ad={baslik ?? s.heading}
@@ -162,7 +198,7 @@ function SectionView({
         </div>
       )}
       {s.devre && !s.compileError && (
-        <Suspense>
+        <Suspense fallback={BEKLENIYOR}>
           <DersDevresi
             sahneId={s.devre.sahne}
             kod={s.code?.join("\n")}
@@ -189,7 +225,7 @@ function SectionView({
         </p>
       )}
       {s.code && cpp && (
-        <Suspense>
+        <Suspense fallback={BEKLENIYOR}>
           <CppOrnek
             s={s}
             ad={baslik ?? s.heading}
@@ -459,7 +495,7 @@ export function LessonView(props: {
         <p>{`${t.nerede} ${l.use}`}</p>
       </section>
       {etkilesim && (
-        <Suspense fallback={<span hidden data-yukleniyor />}>
+        <Suspense fallback={BEKLENIYOR}>
           <Etkilesim
             konu={etkilesim.konu}
             baslangic={etkilesim.baslangic}
@@ -489,17 +525,17 @@ export function LessonView(props: {
         />
       ))}
       {m.course.id === "web" && (
-        <Suspense>
+        <Suspense fallback={BEKLENIYOR}>
           <WebGorsel ders={m.id} />
         </Suspense>
       )}
       {(m.course.id === "python" || m.course.id === "c") && (
-        <Suspense>
+        <Suspense fallback={BEKLENIYOR}>
           <BellekAnlatimi ders={m.id} />
         </Suspense>
       )}
       {["python", "c", "elektronik"].includes(m.course.id) && (
-        <Suspense>
+        <Suspense fallback={BEKLENIYOR}>
           <SurecGorseli key={m.id} ders={m.id} />
         </Suspense>
       )}

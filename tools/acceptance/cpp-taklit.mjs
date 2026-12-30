@@ -394,12 +394,13 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, pake
 		root: masaustu, configFile: join(masaustu, "vite.config.ts"), logLevel: "error",
 		// Eşzamanlı derleme ve dosya değişimleri çalışan sınamanın sayfasını yenilemesin.
 		server: { host: "127.0.0.1", port: 0, strictPort: false, hmr: false, watch: null },
-		// gecikme: { yol, ms } verilen modül, yavaş bilgisayardaki gibi her istekte geç gelir.
-		plugins: gecikme ? [{
-			name: "gecikme",
-			configureServer: (s) => void s.middlewares.use((istek, _, sonra) =>
-				istek.url.includes(gecikme.yol) ? setTimeout(sonra, gecikme.ms) : sonra()),
-		}] : [],
+	});
+	// gecikme: { yol, ms } verilen modül, yavaş bilgisayardaki gibi her istekte geç gelir.
+	// Vite eklentisi olarak eklenmez: eklenti adı ortak bağımlılık önbelleğinin kimliğini değiştirir,
+	// aynı anda çalışan öteki sınamaların önbelleğini siler.
+	if (gecikme) server.middlewares.stack.unshift({
+		route: "",
+		handle: (istek, _, sonra) => istek.url.includes(gecikme.yol) ? setTimeout(sonra, gecikme.ms) : sonra(),
 	});
 	await server.listen();
 	const adres = `http://127.0.0.1:${server.httpServer.address().port}/`;
