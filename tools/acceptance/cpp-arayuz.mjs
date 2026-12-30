@@ -468,6 +468,8 @@ async function paketsiz(t, baslik) {
 
 /** Yoğun liste: 40 dosya ve bütün örnek grupları açık; farklı ekran ve ölçeklerde taşma yok. */
 async function boyutlar(t) {
+	// Yoğun bilgisayarda editör ve dosya listesi geç gelir; ölçü ancak hepsi varken anlamlıdır.
+	await t.bekle(`[".cpp-dosyalarim", ".cpp-hazir", "#cpp-sol", ".pb-editor-host"].every((s) => document.querySelector(s))`);
 	for (const [w, h, olcek] of [
 		[1920, 1080, 1], [1920, 1080, 1.25], [1920, 1080, 1.5], [2560, 1600, 1], [2560, 1600, 1.5], [2560, 1600, 2],
 	]) {

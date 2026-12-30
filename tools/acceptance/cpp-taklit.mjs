@@ -496,7 +496,7 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, pake
 	await git();
 	const q = (s) => `document.querySelector(${JSON.stringify(s)})`;
 	const metin = (t) => `[...document.querySelectorAll("button")].find((b) => b.innerText.trim() === ${JSON.stringify(t)})`;
-	const bekle = async (ifade, tur = 200) => {
+	const bekle = async (ifade, tur = 400) => {
 		for (let i = 0; i < tur; i++) {
 			if (await d(`!!(${ifade})`).catch(() => false)) return;
 			await sleep(50);

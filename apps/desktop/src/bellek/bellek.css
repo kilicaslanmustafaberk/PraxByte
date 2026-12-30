@@ -17,7 +17,7 @@
 }
 @container (max-width: 760px) {
   .pb-bellek-govde {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .pb-bellek-kod {

@@ -4,9 +4,9 @@ import { test } from "node:test";
 import { CATALOG } from "../../src/lessons/catalog.ts";
 import { read, run } from "../../src/lessons/sim8086.ts";
 
-const uretilenler = async (tohum) => {
+const uretilenler = async (tohum, on = "asm8086.") => {
   const liste = [];
-  for (const m of CATALOG.filter((x) => x.id.startsWith("asm8086."))) {
+  for (const m of CATALOG.filter((x) => x.id.startsWith(on))) {
     const ders = await m.load();
     for (const g of ders.exercises)
       for (let s = 0; s < tohum; s++) liste.push([m.id, g.make(s)]);
@@ -27,7 +27,7 @@ test("üretilen soru ve çözüm metinlerinde ham null, undefined ve NaN yoktur"
 });
 
 test("'Neden düzeltme gerekir?' sorusunda DAA sonucu gerçekten değiştirir", async () => {
-  const sorular = (await uretilenler(600)).filter(
+  const sorular = (await uretilenler(600, "asm8086.a18-duzeltme")).filter(
     ([, e]) => e.family === "neden düzeltme",
   );
   assert.ok(sorular.length > 100, `yalnız ${sorular.length} soru denetlendi`);

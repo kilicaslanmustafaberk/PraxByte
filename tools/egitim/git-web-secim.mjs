@@ -22,19 +22,28 @@ export async function gitSonuc(kodlar, q) {
 	let sira = 0;
 	const isci = async () => {
 		for (let i = sira++; i < kodlar.length; i = sira++) {
-			const kok = mkdtempSync(join(tmpdir(), "pb-git-sec-"));
-			try {
-				mkdirSync(join(kok, "is"));
-				writeFileSync(join(kok, "ayar"), "[init]\n\tdefaultBranch = main\n[core]\n\tautocrlf = false\n[user]\n\tname = Ada\n\temail = ada@ornek.com\n[safe]\n\tdirectory = *\n");
-				const p = spawn(BASH, ["--noprofile", "--norc", "-c", betikKur(kodlar[i], q, i)], { cwd: join(kok, "is"), windowsHide: true, timeout: 30_000, env: { SystemRoot: process.env.SystemRoot, PATH: `C:/Program Files/Git/mingw64/bin;C:/Program Files/Git/usr/bin;${process.env.PATH}`, HOME: kok, TEMP: kok, TMP: kok, GIT_CEILING_DIRECTORIES: kok.replaceAll("\\", "/"), GIT_CONFIG_GLOBAL: join(kok, "ayar"), GIT_CONFIG_NOSYSTEM: "1", GIT_EDITOR: "true", GIT_TERMINAL_PROMPT: "0" } });
-				let o = "";
-				p.stdout.setEncoding("utf8").on("data", (x) => { o += x; });
-				p.stderr.resume();
-				const kodu = await new Promise((r, red) => { p.on("error", red); p.on("close", (c, sinyal) => sinyal ? red(Error(`${q?.id ?? "git"}: 30 saniyede bitmedi; bilgisayar yoğun olabilir`)) : r(c)); });
-				son[i] = kodu !== 0 ? null : o.replaceAll("\r", "").trimEnd();
-			} finally {
-				rmSync(kok, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+			// Git'in bash'i bazen hiç ilerlemeden asılı kalıyor (0137; nedeni kanıtlanmadı). Temiz klasörde bir kez
+			// yinelenir ve bu yazılır; ikinci kez kalırsa sınama kalır.
+			for (let deneme = 1; ; deneme++) try { son[i] = await calistir(i); break; } catch (e) {
+				if (deneme === 2 || !e.asili) throw e;
+				console.warn(`UYARI: ${e.message}; bir kez yinelendi`);
 			}
+		}
+	};
+	const calistir = async (i) => {
+		const kok = mkdtempSync(join(tmpdir(), "pb-git-sec-"));
+		try {
+			mkdirSync(join(kok, "is"));
+			writeFileSync(join(kok, "ayar"), "[init]\n\tdefaultBranch = main\n[core]\n\tautocrlf = false\n[user]\n\tname = Ada\n\temail = ada@ornek.com\n[safe]\n\tdirectory = *\n");
+			const p = spawn(BASH, ["--noprofile", "--norc", "-c", betikKur(kodlar[i], q, i)], { cwd: join(kok, "is"), windowsHide: true, timeout: 30_000, env: { SystemRoot: process.env.SystemRoot, PATH: `C:/Program Files/Git/mingw64/bin;C:/Program Files/Git/usr/bin;${process.env.PATH}`, HOME: kok, TEMP: kok, TMP: kok, GIT_CEILING_DIRECTORIES: kok.replaceAll("\\", "/"), GIT_CONFIG_GLOBAL: join(kok, "ayar"), GIT_CONFIG_NOSYSTEM: "1", GIT_EDITOR: "true", GIT_TERMINAL_PROMPT: "0" } });
+			let o = "";
+			p.stdout.setEncoding("utf8").on("data", (x) => { o += x; });
+			let hata = "";
+			p.stderr.setEncoding("utf8").on("data", (x) => { hata = (hata + x).slice(-300); });
+			const kodu = await new Promise((r, red) => { p.on("error", red); p.on("close", (c, sinyal) => sinyal ? red(Object.assign(Error(`${q?.id ?? "git"}: 30 saniyede bitmedi. Hata çıktısı: ${hata.trim() || "yok"}`), { asili: true })) : r(c)); });
+			return kodu !== 0 ? null : o.replaceAll("\r", "").trimEnd();
+		} finally {
+			rmSync(kok, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 		}
 	};
 	await Promise.all(Array.from({ length: 6 }, isci));
