@@ -7,12 +7,12 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 ## Bugünkü durum
 
 - Son güncelleme: 30.12.2026
-- En son çalışma: 0136-B
+- En son çalışma: 0137
 - Kullanılabilen günlük sürüm: 0.9.9-gelistirme11
-- En güncel aday: 0.9.9-gelistirme11
-- Ders sayısı: 508
-- Soru sayısı: 1.524
-- Son tamamlananlar: gerçek MySQL alanlarının açılması (**C08**), **U09** görüntü ve odak düzeltmeleri, **E15** ders kalite takibi, **P06** iki ekran denemesi (otomatik bölüm)
+- En güncel aday: 0.9.9-gelistirme12
+- Ders sayısı: 511
+- Soru sayısı: 1.533
+- Son tamamlananlar: C++ eğitiminin 90 dersinin incelenmesi (**E01**), C++ örneklerini ders içinde çalıştırma (**L06**), Kod Stüdyosu prototipi (**U04**), hata iletisi modülleri (**E03**)
 
 ## Kritik sorunlar
 
@@ -23,14 +23,15 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 ## Sıradaki önerilen beş görev
 
-1. **E01** C++ derslerinin sırayla ayrıntılı incelenmesi
+1. **U04** Kod Stüdyosu prototipinin denenmesi ve onayı
 2. **E02** İlk on ders için insan incelemesi
 3. **G04** Gerçek ikinci bilgisayarda, yönetici olmayan hesapla kurulum
 4. **C08** Gerçek MySQL ile sıfırlama ve yedeğin ekrandan denenmesi
-5. **U04** Kod Stüdyosu'nun ilk prototipi (0137 talimatıyla başlar)
+5. **E01** C derslerinin sırayla ayrıntılı incelenmesi
 
 ## Kullanıcı kararı bekleyenler
 
+- **U04** Kod Stüdyosu prototipinin düzeni uygun mu?
 - **R02** Kod ve ders içeriği hangi lisansla açılsın?
 - **B02** GitHub'da özel güvenlik bildirimi açılsın mı?
 - **E02** İlk on dersi kim okuyacak?
@@ -101,14 +102,14 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Kritik
-- Açıklama: Betikli 21 görünür testten 17'si son EXE'de geçti. `Accept-Drafts` üç denemede Windows kaydetme penceresinde takıldı, son tam denemede geçti; takılmanın nedeni bilinmiyor. Üç performans ölçümü ve taşınabilirlik denemesi çalıştırılmadı.
+- Açıklama: Betikli 21 görünür testten 17'si geliştirme11'de geçti; geliştirme12'de görünür test yapılmadı. `Accept-Drafts` takılmasının nedeni kanıtlanmadı. 0137'de testin iptal adımı bütün masaüstünü taramayı bıraktı, uygulama da pencerenin başlangıcını, süresini ve Windows hata kodunu yazar oldu. Üç performans ölçümü ve taşınabilirlik denemesi çalıştırılmadı.
 - Bağımlılık: A09
 - Kabul: Görünür testlerin hepsi en güncel adayda geçsin; önceki sürümün sonucu sayılmaz
 - Doğrulama: Özellik geliştirildi · Gerçek EXE testi · Görünür masaüstü testi
 - Son doğrulama: 28.12.2026
 - Sürüm: 0.9.9-gelistirme11
 - Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
-- Sıradaki: `Accept-Drafts` takılmasının nedenini bul, kalan dört ölçümü çalıştır; fiziksel denemeler P06 içinde
+- Sıradaki: İzinli görünür denemede `Accept-Drafts` tanı satırlarını topla, kalan dört ölçümü çalıştır; fiziksel denemeler P06 içinde
 
 ### P06 · Gerçek ekran ve donanım denemesi
 
@@ -278,13 +279,13 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Yüksek
-- Açıklama: Dersler sırayla, baştan sona okunur; örneklem yeterli sayılmaz. İncelenen dersler ve içerik özeti EGITIM-KALITE.md dosyasındadır.
+- Açıklama: Dersler sırayla, baştan sona okunur; örneklem yeterli sayılmaz. C++ eğitiminin 90 dersi bitti (0137), diğer eğitimlerin 397 dersi ayrıntılı incelenmedi. Kayıt EGITIM-KALITE.md dosyasındadır.
 - Bağımlılık: E15
 - Kabul: Her dersin kimliğiyle inceleme sonucu yazılsın
 - Doğrulama: Özellik geliştirildi · Birim testi
-- Son doğrulama: 28.12.2026
-- Rapor: [0136-ClaudeCode.md](Raporlar/0136-ClaudeCode.md)
-- Sıradaki: C++ c03-tur-donusumleri dersinden sürdür
+- Son doğrulama: 30.12.2026
+- Rapor: [0137-cpp-inceleme.md](Raporlar/0137-cpp-inceleme.md)
+- Sıradaki: C eğitimini ilk dersinden incele
 
 ### E02 · İnsan incelemesi
 
@@ -415,15 +416,15 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 ### U04 · Kod stüdyosu
 
-- Durum: ⬜ Başlanmadı
+- Durum: 🟣 Kullanıcı kararı gerekiyor
 - Öncelik: Orta
-- Açıklama: Kod editörü aşama aşama Kod Stüdyosu'na dönüşecek (K91, K92): ana menüde tek giriş, Hızlı çalışma ve Proje çalışma alanı modları, profilde otomatik kayıt ve isteğe bağlı klasöre kayıt. Kullanıcı kararları alındı, altı aşamalı plan güncellendi; kod yazılmadı.
+- Açıklama: Kod editörü aşama aşama Kod Stüdyosu'na dönüşecek (K91, K92). Birinci aşamanın deneysel prototipi hazır: Kod editörü ekranındaki "Kod Stüdyosu (deneysel)" düğmesiyle açılır. Hızlı çalışma, proje ağacı, sekmeler, profil kaydı ve kurtarma var; çok dosyalı çalıştırma yalnız Python'da. Eski editör değişmedi.
 - Bağımlılık: U03
 - Kabul: Önce mimari ve prototip onaylansın; çalışan editör bozulmasın
-- Doğrulama: Yok
-- Son doğrulama: Yok
-- Rapor: [0136-B-ClaudeCode.md](Raporlar/0136-B-ClaudeCode.md)
-- Sıradaki: 0137 çalışma talimatını bekle; ardından birinci aşamanın tıklanabilir prototipi
+- Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi
+- Son doğrulama: 30.12.2026
+- Rapor: [0137-kod-studyosu.md](Raporlar/0137-kod-studyosu.md)
+- Sıradaki: Kullanıcı prototipi onaylasın; ardından iki dosyalı C++ derlemesi
 
 ## Alan: Not defteri
 
@@ -483,13 +484,13 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Orta
-- Açıklama: 45 terim kartı ve tekrar düzeni var.
+- Açıklama: 45 temel sözcük kartı, tekrar düzeni ve gerçek araçlarla üretilen 12 iletilik iki hata iletisi modülü var. On iki modülün planı docs/education/TEKNIK_INGILIZCE.md dosyasındadır.
 - Bağımlılık: Yok
 - Kabul: Hata metinleri ve ders bağlantıları da kapsansın
 - Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi
-- Son doğrulama: 27.12.2026
-- Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
-- Sıradaki: Sık derleyici hatalarını kart yap; bağımsız eğitim N33 içinde
+- Son doğrulama: 30.12.2026
+- Rapor: [0137-ClaudeCode.md](Raporlar/0137-ClaudeCode.md)
+- Sıradaki: Üçüncü modül: bağlayıcı iletileri; bağımsız eğitim N33 içinde
 
 ## Alan: Yapay zekâ öğretmeni
 
@@ -613,13 +614,13 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 - Durum: ✅ Tamamlandı ve doğrulandı
 - Öncelik: Yüksek
-- Açıklama: 87 ders; gerçek derleyici, kayıt tabanlı izleme ve bellek görselleri.
+- Açıklama: 90 ders; gerçek derleyici, kayıt tabanlı izleme ve bellek görselleri. 0137'de ad alanları, öncelikli kuyruk ve fonksiyon nesneleri eklendi.
 - Bağımlılık: Yok
 - Kabul: Örnekler paketteki derleyiciyle çalışsın
 - Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
-- Son doğrulama: 28.12.2026
-- Rapor: [0130-ClaudeCode.md](Raporlar/0130-ClaudeCode.md)
-- Sıradaki: İnsan incelemesine ver
+- Son doğrulama: 30.12.2026
+- Rapor: [0137-cpp-inceleme.md](Raporlar/0137-cpp-inceleme.md)
+- Sıradaki: İnsan incelemesine ver; `friend`, çoklu kalıtım ve girdi doğrulama derslerini ekle
 
 ### L01 · C ve C++ çalışma kaydı
 
@@ -663,12 +664,12 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Orta
-- Açıklama: Python ve C örnekleri ders içinde değiştirilip çalıştırılır; C++, JavaScript ve SQL için yok.
+- Açıklama: Python, C ve C++ örnekleri ders içinde değiştirilip çalıştırılır; deneme profilde saklanır ve laboratuvara aktarılır. JavaScript ve SQL için yok.
 - Bağımlılık: Yok
 - Kabul: Denemeler kaybolmadan laboratuvara aktarılsın
 - Doğrulama: Özellik geliştirildi · Birim testi · Tarayıcı testi · Gerçek EXE testi
-- Son doğrulama: 27.12.2026
-- Rapor: [0128-ClaudeCode.md](Raporlar/0128-ClaudeCode.md)
+- Son doğrulama: 30.12.2026
+- Rapor: [0137-ClaudeCode.md](Raporlar/0137-ClaudeCode.md)
 - Sıradaki: JavaScript için ekle
 
 ## Alan: JavaScript
@@ -1374,12 +1375,12 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Yüksek
-- Açıklama: İmzalı güncelleme için tasarım ve kapalı prototip var; eklenti, yayın işi, arayüz bağlantısı ve sürüm düşürme yolu eksik (docs/architecture/GUNCELLEME.md). Eğitim çalışmalarıyla birlikte geliştirilir (K91).
+- Açıklama: İmzalı güncelleme için tasarım ve kapalı prototip var. 0137'de kararlı ve beta kanalı, elle ve otomatik denetim, geçmiş ve yarım kalan kurulum kuralları eklendi. Eklenti, yayın işi, arayüz bağlantısı ve sürüm düşürme yolu eksik (docs/architecture/GUNCELLEME.md).
 - Bağımlılık: K01, R02
 - Kabul: Eski imza, bozuk dosya, kesinti ve iptalde sürüm bozulmasın
 - Doğrulama: Özellik geliştirildi · Birim testi
-- Son doğrulama: 28.12.2026
-- Rapor: [0133-ClaudeCode.md](Raporlar/0133-ClaudeCode.md)
+- Son doğrulama: 30.12.2026
+- Rapor: [0137-ClaudeCode.md](Raporlar/0137-ClaudeCode.md)
 - Sıradaki: Önce K01 ve R02; sonra üretim anahtarını kullanıcı oluştursun
 
 ## Alan: Paket yönetimi
