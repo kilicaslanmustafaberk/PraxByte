@@ -498,7 +498,7 @@ export const LESSONS = dersler(
     giris: [
       bolum(
         "İletiyi sondan oku",
-        "Son satırda önce hatanın türü, sonra açıklaması yazar. Bir üstünde hatanın olduğu satır görünür. Buradaki NameError “bu adda bir şey yok” demektir: değişken toplam, yazılan ad toplm.",
+        "Son satırda önce hatanın türü, sonra açıklaması yazar. Üstünde hatanın olduğu kod satırı görünür; altındaki ^ işaretleri satırın hangi bölümünde sorun olduğunu gösterir. Buradaki NameError “bu adda bir şey yok” demektir: değişken toplam, yazılan ad toplm.",
         `
         toplam = 45
         print("Hesap")

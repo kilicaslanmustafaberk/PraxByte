@@ -601,7 +601,7 @@ export const LESSONS = dersler(
     ayrinti: [
       bolum(
         "Yazmak",
-        "DictWriter sütun sırasını fieldnames'ten alır. Türkçe Windows'taki tablo programları çoğu zaman noktalı virgül bekler; delimiter ile verilir.",
+        "DictWriter sütun sırasını fieldnames'ten alır. Türkçe Windows'taki tablo programları çoğu zaman noktalı virgül bekler; delimiter ile verilir. Tablo programı Türkçe harfleri bozuk gösterirse dosyayı encoding=\"utf-8-sig\" ile yaz.",
         `
         import csv
 
@@ -642,7 +642,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Ondalık virgülü",
-        "Türkçe tablolarda 12,5 yazılır; float bunu kabul etmez. Önce binlik noktasını at, sonra virgülü noktaya çevir.",
+        "Türkçe tablolarda 12,5 yazılır; float bunu kabul etmez. Önce binlik noktasını at, sonra virgülü noktaya çevir. Bunu yalnız Türkçe yazılmış sayılara uygula: 12.5 yazan bir dosyada aynı fonksiyon hata vermeden 125 döndürür.",
         `
         def sayi(m):
             return float(m.replace(".", "").replace(",", "."))

@@ -257,7 +257,7 @@ export const LESSONS = dersler(
         };
       },
       {
-        s: "Dönen iki değeri ayrı adlara aç.",
+        s: "Dönen iki değeri sırayla ad ve yas adlarına aç.",
         k: `
         def bilgi():
             return "Ece", 21
@@ -265,7 +265,7 @@ export const LESSONS = dersler(
         ___ = bilgi()
         print(yas)
         `,
-        a: [["ad, yas", "isim, yas", "_, yas"]],
+        a: [["ad, yas", "(ad, yas)", "isim, yas", "_, yas"]],
         c: "21",
         n: "Dönen demet sırayla adlara dağıtılır.",
         i: "İki ad; ikincisi print'te kullanılan.",

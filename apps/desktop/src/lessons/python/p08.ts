@@ -146,7 +146,7 @@ export const LESSONS = dersler(
       ],
       [
         "_init_ ya da __int__ yazmak",
-        "Python başlatıcıyı tanımaz; nesne değersiz oluşur.",
+        "Python başlatıcıyı tanımaz: Hesap('Ada') TypeError verir, Hesap() ise alanları olmayan bir nesne oluşturur.",
         "İki alt çizgi, init, iki alt çizgi.",
       ],
       [
@@ -708,7 +708,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Dikkat: eşitlik ve küme",
-        "__eq__ yazınca nesne kümeye konamaz ve sözlük anahtarı olamaz; çünkü eşit nesnelerin özet değeri de eşit olmalıdır. Değişmeyen türlerde __hash__ da yazılır ya da bir sonraki derslerdeki frozen veri sınıfı kullanılır.",
+        "__eq__ yazınca nesne kümeye konamaz ve sözlük anahtarı olamaz; çünkü eşit nesnelerin özet değeri de eşit olmalıdır. Değişmeyen türlerde __hash__ da yazılır ya da ileride göreceğin frozen veri sınıfı kullanılır.",
         `
         class E:
             def __eq__(self, o):
@@ -766,7 +766,7 @@ export const LESSONS = dersler(
           "__str__ yazılmadığı için":
             "Yazılmış olsa da liste __repr__ kullanır.",
           "Liste metne çevrilemediği için":
-            "Liste çevrilir; elemanlarını böyle yazar.",
+            "Liste çevrilir; öğelerini böyle yazar.",
         },
         n: "Metin listesinin tırnaklı görünmesinin nedeni de budur.",
         i: "print(['a']) ne yazar?",
@@ -1562,7 +1562,7 @@ export const LESSONS = dersler(
         `,
         a: [["super", "A"]],
         c: "120",
-        n: "super üst sınıfın yöntemine ulaşır.",
+        n: "super aynı nesneyle üst sınıfın yöntemine ulaşır. A() da burada aynı sonucu verir ama yeni bir nesne oluşturur; bu nesnenin alanlarını göremez.",
         i: "self yazarsan kendini çağırır.",
         t: [[0, ["B"], "Yöntem kendisini çağırır ve durmaz."]],
       },
@@ -1652,7 +1652,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Değişmeyen kayıt",
-        "frozen=True alanlara sonradan atama yapılmasını engeller ve nesneyi sözlük anahtarı ya da küme elemanı olabilecek duruma getirir. Değiştirilmiş kopya için replace kullanılır.",
+        "frozen=True alanlara sonradan atama yapılmasını engeller ve nesneyi sözlük anahtarı ya da küme öğesi olabilecek duruma getirir. Değiştirilmiş kopya için replace kullanılır.",
         `
         from dataclasses import dataclass, replace
 
@@ -1747,7 +1747,7 @@ export const LESSONS = dersler(
         d: "Her nesnede yeniden çağrılsın diye",
         y: {
           "Ayraç yazım hatasıdır":
-            "Yazılsa da geçerli olurdu ama tek bir liste verirdi.",
+            "Yazım geçerlidir ama fonksiyon yerine boş bir liste verilmiş olur; nesne oluşurken TypeError çıkar.",
           "Liste boş kalmasın diye": "Liste zaten boş başlar.",
         },
         n: "Fonksiyonun kendisi verilir, sonucu değil.",

@@ -8,11 +8,11 @@ Otomatik denetimin geçmesi dersin doğru olduğunu göstermez. Yapay zekâ ince
 
 | Durum | Ders |
 |---|---:|
-| Ayrıntılı incelenmedi | 365 |
+| Ayrıntılı incelenmedi | 319 |
 | Kısmen okundu (yapay zekâ) | 0 |
-| Baştan sona incelendi (yapay zekâ) | 127 |
+| Baştan sona incelendi (yapay zekâ) | 176 |
 | İçerik değişti, yeniden incelenmeli | 0 |
-| Eski kayıt: hangi içeriğin okunduğu belli değil | 19 |
+| Eski kayıt: hangi içeriğin okunduğu belli değil | 16 |
 | İnsan onayladı | 0 |
 | **Toplam** | **511** |
 
@@ -28,7 +28,7 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 | JavaScript | 60 | 0 | 0 | 2 | 0 | 58 |
 | HTML ve CSS | 73 | 0 | 0 | 0 | 0 | 73 |
 | Git ve GitHub | 35 | 0 | 0 | 1 | 0 | 34 |
-| Python | 49 | 0 | 0 | 3 | 0 | 46 |
+| Python | 49 | 49 | 0 | 0 | 0 | 0 |
 | C | 37 | 37 | 0 | 0 | 0 | 0 |
 | Elektronik ve Arduino | 29 | 0 | 0 | 4 | 0 | 25 |
 | Bilgisayar Donanımı | 6 | 0 | 0 | 0 | 0 | 6 |
@@ -139,9 +139,55 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 | `javascript.j02-esitlik` | == ve === farkı | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
 | `javascript.j09-olay-dongusu` | Olay döngüsü | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
 | `git.g02-reset-kipleri` | reset'in üç kipi | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `python.p03-listeler` | Listeler | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `python.p04-parametreler` | Parametreler | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `python.p07-dosya-okuma-yazma` | Dosya okuma ve yazma | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `python.p00-python-nedir` | Python nedir? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 02db1022bde0 |
+| `python.p00-ilk-program` | İlk program | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0b6801db3902 |
+| `python.p00-hata-okuma` | Hata iletisini okuma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 7aa7ac7f6253 |
+| `python.p01-degiskenler` | Değişkenler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 5a496d8386cf |
+| `python.p01-sayilar` | Sayılar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | c2901fc25223 |
+| `python.p01-metinler` | Metinler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | b4fd4cd20f48 |
+| `python.p01-girdi-ve-donusum` | Girdi ve dönüşüm | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 5ad3175844c4 |
+| `python.p02-if-elif-else` | Karar vermek: if | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 26e623e23abe |
+| `python.p02-while` | while döngüsü | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | ca905cfb4e12 |
+| `python.p02-for-ve-range` | for ve range | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 40f9897190b1 |
+| `python.p03-listeler` | Listeler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 275934815b68 |
+| `python.p03-dilim-ve-gezme` | Dilim ve süzme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 1c2b950b5f46 |
+| `python.p03-demet-ve-kume` | Demet ve küme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | e105633b420e |
+| `python.p03-sozlukler` | Sözlükler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | c3431dd0a7f7 |
+| `python.p04-def-ve-return` | Fonksiyon tanımlama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 49b7610b23bb |
+| `python.p04-parametreler` | Parametreler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 912abf3c07c9 |
+| `python.p04-hata-yakalama` | Hata yakalama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 1f3f1076abef |
+| `python.p05-metin-yontemleri` | Metni temizlemek ve bölmek | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | d647e5100724 |
+| `python.p05-bicimli-yazma` | Biçimli yazma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 17445c9c33c6 |
+| `python.p05-uretimle-topluluk` | Üretimle yeni liste | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | f75df47afb4b |
+| `python.p05-siralama-ve-lambda` | Sıralama ve lambda | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 67f7641a9f52 |
+| `python.p05-ic-ice-veri` | İç içe veri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | e1d2046aa0ec |
+| `python.p06-kapsam` | Kapsam ve kapanış | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 20104e886a9d |
+| `python.p06-modul-ve-import` | Modül ve import | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 41a573ee30e2 |
+| `python.p06-standart-kitaplik` | Standart kitaplık | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | e94d3314c0c9 |
+| `python.p06-hata-turleri-ve-finally` | Hata türleri ve finally | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 00a32ade35eb |
+| `python.p06-kendi-hatan` | Kendi hatanı bildir | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 7099fdd891fa |
+| `python.p07-dosya-okuma-yazma` | Dosya okuma ve yazma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 428194847ffc |
+| `python.p07-klasor-ve-yol` | Klasör ve yol | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d5192e055196 |
+| `python.p07-csv` | CSV dosyaları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 97976e68ac85 |
+| `python.p07-json` | JSON | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 23a7781ab699 |
+| `python.p08-sinif-ve-nesne` | Sınıf ve nesne | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | a3f47bad5427 |
+| `python.p08-sinif-duzeyi` | Ortak alanlar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | b80d46a0e067 |
+| `python.p08-ozel-yontemler` | Özel yöntemler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | d07dd2f0809c |
+| `python.p08-kapsulleme` | Kapsülleme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 3954abfd4516 |
+| `python.p08-kalitim` | Kalıtım ve bileşim | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 134909dadf9a |
+| `python.p08-veri-sinifi` | Veri sınıfı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | e9bde161b703 |
+| `python.p09-yineleyici` | Yineleyiciler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | b947b7f0ede3 |
+| `python.p09-uretec` | Üreteçler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | cf56e3527285 |
+| `python.p09-itertools-ve-with` | Hazır araçlar ve bezeyici | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 6e1f725d1a5e |
+| `python.p10-assert-ile-test` | assert ile test | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | efb13c26790c |
+| `python.p10-unittest` | unittest | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 8cad05f695e0 |
+| `python.p10-hata-ayiklama` | Hata ayıklama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | d78a60fc69de |
+| `python.p10-okunur-kod` | Okunur kod | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | afd7fbc23390 |
+| `python.p11-arama-ve-hiz` | Arama ve hız | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | dc9bc2a66a5e |
+| `python.p11-siralama-algoritmalari` | Sıralama algoritmaları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 568ad227c4a7 |
+| `python.p11-ozyineleme` | Özyineleme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 6d1064c5181e |
+| `python.p11-duzenli-ifadeler` | Düzenli ifadeler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | def1b6d9df26 |
+| `python.p11-otomasyon-betigi` | Otomasyon betiği | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d5466e35aa5e |
 | `c.k00-c-nedir` | C nedir? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 506aff3589f0 |
 | `c.k00-derleme` | Koddan programa | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 3 | 30.12.2026 | 0fced0ef8743 |
 | `c.k01-ilk-program` | İlk program | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 0656c80ca41b |
@@ -488,55 +534,6 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 - `git.g06-readme` README hazırlama
 - `git.g06-lisans` Lisans kavramı
 - `git.g06-proje-sunumu` Projeni sunma
-
-### Python
-
-- `python.p00-python-nedir` Python nedir?
-- `python.p00-ilk-program` İlk program
-- `python.p00-hata-okuma` Hata iletisini okuma
-- `python.p01-degiskenler` Değişkenler
-- `python.p01-sayilar` Sayılar
-- `python.p01-metinler` Metinler
-- `python.p01-girdi-ve-donusum` Girdi ve dönüşüm
-- `python.p02-if-elif-else` Karar vermek: if
-- `python.p02-while` while döngüsü
-- `python.p02-for-ve-range` for ve range
-- `python.p03-dilim-ve-gezme` Dilim ve süzme
-- `python.p03-demet-ve-kume` Demet ve küme
-- `python.p03-sozlukler` Sözlükler
-- `python.p04-def-ve-return` Fonksiyon tanımlama
-- `python.p04-hata-yakalama` Hata yakalama
-- `python.p05-metin-yontemleri` Metni temizlemek ve bölmek
-- `python.p05-bicimli-yazma` Biçimli yazma
-- `python.p05-uretimle-topluluk` Üretimle yeni liste
-- `python.p05-siralama-ve-lambda` Sıralama ve lambda
-- `python.p05-ic-ice-veri` İç içe veri
-- `python.p06-kapsam` Kapsam ve kapanış
-- `python.p06-modul-ve-import` Modül ve import
-- `python.p06-standart-kitaplik` Standart kitaplık
-- `python.p06-hata-turleri-ve-finally` Hata türleri ve finally
-- `python.p06-kendi-hatan` Kendi hatanı bildir
-- `python.p07-klasor-ve-yol` Klasör ve yol
-- `python.p07-csv` CSV dosyaları
-- `python.p07-json` JSON
-- `python.p08-sinif-ve-nesne` Sınıf ve nesne
-- `python.p08-sinif-duzeyi` Ortak alanlar
-- `python.p08-ozel-yontemler` Özel yöntemler
-- `python.p08-kapsulleme` Kapsülleme
-- `python.p08-kalitim` Kalıtım ve bileşim
-- `python.p08-veri-sinifi` Veri sınıfı
-- `python.p09-yineleyici` Yineleyiciler
-- `python.p09-uretec` Üreteçler
-- `python.p09-itertools-ve-with` Hazır araçlar ve bezeyici
-- `python.p10-assert-ile-test` assert ile test
-- `python.p10-unittest` unittest
-- `python.p10-hata-ayiklama` Hata ayıklama
-- `python.p10-okunur-kod` Okunur kod
-- `python.p11-arama-ve-hiz` Arama ve hız
-- `python.p11-siralama-algoritmalari` Sıralama algoritmaları
-- `python.p11-ozyineleme` Özyineleme
-- `python.p11-duzenli-ifadeler` Düzenli ifadeler
-- `python.p11-otomasyon-betigi` Otomasyon betiği
 
 ### Elektronik ve Arduino
 

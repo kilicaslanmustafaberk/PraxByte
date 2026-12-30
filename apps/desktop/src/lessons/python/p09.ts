@@ -83,7 +83,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Gezerken listeyi değiştirme",
-        "Yineleyici listede kaçıncı sırada kaldığını tutar. Gezerken eleman silersen sonrakiler kayar ve biri atlanır. Yeni liste üretmek hem kısa hem doğrudur.",
+        "Yineleyici listede kaçıncı sırada kaldığını tutar. Gezerken öğe silersen sonrakiler kayar ve biri atlanır. Yeni liste üretmek hem kısa hem doğrudur.",
         `
         l = [1, 2, 2, 3]
         for x in l:
@@ -126,7 +126,7 @@ export const LESSONS = dersler(
       ],
       [
         "Gezerken remove çağırmak",
-        "Elemanlar atlanır.",
+        "Öğeler atlanır.",
         "Süzülmüş yeni liste kur.",
       ],
     ],
@@ -606,7 +606,7 @@ export const LESSONS = dersler(
     ayrinti: [
       bolum(
         "Zincirlemek ve birleşimler",
-        "chain birkaç topluluğu tek seferde gezdirir. product bütün eşleşmeleri, combinations sırasız ikilileri verir. Eleman sayısı arttıkça sonuç çok hızlı büyür.",
+        "chain birkaç topluluğu tek seferde gezdirir. product bütün eşleşmeleri, combinations sırasız ikilileri verir. Öğe sayısı arttıkça sonuç çok hızlı büyür.",
         `
         from itertools import chain, combinations, product
 

@@ -267,7 +267,7 @@ export const LESSONS = dersler(
     nerede: "Sayfa sayfa listeleme, süzme, toplu hesap.",
     hedefler: [
       "Dilimle liste ve metinden parça alır.",
-      "enumerate ve liste üretecini kullanır.",
+      "enumerate ve liste üretimini kullanır.",
     ],
     on: ["p03-listeler"],
     sure: 35,
@@ -308,7 +308,7 @@ export const LESSONS = dersler(
     ],
     ayrinti: [
       bolum(
-        "Aynı işi tek satırda: liste üreteci",
+        "Aynı işi tek satırda: liste üretimi",
         "[ifade for öğe in liste if koşul] yazımı yukarıdaki kalıbın kısasıdır. Önce for ve if kısmını, sonra baştaki ifadeyi oku. İki koşuldan fazlası varsa uzun yazım daha okunaklıdır.",
         `
         notlar = [45, 80, 30, 65]
@@ -353,7 +353,7 @@ export const LESSONS = dersler(
     terimler: [
       ["dilim", "slice", "Topluluğun baş ve son sınırıyla alınan parçası."],
       [
-        "liste üreteci",
+        "liste üretimi",
         "list comprehension",
         "Döngü ve koşulu tek satırda yazıp liste oluşturan ifade.",
       ],
@@ -474,9 +474,9 @@ export const LESSONS = dersler(
         `,
         a: [["if"]],
         c: "[2, 4]",
-        n: "Üreteçte süzme koşulu if ile yazılır.",
+        n: "Liste üretiminde süzme koşulu if ile yazılır.",
         i: "Koşul sözcüğü.",
-        t: [[0, ["while"], "Liste üretecinde yalnız for ve if kullanılır."]],
+        t: [[0, ["while"], "Liste üretiminde yalnız for ve if kullanılır."]],
       },
       {
         s: "Sıra numarasıyla birlikte dolaş.",
@@ -492,7 +492,7 @@ export const LESSONS = dersler(
       },
     ],
     kaynaklar: [
-      egitmen("datastructures.html#list-comprehensions", "Liste üreteçleri"),
+      egitmen("datastructures.html#list-comprehensions", "Liste üretimi"),
       kitaplik("functions.html#enumerate", "enumerate"),
     ],
   }),
@@ -708,14 +708,17 @@ export const LESSONS = dersler(
         s: "Dün gelip bugün gelmeyenleri bul.",
         k: `
         dun = {"Ada", "Can"}
-        bugun = {"Can"}
+        bugun = {"Can", "Mert"}
         print(dun ___ bugun)
         `,
         a: [["-"]],
         c: "{'Ada'}",
         n: "Fark işleci soldakinden sağdakileri çıkarır.",
         i: "Çıkarma gibi düşün.",
-        t: [[0, ["&"], "& ortak olanları verir."]],
+        t: [
+          [0, ["&"], "& ortak olanları verir."],
+          [0, ["^"], "^ yalnız bugün gelen Mert'i de verir."],
+        ],
       },
       (r) => {
         const [a, b] = [int(r, 1, 12), int(r, 13, 28)];

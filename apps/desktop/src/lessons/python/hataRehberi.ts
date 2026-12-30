@@ -301,9 +301,7 @@ export const PY_HATALARI: HataMaddesi[] = [
     "ozetlenemez",
     /unhashable type/i,
     cev("Bu değer sözlük anahtarı olamaz"),
-    cev(
-      "Liste ve sözlük değişebildiği için anahtar ya da küme elemanı olamaz.",
-    ),
+    cev("Liste ve sözlük değişebildiği için anahtar ya da küme öğesi olamaz."),
     cev("Anahtar olarak liste verildi."),
     "konum = {[1, 2]: 'ev'}\nprint(konum)",
     "konum = {(1, 2): 'ev'}\nprint(konum)",

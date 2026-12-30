@@ -338,7 +338,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Her Python dosyası bir modüldür",
-        "hesap.py dosyası import hesap ile kullanılır; .py yazılmaz. Aşağıdaki program dosyayı kendisi oluşturur ki laboratuvarda da denenebilsin. Gerçek projede iki dosyayı editörde ayrı ayrı yazarsın.",
+        "hesap.py dosyası import hesap ile kullanılır; .py yazılmaz. Aşağıdaki program dosyayı kendisi oluşturur ki laboratuvarda da denenebilsin. sys.path.insert satırı, modülün arandığı yerlere bu klasörü ekler. Gerçek projede iki dosyayı editörde yan yana yazarsın ve bu satır gerekmez.",
         `
         import sys
 
@@ -1072,16 +1072,19 @@ export const LESSONS = dersler(
         s: "Her durumda “kapandı” yazsın.",
         k: `
         try:
-            print(10 / 2)
+            print(10 / 0)
         except ZeroDivisionError:
             print("sıfır")
         ___:
             print("kapandı")
         `,
-        a: [["finally", "else"]],
-        c: "5.0\nkapandı",
-        n: "Her durumda çalışan bölüm finally'dir. Burada hata olmadığından else de aynı çıktıyı verir ama hata çıkınca atlanırdı.",
+        a: [["finally"]],
+        c: "sıfır\nkapandı",
+        n: "finally hata çıksa da çıkmasa da çalışır.",
         i: "“en sonunda” anlamına gelir.",
+        t: [
+          [0, ["else"], "else yalnız hata çıkmazsa çalışır; burada atlanır."],
+        ],
       },
       {
         s: "Sözlükte olmayan anahtarı yakala, adını yazdır.",

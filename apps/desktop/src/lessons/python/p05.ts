@@ -105,7 +105,7 @@ export const LESSONS = dersler(
       [
         "metin yöntemi",
         "string method",
-        "Metnin adından sonra noktayla çağrılan hazır işlem.",
+        "Metnin adından sonra noktayla çağrılan hazır işlem; önceki derslerdeki adıyla metot.",
       ],
       [
         "ayraç",
@@ -248,7 +248,7 @@ export const LESSONS = dersler(
         adlar = ["ada", "can"]
         print(___.___(adlar))
         `,
-        a: [['"-"'], ["join"]],
+        a: [['"-"', "'-'"], ["join"]],
         c: "ada-can",
         n: "Ayraç join yönteminin sahibidir.",
         i: "Önce ayraç, sonra yöntem adı.",
@@ -290,7 +290,7 @@ export const LESSONS = dersler(
     giris: [
       bolum(
         "İki noktadan sonrası biçimdir",
-        "f-string'de değerden sonra iki nokta koyup biçim yazılır. .2f iki ondalık basamak demektir; f sabit noktalı yazım anlamına gelir. Virgül binlikleri ayırır.",
+        "f-string'de değerden sonra iki nokta koyup biçim yazılır. .2f iki ondalık basamak demektir; f sabit noktalı yazım anlamına gelir. Virgül binlikleri ayırır. Python İngilizce düzeni kullanır; aynı tutar Türkçede 1.249,90 yazılır.",
         `
         tutar = 1249.9
         print(f"{tutar} TL")
@@ -409,7 +409,7 @@ export const LESSONS = dersler(
         i: "İşaretin sivri ucu metnin yaslandığı yanı gösterir.",
       },
       {
-        s: "0.25 değerini %25 biçiminde yazdıran hangisi?",
+        s: "0.25 değerini 25% olarak yazdıran hangisi?",
         d: "f'{0.25:.0%}'",
         y: {
           "f'{0.25:.0f}%'": "Bu 0% yazar; değer 100 ile çarpılmaz.",
@@ -668,7 +668,7 @@ export const LESSONS = dersler(
         i: "“geçti / kaldı” örneğinde kaç sonuç vardı?",
       },
       {
-        s: "{s[0] for s in ['at', 'ay', 'bal']} kaç elemanlıdır?",
+        s: "{s[0] for s in ['at', 'ay', 'bal']} kaç öğelidir?",
         d: "2",
         y: {
           "3": "a harfi iki kez üretilir ama kümede bir kez durur.",
@@ -747,7 +747,7 @@ export const LESSONS = dersler(
         t: [[0, ["str"], "Metin kalır; sum metinleri toplayamaz."]],
       },
       {
-        s: "Kısa adları süz: 3 harften uzun olanlar kalsın.",
+        s: "Yalnız 3 harften uzun adlar kalsın.",
         k: `
         adlar = ["Ada", "Kerem", "Ece", "Defne"]
         print([a for a in adlar ___ len(a) > 3])
@@ -805,7 +805,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Neye göre? key",
-        "key'e bir fonksiyon verilir; Python onu her eleman için çağırır ve dönen değerlere göre sıralar. Elemanların kendisi değişmez. lambda, adı olmayan tek satırlık fonksiyondur: solda parametre, sağda dönen değer yazılır.",
+        "key'e bir fonksiyon verilir; Python onu her öğe için çağırır ve dönen değerlere göre sıralar. Öğelerin kendisi değişmez. lambda, adı olmayan tek satırlık fonksiyondur: solda parametre, sağda dönen değer yazılır.",
         `
         urunler = [("çay", 15), ("kahve", 60), ("su", 10)]
 
@@ -868,7 +868,7 @@ export const LESSONS = dersler(
       [
         "sıralama ölçütü",
         "sort key",
-        "Her eleman için hesaplanan ve sırayı belirleyen değer.",
+        "Her öğe için hesaplanan ve sırayı belirleyen değer.",
       ],
       [
         "adsız fonksiyon",
@@ -878,7 +878,7 @@ export const LESSONS = dersler(
       [
         "kararlı sıralama",
         "stable sort",
-        "Ölçütü eşit olan elemanların eski sırasını koruyan sıralama.",
+        "Ölçütü eşit olan öğelerin eski sırasını koruyan sıralama.",
       ],
     ],
     hatalar: [
@@ -918,9 +918,8 @@ export const LESSONS = dersler(
         d: "Her u için u[1] değerine göre sırala",
         y: {
           "Yalnız u[1] değerlerini döndür":
-            "Elemanlar bütün olarak kalır, ölçüt yalnız sırayı belirler.",
-          "Listenin ikinci elemanını al":
-            "u listenin değil, her elemanın adıdır.",
+            "Öğeler bütün olarak kalır, ölçüt yalnız sırayı belirler.",
+          "Listenin ikinci öğesini al": "u listenin değil, her öğenin adıdır.",
         },
         n: "Dönen demetler özgün hâliyle yazılır.",
         i: "Sonuçta ürün adları da duruyor mu?",
@@ -1265,7 +1264,7 @@ export const LESSONS = dersler(
         a: [["urunler"], ["1", "-1"]],
         c: "çay",
         n: "Önce anahtar, sonra sıra, sonra yine anahtar.",
-        i: "İkinci elemanın sırası kaçtır?",
+        i: "İkinci öğenin sırası kaçtır?",
         t: [[1, ["0"], "0 ilk ürünü verir."]],
       },
       {

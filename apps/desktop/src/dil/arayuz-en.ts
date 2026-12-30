@@ -5888,7 +5888,7 @@ export const ARAYUZ_EN: Record<string, string> = {
   "input'tan gelen metin sayıya çevrilmedi ya da liste karışık türler taşıyor.":
     "Text from input was not converted to a number, or the list holds mixed types.",
   "Bu değer sözlük anahtarı olamaz": "This value cannot be a dictionary key",
-  "Liste ve sözlük değişebildiği için anahtar ya da küme elemanı olamaz.":
+  "Liste ve sözlük değişebildiği için anahtar ya da küme öğesi olamaz.":
     "Lists and dictionaries can change, so they cannot be keys or set elements.",
   "Anahtar olarak liste verildi.": "A list was given as the key.",
   "Denetlenen koşul sağlanmadı": "The checked condition was not met",

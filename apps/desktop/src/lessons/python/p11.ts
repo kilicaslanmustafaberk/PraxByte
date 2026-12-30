@@ -293,7 +293,7 @@ export const LESSONS = dersler(
         `,
         a: [["+"], ["-"]],
         c: "3",
-        n: "Bakılan orta eleman aralığın dışında bırakılır.",
+        n: "Bakılan orta öğe aralığın dışında bırakılır.",
         i: "Küçükse sağa, büyükse sola.",
       },
       {
@@ -509,7 +509,7 @@ export const LESSONS = dersler(
         d: "Rastgele listelerde sonucu sorted ile karşılaştırarak",
         y: {
           "Bir örnek çalıştırıp bakarak":
-            "Boş, tek elemanlı ve yinelenen değerli durumlar kaçar.",
+            "Boş, tek öğeli ve yinelenen değerli durumlar kaçar.",
           "Kodu yeniden okuyarak": "Okumak yararlıdır ama kanıt değildir.",
         },
         n: "Güvenilir bir yöntem karşılaştırma ölçütü olur.",
@@ -655,7 +655,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Derinliği bilinmeyen liste",
-        "Eleman listeyse aynı fonksiyon onun için çağrılır; değilse sayı eklenir. Kaç kat olduğu önemli değildir.",
+        "Öğe listeyse aynı fonksiyon onun için çağrılır; değilse sayı eklenir. Kaç kat olduğu önemli değildir.",
         `
         def topla(l):
             t = 0
@@ -792,7 +792,7 @@ export const LESSONS = dersler(
         d: "Kaç kat iç içe olduğu bilinmeyen klasörleri gezmek",
         y: {
           "1'den 100.000'e saymak": "Düz tekrar; derinlik sınırını da aşar.",
-          "Listenin ilk elemanını almak": "Tekrar gerektirmez.",
+          "Listenin ilk öğesini almak": "Tekrar gerektirmez.",
         },
         n: "Yapının kendisi özyineliyse yöntem de doğal olur.",
         i: "Hangisinin içinde aynı türden parça var?",
@@ -971,7 +971,7 @@ export const LESSONS = dersler(
     ayrinti: [
       bolum(
         "Sık kullanılan işaretler",
-        "Desenin tamamını ezberlemek gerekmez; bu on işaret günlük işlerin çoğuna yeter.",
+        "Desenin tamamını ezberlemek gerekmez; bu işaretler günlük işlerin çoğuna yeter.",
         undefined,
         undefined,
         tablo(

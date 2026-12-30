@@ -45,7 +45,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Test hatayı gösterir",
-        "Aşağıdaki fonksiyon boş listede bölme hatası verir. Bunu öğrencinin değil testin bulması için sınır durumunu ayrıca denersin.",
+        "Aşağıdaki fonksiyon boş listede bölme hatası verir. Bunu kullanıcının değil testin bulması için sınır durumunu ayrıca denersin.",
         `
         def ortalama(l):
             return sum(l) / len(l)
@@ -67,7 +67,7 @@ export const LESSONS = dersler(
           ["Durum", "Örnek", "Yakaladığı hata"],
           ["Sınırın iki yanı", "49, 50, 51", "> ile >= karışması"],
           ["Boş", "[], ''", "Sıfıra bölme, IndexError"],
-          ["Tek eleman", "[7]", "Döngünün hiç dönmemesi"],
+          ["Tek öğe", "[7]", "Döngünün hiç dönmemesi"],
           ["Yineleme", "[3, 3]", "Eşitlikte yanlış seçim"],
           ["Geçersiz", "-1, None", "Eksik denetim"],
         ),
@@ -533,7 +533,7 @@ export const LESSONS = dersler(
           `,
           c: "0",
           n: "Liste her testten önce yeniden kurulur; ikisi de 2 bulur.",
-          i: "İkinci testte liste kaç elemanla başlar?",
+          i: "İkinci testte liste kaç öğeyle başlar?",
           t: [["1", "Listeler ortak değil; setUp yeniden çalışır."]],
         };
       },
@@ -650,7 +650,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Dökümü alttan oku",
-        "Son satır ne olduğunu, bir üstü nerede olduğunu söyler. Yukarı çıktıkça o satırı kimin çağırdığı görünür. Hata b içinde çıksa da yanlış değer a'dan gelmiş olabilir.",
+        "Son satır ne olduğunu, üstündeki kod satırı ve ^ işaretleri nerede olduğunu söyler. Yukarı çıktıkça o satırı kimin çağırdığı görünür. Hata b içinde çıksa da yanlış değer a'dan gelmiş olabilir.",
         `
         def b(x):
             return 10 / x
@@ -793,7 +793,7 @@ export const LESSONS = dersler(
           print(f([${n}, 1, 1]), sum([${n}, 1, 1]))
           `,
           c: `2 ${n + 2}`,
-          n: "range 1'den başladığı için ilk eleman atlanır.",
+          n: "range 1'den başladığı için ilk öğe atlanır.",
           i: "İlk turda i kaç?",
           t: [[`${n + 2} ${n + 2}`, "l[0] hiç toplanmıyor."]],
         };
@@ -843,7 +843,7 @@ export const LESSONS = dersler(
         i: "Tek işaret.",
       },
       {
-        s: "Bütün elemanları gezecek biçimde düzelt.",
+        s: "Bütün öğeleri gezecek biçimde düzelt.",
         k: `
         l = [5, 6, 7]
         t = 0
@@ -854,8 +854,8 @@ export const LESSONS = dersler(
         a: [["0"]],
         c: "18",
         n: "Sıra 0'dan başlar.",
-        i: "İlk elemanın sırası.",
-        t: [[0, ["1"], "İlk eleman atlanır: 13."]],
+        i: "İlk öğenin sırası.",
+        t: [[0, ["1"], "İlk öğe atlanır: 13."]],
       },
       {
         s: "Yalnız uyarı ve üstü yazılsın.",
