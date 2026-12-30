@@ -45,13 +45,12 @@ export const EK = [
         "Eski sayıyı oku, yoksa 0 say, bir fazlasını geri yaz. Bu üç adım sayma ve gruplama işlerinin kalıbıdır.",
         `
         const say = new Map();
-        for (const h of 'elma') {
+        for (const h of 'kelebek') {
             say.set(h, (say.get(h) ?? 0) + 1);
         }
-        for (const h of 'el') say.set(h, say.get(h) + 1);
         console.log(say);
         `,
-        "Map(4) { 'e' => 2, 'l' => 2, 'm' => 1, 'a' => 1 }",
+        "Map(4) { 'k' => 2, 'e' => 3, 'l' => 1, 'b' => 1 }",
       ),
     ],
     ayrinti: [
@@ -292,7 +291,7 @@ export const EK = [
   }),
   ders("j06-this", {
     neden:
-      "Aynı fonksiyon bir yerde çalışıp başka yerde “cannot read property” hatası verebilir. Nedeni çoğu zaman this değerinin çağrıya göre değişmesidir.",
+      "Aynı fonksiyon bir yerde çalışıp başka yerde “Cannot read properties of undefined” hatası verebilir. Nedeni çoğu zaman this değerinin çağrıya göre değişmesidir.",
     nerede:
       "Nesne metotları, sınıflar, düğmeye verilen metotlar, zamanlayıcılar.",
     hedefler: [

@@ -267,7 +267,7 @@ export const LESSONS = dersler(
           a: [["%"]],
           c: String(n % 2),
           n: "2'ye bölümden kalan 0 ise çift, 1 ise tektir.",
-          i: "Yüzde işaretine benzeyen işleç.",
+          i: "Yüzde işaretiyle yazılan işleç.",
           t: [[0, ["/"], "/ bölümü verir, kalanı değil."]],
         };
       },
@@ -436,7 +436,7 @@ export const LESSONS = dersler(
       ],
     ],
     gercek: [
-      "Kod denetim araçları (örneğin ESLint) == kullanımını varsayılan ayarda uyarı olarak gösterebilir.",
+      "Kod denetim araçları == kullanımını bildirebilir; ESLint bunu eqeqeq kuralı açıldığında yapar.",
       "Stok kutusu boş bırakılınca '' == 0 true olduğu için ekran girilmemiş alanı “stok yok” diye gösterir.",
     ],
     kavram: [

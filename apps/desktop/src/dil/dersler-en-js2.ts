@@ -167,7 +167,7 @@ export const DERSLER_EN_JS2: Record<string, DersCevirisi> = {
       ],
     ],
     gercek: [
-      "Code checking tools (for example ESLint) can report the use of == as a warning.",
+      "Code checking tools can report the use of ==; ESLint does this when the eqeqeq rule is turned on.",
       "When the stock box is left empty, '' == 0 is true, so the screen shows a field that was never filled in as “out of stock”.",
     ],
   },

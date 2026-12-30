@@ -237,7 +237,7 @@ export const LESSONS = dersler(
         i: "“…'in türü” anlamına gelen işleç.",
       },
       {
-        s: "Başlığın metnini değiştiren özelliği yaz. (Sayfada id değeri baslik olan bir öğe var.)",
+        s: "Nesnenin yıl değerini yazdır.",
         k: `
         const kutu = { ad: 'JavaScript', yil: 1995 };
         console.log(kutu.___);

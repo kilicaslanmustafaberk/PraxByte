@@ -361,11 +361,15 @@ export const LESSONS = dersler(
         const kedi = {
           ad: 'Pamuk',
           normal() { return this.ad; },
-          ok: () => typeof this,
+          ok: () => this?.ad,
         };
         console.log(kedi.normal());
+        console.log(kedi.ok());
         `,
-        "Pamuk",
+        `
+        Pamuk
+        undefined
+        `,
       ),
       bolum(
         "C++ ile farkı",

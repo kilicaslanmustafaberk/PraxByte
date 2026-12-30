@@ -291,7 +291,7 @@ export const LESSONS = dersler(
 
   ders("j06-basvuru-ve-kopya", {
     neden:
-      "“Kopyasını değiştirdim ama aslı da değişti.” Bu şaşkınlığın nedeni, nesnelerin ada değil adrese benzer bir başvuruyla bağlanmasıdır.",
+      "“Kopyasını değiştirdim ama aslı da değişti.” Bu şaşkınlığın nedeni, adın nesnenin kendisini değil, ona giden yolu, yani başvuruyu tutmasıdır.",
     nerede:
       "Listeyi fonksiyona verirken, ayar kopyalarken, React durumunu güncellerken.",
     hedefler: [
@@ -914,7 +914,7 @@ export const LESSONS = dersler(
         "{ ...eski, puan: 5 } yaz.",
       ],
       [
-        "Toplama parametresini ortaya koymak: (…a, b)",
+        "Toplama parametresini ortaya koymak: (...a, b)",
         "Yalnız son parametre toplanabilir; yazım hatası oluşur.",
         "Toplama parametresini listenin sonuna al: (a, ...b).",
       ],

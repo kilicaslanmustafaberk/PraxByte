@@ -136,7 +136,7 @@ export const LESSONS = dersler(
       ],
       [
         "setInterval'ı durdurmamak",
-        "İş sayfada sürekli birikir.",
+        "İş, sayfa kapanana kadar yinelenir.",
         "Numarayı sakla ve clearInterval çağır.",
       ],
     ],

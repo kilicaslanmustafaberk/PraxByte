@@ -702,7 +702,7 @@ export const LESSONS = dersler(
     hatalar: [
       [
         "Düğmenin click olayını dinlemek",
-        "Enter ile gönderme yakalanmaz ve sayfa yenilenir.",
+        "Formda gönder düğmesi yoksa Enter ile gönderme yakalanmaz ve sayfa yenilenir. Ayrıca click, alanlar geçersizken de çalışır.",
         "Formun submit olayını dinle.",
       ],
       [
@@ -711,7 +711,7 @@ export const LESSONS = dersler(
         "İlk satıra olay.preventDefault() koy.",
       ],
       [
-        "alan yerine alan.value okumamak",
+        "alan.value yerine alan'ı kullanmak",
         "Öğe nesnesi metin değildir.",
         "alan.value kullan.",
       ],
@@ -726,7 +726,7 @@ export const LESSONS = dersler(
         d: "Formun submit olayı",
         y: {
           "Düğmenin click olayı":
-            "Yalnız düğmeyi dinlemek formun akışına bağlı değildir; submit iki yolu da kapsar.",
+            "click alanlar geçersizken de çalışır ve düğmesiz göndermeyi kaçırır; submit yalnız form gerçekten gönderilirken çalışır.",
           "Alanın input olayı": "Her tuşta çalışır.",
         },
         n: "submit düğmeyi de Enter'ı da kapsar.",

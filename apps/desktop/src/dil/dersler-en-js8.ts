@@ -374,7 +374,7 @@ export const DERSLER_EN_JS8: Record<string, DersCevirisi> = {
       [
         "Methods that change in place and methods that give a new one",
         [
-          "In recent versions of the language many methods have a partner that produces a copy.",
+          "In recent versions of the language most of these methods have a partner that produces a copy.",
         ],
         [
           ["Changes in place", "Gives a new one"],

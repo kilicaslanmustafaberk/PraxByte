@@ -120,7 +120,7 @@ export const LESSONS = dersler(
       ],
       [
         "Türkçe metinde toUpperCase kullanmak",
-        "i, I olur; “KIRMIZI” ile “kırmızı” eşleşmez.",
+        "i, I olur; “İZMİR” ile “izmir” eşleşmez.",
         "toLocaleUpperCase('tr') kullan.",
       ],
       [

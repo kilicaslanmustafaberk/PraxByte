@@ -425,7 +425,7 @@ export const LESSONS = dersler(
           false
           `,
           n: "Yalnız küçük harf, rakam ve alt çizgi; uzunluk 2 ile 8 arası.",
-          i: "Boşluk izin verilenler arasında mı? Uzunluk yeterli mi?",
+          i: "Bütün karakterler izin verilenler arasında mı? Uzunluk 2 ile 8 arasında mı?",
         };
       },
       {

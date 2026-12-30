@@ -378,7 +378,7 @@ export const EK = [
       ),
       bolum(
         "Yerinde değiştiren ve yenisini veren metotlar",
-        "Yeni diller sürümünde birçok metodun kopya üreten eşi vardır.",
+        "Dilin yeni sürümlerinde bu metotların çoğunun kopya üreten bir eşi vardır.",
         undefined,
         undefined,
         {

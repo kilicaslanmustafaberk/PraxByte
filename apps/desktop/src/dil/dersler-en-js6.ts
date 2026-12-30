@@ -120,7 +120,7 @@ export const DERSLER_EN_JS6: Record<string, DersCevirisi> = {
     hatalar: [
       [
         "Listening for the click event of the button",
-        "Sending with Enter is not caught, and the page reloads.",
+        "If the form has no submit button, sending with Enter is not caught and the page reloads. Also, click runs even when fields are invalid.",
         "Listen for the submit event of the form.",
       ],
       [
@@ -129,7 +129,7 @@ export const DERSLER_EN_JS6: Record<string, DersCevirisi> = {
         "Put olay.preventDefault() on the first line.",
       ],
       [
-        "Reading alan instead of alan.value",
+        "Using alan instead of alan.value",
         "The element object is not text.",
         "Use alan.value.",
       ],
@@ -369,7 +369,7 @@ export const DERSLER_EN_JS6: Record<string, DersCevirisi> = {
       ],
       [
         "Not stopping setInterval",
-        "Work keeps piling up on the page.",
+        "The work is repeated until the page is closed.",
         "Keep the number and call clearInterval.",
       ],
     ],

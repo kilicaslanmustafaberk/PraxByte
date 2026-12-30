@@ -9,7 +9,7 @@ export const DERSLER_EN_JS5: Record<string, DersCevirisi> = {
     baslik: "What does this point to?",
     ozet: "Find the object from the form of the call; do not detach the method.",
     neden:
-      'The same function can work in one place and give a "cannot read property" error in another. The reason is usually that the value of this changes with the call.',
+      'The same function can work in one place and give a "Cannot read properties of undefined" error in another. The reason is usually that the value of this changes with the call.',
     kullanim: "Object methods, classes, methods given to a button, timers.",
     giris: [
       [

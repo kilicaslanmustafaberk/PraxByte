@@ -73,8 +73,7 @@ export const ALISTIRMA_EN_JS: Record<string, string> = {
     "The operator that means “the type of …”.",
   "typeof işleci sağındaki değerin tür adını verir.":
     "The typeof operator gives the type name of the value on its right.",
-  "Başlığın metnini değiştiren özelliği yaz. (Sayfada id değeri baslik olan bir öğe var.)":
-    "Write the property that changes the text of the heading. (The page has an element with the id baslik.)",
+  "Nesnenin yıl değerini yazdır.": "Print the year value of the object.",
   "Çıktı {0} olmalı; bu değer hangi adla duruyor?":
     "The output should be {0}; under which name is this value stored?",
   "Noktadan sonra özelliğin adı yazılır; kutu.yil değeri {0}'tir.":
@@ -465,8 +464,8 @@ export const ALISTIRMA_EN_JS: Record<string, string> = {
     "To give the new value it would have to be ++sayi.",
   "Sayının tek mi çift mi olduğunu anlamak için kalanı bul.":
     "Find the remainder to see whether the number is even or odd.",
-  "Yüzde işaretine benzeyen işleç.":
-    "The operator that looks like a percent sign.",
+  "Yüzde işaretiyle yazılan işleç.":
+    "The operator written with the percent sign.",
   "{0}'ye bölümden kalan {1} ise çift, {2} ise tektir.":
     "If the remainder of dividing by {0} is {1}, the number is even; if it is {2}, it is odd.",
   "/ bölümü verir, kalanı değil.":
@@ -1558,8 +1557,8 @@ export const ALISTIRMA_EN_JS: Record<string, string> = {
   "Bu ilk satır; sorulan ilk sütun.":
     "This is the first row; the first column is asked for.",
   "flat yalnız bir kat açar.": "flat opens only one level.",
-  "İlkinde uzunluklar toplanır. İkincisinde bir kat açılınca {0}, [{1}] ve {2} kalır.":
-    "In the first the lengths are added. In the second, after opening one level, {0}, [{1}] and {2} are left.",
+  "İlkinde her iç dizinin uzunluğu alınır: {0} ve {1}. İkincisinde bir kat açılınca {2}, [{3}] ve {4} kalır.":
+    "In the first the length of each inner array is taken: {0} and {1}. In the second, after opening one level, {2}, [{3}] and {4} are left.",
   "Bağımsız satırları olan {0}x{1} tahta kur.":
     "Build a {0}x{1} board with independent rows.",
   "Yeni bir dizi döndüren fonksiyon.":
@@ -2405,8 +2404,8 @@ export const ALISTIRMA_EN_JS: Record<string, string> = {
   "Formun submit olayı": "The submit event of the form",
   "Düğmenin click olayı": "The click event of the button",
   "Alanın input olayı": "The input event of the field",
-  "Yalnız düğmeyi dinlemek formun akışına bağlı değildir; submit iki yolu da kapsar.":
-    "Listening only to the button is not tied to the flow of the form; submit covers both ways.",
+  "click alanlar geçersizken de çalışır ve düğmesiz göndermeyi kaçırır; submit yalnız form gerçekten gönderilirken çalışır.":
+    "click also runs when fields are invalid and misses sending without a button; submit runs only when the form is really being sent.",
   "Her tuşta çalışır.": "It runs at every key.",
   'type="number" alanının value değeri hangi türdedir?':
     'Which type does the value of a type="number" field have?',
@@ -3331,8 +3330,8 @@ export const ALISTIRMA_EN_JS: Record<string, string> = {
   "Unutulan başka karakterler kalır.":
     "Other characters that were forgotten stay.",
   "Uzunluk içeriği denetlemez.": "The length does not check the content.",
-  "Boşluk izin verilenler arasında mı? Uzunluk yeterli mi?":
-    "Is a space among the allowed ones? Is it long enough?",
+  "Bütün karakterler izin verilenler arasında mı? Uzunluk {0} ile {1} arasında mı?":
+    "Are all the characters among the allowed ones? Is the length between {0} and {1}?",
   "Yalnız küçük harf, rakam ve alt çizgi; uzunluk {0} ile {1} arası.":
     "Only small letters, digits and underscores; a length between {0} and {1}.",
   "Hangisi etiketleri yorumlar?": "Which one interprets tags?",

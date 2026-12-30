@@ -227,7 +227,7 @@ export const EK = [
         [ 2, 1 ]
         3
         `,
-          n: "İlkinde uzunluklar toplanır. İkincisinde bir kat açılınca 1, [2] ve 3 kalır.",
+          n: "İlkinde her iç dizinin uzunluğu alınır: 2 ve 1. İkincisinde bir kat açılınca 1, [2] ve 3 kalır.",
           i: "flat yalnız bir kat açar.",
         };
       },

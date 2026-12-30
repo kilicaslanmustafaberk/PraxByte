@@ -174,7 +174,7 @@ export const DERSLER_EN_JS4: Record<string, DersCevirisi> = {
     baslik: "References and copies",
     ozet: "Why does the original change when the copy changes, and how do you prevent it?",
     neden:
-      "“I changed the copy, but the original changed too.” The reason for this surprise is that a name is bound to an object by a reference, which is like an address.",
+      "“I changed the copy, but the original changed too.” The reason for this surprise is that a name holds not the object itself but the way to it, that is, a reference.",
     kullanim:
       "When giving a list to a function, copying settings or updating React state.",
     giris: [
@@ -382,7 +382,7 @@ export const DERSLER_EN_JS4: Record<string, DersCevirisi> = {
         "Write { ...eski, puan: 5 }.",
       ],
       [
-        "Putting the rest parameter in the middle: (…a, b)",
+        "Putting the rest parameter in the middle: (...a, b)",
         "Only the last parameter can gather; it is a syntax error.",
         "Move the rest parameter to the end of the list: (a, ...b).",
       ],

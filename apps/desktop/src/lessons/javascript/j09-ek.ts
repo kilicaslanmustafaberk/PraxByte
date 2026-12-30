@@ -278,7 +278,7 @@ export const EK = [
         k: `
         async function dene(is, kez) {
             for (let i = 1; ; i++) {
-                try { return is(); }
+                try { return await is(); }
                 catch (e) { if (i === kez) ___ e; }
             }
         }
