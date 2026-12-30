@@ -253,22 +253,22 @@ export const HATALAR_4: HataSorusu[] = [
     "mantik",
     "Tarayıcı, iki dosyadan uygun genişlikte olanı seçebilsin.",
     `
-<img src="kitap.svg" alt="Salon"
-  srcset="kitap.svg 480px, dag.svg 960px"
+<img src="deniz.svg" alt="Yelkenli"
+  srcset="deniz.svg 640px, deniz-buyuk.svg 1280px"
   sizes="100vw">`,
     2,
     "srcset geçerli genişlik tanımları taşır.",
     [
-      '  srcset="kitap.svg 480w, dag.svg 960w"',
-      '  srcset="kitap.svg 480, dag.svg 960"',
-      '  srcset="480w kitap.svg, 960w dag.svg"',
+      '  srcset="deniz.svg 640w, deniz-buyuk.svg 1280w"',
+      '  srcset="deniz.svg 640, deniz-buyuk.svg 1280"',
+      '  srcset="640w deniz.svg, 1280w deniz-buyuk.svg"',
     ],
     [
       "Genişlik tanımının birimi px değil w harfidir.",
       "srcset yalnız bir dosya alabilir.",
       "sizes, srcset'ten önce yazılmalıydı.",
     ],
-    "Önce dosya, sonra boşluk ve 480w gibi gerçek genişlik yazılır. Yanlış birimli aday yok sayılır.",
+    "Önce dosya, sonra boşluk ve 640w gibi gerçek genişlik yazılır. Yanlış birimli aday yok sayılır.",
   ),
   h(
     "adsiz-dugme",

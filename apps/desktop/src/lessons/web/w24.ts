@@ -195,7 +195,7 @@ export const LESSONS = dersler(
         "“En az genişlik”.",
       ),
       bc(
-        "Dar ekran sorgusunu aralık yazımıyla kur: genişlik 600 piksel ve üstü.",
+        "Geniş ekran sorgusunu aralık yazımıyla kur: genişlik 600 piksel ve üstü.",
         "<p>Metin</p>",
         "@media (width ___ 600px) {\n  p {\n    font-size: 30px;\n  }\n}",
         [[">="]],
@@ -381,7 +381,7 @@ export const LESSONS = dersler(
         const a = int(r, 25, 39) * 10;
         const b = int(r, 40, 58) * 10;
         return {
-          s: "Aynı kart iki yerde duruyor. Kaç tanesi geniş görünüm (flex) alır? Geniş kartın genişliğini yaz.",
+          s: "Aynı kart iki yerde duruyor; yalnız biri geniş görünümü (flex) alır. O kart kaç piksel genişliktedir?",
           html: '<div class="y bir"><div class="k">A</div></div>\n<div class="y iki"><div class="k">B</div></div>',
           css: `.y {\n  container-type: inline-size;\n}\n.bir {\n  width: ${a}px;\n}\n.iki {\n  width: ${b}px;\n}\n@container (min-width: 400px) {\n  .k {\n    display: flex;\n  }\n}`,
           a: "Geniş kartın genişliği (piksel)",

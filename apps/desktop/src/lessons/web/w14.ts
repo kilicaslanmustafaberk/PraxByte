@@ -20,7 +20,7 @@ export const LESSONS = dersler(
     neden:
       "Sayfayı fareyle değil klavyeyle, gözle değil kulakla kullanan insanlar var. Doğru HTML bu desteğin büyük bölümünü bedava verir.",
     nerede:
-      "Her sayfa; kamu ve büyük şirket sitelerinde yasal bir gerekliliktir.",
+      "Her sayfa; birçok ülkede kamu ve büyük şirket sitelerinde yasal bir gerekliliktir.",
     hedefler: [
       "Başlık sırasını, bölge öğelerini ve erişilebilir adları denetler.",
       "aria niteliğine yalnız gerekince başvurur.",
@@ -249,7 +249,7 @@ export const LESSONS = dersler(
     zorluk: 2,
     giris: [
       bolum("Arama motoru ne yapar?", [
-        "Bir program (tarayıcı robot) bağlantıları izleyerek sayfaları gezer, metinlerini okuyup dizine ekler. Arama yapılınca dizindeki sayfaları sorguya uygunluğuna göre sıralar.",
+        "Web gezgini (crawler) denen bir program bağlantıları izleyerek sayfaları gezer, metinlerini okuyup dizine ekler. Arama yapılınca dizindeki sayfaları sorguya uygunluğuna göre sıralar.",
         "Sıralamayı kimse garanti edemez. Senin elinde olan, sayfanın ne anlattığını açıkça yazmaktır.",
       ]),
       kodlu(
@@ -277,7 +277,7 @@ export const LESSONS = dersler(
       ),
       bolum(
         "Site düzeyindeki dosyalar",
-        'robots.txt hangi klasörlerin gezilmeyeceğini söyler; bir güvenlik önlemi değildir, herkes okuyabilir. sitemap.xml sayfaların listesidir ve büyük sitelerde yeni sayfaların bulunmasını hızlandırır. Bir sayfanın sonuçlarda hiç çıkmaması için baş bölüme <meta name="robots" content="noindex"> yazılır.',
+        'robots.txt hangi klasörlerin gezilmeyeceğini söyler; bir güvenlik önlemi değildir, herkes okuyabilir. sitemap.xml sayfaların listesidir ve büyük sitelerde yeni sayfaların bulunmasını hızlandırır. Bir sayfanın sonuçlarda hiç çıkmaması için baş bölüme <meta name="robots" content="noindex"> yazılır. Bu sayfayı robots.txt ile kapatma: gezgin sayfayı açamazsa noindex satırını da okuyamaz.',
       ),
     ],
     terimler: [

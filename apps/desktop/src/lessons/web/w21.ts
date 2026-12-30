@@ -116,15 +116,15 @@ export const LESSONS = dersler(
     ],
     kavram: [
       kv(
-        "#ff0000 hangi renktir?",
-        "Kırmızı",
+        "rgb(255 0 128) renginin HEX yazımı hangisidir?",
+        "#ff0080",
         {
-          Yeşil: "Yeşil ortadaki iki basamaktır: #00ff00.",
-          Mavi: "Mavi son iki basamaktır: #0000ff.",
-          Siyah: "Siyah #000000'dır.",
+          "#ff8000": "Yeşil ile mavinin yeri değişmiş.",
+          "#ff0128": "128 olduğu gibi yazılmaz; on altılık karşılığı 80'dir.",
+          "#0080ff": "Kırmızı başta olmalı.",
         },
-        "İlk iki basamak kırmızıdır; ff en yüksek değerdir (255).",
-        "Sıra: kırmızı, yeşil, mavi.",
+        "255 → ff, 0 → 00, 128 → 80 (8 × 16).",
+        "Her sayıyı ayrı ayrı on altılığa çevir; sıra kırmızı, yeşil, mavi.",
       ),
       kv(
         "hsl(210 60% 40%) renginin daha açığı hangisidir?",
@@ -204,13 +204,13 @@ export const LESSONS = dersler(
     ],
     bosluk: [
       bc(
-        "Zemin tam yeşil olsun (kırmızı ve mavi sıfır, yeşil 255).",
+        "Zemin tam mavi olsun (kırmızı ve yeşil sıfır, mavi 255).",
         "<p>Renk</p>",
         "p {\n  background-color: #___;\n}",
-        [["00ff00", "0f0", "00FF00", "0F0"]],
-        [["p", "background-color", "rgb(0, 255, 0)"]],
+        [["0000ff", "00f", "0000FF", "00F"]],
+        [["p", "background-color", "rgb(0, 0, 255)"]],
         "Sıra kırmızı, yeşil, mavi; ff 255'tir.",
-        "Ortadaki iki basamağı en yükseğe çıkar.",
+        "Son iki basamağı en yükseğe çıkar.",
         [[0, ["ff0000"], "İlk iki basamak kırmızıdır."]],
       ),
       bc(

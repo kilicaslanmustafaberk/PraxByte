@@ -181,7 +181,7 @@ export const LESSONS = dersler(
       (r) => {
         const k = int(r, 2, 5);
         return {
-          s: "İlk satırdaki hücre bütün tabloyu kaplasın diye colspan değeri kaç olmalıysa o yazılmış. İkinci satırda kaç hücre vardır?",
+          s: "İlk satırdaki başlık, colspan ile bütün sütunları kaplıyor. İkinci satırda kaç hücre vardır?",
           html: `<table>\n  <tr><th colspan="${k}">Sonuçlar</th></tr>\n  <tr>${"<td>1</td>".repeat(k)}</tr>\n</table>`,
           a: "Hücre sayısı",
           o: ["tr:last-child > td", "say", k],

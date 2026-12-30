@@ -951,7 +951,7 @@ export const LESSONS = dersler(
       ),
       ornek(
         "Katmanlar",
-        "@layer ile kurallar adlandırılmış katmanlara ayrılır. Sonra gelen katman, önceki katmandaki daha puanlı seçiciyi bile geçer. Büyük projelerde taban, bileşen ve yardımcı kurallar böyle ayrılır.",
+        "@layer ile kurallar adlandırılmış katmanlara ayrılır. Sonra gelen katman, önceki katmandaki daha puanlı seçiciyi bile geçer. Hiçbir katmana konmamış kural ise bütün katmanları geçer. Büyük projelerde taban, bileşen ve yardımcı kurallar böyle ayrılır.",
         [
           '<p id="x">Metin</p>',
           "@layer taban, bilesen;\n@layer taban {\n  #x {\n    color: rgb(163, 32, 32);\n  }\n}\n@layer bilesen {\n  p {\n    color: rgb(23, 83, 27);\n  }\n}",

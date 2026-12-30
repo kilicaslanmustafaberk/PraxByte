@@ -220,7 +220,7 @@ export const LESSONS = dersler(
         ]) as [number, number];
         const h = 50;
         return {
-          s: "İki kutunun arasında kaç piksel boşluk kalır? Yanıt olarak ikinci kutunun üst kenarının sayfanın üstünden uzaklığını yaz. (body'nin 8 piksel dış boşluğu var; ilk kutu 8'de başlar ve 50 piksel yüksek.)",
+          s: "İkinci kutunun üst kenarı sayfanın üstünden kaç piksel aşağıdadır? (body'nin 8 piksel dış boşluğu var; ilk kutu 50 piksel yüksek.)",
           html: '<div class="a">A</div>\n<div class="b">B</div>',
           css: `.a {\n  height: ${h}px;\n  margin-bottom: ${a}px;\n}\n.b {\n  margin-top: ${b}px;\n}`,
           a: "Üstten uzaklık (piksel)",

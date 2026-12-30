@@ -148,7 +148,7 @@ export const LESSONS = dersler(
         y: {
           'type="submit"': "Bu, tam olarak formu gönderen türdür.",
           disabled: "Düğme hiç kullanılamaz olur.",
-          'type="reset"': "Bu, alanları boşaltır.",
+          'type="reset"': "Bu, alanları ilk değerlerine döndürür.",
         },
         n: "Tür yazılmayan düğme formu gönderir; button türü göndermez.",
         i: "Türü yazılmazsa hangisi geçerliydi?",
@@ -261,7 +261,7 @@ export const LESSONS = dersler(
       ),
       sayfa(
         "Biçim istemek: pattern",
-        "pattern, yazının uyması gereken kalıbı verir. [0-9]{5} beş rakam demektir. Kullanıcı kalıbı bilemez; istenen biçimi etikette açıkça yaz.",
+        "pattern, yazının uyması gereken kalıbı verir. [0-9]{5} beş rakam demektir. Kullanıcı kalıbı bilemez; istenen biçimi etikette açıkça yaz. Boş alan pattern ve minlength denetiminden geçer; doldurulması gerekiyorsa required da ekle.",
         {
           html: '<form>\n  <label for="pk">Posta kodu (5 rakam)</label>\n  <input id="pk" name="pk" pattern="[0-9]{5}" value="0610" inputmode="numeric">\n  <button>Denetle</button>\n</form>',
         },

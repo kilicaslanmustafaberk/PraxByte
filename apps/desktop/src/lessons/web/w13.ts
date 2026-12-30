@@ -868,7 +868,7 @@ export const LESSONS = dersler(
           "src her zaman yazılır; srcset tanımayan tarayıcı onu kullanır.",
         ],
         [
-          '<img src="deniz.svg"\n  srcset="deniz.svg 640w, dag.svg 1280w"\n  sizes="(max-width: 600px) 100vw, 300px"\n  alt="Yelkenli ve deniz">',
+          '<img src="deniz.svg"\n  srcset="deniz.svg 640w, deniz-buyuk.svg 1280w"\n  sizes="(max-width: 600px) 100vw, 300px"\n  alt="Yelkenli ve deniz">',
           "img {\n  width: 300px;\n  height: 180px;\n}",
         ],
         [
@@ -1049,7 +1049,7 @@ export const LESSONS = dersler(
       ),
       bh(
         "Aynı resmin iki boyutunu tarayıcıya bildir.",
-        '<img src="deniz.svg" ___="deniz.svg 640w, dag.svg 1280w" sizes="300px" alt="Deniz">',
+        '<img src="deniz.svg" ___="deniz.svg 640w, deniz-buyuk.svg 1280w" sizes="300px" alt="Deniz">',
         [["srcset"]],
         [["img[srcset]", "say", 1]],
         "srcset seçenek listesidir; src yedek olarak kalır.",

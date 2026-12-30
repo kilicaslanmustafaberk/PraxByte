@@ -554,7 +554,7 @@ export const LESSONS = dersler(
       sayfa(
         "Boyut birimleri",
         [
-          "px sabittir. em, öğenin kendi yazı boyutuna; rem, kök öğenin yazı boyutuna göre hesaplanır. Kök boyut genellikle 16 pikseldir; 1.5rem = 24 piksel olur.",
+          "px sabittir. em, öğenin kendi yazı boyutuna göre hesaplanır; font-size içinde kullanılırsa üst öğenin yazı boyutuna bakar. rem ise her yerde kök öğenin yazı boyutuna bakar. Kök boyut genellikle 16 pikseldir; 1.5rem = 24 piksel olur.",
           "Kullanıcı tarayıcıda yazıyı büyütürse rem ile yazılan boyutlar da büyür, px ile yazılanlar büyümez.",
         ],
         {
@@ -714,7 +714,7 @@ export const LESSONS = dersler(
         const a = pick(r, [20, 30]);
         const e = pick(r, [0.5, 2]);
         return {
-          s: "small öğesinin yazı boyutu kaç pikseldir? (em, üst öğenin yazı boyutuna göredir.)",
+          s: "small öğesinin yazı boyutu kaç pikseldir? (font-size içindeki em, üst öğenin yazı boyutuna göredir.)",
           html: "<p>Metin <small>ek bilgi</small></p>",
           css: `p {\n  font-size: ${a}px;\n}\nsmall {\n  font-size: ${e}em;\n}`,
           a: "font-size (piksel)",
@@ -755,7 +755,7 @@ export const LESSONS = dersler(
         ],
       },
       {
-        s: "Tam yeşil rengi altı haneli hex ile yaz.",
+        s: "Tam yeşil rengi hex ile yaz.",
         alan: "css",
         yan: "<p>Yeşil</p>",
         k: "p {\n  color: #___;\n}",

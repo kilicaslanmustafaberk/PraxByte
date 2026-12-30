@@ -8,12 +8,13 @@ const svg = (g: number, y: number, ic: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${g}" height="${y}" viewBox="0 0 ${g} ${y}" preserveAspectRatio="none">${ic}</svg>`,
   )}`;
 
+const DENIZ =
+  '<rect width="640" height="400" fill="#bfe3f2"/><circle cx="500" cy="90" r="46" fill="#f6c945"/><path d="M0 250Q80 225 160 250T320 250T480 250T640 250V400H0Z" fill="#2f7fa8"/><path d="M0 310Q80 285 160 310T320 310T480 310T640 310V400H0Z" fill="#1f5d80"/><path d="M200 240h150l-28 40H228Z" fill="#8a4b2a"/><path d="M270 235V120l70 105Z" fill="#fff"/>';
+
 export const RESIMLER: Record<string, string> = {
-  "deniz.svg": svg(
-    640,
-    400,
-    '<rect width="640" height="400" fill="#bfe3f2"/><circle cx="500" cy="90" r="46" fill="#f6c945"/><path d="M0 250Q80 225 160 250T320 250T480 250T640 250V400H0Z" fill="#2f7fa8"/><path d="M0 310Q80 285 160 310T320 310T480 310T640 310V400H0Z" fill="#1f5d80"/><path d="M200 240h150l-28 40H228Z" fill="#8a4b2a"/><path d="M270 235V120l70 105Z" fill="#fff"/>',
-  ),
+  "deniz.svg": svg(640, 400, DENIZ),
+  // Aynı çizimin iki kat büyüğü: srcset örneklerinde "aynı resmin iki boyutu" gerçekten aynı resim olsun.
+  "deniz-buyuk.svg": svg(1280, 800, `<g transform="scale(2)">${DENIZ}</g>`),
   "dag.svg": svg(
     640,
     400,

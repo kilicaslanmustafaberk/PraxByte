@@ -383,8 +383,8 @@ export const ALISTIRMA_EN_WEB: Record<string, string> = {
   "td sayısı": "Number of td",
   "Başlık satırındaki th hücrelerini de saydın.":
     "You counted the th cells of the header row too.",
-  "İlk satırdaki hücre bütün tabloyu kaplasın diye colspan değeri kaç olmalıysa o yazılmış. İkinci satırda kaç hücre vardır?":
-    "colspan has the value it needs so that the cell in the first row covers the whole table. How many cells does the second row have?",
+  "İlk satırdaki başlık, colspan ile bütün sütunları kaplıyor. İkinci satırda kaç hücre vardır?":
+    "The heading in the first row covers all the columns with colspan. How many cells does the second row have?",
   "colspan, kaplanan sütun sayısıdır.":
     "colspan is the number of columns covered.",
   'colspan="{0}", hücrenin {1} sütun kapladığını söyler; alttaki satırda {2} hücre vardır.':
@@ -526,7 +526,8 @@ export const ALISTIRMA_EN_WEB: Record<string, string> = {
   "Bu, tam olarak formu gönderen türdür.":
     "This is exactly the type that sends the form.",
   "Düğme hiç kullanılamaz olur.": "The button cannot be used at all.",
-  "Bu, alanları boşaltır.": "This empties the fields.",
+  "Bu, alanları ilk değerlerine döndürür.":
+    "This returns the fields to their first values.",
   "Form gönderilince kaç alanın bilgisi gider?":
     "How many fields send their data when the form is sent?",
   "Bilgi hangi nitelikle adlandırılıyordu?": "Which attribute names the data?",
@@ -879,8 +880,8 @@ export const ALISTIRMA_EN_WEB: Record<string, string> = {
   "line-height (piksel)": "line-height (pixels)",
   "Bu yazı boyutu; satır yüksekliği onun katıdır.":
     "This is the font size; the line height is a multiple of it.",
-  "small öğesinin yazı boyutu kaç pikseldir? (em, üst öğenin yazı boyutuna göredir.)":
-    "What is the font size of the small element in pixels? (em is relative to the font size of the parent.)",
+  "small öğesinin yazı boyutu kaç pikseldir? (font-size içindeki em, üst öğenin yazı boyutuna göredir.)":
+    "What is the font size of the small element in pixels? (em inside font-size is relative to the font size of the parent.)",
   "Çarpılacak sayı kök boyut değil, p'nin boyutu.":
     "The number to multiply is the size of p and not the root size.",
   "Üst öğe {0} piksel: {1} × {2} = {3}.":
@@ -903,8 +904,7 @@ export const ALISTIRMA_EN_WEB: Record<string, string> = {
     "With the unit that depends on the root, {0} ÷ {1}.",
   "Boyut doğru ama px kullanıcının yazı ayarına uymaz.":
     "The size is right, but px does not follow the user's text setting.",
-  "Tam yeşil rengi altı haneli hex ile yaz.":
-    "Write pure green with six hex digits.",
+  "Tam yeşil rengi hex ile yaz.": "Write pure green in hex.",
   "Ortadaki iki hane yeşildir.": "The two digits in the middle are green.",
   "Kırmızı {0}, yeşil ff, mavi {1}.": "Red {0}, green ff, blue {1}.",
   "Bu kırmızı.": "This is red.",
@@ -959,8 +959,8 @@ export const ALISTIRMA_EN_WEB: Record<string, string> = {
     "With border-box width is the total width: {0}. {1} pixels are left for the content.",
   "Bu, content-box hesabı.": "This is the calculation for content-box.",
   "Bu, içeriğe kalan genişlik.": "This is the width left for the content.",
-  "İki kutunun arasında kaç piksel boşluk kalır? Yanıt olarak ikinci kutunun üst kenarının sayfanın üstünden uzaklığını yaz. (body'nin {0} piksel dış boşluğu var; ilk kutu {1}'de başlar ve {2} piksel yüksek.)":
-    "How many pixels of space are left between the two boxes? As the answer write the distance of the top edge of the second box from the top of the page. (body has a margin of {0} pixels; the first box starts at {1} and is {2} pixels high.)",
+  "İkinci kutunun üst kenarı sayfanın üstünden kaç piksel aşağıdadır? (body'nin {0} piksel dış boşluğu var; ilk kutu {1} piksel yüksek.)":
+    "How many pixels below the top of the page is the top edge of the second box? (body has a margin of {0} pixels; the first box is {1} pixels high.)",
   "Alt alta iki margin toplanır mı?":
     "Are two margins one above the other added?",
   "Dikey dış boşluklar birleşir, büyük olan kalır: {0} + {1} + {2} = {3}.":

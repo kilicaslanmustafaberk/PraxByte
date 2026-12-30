@@ -173,7 +173,7 @@ export const DERSLER_EN_WEB3: Record<string, DersCevirisi> = {
       [
         "Asking for a format: pattern",
         [
-          "pattern gives the shape that the text must fit. [0-9]{5} means five digits. The user cannot know the pattern; write the expected format clearly in the label.",
+          "pattern gives the shape that the text must fit. [0-9]{5} means five digits. The user cannot know the pattern; write the expected format clearly in the label. An empty field passes the pattern and minlength checks; if it must be filled in, add required too.",
         ],
       ],
       [
@@ -236,7 +236,7 @@ export const DERSLER_EN_WEB3: Record<string, DersCevirisi> = {
       [
         "Units of size",
         [
-          "px is fixed. em is calculated from the element's own text size, rem from the text size of the root element. The root size is usually 16 pixels; 1.5rem = 24 pixels.",
+          "px is fixed. em is calculated from the element's own text size; inside font-size it uses the text size of the parent. rem always uses the text size of the root element. The root size is usually 16 pixels; 1.5rem = 24 pixels.",
           "If the user enlarges text in the browser, sizes written with rem grow too; those written with px do not.",
         ],
       ],

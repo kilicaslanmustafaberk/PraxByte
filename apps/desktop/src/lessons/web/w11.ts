@@ -332,26 +332,28 @@ export const LESSONS = dersler(
     ],
     kavram: [
       kv(
-        "Yemek tarifinin adımları için hangi liste uygundur?",
-        "ol",
+        "Üç maddelik listenin numaraları 3, 2, 1 diye geriye saysın. Hangisi?",
+        "<ol reversed>",
         {
-          ul: "Adımların sırası önemlidir; ul sırasızdır.",
-          dl: "dl terim ve açıklama içindir.",
-          table: "Satır ve sütunlu veri değil.",
+          '<ol start="3">': "3'ten başlar ama 3, 4, 5 diye artar.",
+          "<ul reversed>": "ul numara göstermez; reversed yalnız ol içindir.",
+          '<ol type="1">':
+            "Yalnız numaranın biçimini seçer; 1, 2, 3 diye sayar.",
         },
-        "Sıra değişince tarif bozulur; sıralı liste gerekir.",
-        "Adımların yeri değişirse ne olur?",
+        "reversed sayıları azaltır; başlangıç verilmezse madde sayısından başlar.",
+        "“Ters çevrilmiş” sözünün İngilizcesi.",
       ),
       kv(
-        "Alt liste nereye yazılır?",
-        "Ait olduğu li öğesinin içine",
+        "Açıklama listesinde bir terimin iki ayrı açıklaması var. Nasıl yazılır?",
+        "Bir dt, ardından iki dd",
         {
-          "İki li'nin arasına": "ul'un doğrudan çocuğu yalnız li olabilir.",
-          "ul bitiş etiketinden sonra": "O zaman ayrı bir liste olur.",
-          "Ayrı bir p içine": "p öğesinin içine liste konmaz.",
+          "İki dt, ardından bir dd":
+            "Bu, iki terimin aynı açıklamayı paylaştığını söyler.",
+          "İki ayrı dl": "İkinci açıklamanın terimle bağı kopar.",
+          "Bir dt, içinde iki li": "li, dl listesinin öğesi değildir.",
         },
-        "Alt maddeler, üst maddenin parçasıdır.",
-        "Alt maddeler kime ait?",
+        "dt'den sonra gelen bütün dd'ler, yeni bir dt gelene kadar o terime aittir.",
+        "Terim bir kez, açıklama iki kez yazılır.",
       ),
       kv(
         "Ürünün “Ağırlık: 2 kg, Renk: Mavi” özellikleri için hangisi anlamlıdır?",

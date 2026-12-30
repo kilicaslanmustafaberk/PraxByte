@@ -503,7 +503,7 @@ export const LESSONS = dersler(
       ],
       [
         "min değerini unutup step kullanmak.",
-        "Adım min'den, o yoksa 0'dan sayılır; beklenmeyen değerler geçersiz olur.",
+        "Adım min'den sayılır; min yoksa HTML'deki value'dan, o da yoksa 0'dan. Beklenmeyen değerler geçersiz olur.",
         "min ve step değerlerini birlikte düşün.",
       ],
     ],

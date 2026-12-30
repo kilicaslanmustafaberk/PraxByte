@@ -31,7 +31,7 @@ const HATA_OLCUSU = {
   "istenmeyen-gonderme": [['button[type="button"]', "say", 1]],
   "video-denetimsiz": [["video[controls]", "say", 1]],
   "svg-olcek": [["rect", "g", 96]],
-  "uyarlanan-birim": [['img[srcset*=" 480w"][srcset$=" 960w"]', "say", 1]],
+  "uyarlanan-birim": [['img[srcset*=" 640w"][srcset$=" 1280w"]', "say", 1]],
   "adsiz-dugme": [['button[aria-label="Kapat"]', "say", 1]],
   "bulunulan-sayfa": [['a[aria-current="page"]', "say", 1]],
   "kardes-secici": [

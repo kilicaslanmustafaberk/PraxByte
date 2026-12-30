@@ -178,7 +178,7 @@ export const LESSONS = dersler(
         const b = int(r, 1, 5) * 10;
         const w = n * g + (n - 1) * b;
         return {
-          s: "space-between ile iki komşu öğe arasında kaç piksel boşluk kalır? İkinci öğenin sol kenarını bul. (body'nin 8 piksel dış boşluğu var.)",
+          s: "Öğeler space-between ile dizildi. İkinci öğenin sol kenarı kaç piksel uzaktadır? (body'nin 8 piksel dış boşluğu var.)",
           html: `<div class="k">${Array.from({ length: n }, (_, i) => `<b>${i + 1}</b>`).join("")}</div>`,
           css: `.k {\n  display: flex;\n  justify-content: space-between;\n  width: ${w}px;\n}\nb {\n  width: ${g}px;\n}`,
           a: "İkinci öğenin soldan uzaklığı (piksel)",
@@ -555,7 +555,7 @@ export const LESSONS = dersler(
         "200",
         {
           "213,3": "Önce iki boşluğu çıkar.",
-          193.3: "Üç değil, iki boşluk var.",
+          "193,3": "Üç değil, iki boşluk var.",
           180: "Boşluk sayısı sütun sayısından bir eksiktir.",
         },
         "(640 − 2 × 20) ÷ 3 = 200.",
@@ -596,12 +596,12 @@ export const LESSONS = dersler(
         const kac = Math.floor(w / m);
         const n = kac + int(r, 1, 3);
         return {
-          s: "İlk satıra kaç öğe sığar? Yanıtı bul: ızgaranın kaç satırı olursa olsun ilk satırdaki öğe sayısı.",
+          s: "İlk satıra kaç öğe sığar?",
           html: `<div class="k">${Array.from({ length: n }, (_, i) => `<b${i < kac ? ' class="ilk"' : ""}></b>`).join("")}</div>`,
           css: `.k {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(${m}px, 1fr));\n  width: ${w}px;\n}`,
           a: "İlk satırdaki öğe",
           o: ["b.ilk", "say", kac],
-          n: `${w} ÷ ${m} = ${(w / m).toFixed(1).replace(".", ",")}; tam olarak ${kac} sütun sığar.`,
+          n: `${w} ÷ ${m} = ${(w / m).toFixed(1).replace(".0", "").replace(".", ",")}; satıra ${kac} sütun sığar.`,
           i: "Genişliği en küçük sütuna böl, tam kısmını al.",
           t: [[n, "Bu toplam öğe sayısı."]],
         };
