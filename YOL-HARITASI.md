@@ -9,10 +9,10 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 - Son güncelleme: 30.12.2026
 - En son çalışma: 0137
 - Kullanılabilen günlük sürüm: 0.9.9-gelistirme13
-- En güncel aday: 0.9.9-gelistirme17
+- En güncel aday: 0.9.9-gelistirme18
 - Ders sayısı: 511
 - Soru sayısı: 1.533
-- Son tamamlananlar: C++, C, Python, JavaScript, Web, SQL, Git, Elektronik ve Donanım eğitimlerinin 444 dersinin incelenmesi (**E01**), C++ örneklerini ders içinde çalıştırma (**L06**), Kod Stüdyosu prototipi (**U04**), hata iletisi modülleri (**E03**)
+- Son tamamlananlar: On eğitimin 511 dersinin hepsinin yapay zekâyla incelenmesi (**E01**), C++ örneklerini ders içinde çalıştırma (**L06**), Kod Stüdyosu prototipi (**U04**), hata iletisi modülleri (**E03**)
 
 ## Kritik sorunlar
 
@@ -27,7 +27,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 2. **E02** İlk on ders için insan incelemesi
 3. **G04** Gerçek ikinci bilgisayarda, yönetici olmayan hesapla kurulum
 4. **C08** Gerçek MySQL ile sıfırlama ve yedeğin ekrandan denenmesi
-5. **E01** Assembly derslerinin sırayla ayrıntılı incelenmesi
+5. **C03** C++ eğitiminin eksik konuları (`friend`, çoklu kalıtım, girdi doğrulama)
 
 ## Kullanıcı kararı bekleyenler
 
@@ -43,7 +43,6 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 - **K02** Güncelleme anahtarı ve gerçek yayınla deneme
 - **E02** Derslerin insan incelemesi
 - **F03** Zayıf bilgisayarda deneme
-- **E01** Bütün derslerin ayrıntılı incelemesi
 
 ## Alan: Genel uygulama altyapısı
 
@@ -277,15 +276,15 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 ### E01 · Ayrıntılı ders incelemesi
 
-- Durum: 🟡 Kısmen tamamlandı
+- Durum: ✅ Tamamlandı ve doğrulandı
 - Öncelik: Yüksek
-- Açıklama: Dersler sırayla, baştan sona okunur; örneklem yeterli sayılmaz. C++ (90), C (37), Python (49), JavaScript (60), Web (73), SQL (65), Git (35), Elektronik (29) ve Donanım (6) eğitimleri bitti (0137). Assembly eğitiminin 67 dersi aynı ölçütle incelenmedi. Kayıt EGITIM-KALITE.md dosyasındadır.
+- Açıklama: Dersler sırayla, baştan sona okunur; örneklem yeterli sayılmaz. C++ (90), C (37), Python (49), JavaScript (60), Web (73), SQL (65), Assembly (67), Git (35), Elektronik (29) ve Donanım (6) eğitimleri bitti (0137). İncelemeyi yapay zekâ yaptı; insan incelemesi E02'dedir. Kayıt EGITIM-KALITE.md dosyasındadır.
 - Bağımlılık: E15
 - Kabul: Her dersin kimliğiyle inceleme sonucu yazılsın
 - Doğrulama: Özellik geliştirildi · Birim testi
 - Son doğrulama: 30.12.2026
 - Rapor: [0137-egitim-kalitesi.md](Raporlar/0137-egitim-kalitesi.md)
-- Sıradaki: Assembly eğitimini ilk dersinden incele
+- Sıradaki: Değişen dersleri yeniden incele (tablo bunları işaretler)
 
 ### E02 · İnsan incelemesi
 
