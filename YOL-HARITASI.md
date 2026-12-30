@@ -8,7 +8,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 - Son güncelleme: 30.12.2026
 - En son çalışma: 0137
-- Kullanılabilen günlük sürüm: 0.9.9-gelistirme12
+- Kullanılabilen günlük sürüm: 0.9.9-gelistirme13
 - En güncel aday: 0.9.9-gelistirme13
 - Ders sayısı: 511
 - Soru sayısı: 1.533
