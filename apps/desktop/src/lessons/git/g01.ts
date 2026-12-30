@@ -1072,7 +1072,7 @@ export const LESSONS = dersler(
         t: [[2, "Baştaki commit'i saymadın."]],
       },
       {
-        s: "İlk commit'ten sonra kaç dosya değişmiş ama kaydedilmemiş görünür?",
+        s: "Bu komutlardan sonra kaç dosya değişmiş ama kaydedilmemiş görünür?",
         once: [
           ...ILK,
           "echo 'b' > iki.txt",

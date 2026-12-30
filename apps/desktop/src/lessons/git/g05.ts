@@ -943,10 +943,10 @@ export const LESSONS = dersler(
         ],
         a: "main'deki commit",
         o: "uzak",
-        n: "main hiç ayrılmadığı için ileri sarıldı, birleştirme commit'i oluşmadı: İlk sayfa ve Boş adı reddet, 2.",
+        n: "main hiç ilerlemediği için doğrudan ilerletildi, birleştirme commit'i oluşmadı: İlk sayfa ve Boş adı reddet, 2.",
         i: "main ile iş dalı ayrı yönlere mi ilerledi, yoksa main yalnız geride mi kaldı?",
         t: [
-          [3, "İleri sarma yeni commit oluşturmaz."],
+          [3, "Doğrudan ilerletme yeni commit oluşturmaz."],
           [1, "Bu kez main de gönderildi."],
         ],
       },
@@ -1011,7 +1011,7 @@ export const LESSONS = dersler(
       ),
       ornek(
         "Dal main'e ne getiriyor?",
-        "Pull request sayfasındaki fark, dalın ana dala eklediği satırlardır. Aynısını yerelde de görürsün.",
+        "Pull request sayfasındaki fark, dalın ana dala eklediği satırlardır. Benzerini yerelde de görürsün. Sen çalışırken main ilerlediyse gerçek Git'te git diff main...arama yaz; üç nokta, yalnız dalın ayrıldığı yerden sonra eklediklerini gösterir.",
         ["git diff main arama"],
         [
           ...BAGLI,

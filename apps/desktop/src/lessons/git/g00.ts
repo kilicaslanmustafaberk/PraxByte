@@ -69,7 +69,7 @@ export const LESSONS = dersler(
       ]),
       bolum(
         "Commit kimliği nedir?",
-        "Her commit'in 40 haneli bir kimliği vardır. Git bunu içerikten, yazardan, tarihten ve önceki commit'ten hesaplar; biri değişirse kimlik de değişir. Ekranda çoğunlukla ilk 7 hanesi görünür.",
+        "Her commit'in 40 haneli bir kimliği vardır. Git bunu içerikten, iletiden, yazardan, tarihten ve önceki commit'ten hesaplar; biri değişirse kimlik de değişir. Ekranda çoğunlukla ilk 7 hanesi görünür.",
       ),
     ],
     terimler: [

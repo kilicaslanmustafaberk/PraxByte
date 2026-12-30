@@ -35,7 +35,7 @@ export const LESSONS = dersler(
     giris: [
       ornek(
         "Dosyayı geri getir",
-        "git restore, dosyayı son kaydedilen hâline döndürür. Yaptığın değişiklik silinir ve Git'ten geri getirilemez; önce git diff ile bak.",
+        "git restore, dosyayı son kaydedilen hâline döndürür. Yaptığın değişiklik silinir ve Git'ten geri getirilemez; önce git diff ile bak. Dosyayı git add ile hazırladıysan son commit'teki değil, hazırladığın hâline döner.",
         ["cat sayfa.txt", "git restore sayfa.txt", "cat sayfa.txt"],
         [...ILK, "echo 'bozuk' > sayfa.txt"],
       ),
