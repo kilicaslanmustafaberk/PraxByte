@@ -35,7 +35,7 @@ export const LESSONS = dersler(
         tablo(
           ["Katman", "Alışılmış büyüklük", "Elektrik kesilince"],
           ["Yazmaç (işlemcinin içinde)", "birkaç yüz bayt", "silinir"],
-          ["Önbellek (işlemcinin içinde)", "birkaç MB, onlarca MB", "silinir"],
+          ["Önbellek (işlemcinin içinde)", "birkaç MB – onlarca MB", "silinir"],
           ["Bellek (RAM)", "8–64 GB", "silinir"],
           ["SSD", "256 GB – 4 TB", "kalır"],
         ),

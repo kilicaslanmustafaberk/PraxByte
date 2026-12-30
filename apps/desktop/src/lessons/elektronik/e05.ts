@@ -463,7 +463,7 @@ void loop() {
           [
             0,
             ["0.5", "0,5"],
-            "delay saniye değil milisaniye ister; 0.5 sıfıra yuvarlanır.",
+            "delay saniye değil milisaniye ister; 0.5’in kesri atılır ve 0 kalır.",
           ],
         ],
       },
@@ -706,13 +706,7 @@ void loop() {
         c: "durum = !durum;",
         n: "! işareti DEĞİL işlemidir: 0 ile 1’i yer değiştirir.",
         i: "DEĞİL kapısının C++ yazılışı.",
-        t: [
-          [
-            0,
-            ["-"],
-            "-1 yazar; HIGH’tan farklı bir değer olsa da 0’ı değiştirmez.",
-          ],
-        ],
+        t: [[0, ["-"], "Eksi işareti 0’ı yine 0 bırakır; LOW hiç HIGH olmaz."]],
       },
       {
         s: "LED saniyede bir kez yanıp sönsün; yarısında yanık kalsın.",

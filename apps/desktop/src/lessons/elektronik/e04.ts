@@ -591,7 +591,7 @@ export const LESSONS = dersler(
         k: "Değişkenler burada durur; enerji kesilince silinir.",
         c: "SRAM",
         n: "Uno’nun 2 KB’lık SRAM’i değişkenleri tutar ve enerji kesilince boşalır.",
-        i: "En küçük kalıcı olmayan bellek.",
+        i: "Üçü içinde kalıcı olmayan tek bellek.",
         t: [["flash", "Flash programı tutar ve silinmez."]],
       },
     ],

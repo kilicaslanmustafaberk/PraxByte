@@ -775,7 +775,7 @@ void loop() {
         "Toplamı float ya da long tut. Uno’da int en çok 32.767’dir; 1023’lük okumaları 33 kez toplayınca taşar.",
       ]),
       bolum("Arızayı da düşün", [
-        "Kablo koparsa okuma 0’a düşer ve formül −50 derece verir. Kart bunu gerçek sanıp ısıtıcıyı sonuna kadar açabilir.",
+        "Besleme kablosu koparsa sensörün çıkışı 0 volta düşebilir ve formül −50 derece verir. Sinyal kablosu koparsa giriş boşta kalır ve okunan sayı rastgele oynar. Kart bu değerleri gerçek sanıp ısıtıcıyı sonuna kadar açabilir.",
         "Olanaksız değerleri ayıkla: −40’tan küçük ya da 125’ten büyükse “sensör arızası” yaz ve güvenli duruma geç.",
       ]),
     ],
@@ -848,8 +848,8 @@ void loop() {
           "Daha hızlı seri iletişim": "Karar verme mantığını değiştirmez.",
           "Daha büyük direnç": "Kopan kabloyu gidermez.",
         },
-        n: "−50 gibi beklenmeyen değer arıza sayılıp ısıtıcı kapatılmalıydı.",
-        i: "Kopuk kabloda okunan değer kaç dereceye karşılık geliyor?",
+        n: "Besleme kesilince formül −50 gibi olanaksız bir değer verebilir. Program bunu arıza sayıp ısıtıcıyı kapatmalıydı.",
+        i: "Sensör 0 volt verirse formül kaç derece bulur?",
       },
     ],
     cikti: [

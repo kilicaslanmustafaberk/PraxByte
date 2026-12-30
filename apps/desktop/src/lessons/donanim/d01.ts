@@ -59,7 +59,7 @@ export const LESSONS = dersler(
     ayrinti: [
       bolum("Çekirdek iki katına çıkınca hız da çıkar mı?", [
         "Yalnız iş bölünebiliyorsa. Dört fotoğrafı küçültmek dört çekirdeğe dağılır. Sonucu bir öncekine bağlı bir hesap dağılmaz; tek çekirdekte sırayla yürür.",
-        "Sekiz çekirdekli bir bilgisayarda böyle bir program Görev Yöneticisi’nde yaklaşık yüzde 12 görünür: sekizde biri dolu, kalanı bekliyordur.",
+        "Sekiz iş parçacıklı bir işlemcide böyle bir program Görev Yöneticisi’nde yaklaşık yüzde 12 görünür: sekizde biri dolu, kalanı bekliyordur.",
       ]),
       bolum("Önbellek: işlemcinin cebi", [
         "Bellek işlemciye göre yavaştır. İşlemci, sık kullandığı veriyi kendi içindeki küçük ve hızlı önbellekte tutar. Aradığı veri oradaysa belleği beklemez.",
@@ -163,7 +163,7 @@ export const LESSONS = dersler(
       (r) => {
         const g = pick(r, [2, 2.5, 3, 3.5, 4]);
         return {
-          s: `Saniyede kaç milyar çevrim olur? ${YALNIZ}`,
+          s: `Bir çekirdek saniyede kaç milyar çevrim yapar? ${YALNIZ}`,
           k: `Saat hızı = ${say(g)} GHz\nÇekirdek  = 6`,
           c: say(g),
           n: `1 GHz saniyede bir milyar çevrimdir; her çekirdek ${say(g)} milyar çevrim yapar. Çekirdekler toplanmaz.`,
