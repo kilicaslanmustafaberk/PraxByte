@@ -140,7 +140,7 @@ export const DERSLER_EN_CPP4: Record<string, DersCevirisi> = {
       [
         "Comparison operators",
         [
-          "C++ has six comparison operators: < less than, <= less than or equal, > greater than, >= greater than or equal, == equal, != not equal. Their results are of type bool: true or false.",
+          "C++ has six basic comparison operators: < less than, <= less than or equal, > greater than, >= greater than or equal, == equal, != not equal. Their results are of type bool: true or false.",
           "For equality you write two equals signs (==). A single equals sign (=) is an assignment; mixing them up is one of the most common mistakes.",
           "By default std::cout prints a bool value as 1 (true) or 0 (false). When you print a comparison with <<, it must be in parentheses, because << is applied before <.",
         ],

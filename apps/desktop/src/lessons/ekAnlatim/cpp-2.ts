@@ -25,7 +25,7 @@ export const EK_2: Record<string, Ek[]> = {
     {
       heading: "map dolaşırken anlamlı adlar",
       paragraphs: [
-        "map’in her ögesi bir çifttir. first ve second adları neyin ne olduğunu söylemez. const auto& [urun, adet] yazınca döngünün gövdesi düz bir cümle gibi okunur.",
+        "map’in her öğesi bir çifttir. first ve second adları neyin ne olduğunu söylemez. const auto& [urun, adet] yazınca döngünün gövdesi düz bir cümle gibi okunur.",
         "Değeri değiştirmek için & gerekir. auto [urun, adet] kopya üretir; adet’e yazılan değer map’e ulaşmaz.",
       ],
       code: kod(`
@@ -263,9 +263,9 @@ export const EK_2: Record<string, Ek[]> = {
   ],
   "cpp.c22-arama": [
     {
-      heading: "Bir milyon ögede kaç adım?",
+      heading: "Bir milyon öğede kaç adım?",
       paragraphs: [
-        "İkili arama her adımda kalan aralığı yarıya indirir. Bir milyonu art arda ikiye bölersen yaklaşık 20 adımda tek ögeye inersin. Doğrusal arama en kötü durumda bir milyon ögeye bakar.",
+        "İkili arama her adımda kalan aralığı yarıya indirir. Bir milyonu art arda ikiye bölersen yaklaşık 20 adımda tek öğeye inersin. Doğrusal arama en kötü durumda bir milyon öğeye bakar.",
         "Program, verilen boyutta en çok kaç yarılama gerektiğini sayar. Boyut bin katına çıkınca adım sayısı yalnız 10 kadar artar. Veri sıralı değilse ikili arama kullanılamaz; bir kez arayacaksan önce sıralamak çoğunlukla daha pahalıdır.",
       ],
       code: kod(`
@@ -282,10 +282,10 @@ export const EK_2: Record<string, Ek[]> = {
 
         int main() {
             for (int n : {1'000, 1'000'000}) {
-                std::cout << n << " öge: en çok " << adim(n) << " adım\\n";
+                std::cout << n << " öğe: en çok " << adim(n) << " adım\\n";
             }
         }`),
-      output: ["1000 öge: en çok 10 adım", "1000000 öge: en çok 20 adım"],
+      output: ["1000 öğe: en çok 10 adım", "1000000 öğe: en çok 20 adım"],
     },
   ],
   "cpp.c12-kapsulleme": [
@@ -410,7 +410,7 @@ export const EK_2: Record<string, Ek[]> = {
       heading: "Oy saymak ve [] tuzağı",
       paragraphs: [
         "oy[ad]++ satırı, ad ilk kez geldiğinde 0 değerli yeni bir kayıt açar ve onu 1 yapar. Sayım için çok kullanışlıdır.",
-        "Aynı davranış okurken sorun çıkarır: yalnız bakmak için oy[“Can”] yazarsan Can listeye 0 oyla eklenir. Var mı diye sormak için contains ya da find kullan. Döngüdeki const auto& k, her kaydı kopyalamadan okur; auto türü derleyiciye buldurur ve C20 modülünde ayrıntılı işlenir.",
+        'Aynı davranış okurken sorun çıkarır: yalnız bakmak için oy["Can"] yazarsan Can listeye 0 oyla eklenir. Var mı diye sormak için contains ya da find kullan. Döngüdeki const auto& k, her kaydı kopyalamadan okur; auto türü derleyiciye buldurur ve C20 modülünde ayrıntılı işlenir.',
       ],
       code: kod(`
         #include <iostream>

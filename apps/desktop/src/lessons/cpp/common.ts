@@ -134,7 +134,13 @@ export const at = (code: string[], text: string, nth = 0): number => {
 };
 
 /** Tek soruluk kavram sorusu verisi. */
-export type Q = { p: string; a: string; w: Record<string, string> };
+export type Q = {
+  p: string;
+  a: string;
+  w: Record<string, string>;
+  /** Yalnız bu soruya uyan ipucu; yoksa kümenin ortak ipucu gösterilir. */
+  h?: string;
+};
 
 /** Q listesinden seçmeli kavram sorusu. */
 export const concept = (
@@ -150,7 +156,7 @@ export const concept = (
     prompt: q.p,
     code: [] as string[],
     questions: [choice(r, "Cevap", q.a, q.w)],
-    hints: [hint],
+    hints: [q.h ?? hint],
     solution: [q.a],
   };
 };

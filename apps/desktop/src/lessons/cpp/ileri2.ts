@@ -596,12 +596,12 @@ export const ILERI2: Record<string, Ileri> = {
       },
       {
         ad: "Tek sorgu",
-        p: "Sırasız 1000 kayıtta yalnız bir kez arama yapacaksın. En az iş hangisi?",
+        p: "Sırasız 1000 kayıtta yalnız bir kez arama yapacaksın. Doğru sonucu en az işle hangisi verir?",
         a: "Baştan sona doğrusal arama",
         w: {
           "Önce sıralayıp ikili arama yapmak":
             "Sıralamak tek başına bir taramadan çok daha pahalıdır. Sıralama, arama çok tekrarlanacaksa değer.",
-          "Sıralamadan ikili arama yapmak":
+          "Veriyi sıralamadan ikili arama yapmak":
             "Hızlı görünür ama sırasız veride yanlış sonuç verebilir.",
         },
         neden:
@@ -1069,7 +1069,7 @@ export const ILERI2: Record<string, Ileri> = {
     ],
     tamamla: {
       ad: "Başlıkta tanım",
-      p: "Küçük bir fonksiyonun gövdesi başlıkta duracak ve birden çok .cpp bu başlığı alacak. Çift tanım hatasını önleyen sözcüğü yaz.",
+      p: "Küçük bir fonksiyonun gövdesi başlıkta duracak ve birden çok .cpp bu başlığı alacak. Bütün dosyalar aynı tek fonksiyonu kullanacak. Çift tanıma izin vermekten başka anlam katmayan sözcüğü yaz.",
       kod: (n) =>
         p(
           ["// kdv.hpp", "___ int kdvEkle(int tutar) { return tutar + 2; }"],

@@ -45,6 +45,10 @@ const SEEDS = args.includes("--seeds") ? Number(args[args.indexOf("--seeds") + 1
 if (!Number.isSafeInteger(SEEDS) || SEEDS < 1) throw new Error("Tohum sayısı pozitif tam sayı olmalı.");
 // --ders <metin>: yalnız kimliğinde bu metin geçen dersler (değişen dersleri hedefli doğrulamak için).
 const ONLY = args.includes("--ders") ? args[args.indexOf("--ders") + 1] : null;
+// --is <n>: aynı anda en çok n derleme; bilgisayar kullanılırken yük düşük tutulur.
+const IS = args.includes("--is")
+	? Math.max(1, Number(args[args.indexOf("--is") + 1]) || 1)
+	: Math.max(1, Math.min(args.includes("wasi") ? 16 : 8, cpus().length - 4));
 // --oz-sinama: kasıtlı hatalı izleme örneklerinin yakalandığını, doğru örneğin geçtiğini gösterir.
 const SELF = args.includes("--oz-sinama");
 const DERLEYICI = args.includes("--derleyici")
@@ -557,7 +561,7 @@ async function main() {
 	const started = Date.now();
 	await Promise.all(
 		Array.from(
-			{ length: Math.max(1, Math.min(WASI ? 16 : 8, cpus().length - 4)) },
+			{ length: IS },
 			worker,
 		),
 	);

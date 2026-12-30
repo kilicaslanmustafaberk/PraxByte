@@ -185,6 +185,43 @@ const derleyiciIletileri: LessonContent = {
       },
     },
     {
+      heading: "PraxByte'ta göreceğin iletiler (Clang)",
+      paragraphs: [
+        "PraxByte kodunu Clang ile derler. Clang iletiyi dosya:satır:sütun: error: açıklama biçiminde yazar ve C2065 gibi bir kod kullanmaz. Örneğin main.cpp:6:18: error: use of undeclared identifier 'toplm' iletisi 6. satırın 18. karakterini gösterir. Altındaki note satırları hata değildir; \"did you mean 'toplam'?\" gibi bir öneri ya da ilgili satırı verir.",
+        "Uyarının sonundaki köşeli parantez, uyarının adıdır: [-Wparentheses] gibi. Kod yerine bu adı aratabilirsin. Satırı, türü ve açıklamayı okuma yöntemi iki derleyicide de aynıdır.",
+      ],
+      table: {
+        head: ["Clang iletisi", "MSVC karşılığı", "Olası neden"],
+        rows: [
+          [
+            "error: use of undeclared identifier 'toplm'",
+            "C2065, C3861",
+            "ad yanlış yazılmış ya da bildirilmemiş",
+          ],
+          [
+            "error: expected ';' at end of declaration",
+            "C2146, C2143",
+            "satırın sonunda noktalı virgül eksik",
+          ],
+          [
+            "error: cannot initialize a variable of type 'int' with an lvalue of type 'const char[6]'",
+            "C2440",
+            "metin, tamsayı değişkenine konmuş",
+          ],
+          [
+            "warning: using the result of an assignment as a condition without parentheses [-Wparentheses]",
+            "C4706",
+            "koşulda == yerine = yazılmış",
+          ],
+          [
+            "warning: implicit conversion from 'double' to 'int' changes value from 3.7 to 3 [-Wliteral-conversion]",
+            "C4244",
+            "ondalıklı değerin kesri kayboluyor",
+          ],
+        ],
+      },
+    },
+    {
       heading: "Uyarı veren ama çalışan program",
       paragraphs: [
         'Aşağıdaki program derlenir ve çalışır, ama = karşılaştırma değil atamadır: sayi 0 olur ve koşulun değeri de 0, yani yanlıştır. Bu yüzden "sifir" hiçbir zaman yazılmaz; üstelik 5 değeri kaybolur. /W4 bu satır için C4706 uyarısı verir; uyarıyı okumak hatayı çalıştırmadan bulmayı sağlar.',
@@ -527,7 +564,7 @@ const derleyiciIletileri: LessonContent = {
           const n = int(r, 1, 9);
           const lim = n + int(r, 1, 5);
           return output(
-            "C4706'nın gösterdiği hata",
+            "Parantezin gizlediği hata",
             prog([
               `int stok = ${n};`,
               "int uyari = 0;",
@@ -539,7 +576,7 @@ const derleyiciIletileri: LessonContent = {
             [`${lim} 1`],
             [
               `Koşulda karşılaştırma yerine atama var: stok ${ek(lim, "e")} değişir ve sonuç ${lim} > 0 doğrudur.`,
-              "Ek parantez C4706 uyarısını susturur ama hatayı düzeltmez; asıl istenen büyük olasılıkla stok < sinir gibi bir karşılaştırmaydı.",
+              "Atama parantez içinde olduğu ve sonucu ayrıca karşılaştırıldığı için derleyici burada uyarı vermez; hatayı kodu okuyarak bulursun. Asıl istenen büyük olasılıkla stok < sinir gibi bir karşılaştırmaydı.",
             ],
             ["(stok = ...) ifadesi stok'a ne yapar?"],
             [
@@ -752,12 +789,15 @@ const hataAyiklayici: LessonContent = {
                   a: "Continue (F5)",
                 },
               ]);
-          const all = [
-            "Step Into (F11)",
-            "Step Over (F10)",
-            "Step Out (Shift+F11)",
-            "Continue (F5)",
-          ];
+          const NE_YAPAR: Record<string, string> = {
+            "Step Into (F11)": "satırdaki fonksiyonun içine girer.",
+            "Step Over (F10)":
+              "satırı bütünüyle çalıştırır, fonksiyonun içine girmeden sonraki satırda durur.",
+            "Step Out (Shift+F11)":
+              "bulunduğun fonksiyonun kalanını çalıştırır ve çağıran yere döner.",
+            "Continue (F5)": "sonraki kesme noktasına kadar durmadan çalışır.",
+          };
+          const all = Object.keys(NE_YAPAR);
           return {
             kind: "choice",
             title: "Doğru adım",
@@ -771,10 +811,7 @@ const hataAyiklayici: LessonContent = {
                 Object.fromEntries(
                   all
                     .filter((x) => x !== q.a)
-                    .map((x) => [
-                      x,
-                      "Bu komut başka bir iş yapar; tabloyu hatırla.",
-                    ]),
+                    .map((x) => [x, `${x.split(" (")[0]}: ${NE_YAPAR[x]}`]),
                 ),
               ),
             ],

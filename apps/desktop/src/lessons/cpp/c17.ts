@@ -8,6 +8,7 @@ import type { LessonContent } from "../types.ts";
 import { generator, int, pick } from "../types.ts";
 import type { Q } from "./common.ts";
 import { at, concept, ek, outEx, prog, ref, st } from "./common.ts";
+import { fonksiyonNesneleri } from "./ekDersler.ts";
 
 const VEC = ["#include <iostream>", "#include <vector>"];
 const ALG = [
@@ -126,7 +127,7 @@ const iterator: LessonContent = {
     {
       heading: "Doğru silme",
       paragraphs: [
-        "erase silinen elemandan sonraki elemanı gösteren geçerli bir iterator döndürür; silme olunca ++ yapılmaz.",
+        "erase silinen elemandan sonraki elemanı gösteren geçerli bir iterator döndürür; silme olunca ++ yapılmaz. C++20'de aynı işi std::erase_if(v, kosul) tek satırda yapar; koşul, silinecek elemanlar için true döndüren bir fonksiyondur.",
       ],
       code: prog(
         [
@@ -737,6 +738,7 @@ const algoritmalar: LessonContent = {
               },
               {
                 p: "std::find aradığı değeri bulamazsa ne döndürür?",
+                h: "Arama aralığın hangi ucunda biter?",
                 a: "Aralığın sonunu (end)",
                 w: {
                   "-1": "find iterator döndürür.",
@@ -746,6 +748,7 @@ const algoritmalar: LessonContent = {
               },
               {
                 p: "std::count(v.begin(), v.end(), 3) ne yapar?",
+                h: "count: say. Üçüncü argüman aranan değerdir.",
                 a: "3 değerinin kaç kez geçtiğini sayar",
                 w: {
                   "İlk 3 elemanı sayar": "Üçüncü argüman aranan değerdir.",
@@ -773,7 +776,7 @@ const algoritmalar: LessonContent = {
               ],
               ALG,
             ),
-            accept: [["sort", "stable_sort"]],
+            accept: [["sort", "stable_sort", "ranges::sort"]],
             answer: ["sort"],
             expected: [`${Math.min(...xs)} ${Math.max(...xs)}`],
             traps: [],
@@ -903,7 +906,7 @@ const algoritmalar: LessonContent = {
             [
               "İkisi de değeri değil iterator'ı döndürür; değer * ile, indis begin farkıyla bulunur.",
             ],
-            ["Indis = iterator - begin."],
+            ["İndis = iterator - begin."],
           );
         },
       },
@@ -1034,7 +1037,7 @@ const lambda: LessonContent = {
     {
       heading: "Yakalama",
       paragraphs: [
-        "Lambda gövdesi, çevresindeki yerel değişkenleri ancak yakalarsa kullanabilir. [esik] esik'in o anki değerini kopyalar (değerle yakalama); sonradan esik değişse de lambdanın kopyası değişmez. [&toplam] ise toplam'a referans tutar (referansla yakalama); lambda toplam'ı değiştirebilir. [=] kullanılan her şeyi değerle, [&] referansla yakalar.",
+        "Lambda gövdesi, çevresindeki yerel değişkenleri ancak yakalarsa kullanabilir. [esik] esik'in o anki değerini kopyalar (değerle yakalama); sonradan esik değişse de lambdanın kopyası değişmez. [&toplam] ise toplam'a referans tutar (referansla yakalama); lambda toplam'ı değiştirebilir. [=] kullanılan her şeyi değerle, [&] referansla yakalar. Değerle yakalanan kopya gövdede değiştirilemez; değiştirmek gerekiyorsa parametrelerden sonra mutable yazılır.",
         "Adım adım izlemede esik, lambda oluşturulduktan sonra 90 yapılıyor; lambda ise hâlâ 50 ile çalışıyor.",
       ],
     },
@@ -1059,7 +1062,7 @@ const lambda: LessonContent = {
     {
       heading: "Algoritmayla sıralama kuralı",
       paragraphs: [
-        "sort'a verilen lambda, a'nın b'den önce gelmesi gerekiyorsa true döndürmelidir.",
+        "sort'a verilen lambda, a'nın b'den önce gelmesi gerekiyorsa true döndürmelidir. Eşit elemanlar için false dönmesi zorunludur; < yerine <= yazmak tanımsız davranışa yol açar.",
       ],
       code: prog(
         [
@@ -1241,8 +1244,7 @@ const lambda: LessonContent = {
           return {
             kind: "fill",
             title: "Eşiği yakala",
-            prompt:
-              "Lambdanın esik değişkenini değerle kullanabilmesini sağla.",
+            prompt: "Lambdanın esik değişkenini kullanabilmesini sağla.",
             code: prog(
               [
                 `std::vector<int> v = {${xs.join(", ")}};`,
@@ -1430,7 +1432,8 @@ const lambda: LessonContent = {
               },
             },
             {
-              p: "Yukarıdaki hatayı düzeltmenin en basit yolu?",
+              p: "auto sayacYap() { int sayac = 0; return [&sayac]() { return ++sayac; }; } fonksiyonundaki hatayı düzeltmenin en basit yolu?",
+              h: "Lambda, sayac'ın kendisine değil kopyasına sahip olmalı.",
               a: "Değerle yakalamak ve lambdayı mutable yapmak: [sayac]() mutable { return ++sayac; }",
               w: {
                 "[&] kullanmak": "Yine referanstır.",
@@ -1440,6 +1443,7 @@ const lambda: LessonContent = {
             },
             {
               p: "Değerle yakalanan bir değişkeni lambda gövdesinde değiştirmek için ne gerekir?",
+              h: "Kopya varsayılan olarak salt okunurdur; bunu kaldıran bir sözcük var.",
               a: "mutable anahtar sözcüğü",
               w: {
                 "Hiçbir şey; doğrudan değiştirilebilir":
@@ -1706,6 +1710,7 @@ const ranges: LessonContent = {
               },
               {
                 p: "std::ranges::sort(v) ile std::sort(v.begin(), v.end()) arasındaki fark?",
+                h: "İki çağrıya verilen argümanları karşılaştır.",
                 a: "Sonuç aynı; ranges sürümü aralığın kendisini alır",
                 w: {
                   "ranges sürümü daha az sıralar":
@@ -1953,4 +1958,5 @@ export const LESSONS: Record<string, LessonContent> = {
   [algoritmalar.id]: algoritmalar,
   [lambda.id]: lambda,
   [ranges.id]: ranges,
+  [fonksiyonNesneleri.id]: fonksiyonNesneleri,
 };

@@ -436,6 +436,16 @@ export const KATALOG_EN: Record<string, string> = {
   "set ve diğer kapsayıcılar": "set and other containers",
   "std::set ile benzersiz değerleri, std::stack ile son giren ilk çıkar, std::queue ile ilk giren ilk çıkar kuralını ve kapsayıcı seçimini öğren.":
     "Learn unique values with std::set, last in first out with std::stack, first in first out with std::queue, and choosing a container.",
+  "Ad alanları": "Namespaces",
+  "Ad çakışmasını ad alanıyla önlemeyi, :: ve using kullanımını ve belirsiz çağrının neden derlenmediğini öğren.":
+    "Learn how a namespace prevents name clashes, how to use :: and using, and why an ambiguous call does not compile.",
+  "Öncelikli kuyruk": "Priority queue",
+  "std::priority_queue ile en büyük ya da en önemli elemanı önce almayı, sıralamayı değiştirmeyi ve kendi türünü önceliklendirmeyi öğren.":
+    "Learn to get the largest or most important item first with std::priority_queue, to change the order and to give priority to your own type.",
+  "Fonksiyon nesneleri ve std::function":
+    "Function pointers, function objects and std::function",
+  "Bir işi değişkende saklamayı, operator() ile bilgi tutan nesne yazmayı ve geri çağrılar için std::function seçmeyi öğren.":
+    "Learn to keep a job in a variable, to write an object with operator() that remembers things, and to choose std::function for callbacks.",
   "Iterator, algoritmalar ve lambda": "Iterators, algorithms and lambdas",
   Iterator: "Iterators",
   "begin ve end ile iterator kullanmayı, yarı açık aralığı, iterator türlerini ve kapsayıcı değişince iterator'ların geçersizleşmesini öğren.":

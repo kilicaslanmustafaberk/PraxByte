@@ -300,7 +300,7 @@ export const DERSLER_EN_CPP7: Record<string, DersCevirisi> = {
       [
         "Reading a number from a line",
         [
-          "getline always reads text. If the line holds a number, it can be converted to int with std::stoi(satir); if the line is not a number, std::stoi throws an exception.",
+          'getline always reads text. If the line holds a number, it can be converted to int with std::stoi(satir); if the line does not start with a number, std::stoi throws an exception. From a line such as "42 TL" it takes the 42 and silently ignores the rest.',
         ],
       ],
       [
@@ -558,7 +558,7 @@ export const DERSLER_EN_CPP7: Record<string, DersCevirisi> = {
       ],
     ],
     gercek: [
-      "std::abs and std::max in the standard library are overloaded for different number types.",
+      "std::abs in the standard library is overloaded for different number types.",
       "An invoice program uses the default rate with kdvli(tutar) and a special rate with kdvli(tutar, oran).",
       "Graphics libraries offer functions with the same name, such as ciz(nokta), ciz(cizgi), ciz(daire).",
     ],

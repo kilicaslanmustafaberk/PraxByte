@@ -30,6 +30,7 @@ import { DERSLER_EN_CPP13 } from "./dersler-en-cpp13.ts";
 import { DERSLER_EN_CPP14 } from "./dersler-en-cpp14.ts";
 import { DERSLER_EN_CPP15 } from "./dersler-en-cpp15.ts";
 import { DERSLER_EN_CPP16 } from "./dersler-en-cpp16.ts";
+import { DERSLER_EN_CPP17 } from "./dersler-en-cpp17.ts";
 import { DERSLER_EN_JS } from "./dersler-en-js.ts";
 import { DERSLER_EN_JS2 } from "./dersler-en-js2.ts";
 import { DERSLER_EN_JS3 } from "./dersler-en-js3.ts";
@@ -58,6 +59,7 @@ export const DERSLER_EN: Record<string, DersCevirisi> = {
   ...DERSLER_EN_CPP2,
   ...DERSLER_EN_JS,
   ...DERSLER_EN_WEB,
+  ...DERSLER_EN_CPP17,
   ...DERSLER_EN_CPP16,
   ...DERSLER_EN_CPP15,
   ...DERSLER_EN_CPP14,

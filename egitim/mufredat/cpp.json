@@ -1719,6 +1719,49 @@
        ],
        "uygulamaDersi": "cpp.c07-ozyineleme",
        "ilgiliProje": "cpp.proje.market-fisi"
+      },
+      {
+       "id": "cpp.C07.ad-alanlari",
+       "baslik": "Ad alanları",
+       "hedefler": [
+        "Aynı adlı fonksiyonları ad alanıyla ayırır.",
+        "using bildirimi ile using namespace farkını açıklar."
+       ],
+       "onBilgi": [
+        "cpp.C07.parametre-donus"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 2,
+       "sureDk": 25,
+       "uygulamaTurleri": [
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/namespace"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C07.ad-alanlari.01",
+         "baslik": "namespace ve ::"
+        },
+        {
+         "id": "cpp.C07.ad-alanlari.02",
+         "baslik": "using"
+        },
+        {
+         "id": "cpp.C07.ad-alanlari.03",
+         "baslik": "Belirsiz çağrı"
+        },
+        {
+         "id": "cpp.C07.ad-alanlari.04",
+         "baslik": "İç içe ve adsız ad alanı"
+        }
+       ],
+       "uygulamaDersi": "cpp.c07-ad-alanlari",
+       "ilgiliProje": "cpp.proje.market-fisi"
       }
      ]
     },
@@ -3182,6 +3225,58 @@
        ],
        "uygulamaDersi": "cpp.c16-set",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C16.oncelikli-kuyruk",
+       "baslik": "Öncelikli kuyruk",
+       "hedefler": [
+        "std::priority_queue ile en öncelikli elemanı alır.",
+        "Karşılaştırmayı değiştirir, kendi türünü önceliklendirir."
+       ],
+       "onBilgi": [
+        "cpp.C16.set",
+        "cpp.C14.operator-asiri-yukleme"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/priority_queue"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "container/multiset"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "utility/functional/greater"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C16.oncelikli-kuyruk.01",
+         "baslik": "push, top, pop"
+        },
+        {
+         "id": "cpp.C16.oncelikli-kuyruk.02",
+         "baslik": "std::greater"
+        },
+        {
+         "id": "cpp.C16.oncelikli-kuyruk.03",
+         "baslik": "Kendi türüne öncelik"
+        },
+        {
+         "id": "cpp.C16.oncelikli-kuyruk.04",
+         "baslik": "En büyük k değer"
+        }
+       ],
+       "uygulamaDersi": "cpp.c16-oncelikli-kuyruk",
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
       }
      ]
     },
@@ -3331,6 +3426,57 @@
         }
        ],
        "uygulamaDersi": "cpp.c17-lambda",
+       "ilgiliProje": "cpp.proje.ogrenci-notlari"
+      },
+      {
+       "id": "cpp.C17.fonksiyon-nesneleri",
+       "baslik": "Fonksiyon nesneleri ve std::function",
+       "hedefler": [
+        "Fonksiyon işaretçisi ve fonksiyon nesnesi yazar.",
+        "Saklanacak iş için std::function seçer."
+       ],
+       "onBilgi": [
+        "cpp.C17.lambda"
+       ],
+       "ilgiliOnceki": [],
+       "zorluk": 3,
+       "sureDk": 30,
+       "uygulamaTurleri": [
+        "problem-cozme"
+       ],
+       "kaynaklar": [
+        {
+         "kaynak": "cppreference",
+         "bolum": "utility/functional/function"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "utility/functional"
+        },
+        {
+         "kaynak": "cppreference",
+         "bolum": "language/pointer"
+        }
+       ],
+       "altBasliklar": [
+        {
+         "id": "cpp.C17.fonksiyon-nesneleri.01",
+         "baslik": "Fonksiyon işaretçisi"
+        },
+        {
+         "id": "cpp.C17.fonksiyon-nesneleri.02",
+         "baslik": "operator()"
+        },
+        {
+         "id": "cpp.C17.fonksiyon-nesneleri.03",
+         "baslik": "std::function"
+        },
+        {
+         "id": "cpp.C17.fonksiyon-nesneleri.04",
+         "baslik": "Seçim ve ömür"
+        }
+       ],
+       "uygulamaDersi": "cpp.c17-fonksiyon-nesneleri",
        "ilgiliProje": "cpp.proje.ogrenci-notlari"
       },
       {

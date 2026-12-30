@@ -1359,14 +1359,14 @@ const bellekHatalari: LessonContent = {
     {
       heading: "Hataları bulmak",
       paragraphs: [
-        "/W4 uyarıları başlatılmamış değişken (C4700) ve yerele referans döndürme (C4172) gibi bazı hataları derleme sırasında gösterir. Diğerleri çalışırken ortaya çıkar: MSVC'deki AddressSanitizer (/fsanitize=address) sınır dışı erişim, silinmiş belleği kullanma ve çift silmeyi çalıştırma sırasında yakalayıp raporlar. Hata ayıklayıcının çağrı yığını hatanın nereden geldiğini gösterir.",
-        "En iyi yol hatayı hiç yapmamaktır: elle new/delete yerine std::vector ve std::unique_ptr, indeks yerine aralık tabanlı for, her değişkeni başlatmak.",
+        "Derleyici uyarıları başlatılmamış değişken (MSVC'de C4700, Clang'de -Wuninitialized) ve yerele referans döndürme (MSVC'de C4172, Clang'de -Wreturn-stack-address) gibi bazı hataları derleme sırasında gösterir. Diğerleri çalışırken ortaya çıkar: MSVC'deki AddressSanitizer (/fsanitize=address) sınır dışı erişim, silinmiş belleği kullanma ve çift silmeyi çalıştırma sırasında yakalayıp raporlar. Hata ayıklayıcının çağrı yığını hatanın nereden geldiğini gösterir.",
+        "En iyi yol hatayı hiç yapmamaktır: elle new/delete yerine std::vector ve std::unique_ptr, indis yerine aralık tabanlı for, her değişkeni başlatmak.",
       ],
     },
     {
       heading: "Sınır denetimli erişim",
       paragraphs: [
-        "std::vector'ın at() fonksiyonu sınırı denetler; dışarıda bir indeks verilirse tanımsız davranış yerine std::out_of_range istisnası fırlatır. İstisnalar ileride ayrıntılı işlenecek.",
+        "std::vector'ın at() fonksiyonu sınırı denetler; dışarıda bir indis verilirse tanımsız davranış yerine std::out_of_range istisnası fırlatır. İstisnalar ileride ayrıntılı işlenecek.",
       ],
       code: prog(
         [
@@ -1502,7 +1502,7 @@ const bellekHatalari: LessonContent = {
     "Oyun stüdyoları ve bankalar sürekli tümleştirmede AddressSanitizer ile sınama yaparak bu hataları kullanıcıya ulaşmadan yakalar.",
   ],
   exercises: [
-    generator("kolay-hata", 1, "Kolay", [
+    generator("kolay-hata", 2, "Kolay", [
       {
         name: "hatanın adı",
         make: (r, first) => {
@@ -1519,7 +1519,14 @@ const bellekHatalari: LessonContent = {
                 "Hata",
                 b.name,
                 Object.fromEntries(
-                  BUGS.filter((x) => x.name !== b.name)
+                  BUGS.filter(
+                    (x) =>
+                      x.name !== b.name &&
+                      // Çift silmede ikinci pointer zaten sallanan pointer'dır; ikisi birlikte seçenek olursa iki doğru çıkar.
+                      !(
+                        b.name === "Çift silme" && x.name === "Sallanan pointer"
+                      ),
+                  )
                     .slice(0, 3)
                     .map((x) => [
                       x.name,
@@ -1635,7 +1642,7 @@ const bellekHatalari: LessonContent = {
                 message: `<= ile son turda d[${n}] okunur: dizinin dışı, tanımsız davranış.`,
               },
             ],
-            hints: [`Geçerli indeksler 0 ile ${n - 1} arası.`],
+            hints: [`Geçerli indisler 0 ile ${n - 1} arası.`],
             solution: [`i < ${n}: toplam ${xs.reduce((a, b) => a + b, 0)}.`],
           };
         },
@@ -1659,7 +1666,7 @@ const bellekHatalari: LessonContent = {
               ],
               [`std::cout << topla(${a}, ${b}) << "\\n";`],
             ),
-            accept: [["int"]],
+            accept: [["int", "auto"]],
             answer: ["int"],
             expected: [`${a + b}`],
             traps: [
@@ -1692,7 +1699,7 @@ const bellekHatalari: LessonContent = {
               },
             },
             {
-              p: "int x; std::cout << x; için derleyici hangi uyarıyı verir?",
+              p: "int x; std::cout << x; için MSVC /W4 düzeyinde hangi uyarıyı verir?",
               a: "C4700: başlatılmamış yerel değişken kullanıldı",
               w: {
                 C2065: "Bu tanımlanmamış ad hatasıdır.",
@@ -1729,7 +1736,7 @@ const bellekHatalari: LessonContent = {
               },
             },
             {
-              p: "Yukarıdaki iki sahip sorununu kökünden çözen yaklaşım hangisi?",
+              p: "İki pointer aynı nesneyi gösteriyor ve ikisi de delete çağırıyor. Bu iki sahip sorununu kökünden çözen yaklaşım hangisi?",
               a: "Tek sahip: nesneyi bir std::unique_ptr'de tutmak",
               w: {
                 "Her delete'ten önce if (p) yazmak":
@@ -1770,7 +1777,7 @@ const bellekHatalari: LessonContent = {
             ),
             [`${xs[k]} 4`],
             [
-              "İndeks önce boyutla karşılaştırılır; at() da sınırı ayrıca denetler. Sınır dışı bir indeks tanımsız davranış yerine güvenle reddedilir.",
+              "İndis önce boyutla karşılaştırılır; at() da sınırı ayrıca denetler. Sınır dışı bir indis tanımsız davranış yerine güvenle reddedilir.",
             ],
             ["v.size() 4'tür."],
           );

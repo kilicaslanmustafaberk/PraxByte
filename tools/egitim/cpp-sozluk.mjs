@@ -21,7 +21,7 @@ if (!CLANG) {
 	console.log("Doğrulama yapılmadı: LLVM-MinGW paketi bulunamadı.");
 	process.exit(3);
 }
-const BASLIKLAR = ["algorithm", "array", "cctype", "cmath", "cstdint", "deque", "fstream", "functional", "iostream", "list", "map", "memory", "numeric", "optional", "queue", "ranges", "sstream", "stack", "stdexcept", "string", "type_traits", "unordered_map", "unordered_set", "utility", "variant", "vector"]
+const BASLIKLAR = ["algorithm", "array", "cctype", "cmath", "cstdint", "deque", "fstream", "functional", "iostream", "list", "map", "memory", "numeric", "optional", "queue", "ranges", "set", "sstream", "stack", "stdexcept", "string", "type_traits", "unordered_map", "unordered_set", "utility", "variant", "vector"]
 	.map((b) => `#include <${b}>`).join("\n");
 
 const kaliplar = (k) => {

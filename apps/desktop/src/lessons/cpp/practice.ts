@@ -6,6 +6,7 @@ import { GIRISLER } from "./girisler.ts";
 import { HATALAR } from "./hatalar.ts";
 import { ILERI, type Ileri, type Soru } from "./ileri.ts";
 import { ILERI2 } from "./ileri2.ts";
+import { ILERI_IPUCLARI } from "./ileriIpuclari.ts";
 import { EK_TERIMLER, TANIMLAR } from "./terimler.ts";
 
 type Case = [
@@ -41,6 +42,8 @@ export function practice(
   const ana = ANA[id.replace("cpp.", "")];
   if (!ana) throw new RangeError(`Ana örnek yok: ${topic}`);
   if (!giris) throw new RangeError(`Giriş metni yok: ${topic}`);
+  const ipucu = ILERI_IPUCLARI[id];
+  if (!ipucu) throw new RangeError(`İpucu yok: ${topic}`);
   if (!ek) throw new RangeError(`Hata açıklaması yok: ${topic}`);
   function sample(i: number, x: number, chain = false) {
     const a = cases[i],
@@ -100,7 +103,12 @@ export function practice(
         code,
         output,
         solution,
-        [chain ? "İlk dönüş değeri ikinci çağrının girdisidir." : meaning],
+        chain
+          ? [
+              ipucu?.cikti[i] ?? "",
+              "İlk dönüş değeri ikinci çağrının girdisidir.",
+            ]
+          : [ipucu?.cikti[i] ?? ""],
         tuzaklar(i, x, chain),
       );
     },
@@ -135,7 +143,7 @@ export function practice(
           answer: t.kabul.map((k) => k[0] ?? ""),
           expected: t.cikti(n),
           traps: t.tuzak,
-          hints: [meaning],
+          hints: [ipucu?.tamamla ?? ""],
           solution: [t.neden],
         };
       },
@@ -146,7 +154,7 @@ export function practice(
         `ilke-${id}`,
         2,
         "Kolay",
-        ileri.kolay.map((s) => secmeli(s, meaning)),
+        ileri.kolay.map((s, i) => secmeli(s, ipucu?.kolay[i] ?? "")),
       ),
       generator(`sonuc-${id}`, 2, "Orta", [
         cikti(0, false),
@@ -155,15 +163,9 @@ export function practice(
         cikti(2, false),
       ]),
       generator(`zincir-${id}`, 2, "Zor", [
-        secmeli(
-          hata,
-          "Satırları sırayla izle; her adımda neyin değiştiğini yaz.",
-        ),
+        secmeli(hata, ipucu?.zor[0] ?? ""),
         cikti(0, true),
-        secmeli(
-          secim,
-          "Seçenekleri tek tek dene: hangisi sorundaki koşulu bozuyor?",
-        ),
+        secmeli(secim, ipucu?.zor[1] ?? ""),
         cikti(1, true),
         cikti(2, true),
       ]),

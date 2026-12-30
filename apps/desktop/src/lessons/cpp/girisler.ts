@@ -29,7 +29,7 @@ export const GIRISLER: Record<string, string> = {
   "c22-arama":
     "Karışık bir yığında bir belge arıyorsan hepsine tek tek bakarsın. Alfabetik bir sözlükte ise ortadan açar, aradığın sözcüğün önde mi arkada mı olduğuna göre yarısını bir anda elersin. Verinin sıralı olup olmaması, hangi yolu kullanabileceğini belirler.",
   "c22-siralama":
-    "Elindeki oyun kartlarını dizerken büyük olasılıkla bir yöntem kullanıyorsun: yeni kartı alıp doğru aralığa sokmak eklemeli, kalanların en küçüğünü bulup sona koymak seçmeli sıralamadır. Bu derste iki yöntemi adım adım izler, gerçek programlarda kullanılan hazır std::sort’u tanırsın.",
+    "Elindeki oyun kartlarını dizerken büyük olasılıkla bir yöntem kullanıyorsun: yeni kartı alıp doğru aralığa sokmak eklemeli, kalanların en küçüğünü bulup sıralı bölümün sonuna eklemek seçmeli sıralamadır. Bu derste iki yöntemi adım adım izler, gerçek programlarda kullanılan hazır std::sort’u tanırsın.",
   "c22-karmasiklik":
     "Sınıftaki herkesle tokalaşan bir kişi, sınıf iki katına çıkınca iki kat el sıkar. Herkes herkesle tokalaşıyorsa sayı yaklaşık dört katına çıkar. Karmaşıklık, programın kaç saniye sürdüğünü değil, veri büyüdükçe işin nasıl büyüdüğünü anlatır.",
   "c23-coklu-dosya":

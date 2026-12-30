@@ -1025,7 +1025,7 @@ const turDonusumleri: LessonContent = {
           return {
             kind: "fill",
             title: "Ortalamayı doğru hesapla",
-            prompt: `toplam = ${t}, adet = ${n}. Ekrana gerçek ortalama (${shown}) yazılmalı. Boşluğa ortalamayı hesaplayan ifadeyi yaz.`,
+            prompt: `toplam = ${t}, adet = ${n}. Ekrana gerçek ortalama (${shown}) yazılmalı. Boşluğa ortalamayı hesaplayan ifadeyi yaz; tür dönüşümünü static_cast ile yap.`,
             code: prog([
               `int toplam = ${t};`,
               `int adet = ${n};`,
@@ -1335,7 +1335,7 @@ const oncelik: LessonContent = {
     },
   ],
   realWorld: [
-    "Elektronik tablo formülleri de öncelik kurallarına uyar; parantez unutulmuş bir indirim formülü (fiyat - fiyat * oran / 100 yerine (fiyat - fiyat) * oran / 100 gibi) bütün raporu yanlış yapar.",
+    "Elektronik tablo formülleri de öncelik kurallarına uyar; parantezi unutulmuş bir indirim formülü (fiyat * (100 - oran) / 100 yerine fiyat * 100 - oran / 100 gibi) bütün raporu yanlış yapar.",
     "Kod inceleme sırasında uzun ifadelere parantez eklenmesi sık istenen bir düzeltmedir; amaç derleyiciyi değil, kodu okuyan insanı yanılgıdan korumaktır.",
   ],
   exercises: [

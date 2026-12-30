@@ -433,11 +433,10 @@ const referanslar: LessonContent = {
             traps: [
               {
                 values: { [`d[${j}]`]: xs[j] as number },
-                message:
-                  "secili, d[j] elemanının ikinci adıdır; değişiklik diziye yansır.",
+                message: `secili, d[${j}] elemanının ikinci adıdır; değişiklik diziye yansır.`,
               },
             ],
-            hints: ["secili ile d[j] aynı elemandır."],
+            hints: [`secili ile d[${j}] aynı elemandır.`],
             solution: [
               `(${xs[j]} − ${k}) × 2 = ${((xs[j] as number) - k) * 2}.`,
             ],
@@ -1199,7 +1198,7 @@ const arrSteps = (): TraceStep[] => {
       null,
       {},
       [],
-      "Dizide indeks yerine pointer ile gezinilecek. Ölçülen değer p - d: p'nin dizinin başından kaç eleman ileride olduğu.",
+      "Dizide indis yerine pointer ile gezinilecek. Ölçülen değer p - d: p'nin dizinin başından kaç eleman ileride olduğu.",
     ),
     st(
       at(c, "int* p = d;"),
@@ -1291,7 +1290,7 @@ const arrSteps = (): TraceStep[] => {
 const pointerDizi: LessonContent = {
   id: "cpp.c09-pointer-dizi",
   topic: "cpp.C09.pointer-dizi",
-  why: "Diziler bellekte art arda duran elemanlardır; pointer ise bir adresi tutar. İkisi birlikte, bir diziyi indeks kullanmadan gezmeyi ve fonksiyonlara dizi vermenin gerçekte nasıl çalıştığını anlamayı sağlar. Sınır dışı erişim hatalarının nedenini de buradan görürüz.",
+  why: "Diziler bellekte art arda duran elemanlardır; pointer ise bir adresi tutar. İkisi birlikte, bir diziyi indis kullanmadan gezmeyi ve fonksiyonlara dizi vermenin gerçekte nasıl çalıştığını anlamayı sağlar. Sınır dışı erişim hatalarının nedenini de buradan görürüz.",
   use: "C kütüphaneleri, ağ paketleri ve dosya tamponları üzerinde çalışan kodlar veriyi pointer ve uzunluk çiftiyle gezer. std::vector ve diğer kapsayıcıların yineleyicileri (iterator) de aynı fikre dayanır.",
   intro: [
     {
@@ -1636,7 +1635,7 @@ const pointerDizi: LessonContent = {
             ),
             [`${xs[mi]} ${mi}`],
             [
-              `Fonksiyon en küçük elemanın adresini döndürür; e - d onun indeksidir: ${mi}. Eşitlikte ilk bulunan korunur.`,
+              `Fonksiyon en küçük elemanın adresini döndürür; e - d onun indisidir: ${mi}. Eşitlikte ilk bulunan korunur.`,
             ],
             ["e - d kaç eleman ileride olduğunu verir."],
           );

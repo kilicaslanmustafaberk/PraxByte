@@ -185,7 +185,7 @@ async function harita() {
 			await t.bekle(`innerWidth === ${w} && ${alan}.scrollWidth <= ${alan}.clientWidth`);
 		}
 		await t.tikla(t.metin("Liste olarak göster"));
-		await t.bekle(`document.querySelectorAll(".pb-seviyeler .pb-ders-satiri").length === 87`);
+		await t.bekle(`document.querySelectorAll(".pb-seviyeler .pb-ders-satiri").length === 90`);
 		assert.deepEqual(t.hatalar, []);
 		return "harita: sekme ve ok tuşları, bağlar, dersten dönüşte seçim, dar pencere, liste görünümü";
 	} finally { await t.kapat(); }

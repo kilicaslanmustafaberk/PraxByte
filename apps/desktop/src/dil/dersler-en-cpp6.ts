@@ -170,7 +170,7 @@ export const DERSLER_EN_CPP6: Record<string, DersCevirisi> = {
         "Producing random numbers",
         [
           "The <random> header is used to roll a dice or to prepare test data. std::mt19937 is the engine that produces numbers, and std::uniform_int_distribution<int> zar(1, 6) spreads them between 1 and 6 with equal probability. zar(motor) gives a new number on every call.",
-          "The starting value given to the engine is called the seed. The same seed always produces the same sequence, which helps when you test a program. For different numbers on every run, take the seed from std::random_device. Do not use mt19937 for security work such as passwords.",
+          "The starting value given to the engine is called the seed. With the same seed the engine always produces the same numbers, which helps when you test a program. How the distribution turns them into dice rolls depends on the library of the compiler, so another compiler may give different rolls. For different numbers on every run, take the seed from std::random_device. Do not use mt19937 for security work such as passwords.",
         ],
       ],
     ],
@@ -390,7 +390,7 @@ export const DERSLER_EN_CPP6: Record<string, DersCevirisi> = {
       [
         "size and index",
         [
-          "s.size() gives the number of characters in the text. You reach characters with an index as in an array: s[0] is the first and s[s.size() - 1] the last. Using std::size_t for the index in a loop avoids the sign warning when comparing with size().",
+          "s.size() gives the number of char values, that is bytes, in the text. For English letters this equals the number of letters; letters outside it, such as an accented e, take two bytes or more in UTF-8, so the result is larger than the number of letters. You reach characters with an index as in an array: s[0] is the first and s[s.size() - 1] the last. Using std::size_t for the index in a loop avoids the sign warning when comparing with size().",
         ],
       ],
       [
@@ -410,7 +410,7 @@ export const DERSLER_EN_CPP6: Record<string, DersCevirisi> = {
       [
         "Limits",
         [
-          "s[i] does not check the index; if i >= s.size() it is undefined behaviour. s.at(i) checks and throws an exception for an invalid index. In an empty text s[s.size() - 1] turns into a very large index because size() is 0; check s.empty() first.",
+          "s[i] does not check the index; if i > s.size() it is undefined behaviour. If i is exactly s.size(), you read the '\\0' character that marks the end of the text; it is not one of its letters. s.at(i) checks and throws an exception for an invalid index. In an empty text s[s.size() - 1] turns into a very large index because size() is 0; check s.empty() first.",
         ],
       ],
       [
@@ -451,7 +451,7 @@ export const DERSLER_EN_CPP6: Record<string, DersCevirisi> = {
     ],
     gercek: [
       "E-mail programs split an address at the @ sign into user name and domain.",
-      "A messaging app checks the number of characters in a message with size().",
+      "A sign-up form checks the length of a user name made only of English letters and digits with size().",
       "A file manager looks for the last dot in a file name and separates the extension (e.g. .pdf).",
     ],
     notlar: [

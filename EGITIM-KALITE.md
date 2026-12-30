@@ -8,22 +8,22 @@ Otomatik denetimin geçmesi dersin doğru olduğunu göstermez. Yapay zekâ ince
 
 | Durum | Ders |
 |---|---:|
-| Ayrıntılı incelenmedi | 464 |
+| Ayrıntılı incelenmedi | 397 |
 | Kısmen okundu (yapay zekâ) | 0 |
-| Baştan sona incelendi (yapay zekâ) | 11 |
+| Baştan sona incelendi (yapay zekâ) | 90 |
 | İçerik değişti, yeniden incelenmeli | 0 |
-| Eski kayıt: hangi içeriğin okunduğu belli değil | 33 |
+| Eski kayıt: hangi içeriğin okunduğu belli değil | 24 |
 | İnsan onayladı | 0 |
-| **Toplam** | **508** |
+| **Toplam** | **511** |
 
-Toplam soru: 1524 · Otomatik denetimde bulgusu olan ders: 0
+Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 
 ## Eğitime göre
 
 | Eğitim | Ders | Baştan sona incelenen | Kısmen | Yeniden incelenecek | İnsan onaylı | Hiç incelenmeyen |
 |---|---:|---:|---:|---:|---:|---:|
 | Assembly 8086 | 67 | 0 | 0 | 4 | 0 | 63 |
-| C++ | 87 | 11 | 0 | 9 | 0 | 67 |
+| C++ | 90 | 90 | 0 | 0 | 0 | 0 |
 | SQL ve T-SQL | 65 | 0 | 0 | 5 | 0 | 60 |
 | JavaScript | 60 | 0 | 0 | 2 | 0 | 58 |
 | HTML ve CSS | 73 | 0 | 0 | 0 | 0 | 73 |
@@ -52,15 +52,85 @@ Toplam soru: 1524 · Otomatik denetimde bulgusu olan ders: 0
 | `cpp.c02-sabitler` | Sabitler | Baştan sona incelendi (yapay zekâ) | cppreference: tamsayı sabitleri, constexpr | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 0 | 28.12.2026 | 1dbc60e6c88b |
 | `cpp.c02-cin` | cin ile kullanıcı girdisi | Baştan sona incelendi (yapay zekâ) | cppreference: operator>> | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 1 | 28.12.2026 | ab0b51509ed4 |
 | `cpp.c03-aritmetik` | Aritmetik işlemler | Baştan sona incelendi (yapay zekâ) | cppreference: aritmetik işleçler (taşma, tamsayı bölmesi) | Yapılmadı | Bütün soru kalıpları okundu | Yapılmadı | Yapılmadı | 0 | 28.12.2026 | bce9a0fc951e |
-| `cpp.c10-bellek-bolgeleri` | Bellek bölgeleri | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `cpp.c10-dinamik-bellek` | new ve delete | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `cpp.c10-bellek-hatalari` | Bellek hataları ve tanımsız davranış | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `cpp.c15-dosya-islemleri` | Dosya işlemleri | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `cpp.c17-iterator` | Iterator | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `cpp.c19-akilli-pointerlar` | Akıllı pointer'lar | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `cpp.c19-tasima` | Kopyalama ve taşıma (move semantics) | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `cpp.c20-span-string-view` | std::span ve std::string_view | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `cpp.c23-tanimsiz-davranis` | Tanımsız davranış ve güvenli kod | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `cpp.c03-tur-donusumleri` | Tür dönüşümleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 9397ee834f3c |
+| `cpp.c03-oncelik` | Operatör öncelikleri ve değerlendirme sırası | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | cf984ae5304a |
+| `cpp.c04-karsilastirma-mantiksal` | Karşılaştırma ve mantıksal operatörler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 7fd355223450 |
+| `cpp.c04-if-else` | if, else if ve else | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 4f24786da676 |
+| `cpp.c04-switch-case` | switch-case | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 40c8e71ee561 |
+| `cpp.c04-kosul-ifadesi` | Koşul işleci ?: | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 7cb308df206b |
+| `cpp.c05-while-dowhile` | while ve do-while | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 074f6a6a33f3 |
+| `cpp.c05-for-dongusu` | for döngüsü | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | e4758fc8e8a2 |
+| `cpp.c05-ic-ice-donguler` | İç içe döngüler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | e47d99282f76 |
+| `cpp.c05-break-continue` | break ve continue | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | b335f9877e3a |
+| `cpp.c05-dongu-kaliplari` | Döngü kalıpları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 28f6b9270fdc |
+| `cpp.c06-diziler` | Diziler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 2287b2dc614a |
+| `cpp.c06-cok-boyutlu-diziler` | Çok boyutlu diziler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | de5d5d450173 |
+| `cpp.c06-karakterler` | Karakterler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 27e49c5a9f26 |
+| `cpp.c06-string-temel` | string ile metin | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 4 | 30.12.2026 | 79aa5d23ad78 |
+| `cpp.c06-getline` | getline ile satır okuma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 4117c60fc16e |
+| `cpp.c07-fonksiyon-temel` | Fonksiyonlar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 95b808ce25ca |
+| `cpp.c07-parametre-donus` | Parametreler ve dönüş değerleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | ef48cf00cbf6 |
+| `cpp.c07-kapsam-yasam-suresi` | Kapsam ve yaşam süresi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | dccfc624ba5b |
+| `cpp.c07-asiri-yukleme` | Fonksiyon aşırı yükleme ve varsayılan argüman | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 40702af86f95 |
+| `cpp.c07-ozyineleme` | Özyineleme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 3024eb1f86b1 |
+| `cpp.c07-ad-alanlari` | Ad alanları | Baştan sona incelendi (yapay zekâ) | cppreference (30.12.2026'da açıldı): namespace | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | ecf56b679212 |
+| `cpp.c08-derleyici-iletileri` | Derleyici iletilerini okuma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | dc924990a0ee |
+| `cpp.c08-hata-ayiklayici` | Hata ayıklayıcı ile izleme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | c0848c5cfa9b |
+| `cpp.c08-assert-ve-test` | assert ve basit sınama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0612977f664c |
+| `cpp.c09-referanslar` | Referanslar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | f22e343a8a62 |
+| `cpp.c09-pointer-mantigi` | Pointer mantığı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 3e6dc757c9a5 |
+| `cpp.c09-pointer-dizi` | Pointer ve diziler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 75c429fec16b |
+| `cpp.c09-const-dogrulugu` | const doğruluğu | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d807b721f6d0 |
+| `cpp.c10-bellek-bolgeleri` | Bellek bölgeleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 62483c5c11bc |
+| `cpp.c10-dinamik-bellek` | new ve delete | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 37e94afa8969 |
+| `cpp.c10-bellek-hatalari` | Bellek hataları ve tanımsız davranış | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 4 | 30.12.2026 | 1f81d9122c8b |
+| `cpp.c11-struct` | struct | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 13cb490e1111 |
+| `cpp.c11-enum` | enum ve enum class | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | cb54ebc3b924 |
+| `cpp.c11-union-variant` | union ve std::variant | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | af16fe94ab02 |
+| `cpp.c12-sinif-nesne` | Sınıflar ve nesneler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 3 | 30.12.2026 | 6b743f5937bf |
+| `cpp.c12-constructor-destructor` | Constructor ve destructor | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | e03aa743d13f |
+| `cpp.c12-kapsulleme` | Kapsülleme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 9fc4f90a9718 |
+| `cpp.c12-statik-uyeler` | static üyeler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 0b3b2e876ec3 |
+| `cpp.c13-kalitim` | Kalıtım | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f208c22751c4 |
+| `cpp.c13-cok-bicimlilik` | Çok biçimlilik ve sanal fonksiyonlar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | b23a62e72039 |
+| `cpp.c13-soyut-sinif` | Soyut sınıflar ve arayüzler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 1b196016aff3 |
+| `cpp.c14-operator-asiri-yukleme` | Operatör aşırı yükleme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | bd1dd5f41a95 |
+| `cpp.c14-karsilastirma-uzay-gemisi` | Karşılaştırma ve <=> (C++20) | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | bc0ac0225b19 |
+| `cpp.c15-dosya-islemleri` | Dosya işlemleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f85b0909e6fc |
+| `cpp.c15-istisnalar` | Hata ve istisna yönetimi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 4 | 30.12.2026 | 45a087ad5e70 |
+| `cpp.c15-hata-stratejileri` | Hata bildirme yolları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 025c139de618 |
+| `cpp.c16-vector` | vector | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 9e3a01830f2e |
+| `cpp.c16-array-deque-list` | array, deque ve list | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | cfbfc1e0c311 |
+| `cpp.c16-map` | map ve unordered_map | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | aba4b8632925 |
+| `cpp.c16-set` | set ve diğer kapsayıcılar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 1c60fbf81066 |
+| `cpp.c16-oncelikli-kuyruk` | Öncelikli kuyruk | Baştan sona incelendi (yapay zekâ) | cppreference (30.12.2026'da açıldı): priority_queue, multiset | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 1035ac8cf500 |
+| `cpp.c17-iterator` | Iterator | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | ea8259366381 |
+| `cpp.c17-algoritmalar` | Standart algoritmalar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 1dc44041e4f0 |
+| `cpp.c17-lambda` | Lambda ifadeleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 5 | 30.12.2026 | 0a92d2361541 |
+| `cpp.c17-fonksiyon-nesneleri` | Fonksiyon nesneleri ve std::function | Baştan sona incelendi (yapay zekâ) | cppreference (30.12.2026'da açıldı): std::function, lambda | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f04f20eafd4a |
+| `cpp.c17-ranges` | Ranges (C++20) | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | d4edace6e389 |
+| `cpp.c18-fonksiyon-sablonu` | Fonksiyon şablonları (template) | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 9fc20127add9 |
+| `cpp.c18-sinif-sablonu` | Sınıf şablonları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 30659ae2debe |
+| `cpp.c18-concepts` | Concepts (C++20) | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 3 | 30.12.2026 | 35fcdb5cb135 |
+| `cpp.c19-raii` | RAII | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 2f16a14d1cc0 |
+| `cpp.c19-akilli-pointerlar` | Akıllı pointer'lar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 50b3ad657a84 |
+| `cpp.c19-tasima` | Kopyalama ve taşıma (move semantics) | Baştan sona incelendi (yapay zekâ) | cppreference std::move (30.12.2026'da açıldı) | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | d2f035e0d7b4 |
+| `cpp.c19-sifir-uc-bes` | Sıfır, üç ve beş kuralı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 346d9c712a1c |
+| `cpp.c20-auto` | auto ve tür çıkarımı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | c75cdf882c74 |
+| `cpp.c20-structured-binding` | Yapısal bağlama (structured bindings) | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 487a59dfc364 |
+| `cpp.c20-constexpr-consteval` | constexpr ve consteval fonksiyonlar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 3ebd7ac2dcfc |
+| `cpp.c20-span-string-view` | std::span ve std::string_view | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 851e16fec5d9 |
+| `cpp.c20-cpp23` | C++23 ile gelen faydalı özellikler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | a4edef91128c |
+| `cpp.c21-bagli-liste` | Bağlı liste | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 04ad9042d24d |
+| `cpp.c21-yigin-kuyruk` | Yığın ve kuyruk | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 23239d4989b8 |
+| `cpp.c21-agac-temelleri` | Ağaç ve ikili arama ağacı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 3d6b019752ba |
+| `cpp.c21-karma-tablo` | Karma (hash) tablo mantığı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 8c38840b4448 |
+| `cpp.c22-arama` | Arama algoritmaları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 3f236a594e48 |
+| `cpp.c22-siralama` | Sıralama algoritmaları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | dc6dcc7eeae1 |
+| `cpp.c22-karmasiklik` | Temel karmaşıklık analizi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | a95693eeaaf5 |
+| `cpp.c23-coklu-dosya` | Birden çok dosyalı program | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 3 | 30.12.2026 | 4352cce71ee5 |
+| `cpp.c23-tanimsiz-davranis` | Tanımsız davranış ve güvenli kod | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | dc220b089265 |
+| `cpp.c23-kod-duzeni` | Kod düzeni ve C++ Core Guidelines | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 3915349d3a26 |
 | `tsql.t05-ozet-fonksiyonlarinda-null` | Özet fonksiyonlarında NULL | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
 | `tsql.t07-exists-ve-not-exists` | EXISTS ve NOT EXISTS | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
 | `tsql.t11-begin-commit-ve-rollback` | BEGIN, COMMIT ve ROLLBACK | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
@@ -149,76 +219,6 @@ Toplam soru: 1524 · Otomatik denetimde bulgusu olan ders: 0
 - `asm8086.a19-bayrak` Bayrak denetim komutları
 - `asm8086.a19-eszaman` HLT, WAIT, LOCK ve ESC
 - `asm8086.birlesik-ileri` Kesme, G/Ç, BCD ve işlemci denetimi bir arada
-
-### C++
-
-- `cpp.c03-tur-donusumleri` Tür dönüşümleri
-- `cpp.c03-oncelik` Operatör öncelikleri ve değerlendirme sırası
-- `cpp.c04-karsilastirma-mantiksal` Karşılaştırma ve mantıksal operatörler
-- `cpp.c04-if-else` if, else if ve else
-- `cpp.c04-switch-case` switch-case
-- `cpp.c04-kosul-ifadesi` Koşul işleci ?:
-- `cpp.c05-while-dowhile` while ve do-while
-- `cpp.c05-for-dongusu` for döngüsü
-- `cpp.c05-ic-ice-donguler` İç içe döngüler
-- `cpp.c05-break-continue` break ve continue
-- `cpp.c05-dongu-kaliplari` Döngü kalıpları
-- `cpp.c06-diziler` Diziler
-- `cpp.c06-cok-boyutlu-diziler` Çok boyutlu diziler
-- `cpp.c06-karakterler` Karakterler
-- `cpp.c06-string-temel` string ile metin
-- `cpp.c06-getline` getline ile satır okuma
-- `cpp.c07-fonksiyon-temel` Fonksiyonlar
-- `cpp.c07-parametre-donus` Parametreler ve dönüş değerleri
-- `cpp.c07-kapsam-yasam-suresi` Kapsam ve yaşam süresi
-- `cpp.c07-asiri-yukleme` Fonksiyon aşırı yükleme ve varsayılan argüman
-- `cpp.c07-ozyineleme` Özyineleme
-- `cpp.c08-derleyici-iletileri` Derleyici iletilerini okuma
-- `cpp.c08-hata-ayiklayici` Hata ayıklayıcı ile izleme
-- `cpp.c08-assert-ve-test` assert ve basit sınama
-- `cpp.c09-referanslar` Referanslar
-- `cpp.c09-pointer-mantigi` Pointer mantığı
-- `cpp.c09-pointer-dizi` Pointer ve diziler
-- `cpp.c09-const-dogrulugu` const doğruluğu
-- `cpp.c11-struct` struct
-- `cpp.c11-enum` enum ve enum class
-- `cpp.c11-union-variant` union ve std::variant
-- `cpp.c12-sinif-nesne` Sınıflar ve nesneler
-- `cpp.c12-constructor-destructor` Constructor ve destructor
-- `cpp.c12-kapsulleme` Kapsülleme
-- `cpp.c12-statik-uyeler` static üyeler
-- `cpp.c13-kalitim` Kalıtım
-- `cpp.c13-cok-bicimlilik` Çok biçimlilik ve sanal fonksiyonlar
-- `cpp.c13-soyut-sinif` Soyut sınıflar ve arayüzler
-- `cpp.c14-operator-asiri-yukleme` Operatör aşırı yükleme
-- `cpp.c14-karsilastirma-uzay-gemisi` Karşılaştırma ve <=> (C++20)
-- `cpp.c15-istisnalar` Hata ve istisna yönetimi
-- `cpp.c15-hata-stratejileri` Hata bildirme yolları
-- `cpp.c16-vector` vector
-- `cpp.c16-array-deque-list` array, deque ve list
-- `cpp.c16-map` map ve unordered_map
-- `cpp.c16-set` set ve diğer kapsayıcılar
-- `cpp.c17-algoritmalar` Standart algoritmalar
-- `cpp.c17-lambda` Lambda ifadeleri
-- `cpp.c17-ranges` Ranges (C++20)
-- `cpp.c18-fonksiyon-sablonu` Fonksiyon şablonları (template)
-- `cpp.c18-sinif-sablonu` Sınıf şablonları
-- `cpp.c18-concepts` Concepts (C++20)
-- `cpp.c19-raii` RAII
-- `cpp.c19-sifir-uc-bes` Sıfır, üç ve beş kuralı
-- `cpp.c20-auto` auto ve tür çıkarımı
-- `cpp.c20-structured-binding` Yapısal bağlama (structured bindings)
-- `cpp.c20-constexpr-consteval` constexpr ve consteval fonksiyonlar
-- `cpp.c20-cpp23` C++23 ile gelen faydalı özellikler
-- `cpp.c21-bagli-liste` Bağlı liste
-- `cpp.c21-yigin-kuyruk` Yığın ve kuyruk
-- `cpp.c21-agac-temelleri` Ağaç ve ikili arama ağacı
-- `cpp.c21-karma-tablo` Karma (hash) tablo mantığı
-- `cpp.c22-arama` Arama algoritmaları
-- `cpp.c22-siralama` Sıralama algoritmaları
-- `cpp.c22-karmasiklik` Temel karmaşıklık analizi
-- `cpp.c23-coklu-dosya` Birden çok dosyalı program
-- `cpp.c23-kod-duzeni` Kod düzeni ve C++ Core Guidelines
 
 ### SQL ve T-SQL
 

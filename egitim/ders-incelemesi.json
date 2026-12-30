@@ -82,78 +82,130 @@
    "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
   },
   "cpp.c10-bellek-bolgeleri": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+   "kapsam": "tam",
+   "ozet": "62483c5c11bc",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
   },
   "cpp.c10-bellek-hatalari": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+   "kapsam": "tam",
+   "ozet": "1f81d9122c8b",
+   "hata": 4,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: çift silme sorusunda iki doğru seçenek çıkabiliyordu, düzeltildi; auto dönüş türü kabul ediliyor; uyarı sorusunun derleyicisi yazıldı, Clang karşılıkları eklendi"
   },
   "cpp.c10-dinamik-bellek": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+   "kapsam": "tam",
+   "ozet": "37e94afa8969",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
   },
   "cpp.c15-dosya-islemleri": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+   "kapsam": "tam",
+   "ozet": "f85b0909e6fc",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
   },
   "cpp.c17-iterator": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
-    "duzenlendi",
     "insan-bekliyor"
    ],
-   "not": "0128: push_back sonrası bütün iterator'ların geçersiz kalabileceği eklendi."
+   "kapsam": "tam",
+   "ozet": "ea8259366381",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: std::erase_if eklendi; İndis yazımı düzeltildi"
   },
   "cpp.c19-akilli-pointerlar": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+   "kapsam": "tam",
+   "ozet": "50b3ad657a84",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
   },
   "cpp.c19-tasima": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
-    "duzenlendi",
     "insan-bekliyor"
    ],
-   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; taşınmış vector için yanlış genelleme düzeltildi. Alıştırmaların metni ayrıca okunmadı."
+   "kapsam": "tam",
+   "ozet": "d2f035e0d7b4",
+   "hata": 2,
+   "kaynak": "cppreference std::move (30.12.2026'da açıldı)",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: taşınan vector sorusunun yanlış açıklamaları düzeltildi; ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
   },
   "cpp.c20-span-string-view": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+   "kapsam": "tam",
+   "ozet": "851e16fec5d9",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
   },
   "cpp.c23-tanimsiz-davranis": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+   "kapsam": "tam",
+   "ozet": "dc220b089265",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
   },
   "elektronik.e01-guc": {
    "tarih": "2026-12-27",
@@ -436,6 +488,986 @@
    "soru": "Bütün soru kalıpları okundu",
    "gorsel": "Yapılmadı",
    "not": "0136: Yanlış bulunmadı."
+  },
+  "cpp.c03-tur-donusumleri": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "9397ee834f3c",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: Soru, (double)toplam yazımını kabul etmediğini söylemiyordu; istenen yazım soruya eklendi."
+  },
+  "cpp.c03-oncelik": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "cf984ae5304a",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: \"Parantez unutulmuş\" örneği gerçekte fazladan parantez gösteriyordu; örnek düzeltildi."
+  },
+  "cpp.c04-karsilastirma-mantiksal": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "7fd355223450",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: C++20'de altıdan fazla karşılaştırma işleci var; \"altı temel\" yazıldı."
+  },
+  "cpp.c04-if-else": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "4f24786da676",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: Yanlış bulunmadı."
+  },
+  "cpp.c04-switch-case": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "40c8e71ee561",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: Yanlış bulunmadı."
+  },
+  "cpp.c04-kosul-ifadesi": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "7cb308df206b",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: Yanlış seçenek açıklaması eşitlikte sonucun değiştiğini söylüyordu; değişmiyor. Gerçek fark yazıldı."
+  },
+  "cpp.c05-while-dowhile": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "074f6a6a33f3",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: Yanlış bulunmadı."
+  },
+  "cpp.c05-for-dongusu": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "e4758fc8e8a2",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: İpucunda soruda bulunmayan k geçiyordu; seçenek açıklamaları \"8 - 1\", \"8 + 1\" gibi kalıp metinlerdi."
+  },
+  "cpp.c05-ic-ice-donguler": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "e47d99282f76",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: Tuzak açıklamasında tanımsız n vardı."
+  },
+  "cpp.c05-break-continue": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "b335f9877e3a",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: Yanlış bulunmadı."
+  },
+  "cpp.c05-dongu-kaliplari": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "28f6b9270fdc",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: Aynı tohumla zarların her derleyicide aynı geleceği sanılabilirdi; dağıtımın kütüphaneye bağlı olduğu yazıldı."
+  },
+  "cpp.c06-diziler": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "2287b2dc614a",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: \"a[2] 3'e karşılık gelen 3. elemandır\" bozuk cümlesi; tek satırlık girdide \"satırları\" yazımı."
+  },
+  "cpp.c06-cok-boyutlu-diziler": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "de5d5d450173",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: Zor soru t[0][0] için yanıtı kendisinde olan bir örnek üretebiliyordu; üreteç düzeltildi, sürümü 2 oldu."
+  },
+  "cpp.c06-karakterler": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "27e49c5a9f26",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: Soru yanıtlanamayan ikinci bir soru içeriyordu; kaçış dizisi açıklaması yalnız MSVC'yi anlatıyordu."
+  },
+  "cpp.c06-string-temel": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "79aa5d23ad78",
+   "hata": 4,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: s[s.size()] tanımsız denmişti, oysa '\\0' okur; size() bayt sayar; SMS örneği yanıltıcıydı; \"5'te indisinde\" yazımı."
+  },
+  "cpp.c06-getline": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "4117c60fc16e",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: std::stoi(\"42 TL\") istisna fırlatmaz; ilk satır her zaman uzundur sözü boş satırda yanlış."
+  },
+  "cpp.c07-fonksiyon-temel": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "95b808ce25ca",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: Yanlış bulunmadı."
+  },
+  "cpp.c07-parametre-donus": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "ef48cf00cbf6",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: Yanlış bulunmadı."
+  },
+  "cpp.c07-kapsam-yasam-suresi": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "dccfc624ba5b",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "cpp.c07-asiri-yukleme": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "40702af86f95",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: std::max şablon olduğu için aşırı yükleme örneğinden çıkarıldı; çözümdeki bool cümlesi yalnız bool çağrısı varsa gösteriliyor"
+  },
+  "cpp.c07-ozyineleme": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "3024eb1f86b1",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: bozuk cümle düzeltildi"
+  },
+  "cpp.c08-derleyici-iletileri": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "dc924990a0ee",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: PraxByte'ın kullandığı Clang'in iletileri eklendi (iletiler gerçek derleyiciden alındı); uyarı vermeyen kod C4706 örneği diye sunuluyordu, düzeltildi"
+  },
+  "cpp.c08-hata-ayiklayici": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "c0848c5cfa9b",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: yanlış seçeneklere her komutun kendi işini anlatan açıklama yazıldı"
+  },
+  "cpp.c08-assert-ve-test": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "0612977f664c",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "cpp.c09-referanslar": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "f22e343a8a62",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: sorudaki gerçek indis açıklamaya taşındı"
+  },
+  "cpp.c09-pointer-mantigi": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "3e6dc757c9a5",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "cpp.c09-pointer-dizi": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "75c429fec16b",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: indis terimi birleştirildi"
+  },
+  "cpp.c09-const-dogrulugu": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "d807b721f6d0",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "cpp.c11-struct": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "13cb490e1111",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: konuyla ilgisiz ipucu düzeltildi"
+  },
+  "cpp.c11-enum": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "cb54ebc3b924",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: turnike sorusunda hiç jeton atılmayan boş kurgu engellendi"
+  },
+  "cpp.c11-union-variant": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "af16fe94ab02",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "cpp.c12-sinif-nesne": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "6b743f5937bf",
+   "hata": 3,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: bozuk çözüm cümlesi, eksik Türkçe harf ve ilgisiz ipucu düzeltildi"
+  },
+  "cpp.c12-constructor-destructor": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "e03aa743d13f",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: soruda gösterilmeyen sınıfa gönderme kaldırıldı; Clang sıra uyarısı eklendi"
+  },
+  "cpp.c12-kapsulleme": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "9fc4f90a9718",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: protected yanıtını da doğru kılan soru metni netleştirildi"
+  },
+  "cpp.c12-statik-uyeler": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "0b3b2e876ec3",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: bağlayıcı hatasının yalnız üye kullanılınca çıktığı soruya eklendi"
+  },
+  "cpp.c13-kalitim": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "f208c22751c4",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "cpp.c13-cok-bicimlilik": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "b23a62e72039",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: sanal olmayan yıkıcıda tanımsız davranış önce söyleniyor"
+  },
+  "cpp.c13-soyut-sinif": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "1b196016aff3",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ilgisiz ipucu düzeltildi"
+  },
+  "cpp.c14-operator-asiri-yukleme": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "bd1dd5f41a95",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "cpp.c14-karsilastirma-uzay-gemisi": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "bc0ac0225b19",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "cpp.c15-istisnalar": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "45a087ad5e70",
+   "hata": 4,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: catch (...) ve yeniden fırlatma anlatıma eklendi; çözüm cümlesi ve iki ipucu düzeltildi"
+  },
+  "cpp.c15-hata-stratejileri": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "025c139de618",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: [[nodiscard]] ayrımı eklendi; ilgisiz ipucu düzeltildi"
+  },
+  "cpp.c16-vector": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "9e3a01830f2e",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: çözüm cümlesi netleştirildi"
+  },
+  "cpp.c16-array-deque-list": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "cfbfc1e0c311",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: vector ile ilgili yanlış izlenim veren izleme notu düzeltildi"
+  },
+  "cpp.c16-map": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "aba4b8632925",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: metin anahtarların karakter kodu sırası ve Türkçe harflerin yeri yazıldı; kod içi eğik tırnak düzeltildi"
+  },
+  "cpp.c16-set": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "1c60fbf81066",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "cpp.c17-algoritmalar": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "1dc44041e4f0",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: soruya uymayan ipuçları düzeltildi; ranges::sort kabul ediliyor"
+  },
+  "cpp.c17-lambda": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "0a92d2361541",
+   "hata": 5,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: karşılaştırıcıda eşitlik kuralı ve mutable eklendi; soru metniyle çelişen kabul listesi, eksik bağlam ve ipucu düzeltildi"
+  },
+  "cpp.c17-ranges": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "d4edace6e389",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ilgisiz ipucu düzeltildi"
+  },
+  "cpp.c18-fonksiyon-sablonu": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "9fc20127add9",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: hitap biçimi düzeltildi"
+  },
+  "cpp.c18-sinif-sablonu": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "30659ae2debe",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ilgisiz ipucu düzeltildi"
+  },
+  "cpp.c18-concepts": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "35fcdb5cb135",
+   "hata": 3,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: örnek ifadesi ve iki ipucu düzeltildi"
+  },
+  "cpp.c19-raii": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "2f16a14d1cc0",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c19-sifir-uc-bes": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "346d9c712a1c",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c20-auto": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "c75cdf882c74",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c20-structured-binding": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "487a59dfc364",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: terim birliği sağlandı; ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c20-constexpr-consteval": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "3ebd7ac2dcfc",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c20-cpp23": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "a4edef91128c",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c21-bagli-liste": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "04ad9042d24d",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c21-yigin-kuyruk": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "23239d4989b8",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: boş yığın ifadesi düzeltildi; ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c21-agac-temelleri": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "3d6b019752ba",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c21-karma-tablo": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "8c38840b4448",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c22-arama": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "3f236a594e48",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: iki soru ifadesi netleştirildi; ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c22-siralama": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "dc6dcc7eeae1",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: seçmeli sıralama tarifi düzeltildi; ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c22-karmasiklik": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "a95693eeaaf5",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c23-coklu-dosya": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "4352cce71ee5",
+   "hata": 3,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: bağlayıcı ileti metninin araca göre değiştiği yazıldı, inline sorusu netleştirildi; ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c23-kod-duzeni": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "3915349d3a26",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
+  },
+  "cpp.c07-ad-alanlari": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "ecf56b679212",
+   "hata": 0,
+   "kaynak": "cppreference (30.12.2026'da açıldı): namespace",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: yeni ders; tam okundu"
+  },
+  "cpp.c16-oncelikli-kuyruk": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "1035ac8cf500",
+   "hata": 0,
+   "kaynak": "cppreference (30.12.2026'da açıldı): priority_queue, multiset",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: yeni ders; tam okundu"
+  },
+  "cpp.c17-fonksiyon-nesneleri": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "f04f20eafd4a",
+   "hata": 0,
+   "kaynak": "cppreference (30.12.2026'da açıldı): std::function, lambda",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: yeni ders; tam okundu"
   }
  },
  "kodDenetimi": {}

@@ -760,7 +760,7 @@ const cokBicimlilik: LessonContent = {
     {
       heading: "Sanal destructor",
       paragraphs: [
-        "Bir nesne taban sınıf pointer'ı üzerinden delete ile siliniyorsa taban sınıfın destructor'ı virtual olmalıdır. Değilse yalnız taban kısmın destructor'ı çalışır, türetilmiş kısmın kaynakları temizlenmez; bu tanımsız davranıştır. C++ Core Guidelines C.35: taban sınıf destructor'ı ya public ve virtual ya da protected olmalıdır.",
+        "Bir nesne taban sınıf pointer'ı üzerinden delete ile siliniyorsa taban sınıfın destructor'ı virtual olmalıdır. Değilse davranış tanımsızdır; çoğu zaman yalnız taban kısmın destructor'ı çalışır ve türetilmiş kısmın kaynakları temizlenmez. C++ Core Guidelines C.35: taban sınıf destructor'ı ya public ve virtual ya da protected olmalıdır.",
       ],
       code: [
         "class Taban {",
@@ -1722,6 +1722,7 @@ const soyutSinif: LessonContent = {
               },
               {
                 p: "Soyut sınıfın kurucusu olabilir mi?",
+                h: "Türetilmiş nesne kurulurken taban kısmını kim başlatır?",
                 a: "Evet; türetilmiş nesne kurulurken taban kısmı başlatmak için çalışır",
                 w: {
                   "Hayır, soyut sınıfın kurucusu olamaz":

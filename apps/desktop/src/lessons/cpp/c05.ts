@@ -693,15 +693,15 @@ const FOR_TRACE = prog([
 const OFF_BY_ONE: { code: string; why: string }[] = [
   {
     code: "for (int i = 1; i < N; i++)",
-    why: "i < N son değeri (N) dışarıda bırakır; 1'den N - 1'e kadar yazar.",
+    why: "i < N son değeri (N) dışarıda bırakır; ekrana yazılan son sayı bir eksik kalır.",
   },
   {
     code: "for (int i = 0; i <= N; i++)",
-    why: "0'dan başlar ve son değer olarak N de yazılır; toplam N + 1 sayı yazar.",
+    why: "0'dan başlar ve son değer olarak N de yazılır; baştaki 0 fazladır.",
   },
   {
     code: "for (int i = 0; i < N; i++)",
-    why: "0'dan N - 1'e kadar yazar; sayı adedi doğru ama değerler bir eksik.",
+    why: "0'dan başlar ve N değerine ulaşmadan durur; sayı adedi doğru ama her değer bir eksiktir.",
   },
   {
     code: "for (int i = 1; i <= N; i--)",
@@ -1098,7 +1098,9 @@ const forDongusu: LessonContent = {
             [
               `i ${vals.join(", ")} değerlerini alır; ${(vals.at(-1) as number) - k} >= ${lo} yanlış olunca döngü biter.`,
             ],
-            ["Her turdan sonra i, k kadar azalır."],
+            [
+              "Her turdan sonra i ne kadar azalıyor? Koşulun yanlış olduğu ilk değere kadar yaz.",
+            ],
           );
         },
       },
@@ -1764,7 +1766,8 @@ const icIce: LessonContent = {
             traps: [
               {
                 values: { sayac: n * n },
-                message: "İç döngü her seferinde n değil, i kez döner.",
+                message:
+                  "İç döngü her seferinde aynı sayıda dönmez; i kaçsa o kadar döner.",
               },
             ],
             hints: ["i = 1'de 1, i = 2'de 2... tur."],

@@ -454,6 +454,8 @@ class CppIzleyici extends Izleyici {
 
   protected override tara(): void {
     const { t } = this;
+    /** Açık ad alanlarının kapanışı. İçlerindeki değişken yalın adıyla main'den görünmez, bu yüzden izlenmez. */
+    let alanSonu = -1;
     for (let i = 0; i < t.length; ) {
       const s = this.s(i);
       if (t[i]?.tur === "yonerge" || s === "}" || s === ";") {
@@ -464,7 +466,11 @@ class CppIzleyici extends Izleyici {
         const k = this.bul(i, t.length, ";");
         let j = i;
         while (j < t.length && this.s(j) !== "{") j++;
-        i = k >= 0 && k < j ? k + 1 : j + 1;
+        if (k >= 0 && k < j) i = k + 1;
+        else {
+          alanSonu = Math.max(alanSonu, this.es(j));
+          i = j + 1;
+        }
         continue;
       }
       let n = i;
@@ -483,7 +489,8 @@ class CppIzleyici extends Izleyici {
         i = sablon || this.atlanir(n, j) ? this.es(j) + 1 : this.islev(n, j);
         continue;
       }
-      const g = sablon || this.anaVar ? null : this.bildirim(n, j);
+      const g =
+        sablon || this.anaVar || i < alanSonu ? null : this.bildirim(n, j);
       if (g && !g.nitelikler.has("extern"))
         for (const b of g.bildirimler)
           this.genel.push(`${this.kayit(this.genel.length, b, false)};`);

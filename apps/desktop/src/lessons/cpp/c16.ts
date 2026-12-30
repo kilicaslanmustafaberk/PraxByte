@@ -8,6 +8,7 @@ import type { LessonContent } from "../types.ts";
 import { generator, int, pick } from "../types.ts";
 import type { Q } from "./common.ts";
 import { at, concept, core, outEx, prog, ref, st } from "./common.ts";
+import { oncelikliKuyruk } from "./ekDersler.ts";
 
 const VEC = ["#include <iostream>", "#include <vector>"];
 const VECS = ["#include <iostream>", "#include <string>", "#include <vector>"];
@@ -405,7 +406,9 @@ const vector: LessonContent = {
               VEC,
             ),
             [`${[...rest, 0].join(" ")} `],
-            [`${k} kez pop_back son elemanları sildi, sonra 0 sona eklendi.`],
+            [
+              `pop_back ${k} kez çağrıldı ve her seferinde sondaki elemanı sildi; ardından 0 sona eklendi.`,
+            ],
             ["pop_back her seferinde sondaki elemanı siler."],
           );
         },
@@ -687,7 +690,7 @@ const arrayDequeList: LessonContent = {
         at(DQ_TRACE, "sira.push_front(1);"),
         { "sira.size()": "3", "sira.front()": "1", "sira.back()": "3" },
         [],
-        "1 başa eklendi: [1, 2, 3]. vector bunu yapamaz.",
+        "1 başa eklendi: [1, 2, 3]. vector'de push_front yoktur.",
       ),
       st(
         at(DQ_TRACE, "sira.pop_back();"),
@@ -1105,7 +1108,7 @@ const map: LessonContent = {
     {
       heading: "std::map",
       paragraphs: [
-        "std::map<std::string, int> anahtarı string, değeri int olan bir eşlemedir. Anahtarlar benzersizdir ve map onları her zaman sıralı (küçükten büyüğe, metinlerde alfabetik) tutar. Her kayıt bir çifttir (std::pair): first anahtar, second değerdir.",
+        "std::map<std::string, int> anahtarı string, değeri int olan bir eşlemedir. Anahtarlar benzersizdir ve map onları her zaman sıralı (küçükten büyüğe, metinlerde karakter kodu sırasıyla) tutar. Bu sıra küçük İngilizce harflerde alfabetiktir; büyük harfler küçüklerden önce, ç ve ş gibi harfler z'den sonra gelir. Her kayıt bir çifttir (std::pair): first anahtar, second değerdir.",
       ],
     },
     {
@@ -2213,4 +2216,5 @@ export const LESSONS: Record<string, LessonContent> = {
   [arrayDequeList.id]: arrayDequeList,
   [map.id]: map,
   [setLesson.id]: setLesson,
+  [oncelikliKuyruk.id]: oncelikliKuyruk,
 };

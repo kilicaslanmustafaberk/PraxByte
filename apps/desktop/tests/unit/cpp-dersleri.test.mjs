@@ -25,8 +25,8 @@ const topics = cppDoc.seviyeler.flatMap((s) =>
   s.moduller.flatMap((m) => m.konular),
 );
 
-test("87 C++ dersi müfredat sırasında ve kimlikleri 8086 derslerinden ayrı", () => {
-  assert.equal(cpp.length, 87);
+test("90 C++ dersi müfredat sırasında ve kimlikleri 8086 derslerinden ayrı", () => {
+  assert.equal(cpp.length, 90);
   assert.deepEqual(
     cpp.map((m) => m.id),
     topics.map((t) => t.uygulamaDersi),

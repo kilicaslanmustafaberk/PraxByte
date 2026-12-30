@@ -65,7 +65,7 @@ const karsilastirma: LessonContent = {
     {
       heading: "Karşılaştırma işleçleri",
       paragraphs: [
-        "C++'ta altı karşılaştırma işleci (comparison operator) vardır: < küçük, <= küçük veya eşit, > büyük, >= büyük veya eşit, == eşit, != eşit değil. Sonuçları bool türündedir: true (doğru) ya da false (yanlış).",
+        "C++'ta altı temel karşılaştırma işleci (comparison operator) vardır: < küçük, <= küçük veya eşit, > büyük, >= büyük veya eşit, == eşit, != eşit değil. Sonuçları bool türündedir: true (doğru) ya da false (yanlış).",
         "Eşitlik için iki eşittir (==) yazılır. Tek eşittir (=) atamadır; karıştırmak en sık yapılan hatalardandır.",
         "std::cout bir bool değeri varsayılan olarak 1 (true) ya da 0 (false) diye yazar. Karşılaştırma << ile yazdırılırken parantez içine alınmalıdır, çünkü << işleci < işlecinden önce uygulanır.",
       ],
@@ -2082,7 +2082,7 @@ const kosulIfadesi: LessonContent = {
               choice(r, "Eşdeğer", right, {
                 [`if (${v} > ${n}) { x = -1; } else { x = 1; }`]:
                   "Değerler yer değiştirmiş: koşul doğruyken ? işaretinden hemen sonraki değer (1) seçilmelidir.",
-                [`if (${v} < ${n}) { x = 1; } else { x = -1; }`]: `Koşul tersine çevrilmiş; ${v} = ${n} için de sonuç değişir.`,
+                [`if (${v} < ${n}) { x = 1; } else { x = -1; }`]: `Karşılaştırmanın yönü ters: ${v} = ${n + 5} için x 1 olmalıyken bu kod -1 verir.`,
                 [`if (${v} > ${n}) { x = 1; }`]:
                   "else kolu eksik: koşul yanlışken x'e -1 verilmez.",
               }),

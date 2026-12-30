@@ -66,7 +66,7 @@ export const DERSLER_EN_CPP12: Record<string, DersCevirisi> = {
       [
         "Several catch blocks",
         [
-          "catch blocks are tried from top to bottom; the first one that fits runs. That is why special types are written before the general std::exception.",
+          "catch blocks are tried from top to bottom; the first one that fits runs. That is why special types are written before the general std::exception. catch (...) catches every exception, whatever its type; if you write it, put it last. Writing only throw; in a catch block throws the caught exception again to the level above.",
         ],
       ],
       [
@@ -135,7 +135,7 @@ export const DERSLER_EN_CPP12: Record<string, DersCevirisi> = {
       [
         "Return codes",
         [
-          "The oldest way: the function returns a bool (or an error number) that says whether it succeeded and writes the result into a reference parameter. It is simple, but the caller can forget to check the return value; by default the compiler does not warn.",
+          "The oldest way: the function returns a bool (or an error number) that says whether it succeeded and writes the result into a reference parameter. It is simple, but the caller can forget to check the return value; the compiler does not warn unless the function is marked [[nodiscard]].",
         ],
       ],
       [
@@ -434,7 +434,7 @@ export const DERSLER_EN_CPP12: Record<string, DersCevirisi> = {
       [
         "std::map",
         [
-          "std::map<std::string, int> is a map whose key is a string and whose value is an int. Keys are unique, and map always keeps them sorted (from small to large, texts in the order of their characters). Every record is a pair (std::pair): first is the key and second the value.",
+          "std::map<std::string, int> is a map whose key is a string and whose value is an int. Keys are unique, and map always keeps them sorted (from small to large, texts in the order of their character codes). For lowercase English letters this order is alphabetical; capital letters come before small ones, and letters outside the English alphabet come after z. Every record is a pair (std::pair): first is the key and second the value.",
         ],
       ],
       [

@@ -285,7 +285,7 @@ async function ilerleme() {
 		await t.bekle(`${kart}?.textContent.includes("Tamamlandı")`);
 		await t.tikla(`document.querySelector("#pb-sekme-genel")`);
 		await t.tikla(`[...document.querySelectorAll(".pb-araclar button")].find((b) => b.innerText.startsWith("İlerleme"))`);
-		await t.bekle(`document.querySelector(".pb-dil-karti[aria-pressed=true]")?.innerText.includes("1 / 87 ders tamamlandı (%1)")`);
+		await t.bekle(`document.querySelector(".pb-dil-karti[aria-pressed=true]")?.innerText.includes("1 / 90 ders tamamlandı (%1)")`);
 		await t.cek(join(ekran, "ilerleme.png"));
 		await t.boyut(700, 900);
 		await bekletme(200);

@@ -798,6 +798,14 @@
      "uygulamaDersi": "cpp.c07-ozyineleme",
      "sonDegisiklik": "2026-12-20"
     },
+    "cpp.C07.ad-alanlari": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c07-ad-alanlari",
+     "sonDegisiklik": "2026-12-30"
+    },
     "cpp.C08.derleyici-iletileri": {
      "asama": "test-ediliyor",
      "icerikSurumu": 1,
@@ -1030,6 +1038,14 @@
      "uygulamaDersi": "cpp.c16-set",
      "sonDegisiklik": "2026-12-20"
     },
+    "cpp.C16.oncelikli-kuyruk": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c16-oncelikli-kuyruk",
+     "sonDegisiklik": "2026-12-30"
+    },
     "cpp.C17.iterator": {
      "asama": "test-ediliyor",
      "icerikSurumu": 1,
@@ -1053,6 +1069,14 @@
      "alistirma": "hazir",
      "uygulamaDersi": "cpp.c17-lambda",
      "sonDegisiklik": "2026-12-20"
+    },
+    "cpp.C17.fonksiyon-nesneleri": {
+     "asama": "test-ediliyor",
+     "icerikSurumu": 1,
+     "teknikDogrulama": "derleyici-sinandi",
+     "alistirma": "hazir",
+     "uygulamaDersi": "cpp.c17-fonksiyon-nesneleri",
+     "sonDegisiklik": "2026-12-30"
     },
     "cpp.C17.ranges": {
      "asama": "test-ediliyor",

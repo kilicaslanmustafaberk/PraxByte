@@ -760,7 +760,7 @@ const istisnalar: LessonContent = {
     {
       heading: "Birden çok catch",
       paragraphs: [
-        "catch blokları yukarıdan aşağıya denenir; ilk uyan çalışır. Bu yüzden özel türler genel std::exception'dan önce yazılır.",
+        "catch blokları yukarıdan aşağıya denenir; ilk uyan çalışır. Bu yüzden özel türler genel std::exception'dan önce yazılır. catch (...) ise türü ne olursa olsun her istisnayı yakalar; yazılacaksa en sona konur. Bir catch bloğunda yalnız throw; yazmak, yakalanan istisnayı yukarıdaki kata yeniden fırlatır.",
       ],
       code: prog(
         [
@@ -936,6 +936,7 @@ const istisnalar: LessonContent = {
               },
               {
                 p: "e.what() ne döndürür?",
+                h: "throw satırında parantez içine ne yazılıyor?",
                 a: "İstisna oluşturulurken verilen ileti metnini",
                 w: {
                   "Hatanın satır numarasını": "Satır bilgisi taşımaz.",
@@ -1029,7 +1030,7 @@ const istisnalar: LessonContent = {
             ),
             [out],
             [
-              "catch blokları sırayla denenir; istisnanın türüne uyan ilk blok çalışır. runtime_error için özel blok olmadığından std::exception bloğu yakalar.",
+              "catch blokları sırayla denenir; istisnanın türüne uyan ilk blok çalışır. Özel bloğu olmayan bir tür, örneğin runtime_error, std::exception bloğunda yakalanır.",
             ],
             ["Fırlatılan türe bak."],
           );
@@ -1260,6 +1261,7 @@ const istisnalar: LessonContent = {
               },
               {
                 p: "Kullanıcının menüde yanlış tuşa basması için hangisi uygundur?",
+                h: "Bu durum beklenmedik mi, yoksa sık yaşanan olağan bir durum mu?",
                 a: "if ile denetleyip yeniden sormak",
                 w: {
                   "throw std::runtime_error":
@@ -1317,7 +1319,7 @@ const hataStratejileri: LessonContent = {
     {
       heading: "Dönüş kodu",
       paragraphs: [
-        "En eski yol: fonksiyon başarılı olup olmadığını bool (ya da hata numarası) olarak döndürür, sonucu bir referans parametreye yazar. Basittir ama çağıran dönüş değerini denetlemeyi unutabilir; derleyici uyarmaz.",
+        "En eski yol: fonksiyon başarılı olup olmadığını bool (ya da hata numarası) olarak döndürür, sonucu bir referans parametreye yazar. Basittir ama çağıran dönüş değerini denetlemeyi unutabilir; fonksiyon [[nodiscard]] ile işaretlenmedikçe derleyici uyarmaz.",
       ],
       code: fprog(
         [
@@ -1857,6 +1859,7 @@ const hataStratejileri: LessonContent = {
               },
               {
                 p: "std::expected hangi C++ sürümüyle geldi?",
+                h: "PraxByte'ın kullandığı C++20 ile derlenmiyor.",
                 a: "C++23",
                 w: {
                   "C++11": "C++11'de yoktu.",

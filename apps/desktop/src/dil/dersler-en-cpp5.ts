@@ -221,7 +221,7 @@ export const DERSLER_EN_CPP5: Record<string, DersCevirisi> = {
       ],
     ],
     gercek: [
-      "Spreadsheet formulas follow precedence rules too; a discount formula with parentheses in the wrong place makes the whole report wrong.",
+      "Spreadsheet formulas follow precedence rules too; a discount formula with forgotten parentheses (fiyat * 100 - oran / 100 instead of fiyat * (100 - oran) / 100) makes the whole report wrong.",
       "In code reviews, adding parentheses to long expressions is a common request; the aim is to protect the human reader from a mistake, not the compiler.",
     ],
     notlar: [

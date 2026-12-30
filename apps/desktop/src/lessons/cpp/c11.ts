@@ -368,7 +368,11 @@ const structDers: LessonContent = {
             prompt: q.p,
             code: [],
             questions: [choice(r, "Cevap", q.a, q.w)],
-            hints: ["Nesne için nokta, pointer için ok."],
+            hints: [
+              q.p.startsWith("struct")
+                ? "Tanımın en sonundaki karaktere bak."
+                : "Nesne için nokta, pointer için ok.",
+            ],
             solution: [q.a],
           };
         },
@@ -530,7 +534,7 @@ const structDers: LessonContent = {
             ),
             [`${names[best]} ${ps[best]}`],
             [
-              "Fonksiyon en yüksek puanın indeksini döndürür; eşitlikte ilk bulunan kalır (> kullanıldığı için).",
+              "Fonksiyon en yüksek puanın indisini döndürür; eşitlikte ilk bulunan kalır (> kullanıldığı için).",
             ],
             ["Karşılaştırma d[i].puan > d[en].puan"],
           );
@@ -1013,11 +1017,12 @@ const enumDers: LessonContent = {
         },
       },
     ]),
-    generator("zor-enum", 1, "Zor", [
+    generator("zor-enum", 2, "Zor", [
       {
         name: "durum makinesi",
         make: (r) => {
           const events = Array.from({ length: 4 }, () => int(r, 0, 1));
+          if (!events.includes(1)) events[int(r, 0, 2)] = 1;
           const names = ["Kilitli", "Acik"];
           let s = 0;
           let coins = 0;

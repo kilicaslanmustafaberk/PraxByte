@@ -396,7 +396,7 @@ export const DERSLER_EN_CPP15: Record<string, DersCevirisi> = {
         [
           'Your code editor shows an unclosed bracket at once. It does this with a stack: the bracket opened last must be closed first. The rule "last in, first out" arises here by itself.',
           "When an opening bracket comes, the closing one expected is put on the stack. When a closing bracket comes, it is compared with the top of the stack. Three errors are caught separately: a closing bracket while the stack is empty, one that does not match the top, and brackets left on the stack when the text ends.",
-          "The check with empty() comes before the call of top(). Calling top() on an empty stack is undefined behaviour; the program often crashes and sometimes gives a wrong result. With a queue the text ([)] would count as correct, because the first one opened would be the first one closed.",
+          "The check with empty() comes before the call of top(). Calling top() on an empty stack is undefined behaviour; the program may crash or go on with a wrong result. With a queue the text ([)] would count as correct, because the first one opened would be the first one closed.",
         ],
       ],
     ],

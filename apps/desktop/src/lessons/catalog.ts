@@ -2884,6 +2884,15 @@ export const CATALOG: LessonMeta[] = [
   ),
   lesson(
     "Temel",
+    "C07",
+    "Fonksiyonlar",
+    "cpp.c07-ad-alanlari",
+    "Ad alanları",
+    "Ad çakışmasını ad alanıyla önlemeyi, :: ve using kullanımını ve belirsiz çağrının neden derlenmediğini öğren.",
+    CPP,
+  ),
+  lesson(
+    "Temel",
     "C08",
     "Hata ayıklama temelleri",
     "cpp.c08-derleyici-iletileri",
@@ -3145,6 +3154,15 @@ export const CATALOG: LessonMeta[] = [
   ),
   lesson(
     "Orta",
+    "C16",
+    "STL kapsayıcıları",
+    "cpp.c16-oncelikli-kuyruk",
+    "Öncelikli kuyruk",
+    "std::priority_queue ile en büyük ya da en önemli elemanı önce almayı, sıralamayı değiştirmeyi ve kendi türünü önceliklendirmeyi öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
     "C17",
     "Iterator, algoritmalar ve lambda",
     "cpp.c17-iterator",
@@ -3168,6 +3186,15 @@ export const CATALOG: LessonMeta[] = [
     "cpp.c17-lambda",
     "Lambda ifadeleri",
     "Lambda yazımını, değerle ve referansla yakalamayı, lambdaları algoritmalarla kullanmayı ve sallanan yakalamanın tehlikesini öğren.",
+    CPP,
+  ),
+  lesson(
+    "Orta",
+    "C17",
+    "Iterator, algoritmalar ve lambda",
+    "cpp.c17-fonksiyon-nesneleri",
+    "Fonksiyon nesneleri ve std::function",
+    "Bir işi değişkende saklamayı, operator() ile bilgi tutan nesne yazmayı ve geri çağrılar için std::function seçmeyi öğren.",
     CPP,
   ),
   lesson(

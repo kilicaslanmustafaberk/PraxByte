@@ -9,8 +9,8 @@ export const EK: Record<string, Ek[]> = {
     {
       heading: "Karşılaştırmaları saymak",
       paragraphs: [
-        "Seçmeli sıralama dizinin ne kadar düzenli olduğuna bakmaz: n öge için her zaman n × (n − 1) / 2 karşılaştırma yapar. Eklemeli sıralama ise yerinde duran ögede hemen durur. Bu yüzden neredeyse sıralı veride çok daha az iş yapar.",
-        "Aşağıdaki program sekiz ögeli iki diziyi eklemeli sıralamayla sıralar ve karşılaştırmaları sayar. Seçmeli sıralama ikisinde de 28 karşılaştırma yapardı.",
+        "Seçmeli sıralama dizinin ne kadar düzenli olduğuna bakmaz: n öğe için her zaman n × (n − 1) / 2 karşılaştırma yapar. Eklemeli sıralama ise yerinde duran öğede hemen durur. Bu yüzden neredeyse sıralı veride çok daha az iş yapar.",
+        "Aşağıdaki program sekiz öğeli iki diziyi eklemeli sıralamayla sıralar ve karşılaştırmaları sayar. Seçmeli sıralama ikisinde de 28 karşılaştırma yapardı.",
       ],
       code: kod(`
         #include <iostream>
@@ -118,7 +118,7 @@ export const EK: Record<string, Ek[]> = {
           [
             "Değişen boyutta dizi",
             "std::vector",
-            "Ögeleri yıkar, belleği bırakır",
+            "Öğeleri yıkar, belleği bırakır",
           ],
           ["Tek nesne", "std::unique_ptr", "Nesneyi siler"],
           [
@@ -227,7 +227,7 @@ export const EK: Record<string, Ek[]> = {
     {
       heading: "Son üç işlemi saklamak",
       paragraphs: [
-        "Bir uygulamada “son kullanılanlar” listesi tutulacak. Yeni kayıt sona eklenir, sınır aşılınca en eskisi baştan silinir. vector ile baştan silmek kalan bütün ögeleri bir yer kaydırır; deque iki uçta da hızlıdır.",
+        "Bir uygulamada “son kullanılanlar” listesi tutulacak. Yeni kayıt sona eklenir, sınır aşılınca en eskisi baştan silinir. vector ile baştan silmek kalan bütün öğeleri bir yer kaydırır; deque iki uçta da hızlıdır.",
       ],
       code: kod(`
         #include <deque>
@@ -247,7 +247,7 @@ export const EK: Record<string, Ek[]> = {
     {
       heading: "Dolaşırken silmek",
       paragraphs: [
-        "erase, silinen ögenin iterator’ını geçersiz kılar. Döngü o iterator’ı artırırsa davranış tanımsızdır. Doğru yol, erase’in döndürdüğü iterator’ı kullanmaktır: o, silinenden sonraki ögeyi gösterir.",
+        "erase, silinen öğenin iterator’ını geçersiz kılar. Döngü o iterator’ı artırırsa davranış tanımsızdır. Doğru yol, erase’in döndürdüğü iterator’ı kullanmaktır: o, silinenden sonraki öğeyi gösterir.",
         "Bu yüzden artırma for satırına değil, yalnız silme yapılmayan dala yazılır. auto, it değişkeninin uzun iterator türünü derleyiciye buldurur.",
       ],
       code: kod(`
@@ -299,7 +299,7 @@ export const EK: Record<string, Ek[]> = {
     {
       heading: "Yinelenen numarayı yakalamak",
       paragraphs: [
-        "insert bir çift döndürür: ikinci değer, ögenin gerçekten eklenip eklenmediğini söyler. Böylece önce contains ile aramaya, sonra eklemeye gerek kalmaz; tek arama ikisini de yapar.",
+        "insert bir çift döndürür: ikinci değer, öğenin gerçekten eklenip eklenmediğini söyler. Böylece önce contains ile aramaya, sonra eklemeye gerek kalmaz; tek arama ikisini de yapar.",
       ],
       code: kod(`
         #include <iostream>
@@ -491,7 +491,7 @@ export const EK: Record<string, Ek[]> = {
     {
       heading: "Döngüde auto, auto& ve const auto&",
       paragraphs: [
-        "auto türü bulur, ama referansı kendiliğinden eklemez. for (auto x : v) her ögenin kopyasını alır; kopyayı değiştirmek listeyi etkilemez. Ögenin kendisini değiştirmek için auto& yazılır.",
+        "auto türü bulur, ama referansı kendiliğinden eklemez. for (auto x : v) her öğenin kopyasını alır; kopyayı değiştirmek listeyi etkilemez. Öğenin kendisini değiştirmek için auto& yazılır.",
         "Yalnız okuyacaksan const auto& iyi bir alışkanlıktır: kopya oluşmaz ve yanlışlıkla değiştirme derlenmez. int gibi küçük türlerde düz auto da uygundur.",
       ],
       code: kod(`

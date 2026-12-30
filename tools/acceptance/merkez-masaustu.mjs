@@ -65,10 +65,10 @@ try {
 	await sleep(500);
 	const sayi = tamam.filter((l) => l.course.id === "cpp").length;
 	await git({});
-	await bekle(`${q('.pb-egitim-karti[data-egitim="cpp"]')}.innerText.includes("${sayi} / 87")`);
+	await bekle(`${q('.pb-egitim-karti[data-egitim="cpp"]')}.innerText.includes("${sayi} / 90")`);
 	await bekle(`${q(".pb-devam")}?.innerText.includes("for döngüsü")`);
 	await cek("egitimler");
-	gecti(`ilerleme gerçek işaretlerden gelir (${sayi} / 87); kaldığın yer for döngüsü`);
+	gecti(`ilerleme gerçek işaretlerden gelir (${sayi} / 90); kaldığın yer for döngüsü`);
 
 	for (const [e, s, ad] of [["cpp", "genel", "merkez-cpp"], ["cpp", "dersler", "merkez-cpp-dersler"], ["cpp", "harita", "harita-cpp"], ["cpp", "projeler", "merkez-cpp-projeler"], ["asm8086", "genel", "merkez-assembly"], ["asm8086", "harita", "harita-assembly"], ["tsql", "genel", "merkez-sql"], ["tsql", "tekrar", "merkez-sql-tekrar"]]) {
 		await git({ egitim: e, sekme: s });

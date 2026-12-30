@@ -342,7 +342,7 @@ const sinifNesne: LessonContent = {
             ),
             [`${a % 2} ${a} ${b % 2} ${b}`],
             [
-              `x ${ek(a, "i")} kez, y ${ek(b, "i")} kez basıldı; tek sayıda basış lambayı açık bırakır. bool yazılınca 1 ya da 0 görünür.`,
+              `x lambasına ${a} kez, y lambasına ${b} kez basıldı; tek sayıda basış lambayı açık bırakır. bool yazılınca 1 ya da 0 görünür.`,
             ],
             ["Her nesne kendi acik ve kullanim üyelerini taşır."],
           );
@@ -388,7 +388,11 @@ const sinifNesne: LessonContent = {
             prompt: q.p,
             code: [],
             questions: [choice(r, "Cevap", q.a, q.w)],
-            hints: ["Sınıf kalıp, nesne üründür."],
+            hints: [
+              q.p.startsWith("struct")
+                ? "İkisinde de veri ve fonksiyon olabilir; etiket yazılmazsa ne olduğuna bak."
+                : "Sınıf kalıp, nesne üründür.",
+            ],
             solution: [q.a],
           };
         },
@@ -402,7 +406,7 @@ const sinifNesne: LessonContent = {
           return {
             kind: "fill",
             title: "Metodu çağır",
-            prompt: `t nesnesinin sicakligi ${ek(v, "e")} ayarlansın.`,
+            prompt: `t nesnesinin hedef sıcaklığı ${ek(v, "e")} ayarlansın.`,
             code: fprog(
               [
                 "class Termostat {",
@@ -1117,7 +1121,7 @@ const constructorDestructor: LessonContent = {
             ),
             [`${v * 10} ${v}`],
             [
-              "Üyeler sınıftaki bildirim sırasıyla (önce a, sonra b) başlatılır; liste sırası bunu değiştirmez. Burada a, b'ye dayanmadığı için sonuç güvenlidir. MSVC sıra farkı için uyarı vermez ama bazı derleyiciler verir.",
+              "Üyeler sınıftaki bildirim sırasıyla (önce a, sonra b) başlatılır; liste sırası bunu değiştirmez. Burada a, b'ye dayanmadığı için sonuç güvenlidir. Clang bu sıra farkını -Wreorder-ctor uyarısıyla bildirir; MSVC'de uyarı (C5038) varsayılan olarak kapalıdır.",
             ],
             ["Her üye kendi ifadesiyle kurulur."],
           );
@@ -1232,7 +1236,7 @@ const constructorDestructor: LessonContent = {
               },
             },
             {
-              p: "Yukarıdaki sınıfa P p; yazılabilmesi için en kısa ekleme hangisi?",
+              p: "class P { public: P(int a) {} }; sınıfıyla P p; yazılabilmesi için en kısa ekleme hangisi?",
               a: "P() = default;",
               w: {
                 "void P();": "Constructor'ın dönüş türü olmaz.",
@@ -1561,7 +1565,7 @@ const kapsulleme: LessonContent = {
           return {
             kind: "fill",
             title: "Gizle",
-            prompt: "sifre üyesi sınıf dışından görülmesin.",
+            prompt: "sifre üyesine yalnız sınıfın kendisi erişebilsin.",
             code: fprog(
               [
                 "class Kasa {",
@@ -1584,6 +1588,12 @@ const kapsulleme: LessonContent = {
                 blank: 0,
                 values: ["public"],
                 message: "public üyeye herkes erişebilir; şifre gizlenmez.",
+              },
+              {
+                blank: 0,
+                values: ["protected"],
+                message:
+                  "protected üyeye bu sınıftan türetilen sınıflar da erişebilir; yalnız sınıfın kendisi için private gerekir.",
               },
             ],
             hints: ["Yalnız sınıfın kendisi erişebilsin."],
@@ -2264,7 +2274,7 @@ const statikUyeler: LessonContent = {
               },
             },
             {
-              p: "static int sayac; sınıfta bildirildi ama hiçbir yerde tanımlanmadı (C++17 öncesi yöntem). Sonuç?",
+              p: "static int sayac; sınıfta bildirildi, program onu kullanıyor ama hiçbir .cpp dosyasında tanımlanmadı. Sonuç?",
               a: "Bağlayıcı (linker) hatası: tanımsız sembol",
               w: {
                 "sayac kendiliğinden 0 olur":

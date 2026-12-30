@@ -300,7 +300,7 @@ export const HATALAR: Record<string, Ek> = {
     hatalar: [
       [
         "Derleme aşaması geçince fonksiyonun tamam olduğu düşünülür.",
-        "Bildirim yalnız çağrının biçimini tanıtır. Gövde hiçbir dosyada yoksa bağlayıcı “undefined reference” der; tanımı içeren .cpp dosyasını derlemeye ekle.",
+        "Bildirim yalnız çağrının biçimini tanıtır. Gövde hiçbir dosyada yoksa bağlayıcı tanımı bulamadığını bildirir (“undefined reference” ya da “unresolved external symbol”); tanımı içeren .cpp dosyasını derlemeye ekle.",
       ],
       [
         "Sözcüğün eski anlamı hız iyileştirmesidir.",

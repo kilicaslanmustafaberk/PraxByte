@@ -97,7 +97,7 @@ const lessons = [
     ],
     [
       "Alanların sırası ve kopyanın etkisi",
-      "İlk çiftin alanları 6 ve 3. Ayrıştırılmış bağlama (structured binding) kopya üzerinde yapılınca a değeri 9 olurken p.first 6 kalır. Toplam 15 olur. Sonraki adımda a doğrudan satir alanına bağlıdır. Sütun değeri 2 eklenince satır 17 olur.",
+      "İlk çiftin alanları 6 ve 3. Yapısal bağlama kopya üzerinde yapılınca a değeri 9 olurken p.first 6 kalır. Toplam 15 olur. Sonraki adımda a doğrudan satir alanına bağlıdır. Sütun değeri 2 eklenince satır 17 olur.",
       "Tabloda imleci bir satır aşağı taşırken yalnız satır alanını değiştirmek istersin. Bağlamadaki adları değiştirmen alan sırasını değiştirmez. İkinci örnekte & işaretini kaldırırsan kopya değişir ve fonksiyon özgün satırı, yani 15 değerini döndürür.",
     ],
   ),

@@ -404,7 +404,7 @@ export const ANA: Record<string, Section> = {
     [
       "Kod editörün, kapatılmamış bir parantezi anında gösterir. Bunu yığınla yapar: en son açılan parantez ilk kapanmalıdır. Son giren ilk çıkar kuralı burada kendiliğinden doğar.",
       "Açılış gelince beklenen kapanış yığına konur. Kapanış gelince yığının tepesindekiyle karşılaştırılır. Üç hata ayrı ayrı yakalanır: yığın boşken kapanış gelmesi, tepedekiyle uyuşmaması ve metin bitince yığında parantez kalması.",
-      "empty() denetimi top() çağrısından önce gelir. Boş yığında top() çağırmak tanımsız davranıştır; program çoğu zaman çöker, bazen de yanlış sonuç verir. Kuyruk kullansaydın ([)] metni doğru sayılırdı, çünkü ilk açılan ilk kapanırdı.",
+      "empty() denetimi top() çağrısından önce gelir. Boş yığında top() çağırmak tanımsız davranıştır; program çökebilir ya da yanlış bir sonuçla sürebilir. Kuyruk kullansaydın ([)] metni doğru sayılırdı, çünkü ilk açılan ilk kapanırdı.",
     ],
     String.raw`
       #include <iostream>
@@ -648,7 +648,7 @@ export const ANA: Record<string, Section> = {
     "Asıl örnek: üç dosyaya bölünmüş program",
     [
       "Program büyüyünce bildirimler başlık dosyasına (.h), gövdeler kaynak dosyasına (.cpp) ayrılır. Aşağıdaki kod tek dosyada görünür, ama açıklama satırları hangi bölümün hangi dosyaya gideceğini söyler.",
-      "main.cpp yalnız başlıktaki bildirimi görür: fonksiyonun adını, parametrelerini ve dönüş türünü. Bu, çağrıyı derlemek için yeterlidir. Gövdeyi başka bir dosyada bulan ise bağlayıcıdır (linker). Gövde hiç yazılmamışsa derleme geçer, bağlama “undefined reference” iletisiyle durur.",
+      "main.cpp yalnız başlıktaki bildirimi görür: fonksiyonun adını, parametrelerini ve dönüş türünü. Bu, çağrıyı derlemek için yeterlidir. Gövdeyi başka bir dosyada bulan ise bağlayıcıdır (linker). Gövde hiç yazılmamışsa derleme geçer, bağlama hata vererek durur. İletinin metni araca göre değişir: GNU araçlarında “undefined reference”, MSVC'de “unresolved external symbol”.",
       "#pragma once başlığın aynı derleme biriminde iki kez okunmasını önler. inline ise başlıkta gövdesi bulunan fonksiyon içindir: iki .cpp aynı başlığı aldığında bağlayıcı “birden çok tanım” hatası vermez.",
     ],
     String.raw`

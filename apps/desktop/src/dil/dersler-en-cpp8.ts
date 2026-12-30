@@ -108,6 +108,41 @@ export const DERSLER_EN_CPP8: Record<string, DersCevirisi> = {
         ],
       ],
       [
+        "The messages you will see in PraxByte (Clang)",
+        [
+          "PraxByte compiles your code with Clang. Clang writes a message as file:line:column: error: description and does not use codes such as C2065. For example, main.cpp:6:18: error: use of undeclared identifier 'toplm' points to character 18 of line 6. The note lines below it are not errors; they give a suggestion such as \"did you mean 'toplam'?\" or show a related line.",
+          "The square brackets at the end of a warning hold its name, such as [-Wparentheses]. You can search for this name instead of a code. The way to read the line, the kind and the description is the same for both compilers.",
+        ],
+        [
+          ["Clang message", "MSVC counterpart", "Likely cause"],
+          [
+            "error: use of undeclared identifier 'toplm'",
+            "C2065, C3861",
+            "the name is misspelled or not declared",
+          ],
+          [
+            "error: expected ';' at end of declaration",
+            "C2146, C2143",
+            "the semicolon at the end of the line is missing",
+          ],
+          [
+            "error: cannot initialize a variable of type 'int' with an lvalue of type 'const char[6]'",
+            "C2440",
+            "a text was put in an integer variable",
+          ],
+          [
+            "warning: using the result of an assignment as a condition without parentheses [-Wparentheses]",
+            "C4706",
+            "= was written instead of == in the condition",
+          ],
+          [
+            "warning: implicit conversion from 'double' to 'int' changes value from 3.7 to 3 [-Wliteral-conversion]",
+            "C4244",
+            "the fraction of a decimal value is lost",
+          ],
+        ],
+      ],
+      [
         "A program that gives a warning but runs",
         [
           'The program below compiles and runs, but = is an assignment, not a comparison: sayi becomes 0, and the value of the condition is 0 too, that is, false. So "sifir" is never printed, and the value 5 is lost as well. /W4 gives warning C4706 for this line; reading the warning lets you find the error without running the program.',

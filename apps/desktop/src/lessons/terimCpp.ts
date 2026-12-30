@@ -1057,6 +1057,56 @@ export const CPP_TERIMLERI: Record<string, TerimEki> = {
     "Yalnız izin verilen işlemleri açarak yanlış kullanımı önler.",
     "Üzerinde for ile dolaşmaya çalışmak. Dolaşma sunmaz.",
   ),
+  "cpp|using declaration": t(
+    'namespace oyun { int puan = 5; }\n\nusing oyun::puan;\nstd::cout << puan << "\\n"; // 5',
+    "Uzun bir adı sık geçtiği yerde kısaltır.",
+    "using namespace ile aynı sanmak. using bildirimi yalnız tek bir adı açar.",
+  ),
+  "cpp|priority queue": t(
+    'std::priority_queue<int> pq;\nfor (int x : {3, 9, 5}) pq.push(x);\npq.pop();\nstd::cout << pq.top() << "\\n"; // 5',
+    "En önemli işi, geliş sırasına bakmadan öne alır.",
+    "Boş kuyrukta top() çağırmak. Önce empty() ile denetlenir.",
+    ["cpp|std::queue", "Kuyrukta ilk giren önce çıkar; değere bakılmaz."],
+  ),
+  "cpp|heap": t(
+    'std::vector<int> v{3, 9, 5};\nstd::make_heap(v.begin(), v.end());\nstd::cout << v.front() << "\\n"; // 9',
+    "En büyüğü bulmayı, bütün diziyi sıralamadan sağlar.",
+    "Elemanların baştan sona sıralı durduğunu sanmak. Yalnız en üstteki en büyüktür.",
+  ),
+  "cpp|std::multiset": t(
+    'std::multiset<int> m{5, 1, 5};\nfor (int x : m) std::cout << x << " "; // 1 5 5',
+    "Tekrarlı değerleri sıralı tutar.",
+    "erase(5) yazınca tek 5 silinir sanmak. O değerdeki bütün elemanlar silinir.",
+    ["cpp|std::set", "Kümede her değer yalnız bir kez bulunur."],
+  ),
+  "cpp|function pointer": t(
+    'int kare(int x) { return x * x; }\n\nint (*f)(int) = kare;\nstd::cout << f(4) << "\\n"; // 16',
+    "Hangi fonksiyonun çalışacağını program çalışırken seçtirir.",
+    "Yıldızın çevresindeki parantezi unutmak. O zaman int* döndüren bir fonksiyon bildirilir.",
+  ),
+  "cpp|function object": t(
+    'struct Topla {\n  int n;\n  int operator()(int x) const { return x + n; }\n};\n\nTopla t{10};\nstd::cout << t(5) << "\\n"; // 15',
+    "Fonksiyon gibi çağrılırken kendi içinde bilgi tutar.",
+    "Algoritmaya verince asıl nesnenin değişeceğini sanmak. Çoğu algoritma kopya alır.",
+    [
+      "cpp|function pointer",
+      "Fonksiyon işaretçisi yalnız adres tutar, kendi bilgisi yoktur.",
+    ],
+  ),
+  "cpp|callback": t(
+    'void yap(const std::function<void()>& bitince) { bitince(); }\n\nyap([] { std::cout << "bitti\\n"; }); // bitti',
+    "Bir iş bitince ne yapılacağını dışarıdan söyletir.",
+    "Yakalanan yerel değişkenin geri çağrıdan önce yok olması. Bu durumda davranış tanımsızdır.",
+  ),
+  "cpp|std::function": t(
+    'std::function<int(int)> f = [](int x) { return x * 2; };\nstd::cout << f(6) << "\\n"; // 12',
+    "Türü farklı çağrılabilir işleri aynı değişkende saklatır.",
+    "Boşken çağırmak. std::bad_function_call istisnası atılır.",
+    [
+      "cpp|function pointer",
+      "Fonksiyon işaretçisi değişken yakalayan lambdayı saklayamaz.",
+    ],
+  ),
   "cpp|half-open range": t(
     'std::vector<int> v{1, 2, 3, 4};\nstd::cout << std::accumulate(v.begin(), v.begin() + 2, 0) << "\\n"; // 3',
     "Boy hesabını kolaylaştırır: son - baş.",

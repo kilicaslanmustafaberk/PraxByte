@@ -7,6 +7,7 @@
 import type { LessonContent, TraceStep } from "../types.ts";
 import { generator, int, pick } from "../types.ts";
 import { choice, core, ek, iso, prog, ref } from "./common.ts";
+import { adAlanlari } from "./ekDersler.ts";
 
 const st = (
   line: number | null,
@@ -1968,7 +1969,7 @@ const asiriYukleme: LessonContent = {
     },
   ],
   realWorld: [
-    "Standart kütüphanedeki std::abs ve std::max farklı sayı türleri için aşırı yüklenmiştir.",
+    "Standart kütüphanedeki std::abs farklı sayı türleri için aşırı yüklenmiştir.",
     "Bir fatura programı kdvli(tutar) ile varsayılan oranı, kdvli(tutar, oran) ile özel oranı kullanır.",
     "Grafik kütüphaneleri ciz(nokta), ciz(cizgi), ciz(daire) gibi aynı adlı fonksiyonlar sunar.",
   ],
@@ -2011,7 +2012,11 @@ const asiriYukleme: LessonContent = {
             args.map(kind),
             [
               "Her çağrıda argümanın türüne birebir uyan sürüm seçilir.",
-              "true (bool) için birebir sürüm yok; bool'un int'e yükseltilmesi tercih edilir.",
+              ...(args.includes("true")
+                ? [
+                    "true (bool) için birebir sürüm yok; bool'un int'e yükseltilmesi tercih edilir.",
+                  ]
+                : []),
             ],
             [
               "Tırnaklı tek karakter char, noktalı sayı double, noktasız sayı int'tir.",
@@ -2391,7 +2396,7 @@ const ozyineleme: LessonContent = {
     {
       heading: "Çağrı yığını",
       paragraphs: [
-        "Her çağrının kendi parametreleri ve yerel değişkenleri vardır. Çağrılar yarım kaldıkça üst üste birikir; buna çağrı yığını (call stack) denir. fakt(3), fakt(2)'nin sonucunu beklerken bekler; fakt(2) de fakt(1)'i bekler. Temel durum dönünce bekleyen çağrılar sondan başa doğru tamamlanır.",
+        "Her çağrının kendi parametreleri ve yerel değişkenleri vardır. Çağrılar yarım kaldıkça üst üste birikir; buna çağrı yığını (call stack) denir. fakt(3), fakt(2)'nin sonucunu bekler; fakt(2) de fakt(1)'i bekler. Temel durum dönünce bekleyen çağrılar sondan başa doğru tamamlanır.",
         "Adım adım izleme, fakt(3) çağrısında n'nin her seviyedeki değerini ve dönüşlerin sırasını gösteriyor.",
       ],
       table: {
@@ -2923,4 +2928,5 @@ export const LESSONS: Record<string, LessonContent> = {
   [kapsam.id]: kapsam,
   [asiriYukleme.id]: asiriYukleme,
   [ozyineleme.id]: ozyineleme,
+  [adAlanlari.id]: adAlanlari,
 };

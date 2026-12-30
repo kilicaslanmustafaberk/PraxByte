@@ -46,7 +46,7 @@ export const EK_3: Record<string, Ek[]> = {
       heading: "Rastgele sayı üretmek",
       paragraphs: [
         "Zar atmak ya da deneme verisi hazırlamak için <random> başlığı kullanılır. std::mt19937 sayı üreten motordur, std::uniform_int_distribution<int> zar(1, 6) ise sayıyı 1 ile 6 arasına eşit olasılıkla dağıtır. zar(motor) her çağrıda yeni bir sayı verir.",
-        "Motora verilen başlangıç değerine tohum (seed) denir. Aynı tohum hep aynı diziyi üretir; bu, programı sınarken işe yarar. Her çalıştırmada farklı sayılar için tohumu std::random_device ile al. Parola gibi güvenlik işlerinde mt19937 kullanma.",
+        "Motora verilen başlangıç değerine tohum (seed) denir. Motor aynı tohumla hep aynı sayıları üretir; bu, programı sınarken işe yarar. Dağıtımın bu sayıları zara çevirme yolu ise standartta sabitlenmemiştir; başka bir derleyicide zarlar farklı gelebilir. Her çalıştırmada farklı sayılar için tohumu std::random_device ile al. Parola gibi güvenlik işlerinde mt19937 kullanma.",
       ],
       code: kod(`
         #include <iostream>

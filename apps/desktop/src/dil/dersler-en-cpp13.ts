@@ -53,7 +53,7 @@ export const DERSLER_EN_CPP13: Record<string, DersCevirisi> = {
       [
         "Removing correctly",
         [
-          "erase returns a valid iterator that points to the element after the removed one; when something was removed, you do not use ++.",
+          "erase returns a valid iterator that points to the element after the removed one; when something was removed, you do not use ++. In C++20 std::erase_if(v, kosul) does the same work in one line; the condition is a function that returns true for the elements to remove.",
         ],
       ],
       [
@@ -120,7 +120,7 @@ export const DERSLER_EN_CPP13: Record<string, DersCevirisi> = {
       [
         "Capturing",
         [
-          "The body of a lambda can use local variables around it only if it captures them. [esik] copies the current value of esik (capture by value); if esik changes later, the copy of the lambda does not. [&toplam] keeps a reference to toplam (capture by reference); the lambda can change toplam. [=] captures everything that is used by value, [&] by reference.",
+          "The body of a lambda can use local variables around it only if it captures them. [esik] copies the current value of esik (capture by value); if esik changes later, the copy of the lambda does not. [&toplam] keeps a reference to toplam (capture by reference); the lambda can change toplam. [=] captures everything that is used by value, [&] by reference. A copy captured by value cannot be changed in the body; if you need to change it, write mutable after the parameters.",
           "In the step-by-step trace esik is set to 90 after the lambda was created; the lambda still works with 50.",
         ],
       ],
@@ -135,7 +135,7 @@ export const DERSLER_EN_CPP13: Record<string, DersCevirisi> = {
       [
         "A sorting rule for an algorithm",
         [
-          "The lambda given to sort must return true if a has to come before b.",
+          "The lambda given to sort must return true if a has to come before b. For equal elements it must return false; writing <= instead of < leads to undefined behaviour.",
         ],
       ],
       [

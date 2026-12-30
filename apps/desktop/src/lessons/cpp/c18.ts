@@ -188,7 +188,7 @@ const fonksiyonSablonu: LessonContent = {
     {
       mistake: "Şablonun her türle çalışacağını sanmak",
       why: "Gövdedeki işlemleri (>, +) desteklemeyen türlerde derleme hatası olur.",
-      fix: "Gerekli işlemleri belgeleyin; C++20'de concept ile kısıtla.",
+      fix: "Gerekli işlemleri belgele; C++20'de concept ile kısıtla.",
     },
   ],
   realWorld: [
@@ -1083,7 +1083,8 @@ const sinifSablonu: LessonContent = {
               w: {
                 "Fark yoktur":
                   "Biri çalışma zamanı, diğeri derleme zamanı çok biçimliliğidir.",
-                "Şablonlar yavaştır": "Genellikle daha hızlıdır.",
+                "Şablonlar yavaştır":
+                  "Tür derleme sırasında bilindiği için sanal çağrı maliyeti de yoktur.",
                 "Kalıtım yalnız int ile çalışır": "Böyle bir kısıt yok.",
               },
             },
@@ -1153,7 +1154,7 @@ const concepts: LessonContent = {
       ],
       code: fprog(
         ["auto kare(std::integral auto x) {", "    return x * x;", "}"],
-        ["std::cout << kare(7) << \" \" << kare('a' - 'a' + 3) << \"\\n\";"],
+        ['std::cout << kare(7) << " " << kare(3L) << "\\n";'],
         CON,
       ),
       output: ["49 9"],
@@ -1424,7 +1425,7 @@ const concepts: LessonContent = {
             [
               "Argümanın türü hangi concept'i sağlıyorsa o sürüm seçilir. char ve bool da tamsayı türüdür.",
             ],
-            ["'c' bir char, true bir bool."],
+            ["Argümanın türüne bak. char ve bool da tamsayı türü sayılır."],
           );
         },
       },
@@ -1500,6 +1501,7 @@ const concepts: LessonContent = {
               },
               {
                 p: "std::totally_ordered<std::string> doğru mudur?",
+                h: "İki string arasında hangi karşılaştırmaları yazabiliyorsun?",
                 a: "Evet; string'ler <, > ve == ile karşılaştırılabilir",
                 w: {
                   "Hayır, yalnız sayılar sıralanır":

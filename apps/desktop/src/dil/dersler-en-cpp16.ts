@@ -419,7 +419,7 @@ export const DERSLER_EN_CPP16: Record<string, DersCevirisi> = {
         "Main example: a program split into three files",
         [
           "When a program grows, declarations go into a header file (.h) and bodies into a source file (.cpp). The code below appears in one file, but the comment lines say which part goes into which file.",
-          'main.cpp sees only the declaration in the header: the name of the function, its parameters and its return type. This is enough to compile the call. It is the linker that finds the body in another file. If the body was never written, compiling succeeds and linking stops with the message "undefined reference".',
+          'main.cpp sees only the declaration in the header: the name of the function, its parameters and its return type. This is enough to compile the call. It is the linker that finds the body in another file. If the body was never written, compiling succeeds and linking stops with an error. The text of the message depends on the tool: "undefined reference" in GNU tools, "unresolved external symbol" in MSVC.',
           '#pragma once prevents the header from being read twice in the same translation unit. inline is for a function whose body is in a header: when two .cpp files include the same header, the linker does not report "multiple definition".',
         ],
       ],
@@ -466,7 +466,7 @@ export const DERSLER_EN_CPP16: Record<string, DersCevirisi> = {
       [
         "A plain function declaration that ends with a semicolon also provides the body.",
         "When compiling succeeds, the function is thought to be complete.",
-        'A declaration only introduces the form of the call. If the body is in no file, the linker says "undefined reference"; add the .cpp file with the definition to the build.',
+        'A declaration only introduces the form of the call. If the body is in no file, the linker reports that it cannot find the definition ("undefined reference" or "unresolved external symbol"); add the .cpp file with the definition to the build.',
       ],
       [
         "inline always removes the call from the machine code.",

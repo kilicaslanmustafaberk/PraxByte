@@ -59,7 +59,7 @@ test("iki dilde aynı metinler ve değişkenler vardır; boş ya da çevrilmemi�
 test("çevrilen derslerin anlatımı asıl dersle aynı yapıdadır; kod ve sorular değişmez", async () => {
   const l = Object.entries(DERSLER_EN);
   for (const [e, sayi] of Object.entries({
-    cpp: 87,
+    cpp: 90,
     asm8086: 67,
     tsql: 65,
     javascript: 60,

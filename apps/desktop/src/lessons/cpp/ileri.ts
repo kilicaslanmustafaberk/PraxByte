@@ -372,14 +372,14 @@ export const ILERI: Record<string, Ileri> = {
         a: "a'ya yeni bir değer atamak",
         w: {
           "a[0] okumak":
-            "a'nın kaç elemanı kaldığı bilinmez; büyük olasılıkla boştur. Denetlemeden okumak sınır dışı erişim olabilir.",
+            "Elemanlar artık b'nindir. a[0] diye bir eleman kalmadığı için okumak sınır dışı erişimdir.",
           "a'nın eski elemanlarını koruduğuna güvenmek":
-            "Elemanlar b'ye geçmiş olabilir. Standart, a'nın değerinin ne olacağını belirtmez.",
+            "Elemanlar b'ye geçti; a artık onları tutmaz.",
           "a'ya hiç dokunmamak zorunludur, yıkılması bile hatadır":
-            "a geçerli bir nesnedir. Yıkılabilir ve yeniden değer alabilir; yalnız eski değerine güvenilmez.",
+            "a geçerli bir nesnedir. Yıkılabilir ve yeniden değer alabilir; yalnız eski elemanları artık yoktur.",
         },
         neden:
-          "Taşınmış kütüphane nesnesi geçerli ama değeri belirtilmemiş durumdadır.",
+          "Taşınmış nesne geçerlidir ve yeniden değer alabilir. vector'ün taşıma kurucusu kaynağı boş bırakır; başka türlerde (örneğin string) kaynakta ne kaldığına güvenilmez.",
       },
       {
         ad: "const kaynak",

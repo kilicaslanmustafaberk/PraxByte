@@ -27,7 +27,7 @@ const output = (
   kind: "output" as const,
   title,
   prompt: input
-    ? `Klavyeden sırayla ${input.map((x) => `"${x}"`).join(", ")} satırları girildiğinde program ekrana ne yazar?`
+    ? `Klavyeden ${input.length > 1 ? "sırayla " : ""}${input.map((x) => `"${x}"`).join(", ")} ${input.length > 1 ? "satırları" : "satırı"} girildiğinde program ekrana ne yazar?`
     : "Program ekrana ne yazar?",
   code,
   expected,
@@ -381,7 +381,7 @@ const diziler: LessonContent = {
             traps: [
               {
                 values: { x: a[k - 1] as number },
-                message: `İndis 0'dan başlar: a[${k}] ${ek(k + 1, "e")} karşılık gelen ${k + 1}. elemandır.`,
+                message: `İndis 0'dan başlar: a[${k}] dizinin ${k + 1}. elemanıdır.`,
               },
             ],
             hints: ["Elemanların altına 0, 1, 2, 3, 4 indislerini yaz."],
@@ -1121,14 +1121,14 @@ const cokBoyutlu: LessonContent = {
         },
       },
     ]),
-    generator("zor-tablo", 1, "Zor", [
+    generator("zor-tablo", 2, "Zor", [
       {
         name: "bellek sırası",
         make: (r) => {
           const R = int(r, 2, 5);
           const C = int(r, 3, 6);
           const a = int(r, 0, R - 1);
-          const b = int(r, 0, C - 1);
+          const b = int(r, a ? 0 : 1, C - 1);
           return {
             kind: "predict",
             title: "Bellekte kaçıncı?",
@@ -1509,7 +1509,7 @@ const karakterler: LessonContent = {
           return {
             kind: "predict",
             title: "Kod hesapla",
-            prompt: `'A' = 65, 'a' = 97, '0' = 48. kod değişkeni kaç olur ve c hangi karakterdir?`,
+            prompt: `'A' = 65, 'a' = 97, '0' = 48. kod değişkeni kaç olur?`,
             code: prog([`char c = '${base}' + ${k};`, "int kod = c;"]),
             fields: [
               { key: "kod", label: "kod", answer: code, format: "signed" },
@@ -1573,7 +1573,7 @@ const karakterler: LessonContent = {
             ]),
           );
           wrong['"C:\\dosya"'] =
-            "\\d geçerli bir kaçış dizisi değildir; MSVC uyarı verir ve ters eğik çizgiyi yazmaz.";
+            "\\d standart bir kaçış dizisi değildir; derleyici uyarı verir ve ters eğik çizgi ekrana yazılmaz.";
           return {
             kind: "choice",
             title: "Kaçış dizisi",
@@ -1916,7 +1916,7 @@ const stringTemel: LessonContent = {
     {
       heading: "size ve indis",
       paragraphs: [
-        "s.size() metindeki karakter sayısını verir. Karakterlere dizi gibi indisle erişilir: s[0] ilk, s[s.size() - 1] son karakterdir. Döngüde indis için std::size_t kullanmak, size() ile karşılaştırırken işaret uyarısını önler.",
+        's.size() metindeki char sayısını, yani bayt sayısını verir. İngilizce harflerde bu, harf sayısıyla aynıdır; UTF-8\'de ikişer bayt tutan ğ ve ç yüzünden "ağaç" için 6 çıkar. Karakterlere dizi gibi indisle erişilir: s[0] ilk, s[s.size() - 1] son karakterdir. Döngüde indis için std::size_t kullanmak, size() ile karşılaştırırken işaret uyarısını önler.',
       ],
       code: prog(
         [
@@ -1967,7 +1967,7 @@ const stringTemel: LessonContent = {
     {
       heading: "Sınırlar",
       paragraphs: [
-        "s[i] indisini denetlemez; i >= s.size() ise tanımsız davranıştır. s.at(i) denetler ve geçersiz indiste istisna fırlatır. Boş bir metinde s[s.size() - 1] yazmak, size() 0 olduğu için çok büyük bir indise dönüşür; önce s.empty() denetlenmelidir.",
+        "s[i] indisi denetlemez; i > s.size() ise tanımsız davranıştır. i tam s.size() ise metnin sonunu gösteren '\\0' karakteri okunur; bu, metnin bir harfi değildir. s.at(i) denetler ve geçersiz indiste istisna fırlatır. Boş bir metinde s[s.size() - 1] yazmak, size() 0 olduğu için çok büyük bir indise dönüşür; önce s.empty() denetlenmelidir.",
       ],
     },
     {
@@ -2078,7 +2078,7 @@ const stringTemel: LessonContent = {
   ],
   realWorld: [
     "E-posta istemcileri adresi @ işaretinden bölerek kullanıcı adını ve alan adını ayırır.",
-    "SMS uygulaması mesajın karakter sayısını size() ile denetler.",
+    "Bir kayıt formu, yalnız İngilizce harf ve rakam içeren kullanıcı adının uzunluğunu size() ile denetler.",
     "Dosya yöneticisi dosya adındaki son noktayı arayıp uzantıyı (ör. .pdf) ayırır.",
   ],
   exercises: [
@@ -2265,7 +2265,7 @@ const stringTemel: LessonContent = {
             ),
             [f.slice(0, dot), f.slice(dot + 1), `${dot}`],
             [
-              `"." ${ek(dot, "de")} indisinde bulunur.`,
+              `"." ${dot} numaralı indiste bulunur.`,
               `substr(0, ${dot}) ilk ${dot} karakteri, substr(${dot + 1}) noktadan sonrasını verir.`,
             ],
             [
@@ -2549,7 +2549,7 @@ const getline: LessonContent = {
     {
       heading: "Satırdan sayı okumak",
       paragraphs: [
-        "getline her zaman metin okur. Satırda bir sayı varsa std::stoi(satir) ile int'e çevrilebilir; satır sayı değilse std::stoi istisna fırlatır.",
+        "getline her zaman metin okur. Satırda bir sayı varsa std::stoi(satir) ile int'e çevrilebilir; satır sayıyla başlamıyorsa std::stoi istisna fırlatır. \"42 TL\" gibi bir satırda ise baştaki 42'yi alır, kalanı sessizce atlar.",
       ],
       code: prog(
         [
@@ -3017,7 +3017,7 @@ const getline: LessonContent = {
             [
               `Uzunluklar: ${lines.map((l) => `${l.length}`).join(", ")}. En uzunu "${best}".`,
             ],
-            ["enUzun boş başlar; ilk satır her zaman ondan uzundur."],
+            ["enUzun boş başlar; boş olmayan ilk satır ondan uzundur."],
             [],
             lines,
           );
