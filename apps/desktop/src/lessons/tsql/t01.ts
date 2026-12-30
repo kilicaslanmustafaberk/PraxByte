@@ -811,7 +811,7 @@ const LISTE: LessonContent[] = [
     ],
     realWorld: [
       "Bir alışveriş sitesindeki “şehir seç” listesi, adres tablosundaki farklı şehirlerden oluşur.",
-      "Hatalı veri ararken de işe yarar: “İzmir”, “Izmir” ve “İZMİR ” ayrı satırlar olarak çıkıyorsa kayıtlar düzensizdir.",
+      "Hatalı veri ararken de işe yarar: “İzmir”, “Izmir” ve “İzmir/Bornova” ayrı satırlar olarak çıkıyorsa kayıtlar düzensizdir.",
     ],
     mistakes: [
       {

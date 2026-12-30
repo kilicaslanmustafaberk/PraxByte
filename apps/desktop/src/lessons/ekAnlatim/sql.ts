@@ -153,7 +153,7 @@ export const EK: Record<string, Ek[]> = {
       heading: "Hiç siparişi olmayanı da listelemek",
       paragraphs: [
         "Satış ekibi her müşterinin kaç sipariş verdiğini istiyor. INNER JOIN yazılırsa sipariş vermemiş Sevgi Taş listede hiç görünmez; oysa aranacak kişi odur.",
-        "COUNT(s.SiparisId) eşi olmayan satırda 0 verir, çünkü o sütun NULL’dur. Müşteriler AdSoyad ile değil, MusteriId ile de gruplanır: listede iki farklı Ayla Demir var.",
+        "COUNT(s.SiparisId) eşi olmayan satırda 0 verir, çünkü o sütun NULL’dur. Müşteriler yalnız AdSoyad ile değil, MusteriId ile de gruplanır: listede iki farklı Ayla Demir var.",
       ],
       code: kod(`
         SELECT m.MusteriId, m.AdSoyad, COUNT(s.SiparisId) AS Siparis

@@ -1,5 +1,5 @@
 /**
- * SQL Server'ın sık görülen hata iletilerinin Türkçe rehberi (0.9.4). PraxByte SQL Server çalıştırmaz;
+ * SQL Server'ın sık görülen hata iletilerinin Türkçe rehberi (0.9.4). PraxByte SQL Server kurmaz;
  * iletiler SQL Server'ın İngilizce iletilerinin değişmeyen bölümüyle ya da ileti numarasıyla tanınır.
  * Örnekler ders veritabanının tablolarını kullanır ve SQL Server'da çalıştırılmamıştır.
  */

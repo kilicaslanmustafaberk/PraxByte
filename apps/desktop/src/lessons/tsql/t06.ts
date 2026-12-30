@@ -2279,8 +2279,8 @@ const LISTE: LessonContent[] = [
         },
       ),
       bSonuc(
-        "Doğru sipariş sayısı",
-        "Her müşterinin siparişi kaç satıra bölünmüş?",
+        "Her müşteride ne sayılmış?",
+        "Bir müşterinin siparişlerini, satırlarını ve adetlerini ayrı ayrı bul; hangisi sonuca uyuyor?",
         (r) => {
           const y = (f: string, detay = true) =>
             S({

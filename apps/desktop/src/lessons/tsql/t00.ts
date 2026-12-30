@@ -1778,7 +1778,7 @@ const LISTE: LessonContent[] = [
       {
         heading: "PraxByte ne yapıyor?",
         paragraphs: [
-          "Bu derslerde SQL Server çalışmıyor. Gördüğün tablolar ve sonuçlar ders için hazırlandı. Gerçek sorgu çalıştırma, SQL Server desteği eklenince açılacak; o zamana kadar başka bir veritabanı T-SQL diye gösterilmeyecek.",
+          "Derslerdeki tablolar ve sonuçlar ders için hazırlandı. SQL laboratuvarı SQLite kullanır ve T-SQL’den ayrıldığı yerleri belirtir. Bilgisayarında SQL Server LocalDB kuruluysa sorgularını gerçek SQL Server’da da deneyebilirsin; PraxByte onu kendisi kurmaz.",
         ],
       },
     ],

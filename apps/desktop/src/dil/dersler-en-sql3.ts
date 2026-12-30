@@ -337,7 +337,7 @@ export const DERSLER_EN_SQL3: Record<string, DersCevirisi> = {
       [
         "What does PraxByte do?",
         [
-          "SQL Server does not run in these lessons. The tables and results you see were prepared for the lesson. Running real queries will open when SQL Server support is added; until then no other database will be presented as T-SQL.",
+          "The tables and results in the lessons were prepared for the lesson. The SQL lab uses SQLite and points out where it differs from T-SQL. If SQL Server LocalDB is installed on your computer, you can also try your queries on a real SQL Server; PraxByte does not install it for you.",
         ],
       ],
     ],

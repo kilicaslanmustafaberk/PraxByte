@@ -1515,7 +1515,7 @@ const LISTE: LessonContent[] = [
     orta: [
       bHucre(
         "Eksikli ortalama",
-        "Toplamı yalnız dolu değer sayısına böl.",
+        "ISNULL yazılıysa NULL yerine 0 toplama girer ve satır sayıya katılır; yazılmamışsa NULL ne toplanır ne sayılır.",
         (r) => {
           const s = pick(r, ["Vize", "Final"]);
           const id = pick(r, [1, 2, 3]);
