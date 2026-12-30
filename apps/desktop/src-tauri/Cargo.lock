@@ -2707,7 +2707,7 @@ dependencies = [
 
 [[package]]
 name = "praxbyte"
-version = "0.9.9-aday.12"
+version = "0.9.9-aday.13"
 dependencies = [
  "praxbyte-cpplab",
  "praxbyte-lab8086",
