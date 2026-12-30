@@ -38,7 +38,7 @@ const BOZUKLAR = ["{", "null", "5", '[null,5,"x"]', '{"a":1}'];
 const t = await taklitAc({ gorunum: EKRANLAR.ana, w: 1366, h: 768 });
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Ekranı baştan yükler; sayfadaki metnin uzunluğunu döndürür. */
-async function ac(gorunum, kayit) {
+async function ac(gorunum, kayit, enAz = 300) {
 	await t.d(`(() => {
 		window.__eski = true;
 		const k = ${JSON.stringify(kayit)};
@@ -46,13 +46,14 @@ async function ac(gorunum, kayit) {
 		sessionStorage.setItem("praxbyte.gorunum", ${JSON.stringify(JSON.stringify(gorunum))});
 		location.reload();
 	})()`).catch(() => {});
-	// Yükleniyor iskeleti de metin taşır; uzunluk art arda üç kez aynıysa ekran oturmuştur.
+	// Yükleniyor iskeleti de metin taşır; uzunluk art arda üç kez aynıysa ekran oturmuştur. Geç gelen içerikten
+	// önceki kısa metin de sabit kalabildiği için, beklenen uzunluk (enAz) görülene ya da süre dolana kadar beklenir.
 	let onceki = -1, ayni = 0;
 	for (let i = 0; i < 80; i++) {
 		await bekle(150);
 		const n = await t.d(`window.__eski || document.readyState !== "complete" || document.querySelector(".pb-iskelet") ? -1 : document.body.innerText.trim().length`).catch(() => -1);
 		ayni = n === onceki ? ayni + 1 : 0;
-		if (n > 300 && ayni === 3) return n;
+		if (n > enAz && ayni === 3) return n;
 		onceki = n;
 	}
 	return onceki;
@@ -63,7 +64,7 @@ try {
 	const kalan = [];
 	for (const b of BOZUKLAR)
 		for (const [ad, g] of Object.entries(EKRANLAR)) {
-			const n = await ac(g, b);
+			const n = await ac(g, b, Math.max(300, saglam[ad] * 0.4));
 			if (n < saglam[ad] * 0.4) kalan.push(`${ad} ${b}: ${n} karakter, sağlamken ${saglam[ad]}`);
 		}
 	assert.deepEqual(kalan, []);

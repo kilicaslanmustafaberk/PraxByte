@@ -462,7 +462,9 @@ export async function taklitAc({ izin = false, senaryo = {}, dosyalar = {}, pake
 		const ad = `__uzun${++no}`;
 		await d(`(window.${ad} = {}, Promise.resolve(${ifade}).then((v) => { window.${ad}.v = v ?? null; }, (e) => { window.${ad}.h = String(e?.stack ?? e); }), true)`);
 		for (const son = Date.now() + enCokMs; Date.now() < son; await sleep(200)) {
-			const r = await d(`!window.${ad} ? { h: "Sayfa yenilendi, beklenen işin sonucu kayboldu" } : "h" in window.${ad} ? { h: window.${ad}.h || "İş başarısız" } : "v" in window.${ad} ? { v: window.${ad}.v } : null`);
+			const r = await d(`!window.${ad} ? { h: "Sayfa yenilendi, beklenen işin sonucu kayboldu" } : "h" in window.${ad} ? { h: window.${ad}.h || "İş başarısız" } : "v" in window.${ad} ? { v: window.${ad}.v } : null`)
+				// İş sayfanın kendisini de 30 saniyeden uzun meşgul edebilir; toplam süre dolana kadar yeniden sorulur.
+				.catch((e) => { if (!/^Tarayıcı yanıt vermedi/.test(e.message)) throw e; });
 			if (r?.h) throw Error(r.h);
 			if (r) { await d(`delete window.${ad}`); return r.v; }
 		}
