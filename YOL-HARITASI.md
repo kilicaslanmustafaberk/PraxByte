@@ -9,10 +9,10 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 - Son güncelleme: 30.12.2026
 - En son çalışma: 0137
 - Kullanılabilen günlük sürüm: 0.9.9-gelistirme13
-- En güncel aday: 0.9.9-gelistirme13
+- En güncel aday: 0.9.9-gelistirme14
 - Ders sayısı: 511
 - Soru sayısı: 1.533
-- Son tamamlananlar: C++ eğitiminin 90 ve C eğitiminin 37 dersinin incelenmesi (**E01**), C++ örneklerini ders içinde çalıştırma (**L06**), Kod Stüdyosu prototipi (**U04**), hata iletisi modülleri (**E03**)
+- Son tamamlananlar: C++, C ve Python eğitimlerinin 176 dersinin incelenmesi (**E01**), C++ örneklerini ders içinde çalıştırma (**L06**), Kod Stüdyosu prototipi (**U04**), hata iletisi modülleri (**E03**)
 
 ## Kritik sorunlar
 
@@ -27,7 +27,7 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 2. **E02** İlk on ders için insan incelemesi
 3. **G04** Gerçek ikinci bilgisayarda, yönetici olmayan hesapla kurulum
 4. **C08** Gerçek MySQL ile sıfırlama ve yedeğin ekrandan denenmesi
-5. **E01** Python derslerinin sırayla ayrıntılı incelenmesi
+5. **E01** JavaScript derslerinin sırayla ayrıntılı incelenmesi
 
 ## Kullanıcı kararı bekleyenler
 
@@ -279,13 +279,13 @@ Doğrulama düzeyleri birbirinin yerine geçmez: tarayıcı testinden geçen iş
 
 - Durum: 🟡 Kısmen tamamlandı
 - Öncelik: Yüksek
-- Açıklama: Dersler sırayla, baştan sona okunur; örneklem yeterli sayılmaz. C++ eğitiminin 90 ve C eğitiminin 37 dersi bitti (0137), diğer eğitimlerin 365 dersi ayrıntılı incelenmedi. Kayıt EGITIM-KALITE.md dosyasındadır.
+- Açıklama: Dersler sırayla, baştan sona okunur; örneklem yeterli sayılmaz. C++ eğitiminin 90, C eğitiminin 37 ve Python eğitiminin 49 dersi bitti (0137), diğer eğitimlerin 319 dersi ayrıntılı incelenmedi. Kayıt EGITIM-KALITE.md dosyasındadır.
 - Bağımlılık: E15
 - Kabul: Her dersin kimliğiyle inceleme sonucu yazılsın
 - Doğrulama: Özellik geliştirildi · Birim testi
 - Son doğrulama: 30.12.2026
 - Rapor: [0137-cpp-inceleme.md](Raporlar/0137-cpp-inceleme.md)
-- Sıradaki: Python eğitimini ilk dersinden incele
+- Sıradaki: JavaScript eğitimini ilk dersinden incele
 
 ### E02 · İnsan incelemesi
 
