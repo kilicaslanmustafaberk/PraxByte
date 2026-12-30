@@ -322,10 +322,10 @@ def calistir(istek, yaz, sor, bekle):
     for ad, metin in i["dosyalar"].items():
         with open(_dosya_yolu(ad), "w", encoding="utf-8", newline="") as f:
             f.write(metin)
-    ana = os.path.join(EV, i["ad"])
+    ana = _dosya_yolu(i["ad"])
     dosyalar = {ana}
     for ad, metin in i["moduller"].items():
-        yol = os.path.join(EV, ad)
+        yol = _dosya_yolu(ad)
         _MODULLER.add(ad)
         dosyalar.add(yol)
         with open(yol, "w", encoding="utf-8") as f:
@@ -386,7 +386,7 @@ def calistir(istek, yaz, sor, bekle):
         elif sonuc["bitis"] not in ("adim", "izboyu"):
             iz.adimlar.append({"s": None, "y": [["", _degiskenler(alan.__dict__), 0]], "o": cikti.boy, "g": _nesneler([alan.__dict__], iz.kimlik)})
         # Modül satırları ana programınkilerle karışır; koşul sonucu yalnız tek dosyalı programda yazılır.
-        if not i["moduller"] or not any(m.endswith(".py") and m[:-3] in sys.modules for m in i["moduller"]):
+        if not i["moduller"] or not any(m.endswith(".py") and m[:-3].replace("/", ".") in sys.modules for m in i["moduller"]):
             try:
                 _kosullar(iz.adimlar, [i["kod"]])
             except Exception:  # yardımcı bilgi; bulunamazsa izleme yine gösterilir

@@ -25,6 +25,8 @@ export type View =
       devam?: boolean;
     }
   | { screen: "editor"; editor: EditorKind }
+  /** 0137 Kod Stüdyosu (deneysel). */
+  | { screen: "studyo" }
   | { screen: "project"; projectId: string; editor: EditorKind }
   /** 0.6C.14H hibrit 8086 laboratuvarı (gerçek NASM ve MartyPC). */
   | { screen: "lab"; editor: EditorKind }
@@ -129,6 +131,7 @@ export function readView(): View {
     v?.screen === "jslab" ||
     v?.screen === "weblab" ||
     v?.screen === "gitlab" ||
+    v?.screen === "studyo" ||
     v?.screen === "harita" ||
     v?.screen === "pylab" ||
     v?.screen === "clab" ||

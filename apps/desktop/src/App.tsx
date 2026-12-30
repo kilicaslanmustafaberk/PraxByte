@@ -41,6 +41,8 @@ const DevreEkrani = lazy(() => import("./devre/DevreEkrani"));
 const DonanimEkrani = lazy(() => import("./donanim/DonanimEkrani"));
 const PyEkrani = lazy(() => import("./pylab/PyEkrani"));
 const HaritaEkrani = lazy(() => import("./lessons/HaritaEkrani"));
+// Kod Stüdyosu deneyseldir (0137, K92); yalnız kod editöründeki düğmeyle açılır.
+const StudyoEkrani = lazy(() => import("./studyo/StudyoEkrani"));
 const GitEkrani = lazy(() => import("./gitdepo/GitEkrani"));
 const CppEkrani = lazy(() => import("./cpplab/CppEkrani"));
 // Laboratuvar merkezi ayrı pakettir; laboratuvarları yüklemez (0.9.1).
@@ -51,6 +53,7 @@ const SqlEkrani = lazy(() => import("./sqlgorsel/SqlEkrani"));
 const EKRAN_ADLARI: Record<View["screen"], string> = {
   start: cev("Ana sayfa"),
   editor: cev("Kod editörü"),
+  studyo: cev("Kod Stüdyosu"),
   lab: cev("Laboratuvar"),
   cpplab: cev("C++ laboratuvarı"),
   sqllab: cev("SQL çalışma alanı"),
@@ -296,6 +299,10 @@ export function App({ initialView }: { initialView: View }) {
     }
     if (view.screen === "weblab") {
       return <WebEkrani proje={view.proje} onNavigate={go} onDers={learn} />;
+    }
+
+    if (view.screen === "studyo") {
+      return <StudyoEkrani onNavigate={go} onDers={learn} />;
     }
 
     if (view.screen === "gitlab") {

@@ -843,6 +843,98 @@ export const ARAYUZ_EN: Record<string, string> = {
     "No code runs while you answer the questions below. Output and value questions are compared with answers checked by a compiler, and missing code questions with known correct forms. You can run the examples in the lesson in place and your own programs in the C++ laboratory; both need the C++ compiler package.",
   "Bu bir kod parçasıdır; main fonksiyonu olmadığı için tek başına çalışmaz.":
     "This is a piece of code; it does not run on its own because it has no main function.",
+  "Adını değiştir": "Rename",
+  "Aynı adda yeni dosya olduğu için {0} dosya geri gelmedi.":
+    "{0} files were not restored because new files have the same names.",
+  "Açık dosyalar": "Open files",
+  "Bir ad yaz.": "Enter a name.",
+  "Bir çalışmada en çok {0} dosya olabilir.":
+    "A workspace can hold at most {0} files.",
+  "Bu ad kullanılamaz. Harf, rakam, boşluk, nokta, tire ve alt çizgi kullan; klasörü / ile ayır.":
+    "This name cannot be used. Use letters, digits, spaces, dots, hyphens and underscores; separate folders with /.",
+  "Bu adda bir dosya ya da klasör var.":
+    "A file or folder with this name already exists.",
+  "Bu prototip {0} projelerinde yalnız tek kod dosyasını çalıştırır. Dosyaları yazıp saklayabilirsin; birlikte derleme sonraki aşamada gelecek.":
+    "In {0} projects this prototype runs only a single code file. You can write and save the files; compiling them together comes in a later stage.",
+  "Bu çalışma okunamadı; kaydı değiştirilmedi.":
+    "This workspace could not be read; its record was not changed.",
+  "Deneysel prototip": "Experimental prototype",
+  "Deneysel prototip. Burada yaptıkların profiline kaydedilir; bugünkü Kod editörü ve taslakların olduğu gibi durur.":
+    "Experimental prototype. What you do here is saved in your profile; the current Code editor and your drafts stay as they are.",
+  "Değişiklikleri at": "Discard changes",
+  "Dosya ağacı açılır; yazdıkların olduğu gibi projeye geçer.":
+    "The file tree opens; what you wrote moves into the project unchanged.",
+  "Dosyalar paneli": "Files panel",
+  "Dosyalar panelinin genişliği": "Width of the files panel",
+  "Dosyalarını klasörlere ayır, sekmelerle çalış.":
+    "Sort your files into folders and work with tabs.",
+  "F5 ya da Ctrl+Enter": "F5 or Ctrl+Enter",
+  "Geri: kod editörü": "Back: code editor",
+  "Geri: çalışmalar": "Back: workspaces",
+  "Giriş dosyası yap": "Make this the entry file",
+  "Hatalar ({0})": "Errors ({0})",
+  "Henüz çalışma yok. Yukarıdan bir dil seçersen ilk çalışman burada görünür.":
+    "No workspaces yet. Choose a language above and your first one appears here.",
+  "Hızlı çalışma": "Quick work",
+  "Kalıcı olarak silinsin mi?": "Delete permanently?",
+  "Kaydedilemedi. En çok {0} çalışma saklanır; çöp kutusundakiler de sayılır.":
+    "Could not be saved. At most {0} workspaces are kept; those in the trash count too.",
+  "Kaydedilemedi: yer yok ya da çalışma çok büyük":
+    "Not saved: no space, or the workspace is too large",
+  "Kaydedilmemiş değişiklik bulundu": "Unsaved changes found",
+  "Kod Stüdyosu": "Code Studio",
+  "Kod Stüdyosu (deneysel)": "Code Studio (experimental)",
+  Kurtar: "Recover",
+  "Programı çalıştırınca hatalar burada listelenir.":
+    "Errors are listed here when you run the program.",
+  "Proje adı": "Project name",
+  "Proje oluştur": "Create project",
+  "Projeye dönüştür": "Turn into a project",
+  "Satır {0}, sütun {1}": "Line {0}, column {1}",
+  "Sekmeyi kapat (Delete)": "Close tab (Delete)",
+  "Son çalışmalar": "Recent work",
+  "Son çalıştırmada hata ya da uyarı yok.":
+    "The last run had no errors or warnings.",
+  "Tek dosya aç, yaz ve hemen çalıştır.":
+    "Open a single file, write and run it right away.",
+  "Yeni ad ya da yol": "New name or path",
+  "Yeni dosyanın adı (klasör için: araclar/topla.{0})":
+    "Name of the new file (for a folder: tools/sum.{0})",
+  "Yeni klasör": "New folder",
+  "Yeni klasörün adı": "Name of the new folder",
+  "Yeni proje": "New project",
+  "Yol çok uzun ya da çok derin. En çok 6 düzey kullanılabilir.":
+    "The path is too long or too deep. At most 6 levels can be used.",
+  "hızlı çalışma": "quick work",
+  "proje, {0} dosya": "project, {0} files",
+  "{0} denemesi": "{0} trial",
+  "{0} kayıt okunamadı. Silinmedi ve değiştirilmedi; profil yedeğinden geri yükleyebilirsin.":
+    "{0} records could not be read. They were not deleted or changed; you can restore them from a profile backup.",
+  "{0} projesi": "{0} project",
+  "{0} sekmesini kapat": "Close the {0} tab",
+  "{0}, satır {1}": "{0}, line {1}",
+  "Çalışmalar profilinde saklanır.": "Workspaces are kept in your profile.",
+  "Çalışmanın adı": "Workspace name",
+  "Çalışmanın dosyaları": "Files of the workspace",
+  "Çalıştır düğmesi bu dosyayla başlar.":
+    "The Run button starts with this file.",
+  "Çöp kutusu ({0})": "Trash ({0})",
+  "Çöp kutusuna taşı": "Move to trash",
+  "Çıktı paneli": "Output panel",
+  "Çıktı panelinin yüksekliği": "Height of the output panel",
+  "Çıktı ve hatalar": "Output and errors",
+  "İletiyi kapat": "Close message",
+  "“{0}” geri alındı.": "“{0}” was restored.",
+  "“{0}” geri geldi.": "“{0}” is back.",
+  "“{0}” giriş dosyasını içeriyor ve silinemez. Önce başka bir dosyayı giriş yap.":
+    "“{0}” contains the entry file and cannot be deleted. Make another file the entry first.",
+  "“{0}” silindi.": "“{0}” was deleted.",
+  "“{0}” son kapanışta kaydedilemedi. Kurtarırsan aşağıdaki dosyalar o anki metinle açılır.":
+    "“{0}” could not be saved when it last closed. If you recover it, the files below open with the text from that moment.",
+  "“{0}” ve içindeki {1} dosya silinir. Bu işlem geri alınamaz.":
+    "“{0}” and its {1} files will be deleted. This cannot be undone.",
+  "“{0}” çalışmasını sil": "Delete the workspace “{0}”",
+  "“{0}” çöp kutusuna taşındı.": "“{0}” was moved to the trash.",
   "Derle ve hatayı gör": "Compile and see the error",
   "Denememe devam et": "Continue my attempt",
   "Denememi sil": "Delete my attempt",

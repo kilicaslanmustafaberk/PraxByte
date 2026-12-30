@@ -68,6 +68,7 @@ for (const mod of ["js", "pyodide", "pyodide_js", "pyodide.http"])
 	bekle(`import ${mod} kapalı`, `import ${mod}`, (r) => /ImportError|ModuleNotFoundError/.test(r.hata?.ad ?? ""));
 bekle("liste sınırı gözlemi", "l = [1, 2, 3]\nprint(l[3])", (r) => r.hata?.ad === "IndexError" && r.hata.satir === 2 && r.hata.gozlem?.uzunluk === 3 && r.hata.gozlem.deger === 3);
 bekle("ad önerisi", "toplam = 3\nprint(topam)", (r) => r.hata?.gozlem?.yakin === "toplam");
+bekle("klasördeki modül", "from araclar.sinama_topla import topla\nprint(topla(2, 3))", (r) => r.yazi === "5\n", { moduller: { "araclar/sinama_topla.py": "def topla(a, b):\n    return a + b\n" } });
 bekle("kendi modülü", "import sinama_modulu\nprint(sinama_modulu.iki())", (r) => r.yazi === "2\n", { moduller: { "sinama_modulu.py": "def iki():\n    return 2\n" } });
 bekle("dosya yazma", "open('a.txt', 'w').write('merhaba')", (r) => r.dosyalar["a.txt"] === "merhaba");
 bekle("sonsuz özyineleme", "def f():\n    return f()\nf()", (r) => r.hata?.ad === "RecursionError");

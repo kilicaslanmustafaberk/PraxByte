@@ -897,6 +897,18 @@ function EditorWorkspace({
   };
   const actions = (
     <>
+      <button
+        type="button"
+        className="pb-button pb-button-sade"
+        onClick={() =>
+          void transition({
+            run: () => navigate({ screen: "studyo" }),
+            depart: true,
+          })
+        }
+      >
+        {cev("Kod Stüdyosu (deneysel)")}
+      </button>
       <MenuButton
         label={cev("Editör")}
         items={[
