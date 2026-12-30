@@ -8,11 +8,11 @@ Otomatik denetimin geçmesi dersin doğru olduğunu göstermez. Yapay zekâ ince
 
 | Durum | Ders |
 |---|---:|
-| Ayrıntılı incelenmedi | 319 |
+| Ayrıntılı incelenmedi | 196 |
 | Kısmen okundu (yapay zekâ) | 0 |
-| Baştan sona incelendi (yapay zekâ) | 176 |
+| Baştan sona incelendi (yapay zekâ) | 306 |
 | İçerik değişti, yeniden incelenmeli | 0 |
-| Eski kayıt: hangi içeriğin okunduğu belli değil | 16 |
+| Eski kayıt: hangi içeriğin okunduğu belli değil | 9 |
 | İnsan onayladı | 0 |
 | **Toplam** | **511** |
 
@@ -25,13 +25,13 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 | Assembly 8086 | 67 | 0 | 0 | 4 | 0 | 63 |
 | C++ | 90 | 90 | 0 | 0 | 0 | 0 |
 | SQL ve T-SQL | 65 | 0 | 0 | 5 | 0 | 60 |
-| JavaScript | 60 | 0 | 0 | 2 | 0 | 58 |
+| JavaScript | 60 | 60 | 0 | 0 | 0 | 0 |
 | HTML ve CSS | 73 | 0 | 0 | 0 | 0 | 73 |
-| Git ve GitHub | 35 | 0 | 0 | 1 | 0 | 34 |
+| Git ve GitHub | 35 | 35 | 0 | 0 | 0 | 0 |
 | Python | 49 | 49 | 0 | 0 | 0 | 0 |
 | C | 37 | 37 | 0 | 0 | 0 | 0 |
-| Elektronik ve Arduino | 29 | 0 | 0 | 4 | 0 | 25 |
-| Bilgisayar Donanımı | 6 | 0 | 0 | 0 | 0 | 6 |
+| Elektronik ve Arduino | 29 | 29 | 0 | 0 | 0 | 0 |
+| Bilgisayar Donanımı | 6 | 6 | 0 | 0 | 0 | 0 |
 
 ## İncelenen dersler
 
@@ -136,9 +136,101 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 | `tsql.t11-begin-commit-ve-rollback` | BEGIN, COMMIT ve ROLLBACK | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
 | `tsql.t11-yalitim-duzeyleri` | Yalıtım düzeyleri | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
 | `tsql.t11-kilitlenme-deadlock` | Kilitlenme (deadlock) | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `javascript.j02-esitlik` | == ve === farkı | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `javascript.j09-olay-dongusu` | Olay döngüsü | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `git.g02-reset-kipleri` | reset'in üç kipi | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `javascript.j00-javascript-nedir` | JavaScript nedir? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 65425d25a974 |
+| `javascript.j00-ilk-program` | İlk program | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | b652f9fd67b4 |
+| `javascript.j00-konsol` | Konsol ve console.log | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 2d64c7a54f27 |
+| `javascript.j01-let-const-var` | let, const ve var | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | b734cf0d2281 |
+| `javascript.j01-veri-turleri` | Veri türleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0cfa1334d97d |
+| `javascript.j01-tur-donusumleri` | Tür dönüşümleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 14a7105fa4f7 |
+| `javascript.j02-operatorler` | Aritmetik ve atama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 74d38e959c12 |
+| `javascript.j02-esitlik` | == ve === farkı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 2e716d116121 |
+| `javascript.j02-mantiksal` | Mantıksal işleçler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | c336ebea7dd5 |
+| `javascript.j02-dogru-ve-yanlis-sayilanlar` | Doğru ve yanlış sayılanlar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 19199fdb3bd6 |
+| `javascript.j03-if-else` | if ve else | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 588d81eb85a1 |
+| `javascript.j03-switch` | switch | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | a0d6d71c9b33 |
+| `javascript.j03-for` | for ve for...of | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 7b4d4dfb8ae4 |
+| `javascript.j03-while` | while ve do...while | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 1d71931ccf58 |
+| `javascript.j04-fonksiyonlar` | Fonksiyonlar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 28df65b3e661 |
+| `javascript.j04-ok-fonksiyonlari` | Ok fonksiyonları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | c7288d673184 |
+| `javascript.j04-kapsam` | Kapsam | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 8d0019bbcaf1 |
+| `javascript.j04-hoisting` | Hoisting (öne alma) | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 7903d89c6618 |
+| `javascript.j04-callback` | Callback | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d09775f050f9 |
+| `javascript.j04-closure` | Closure | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f7def9db6d29 |
+| `javascript.j05-diziler` | Diziler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 40bf0b3da57b |
+| `javascript.j05-dizi-metotlari` | Dizi metotları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 995a8280c046 |
+| `javascript.j05-map-filter-reduce` | map, filter ve reduce | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 73fc4605c5f4 |
+| `javascript.j05-siralama` | Sıralama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 3e8213663aab |
+| `javascript.j05-ic-ice-diziler` | İç içe diziler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 4eb8f3301d77 |
+| `javascript.j06-nesneler` | Nesneler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | b7b5c21539e3 |
+| `javascript.j06-basvuru-ve-kopya` | Başvuru ve kopya | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 27cabccf97df |
+| `javascript.j06-parcalama` | Parçalama (destructuring) | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 7522b5176d85 |
+| `javascript.j06-yayma-ve-toplama` | Yayma ve toplama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 9435b5208636 |
+| `javascript.j06-map-ve-set` | Map ve Set | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 118bd7a37464 |
+| `javascript.j06-this` | this nereyi gösterir? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | c4975700b953 |
+| `javascript.j06-ozyineleme` | Özyineleme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 87573e883357 |
+| `javascript.j07-metin-islemleri` | Metin işlemleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 30169d27cfe4 |
+| `javascript.j07-hata-yonetimi` | Hata yönetimi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | a6ec592eaa29 |
+| `javascript.j07-json` | JSON | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 7a3bbdc8192e |
+| `javascript.j07-duzenli-ifadeler` | Düzenli ifadeler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0d9d38192e05 |
+| `javascript.j07-tarih-ve-saat` | Tarih ve saat | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f63215e60aaf |
+| `javascript.j08-dom` | DOM | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 6df2a5f93e6b |
+| `javascript.j08-olaylar` | Olaylar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 56c24bdf99fb |
+| `javascript.j08-formlar` | Form işlemleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 3 | 30.12.2026 | 7a7b416a0acd |
+| `javascript.j08-yerel-kayit` | LocalStorage | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f6304811d095 |
+| `javascript.j08-oturum-kaydi` | SessionStorage ve veri ömrü | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 5a90e31c769e |
+| `javascript.j09-asenkron` | Asenkron kod ve zamanlayıcılar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | c9ae11e7259b |
+| `javascript.j09-promise` | Promise | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 5e80e2ae3e48 |
+| `javascript.j09-async-await` | async ve await | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d916623349d9 |
+| `javascript.j09-fetch` | fetch | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 23f24d7a00c2 |
+| `javascript.j09-olay-dongusu` | Olay döngüsü | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 756e81e8fd97 |
+| `javascript.j09-zaman-asimi-ve-yeniden-deneme` | Zaman aşımı ve yeniden deneme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 642401676800 |
+| `javascript.j09-geciktirme-ve-seyreltme` | Geciktirme ve seyreltme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | a75c61419300 |
+| `javascript.j10-moduller` | Modüller | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f6102bc037e1 |
+| `javascript.j10-siniflar` | Sınıflar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 9b6c742b6448 |
+| `javascript.j10-kalitim` | Kalıtım ve prototip | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | bd3f17dee44b |
+| `javascript.j10-uretecler` | Yineleyiciler ve üreteçler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 79ac3c3dd650 |
+| `javascript.j11-hata-ayiklama` | Hata ayıklama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0ab1094ece0a |
+| `javascript.j11-guvenli-kod` | Güvenli kod | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | d56ec3db09b5 |
+| `javascript.j11-birim-sinama` | Birim sınama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 1c1c854f02bf |
+| `javascript.j11-uygulama-kurmak` | Gerçek uygulama kurmak | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | a5370cdc4c64 |
+| `javascript.j11-degismez-durum` | Değişmez durum | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 9c5b049dbedf |
+| `javascript.j11-yavas-kodu-bulmak` | Yavaş kodu bulmak | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0169df7bdfdb |
+| `javascript.j11-bitirme-projesi` | Bitirme projesi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0a87a25cc852 |
+| `git.g00-git-nedir` | Git nedir? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 446edc4f25bb |
+| `git.g00-github-nedir` | GitHub nedir? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 8fae25e1316a |
+| `git.g00-git-bash` | Git Bash ve ilk ayarlar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 00346868249b |
+| `git.g00-terminal-mantigi` | Terminalin mantığı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d814bf7b8d54 |
+| `git.g01-depo-ve-durum` | Depo ve durum | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 652f1b5b8938 |
+| `git.g01-hazirla-ve-kaydet` | Hazırla ve kaydet | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 7d41c1fdbcb7 |
+| `git.g01-iyi-commit` | İyi bir commit | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 25d5c535dc2d |
+| `git.g01-gecmisi-oku` | Geçmişi oku | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 16262ad94133 |
+| `git.g01-farki-oku` | Farkı satır satır oku | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | c583a82e198a |
+| `git.g01-yok-sayma` | Dosyaları yok sayma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | a812ec428c45 |
+| `git.g02-degisikligi-geri-al` | Değişikliği geri al | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | dc28b2334e54 |
+| `git.g02-commiti-geri-al` | Commit'i geri al | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 2c7f9b1e0bad |
+| `git.g02-reset-kipleri` | reset'in üç kipi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 413656175515 |
+| `git.g02-stash` | Yarım işi kenara koyma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 51e56136e15e |
+| `git.g03-dal-acma` | Dal açma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 045fdde05517 |
+| `git.g03-birlestirme` | Dalları birleştirme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f748ab2d6671 |
+| `git.g03-dal-duzeni` | Dalla çalışma düzeni | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | cb432495ada7 |
+| `git.g03-cakisma` | Çakışma çözme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | de780302505c |
+| `git.g03-zor-cakismalar` | Zor çakışmalar | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | e4bc9b646543 |
+| `git.g03-rebase` | Rebase kavramı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 13090c413f3e |
+| `git.g04-clone-ve-push` | Kopyalama ve gönderme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 9ccfcaddc6b9 |
+| `git.g04-uzak-depo` | Uzak depo kavramı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 45473215f927 |
+| `git.g04-fetch-ve-pull` | Yenilikleri alma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 2907e174e2a6 |
+| `git.g04-reddedilen-push` | Reddedilen push | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d3569a2029ce |
+| `git.g05-fork-ve-pull-request` | Fork ve pull request | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 1735680b8843 |
+| `git.g05-issue` | Issue ile iş takibi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 2a47f4e731b8 |
+| `git.g05-kod-inceleme` | Kod inceleme | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 808e858e05c3 |
+| `git.g05-ortak-calisma` | Ortak çalışma ve yazarlık | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 58a8cc2c73d8 |
+| `git.g05-sizan-bilgi` | Sızan gizli bilgi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 5369819ea9e5 |
+| `git.g06-etiket` | Sürüm etiketi | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | fc06f2549301 |
+| `git.g06-surum-numarasi` | Sürüm numaraları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | c8bf62522268 |
+| `git.g06-release` | GitHub Release | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 28c9315a045b |
+| `git.g06-readme` | README hazırlama | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 6efc2e021791 |
+| `git.g06-lisans` | Lisans kavramı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | abb2cfc337ea |
+| `git.g06-proje-sunumu` | Projeni sunma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0d0645bade53 |
 | `python.p00-python-nedir` | Python nedir? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 02db1022bde0 |
 | `python.p00-ilk-program` | İlk program | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0b6801db3902 |
 | `python.p00-hata-okuma` | Hata iletisini okuma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 7aa7ac7f6253 |
@@ -225,10 +317,41 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 | `c.k10-tanimsiz-davranis` | Tanımsız davranış | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d28b30d8a78b |
 | `c.k10-guvenli-metin` | Taşmayan metin | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | f7f5271da4dd |
 | `c.k10-hata-yonetimi` | Hatayı bildirmek | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | d026bb8836ed |
-| `elektronik.e01-guc` | Güç ve ısınma | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `elektronik.e02-gerilim-bolucu` | Gerilim bölücü ve potansiyometre | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `elektronik.e03-kondansator-ve-diyot` | Kondansatör ve diyot | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
-| `elektronik.e05-pwm` | PWM ile parlaklık | Eski kayıt: hangi içeriğin okunduğu belli değil | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yazılmadı | 27.12.2026 | Yok |
+| `elektronik.e00-elektrik-nedir` | Akım, gerilim ve direnç | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | e32483631578 |
+| `elektronik.e00-kapali-devre` | Açık, kapalı ve kısa devre | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 9e0c27a15975 |
+| `elektronik.e01-ohm-kanunu` | Ohm kanunu | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | a1e748a64675 |
+| `elektronik.e01-guc` | Güç ve ısınma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f36538abfc23 |
+| `elektronik.e02-seri-baglanti` | Seri bağlantı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 59271108d6f2 |
+| `elektronik.e02-paralel-baglanti` | Paralel bağlantı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | e3be47f76035 |
+| `elektronik.e02-gerilim-bolucu` | Gerilim bölücü ve potansiyometre | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0fdcc68eeb44 |
+| `elektronik.e03-led-ve-direnc` | LED ve koruma direnci | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 62981b5485ae |
+| `elektronik.e03-kondansator-ve-diyot` | Kondansatör ve diyot | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 74f8147af514 |
+| `elektronik.e03-transistor` | Transistör | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 8a0359af541d |
+| `elektronik.e03-sensorler` | Buton, anahtar ve sensörler | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 1ebfba2c9766 |
+| `elektronik.e04-dijital-ve-analog` | Dijital ve analog | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 094cb3f0f55d |
+| `elektronik.e04-mantik-kapilari` | Mantık kapıları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 660245e0de49 |
+| `elektronik.e04-mikrodenetleyici` | Mikrodenetleyici ve mikroişlemci | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | fb96f9620005 |
+| `elektronik.e05-karti-taniyalim` | Arduino ve kartın bölümleri | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 86efced514d6 |
+| `elektronik.e05-setup-ve-loop` | setup ve loop | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 4b024ff82189 |
+| `elektronik.e05-dijital-cikis` | Dijital çıkış | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 4354865bc7c4 |
+| `elektronik.e05-dijital-giris` | Dijital giriş | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 0dfdaec06e02 |
+| `elektronik.e05-analog-giris` | Analog giriş ve map | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 1e0b4c3be274 |
+| `elektronik.e05-pwm` | PWM ile parlaklık | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f193d6c3341f |
+| `elektronik.e05-seri-monitor` | Seri monitör | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 3bb81002820f |
+| `elektronik.e06-trafik-lambasi` | Trafik lambası ve ses | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | bbcd51c3e8cd |
+| `elektronik.e06-sirali-led` | Sıralı LED | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | f4caed6fd76b |
+| `elektronik.e06-buton-sayaci` | Buton sayacı | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 9273e5b05810 |
+| `elektronik.e06-sicaklik` | Sanal sıcaklık sensörü | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 3429b8141485 |
+| `elektronik.e06-gece-lambasi` | Karanlıkta yanan lamba | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 890625615810 |
+| `elektronik.e06-millis` | millis ile beklemeden çalışma | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 02a4aff9d474 |
+| `elektronik.e06-servo` | Servo motor | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 561a547244cd |
+| `elektronik.e06-robot-el` | İki servolu robot el | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 2af03f44ded8 |
+| `donanim.d00-parcalar` | Bilgisayarın parçaları | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | c0a9109e8559 |
+| `donanim.d01-islemci` | Çekirdek, saat ve önbellek | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 2 | 30.12.2026 | 5bbedf70095e |
+| `donanim.d02-bellek` | Bellek neden dolar? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 1 | 30.12.2026 | 8e441cb7c493 |
+| `donanim.d03-depolama` | SSD, sabit disk ve yedek | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 111cedc77248 |
+| `donanim.d04-uyum` | Parçalar birbirine uyar mı? | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | b85d35d88e79 |
+| `donanim.d05-acilis` | Düğmeden masaüstüne | Baştan sona incelendi (yapay zekâ) | Alan bilgisi; bu derste ayrıca dış kaynak açılmadı | Yapılmadı | Her soru kurgusundan bir örnek okundu | Yapılmadı | Yapılmadı | 0 | 30.12.2026 | 459998cf84e8 |
 
 ## Henüz incelenmeyen dersler
 
@@ -361,67 +484,6 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 - `tsql.t14-throw` THROW
 - `tsql.t14-xact-abort-ve-xact-state` XACT_ABORT ve XACT_STATE
 
-### JavaScript
-
-- `javascript.j00-javascript-nedir` JavaScript nedir?
-- `javascript.j00-ilk-program` İlk program
-- `javascript.j00-konsol` Konsol ve console.log
-- `javascript.j01-let-const-var` let, const ve var
-- `javascript.j01-veri-turleri` Veri türleri
-- `javascript.j01-tur-donusumleri` Tür dönüşümleri
-- `javascript.j02-operatorler` Aritmetik ve atama
-- `javascript.j02-mantiksal` Mantıksal işleçler
-- `javascript.j02-dogru-ve-yanlis-sayilanlar` Doğru ve yanlış sayılanlar
-- `javascript.j03-if-else` if ve else
-- `javascript.j03-switch` switch
-- `javascript.j03-for` for ve for...of
-- `javascript.j03-while` while ve do...while
-- `javascript.j04-fonksiyonlar` Fonksiyonlar
-- `javascript.j04-ok-fonksiyonlari` Ok fonksiyonları
-- `javascript.j04-kapsam` Kapsam
-- `javascript.j04-hoisting` Hoisting (öne alma)
-- `javascript.j04-callback` Callback
-- `javascript.j04-closure` Closure
-- `javascript.j05-diziler` Diziler
-- `javascript.j05-dizi-metotlari` Dizi metotları
-- `javascript.j05-map-filter-reduce` map, filter ve reduce
-- `javascript.j05-siralama` Sıralama
-- `javascript.j05-ic-ice-diziler` İç içe diziler
-- `javascript.j06-nesneler` Nesneler
-- `javascript.j06-basvuru-ve-kopya` Başvuru ve kopya
-- `javascript.j06-parcalama` Parçalama (destructuring)
-- `javascript.j06-yayma-ve-toplama` Yayma ve toplama
-- `javascript.j06-map-ve-set` Map ve Set
-- `javascript.j06-this` this nereyi gösterir?
-- `javascript.j06-ozyineleme` Özyineleme
-- `javascript.j07-metin-islemleri` Metin işlemleri
-- `javascript.j07-hata-yonetimi` Hata yönetimi
-- `javascript.j07-json` JSON
-- `javascript.j07-duzenli-ifadeler` Düzenli ifadeler
-- `javascript.j07-tarih-ve-saat` Tarih ve saat
-- `javascript.j08-dom` DOM
-- `javascript.j08-olaylar` Olaylar
-- `javascript.j08-formlar` Form işlemleri
-- `javascript.j08-yerel-kayit` LocalStorage
-- `javascript.j08-oturum-kaydi` SessionStorage ve veri ömrü
-- `javascript.j09-asenkron` Asenkron kod ve zamanlayıcılar
-- `javascript.j09-promise` Promise
-- `javascript.j09-async-await` async ve await
-- `javascript.j09-fetch` fetch
-- `javascript.j09-zaman-asimi-ve-yeniden-deneme` Zaman aşımı ve yeniden deneme
-- `javascript.j09-geciktirme-ve-seyreltme` Geciktirme ve seyreltme
-- `javascript.j10-moduller` Modüller
-- `javascript.j10-siniflar` Sınıflar
-- `javascript.j10-kalitim` Kalıtım ve prototip
-- `javascript.j10-uretecler` Yineleyiciler ve üreteçler
-- `javascript.j11-hata-ayiklama` Hata ayıklama
-- `javascript.j11-guvenli-kod` Güvenli kod
-- `javascript.j11-birim-sinama` Birim sınama
-- `javascript.j11-uygulama-kurmak` Gerçek uygulama kurmak
-- `javascript.j11-degismez-durum` Değişmez durum
-- `javascript.j11-yavas-kodu-bulmak` Yavaş kodu bulmak
-- `javascript.j11-bitirme-projesi` Bitirme projesi
-
 ### HTML ve CSS
 
 - `web.w00-html-nedir` HTML nedir?
@@ -497,77 +559,3 @@ Toplam soru: 1533 · Otomatik denetimde bulgusu olan ders: 0
 - `web.w25-gercek-yerlesim` Gerçek bir yerleşim
 - `web.w07-uc-dil-birlikte` HTML, CSS ve JavaScript birlikte
 - `web.w07-sayfayi-denetlemek` Sayfayı denetlemek
-
-### Git ve GitHub
-
-- `git.g00-git-nedir` Git nedir?
-- `git.g00-github-nedir` GitHub nedir?
-- `git.g00-git-bash` Git Bash ve ilk ayarlar
-- `git.g00-terminal-mantigi` Terminalin mantığı
-- `git.g01-depo-ve-durum` Depo ve durum
-- `git.g01-hazirla-ve-kaydet` Hazırla ve kaydet
-- `git.g01-iyi-commit` İyi bir commit
-- `git.g01-gecmisi-oku` Geçmişi oku
-- `git.g01-farki-oku` Farkı satır satır oku
-- `git.g01-yok-sayma` Dosyaları yok sayma
-- `git.g02-degisikligi-geri-al` Değişikliği geri al
-- `git.g02-commiti-geri-al` Commit'i geri al
-- `git.g02-stash` Yarım işi kenara koyma
-- `git.g03-dal-acma` Dal açma
-- `git.g03-birlestirme` Dalları birleştirme
-- `git.g03-dal-duzeni` Dalla çalışma düzeni
-- `git.g03-cakisma` Çakışma çözme
-- `git.g03-zor-cakismalar` Zor çakışmalar
-- `git.g03-rebase` Rebase kavramı
-- `git.g04-clone-ve-push` Kopyalama ve gönderme
-- `git.g04-uzak-depo` Uzak depo kavramı
-- `git.g04-fetch-ve-pull` Yenilikleri alma
-- `git.g04-reddedilen-push` Reddedilen push
-- `git.g05-fork-ve-pull-request` Fork ve pull request
-- `git.g05-issue` Issue ile iş takibi
-- `git.g05-kod-inceleme` Kod inceleme
-- `git.g05-ortak-calisma` Ortak çalışma ve yazarlık
-- `git.g05-sizan-bilgi` Sızan gizli bilgi
-- `git.g06-etiket` Sürüm etiketi
-- `git.g06-surum-numarasi` Sürüm numaraları
-- `git.g06-release` GitHub Release
-- `git.g06-readme` README hazırlama
-- `git.g06-lisans` Lisans kavramı
-- `git.g06-proje-sunumu` Projeni sunma
-
-### Elektronik ve Arduino
-
-- `elektronik.e00-elektrik-nedir` Akım, gerilim ve direnç
-- `elektronik.e00-kapali-devre` Açık, kapalı ve kısa devre
-- `elektronik.e01-ohm-kanunu` Ohm kanunu
-- `elektronik.e02-seri-baglanti` Seri bağlantı
-- `elektronik.e02-paralel-baglanti` Paralel bağlantı
-- `elektronik.e03-led-ve-direnc` LED ve koruma direnci
-- `elektronik.e03-transistor` Transistör
-- `elektronik.e03-sensorler` Buton, anahtar ve sensörler
-- `elektronik.e04-dijital-ve-analog` Dijital ve analog
-- `elektronik.e04-mantik-kapilari` Mantık kapıları
-- `elektronik.e04-mikrodenetleyici` Mikrodenetleyici ve mikroişlemci
-- `elektronik.e05-karti-taniyalim` Arduino ve kartın bölümleri
-- `elektronik.e05-setup-ve-loop` setup ve loop
-- `elektronik.e05-dijital-cikis` Dijital çıkış
-- `elektronik.e05-dijital-giris` Dijital giriş
-- `elektronik.e05-analog-giris` Analog giriş ve map
-- `elektronik.e05-seri-monitor` Seri monitör
-- `elektronik.e06-trafik-lambasi` Trafik lambası ve ses
-- `elektronik.e06-sirali-led` Sıralı LED
-- `elektronik.e06-buton-sayaci` Buton sayacı
-- `elektronik.e06-sicaklik` Sanal sıcaklık sensörü
-- `elektronik.e06-gece-lambasi` Karanlıkta yanan lamba
-- `elektronik.e06-millis` millis ile beklemeden çalışma
-- `elektronik.e06-servo` Servo motor
-- `elektronik.e06-robot-el` İki servolu robot el
-
-### Bilgisayar Donanımı
-
-- `donanim.d00-parcalar` Bilgisayarın parçaları
-- `donanim.d01-islemci` Çekirdek, saat ve önbellek
-- `donanim.d02-bellek` Bellek neden dolar?
-- `donanim.d03-depolama` SSD, sabit disk ve yedek
-- `donanim.d04-uyum` Parçalar birbirine uyar mı?
-- `donanim.d05-acilis` Düğmeden masaüstüne

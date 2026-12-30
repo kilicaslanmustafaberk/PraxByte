@@ -238,62 +238,102 @@
    "not": "0137: ortak tanım ipucu yerine soruya özel ipuçları yazıldı"
   },
   "elektronik.e01-guc": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+   "kapsam": "tam",
+   "ozet": "f36538abfc23",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
   },
   "elektronik.e02-gerilim-bolucu": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+   "kapsam": "tam",
+   "ozet": "0fdcc68eeb44",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
   },
   "elektronik.e03-kondansator-ve-diyot": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+   "kapsam": "tam",
+   "ozet": "74f8147af514",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
   },
   "elektronik.e05-pwm": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0127 çalışmasında okundu; düzeltmeleri Raporlar/0127-egitim-kalitesi.md içindedir."
+   "kapsam": "tam",
+   "ozet": "f193d6c3341f",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
   },
   "git.g02-reset-kipleri": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
-    "duzenlendi",
     "insan-bekliyor"
    ],
-   "not": "0128: reset --hard'ın hiç eklenmemiş dosyalara dokunmadığı açıklandı."
+   "kapsam": "tam",
+   "ozet": "413656175515",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
   },
   "javascript.j02-esitlik": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
-    "duzenlendi",
     "insan-bekliyor"
    ],
-   "not": "0128: === kuralının NaN istisnası eklendi."
+   "kapsam": "tam",
+   "ozet": "2e716d116121",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ESLint'in == uyarısının varsayılan olmadığı düzeltildi"
   },
   "javascript.j09-olay-dongusu": {
-   "tarih": "2026-12-27",
+   "tarih": "2026-12-30",
    "durum": [
     "model",
     "insan-bekliyor"
    ],
-   "not": "0128: anlatım, örnek ve hata açıklamaları okundu; yanlış bulunmadı. Alıştırmaların metni ayrıca okunmadı."
+   "kapsam": "tam",
+   "ozet": "756e81e8fd97",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
   },
   "python.p03-listeler": {
    "tarih": "2026-12-30",
@@ -2603,6 +2643,1728 @@
    ],
    "kapsam": "tam",
    "ozet": "d5466e35aa5e",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j00-javascript-nedir": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "65425d25a974",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: görev metni sorulan kodla uyuşmuyordu"
+  },
+  "javascript.j00-ilk-program": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "b652f9fd67b4",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j00-konsol": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "2d64c7a54f27",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j01-let-const-var": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "b734cf0d2281",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j01-veri-turleri": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "0cfa1334d97d",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j01-tur-donusumleri": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "14a7105fa4f7",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j02-operatorler": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "74d38e959c12",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ipucu cümlesi düzeltildi"
+  },
+  "javascript.j02-mantiksal": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "c336ebea7dd5",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j02-dogru-ve-yanlis-sayilanlar": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "19199fdb3bd6",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j03-if-else": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "588d81eb85a1",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j03-switch": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "a0d6d71c9b33",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j03-for": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "7b4d4dfb8ae4",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j03-while": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "1d71931ccf58",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j04-fonksiyonlar": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "28df65b3e661",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j04-ok-fonksiyonlari": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "c7288d673184",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: this farkı örnekte görünür yapıldı"
+  },
+  "javascript.j04-kapsam": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "8d0019bbcaf1",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j04-hoisting": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "7903d89c6618",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j04-callback": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "d09775f050f9",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j04-closure": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "f7def9db6d29",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j05-diziler": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "40bf0b3da57b",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j05-dizi-metotlari": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "995a8280c046",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j05-map-filter-reduce": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "73fc4605c5f4",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j05-siralama": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "3e8213663aab",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j05-ic-ice-diziler": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "4eb8f3301d77",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: çözümde olmayan toplama anlatılıyordu"
+  },
+  "javascript.j06-nesneler": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "b7b5c21539e3",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j06-basvuru-ve-kopya": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "27cabccf97df",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: başvuru tanımı açıklaştırıldı"
+  },
+  "javascript.j06-parcalama": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "7522b5176d85",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j06-yayma-ve-toplama": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "9435b5208636",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: geçersiz üç nokta karakteri düzeltildi"
+  },
+  "javascript.j06-map-ve-set": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "118bd7a37464",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: sayma örneği anlatılan kalıba uyduruldu"
+  },
+  "javascript.j06-this": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "c4975700b953",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: hata iletisi güncel biçimiyle yazıldı"
+  },
+  "javascript.j06-ozyineleme": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "87573e883357",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j07-metin-islemleri": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "30169d27cfe4",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: büyük harf çevirisi için verilen yanlış örnek düzeltildi"
+  },
+  "javascript.j07-hata-yonetimi": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "a6ec592eaa29",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j07-json": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "7a3bbdc8192e",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j07-duzenli-ifadeler": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "0d9d38192e05",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j07-tarih-ve-saat": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "f63215e60aaf",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j08-dom": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "6df2a5f93e6b",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j08-olaylar": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "56c24bdf99fb",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j08-formlar": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "7a7b416a0acd",
+   "hata": 3,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: click ve submit farkı düzeltildi; ters yazılmış hata adı düzeltildi"
+  },
+  "javascript.j08-yerel-kayit": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "f6304811d095",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j08-oturum-kaydi": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "5a90e31c769e",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j09-asenkron": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "c9ae11e7259b",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: setInterval sonucu doğru anlatıldı"
+  },
+  "javascript.j09-promise": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "5e80e2ae3e48",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j09-async-await": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "d916623349d9",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j09-fetch": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "23f24d7a00c2",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j09-zaman-asimi-ve-yeniden-deneme": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "642401676800",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: await'siz deneme döngüsü düzeltildi"
+  },
+  "javascript.j09-geciktirme-ve-seyreltme": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "a75c61419300",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j10-moduller": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "f6102bc037e1",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j10-siniflar": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "9b6c742b6448",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j10-kalitim": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "bd3f17dee44b",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j10-uretecler": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "79ac3c3dd650",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j11-hata-ayiklama": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "0ab1094ece0a",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j11-guvenli-kod": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "d56ec3db09b5",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: ipucu soruda olmayan boşluğu soruyordu"
+  },
+  "javascript.j11-birim-sinama": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "1c1c854f02bf",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j11-uygulama-kurmak": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "a5370cdc4c64",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j11-degismez-durum": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "9c5b049dbedf",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: bozuk cümle düzeltildi"
+  },
+  "javascript.j11-yavas-kodu-bulmak": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "0169df7bdfdb",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "javascript.j11-bitirme-projesi": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "0a87a25cc852",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g00-git-nedir": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "446edc4f25bb",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: commit kimliğinin hesabına ileti de eklendi"
+  },
+  "git.g00-github-nedir": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "8fae25e1316a",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g00-git-bash": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "00346868249b",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g00-terminal-mantigi": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "d814bf7b8d54",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g01-depo-ve-durum": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "652f1b5b8938",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g01-hazirla-ve-kaydet": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "7d41c1fdbcb7",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g01-iyi-commit": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "25d5c535dc2d",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: belirsiz soru cümlesi düzeltildi"
+  },
+  "git.g01-gecmisi-oku": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "16262ad94133",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g01-farki-oku": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "c583a82e198a",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g01-yok-sayma": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "a812ec428c45",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g02-degisikligi-geri-al": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "dc28b2334e54",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: hazırlanmış dosyada git restore'un neye döndürdüğü eklendi"
+  },
+  "git.g02-commiti-geri-al": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "2c7f9b1e0bad",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g02-stash": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "51e56136e15e",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g03-dal-acma": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "045fdde05517",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g03-birlestirme": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "f748ab2d6671",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g03-dal-duzeni": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "cb432495ada7",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g03-cakisma": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "de780302505c",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g03-zor-cakismalar": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "e4bc9b646543",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g03-rebase": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "13090c413f3e",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g04-clone-ve-push": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "9ccfcaddc6b9",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g04-uzak-depo": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "45473215f927",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g04-fetch-ve-pull": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "2907e174e2a6",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g04-reddedilen-push": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "d3569a2029ce",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g05-fork-ve-pull-request": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "1735680b8843",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g05-issue": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "2a47f4e731b8",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: doğrudan ilerletme terimi eğitimin geri kalanıyla eşlendi"
+  },
+  "git.g05-kod-inceleme": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "808e858e05c3",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: pull request farkının iki noktalı farktan ayrıldığı yer eklendi"
+  },
+  "git.g05-ortak-calisma": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "58a8cc2c73d8",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g05-sizan-bilgi": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "5369819ea9e5",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g06-etiket": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "fc06f2549301",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g06-surum-numarasi": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "c8bf62522268",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g06-release": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "28c9315a045b",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g06-readme": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "6efc2e021791",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g06-lisans": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "abb2cfc337ea",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "git.g06-proje-sunumu": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "0d0645bade53",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "donanim.d00-parcalar": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "c0a9109e8559",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "donanim.d01-islemci": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "5bbedf70095e",
+   "hata": 2,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: yüzde 12 örneği iş parçacığına göre yazıldı; belirsiz çevrim sorusu düzeltildi"
+  },
+  "donanim.d02-bellek": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "8e441cb7c493",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: önbellek boyutu aralık olarak yazıldı"
+  },
+  "donanim.d03-depolama": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "111cedc77248",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "donanim.d04-uyum": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "b85d35d88e79",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "donanim.d05-acilis": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "459998cf84e8",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e00-elektrik-nedir": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "e32483631578",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e00-kapali-devre": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "9e0c27a15975",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e01-ohm-kanunu": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "a1e748a64675",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e02-seri-baglanti": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "59271108d6f2",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e02-paralel-baglanti": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "e3be47f76035",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e03-led-ve-direnc": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "62981b5485ae",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e03-transistor": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "8a0359af541d",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e03-sensorler": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "1ebfba2c9766",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e04-dijital-ve-analog": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "094cb3f0f55d",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e04-mantik-kapilari": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "660245e0de49",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e04-mikrodenetleyici": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "fb96f9620005",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: yanıltıcı SRAM ipucu düzeltildi"
+  },
+  "elektronik.e05-karti-taniyalim": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "86efced514d6",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e05-setup-ve-loop": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "4b024ff82189",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: 0.5 için kesrin atıldığı yazıldı"
+  },
+  "elektronik.e05-dijital-cikis": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "4354865bc7c4",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: eksi işaretinin neden yetmediği açıklandı"
+  },
+  "elektronik.e05-dijital-giris": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "0dfdaec06e02",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e05-analog-giris": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "1e0b4c3be274",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e05-seri-monitor": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "3bb81002820f",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e06-trafik-lambasi": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "bbcd51c3e8cd",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e06-sirali-led": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "f4caed6fd76b",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e06-buton-sayaci": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "9273e5b05810",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e06-sicaklik": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "3429b8141485",
+   "hata": 1,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: kopan besleme ve sinyal kablosu ayrıldı"
+  },
+  "elektronik.e06-gece-lambasi": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "890625615810",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e06-millis": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "02a4aff9d474",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e06-servo": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "561a547244cd",
+   "hata": 0,
+   "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
+   "soru": "Her soru kurgusundan bir örnek okundu",
+   "gorsel": "Yapılmadı",
+   "not": "0137: tam okundu"
+  },
+  "elektronik.e06-robot-el": {
+   "tarih": "2026-12-30",
+   "durum": [
+    "model",
+    "insan-bekliyor"
+   ],
+   "kapsam": "tam",
+   "ozet": "2af03f44ded8",
    "hata": 0,
    "kaynak": "Alan bilgisi; bu derste ayrıca dış kaynak açılmadı",
    "soru": "Her soru kurgusundan bir örnek okundu",
